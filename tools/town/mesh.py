@@ -30,7 +30,7 @@ SHARED = {
     "roof": "roof_{}",
     "house": "house_{}",
     "painted": "SW_{}_painted_{}",
-    "letter": "letter_{}",  # words on signs
+    "letter": "letter_{}",  # words on signs: the site build draws them flat (flat_words.mjs)
     "church": "church_{}",  # leaded panes, which look.js lights from within after dark
 }
 # the street's colours: asphalt as the viewer draws it everywhere (tone.js ASPHALT.low), and paint

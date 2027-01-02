@@ -1,6 +1,6 @@
 name: after the release
 # The browser runs on the live page, and the checks of the site and the models that it was built from. It blocks nothing: a failure is a red run on main.
-# A newer release ends it and begins its own.
+# A run that has begun goes on to its end, also when a newer release comes; of the runs that wait, the newest stays.
 
 on:
   workflow_call: # by pages.yml, when the release is out
@@ -18,7 +18,6 @@ permissions:
 
 concurrency:
   group: after-release
-  cancel-in-progress: true
 
 jobs:
   checks:
@@ -43,13 +42,6 @@ jobs:
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
       - run: tar -xf site.tar && rm site.tar
-      - name: The live page has this release
-        # the service worker names a hash of the viewer's files, sources.json those of the campus tiles
-        timeout-minutes: 5
-        run: |
-          for file in sw.js models/main/sources.json; do
-            until curl -sf "https://redhawk.world/$file" | cmp -s - "_site/$file"; do sleep 5; done
-          done
       - name: Both towns on a phone and a computer
         if: '!cancelled()'
         env:
@@ -75,6 +67,13 @@ jobs:
       - name: Bloomfield has no faces that lie in one plane and flicker
         if: '!cancelled()'
         run: node tools/web-export/oneplane.mjs --limit 60
+      - name: Every door of Bloomfield has a walk or a reason
+        if: '!cancelled()'
+        env:
+          WHOLE_TOWN: 1
+        run: |
+          python3 -m pip install -q --disable-pip-version-check --only-binary=:all: numpy==2.3.5 scipy==1.16.3 pyproj==3.7.2 pillow==11.3.0 shapely==2.1.2 matplotlib==3.10.7
+          python3 tools/ci/py_tests.py frontwalks
       - name: The export's tools, on small tiles
         # needs the export's node tools, which the unit test job does not install
         if: '!cancelled()'

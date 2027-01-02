@@ -93,6 +93,9 @@ MATS = {
     "quoin": looks.paint("#b9b5a6"),
     "frame": looks.paint("#2b2b2b", "metal"),
     "panel": looks.paint("#e9eae6", "metal"),
+    "ad": looks.paint("#234f43", "metal"),
+    "paper": looks.paint("#f1ecdc"),
+    "pin": looks.paint("#d8452e"),
     "worn": looks.paint("#dadbd6", "metal"),
 }
 WAY = {"avenue": (-0.887, -0.462), "ne": (0.885, 0.466), "e": (0.997, -0.07), "s": (-0.316, -0.949)}
@@ -691,8 +694,8 @@ def buffet(m, z, top):
 
 def billboard(m, z):
     """The double billboard across the roof of 1238417699, seen in July and August 2018: one face to
-    the northwest, one to the southeast, blank, for nobody read them; it still stood in December
-    2026.
+    the northwest, one to the southeast; it still stood in December 2026. Nobody read what was on
+    it: both faces have an advertisement of this model for itself, an invention.
     UNVERIFIED: its place on the roof and all its measures."""
     front = Wall(m, (-90.57, -199.86), (-83.91, -212.01), MATS)
     spot = lambda s, deep: front.at(s, 0, -deep)[:2]  # noqa: E731
@@ -704,8 +707,8 @@ def billboard(m, z):
         w.slab(0, n, z0, z1, 0.0, "frame", back=-0.15)
         m.poly([w.at(n, z0, -0.15), w.at(0, z0, -0.15), w.at(0, z1, -0.15), w.at(n, z1, -0.15)],
                MATS["frame"])  # fmt: skip
-        w.flat(0.12, n - 0.12, z0 + 0.12, z1 - 0.12, "panel", 0.01)
-        letters.worn(w, 0.3, n - 0.3, z0 + 0.3, z1 - 0.3, 0.025)
+        with m.inferred():
+            advertisement(w, n, z0, z1)
         w.slab(0, n, z0 - 0.3, z0 - 0.22, 0.6, "iron", back=-0.3)  # the walk before the board
         for k in range(4):
             s = 0.5 + (n - 1.0) * k / 3
@@ -720,6 +723,23 @@ def billboard(m, z):
                            w.at(q, z0 - 0.3, -0.2), w.at(q, z0 - 0.42, -0.2)]  # fmt: skip
                     m.poly(bar, MATS["iron"])
                     m.poly(bar[::-1], MATS["iron"])
+
+
+def advertisement(w, n, z0, z1):
+    """Campus Explorer's own: the pin of a map and where the reader stands."""
+    w.flat(0.12, n - 0.12, z0 + 0.12, z1 - 0.12, "ad", 0.01)
+    c, h, r = 1.25, z0 + 2.3, 0.62
+    turn = [math.radians(a) for a in range(-30, 211, 20)]
+    pin = [(c + r * math.cos(a), h + r * math.sin(a)) for a in turn] + [(c, h - 1.5)]
+    w.m.poly([w.at(s, z, 0.02) for s, z in pin], w.mats["pin"])
+    eye = [math.radians(a) for a in range(0, 360, 30)]
+    w.m.poly([w.at(c + 0.25 * math.cos(a), h + 0.25 * math.sin(a), 0.03) for a in eye],
+             w.mats["paper"])  # fmt: skip
+    long = n - 2.6
+    for text, foot in (("YOU ARE HERE", 2.35), ("CAMPUS EXPLORER", 1.5),
+                       ("MONTCLAIR AND BLOOMFIELD", 0.9)):  # fmt: skip
+        high = long / letters.word(text, 1.0)[1]
+        letters.write(w, text, high, 2.2 + long / 2, z0 + foot, "paper", 0.03)
 
 
 DRESS = {"1238417685": ("ne", black_front), "1238417696": ("avenue", attic_front), "1238417686": ("avenue", tax_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501

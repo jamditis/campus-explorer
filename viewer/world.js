@@ -28,6 +28,7 @@ import { stillScene, stillGroup, freeze } from './still.js';
 import { clockPart } from './clocks-math.js';
 import { LAWN_TONE } from './farview-math.js';
 import { isWideAndLow } from './land-math.js';
+import { wordsIn } from './words.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -56,7 +57,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const upload = createUpload(app); // the way to the graphics chip, in steps
   // a shared image is decoded once for all the tiles that use it, and no picture stays once the GPU has it (pictures.js)
   let asks = null; // the parse that starts now: { owner, max }
-  loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; });
+  loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; }).register(parser => wordsIn(parser, () => app.invalidate()));
   renderer.domElement.addEventListener('webglcontextrestored', async () => {
     levels.restore(); // before the first picture: it cannot send a shape that has left the page
     parts.restore();

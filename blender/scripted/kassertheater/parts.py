@@ -22,6 +22,8 @@ MATERIALS = {
     "shade": ("metal", "kasser_shade", "#2a1712", 0.9, 0),
     "dark": ("stone", "kasser_flat_roof", "#3a3b3d", 0.95, 0),
 }
+# letters that stand off their wall: they keep their depth, all others are drawn flat
+RAISED = ("letter",)
 SEEN = ("east", "west")  # the wings in the photographs; the others are read from the scan
 
 

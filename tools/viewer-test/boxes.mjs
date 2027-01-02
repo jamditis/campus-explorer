@@ -4,14 +4,16 @@ const BOXES = ['#menu-call', '#credit', '#sky', '#card-near', '.touch-btn', '.hu
 
 /** In the page: the faults of what is out now, with "Pick up" and the credit shown for as long as it measures. */
 async function crossings(boxes) {
+  const [credit, near] = ['credit', 'card-near'].map(id => document.getElementById(id)), was = [credit.hidden, near.hidden];
+  credit.hidden = !document.getElementById('sky').hidden; // what is at the top makes room for it. The menu, which opens the bar for sun and weather, puts it away
   const moving = () => document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().endTime));
   let turns = 0; do { // what glides or fades in is measured where it comes to rest
     for (const a of moving()) a.finish();
     await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); // viewer/out.js tells the map and the bar their place a frame after the cards over them have changed
   } while (moving().length && ++turns < 20);
-  const held = ['credit', 'card-near'].map(id => document.getElementById(id)), was = held.map(el => el.hidden); held[0].hidden = !document.getElementById('sky').hidden; held[1].hidden = false; // the menu, which opens the bar for sun and weather, puts the credit away
+  near.hidden = false; // only now: the cards put it away in the next frame
   const all = boxes.flatMap(q => [...document.querySelectorAll(q)].filter(el => el.checkVisibility({ visibilityProperty: true })).map(el => [q, el.getBoundingClientRect()])).filter(([, r]) => r.width && r.height);
-  held.forEach((el, i) => { el.hidden = was[i]; });
+  [credit.hidden, near.hidden] = was;
   const cross = ([a, r], [b, q]) => !(a === '.hud-map' && b === '.hud-map-close') && r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5;
   return { seen: all.map(([q]) => q), faults: [
     ...all.flatMap((a, i) => all.slice(i + 1).filter(b => cross(a, b)).map(b => `${a[0]} on ${b[0]}`)),

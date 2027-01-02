@@ -2,7 +2,9 @@
 stands in October 2026: a court of pale slabs, the flat round lawn with the armillary sphere that
 the town's school children gave in 1962 (Kenneth Lynch), the monument to the wars in Korea and
 Vietnam, clock, flag, lamps, planters and the library's sign. Places and sizes in plan are from
-the 2020 aerial. UNVERIFIED: the sizes of what the aerial does not show."""
+the 2020 aerial. The hours on the library's sign are those of bplnj.org/hours-location (main
+building, read January 2, 2027). UNVERIFIED: the sizes of what the aerial does not show, how the
+hours stand on the sign."""
 
 import math
 
@@ -16,6 +18,13 @@ from openings import Face
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
+HOURS = (
+    ("MONDAY, TUESDAY", "9 AM - 8 PM"),
+    ("WEDNESDAY", "7 AM - 8 PM"),
+    ("THURSDAY", "9 AM - 6 PM"),
+    ("FRIDAY, SATURDAY", "9 AM - 5 PM"),
+    ("SUNDAY", "CLOSED"),
+)
 PAVING = [
     [(-1.0, 31.0), (10.5, 31.0), (6.5, -16.0), (1.0, -15.5), (-5.0, -10.5), (-24.0, -10.5),
      (-26.0, -9.0), (-37.0, -7.5), (-39.0, -11.0), (-39.6, -31.5), (-43.0, -31.0), (-42.0, 9.0),
@@ -220,9 +229,12 @@ def sign(m, p):
         w.slab(0.2, 2.4, z + 1.22, z + 1.52, 0.03, "dark")
         letters.write(w, "BLOOMFIELD PUBLIC LIBRARY", 0.082, 1.3, z + 1.32, "white", 0.036)
         w.slab(0.35, 2.25, z + 0.35, z + 1.12, 0.03, "white")
-        for k in range(5):
-            h = z + 0.46 + 0.125 * k
-            w.flat(0.6, 2.0 - 0.15 * (k % 2), h, h + 0.04, "ink", 0.035)
+        with m.inferred():
+            letters.write(w, "LIBRARY HOURS", 0.075, 1.3, z + 0.99, "ink", 0.036)
+            for k, (days, hours) in enumerate(HOURS):
+                for text, end, way in ((days, 0.43, 1), (hours, 2.17, -1)):
+                    s = end + way * letters.word(text, 0.058)[1] / 2
+                    letters.write(w, text, 0.058, s, z + 0.87 - 0.11 * k, "ink", 0.036)
     for b in (-1.3, 1.3):
         k = 1 if b > 0 else -1
         w = Face(m, on(c, 0.16 * k, b), on(c, -0.16 * k, b), MATS)

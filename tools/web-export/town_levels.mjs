@@ -22,7 +22,7 @@ const GROUND = /lawn|asphalt|walk|kerb|ground|grass|paving|plaza/i; // its edge 
 const ROWS = /fence|picket|iron|rail/i; // narrow parts close together are a dark line from far off: they stay
 const SHINES = /window|lamp|signal|glass/i; // after dark it is seen from further than its size says
 const DIAL = /^SW_clock_/; // it goes with its hands, which move, by one radius (CLOCK_R in look.js)
-const PAINT = /painted/i;  // road markings are colour on the points of the asphalt: a thin line needs them all
+const PAINT = /painted|sign_words$/i;  // road markings are colour on the points of the asphalt: a thin line needs them all; a flat letter is two triangles
 const ARRAYS = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, MOST = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 
 /** Reads accessors of a file as plain numbers. */

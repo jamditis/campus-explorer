@@ -134,7 +134,7 @@ export function createInput(canvas, overlay, options = {}) {
 
   let enabled = false;
   let mode = 'fly';
-  let kind = 'keyboard';
+  let kind = globalThis.matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'keyboard'; // before the first input: what the device is made for, so that a phone has its buttons at once
   let locked = false;
   let asking = false; // a request for the mouse that the browser has not answered
   let wanted = false; // a click asked for the mouse and was refused: the next moves ask again

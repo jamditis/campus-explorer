@@ -9,7 +9,7 @@ colours on its points and its clips. The viewer shows them with `viewer/avatar.j
 | `hawk.py` | Hawk, a dark red-tailed hawk, from simple shapes and feathers |
 | `hawkette.py` | Hawkette, a pale one: her own feathers, wings and tail, with Hawk's shapes, head and legs |
 | `screech.py` | Screech, the cyclops: shapes that flow into each other, with a skeleton and clips of their own (`stop` and `fidget` too), no download needed |
-| `glide.py` | The hawks' poses on open wings: `glide` and `flare` |
+| `glide.py` | The hawks on open wings: `glide`, `beat` and `flare`. `FEATHERS` of `rig.py` are the bones that only these clips move |
 | `build.py` | Bodies, colours, normals, shade in the folds, clips: one raw file for each character |
 | `../web-export/walker_pack.mjs` | The raw files as the `.glb` that the viewer loads |
 | `portraits.mjs`, `portraits.html` | The round pictures of the menu (`viewer/walker-*.webp`), all under the same lens and light: one row for each character |

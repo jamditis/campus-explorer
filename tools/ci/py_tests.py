@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Runs the Python tests (tests/py) one process per file, as many at a time as there are cores.
+"""Runs the Python tests (tests/py) one process per file, as many at a time as there are cores. A
+file of SPLIT gets a process for each of its tests.
 
 `python3 -m unittest discover -s tests/py` runs the same tests one after the other: with a plan and
 a builder for each building that came to 8 minutes. CI also shares the files between jobs (--part).
@@ -17,6 +18,20 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[2] / "tests" / "py"
+SPLIT = {"test_town_green"}  # each test builds another church: 3 minutes one after the other
+
+
+def units(file):
+    """What gets a process of its own: the file's module, or each of its tests."""
+    if file.stem not in SPLIT:
+        return [file.stem]
+    found = re.findall(r"^class (\w+)\(|^    def (test_\w+)", file.read_text(), re.M)
+    out, home = [], None
+    for cls, test in found:
+        home = cls or home
+        if test:
+            out.append(f"{file.stem}.{home}.{test}")
+    return out
 
 
 def run(module):
@@ -50,7 +65,8 @@ def main():
         ask.error("--part K/N needs K from 1 to N")
     # the name too: two files of one size must stand in the same order on every machine (--part)
     files = sorted(HERE.glob("test_*.py"), key=lambda f: (-f.stat().st_size, f.name))
-    modules = [f.stem for f in files if not args.names or any(n in f.stem for n in args.names)]
+    files = [f for f in files if not args.names or any(n in f.stem for n in args.names)]
+    modules = [u for f in files for u in units(f)]
     if not modules:
         sys.exit("no test file has such a name")
     modules = modules[part - 1 :: parts]
@@ -63,7 +79,7 @@ def main():
         print(f"\n===== {module}\n{output}")
     slow = sorted(results, key=lambda r: -r[3])[:5]
     print("slowest: " + ", ".join(f"{r[0]} {r[3]:.0f} s" for r in slow))
-    print(f"{sum(r[1] for r in results)} tests in {len(results)} files, {len(failed)} files failed")
+    print(f"{sum(r[1] for r in results)} tests in {len(results)} processes, {len(failed)} failed")
     sys.exit(1 if failed else 0)
 
 

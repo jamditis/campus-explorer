@@ -33,3 +33,5 @@ MATERIALS = {
     "pad": ("pavers", "cels_terrace_pad", "#9a8872", 0.9, 0),
     "floor": ("concrete", "cels_floor", "#b9b1a4", 0.92, 0),
 }
+# letters that stand off their wall: they keep their depth, all others are drawn flat
+RAISED = ("letter",)

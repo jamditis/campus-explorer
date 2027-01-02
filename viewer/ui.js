@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { createFirstDraw } from './first-draw.js';
+import { drawUnderCover } from './first-draw-math.js';
 import { kindOf } from './labels-math.js';
 import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
@@ -44,7 +46,7 @@ export function createUI(app) {
   const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
   const figure = () => (app.state.view === 'first' ? FIGURES[0] : app.walker), showFigure = () => { for (const id of FIGURES) menu.set(id, id === figure()); };
   /** Walk as one of the figures, or see with one's own eyes. */
-  function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } }
+  function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } if (app.state.mode === 'orbit') app.setMode('walk'); }
   /** The trip to a place; to where its walks begin for one who is there. */
   const travel = id => { if (app.travelling) return; if ((app.away ?? 'montclair') !== id) (id === 'bloomfield' ? app.toBloomfield() : app.toMontclair()); else if (app.state.mode === 'walk') app.player.respawn(); else app.walkIn(); };
   const startStop = tool => { if (tool?.running) tool.stop(); else tool?.start(); };
@@ -135,10 +137,11 @@ export function createUI(app) {
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const drawn = drawUnderCover(app, createFirstDraw(app));
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   // a walker who has no ground yet, or whose walk has not begun, has no view: the camera is still where the view from above or the start left it
   const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
-  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
@@ -224,7 +227,7 @@ export function createUI(app) {
     const line = [fmtTime(p.hour, p.minute), what].filter(Boolean).join(' · ').replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
     $('welcome-now').textContent = live ? line : ''; $('welcome-now').hidden = !live;
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
-    const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`); sky.classList.toggle('night', app.sun.elevation < 0);
+    const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Time and weather: ${line}`); sky.classList.toggle('night', app.sun.elevation < 0);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
   $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
@@ -490,7 +493,7 @@ export function createUI(app) {
   createStickHint(app, () => app.covered || waiting || !!app.view.owner || app.gliding || app.travelling || sky.open || !card.hidden || !welcome.hidden || !$('info').hidden || !!document.querySelector('dialog[open]'));
 
   // ---- info: the credits, the position, the drawing stats and notes on the model, from the last line of the card ----
-  // The short credit shows at the bottom on load and folds into the card on the first touch of the view, or five seconds
+  // The short credit shows on load (a phone: at the top, over the button of the menu) and folds into the card on the first touch of the view, or five seconds
   // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
   const info = $('info'), credit = $('credit');
   const foldCredit = () => { credit.hidden = true; };

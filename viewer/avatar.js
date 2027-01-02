@@ -13,7 +13,8 @@ const BALL = 0.03, ANKLE = 0.1; // m of the joints over the sole (tools/walker/r
 const SLIM = 0.3, OVER = 0.55; // m: how wide the walker itself is (player.js), and what is lower than this it reaches over
 const AGAIN = 0.25; // s between two looks for walls while it stands and something else moves
 const BEHIND = 2.2; // radians from straight ahead past which the head does not try
-const FLARE_M = 1.3, MIDDLE = 0.85; // m over the ground where a glider brakes, and the middle of its body over its feet
+const FLARE_M = 0.7, MIDDLE = 0.95; // m over the ground where a glider on its way down brakes: the last half second. The middle of its body over its feet
+const BEATS = 2, PAUSE = [3.5, 4]; // beats of the wings as they open; s between two later ones: at least, and up to so much more
 const REST = 1e-3; // what is left of a movement that no one sees
 
 /** `group`: where the character stands in the scene (player.js). */
@@ -21,6 +22,7 @@ export function createAvatar(app, group) {
   const fade = { value: 1 }, inner = new THREE.Group(); inner.rotation.order = 'YXZ'; group.add(inner);
   let body = null, asked = 0; // body: { id, root, mixer, clips, strides, bone, laid, own: what only Screech does }
   let soar = 0, flare = 0, flap = 0, bank = 0; // on open wings: how far they are open, how far they brake, the time of their clip, the lean into a curve (rad)
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'); let beat = 1, beats = 0, pause = 0; // the beat under way (0 to 1: none), how many follow it at once, and s to the next one
   let heading = 0, phase = 0, pace = 0, turning = 0, air = 0, flown = 0, landing = 1, lean = 0, gaze = 0, sunk = 0, still = false, had = false;
   const last = new THREE.Vector3(), feet = { L: { h: 0, n: UP.clone() }, R: { h: 0, n: UP.clone() } };
 
@@ -94,8 +96,8 @@ export function createAvatar(app, group) {
    */
   function step(dt, { at, yaw, grounded, glide = null }) {
     const jump = !(dt > 0) || !had; had = true;
-    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); floor = grounded || jump ? at.y : Math.min(floor, at.y); group.position.copy(at).add(aside);
-    if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = soar = flare = bank = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
+    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2, sinks = at.y < last.y; last.copy(at); floor = grounded || jump ? at.y : Math.min(floor, at.y); group.position.copy(at).add(aside);
+    if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = soar = flare = bank = 0; landing = beat = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
     const speed = jump || sprung ? 0 : gone / dt;
     if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) {
       again -= dt; if (!body || again > 0) return false;
@@ -108,8 +110,9 @@ export function createAvatar(app, group) {
     const before = pace; pace += (speed - pace) * ease(12, dt); if (speed === 0 && pace < 0.02) pace = 0;
     lean += (clamp(dt > 0 ? (pace - before) / dt * 0.012 : 0, -0.12, 0.16) - lean) * ease(7, dt);
     if (Math.abs(turning) < REST) turning = 0; if (Math.abs(lean) < REST) lean = 0;
+    if (glide && soar === 0) { beat = calm.matches ? 1 : 0; beats = BEATS - 1; pause = PAUSE[0]; } // it opens them with a beat
     soar += ((glide ? 1 : 0) - soar) * ease(glide ? 9 : 12, dt); if (soar < REST) soar = 0;
-    flare += ((glide && glide.over < FLARE_M ? 1 : 0) - flare) * ease(7, dt); if (flare < REST) flare = 0;
+    flare += ((glide && sinks && glide.over < FLARE_M ? 1 : 0) - flare) * ease(9, dt); if (flare < REST) flare = 0;
     bank += ((glide ? clamp(glide.turning * 0.5, -0.6, 0.6) * (1 - 0.8 * flare) : 0) - bank) * ease(6, dt); if (Math.abs(bank) < REST) bank = 0;
     inner.rotation.set(-lean * (1 - soar), heading, clamp(turning * pace * 0.012, -0.2, 0.2) * (1 - soar) + bank);
     inner.position.set(Math.cos(heading), 0, -Math.sin(heading)).multiplyScalar(Math.sin(bank) * MIDDLE); // it leans round its middle, not its feet
@@ -146,6 +149,12 @@ export function createAvatar(app, group) {
     return Math.abs(d) > BEHIND ? 0 : clamp(d, -1.1, 1.1);
   }
 
+  /** The next moment of a beat of the wings, `seconds` long. Returns its share of the pose. */
+  function wingbeat(dt, seconds) {
+    if (beat < 1) { beat += dt / seconds; if (beat >= 1 && beats > 0) { beats--; beat -= 1; } } else if (soar > 0.9 && flare === 0 && !calm.matches && (pause -= dt) < 0) { beat = 0; pause = PAUSE[0] + PAUSE[1] * Math.random(); }
+    return beat < 1 ? smooth(0, 0.1, beat) * (1 - smooth(0.9, 1, beat)) : 0;
+  }
+
   function pose(dt, grounded, speed, yaw, glides) {
     const { clips, strides, bone, mixer, own } = body, { mix, rate } = gait(pace, strides); phase = (phase + rate * dt) % 1;
     // Screech stumbles through their whole landing; the others only take it up
@@ -153,7 +162,8 @@ export function createAvatar(app, group) {
     const put = (name, weight, time) => { const a = clips[name]; a.setEffectiveWeight(weight); a.time = time * a.getClip().duration * 0.9999; };
     put('idle', mix.idle * ground, 0); for (const n of LOOPS) put(n, mix[n] * ground, phase);
     flap = (flap + dt / clips.glide.getClip().duration) % 1; const brakes = clips.flare ? flare : 0; // Screech only floats down
-    put('glide', air * soar * (1 - brakes), flap); if (clips.flare) put('flare', air * soar * brakes, (flap * 4) % 1);
+    const beating = clips.beat ? wingbeat(dt, clips.beat.getClip().duration) : 0;
+    put('glide', air * soar * (1 - brakes) * (1 - beating), flap); if (clips.flare) { put('beat', air * soar * (1 - brakes) * beating, Math.min(1, beat)); put('flare', air * soar * brakes, (flap * 4) % 1); }
     put('air', air * (1 - soar), Math.min(1, flown * 0.5)); put('land', land * (1 - air), own ? landing : 0.09 + 0.5 * landing);
     if (extra) for (const n of ['stop', 'fidget']) put(n, extra[n][0] * (n === 'stop' ? 1 : 1 - extra.stop[0]) * (1 - air) * (1 - land), extra[n][1]);
     // the mixer writes only what changed since it last wrote: what was laid over its pose goes first

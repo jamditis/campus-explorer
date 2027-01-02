@@ -24,6 +24,7 @@ The mark **In flight (#n, owner)** names open work that is not on `main` yet. Th
 | [drawing-speed.md](areas/drawing-speed.md) | The first step of a visit and the order of its files |
 | [frames.md](areas/frames.md) | Frame loop |
 | [town.md](areas/town.md) | Town build |
+| [signs.md](areas/signs.md) | Words on signs |
 | [build.md](areas/build.md) | Scripted build, export, site build, manifest |
 | [pictures.md](areas/pictures.md) | Screenshots |
 | [release.md](areas/release.md) | Review, merge and deploy, daily model release |

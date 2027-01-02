@@ -538,17 +538,22 @@ def air(t):
 
 
 def glide(t):
-    """Full of air: the arms stand off and paddle, the feet hang and kick."""
+    """Full of air and belly down: they swim, with arms that flap and feet that kick behind."""
     a, b = sin(tau * t), cos(tau * t)
-    feet = {"L": ((0, 0.03 * a, 0.02), 20 + 6 * a), "R": ((0, -0.03 * a, 0.02), 20 - 6 * a)}
+    # the feet hang from the hips, so they lie behind when those tip over: y is up and down there
+    feet = {s: ((0, 0.085 * k * a - 0.33, 0.24), 66 + 22 * k * b) for s, k in (("L", 1), ("R", -1))}
     turns = {
-        "spine1": deg(5 + 2 * b, 3 * a),
-        "head": deg(-4, -2 * a),
-        "arm.L": deg(6 * b, -52 - 12 * a),
-        "arm.R": deg(6 * b, 52 - 12 * a),
-        "hair": deg(-12 + 5 * b),
+        "hips": deg(76 + 2 * b, 4 * a),
+        "spine1": deg(-4, -3 * a),
+        "neck": deg(-16),
+        "head": deg(-30, -2 * a),
+        "arm.L": deg(0, -74 - 30 * a, -14 * b),
+        "arm.R": deg(0, 74 + 30 * a, 14 * b),
+        "forearm.L": deg(0, 16 * b),
+        "forearm.R": deg(0, -16 * b),
+        "hair": deg(-30 + 7 * b),
     }
-    return pose(turns, (0, 0, 0.1), feet)
+    return pose(turns, (0, 0.2, 0.24), feet)
 
 
 def land(t):

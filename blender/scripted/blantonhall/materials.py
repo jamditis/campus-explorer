@@ -35,3 +35,5 @@ MATERIALS = {
     "blue": ("plastic", "blanton_blue_light", "#2456b8", 0.4, 0),
     "red": ("plastic", "blanton_alarm_box", "#a3231f", 0.5, 0),
 }
+# letters that stand off their wall: they keep their depth, all others are drawn flat
+RAISED = ("bronze", "iron")

@@ -38,8 +38,10 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .menu-head{display:flex;align-items:center;gap:4px}.menu-head>img{flex:none;width:42px;height:42px;margin-right:6px}
 #menu-now{flex:1;min-width:0}#menu-name{margin:0;font-size:17px;font-weight:650;line-height:1.2}
 #do-weather:not(.night) .by-night,#do-weather.night .by-day{display:none}
-#menu #do-weather{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0;padding:0;border:0;background:none;color:var(--muted);font-size:14px;text-align:left;white-space:nowrap}
-#do-weather span{overflow:hidden;text-overflow:ellipsis}#do-weather svg{flex:none;color:var(--accent)}#do-weather:hover span{color:var(--ink)}#do-weather:focus-visible{outline:0}#do-weather:focus-visible span{outline:var(--ring) solid var(--accent);outline-offset:3px;border-radius:4px}
+/* a pill with an arrow: the time and the weather are there to be changed */
+#menu #do-weather{position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;min-height:44px;margin:-10px 0 -10px -8px;padding:0 8px;border:0;background:none;font-size:14px;text-align:left;white-space:nowrap}
+#do-weather::before{content:"";position:absolute;z-index:-1;inset:10px 0;border-radius:12px;background:#eef0f2}#do-weather::after{content:"";flex:none;width:6px;height:6px;margin:0 2px;border:solid;border-width:1.5px 1.5px 0 0;rotate:45deg}
+#do-weather span{overflow:hidden;text-overflow:ellipsis}#do-weather svg{flex:none;color:var(--accent)}#do-weather:focus-visible{outline:0}#do-weather:focus-visible span{outline:var(--ring) solid var(--accent);outline-offset:3px;border-radius:4px}
 #menu .menu-head>.icon{width:44px;height:44px;border:0;background:none;color:var(--ink)}
 #menu-place{display:flex;gap:8px}
 #menu-place button{position:relative;flex:1;height:112px;padding:0;display:flex;align-items:flex-end;border:0;border-radius:10px;background:#565b60 center/cover no-repeat;color:#fff;text-align:left;overflow:hidden}
@@ -84,7 +86,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint)
   #menu-go>button{flex:none;width:48px}#menu-go>button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   /* the search or the directions have the keyboard under them: the card stands at the top with that alone */
   #menu:is(.finding,[data-page=way]){bottom:auto;top:max(8px,env(safe-area-inset-top));max-height:calc(100dvh - 16px)}
-  #menu.finding :is(.menu-head,#menu-place,#menu-go>button,.menu-half+.menu-half,#menu-about,#menu-grab){display:none}
+  #menu.finding :is(.menu-head,#menu-place,#menu-go>button,.menu-half+.menu-half,#menu-last,#menu-about,#menu-grab){display:none}
   #menu.finding #search-results{position:static;max-height:none;margin-top:6px;border:0;box-shadow:none;padding:0}
   #menu:is(.finding,[data-page=way]):not([hidden])~#menu-call{display:none}
   #menu[data-page=way] :is(#menu-main,#menu-grab){display:none}#menu[data-page=way] .menu-page{position:static;padding:4px 0}
@@ -107,7 +109,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint)
 /* a phone held upright: the card takes the screen down to its button, and the pictures take what the rest leaves */
 @media (max-width:700px) and (min-height:521px),(max-width:639px){
   #menu:not(.finding,[data-page=way],[data-page=trains]){top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column}
-  #menu:not(.finding,[data-page=way],[data-page=trains]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}.menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
+  #menu:not(.finding,[data-page=way],[data-page=trains]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}#menu:not(.finding) .menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
   #menu-place button{height:auto}#menu-go{flex-wrap:wrap}#menu-go .search{flex:1 0 100%}#menu:not(.finding) #menu-go>button{flex:1;width:auto}#menu:not(.finding) #menu-go>button span{position:static;width:auto;height:auto;clip-path:none}
 }
 @media (max-height:780px){

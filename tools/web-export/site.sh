@@ -50,44 +50,18 @@ print(f"site: doors.json {len(doors)} doors")
 PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
-# lighter triangle lists for the distance in Bloomfield's squares (town_levels.mjs), with their new sizes and hashes in
-# viewer/bloomfield.json: before the shell step, which takes the hash of that file; from the cache where nothing changed
-town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
-if [ -e "$town" ]; then tar -xf "$town" -C "$OUT"; say "town levels from the cache"
-else
-  node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
-  (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
-fi
 # the style sheets of the areas (styles/), all in style.css
 node "$W/join_styles.mjs" "$OUT"
 # the stills of the loading screen, very small and in style.css, for the first paint
 node "$W/tiny_stills.mjs" "$OUT"
 # every script of the start in the page's head, so that the browser asks for all of them at once
 node "$W/preload.mjs" "$OUT"
-# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences, the social card or
-# the ending pictures of the trip film, which only a long download shows; without them a blur comes),
-# each with a hash of what is in it (an update downloads only the files that changed), and its version a hash of all of
-# them, so a deploy that changes only models keeps the installed worker
-python3 - "$OUT" <<'PY'
-import hashlib, json, pathlib, re, sys
-out = pathlib.Path(sys.argv[1])
-skip = re.compile(r"^(models/|viewer/ending-|sw\.js$|LICENSE|social-card\.png$)|\.md$")
-files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
-h = hashlib.sha256(json.dumps(shell).encode())
-sw = out / "sw.js"
-text = sw.read_text()
-text, n1 = re.subn(r"^const BUILD = .*$", f"const BUILD = '{h.hexdigest()[:12]}';", text, count=1, flags=re.M)
-text, n2 = re.subn(r"^const SHELL = .*$", "const SHELL = " + json.dumps(shell) + ";", text, count=1, flags=re.M)
-assert n1 == n2 == 1, "sw.js: BUILD or SHELL line not found"
-sw.write_text(text)
-print(f"sw.js: shell {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes, version {h.hexdigest()[:12]}")
-PY
 
 # 2. tiles as committed, with any shared images and geometry back inside them
 cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
+
 # 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
 # given, the steps as they stand here, the code that their scripts use, the files those open beside them and the Node
@@ -155,6 +129,37 @@ fi
 # 2i. words on signs: the signs of sign_fit.json get their margin, and a word past its board stops the build. After the ground,
 # which does not read them: before it, a changed sign had all of the ground built again
 node sign_fit.mjs "$S"
+
+# 2j. the shapes of all letters of the campus and of Bloomfield on one sheet, from the cache where no tile changed, and Bloomfield's
+# words flat from it (flat_words.mjs; the campus's in 4c2)
+word_tools=$(tool_files flat_words.mjs)
+words=$CACHE/words-$(set -e; (cat package-lock.json; echo "$word_tools"; grep -h "^RAISED" "$R"/blender/scripted/*/*.py; cd "$OUT/models"; sha256sum main/*.glb bloomfield/*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$words" ]; then tar -xf "$words" -C "$S"; say "sheet of words from the cache"
+else
+  node flat_words.mjs sheet "$OUT" "$R/blender/scripted"; rm -f "$CACHE"/words-*.tar
+  tar -cf "$words.part" -C "$S" words.webp words.json && mv "$words.part" "$words"; say "sheet of words built"
+fi
+node flat_words.mjs town "$OUT" "$R/blender/scripted"
+# lighter triangle lists for the distance in Bloomfield's squares (town_levels.mjs), with their new sizes and hashes in
+# viewer/bloomfield.json: before the shell step, which takes the hash of that file; from the cache where nothing changed
+town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$town" ]; then tar -xf "$town" -C "$OUT"; say "town levels from the cache"
+else
+  node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
+  (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
+fi
+# the offline cache (sw.js): the list of the page's files, every served file outside models/ (not the licences, the social card or
+# the ending pictures of the trip film, which only a long download shows; without them a blur comes),
+# each with a hash of what is in it: a page that opens gets the files of this list, and downloads only those that changed
+python3 - "$OUT" <<'PY'
+import hashlib, json, pathlib, re, sys
+out = pathlib.Path(sys.argv[1])
+skip = re.compile(r"^(models/|viewer/ending-|(sw\.js|shell\.json)$|LICENSE|social-card\.png$)|\.md$")
+files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
+(out / "shell.json").write_text(json.dumps(shell, separators=(",", ":")))
+print(f"shell.json: {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes")
+PY
 
 # 3. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
 # phone stands there sooner
@@ -229,6 +234,9 @@ rm -f "$S/levels/squares.txt" "$S/levels/log.txt"
 for f in "$CACHE"/level-*.tar; do [[ " ${kept[*]} " == *" $f "* ]] || rm -f "$f"; done
 say "detail levels: $built squares built, $cached from the cache, $(du -sh "$S/levels" | cut -f1)"
 
+# 4c2. the campus's words flat (2j), after the levels: those are made from the raised letters
+node flat_words.mjs campus "$OUT" "$R/blender/scripted"
+
 # 4d. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1
@@ -251,6 +259,7 @@ node land_check.mjs "$S/context.glb" "$S/lite/context.glb"
 node share_tex.mjs "$S" | tail -1
 node paint_etc.mjs "$S" "$CACHE/etc"  # the ground paint in files of its own, and in the format of a phone's graphics chip (tex/*.etc)
 node share_geo.mjs "$S" | tail -1
+node flat_words.mjs done "$OUT"  # the sheet lies where the files of both places look for it
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
 rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json" "$S/etc.json"  # read into manifest.json; the viewer never fetches them

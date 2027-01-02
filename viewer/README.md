@@ -18,7 +18,10 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers and rays keep the tile's own |
 | `viewer/near-math.js` | Which tiles are in memory in full, on phones and computers: a ring round the visitor (on a computer as wide as the screen needs) and the way ahead, what the film shows next, under a cap in bytes (`tools/viewer-test/nearcount.mjs` counts what the caps come to on a built site) |
 | `viewer/upload.js` | Sends a new tile to the graphics chip in steps, before it joins the scene, so that no frame sends it all |
+| `viewer/wet-ground.js` (pure, tested) | When the shaders that know water and snow on the ground are built, and how the ground turns wet then |
+| `viewer/first-draw.js`, `viewer/first-draw-math.js` (pure, tested) | Draws each kind of thing once into one pixel under the loading cover, so that the first picture does not wait for the driver |
 | `viewer/parts.js`, `viewer/slots.js` | One draw for many parts: the plain solid meshes of all tiles lie in shared buffers, one set for each kind of material, and one draw shows what the camera sees of each; `slots.js` (pure, tested) hands out the room in a buffer |
+| `viewer/words.js` | The words on signs, campus and Bloomfield: two triangles a letter, with all letter shapes on one sheet of distances to their edges, so the edges are sharp close up and even far away |
 | `viewer/again.js` | The picture just drawn, once more with one material for all: the normals for the soft shadows in corners on High, from the list that three.js has |
 | `viewer/still.js`, `viewer/pictures.js`, `viewer/solids-math.js` (pure) | What `world.js` stands on: tiles that no picture walks or brings up; the images of the tiles, surfaces and tree cards, let go when the GPU has them, those of the tiles decoded once; the solids by ground cell and big meshes in parts, so collision is built where someone is |
 | `viewer/blocks.js` | The ground paint of a phone in the format of its graphics chip (ETC2): which devices take it, the file, and the texture that shows it |
@@ -77,7 +80,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/out-math.js` (pure), `viewer/out.js` | What comes out on the view while it is on (the next step, "Following you", the compass, the tour), in one mechanism. A new one is a row, and its module says when it is on |
 | `viewer/ui.js` | What the controls do, the search box, the start card, share link, loading display |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
-| `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
+| `sw.js`, `viewer/offline.js` | Offline cache: the page's files by hash, model files up to a budget; registered after the first view; a page that opens is the newest release, with no reload |
 | `index.html`, `style.css`, `styles/` | The static page (canvas, menu, import map) and its styles: one sheet per area, in the order of `style.css` |
 | `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |

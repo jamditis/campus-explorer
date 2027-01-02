@@ -88,10 +88,21 @@ test('Screech floats slower and less straight than the hawks', async () => {
 test('the hawks lie flat on wings that are open, brake before the ground, and stand and rest after it', async () => {
   for (const who of ['hawk', 'hawkette']) {
     const w = (await start({ who, body: true, ground: () => -6 })), at = n => w.player.avatar.getObjectByName(n).getWorldPosition(new THREE.Vector3()); w.player.position.y = 0; w.run(0.1, AHEAD); w.run(1.2, { ...AHEAD, jump: true });
-    assert.ok(at('handL').distanceTo(at('handR')) > 1.05, 'open'); assert.ok(at('head').y - at('hips').y < 0.45 && at('hips').z - at('head').z > 0.4, 'flat'); assert.ok(at('footL').z - at('hips').z > 0.6, 'the legs behind');
+    assert.ok(at('handL').distanceTo(at('handR')) > 1.05, 'open'); assert.ok(at('head').y - at('hips').y < 0.3 && at('hips').z - at('head').z > 0.5, 'nearly level');
+    assert.ok(at('hips').y - at('footL').y < 0.25 && at('footL').z < at('tail').z + 0.3, 'the feet under the tail'); assert.ok(at('handL').y > at('armL').y && at('handL').z < at('tipL').z + 0.2, 'a shallow V');
     let tall = 0; w.down(AHEAD); tall = at('head').y - at('hips').y; assert.ok(tall > 0.5, `${tall} m from the hips to the head at the ground`);
     let n = 0; while (w.player.avatar && !w.app.still && n < 240) { w.run(1 / 60, REST); n++; if (at('footL').y < -5.85 && at('footR').y < -5.85 && n > 120) w.app.still = true; } assert.ok(n < 240);
   }
+});
+
+test('the hawks fly level from a jump on flat ground, rear up for the last half second only, and beat their wings as these open', async () => {
+  const w = (await start({ who: 'hawk', body: true, ground: () => 0 })), at = n => w.player.avatar.getObjectByName(n).getWorldPosition(new THREE.Vector3()), rows = [];
+  w.off();
+  for (let n = 0; n < 240 && !w.player.grounded; n++) { w.run(1 / 60, AHEAD); rows.push({ up: at('head').y - at('hips').y, wing: at('handL').y - at('armL').y }); }
+  const level = rows.filter(r => r.up < 0.35).length / 60, last = rows.findLastIndex(r => r.up < 0.35); assert.ok(level > 0.5, `${level} s level`); assert.ok((rows.length - last) / 60 < 0.6, `${(rows.length - last) / 60} s upright at the end`);
+  assert.ok(Math.max(...rows.map(r => r.wing)) > 0.15 && Math.min(...rows.map(r => r.wing)) < -0.15, `up and down: ${Math.min(...rows.map(r => r.wing))} to ${Math.max(...rows.map(r => r.wing))} m`);
+  calm = true; const still = (await start({ who: 'hawk', body: true, ground: () => 0 })), hand = n => still.player.avatar.getObjectByName(n).getWorldPosition(new THREE.Vector3()).y; still.off(); let least = 1;
+  while (!still.player.grounded) { still.run(1 / 60, AHEAD); if (still.t > 0.35) least = Math.min(least, hand('handL') - hand('armL')); } calm = false; assert.ok(least > -0.02, `no beat with reduced motion: ${least} m`);
 });
 
 test('Screech is round with the mouth shut while they float, and lets it all out on the ground; with less motion at once', async t => {

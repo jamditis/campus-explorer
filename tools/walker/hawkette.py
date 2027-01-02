@@ -8,7 +8,7 @@ the body to the hand, dark at their ends, pale below with a dark bar at the fron
 
 from math import cos, pi, sin
 
-from hawk import TAU, arm, feather, limb, on_body, oval, rings, section, trunk, tube
+from hawk import TAU, arm, fan, feather, lean, limb, on_body, oval, rings, section, trunk, tube
 from hawk import head as plain_head
 from mathutils import Vector
 
@@ -112,7 +112,18 @@ def wing(side):
         way = Vector((s * (0.02 + 0.26 * t), 1, 0))
         at = (s * (0.15 + 0.39 * t), -0.04 - 0.03 * t, 1.42 - 0.0012 * i)
         out += feather(
-            "flight", barred, at, way, up, 0.27 + 0.02 * sin(pi * t), 0.088, w, 0.03, 5, 0.05
+            "flight",
+            barred,
+            at,
+            way,
+            up,
+            0.27 + 0.02 * sin(pi * t),
+            0.088,
+            w,
+            0.03,
+            5,
+            0.05,
+            {f"quill.{side}": 1.0},
         )
     for i in range(7):  # the hand's: they open like fingers
         t = i / 6
@@ -132,6 +143,7 @@ def wing(side):
             -0.05,
             5,
             0.05,
+            lean({f"aft.{side}": 1.0}, {f"fore.{side}": 1.0}, t),
         )
     for row, (lift, long) in enumerate(((0.02, 0.16), (0.036, 0.1))):
         for sign, tones in ((1, ("ash", "snow")), (-1, ("snow", "sand"))):
@@ -158,7 +170,7 @@ def wing(side):
 
 def tail():
     """A long fan with the dark bars of a young bird."""
-    out, hips = [], {"hips": 1.0}
+    out = []
     bars = [
         "fawn",
         "fawn",
@@ -188,7 +200,7 @@ def tail():
                 up,
                 long * (1 - 0.14 * abs(k)),
                 0.108,
-                hips,
+                fan(k),
                 curl,
                 steps,
                 0.06,
@@ -198,7 +210,8 @@ def tail():
 
 def hawkette():
     loops = [oval((0, cy, z), (1, 0, 0), (0, 1, 0), rx, ry, 20) for z, cy, rx, ry in BODY]
-    out = rings("trunk", lambda p: "snow" if p.y < -0.03 or p.z > 1.45 else "ash", loops, trunk)
+    pale = lambda p: "snow" if p.y < -0.03 or p.z > 1.45 or p.z < 0.8 else "ash"  # noqa: E731
+    out = rings("trunk", pale, loops, trunk)
     out += plumage() + head() + ruff() + tail()
     for side in "LR":
         out += wing(side) + dyed(limb(side), LEGS)

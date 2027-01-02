@@ -9,9 +9,9 @@ export const SMALL = 120, FAR_FIELD = 400;
  * How a mesh of this bounding radius (m) is drawn: `culled` by its size on the screen or not, casting a shadow (`casts`) or not. One of a
  * lighter `level` of a square (viewer/levels.js) is a part of all that stands there, however small it is, and is never hidden by its size.
  */
-export function drawnAs(radius, { land, level } = {}) {
+export function drawnAs(radius, { land, level, words } = {}) {
   const whole = land ?? radius;
-  return { culled: !level && whole < SMALL, casts: whole <= FAR_FIELD };
+  return { culled: !level && whole < SMALL, casts: whole <= FAR_FIELD && !words };
 }
 
 /**

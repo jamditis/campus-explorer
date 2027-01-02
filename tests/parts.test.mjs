@@ -231,3 +231,8 @@ test('instanced meshes stand together: the pass that draws the normals has one m
   const items = [plain[0], many[0], plain[1], many[1], plain[2], many[2]].map(({ object, id }) => ({ object, id, z: id, material: { id }, groupOrder: 0, renderOrder: 0 }));
   assert.deepEqual(items.sort(k.renderer.sort).map(i => i.id), [1, 3, 5, 2, 4, 6]);
 });
+test('a page of words on signs says so, and the soft shadows leave it out', () => {
+  const { scene, parts } = setup(), o = mesh(0, 0, -5, { vertexColors: false }); o.geometry.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(6), 2, true)); o.material.userData.words = true; tile(scene, parts, o);
+  const pages = []; scene.traverse(p => { if (p.userData.page) pages.push(p); });
+  assert.equal(pages.length, 1); assert.ok(pages[0].material.userData.words); assert.ok(pages[0].geometry.getAttribute('uv'));
+});

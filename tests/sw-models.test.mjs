@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 
-const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').replace(/^const BUILD = .*$/m, "const BUILD = 'b1';"), base = 'https://fixture.invalid/';
+const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), base = 'https://fixture.invalid/';
 const hash = t => createHash('sha256').update(t).digest('hex').slice(0, 12);
 
 /** A worker over empty caches. `files`: what the server has, by path. */

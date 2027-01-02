@@ -57,7 +57,8 @@ def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, free=False, raised=
     board behind it when the town is built; not letters that stand `free` before a wall.
     `wide`: the letters' width beside their own. `font`: bold and face, as for `word`.
     `raised`: how many metres thick the letters are where a photograph shows that they stand off
-    their wall: those get sides."""
+    their wall: those keep their shape and get sides. All others are drawn flat by the site build
+    (flat_words.mjs), which knows them by their material."""
     shape, long = word(text, height, **font)
     m, at, mat = wall.m, wall.at(s, z, out), wall.mats[mat]
     if not raised:
