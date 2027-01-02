@@ -37,6 +37,7 @@ stateDiagram-v2
 
 - **Fold:** another press, a step that gets less than 0.35 of its way (a wall), no ground below (the end of the model), the ground, first person, a teleport, `stop` or follow me. Each sends `glide` `{ on: false }` once.
 - **`wings.used`** holds from the first opening until the ground (`landed`): the opening beat comes once, and a fall after a glide does not drift off the model.
+- **The pose** (`viewer/avatar.js`): `soar` eases to 1 in about 0.3 s as the wings open and back as they close; `flare` to 1 while a glider sinks and is less than 0.7 m over the ground; `wingbeat` counts the beats.
 - **The view:** `hands` counts 1 s from the visitor's last turn of the view; at 0 `yaw` eases to the glider's heading. Never with reduced motion.
 
 **The camera of third person** (`place` in `viewer/player.js`): `sideFree` tells whether the seat over the shoulder is clear; when it is not, the seat moves behind the head (`side` eases to 0), and `open` is the share of the way back that is clear: smaller within about 0.2 s, larger over about a second, and its pace never jumps. While the walker moves, `soon` is the share that will be clear in 0.3 s, asked for 20 times a second, and `open` eases down to it before the wall is there. It looks again when the walker or the view moves, and four times a second at rest.
