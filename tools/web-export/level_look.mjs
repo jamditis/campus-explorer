@@ -10,7 +10,7 @@
 import { fixCat, isSeeThroughSolid, shrubPart } from '../../viewer/cat.js';
 import { ASPHALT, asphaltGain, sheetGain, fixClayRoofTone, fixTone, takesPaintLayers } from '../../viewer/tone.js';
 import { LAWN_TONE, leafGreen, ownLeaf } from '../../viewer/farview-math.js';
-import { SURFACES } from '../../viewer/surfaces.js';
+import { SURFACES, snowyRoof } from '../../viewer/surfaces.js';
 import { lampKind, litSurface } from '../../viewer/lamp-math.js';
 
 const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
@@ -40,7 +40,7 @@ export const KINDS = {
   wood: { name: 'SW_wood_cole_frame', cat: 'wood', drawn: WHITE },
   rooftile: { name: 'SW_rooftile_recreation_clay', cat: 'rooftile', drawn: WHITE },
   metal: { name: 'SW_metal_galvanised', cat: 'metal', drawn: WHITE },
-  other: { name: 'SW_rubber_service_roof_seam', cat: '', drawn: WHITE },
+  other: { name: 'SW_plastic_delta_black', cat: '', drawn: WHITE },
   grass: { name: 'SW_lawn_base', cat: 'grass', drawn: LAWN_TONE, ground: true }, // look.js gives every lawn one colour and tones it by place
   turf: { name: 'SW_turf_base', cat: 'turf', base: TURF, drawn: TURF, ground: true },
   water: { name: 'SW_water_base', cat: 'water', drawn: WATER, ground: true },
@@ -66,7 +66,7 @@ const NEVER = /^NJT_|^Bark_tree$/;
  * The look of a material on an object of the name `object`: `{ kind, drawn, metal, alpha }`, or null for one that no level shows. `drawn` is the linear
  * colour that the viewer gives it. `cards`: leaves cut out of a picture. A surface with a picture (`map`) has `drawn` as the factor on its picture's colours.
  * `kind` is a key of KINDS, `sheet:<class>` for a picture that lies on the ground, or `lit:<name>` for a surface that is
- * bright at night by its own name (`base`: the colour it shines in, `cat`: its class). `line`: a painted line; `letter`: a letter of a sign.
+ * bright at night by its own name (`base`: the colour it shines in, `cat`: its class). `roof`: it holds its snow (viewer/surfaces.js snowyRoof). `line`: a painted line; `letter`: a letter of a sign.
  */
 export function lookOf({ name, object = '', cat = '', color = WHITE, blend = false, cards = false, map = false, metal = 0, alpha = 1 }) {
   if (!name || NEVER.test(name)) return null;
@@ -88,12 +88,12 @@ export function lookOf({ name, object = '', cat = '', color = WHITE, blend = fal
   if (map && /_painted_/.test(name)) return is(`sheet:${own}`, rgb);
   if (litSurface(name)) return is(`lit:${name}`, warmed(rgb, SURFACES[own]?.warm ?? PLAIN), { base: rgb, cat: own }); // it shines in its base colour
   if (own === 'grass') return is('grass', LAWN_TONE);
-  if (own === 'asphalt') {
-    const k = map ? 1 : asphaltGain(c);
-    return is(takesPaintLayers(name) ? 'lot' : 'asphalt', warmed(rgb.map(v => v * k), SURFACES.asphalt.warm));
-  }
+  const row = SURFACES[own];
+  const k = own === 'asphalt' && !map ? asphaltGain(c) : 1, toned = warmed(rgb.map(v => v * k), row?.warm ?? PLAIN);
+  const roof = snowyRoof(name, own) && { roof: true };
+  if (own === 'asphalt') return is(takesPaintLayers(name) ? 'lot' : 'asphalt', toned, roof);
   const kind = kindOfCat[own] ?? (KINDS[own] ? own : 'other');
-  return is(kind, warmed(rgb, SURFACES[own]?.warm ?? PLAIN), { ...(kind === 'metal' && { metal }), ...(kind === 'other' && LINE.test(name) && { line: true }),
+  return is(kind, toned, { ...roof, ...(kind === 'metal' && { metal }), ...(kind === 'other' && LINE.test(name) && { line: true }),
     ...(LETTER.test(`${name} ${object}`) && { letter: true }) });
 }
 

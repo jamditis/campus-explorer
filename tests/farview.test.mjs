@@ -112,3 +112,12 @@ test('after dark built-up land glows, woods little, water and the campus\'s surr
   assert.equal(streetGlow(2, 1900), 1); assert.equal(streetGlow(-4, 1900), 0); assert.ok(streetGlow(-1, 1900) > 0.4 && streetGlow(-1, 1900) < 0.9);
   assert.equal(streetGlow(2, 500), 0, 'the campus has its own lamps');
 });
+
+test('the land round a town that is modelled reads the land cover map, and no other lawn does', () => {
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  assert.match(look, /suburb = land && \/far_lawn\/\.test\(m\.name\)/);
+  assert.match(look, /far \|\| suburb \? Promise\.allSettled/, 'it loads the map');
+  assert.match(look, /suburb \? '_canopyS' : '_canopyT'/, 'a program of its own');
+  const { bounds: { min, max } } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url))), [x0, z0, x1, z1] = FARCOVER.box, reach = 1800;
+  assert.ok(min[0] - reach > x0 && min[2] - reach > z0 && max[0] + reach < x1 && max[2] + reach < z1, 'the map covers all of it');
+});
