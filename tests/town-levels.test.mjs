@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 
 const skip = !existsSync(new URL('../tools/web-export/node_modules/meshoptimizer', import.meta.url)) && 'the export\'s node tools are not installed';
-const { LISTS, facesOf, goneAt, listsOf, near, partsOf, smears } = skip ? {} : await import('../tools/web-export/town_levels.mjs');
+const { LISTS, byRadius, facesOf, goneAt, listsOf, near, partsOf, smears } = skip ? {} : await import('../tools/web-export/town_levels.mjs');
 if (!skip) await (await import('../tools/web-export/node_modules/meshoptimizer/index.js')).MeshoptSimplifier.ready;
 
 /** Flat cells of 1 m that share no points: { P, N, C, list }; `at(x, y)` gives a cell's corner and color. */
@@ -67,4 +67,8 @@ test('a face is as wide as the strip of its area and outline', { skip }, () => {
 test('kerbs go long before a roof does, however far they run', { skip }, () => {
   const kerb = goneAt(...boxes([0, 0, 0.15, 0.15, 100])), hut = goneAt(...boxes([0, 0, 3, 3, 3])), roof = goneAt(...boxes([0, 0, 20, 8, 30])), both = goneAt(...boxes([0, 0, 0.15, 0.15, 100], [5, 5, 3, 3, 3]));
   assert.ok(kerb < 0.3, `kerb ${kerb}`); assert.ok(hut >= 1 && hut < 1.5, `hut ${hut}`); assert.ok(roof > 5, `roof ${roof}`); assert.ok(both >= hut, 'the kerbs wait for the hut in their mesh');
+});
+test('a clock goes whole: its dial and its hands both by the radius that they share', { skip }, () => {
+  for (const name of ['SW_clock_bloomfield_green_east_dial', 'CLOCK_bloomfield_green_east_hour', 'CLOCK_bloomfield_green_east_minute']) assert.ok(byRadius(name, 'stone'), name);
+  assert.ok(byRadius('BF_lamp', 'lamp_glass')); assert.ok(!byRadius('BF_kerb_1', 'kerb'));
 });

@@ -21,6 +21,7 @@ const MOVES = /^(BF_flag|CLOCK_|DOOR_)/; // what moves keeps its shape
 const GROUND = /lawn|asphalt|walk|kerb|ground|grass|paving|plaza/i; // its edge meets another mesh: it stays, so that no gap opens
 const ROWS = /fence|picket|iron|rail/i; // narrow parts close together are a dark line from far off: they stay
 const SHINES = /window|lamp|signal|glass/i; // after dark it is seen from further than its size says
+const DIAL = /^SW_clock_/; // it goes with its hands, which move, by one radius (CLOCK_R in look.js)
 const PAINT = /painted/i;  // road markings are colour on the points of the asphalt: a thin line needs them all
 const ARRAYS = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, MOST = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 
@@ -129,6 +130,8 @@ export function goneAt(index, P) {
   for (const { a, wide } of facesOf(index, P)) { least = Math.min(least, Math.max(wider(), wide / SLIM)); sum += a; big = Math.max(big, a); } // the faces before this one are few and small, this one and all after it are thin
   return Math.min(least, wider());
 }
+/** Whether the viewer hides this mesh by its radius as before, and not by `gone`: it stands in rows, shines after dark or is part of a clock. */
+export const byRadius = (name, kind) => ROWS.test(kind) || SHINES.test(kind) || MOVES.test(name) || DIAL.test(name);
 
 /** The file again with the lists in it: { glb, full, lists: triangles by level }, or null when it has them already. */
 export function withLists(u8) {
@@ -150,7 +153,7 @@ export function withLists(u8) {
         json.accessors.push({ type: 'SCALAR', componentType: wide === 4 ? 5125 : 5123, count: list.length, bufferView: json.bufferViews.length - 1 }); far.push(json.accessors.length - 1);
       });
       if (far.some(a => a !== null)) p.extras = { ...p.extras, far };
-      const gone = ROWS.test(kind) || SHINES.test(kind) ? Infinity : goneAt(index, points); if (gone < MOST_M) p.extras = { ...p.extras, gone: Math.ceil(gone * 100) / 100 };
+      const gone = byRadius(name, kind) ? Infinity : goneAt(index, points); if (gone < MOST_M) p.extras = { ...p.extras, gone: Math.ceil(gone * 100) / 100 };
     }
   });
   const all = new Uint8Array(size); let at = 0; for (const part of parts) { all.set(part, at); at += part.length; }
