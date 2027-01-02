@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { landAt, gone, viewAt, PERIOD, COPIES, SPEED, VIEW_S, INSIDE } from '../viewer/ride-loop.js';
+import { landAt, gone, viewAt, PERIOD, COPIES, SPEED, VIEW_S, INSIDE, LEAVE_S, departure } from '../viewer/ride-loop.js';
 
 const close = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} and ${b}`);
 
@@ -26,4 +26,10 @@ test('the views follow each other and begin again; the last is inside at the doo
 test('the scene needs nothing that a worker does not have', () => {
   const code = readFileSync(new URL('../viewer/ride-loop.js', import.meta.url), 'utf8').replace(/\/\*(?! glsl)[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(code, /\b(window|innerWidth|innerHeight|localStorage|matchMedia)\b|(?<!owner)(?<!\w)document\b|from ['"]three/);
+});
+
+test('a train that departure a place begins with the place alone, closes its doors on it, and gets to its speed without a jump', () => {
+  const first = departure(0); assert.deepEqual(first, { bright: 1, clear: 1, open: 1, walk: 1, metres: 0 }); const end = departure(LEAVE_S * 1000); assert.deepEqual([end.bright, end.clear, end.open, end.walk], [0, 0, 0, 0]);
+  let before = 0, speed = 0; for (let ms = 10; ms <= LEAVE_S * 1000; ms += 10) { const { metres, open, clear } = departure(ms), v = (metres - before) * 100; assert.ok(v >= speed - 1e-6 && v <= SPEED + 1e-6, `faster at ${ms} ms`); assert.ok(metres === 0 || open < 0.05, 'it stands while a door is open'); if (clear < 1) assert.ok(open < 0.05, 'the doors close on the place'); before = metres; speed = v; }
+  assert.ok(Math.abs(speed - SPEED) < 0.01);
 });
