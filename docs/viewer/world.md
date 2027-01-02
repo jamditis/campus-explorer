@@ -55,7 +55,7 @@ The solids are filed by ground cell of 32 m (`viewer/solids-math.js`), so a ray,
 
 ### The first picture
 
-A visit that opens on the start card gets the scripts, and then what it chooses (docs/STATE-MACHINES.md "Opening poster"). One that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from and, beside them on a phone, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles at the start first (`world.startIn`), then those ahead beside the levels. The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
+A visit that begins with the choice gets the scripts and the train, and then what it chooses (docs/areas/loading.md "The start"). One that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from and, beside them on a phone, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles at the start first (`world.startIn`), then those ahead beside the levels. The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
 
 Measured on 28 December 2026 in headless Chrome with the draw calls left out, the median of three visits with an empty cache:
 

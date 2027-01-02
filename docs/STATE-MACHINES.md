@@ -20,7 +20,7 @@ The mark **In flight (#n, owner)** names open work that is not on `main` yet. Th
 | [weather.md](areas/weather.md) | Time, sun and panels, the bar for sun and weather, weather |
 | [trees.md](areas/trees.md) | Trees |
 | [trains.md](areas/trains.md) | Trains, ambient sound |
-| [loading.md](areas/loading.md) | Tile loading, opening poster, loading overlay, parts and pages, detail levels, offline cache |
+| [loading.md](areas/loading.md) | Tile loading, the start with its choice and its train, loading overlay, parts and pages, detail levels, offline cache |
 | [drawing-speed.md](areas/drawing-speed.md) | The first step of a visit and the order of its files |
 | [frames.md](areas/frames.md) | Frame loop |
 | [town.md](areas/town.md) | Town build |
