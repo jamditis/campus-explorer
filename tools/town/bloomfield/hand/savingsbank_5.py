@@ -1,6 +1,6 @@
 """The old savings bank on Broad Street: large, of tan brick, its north side blank but for big
 raised letters, its front a wide flat frame of grey-tan stone round two fields of green glass, with
-a navy sign band between them (seen in the street in October 2026, from the road in December). The
+a dark sign band between them (seen in the street in October 2026, from the road in December). The
 kit draws the walls from its look (looks/0_-3.json), here are the front, the letters and the back:
 the grey stair and lift tower at its left corner with the low entry before it, the light slot, the
 mast on the roof. UNVERIFIED: the letters' size, place and colour, the sizes at the back."""
@@ -19,7 +19,7 @@ ID = "786603396"
 INKS = {
     # painted: the kit's glass takes the sky's grey, the real panes stay green
     "green": looks.paint("#3a6a5a"), "deep": looks.paint("#1c3a36"),
-    "light": looks.paint("#548d7c"), "navy": looks.paint("#1f3560"),
+    "light": looks.paint("#548d7c"), "band": looks.paint("#3a3d42"),
     "white": looks.paint("#f1f0ea"), "steel": looks.paint("#5d6f69", "metal"),
 }  # fmt: skip
 
@@ -98,11 +98,11 @@ def front(w, z):
 
     field(0.25, 4.7, [(0.25, 2.55, "deep"), (2.55, 4.7, "green")], 8)
     field(6.45, 11.3, [(6.45, 8.0, "green"), (8.0, 9.4, "deep"), (9.4, 11.3, "light")], 6)
-    w.slab(a - 0.1, b + 0.1, z + 4.85, z + 6.25, 0.3, "navy")
+    w.slab(a - 0.1, b + 0.1, z + 4.85, z + 6.25, 0.3, "band")
     for h in (4.78, 6.2):  # the white edges stand out like thin shelves
         w.slab(a - 0.35, b + 0.35, z + h, z + h + 0.12, 0.5, "white")
-    letters.write(w, "Provident", 0.62, mid - 0.9, z + 5.25, "white", 0.32, bold=False)
-    letters.write(w, "BANK", 0.42, mid + 2.35, z + 5.25, "white", 0.32, bold=False)
+    letters.write(w, "PROVIDENT", 0.5, mid - 0.95, z + 5.25, "white", 0.32, bold=False)
+    letters.write(w, "BANK", 0.5, mid + 2.35, z + 5.25, "white", 0.32, bold=False)
     # the door stands at the far left, in a strip of grey and white panels under a thin white shelf
     w.slab(a - 0.08, a + 2.7, z + 0.02, z + 3.1, 0.09, "steel")
     w.slab(a - 0.08, a + 2.9, z + 3.1, z + 3.24, 0.7, "white")
