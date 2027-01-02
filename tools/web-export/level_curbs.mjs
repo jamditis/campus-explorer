@@ -105,7 +105,7 @@ async function leftovers() {
 }
 
 // the curbs, and the ground, stairs and walls near them
-const curbs = [], where = new Set(), cell = (x, y) => `${Math.floor(x / 8)} ${Math.floor(y / 8)}`;
+const curbs = [], where = new Set(), cellAt = (i, j) => (i + 5e5) * 1e6 + j + 5e5, cell = (x, y) => cellAt(Math.floor(x / 8), Math.floor(y / 8));
 for (const f of files) for (const { node, prim, what } of prims(await io.read(`${dir}/${f}`))) if (what === 'curb' || what === 'cover') {
   const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray());
   if (what === 'curb') curbs.push(T);
@@ -113,7 +113,7 @@ for (const f of files) for (const { node, prim, what } of prims(await io.read(`$
 }
 const byCurb = t => {
   const [x0, x1, y0, y1] = [0, 1].flatMap(k => [Math.min(t[0][k], t[1][k], t[2][k]), Math.max(t[0][k], t[1][k], t[2][k])]);
-  for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (where.has(`${x} ${y}`)) return true;
+  for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (where.has(cellAt(x, y))) return true;
   return false;
 };
 const nearCurb = t => small(t) && byCurb(t);
@@ -224,6 +224,9 @@ const cutAt = (p, n) => {
   return -Math.max(least - 0.02, 0.01);
 };
 for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p, len] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, half: len / 2, cut: strip ? cutAt(p, n) : 0, top: p[2] - high * (1 - kept(...p)), z: p[2] });
+// the 2 m squares with such a cap in them or beside them: far from all of them nothing is at a curb
+const capped = new Set(), two = (x, y) => cellAt(Math.floor(x / 2), Math.floor(y / 2));
+for (const row of caps.rows.values()) for (const l of row.values()) for (const [x, y] of l) for (const dx of [-2, 0, 2]) for (const dy of [-2, 0, 2]) capped.add(two(x + dx, y + dy));
 let up = 0, metres = 0;
 for (const [p, len, n, front, back, strip] of sides) {
   const rise = Math.max(0, front + (p[2] - front) * kept(...p) - LIP - back);
@@ -254,6 +257,7 @@ function inset(x, y, z) {
 // from the sample beside it, covered: not past the curb's end, n, top, strip, front: metres toward the road from the cut }
 function beside(x, y, z, r = 0.6, road = false) {
   let best = r, at = null;
+  if (!capped.has(two(x, y))) return at;
   for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5 && (c.strip || !road)) {
     best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip, n: c.n };
     at.front = at.out - c.cut;
