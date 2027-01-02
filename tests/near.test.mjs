@@ -45,6 +45,13 @@ test('tiles load by the metres that brought them here: from the eye or from the 
   const at = t => order.indexOf(tiles[t]); assert.ok(at(1) < at(6), 'beside the eye before what is two squares past the place ahead'); assert.ok(at(3) < at(1)); assert.ok(at(5) < at(1), 'as near each: ahead first');
 });
 
+test('for a walker the files whose own meshes lie ahead come first, in the order of the way, and then the rest of the square', () => {
+  const file = (name, box, more = {}) => ({ file: name, center: [0, 0], box, ...more }), behind = file('behind.glb', [-60, -70, 60, -50]), next = file('next.glb', [-60, 90, 60, 120]), then = file('then.glb', [-60, 125, 60, 160]), leaves = file('leaves.glb', [-60, 90, 60, 120], { late: true }), plain = { file: 'plain.glb', center: [0, 0] };
+  const tiles = [leaves, then, plain, behind, next], rank = new Map(tiles.map(t => [t, t.late ? 0.5 : 0])), names = walker => loadOrder(tiles, rank, { x: 0, z: 85 }, { x: 0, z: 1 }, walker).map(t => t.file);
+  assert.deepEqual(names({ x: 0, z: 50 }).slice(0, 2), ['next.glb', 'then.glb']); assert.equal(names({ x: 0, z: 50 }).at(-1), 'leaves.glb');
+  assert.deepEqual(names(null).slice(0, 2), ['then.glb', 'plain.glb'], 'in flight and from above the squares say it');
+});
+
 test('the tiles of a square come and go together, by its nearest cell, wherever each of them lies', () => {
   const square = plot(0, 0), [a, b, c] = ['a.glb', 'b.glb', 'leaves.glb'].map((file, i) => tile(i, 0, { file, square, late: i === 2 })), at = x => ({ x, z: 0 });
   assert.equal(choose([a, b, c], at(-190)).want.size, 3); assert.equal(choose([a, b, c], at(-210)).want.size, 0); assert.deepEqual(files(choose([a, b, c], at(-210), { here: [b] }).want), ['b.glb'], 'past the ring nothing new comes');

@@ -96,6 +96,17 @@ def entrance(plan):
     return out
 
 
+def notices(plan):
+    """Sheets of paper on the glass of the library's doors. The photographs show some at each visit,
+    never the same ones: these are blank."""
+    e = plan["entrance"]
+    f, (wide, high), glass = Front("east", e["u"]), e["sheet"], e["back"] + 0.05
+    return [
+        f.box((s, s + wide), (glass - 0.02, glass + 0.02), (z, z + high), "fascia")
+        for s, z in e["notices"]
+    ]
+
+
 def side_door(plan):
     """The grey door between the court and the south block, in a frame on the wall."""
     d = plan["side_door"]
@@ -232,4 +243,5 @@ def parts(plan):
     out.append(("_columns", [("round pole", round_), ("pole", ends)], []))
     made = [*entrance(plan), *side_door(plan)]
     out.append(("_entrance", list(shell(made).items()), []))
+    out.append(("_door_notices_UNVERIFIED", list(shell(notices(plan)).items()), []))
     return out
