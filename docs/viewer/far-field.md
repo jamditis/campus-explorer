@@ -8,6 +8,21 @@ What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile load
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
 without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
+## One far country for both places
+
+Bloomfield lies 7 km south of the campus in the same frame, so New York, the plain and the far land are the same for both places. They come with the campus's
+tiles (`skyline.glb`, `plain.glb`, and `BD_farfield_3DEP_ortho` out of `context.glb`) and hang in a group of their own, `horizon` (`viewer/horizon.js`), which stays in view when `away.js` hides the
+campus. They keep the haze, the light and the night of the campus.
+
+- **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that land (a box with round corners) are left out while the town is shown. The far land goes on a
+  cell under the town's edge: it lies 1 to 8 m lower there, so no gap opens and none of it comes through. Back on the campus the lists of corners are those of the files.
+- **Land that only the town sees.** The far land ends 1.4 km west of the campus and has a hole where the campus stands. `viewer/horizon-bloomfield.json` (15 kB) closes both with a net of
+  heights from the USGS 3D Elevation Program, 300 m wide near the two places and 2 km far out, with the Watchung ridges west of the town (`tools/town/horizon.py`). It wears the material of the far land, comes with the first trip, and lies 6 m lower,
+  under the edges of what is there. The campus itself is land without its buildings in that view.
+- **Coming in.** Who opens a link into the town can be there before the far country: `world.bringHorizon()` asks for its three files when the town's squares are in or have failed three times, and for nothing else of the campus. A file that fails is asked for again after its wait, and the net on the next visit.
+  With data saver on, such a visitor sees the town without the far country: loading rests there.
+- **Limits.** The rows and buildings of the plain were chosen for the eye on the campus (`tools/skyline/plain.py`, `EYES`), so the plain has fewer of them as seen from the town.
+
 ## The town's lakes
 
 `tools/web-export/lakes.json` holds Cedar Grove Reservoir and the pond west of Clove Road: their outlines from OpenStreetMap, their levels from
@@ -72,7 +87,15 @@ and of the far houses:
   Bloomfield lies outside the map: its lawns are `LAWN_TONE`, the map's open land as it is drawn near the camera. Near the camera soft patches some
   8 m wide lie on them, lush to sun-dried, and on medium and high clover and thin places a metre or two wide
   (`wrLawn`, `viewer/wear-math.js`; UNVERIFIED, set by eye). They come from noise by position, read no picture and are gone by 600 m.
-  The canopy map is read only past 150 m, where its crowns show, or while leaves lie on the ground.
+  On the full profile at Medium and High the blades near the feet (`viewer/scenery.js`, `tuft-math.js`) stand on its lawns as on those of the campus.
+  The canopy map is read only past 150 m, where its crowns show.
+  **Where the viewer draws the trees, none are painted.** The map's cells are 60 m wide: on a slope with trees of its own, seen through a long lens, its bare
+  crowns of winter lay on the grass as soft grey-brown blobs and as slabs with a sharp edge. `treeChart` (`viewer/tree-chart-math.js`, counted in a worker)
+  charts the trees that stand, of the campus or of the town that is shown, in one picture of two numbers a spot (1024 to a side, 512 on the lite profile): how closely
+  the crowns stand, and how far all trees there are drawn. That ends over 35 m, from 25 m past the last tree on, and there the painted crowns come in. They come back from 2,080 m from the camera on too, since no tree of the campus is drawn past 2,600 m (`FAR` in `trees.js`). On the full profile the trees of the land round
+  the campus count too. On lite, which draws a share of them, they only shed their leaves. `trees.js` asks for a new chart when other trees stand.
+  **Leaves on the ground** lie under those trees and as far as the wind takes them, 9 m past 1.45 times the crown (UNVERIFIED). Under a closed wood they cover the floor, round a tree that stands alone
+  they are thin. Their edge is broken by noise of 9, 2.3 and 0.4 m, each gone before a pixel is as wide as it.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);

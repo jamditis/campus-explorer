@@ -12,6 +12,7 @@ const PAVED = /pav|walk|path|plaza|platform|terrace|steps/i; // materials of the
 const WALK = /walk|paver|terrace|^SW_concrete_(base|worn_base|[\da-f]{6})$/i; // what a street's sidewalk is made of
 const CLOSE_M = 40; // metres from its street: a house farther back has a drive of its own
 const BRIDGE = /road|asphalt|walk|lane|bridge|SW_coat/i, ROOF = /roof|rubber/i; // the top of a bridge is a way, not a roof (a roof can be of asphalt, or have a walkway's mats)
+const WAY = /platform|station|track|ballast|walk_squares/i; // a station's floors, stairs and tracks, and a sidewalk: a way that goes on under what is over it
 const NEAR_M = 3.3; // metres: before an address on a narrow walk a little less will do, so that the eye stays on its own front
 const SEEN_M = 24; // metres: from no farther away than this
 const STEP_M = 2, FAR_M = 60, BEARINGS = 24;
@@ -133,10 +134,11 @@ export function createLanding(app) {
     }
     return null;
   }
-  /** Before a building's known door (an entrance with `out` in the town's paths): a few metres out on the side it faces, looking at it; on paving where there is a spot. */
+  /** Before a building's known door (an entrance with `out` in the town's paths): the spot `from`, where one is set by hand; else a few metres out on the side it faces, on paving where there is a spot. Looking at the door. */
   function* doorway(place) {
     const known = graph()?.entrances.get(place.osm)?.find(e => e.out); if (!known) return null;
     const [x, z] = known.door, [ox, oz] = known.out, below = storey(place.floor); let other = null;
+    if (known.from) return { x: known.from[0], z: known.from[1], face: { x, z } }; // trees are no walls to `seen`, so a person chose it
     for (const m of DOOR_M) for (const turn of DOOR_TURNS) {
       yield; const c = Math.cos(turn), s = Math.sin(turn), px = x + (ox * c - oz * s) * m, pz = z + (ox * s + oz * c) * m;
       if (!seen(px, pz, x, z, { below }) || ray(px, world.groundsAt(px, pz)[0] + EYE, pz, x - px, z - pz, m) < Math.min(CLEAR_M, m)) continue;
@@ -167,6 +169,11 @@ export function createLanding(app) {
   function stands(x, y, z) {
     const floor = world.groundAt(x, z, y === null ? null : y + UNDER); return floor !== null && (inRoom(x, floor, z) || !shutIn(x, floor, z, solid, { wide: world.groundsAt(x, z)[0] > floor + 2 ? 2 : 1 }));
   }
+  /** Whether (x, y, z), a spot with something over it, is on a public way that passes there: a platform under its roof, a track or a sidewalk under a bridge. Under a house or a hall it is not. */
+  function passes(x, y, z) {
+    const mat = h => [].concat(h?.object?.material)[0]?.name ?? '', on = world.raycast(_eye.set(x, y + 0.5, z), _to.set(0, -1, 0), 1);
+    return (WAY.test(mat(on)) || WAY.test(world.topAt(x, z)?.mat ?? '')) && stands(x, y, z);
+  }
   /** Put the walker down for (x, z), a spot somebody pointed at: on a building's own floor where it has one (rooms-math.js standY), else by the rule. Resolves as player.teleport. */
   async function go(x, z) {
     const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null;
@@ -181,5 +188,5 @@ export function createLanding(app) {
     const kept = prev?.side === undefined ? null : await inPieces(front(x, z, { toward: prev.side })), at = keepAim(kept, next, x, z);
     return { ...at, side: Math.atan2(at.x - x, z - at.z) };
   }
-  return { here, spot, stands, go, aim, bring };
+  return { here, spot, stands, passes, go, aim, bring };
 }

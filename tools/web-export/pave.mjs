@@ -45,6 +45,10 @@ export const ISLAND = 0.9;
 const RAISED = /^SW_ground_raised_/; // a sheet of raise_ground.mjs: its heights are set, so it is not terrain
 const CELL = 2; // metres: the paving index's grid
 const cellKey = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CELL) + 1e5;
+// a cell with more triangles than MANY is asked through a finer grid of its own, PARTS by PARTS, built at the first question after the last triangle came. A triangle
+// lies in each part that its plan box meets, SPARE metres wider, so that rounding loses none: the answers are those of the whole cell, in the same order
+const MANY = 24, PARTS = 8, SPARE = 0.001, NONE = [];
+const part = v => { const p = Math.floor((v / CELL - Math.floor(v / CELL)) * PARTS); return p < PARTS ? p : PARTS - 1; };
 
 // the scripted builds' ground paving, by its mesh: the exporter gives equal materials one name, so a walk's edging in the
 // colour of the wall beside it comes out as "wall"
@@ -118,6 +122,8 @@ export class TopIndex {
     this.label = [];
     this.cells = new Map();
     this.f = new Float64Array(12 * 1024); // per triangle, for at(): four edge differences, d, c's x and y, the three heights
+    this.parts = new Map(); // a full cell's list -> its parts (split)
+    this.from = this.to = 0;
     this.full = null; // meets(): counts of the cells that hold a triangle, summed over x and y; built when asked, dropped by add()
   }
 
@@ -147,6 +153,28 @@ export class TopIndex {
     return true;
   }
 
+  /** The triangles that can lie over plan point (x, y), in the order they came: a list, which has them from `from` up to `to`. */
+  over(x, y) {
+    const l = this.cells.get(cellKey(x, y)); this.from = 0; this.to = l ? l.length : 0;
+    if (this.to <= MANY) return l ?? NONE;
+    let fine = this.parts.get(l); if (!fine || fine[0] !== l.length) this.parts.set(l, fine = this.split(l, Math.floor(x / CELL) * CELL, Math.floor(y / CELL) * CELL));
+    const p = 1 + part(x) * PARTS + part(y); this.from = fine[p]; this.to = fine[p + 1];
+    return fine;
+  }
+  /** The parts of a full cell in one typed array, for there are a hundred thousand such cells: how many triangles it held, where each part begins, where the last one ends, then the triangles. */
+  split(l, x0, y0) {
+    const to = (v, from) => Math.min(PARTS - 1, Math.max(0, Math.floor((v - from) / CELL * PARTS))), { min, max } = Math, N = PARTS * PARTS, box = new Uint8Array(4 * l.length), count = new Uint32Array(N);
+    l.forEach((i, k) => {
+      const [a, b, c] = this.t[i], i0 = to(min(a[0], b[0], c[0]) - SPARE, x0), i1 = to(max(a[0], b[0], c[0]) + SPARE, x0), j0 = to(min(a[1], b[1], c[1]) - SPARE, y0), j1 = to(max(a[1], b[1], c[1]) + SPARE, y0);
+      box[4 * k] = i0; box[4 * k + 1] = i1; box[4 * k + 2] = j0; box[4 * k + 3] = j1;
+      for (let u = i0; u <= i1; u++) for (let v = j0; v <= j1; v++) count[u * PARTS + v]++;
+    });
+    const out = new Int32Array(N + 2 + count.reduce((a, b) => a + b, 0)), next = new Uint32Array(N); out[0] = l.length;
+    for (let p = 0, at = N + 2; p <= N; p++) { out[p + 1] = at; if (p < N) { next[p] = at; at += count[p]; } }
+    for (let k = 0; k < l.length; k++) for (let u = box[4 * k]; u <= box[4 * k + 1]; u++) for (let v = box[4 * k + 2]; v <= box[4 * k + 3]; v++) out[next[u * PARTS + v]++] = l[k];
+    return out;
+  }
+
   /** The top height at plan point (x, y), or null where there is none. */
   top(x, y) {
     return this.at(x, y)[0];
@@ -155,8 +183,9 @@ export class TopIndex {
   /** Every [height, label] at plan point (x, y), in no order. */
   all(x, y) {
     const out = [], f = this.f;
-    for (const i of this.cells.get(cellKey(x, y)) ?? []) {
-      const o = 12 * i, d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6];
+    const l = this.over(x, y);
+    for (let k = this.from; k < this.to; k++) {
+      const i = l[k], o = 12 * i, d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6];
       const wa = (f[o] * px + f[o + 1] * py) / d, wb = (f[o + 2] * px + f[o + 3] * py) / d, wc = 1 - wa - wb;
       if (wa >= 0 && wb >= 0 && wc >= 0) out.push([wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9], this.label[i]]);
     }
@@ -165,11 +194,11 @@ export class TopIndex {
 
   /** [height, label] of the top triangle at plan point (x, y); [null, null] where there is none. */
   at(x, y) {
-    const l = this.cells.get(cellKey(x, y));
-    if (!l) return [null, null];
+    const l = this.over(x, y);
+    if (this.from === this.to) return [null, null];
     let best = null, label = null;
     const f = this.f;
-    for (let k = 0; k < l.length; k++) {
+    for (let k = this.from; k < this.to; k++) {
       const i = l[k], o = 12 * i, d = f[o + 4];
       if (!d) continue;
       const px = x - f[o + 5], py = y - f[o + 6];

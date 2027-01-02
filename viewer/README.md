@@ -22,6 +22,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/blocks.js` | The ground paint of a phone in the format of its graphics chip (ETC2): which devices take it, the file, and the texture that shows it |
 | `viewer/scenery.js`, `trees.js` | Which tree stands where and what draws of it (grown mesh near, card far), land cover, grass tufts near the camera. The cards' pictures (`viewer/treecards*`) are baked by `tools/treebake/bake.mjs` |
 | `viewer/growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaf-math.js`, `leaves.js` | The campus's trees, grown in a worker after the first view: each species' wood, its leaves or needles, their light and sway, and the same trees bare in snow (docs/VIEWER.md "Trees and shrubs") |
+| `viewer/trunks-math.js` | The trunks that stop a walker: a circle for each tree from its record, and the ways round it |
 | `viewer/trees-find.js`, `treecards.js`, `treelod-math.js` | The trees out of a tile's file as records (place, kind, height, width); their cards with the light on them; where mesh and card change over |
 | `viewer/season-math.js` | Pure. The trees, the woods beyond and the lawns by the day that is shown; `?season=0` and a link give summer |
 | `viewer/shrubs.js` | The leaves on the shrubs and hedges of the tiles, near the eye |
@@ -30,7 +31,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/draw-count.js` | The triangles of a whole frame, all its passes together, for the stats line |
 | `viewer/beacons.js` | The TV tower's red obstruction lamps at night and in thick weather, some of them flashing (UNVERIFIED which) |
 | `viewer/signals.js`, `signals-math.js` (pure) | Traffic lights, walk signals and flashing lights of Bloomfield lit after dark and in thick weather, steady, all in one draw call |
-| `viewer/player.js` | Fly and walk movement and collision; a walker wedged 2 s goes back to its last open spot (`unstick-math.js`); one in the box of a parked car goes to the nearest free ground (`createBoxes` in `props-math.js`) |
+| `viewer/player.js` | Fly and walk movement and collision; a walker who is wedged or in a pocket of the model goes back to an open spot (`unstick-math.js`); one in the box of a parked car goes to the nearest free ground (`createBoxes` in `props-math.js`) |
 | `viewer/avatar.js`, `avatar-math.js` (pure), `screech.js`, `models/walkers/` | The walking character of third person, loaded with the first walk: clips mixed by the metres it goes, feet that find their ground, a choice of three; `screech.js` is what only Screech does; made by `tools/walker/` |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/flags.js`, `flags-math.js` | The flags in the wind of the weather (the airport's own under the actual weather): one mesh a tile, laid by the vertex shader; `BUILT` follows `furniture.py` `flag_cloth` |
@@ -54,10 +55,11 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the schedule of the day and Montclair's clock, with "Watch" in the menu; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |
 | `viewer/service.js` (pure), `service.json`, `live-trains.js` | Which trains stop at the station on each date, from NJ Transit's open schedule by `tools/places/build_trains.py` (run it again for a new schedule; it writes `bloomfield-trains.json` too), and how late they are, from the relay in `tools/live-trains` once its address is set |
 | `viewer/away.js` | Another place in the campus's scene (Bloomfield): the campus hidden and held, the other place's ground, trees, lamps, clocks and limits, and the way back |
+| `viewer/horizon.js`, `horizon-math.js` (pure), `horizon-bloomfield.json` | The far country that Montclair and Bloomfield share: the land out to 29 km, the plain before New York and the city's towers, in a group that neither place hides; the land of the town is left out of it. The JSON file is a net of heights for the land that only the town sees (`tools/town/horizon.py`) |
 | `viewer/far-lists.js` | Lighter triangle lists for what is far away in Bloomfield: a mesh is drawn with the lightest list whose error is under a pixel (`tools/web-export/town_levels.mjs` makes them) |
 | `viewer/town-squares.js` | Pure: which squares of Bloomfield are in, which comes next, and the lines that bring them, with their waits after a failure |
 | `viewer/bloomfield.js`, `bloomfield-math.js`, `town-trains.js` (pure), `bloomfield.json`, `bloomfield-trains.json`, `models/bloomfield/` | Bloomfield: from the pictures in the menu, the start card or the search; squares of the map, those round the visitor first; NJ Transit's trains of the day at its two stations |
-| `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
+| `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings and the places outdoors with things on them in both places: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
 | `viewer/cards.js`, `cards-math.js`, `chime-math.js` (pure), `card-art.js`, `card-held.js`, `card-view.js`, `card-stack.js`, `card-type.js`, `cards.json`, `card-type.json`, `models/kit/cards/`, `models/kit/fonts/` | The cards that lie in the small rooms: the pick-up, the card in front of the eye (`card-held.js` draws it, in the hand of the visitor's character, `models/walkers/hand-*.glb`, `card-view.js` has its text and buttons), the pile of the found ones, the type (`tools/kit/fonts.py`), glint, hum and chime; the found ids are kept on the device (`campus-cards`) |
 | `viewer/props.js`, `props-math.js` (pure), `kit.json`, `models/kit/` | The street kit: lamps, benches, signs, parked cars, poles, bushes, drawn as instances where a square's `propList` says; made by `tools/kit/` |
 | `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
@@ -81,13 +83,14 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
-| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |
+| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from; and whether a mesh is big enough on the screen to be drawn |
 | `viewer/farview-math.js` | Pure. Where the far view's maps lie in the viewer frame, how a cover share becomes crowns, and the far ground's colours |
 | `viewer/house-windows.js` | Lays the grid of windows (`house-math.js`) on a mesh of bare walls, for the wall's shader: the campus's far houses and the land past Bloomfield |
 | `viewer/crest.svg` | The university's crest: the icon file of montclair.edu, unchanged (README.md "Licence"). Never redrawn or recoloured |
 | `viewer/sky-math.js` | Pure. Sidereal time, star coordinates to the local horizon, the moon's position and phase, star colour |
 | `viewer/pose-math.js` | Pure. Where a move to a place ends: target on the ground, camera above the ground or roof under it |
 | `viewer/flight-math.js` | Pure. The soft flight limit around the campus |
+| `viewer/tree-chart-math.js` | Pure. The chart of the trees that are drawn: where leaves lie, and where the ground needs no painted crowns |
 | `viewer/trees-math.js` | Pure. What a tile's file says of a tree as one record; far-field trees grouped in ground cells |
 | `viewer/pick-math.js` | Pure. How far past the edges of the picture a pick of trees looks, more the way the camera turns, and until when it holds |
 | `viewer/tuft-math.js` | Pure. The grass tufts near the camera: each at a place of its own in the world, what is known of the ground there |
@@ -104,7 +107,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/cinema-math.js` | Pure. The film's shots made from the campus data, poses, the train, idle gate, restore |
 | `viewer/shot-math.js` | Pure. A planned camera move: splines walked by length, eased speed, lenses; the teaser uses it too |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, `shot`, `house`, ...) | Pure logic, unit tested in `tests/` |
-| `viewer/fetching.js`, `hold.js` | Downloads of tiles (stall limit, retries); what waits until the first view is done on the lite profile |
+| `viewer/fetching.js`, `hold.js` | Downloads (stall limit, retries; `bring` for what nobody asks for twice); what waits until the first view is done on the lite profile |
 | `viewer/fit.js`, `bitmap.js`, `canvas-texture.js`, `compile.js` | Texture size limits for phones; images decoded before their first draw; small textures drawn on a canvas; shader compiles that always settle |
 | `viewer/sky.js`, `stars.json` | The night sky: bright stars and the moon where they are |
 | `viewer/startup-profile.js`, `startup-error.js` | Picks the startup profile without identifying the device; the error when the renderer cannot start |

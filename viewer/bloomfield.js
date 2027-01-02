@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
+import { FINE, beginWith, campusReady, covers, eyeFrom, heightsOf, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
@@ -12,13 +12,13 @@ import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
 import { STOPS } from './ride-math.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
-import { createSmallRooms } from './smallrooms.js';
 import { bringSquares, createSquares, ROUND } from './town-squares.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
 const HOME_MS = 5, RUSH_MS = 50; // ms of work between two pictures for the campus on its way back: while the film plays, and behind the still picture at its end
+const REACH = 1800; // m from the town to the end of its own far country (tools/town/far.py)
 const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles of the campus
 
 /** `away`: another place in the campus's scene (away.js). */
@@ -73,13 +73,12 @@ export function createBloomfield(app, { away }) {
   const once = (url, { onBytes = () => {}, ...how } = {}) => { let came = 0; return fetchBytes(url, { ...how, onBytes: n => { came += n; onBytes(n); } }).catch(e => { onBytes(-came); throw e; }); };
   const bytes = (url, how) => once(url, how).catch(() => once(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
-  /** The town's own data, once: where its squares lie, and its trains. */
-  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
-  /** The rooms behind its doors. The town does not wait for their list: until it is in, the doors stay shut. After a failure the next visit asks again. */
-  const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = app.smallRooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
+  /** The town's own data, once: where its squares lie, its trains and the land round it. After a failure the next visit asks again. */
+  const know = how => (known ??= read(how).then(() => { if (!meta.net) known = null; }, e => { known = null; throw e; })); let known = null;
   async function read(how) {
-    const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
-    meta = town; meta.far.wide = true; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
+    const wide = json('horizon-bloomfield', how).catch(e => { console.warn(e); return null; }); // this visit does without
+    const [town, service, net] = await Promise.all([...['bloomfield', 'bloomfield-trains'].map(f => json(f, how)), wide]), { routes } = parseTracks(town); // its trains (trains.js visit)
+    meta = town; meta.far.wide = true; meta.net = net; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
   }
 
   /**
@@ -90,7 +89,7 @@ export function createBloomfield(app, { away }) {
     const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], came: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
     const inTurn = behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
-      const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
+      const data = know(how); app.bringSmallRooms(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && covers(meta.ground, f, spot.x, spot.z); // where the visitor will stand; any other that fails comes later (follow)
@@ -133,7 +132,8 @@ export function createBloomfield(app, { away }) {
         for (const square of squares.left) if (!square.wide) lay(square, lawn);
         app.trains?.visit(line); follow(squares, my);
       };
-      await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
+      const { low, usual } = heightsOf(meta.ground), { min, max } = meta.bounds;
+      await away.enter({ id: 'bloomfield', ...meta, bounds: { min: [min[0], low, min[2]], max }, usual, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, land: { x0: min[0], z0: min[2], x1: max[0], z1: max[2], reach: REACH }, placed, stand }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
@@ -149,7 +149,7 @@ export function createBloomfield(app, { away }) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (covers(meta.ground, f, app.player.position.x, app.player.position.z)) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: plant,
+      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (covers(meta.ground, f, app.player.position.x, app.player.position.z)) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: () => { if (squares.settled) app.world.bringHorizon(); return plant(); },
     });
     squares.onAsk(more);
   }
@@ -182,5 +182,5 @@ export function createBloomfield(app, { away }) {
     if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
     app.invalidate();
   }
-  return { go, leave, know, get busy() { return busy; }, get rooms() { return rooms; } };
+  return { go, leave, know, get busy() { return busy; } };
 }

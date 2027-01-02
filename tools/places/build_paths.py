@@ -555,10 +555,13 @@ def regrade(nodes, edges, n, heights: Heights) -> None:
 
 def door_entrance(osm: str, node: int, door: dict) -> dict:
     """The entrance at a known door. Where the list also says which way the door faces (`out`),
-    the door goes with it, and the viewer can stand a visitor before it (viewer/landing.js)."""
+    the door goes with it, and the viewer can stand a visitor before it (viewer/landing.js).
+    `from` is the spot to stand on, for a door that a tree hides from the usual ones."""
     entrance = {"osm": osm, "node": node, "mapped": True}
     if "out" in door:
         entrance |= {"door": [door["x"], door["z"]], "out": door["out"]}
+        if "from" in door:
+            entrance["from"] = door["from"]
     return entrance
 
 

@@ -12,8 +12,8 @@ import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync,
 import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { LOST, ROOT, again, checkChrome, serve } from './lib.mjs';
-import { LOCK, QUIET, SLOTS, hold, pressure, takeSlot } from './slot.mjs';
+import { LOST, ROOT, again, checkChrome, drawsOn, renderNode, serve, shot } from './lib.mjs';
+import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, TURN, hold, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -25,8 +25,9 @@ const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), af
 const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), askedGpu = bool('--gpu'), software = bool('--software'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
 const slow = Number(flag('--slow', '1')), line = flag('--line')?.split(',').map(Number) ?? null; // a slower processor and line, through the debugging protocol
-// on WSL with Windows interop (Legion, a4000) the browser runs on the GPU unless --software; `gpu` is settled after the lock
-let gpu = askedGpu || (!software && existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'));
+// on WSL with Windows interop (Legion, a4000) and on Linux with a graphics card (halo) the browser runs on it unless --software; `gpu` is settled after the
+// lock, for the whole run: a before and its after are always drawn by the same one
+let gpu = askedGpu || (!software && (existsSync('/proc/sys/fs/binfmt_misc/WSLInterop') || Boolean(drawsOn())));
 const minutes = Number(flag('--timeout', '60')), stallMin = Number(flag('--stall', '15')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
 const [posesFile, outArg] = args;
 if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
@@ -114,9 +115,9 @@ async function killAll(why, code) {
   cleanup();
   process.exit(left.length ? 1 : code);
 }
-let hardStop = null;
+let hardStop = null, budget = minutes * 60000, started = 0; // the limit counts the time in a slot, over all turns; not the time in line
 /** The time limit counts from here. The wait in the line for a browser slot has none: the order does it. */
-function startLimit() { clearTimeout(hardStop); hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), minutes * 60000); }
+function startLimit() { clearTimeout(hardStop); started = Date.now(); hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), budget); }
 startLimit();
 for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => killAll(`${sig}: killed the browser and everything this run started`, code));
 
@@ -134,13 +135,15 @@ function run(cmd, argv, opts = {}) {
 const timing = poses.some(p => p.frametime);
 let workDir = null, gpuDir = null;
 function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
+let giveBack = null, since = 0; // the slot, and when this turn in it began (slot.mjs TURN)
 /** Pictures take one of the machine's slots. A run with a frame time has the machine alone, and starts once nothing else there waits for a processor. */
-async function browserSlot() {
-  const what = timing ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
+async function browserSlot(alone = timing) {
+  const slots = gpu ? SLOTS : SOFT_SLOTS, what = alone ? 'the machine alone, to measure frame times' : `one of ${slots} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
-  clearTimeout(hardStop); await takeSlot({ alone: timing, holders: lockHolders }); startLimit(); clearTimeout(wait);
-  if (!timing || !(pressure() > QUIET)) return;
+  clearTimeout(hardStop); if (since) budget -= Date.now() - started; giveBack = await takeSlot({ alone, slots, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
+  const used = mayStart(); if (used) await killAll(`no browser starts here now: ${used}`, BUSY); // somebody works at this machine: what is finished stays, remote.sh takes the rest elsewhere
+  if (!alone || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
   while (pressure() > QUIET) await new Promise(r => setTimeout(r, 2000)); // the kernel makes the number new every 2 s
@@ -258,23 +261,9 @@ function asUser() {
 const GPU_PLAYWRIGHT = '1.65.1'; // the version CI's viewer-smoke job uses
 const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
-// Windows programs start through the WSL session socket that WSL_INTEROP names. A detached job (jawn-ops fleet run
-// --detach) inherits the socket of the wsl.exe session that started it, which closes when that session ends; the
-// sockets of the sessions still open under /run/WSL work. Use the first that answers `ask`, and keep it in this
-// process's environment, so node.exe and taskkill.exe go through it too.
-function windowsSession(ask) {
-  let sockets = [];
-  try { sockets = readdirSync('/run/WSL').filter(f => f.endsWith('_interop')).map(f => `/run/WSL/${f}`); } catch { /* no WSL session folder */ }
-  const own = process.env.WSL_INTEROP;
-  for (const socket of [own, ...sockets.filter(s => s !== own)]) {
-    if (socket) process.env.WSL_INTEROP = socket;
-    try { return ask(); } catch { /* this session's socket is closed */ }
-  }
-  throw new Error(`--gpu: no WSL session socket starts Windows programs (WSL_INTEROP ${own ?? 'unset'}, ${sockets.length} under /run/WSL); run it from a WSL shell or a foreground jawn-ops fleet run`);
-}
 /** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
-async function tryLaunch({ cmd, argv, gpu }) {
-  const child = spawn(cmd, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
+async function tryLaunch({ cmd, argv, opts = {}, gpu }) {
+  const child = spawn(cmd, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true, ...opts });
   groups.add(child.pid);
   let why = 'it ended without a message', timer = null;
   createInterface({ input: child.stdout }).on('line', line => {
@@ -297,7 +286,6 @@ async function tryLaunch({ cmd, argv, gpu }) {
   if (code !== 0) throw new Error(`the GPU browser does not start (${code}): ${why}`);
 }
 // ---- --gpu on Linux: the local Chrome on the machine's GPU through Vulkan (halo) ----
-const renderNode = () => { try { return readdirSync('/dev/dri').some(f => /^renderD\d+$/.test(f)); } catch { return false; } };
 /**
  * Whether this Windows has the part of NVIDIA's workstation driver (597.16 has it) in which the graphics process of a headless Chrome or Edge 159
  * ends soon after the viewer opens, through Direct3D 11. Through Direct3D 11 on 12 it does not: such a machine takes that.
@@ -306,9 +294,11 @@ const DRIVERS = '/mnt/c/Windows/System32/DriverStore/FileRepository';
 const crashes = () => { try { return readdirSync(DRIVERS).some(d => d.startsWith('nv') && existsSync(join(DRIVERS, d, 'NvMemMapStoragex.dll'))); } catch { return false; } };
 async function gpuRunner() {
   if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) {
-    if (!renderNode()) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
+    if (!renderNode({ env: {} })) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
     console.log('--gpu: the local Chrome through ANGLE on Vulkan');
-    return { ...asUser(), gpu: { angle: 'vulkan' } };
+    const runner = { ...asUser(), gpu: { angle: 'vulkan' } };
+    if (!askedGpu) await tryLaunch(runner);
+    return runner;
   }
   const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }).replace(/\r/g, '').trim();
   const local = windowsSession(() => out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%'])), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
@@ -363,26 +353,40 @@ try {
   runner ??= asUser();
   loadProgress();
 
+  /** Whether a pose that is timed in turns has its time in every build: that comes before its picture. */
+  const timed = name => compare && !poses.find(p => p.name === name)?.strip && builds.every(b => times.some(t => t.pose === name && (t.build ?? '') === b.label));
+  /** Whether the time of a pose counts when its browser ends: timed in turns, or its picture is there too. */
+  const whole = name => timed(name) || shot(builds, progress.done, name);
   /** One browser from its start to its end, for the poses not done yet: the exit code. */
+  let letPast = false; // this browser was ended after a pose, because its turn was over and another worker waits
   const start = async () => {
-    browserStep('starting the browser');
-    const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
-    groups.add(child.pid);
+    browserStep('starting the browser'); letPast = false;
+    const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts, env: { ...(runner.opts.env ?? process.env), SHOTS_SLOT: process.env.SHOTS_SLOT } });
+    groups.add(child.pid); const own = [child.pid]; let asked = false;
+    /** After a finished piece: what is done stands in progress.json, so a browser that ends here loses nothing but the next view's settling. */
+    const turnOver = async () => {
+      if (asked || Date.now() - since < TURN || Object.keys(progress.done).length >= progress.total) return;
+      asked = true; if (!await othersWait({ holders: lockHolders })) { asked = false; return; }
+      letPast = true;
+      if (winPid) try { execFileSync('taskkill.exe', ['/F', '/T', '/PID', String(winPid)], { stdio: 'ignore' }); } catch { /* already gone */ }
+      for (const g of own) try { process.kill(-g, 'SIGKILL'); } catch { /* already gone */ }
+    };
     const onMessage = msg => {
       // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
       if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
       if (msg.version) {
         browserVersion = msg.version;
         if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
-        else { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+        else { if (msg.chrome) { groups.add(msg.chrome); own.push(msg.chrome); } else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
       }
       if (msg.frametime) {
         // a pose stopped after its timing and before its picture is timed again on --resume: keep the newer result
         const i = times.findIndex(t => t.pose === msg.frametime.pose && t.build === msg.frametime.build);
         if (i >= 0) times.splice(i, 1);
         times.push(msg.frametime); writeFrametimes();
+        if (timed(msg.frametime.pose)) { saveProgress(); turnOver(); } // a pose timed in every build is a piece too: all of them are timed before the first picture
       }
-      if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
+      if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); turnOver(); }
       if (msg.renderer) {
         renderers.push(msg);
         if (gpu) console.log(`${msg.page}: ${msg.renderer}`);
@@ -396,7 +400,7 @@ try {
     // the pictures of finished poses, for the compare sheets this run still has to draw
     const have = {};
     if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
-    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
+    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), timed: poses.map(p => p.name).filter(timed), have };
     if (runner.pipe) {
       // one JSON message a line; anything else on node.exe's stdout is passed through
       createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
@@ -406,12 +410,20 @@ try {
       child.send(job);
     }
     // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
-    return new Promise(done => child.on('close', c => done(c ?? 1)));
+    const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
+    if (letPast) { winPid = null; for (let i = 0; i < 50 && own.some(alive); i++) await new Promise(r => setTimeout(r, 100)); for (const g of own) groups.delete(g); }
+    return code;
   };
-  let code, n = 1;
+  let code, n = 1, turns = 1;
   for (; ; n++) {
-    const kept = [...times]; browsers = n;
+    const kept = [...times]; browsers = n + turns - 1;
     code = await start();
+    if (letPast) {
+      // a pose that this browser timed in every build counts; one that it was at is timed again in one browser
+      if (times.length) { times.splice(0, times.length, ...again(times, times.filter(t => whole(t.pose)), progress.done)); writeFrametimes(); saveProgress(); }
+      console.log(`turn ${turns} over after ${Math.round((Date.now() - since) / 1000)} s, ${Object.keys(progress.done).length} of ${progress.total} finished: to the end of the line`);
+      giveBack(); await browserSlot(poses.some(p => p.frametime && !whole(p.name))); turns++; n--; continue; // with pictures only left, a slot will do
+    }
     if (code !== LOST) break;
     // what that browser timed does not count: both builds of such a pose are timed again, in one browser
     if (times.length) { times.splice(0, times.length, ...again(times, kept, progress.done)); writeFrametimes(); saveProgress(); }
@@ -419,18 +431,18 @@ try {
     console.log(`starting browser ${n + 1} of ${STARTS}`);
   }
   setStep('finishing');
-  if (gpu) console.log(`browsers this run started: ${n}, of them lost a WebGL context: ${code === LOST ? n : n - 1}`);
+  if (gpu) console.log(`browsers this run started: ${n + turns - 1}, of them lost a WebGL context: ${code === LOST ? n : n - 1}`);
   if (code !== 0) failed = true;
   // a run that ends without a pose's picture failed, whatever the exit codes say
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture
   const missing = poses.map(p => compare ? `${p.name}.compare.png` : (p.strip?.frames ?? (p.strip?.film ? p.strip.at?.length ?? 3 : 6)) > 1 && p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
   if (missing.length) { console.error(`no picture written: ${missing.join(' ')}`); failed = true; }
-  const timed = poses.filter(p => p.frametime).length * (compare ? 2 : 1);
-  if (timed) {
+  const wanted = poses.filter(p => p.frametime).length * (compare ? 2 : 1);
+  if (wanted) {
     writeFrametimes();
     console.log(`frame times (ms, one still frame, CPU and GPU): ${join(out, 'frametime.json')}`);
     for (const t of times) console.log(`  ${[t.build, t.pose].filter(Boolean).join(' ')}: median ${t.median_ms} (turns ${Math.min(...t.turns_ms)} to ${Math.max(...t.turns_ms)}), p95 ${t.p95_ms} (${t.frames} frames, ${t.triangles} triangles)`);
-    if (times.length < timed) { console.error(`frame times missing: ${timed - times.length} of ${timed}`); failed = true; }
+    if (times.length < wanted) { console.error(`frame times missing: ${wanted - times.length} of ${wanted}`); failed = true; }
   }
   const soft = renderers.filter(r => SOFTWARE.test(r.renderer));
   if (gpu && soft.length) console.error(`--gpu, but ${soft[0].page} rendered in software: ${soft[0].renderer}`);

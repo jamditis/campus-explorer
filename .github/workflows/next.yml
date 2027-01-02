@@ -1,0 +1,137 @@
+name: next
+# The required check `viewer-smoke` of a pull request (tools/ci/merge_next.py). It is queued, which blocks the merge, until the
+# label `next` says that the change merges next. Then the join of the change with main is built and tested, and the check has the
+# result. A push, another base or a hold takes the label away and ends the run. The site that passed is kept: pages.yml publishes it.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  # a new text or another label is no reason to end a run: such an event gets a group of its own, and its jobs are skipped
+  group: >-
+    next-${{ github.event.pull_request.number }}${{
+    ((github.event.action == 'edited' && !github.event.changes.base) ||
+    (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) && !contains(fromJSON('["next","hold:merge"]'), github.event.label.name)))
+    && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  mark:
+    name: turn
+    # the label `hold:merge` taken off changes nothing: the one who wants the tests adds `next`. A fork's token writes no check, so a fork's pull
+    # request stays without `viewer-smoke` and cannot merge (CONTRIBUTING.md)
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'edited' || github.event.changes.base) &&
+      (github.event.action != 'labeled' || contains(fromJSON('["next","hold:merge"]'), github.event.label.name)) &&
+      (github.event.action != 'unlabeled' || github.event.label.name == 'next')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write
+      statuses: read
+      pull-requests: write
+    outputs:
+      join: ${{ steps.turn.outputs.join }}
+      main: ${{ steps.turn.outputs.main }}
+      head: ${{ steps.turn.outputs.head }}
+      site: ${{ steps.turn.outputs.site }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - id: turn
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          STEP: ${{ github.event.action == 'labeled' && github.event.label.name == 'next' && 'start' || 'wait' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/merge_next.py "$STEP"
+
+  quick:
+    name: quick tests of the join
+    needs: mark
+    if: needs.mark.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.mark.outputs.join }}
+      - run: python3 tools/ci/repo_guard.py
+      - uses: ./.github/actions/lint
+      - uses: ./.github/actions/viewer-tests
+
+  site:
+    name: site of the join, in a browser
+    needs: mark
+    if: needs.mark.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.mark.outputs.join }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/web-export/package-lock.json
+      - name: Node tools of the export, and Playwright for the runner's own Chrome
+        run: |
+          npm ci --prefix tools/web-export
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: The export's tools, on small tiles
+        # needs the export's node tools, which the unit test job does not install
+        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
+      - uses: ./.github/actions/site
+        id: site
+      - name: A phone loads every tile it stands on; curbs, walks, covers and roads agree in height
+        run: |
+          node tools/ci/phone_tiles.mjs
+          node tools/web-export/curb_check.mjs _site/models/main --limits
+      - name: Both towns on a phone and a computer
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/viewer-test/gate.mjs
+      - name: Pack the site, with what this build made new for later builds
+        env:
+          NEW: ${{ steps.site.outputs.new }}
+        run: tar -cf site.tar _site $([ "$NEW" != true ] || echo .lodcache)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.mark.outputs.site }}
+          path: site.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  result:
+    name: result
+    needs: [mark, quick, site]
+    if: always() && needs.mark.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ needs.mark.outputs.head }}
+          MAIN: ${{ needs.mark.outputs.main }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/merge_next.py finish

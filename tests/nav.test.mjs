@@ -153,6 +153,9 @@ test('the marker stands on its point in view, and at the side to turn to when it
   assert.equal(markerAt(0, 0.98, false, 400, 800).y, 120, 'under the banner');
   assert.equal(markerAt(0, -0.98, false, 400, 800).y, 620, 'over the walk controls');
   assert.equal(markerAt(0, 0.9, false, 800, 200).y, 100, 'a low screen keeps it in the middle');
+  assert.equal(markerAt(-3, 0.9, false, 390, 844, { topLeft: 353 }).y, 353, 'at the left side: under the small map');
+  assert.equal(markerAt(3, 0.9, false, 390, 844, { topLeft: 353 }).y, 120, 'at the right side: where nothing stands');
+  assert.equal(markerAt(-3, 0.9, false, 360, 640, { topLeft: 520 }).y, 460, 'and still over the walk controls');
 });
 
 test('two turns with the same words are two steps to tell; one turn seen from nearer is not', () => {

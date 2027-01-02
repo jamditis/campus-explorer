@@ -13,6 +13,7 @@ import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
 import { layWindows } from './house-windows.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
+import { bring, bringOr, fetchBytes } from './fetching.js';
 
 const REFRESH_MS = 250;            // levels, grass and the ground under the eye while the camera moves
 const JUMP = 100;                  // m between two looks down: another place, not the way there
@@ -173,9 +174,9 @@ export function createScenery(app) {
   // ---- wiring ----
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
-    if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
     beds.clear(); trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; tufts.forget(); grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; groundY = null; moved = fresh = true;
   });
+  app.on('campus:start', () => { const l = manifest?.landcover; if (l) app.look.setLand(base + l.file, l.half, l.streets && base + l.streets); });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
   app.on('tile', ({ tile }) => {
@@ -190,15 +191,14 @@ export function createScenery(app) {
     if (farWant === want) return;
     farWant = want;
     if (!file) { farIn = true; return; }
-    const load = () => fetch(base + file).then(r => r.arrayBuffer())
-      .then(b => { if (farWant === want) { trees.addFar(farRows(b)); farIn = true; app.invalidate(); } })
-      .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
+    const wanted = () => farWant === want, settled = () => { if (wanted()) { farIn = true; app.invalidate(); } };
+    const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) { trees.addFar(farRows(b)); app.invalidate(); } }, { wanted }).then(settled);
     if (lite) app.hold.run(load); else load();
   }
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
-  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e))); });
+  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => bring(() => trees.grow()).then(() => app.invalidate())); });
   app.on('scene:complete', () => {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });
@@ -207,9 +207,11 @@ export function createScenery(app) {
   app.on('scene:ready', () => { campus = true; warmGrass(); }); // app.js sets state.ready after this
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; warmGrass(); });
   app.on('profile', ({ profile }) => { trees.setLite(profile === 'lite'); warmGrass(); }); // Load full campus: lite to full
-  /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/away.js) has none of them. */
+  // another place, another ground: its tufts are found anew
+  app.on('away', () => { grass.count = 0; tufts.forget(); grassAt = grassJob = null; grassRetry = grassTries = 0; });
+  /** What waits for no picture: the grass and the ground under the eye, of the place that is shown, and the levels of the campus (another place, viewer/away.js, sees to its own). */
   function lookRound(time) {
-    last = time; scale = app.look.scale; if (app.away) return; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
+    last = time; scale = app.look.scale; if (!app.away && app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
     grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);
   }
   /** Trees, levels, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
@@ -220,7 +222,7 @@ export function createScenery(app) {
   app.on('mode', () => { groundY = null; lookDown(); moved = true; });
   app.on('frame', ({ time }) => {
     trees.tick();
-    if (app.away) { /* no grass */ } else if (grassJob) grassStep();
+    if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(lookDown()); }
     // a view that comes to rest gets its full resolution back (pace.js), and the levels that go with it
     if ((moved || scale !== app.look.scale) && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }
