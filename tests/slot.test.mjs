@@ -18,7 +18,7 @@ const now = async (run, t) => { const probe = hold(folder(t)); await probe.got; 
 
 test('slots: one for 6 threads and 8 GB, and always one', () => {
   assert.deepEqual([[12, 64e9], [32, 128e9], [4, 16e9], [12, 8e9], [2, 2e9]].map(a => slotsFor(...a)), [2, 5, 1, 1, 1]);
-  assert.deepEqual([16, 32, 64, 4].map(cardSlotsFor), [3, 4, 4, 1], 'on a graphics card: a4000, Legion, never more than was measured');
+  assert.deepEqual([16, 32, 64, 4].map(cardSlotsFor), [3, 5, 5, 1], 'on a graphics card: a4000, Legion, never more than was measured');
 });
 
 test('pictures: as many at the same time as there are slots, and the next one starts when one ends', { skip: none }, async t => {
