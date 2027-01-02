@@ -560,7 +560,9 @@ body.following .touch-jump{display:none}
   body.walking .route-open{grid-column:3;justify-self:start}
   body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
   body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
-  body.walking .follow-btn:is(.follow-save,.follow-go){grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
+  body.walking .follow-btn.follow-go{grid-row:3}
+  body.walking .follow-btn.follow-save{grid-row:4}
+  body.walking .follow-btn:is(.follow-save,.follow-go){grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
   body.walking .hud-map{--size:130px} /* the compass over it ends under the buttons beside a train or a card (.ride-board) */
   body.walking .touch-jump{min-width:56px;min-height:56px}
 }

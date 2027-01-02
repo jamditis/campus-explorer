@@ -71,8 +71,8 @@ export function createFollow(app) {
     if (acc > WEAK_M) { say(`Weak GPS · ±${Math.round(acc)} m`); return; }
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
-    const s = track.add(p.timestamp / 1000, x, z, acc);
-    aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position), placed ? player.position.y : null, aim); // once per fix: the frames glide to it
+    const s = spot = track.add(p.timestamp / 1000, x, z, acc);
+    if (placed) lead(); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
     say(`±${Math.round(acc)} m`);
     if (!placed && !placing) place(s.x, s.z);
@@ -116,7 +116,8 @@ export function createFollow(app) {
     const kept = prev?.side !== undefined ? openGroundNear(x, z, at, { toward: prev.side }) : null;
     return kept && keepAim(kept, out, x, z) === kept ? { ...kept, side: prev.side } : out;
   };
-  let aim = null;
+  let aim = null, spot = null; // spot: the last fix, filtered
+  const lead = () => { aim = aimAt(spot.x, spot.z, standY(app.rooms.volumes, spot.x, spot.z, player.position), player.position.y, aim); };
   const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
   async function place(x, z) {
@@ -140,7 +141,7 @@ export function createFollow(app) {
       if (my !== gen) return;
       // outside: facing the building (with a compass the phone's own heading turns the view)
       if (ok && wantHeading === null && (x !== fx || z !== fz)) player.faceToward(fx, fz);
-      if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; }
+      if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; lead(); } // to the last fix, with the ground and the walks there now
       else if (ok === false) say('Not in the model yet');
     } finally { if (my === gen) placing = false; }
   }
@@ -167,7 +168,7 @@ export function createFollow(app) {
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
-    active = true; placed = false; aim = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
+    active = true; placed = false; aim = spot = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Stop following';
     say('Finding you…'); app.route.loadGraph(); // the walks, for the first fix (place)
@@ -181,7 +182,7 @@ export function createFollow(app) {
     app.view.release('follow');
     if (placing) { player.cancelMove(moveSeq); placing = false; }
     if (watch !== null) navigator.geolocation.clearWatch(watch);
-    watch = null; active = false; placed = false; aim = null; track.reset();
+    watch = null; active = false; placed = false; aim = spot = null; track.reset();
     removeEventListener(orientEvent, onOrient);
     player.guide = null; ring.visible = false;
     sensors?.stop();
