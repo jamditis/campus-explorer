@@ -81,6 +81,17 @@ class Build(unittest.TestCase):
         self.assertEqual(vol["y0"], 100.0 + build_rooms.auditorium.BOTTOM)
         self.assertEqual(vol["levels"][0]["y"], 100.0)
 
+    def test_a_visitor_looks_the_long_way_into_their_room_not_through_its_door(self):
+        # a room 3 m by 8 m in the corner of the floor, its door in the short wall at the west
+        plan = [dict(floor(1, 100.0, 103.6, [("1001", [1.0, 1.5])]), walls=[
+            dict(path=[[0, 3], [8, 3], [8, 0]]),
+            dict(path=[[0, 0], [0, 3]], openings=[dict(at=[0, 1], to=[0, 2])]),
+        ])]  # fmt: skip
+        (room,) = build_rooms.area("t", plan, PLACES, SHELL)["rooms"]
+        x, z = room["face"]
+        self.assertGreater(x - room["x"], 2.5)  # east, the long way
+        self.assertLess(abs(z - room["z"]), 1.0)
+
     def test_rooms_carry_their_floor_level_building_and_unverified_flag(self):
         rooms = {r["name"]: r for r in self.out["rooms"]}
         self.assertEqual(set(rooms), {"1001", "1002", "2001"})

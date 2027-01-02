@@ -50,13 +50,12 @@ export function paintCard(canvas, card, { picture = null, sign = '', share = 1 }
   ctx.textAlign = 'right'; ctx.font = `bold 38px ${TEXT}`; ctx.fillText(card.year, W - left - 24, (foot + H) / 2);
   return canvas;
 }
-/** A star of four points in a soft glow, for the spark over a card: drawn for additive light, so black is nothing. */
-export function drawSpark() {
-  const canvas = document.createElement('canvas'), W2 = 64; canvas.width = canvas.height = 2 * W2;
-  const ctx = canvas.getContext('2d'), glow = ctx.createRadialGradient(W2, W2, 0, W2, W2, W2);
-  for (const [at, a] of [[0, 0.95], [0.25, 0.5], [1, 0]]) glow.addColorStop(at, `rgba(255,206,92,${a})`);
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, 2 * W2, 2 * W2); ctx.translate(W2, W2); ctx.fillStyle = '#fffcee';
-  for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(-W2, 0); ctx.quadraticCurveTo(0, -3, W2, 0); ctx.quadraticCurveTo(0, 3, -W2, 0); ctx.fill(); ctx.rotate(Math.PI / 2); }
+/** A warm speck with a darker rim, which shows on a pale pavement and the sky by day and glows by night. */
+export function drawMote() {
+  const canvas = document.createElement('canvas'), half = 32; canvas.width = canvas.height = 2 * half;
+  const ctx = canvas.getContext('2d'), dot = ctx.createRadialGradient(half, half, 0, half, half, half);
+  for (const [at, colour] of [[0, '#fffbe0'], [0.35, '#ffd23c'], [0.55, '#f59a00'], [0.72, 'rgba(110,55,0,0.75)'], [1, 'rgba(90,45,0,0)']]) dot.addColorStop(at, colour);
+  ctx.fillStyle = dot; ctx.fillRect(0, 0, 2 * half, 2 * half);
   return canvas;
 }
 /** A soft band of light that leans, for the glint: white, seen by its alpha. */

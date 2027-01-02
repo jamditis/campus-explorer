@@ -34,6 +34,7 @@ SPRING, CROWN = (
     56.95,
 )  # the bridge's arch over the platforms' floor, v from ARCH[0] to ARCH[1]
 ARCH = (BACK, 5.5)
+WING = 11.4  # v to which the bridge's north wall goes on beside the bank
 FLIGHT = (12.8, 15.05, 2.85, 6.6)  # the west stair's upper flight, down to the tracks
 LOWER = (6.6, 9.0)  # its lower flight, v, down along the house's side from s 12.8
 
@@ -179,6 +180,11 @@ def mend(d):
     for key in ("pave", "road", "lot", "yard", "lawn"):
         cut(d, key, hole)
     d["lawn"].append(rings(hole))  # what no layer has the kit paves
+    foot = [(side(v, True) + out, v) for v, out in ((5.5, 0.12), (WING, 0.12), (WING, 6), (5.5, 6))]
+    wall = [(side(v, True) + out, v) for v, out in ((5.5, -0.3), (WING, -0.3), (WING, 6), (5.5, 6))]
+    for key in ("pave", "road", "lot", "yard", "lawn"):
+        cut(d, key, Polygon([f.xy(*q) for q in wall]))
+    d["lawn"].append(rings(Polygon([f.xy(*q) for q in foot])))
     # the rail bed goes on under the arch up to its walls, or the kit walls it off on the platforms
     ends = ((side(v, east), v) for v, east in ((-10.9, 0), (-10.9, 1), (5.9, 1), (5.9, 0)))
     bed = d["decks"]["rail"]
@@ -227,6 +233,8 @@ def level(x, y, z):
         z = max(z, 58.4 - 0.045 * (s - 22))
     elif -30 < s < side(v) - 0.5 and 9.6 < v < 17:
         return min(z, 47.95)  # the hollow behind the east stair (the scan), up to the wall
+    elif 5.4 < v < WING and s > side(v, True) + 0.1:  # the bank goes round the end of the wall
+        return max(z, 57.8 - 1.3 * math.hypot(max(0.0, s - side(v, True) - 0.4), WING - v))
     away = max(side(v) - 0.4 - s, s - side(v, True) - 0.4, 0.0)
     return max(z, 58.3 - 0.047 * max(0.0, v) - 1.3 * away) if v > -30 else z
 
@@ -265,6 +273,20 @@ def build(m, p):
         rail(f, (s0, v), (s1, v), floor, BLACK, 1.1)
     rail(f, (-51.9, -5.9), (-51.9, -10.0), floor, BLACK, 1.1)
     f.box((-52.4, -52.0), (BACK - 0.1, -5.0), (51.5, 55.7), RUBBLE)  # the bank begins behind it
+    for s, turn in ((-52.0, 1), (-52.4, -1)):  # as high as the bank behind it
+        ring = [(s, -8.2, 55.6), (s, BACK - 0.3, 55.6), (s, BACK - 0.3, 56.7), (s, -8.2, 55.9)]
+        f.face(RUBBLE, *ring[::-turn])
+    f.face(
+        RUBBLE, (-52.4, -8.2, 55.9), (-52.0, -8.2, 55.9), (-52.0, BACK, 56.7), (-52.4, BACK, 56.7)
+    )
+    # the walls of the cutting go on to both ends of the western platform
+    south = [(s, -5.7 + 0.045 * (s + 58.6)) for s in (-58.6, -52.3)]
+    north = [(WEST[1] + 0.05, v) for v in (-6.3, BACK - 0.3)]
+    for ends, out in ((south, (0, -0.3)), (north, (0.4, 0))):
+        low = [(*q, floor(*q) - RISE - 0.3) for q in ends]
+        top = [(s, v, p.z(*f.xy(s + out[0], v + out[1])) + 0.4) for s, v in ends]
+        f.face(WALL, *low, *top[::-1])
+        f.face(WALL, *low[::-1], *top)
     between_tracks(f, floor)
     for s, z in ((-48.9, 60.9), (65.5, 59.9)):
         gantry(f, s, z)
@@ -304,7 +326,8 @@ def platforms(f, p, floor):
                 zc, zd = floor(*c), floor(*d)
                 foot = [min(z - 0.7, p.z(*f.xy(*q)) - 0.4) for z, q in ((zc, c), (zd, d))]
                 if way > 0 or (track_(c) and track_(d)) or c[0] == d[0]:
-                    f.face(WALL, (*c, foot[0]), (*d, foot[1]), (*d, zd), (*c, zc))
+                    lip = 0.02 if track_(c) and track_(d) else 0  # the floor's pieces end elsewhere
+                    f.face(WALL, (*c, foot[0]), (*d, foot[1]), (*d, zd + lip), (*c, zc + lip))
                     continue
                 k = 0.35 / math.dist(c, d)  # the cutting's wall, seen from the platform
                 out = [(q[0] + (d[1] - c[1]) * k, q[1] - (d[0] - c[0]) * k) for q in (c, d)]

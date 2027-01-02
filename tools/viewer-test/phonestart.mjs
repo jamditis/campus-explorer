@@ -52,7 +52,7 @@ function watch({ shift, LONG }) {
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 async function until(what, ok) {
   for (const end = Date.now() + LIMIT * 1000; ;) {
-    let got; try { got = await ok(); } catch (e) { if (!/context|navigat/i.test(e.message)) throw e; } // the page reloads itself for a new version
+    let got; try { got = await ok(); } catch (e) { if (/closed/i.test(e.message) || !/context|navigat/i.test(e.message)) throw e; } // the page reloads itself for a new version
     if (got) return got;
     if (Date.now() > end) throw new Error(`${what} did not come in ${LIMIT} s`);
     await sleep(50);
@@ -75,12 +75,12 @@ async function visit(context, n) {
   await line.send('Emulation.setCPUThrottlingRate', { rate: +o.cpu });
   await page.goto(o.url, { waitUntil: 'commit' });
   const start = first ?? Date.now(), since = t => +((t - start) / 1000).toFixed(2);
-  const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json/.test(f.url) && f.came); // the list of the files may come before the choice (docs/areas/loading.md)
+  const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json|\/models\/(kit|walkers)\//.test(f.url) && f.came); // the list of the files, and the props and people of both places, may come before the choice (docs/areas/loading.md)
 
   const chooser = await until('the start card', () => notes.findLast(e => /^card/.test(e.what))?.what === 'card' && notes.findLast(e => e.what === 'card').at);
   if (n === 1) {
     // the viewer runs and the page's thread is free; then nothing is asked for and no byte comes for 3 s (no event says that nothing more comes, and a worker's script never ends here)
-    await until('the viewer', () => page.evaluate(() => !!window.__campus?.app)); quiet = Date.now();
+    await until('the viewer', () => page.evaluate(() => { if (document.getElementById('error')?.hidden === false) throw new Error(`the page does not start: ${document.getElementById('error-text').textContent}`); return !!window.__campus?.app; })); quiet = Date.now();
     await until('a quiet line', async () => { await page.evaluate(() => new Promise(done => requestIdleCallback(done))); return Date.now() - quiet > 3000; });
   }
   const before = models().map(f => ({ file: new URL(f.url).pathname, bytes: f.bytes }));
