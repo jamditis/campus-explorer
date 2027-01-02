@@ -260,7 +260,13 @@ app.walkTo = async place => {
 app.standBefore = async place => {
   app.emit('place', { place });
   const { x, z } = place;
-  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
+  if (app.state.mode !== 'walk') {
+    await landing.bring();
+    const front = await landing.spot(x, z, null);
+    await app.setMode('walk', { at: { x: front?.x ?? x, y: null, z: front?.z ?? z } });
+    if (front?.face) app.player.faceToward(front.face.x, front.face.z);
+    return;
+  }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
