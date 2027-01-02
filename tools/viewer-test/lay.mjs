@@ -13,7 +13,7 @@ const LIVE = 'https://redhawk.world/', ROOT = fileURLToPath(new URL('../..', imp
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.webm': 'audio/webm', '.m4a': 'audio/mp4' };
 /** The changed files by what becomes of them: `laid`, `built` (the site build makes the served file, so only a build shows the change) and the rest, which no visitor loads. */
 export function sort(files) {
-  const served = files.filter(f => !/^(\.|blender\/|tools\/|tests\/|docs\/|notes\/|tasks\/|[^/]+\.md$|ruff\.toml$|package\.json$)/.test(f)), made = f => /^models\/(main|bloomfield)\//.test(f) || f === 'viewer/paths.json';
+  const served = files.filter(f => !/^(\.|blender\/|tools\/|tests\/|docs\/|notes\/|tasks\/|[^/]+\.md$|ruff\.toml$|package\.json$)/.test(f)), made = f => /^models\/(main|bloomfield)\//.test(f) || f === 'viewer/paths.json' || f === 'viewer/bloomfield.json'; // the last one lists the town's squares with the sizes and sums of their built files
   return { laid: served.filter(f => !made(f)), built: served.filter(made) };
 }
 /** The file of the checkout that the address `path` asks for. The release puts a mark of 12 digits in a name: ui.d40cb4412023.js is viewer/ui.js. */

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { changes, plain, serveLaid, sort } from '../tools/viewer-test/lay.mjs';
 
 test('which changed files are laid over, and which need a build', () => {
-  assert.deepEqual(sort(['viewer/ui.js', 'tests/a.mjs', 'README.md', 'package.json', 'models/main/a.glb', 'models/kit/cards/a.webp', 'viewer/paths.json', 'styles/sky.css']), { laid: ['viewer/ui.js', 'models/kit/cards/a.webp', 'styles/sky.css'], built: ['models/main/a.glb', 'viewer/paths.json'] });
+  assert.deepEqual(sort(['viewer/ui.js', 'tests/a.mjs', 'README.md', 'package.json', 'models/main/a.glb', 'models/kit/cards/a.webp', 'viewer/paths.json', 'viewer/bloomfield.json', 'models/bloomfield/square_9_9.glb', 'styles/sky.css']), { laid: ['viewer/ui.js', 'models/kit/cards/a.webp', 'styles/sky.css'], built: ['models/main/a.glb', 'viewer/paths.json', 'viewer/bloomfield.json', 'models/bloomfield/square_9_9.glb'] });
   assert.deepEqual(['/', '/viewer/ui.d40cb4412023.js', '/vendor/three.module.js', '/viewer/sound/brook.webm'].map(plain), ['index.html', 'viewer/ui.js', 'vendor/three.module.js', 'viewer/sound/brook.webm']);
 });
 
