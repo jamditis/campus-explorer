@@ -67,6 +67,11 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   `viewer/weather-math.js`), so the ground only gets darker from sunset into the night. Fair-weather clouds lose their
   last colour as the sun goes and then stand dark before the blue. Set by eye beside a photograph of the campus taken 23
   minutes after sunset; UNVERIFIED colours and strengths.
+- **Ground under a low sun** (`up` in `light`, `viewer/weather-math.js`). The sky stays bright when the sun is low, but the sky picture that lights the scene does not, so streets and lawns went nearly black under a blue sky. Under 38 degrees of sun the upper
+  half of the hemisphere light grows, up to 4.6 times from 8 to 5 degrees, and goes back by 3.5 degrees under the horizon; its lower half stays as it was, so walls keep nearly their tone. A street in shade at sunset shows at 50 of 255 under a sky at 155, where it had 23. Dark
+  clouds do the same by `lift`. UNVERIFIED, by eye and by what a surface of that color can show under such a sky.
+- **Dark days** (`dull`, `viewer/weather-math.js`). Lamps and lit windows go by the height of the sun less 14 degrees times `dull` (`duskAt`): in a storm the lamps come on with the sun about 6 degrees higher than on a clear day, in rain 2. Rooms with their light on
+  show through the glass on a dull day too (`giDull`, `viewer/glass-look.js`). UNVERIFIED, by eye.
 - **Golden hour, opposite the sun** (`goldTint` in `viewer/sky-math.js`). three's sky is one flat grey there while the sun
   is low, and under 4 degrees it fell to a brown darker than the dusk that follows. Two photographs of New York from the
   campus (2023-02-11, and 2020-02-17 at sunset) show it cream to orange over the horizon, pale from about 4 degrees up and
