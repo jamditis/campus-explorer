@@ -948,6 +948,8 @@ def species(d, mix, seed="kind"):
     d["kinds"] = names
     for t in d["trees"]:
         if isinstance(t[4], str):
+            if t[4] not in names:
+                names.append(t[4])
             t[4] = names.index(t[4])
             continue
         fit = [(i, m[1]) for i, m in enumerate(mix) if m[2] <= t[2] < m[3]]
