@@ -73,8 +73,9 @@ def cafe(plan):
 
 
 def entrance(plan):
-    """The library's doors: two sliding leaves and fixed panes in a pale frame, and the dark strip
-    between them and the soffit."""
+    """The library's entrance: fixed panes in a pale frame, the way in beside them, and the dark
+    strip between them and the soffit. The two leaves that slide in the way (`leaves`) are doors of
+    the first level's own plan (blender/scripted/libraryinside/)."""
     e = plan["entrance"]
     f, (z0, z1), back = Front("east", e["u"]), e["z"], e["back"]
     out = [f.box(e["s"], (back + 0.05, e["deep"]), (z0 - 0.1, z1 + 0.02), "glass")]
@@ -86,11 +87,9 @@ def entrance(plan):
     out.append(f.box(fixed, (back - 0.03, back + 0.1), (e["rail"] - 0.03, e["rail"] + 0.03),
                      "alloy"))  # fmt: skip
     out.append(f.box(e["s"], (0.02, back), (z0 - 0.1, e["threshold"] - 0.02), "coping"))
-    for lo, hi in e["leaves"]:
-        out.append(f.box((lo, hi), (back + 0.0, back + 0.1), (z0, z0 + 0.12), "alloy"))
-        out.append(f.box((lo, hi), (back + 0.0, back + 0.1), tuple(e["header"]), "alloy"))
-        r = z0 + 1.1
-        out.append(f.box((lo, hi), (back + 0.0, back + 0.1), (r - 0.02, r + 0.02), "alloy"))
+    way = (e["leaves"][0][0], e["leaves"][-1][1])
+    out.append(f.box(way, (back - 0.06, e["deep"] + 0.1), (e["threshold"], e["header"][0]), None))
+    out.append(f.box(way, (back + 0.0, back + 0.1), tuple(e["header"]), "alloy"))
     v = plan["over_doors"]
     out.append((tuple(v["s"]), tuple(v["u"]), tuple(v["z"]), "soffit"))
     return out

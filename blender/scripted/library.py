@@ -1,0 +1,251 @@
+"""Furniture of a library for `fitout.py`: ranges of shelves, carrels, glass study pods, tables of
+readers, service counters and hanging lines of light. After the university's photographs of Sprague
+Library's first level (its tour pages, 2022 to 2026); sizes by eye. Pure Python (no bpy).
+
+The books are a picture (viewer/library-math.js): each shelf is ROW high, and the picture begins at
+a multiple of ROW over the sea, so a floor with a range on it lies at such a height."""
+
+import math
+
+import office
+import rounded
+
+ROW = 0.32
+OAK, BEIGE, DARK, STEEL = "#c2925a", "#cbc4b3", "#2b2d31", "#a9abad"
+TEAL, WHITE, LAMP = "#1f5a5c", "#e9e8e4", "#f6f7fb"
+PAPER = "#a4a4a4"  # under the picture of the books: each has the colour of its own cloth
+WOOD, SHELF = ("oak", "wood", OAK), ("shelf", "metal", BEIGE)
+
+
+def bookcase(f, e):
+    """A range of shelves `width` long with books on both sides, `shelves` over each other, between
+    two oak ends; with `back` it stands against a wall, its books before it. `top` lays an oak board
+    on a low one."""
+    w, n, deep = e.get("width", 3.0) / 2, e.get("shelves", 7), e.get("depth", 0.56)
+    d0, d1 = (0.0, deep) if e.get("back") else (-deep / 2, deep / 2)
+    high, lip, rib = n * ROW, 0.045, 0.025
+    near = d0 if e.get("back") else d0 + lip
+    out = [f.box(-w + 0.03, w - 0.03, near, d1 - lip, 0.0, high, "books", "books", PAPER)]
+    sides = [(d1 - lip, d1)] + ([] if e.get("back") else [(d0, d0 + lip)])
+    bays = max(1, round(2 * (w - 0.03) / 0.92))
+    for a, b in sides:
+        out += [f.box(-w + 0.03, w - 0.03, a, b, k * ROW, k * ROW + 0.022, *SHELF) for k in range(n)]
+        for k in range(1, bays):
+            s = -w + 0.03 + k * 2 * (w - 0.03) / bays
+            out.append(f.box(s - rib / 2, s + rib / 2, a, b - 0.004, 0.0, high, *SHELF))
+    for s in (-w, w - 0.03):
+        out.append(f.box(s, s + 0.03, d0 - 0.01, d1 + 0.01, 0.0, high + 0.06, *WOOD))
+    board = (*WOOD,) if e.get("top") else SHELF
+    out.append(f.box(-w + 0.03, w - 0.03, d0, d1, high, high + 0.03, *board))
+    if not e.get("top") and not e.get("back"):  # a card with its call numbers on each end
+        for s in (-w - 0.006, w):
+            out.append(f.box(s, s + 0.006, -0.11, 0.11, 1.5, 1.64, "card", "paint", WHITE))
+    return out
+
+
+def reader_chair(f, colour=OAK, leg=TEAL):
+    """A chair with a bent wooden seat and back on a frame of square tubes."""
+    wood, steel = ("chair_" + colour[1:], "wood", colour), ("legs_" + leg[1:], "metal", leg)
+    out = [rounded.slab(f, -0.22, 0.22, -0.20, 0.24, 0.43, 0.455, *wood, r=0.05)]
+    out.append(rounded.slab(f, -0.21, 0.21, -0.25, -0.225, 0.60, 0.84, *wood, r=0.01))
+    for s in (-0.215, 0.19):
+        out.append(f.box(s, s + 0.025, -0.24, -0.215, 0.0, 0.80, *steel))
+        out.append(f.box(s, s + 0.025, 0.19, 0.215, 0.0, 0.43, *steel))
+        out.append(f.box(s, s + 0.025, -0.215, 0.19, 0.40, 0.425, *steel))
+    return out
+
+
+def study_table(f, e):
+    """A table on four square legs with `seats` chairs on each long side: of oak on `leg`s of one
+    colour, or office chairs of `chair`. `lamp`: a reading lamp with a white shade in its middle."""
+    w, deep, n = e.get("width", 1.8) / 2, e.get("depth", 1.2) / 2, e.get("seats", 2)
+    leg, top = e.get("leg", TEAL), e.get("top", "#d9d7d0")
+    steel = ("legs_" + leg[1:], "metal", leg)
+    kind = "wood" if e.get("wood") else "plastic"
+    out = [rounded.slab(f, -w, w, -deep, deep, 0.715, 0.75, "top_" + top[1:], kind, top, r=0.04)]
+    for s in (-w + 0.05, w - 0.11):
+        for d in (-deep + 0.05, deep - 0.11):
+            out.append(f.box(s, s + 0.06, d, d + 0.06, 0.0, 0.715, *steel))
+    for i in range(n):
+        s = (i - (n - 1) / 2) * 2 * w / n
+        for side, turn in ((-1, 0.0), (1, 180.0)):
+            g = f.moved(s, side * (deep + 0.16), turn)
+            out += (
+                office.side_chair(g, e["chair"], e.get("back"))
+                if e.get("chair")
+                else reader_chair(g, e.get("seat", OAK), leg)
+            )
+    if e.get("lamp"):
+        out.append(rounded.turned(f, (0, 0, 0.75), [(0.0, 0.09), (0.02, 0.09), (0.03, 0.02),
+                                                    (0.3, 0.02)], "dark", "metal", DARK, n=10))  # fmt: skip
+        out.append(rounded.turned(f, (0, 0, 0.75), [(0.26, 0.2), (0.4, 0.03)], "shade", "paint",
+                                  WHITE, n=14))  # fmt: skip
+    return out
+
+
+def carrel(f, e):
+    """A desk for one with oak sides, a shelf over it and its chair; `double`: another back to back."""
+    w, deep = e.get("width", 0.95) / 2, 0.66
+    out = []
+    for g in (f, f.moved(0.0, 2 * deep, 180.0)) if e.get("double") else (f,):
+        out.append(g.box(-w, w, 0.02, deep - 0.03, 0.70, 0.73, *WOOD))
+        out.append(g.box(-w, w, deep - 0.03, deep - 0.003, 0.12, 1.28, *WOOD))
+        for s in (-w, w - 0.03):
+            out.append(g.box(s, s + 0.03, 0.0, deep - 0.03, 0.12, 1.28, *WOOD))
+            for d in (0.02, deep - 0.09):
+                leg = (s + 0.002, s + 0.028, d, d + 0.04, 0.0, 0.12)
+                out.append(g.box(*leg, "legs_" + TEAL[1:], "metal", TEAL))
+        out.append(g.box(-w + 0.03, w - 0.03, deep - 0.25, deep - 0.03, 1.1, 1.125, *WOOD))
+        if e.get("seat", 1):
+            out += reader_chair(g.moved(0.0, -0.12))
+    return out
+
+
+def pod(f, e):
+    """A glass room in the room, `width` by `depth` round `at`, open at the top under grey fins: oak
+    posts and beams, a white back wall with a screen on oak, a grey side, a door of glass that
+    stands open, and a long round table with its chairs. It is entered from the near side."""
+    w, deep, h = e.get("width", 4.4) / 2, e.get("depth", 4.2) / 2, 2.45
+    t, glass = 0.012, ("pod_glass", "glass", "#9fb3bd")
+    out = []
+    for s in (-w, w - 0.16):
+        for d in (-deep, deep - 0.16):
+            out.append(f.box(s, s + 0.16, d, d + 0.16, 0.0, h, *WOOD))
+    for d in (-deep, deep - 0.12):
+        out.append(f.box(-w + 0.16, w - 0.16, d, d + 0.12, h - 0.24, h, *WOOD))
+    for s in (-w, w - 0.12):
+        out.append(f.box(s, s + 0.12, -deep + 0.16, deep - 0.16, h - 0.24, h, *WOOD))
+    low, top, door = 0.05, h - 0.24, -w + 0.16 + 0.95
+    out.append(f.box(door, w - 0.16, -deep + 0.05, -deep + 0.05 + t, low, top, *glass))
+    for z0, z1 in ((0.0, low), (top - 0.04, top)):
+        out.append(f.box(door, w - 0.16, -deep + 0.03, -deep + 0.09, z0, z1, "rail", "metal", "#d5d3cd"))
+    g = f.moved(-w + 0.17, -deep + 0.05)  # the leaf, swung out
+    out.append(g.box(0.0, t, -0.93, 0.0, 0.01, top - 0.05, *glass))
+    for s in (-0.05, 0.05):
+        out.append(g.box(s - 0.012, s + 0.012, -0.87, -0.845, 0.8, 1.35, "metal", "metal", STEEL))
+    out.append(f.box(w - 0.06, w - 0.06 + t, -deep + 0.16, deep - 0.16, low, top, *glass))
+    out.append(f.box(-w + 0.05, -w + 0.09, -deep + 0.16, deep - 0.16, 0.0, top, "felt", "carpet", "#a9aaa3"))
+    out.append(f.box(-w + 0.16, w - 0.16, deep - 0.11, deep - 0.06, 0.0, top, "white", "plastic", "#e4e4e1"))
+    out.append(f.box(-0.85, 0.85, deep - 0.13, deep - 0.11, 0.0, top, *WOOD))
+    out.append(f.box(-0.72, 0.72, deep - 0.18, deep - 0.13, 1.12, 1.95, "dark", "metal", DARK))
+    out.append(f.box(-0.70, 0.70, deep - 0.185, deep - 0.18, 1.14, 1.93, "screens", "paint", "#1a2333"))
+    n = int((2 * w - 0.3) / 0.3)
+    for i in range(1, n):
+        s = -w + 0.15 + i * (2 * w - 0.3) / n
+        out.append(f.box(s - 0.012, s + 0.012, -deep + 0.02, deep - 0.02, h, h + 0.16, "fins", "plastic", "#8b8d8c"))
+    r, half = 0.6, 0.5  # the table: two half circles and what is between them
+    ring = [(-half - r * math.sin(a), -r * math.cos(a)) for a in _turns()][::-1]
+    ring = [(half + r * math.sin(a), -r * math.cos(a)) for a in _turns()] + ring
+    out.append(("white", "plastic", "#e4e4e1", f.ring(ring), f.z + 0.72, f.z + 0.75))
+    for s in (-0.6, 0.6):
+        out.append(f.box(s - 0.03, s + 0.03, -0.25, 0.25, 0.0, 0.72, "metal", "metal", STEEL))
+    for s, d, turn in ((-0.5, -0.85, 0), (0.5, -0.85, 0), (-0.5, 0.85, 180), (0.5, 0.85, 180),
+                       (-1.35, 0.0, -90), (1.35, 0.0, 90)):  # fmt: skip
+        out += office.side_chair(f.moved(s, d, turn), "#46606a", "#c9c7c1")
+    return out
+
+
+def _turns():
+    return [math.pi * k / 10 for k in range(11)]
+
+
+def counter(f, e):
+    """A service desk `width` long that is met from ahead: an oak front with a pale top over a lower
+    desk for those who work there, with `monitor`s, and a clear screen on it."""
+    w, h, n = e.get("width", 2.4) / 2, e.get("height", 1.08), e.get("monitor", 1)
+    out = [
+        f.box(-w, w, -0.05, 0.0, 0.1, h - 0.04, *WOOD),
+        f.box(-w + 0.02, w - 0.02, -0.07, -0.02, 0.0, 0.1, "dark", "metal", DARK),
+        f.box(-w - 0.02, w + 0.02, -0.34, 0.03, h - 0.04, h, "desk_top", "wood", "#d3b184"),
+        f.box(-w, w, -0.85, -0.05, 0.70, 0.73, "desk_top", "wood", "#d3b184"),
+    ]
+    for k in range(1, max(1, round(2 * w / 0.9))):  # the joints of its front
+        s = -w + k * 2 * w / max(1, round(2 * w / 0.9))
+        out.append(f.box(s - 0.004, s + 0.004, 0.0, 0.002, 0.1, h - 0.04, "dark", "metal", DARK))
+    for s in (-w, w - 0.03):
+        out.append(f.box(s, s + 0.03, -0.85, -0.05, 0.0, h - 0.04, *WOOD))
+    for i in range(n):
+        g = f.moved((i - (n - 1) / 2) * 2 * w / n, -0.95)
+        out += office.monitor(g.moved(0.0, 0.5)) + office.chair(g.moved(0.0, -0.25), "#3a3d42")
+        if e.get("screen"):
+            out.append(g.box(-0.45, 0.45, 0.80, 0.806, h, h + 0.75, "pod_glass", "glass", "#9fb3bd"))
+    return out
+
+
+def pendant(f, e):
+    """A hanging line of light, `length` along `face`, its lens `height` over the floor, on a rod
+    every 2.4 m up to the ceiling at `ceiling`."""
+    half, z, top = e.get("length", 7.2) / 2, e.get("height", 2.55), e.get("ceiling", 3.25)
+    body = ("fixture", "metal", "#b9bbbd")
+    out = [
+        f.box(-0.08, 0.08, -half, half, z + 0.01, z + 0.08, *body),
+        f.box(-0.065, 0.065, -half + 0.02, half - 0.02, z, z + 0.01, "light", "paint", LAMP),
+    ]
+    n = max(2, round(2 * half / 2.4))
+    for k in range(n):
+        d = -half + (k + 0.5) * 2 * half / n
+        out.append(f.box(-0.012, 0.012, d - 0.012, d + 0.012, z + 0.08, top, *body))
+    return out
+
+
+def false_ceiling(f, e):
+    """The board over a lower ceiling of `width` by `depth`, `height` over the floor: the tiles of a
+    `ceiling` hang under it."""
+    w, deep, h = e["width"] / 2, e["depth"] / 2, e["height"]
+    return [f.box(-w, w, -deep, deep, h, h + 0.03, "false_ceiling", "plaster", "#eceae5")]
+
+
+def bin_(f, e):
+    """A round bin with a dark mouth."""
+    r, colour = e.get("width", 0.5) / 2, e.get("colour", "#26374f")
+    body = [(0.0, r - 0.01), (0.02, r), (0.84, r), (0.86, r - 0.01)]
+    return [
+        rounded.turned(f, (0, 0, 0), body, "bin_" + colour[1:], "metal", colour, n=20),
+        rounded.turned(f, (0, 0, 0), [(0.86, 0.1), (0.866, 0.1)], "dark", "metal", DARK, n=12),
+    ]
+
+
+def nap_pod(f, e):
+    """A reclining seat for a nap under a white half globe, the sleeper's feet ahead."""
+    white, black = ("pod_shell", "plastic", "#eceae6"), ("pod_seat", "plastic", "#2a2c30")
+    line = [(-0.72, 0.80), (-0.25, 0.44), (0.2, 0.56), (0.55, 0.62), (1.05, 0.44)]
+    loops = [
+        [(-0.3, d, z), (0.3, d, z), (0.33, d, z + 0.11), (-0.33, d, z + 0.11)] for d, z in line
+    ]
+    out = [rounded.loft(f, loops, *black, smooth=False)]
+    loops = [[(s * 0.9, d, z - 0.07) for s, d, z in ring[:2]] + [(s, d, z + 0.02) for s, d, z in
+             ((0.37, ring[0][1], ring[0][2]), (-0.37, ring[0][1], ring[0][2]))] for ring in loops]  # fmt: skip
+    out.append(rounded.loft(f, loops, *white, smooth=False))
+    out.append(rounded.turned(f, (0, -0.1, 0), [(0.0, 0.36), (0.05, 0.34), (0.09, 0.1), (0.42, 0.08)],
+                              *white, n=18))  # fmt: skip
+    # the globe: a shell round the head, open to the front, `turn` from its back to its rim
+    r, cut = 0.62, 9
+    for k in range(cut):  # bands from the pole behind the head
+        a0, a1 = (math.radians(100) * j / cut for j in (k, k + 1))
+        band = []
+        for a, q in ((a0, r), (a1, r), (a1, r - 0.03), (a0, max(r - 0.03, 0.0))):
+            d, rad = -math.cos(a) * q, max(math.sin(a) * q, 0.004)
+            tilt = math.radians(28)
+            band.append([
+                (
+                    rad * math.cos(t),
+                    -0.42 + d * math.cos(tilt) + rad * math.sin(t) * math.sin(tilt),
+                    1.02 - d * math.sin(tilt) + rad * math.sin(t) * math.cos(tilt),
+                )
+                for t in (2 * math.pi * i / 20 for i in range(20))
+            ])  # fmt: skip
+        out.append(rounded.hoop(f, band, *white))
+    return out
+
+
+KINDS = {
+    "false_ceiling": false_ceiling,
+    "bin": bin_,
+    "nap_pod": nap_pod,
+    "bookcase": bookcase,
+    "study_table": study_table,
+    "carrel": carrel,
+    "pod": pod,
+    "counter": counter,
+    "pendant": pendant,
+}

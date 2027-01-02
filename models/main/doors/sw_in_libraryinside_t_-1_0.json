@@ -1,0 +1,26 @@
+{
+ "doors": [
+  {
+   "id": "library_A",
+   "building": "library",
+   "kind": "slide",
+   "at": [
+    -58.614,
+    35.694,
+    137.945
+   ],
+   "facing": 283.7,
+   "width": 1.58,
+   "height": 2.055,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_library_A1",
+    "DOOR_library_A2"
+   ],
+   "entrance": {
+    "plan": "libraryinside"
+   }
+  }
+ ]
+}

@@ -4,7 +4,8 @@ A shut door is a wood leaf in a maroon frame; an open one too, or glass in a fra
 `"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
 gets a dark base where its walls and piers meet the floor, one with `"skirting": "#8f8c87"` a base
 of that colour, `"skirting_height"` metres high. `"door_paint": "#565652"` paints a floor's shut and
-wooden doors and their frames. `rails` are glass guards (handrail.py),
+wooden doors and their frames. `"bar_paint"` is the colour of the posts and rails of its glass walls and glass doors.
+`rails` are glass guards (handrail.py),
 `writing` words on the walls (writing.py), `swing_doors` doors that open for the walker as an
 entrance's do.
 
@@ -88,6 +89,10 @@ def _door(f):
     return (_paint(f["door_paint"]),) * 2 if f.get("door_paint") else (DOOR, FRAME)
 
 
+def _bars(f):
+    return _paint(f["bar_paint"]) if f.get("bar_paint") else BARS
+
+
 def _skirt(f, piece):
     """A floor with `skirting`: a base along a wall piece that stands on the floor."""
     if not f.get("skirting"):
@@ -129,7 +134,7 @@ def _open_doors(b, f, run, keep):
         wood = glass = []
     _boxes(b, rooms.leaves(dict(run, openings=wood), z0, keep, rooms.shell(f)), leaf_of)
     for leaf in rooms.leaves(dict(run, openings=glass), z0, keep, rooms.shell(f)):
-        for pieces, spec in zip(rooms.glass_leaf(leaf), (GLASS, BARS, STEEL), strict=True):
+        for pieces, spec in zip(rooms.glass_leaf(leaf), (GLASS, _bars(f), STEEL), strict=True):
             _boxes(b, pieces, spec)
     for some, spec in framed:
         for hole in rooms.door_frames(dict(run, openings=some), z0, keep, rooms.shell(f)):
@@ -213,7 +218,7 @@ def floor(f, ceiling=None):
             pieces = rooms.run_pieces(run, f["floor"], f["ceiling"], keep, rooms.shell(f))
             if kind == "glazing":  # a shut door in it is glass too
                 parts = rooms.glass_wall(run, pieces, f["floor"])
-                for made, spec in zip(parts, (GLASS, BARS, WALL), strict=True):
+                for made, spec in zip(parts, (GLASS, _bars(f), WALL), strict=True):
                     _boxes(b, made, spec)
                 pieces = []
             for piece in pieces:
