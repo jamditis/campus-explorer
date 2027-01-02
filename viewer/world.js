@@ -626,13 +626,13 @@ export function createWorld(app, prepare, release = () => {}) {
     const walk = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !walk.includes(t));
     // the heights of the start, which the floor, the frustum of a view and the flight limit go by, are known before its tiles are in
     for (const { box } of new Set(walk.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
-    progress.first = ground.reduce((s, t) => s + t.bytes, 0) + sharedBytes(ground, texSizes);
+    const weigh = list => list.reduce((s, t) => s + t.bytes, 0) + sharedBytes(list, texSizes); progress.first = weigh(ground);
     const bring = async list => {
       for (const t of list) asked.add(t, performance.now()); // the view waits for them, wherever it looks
       await Promise.all(list.map(t => loadTile(t, my)));
       if (my === token) for (const t of list) asked.delete(t);
     };
-    let walked = null; bringStart = () => (walked ??= bring(walk).then(() => { if (my === token) bringStart = null; }));
+    let walked = null; bringStart = () => (walked ??= (progress.first = weigh(first), bring(walk)).then(() => { if (my === token) bringStart = null; }));
     app.emit('scene:start', { manifest: man, focus: at, base });
     // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
     // the town gets the campus with the way back

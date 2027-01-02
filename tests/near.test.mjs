@@ -411,8 +411,9 @@ const glbs = asked => asked.filter(f => f.endsWith('.glb'));
 test('nothing of the campus is asked for until the visitor chooses it', async () => {
   let choose; const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: new Promise(r => { choose = r; }), wait: false }), { app, world, asked } = c, said = []; for (const e of ['campus:start', 'scene:ready']) app.on(e, () => said.push(e));
   try {
-    await until(() => world.tiles.length); await rest(50); assert.deepEqual(glbs(asked), []); assert.deepEqual(said, []); world.startIn(); choose('walk');
+    await until(() => world.tiles.length); await rest(50); assert.deepEqual(glbs(asked), []); assert.deepEqual(said, []); let bar = null; app.on('progress', p => { bar = { ...p }; }); world.startIn(); choose('walk');
     await until(() => inNow(world).startsWith('0 1') && said.length === 2); assert.deepEqual(said, ['campus:start', 'scene:ready']); assert.ok(world.tiles.find(t => t.file === 'skirt.glb').root);
+    assert.ok(bar.loaded > 0 && bar.loaded <= bar.first, 'the bar of a walk ends with the squares round its start, not with the ground');
   } finally { c.close(); }
 });
 test('a visit that begins in the town gets the campus with the way back, its ground too', async () => {
