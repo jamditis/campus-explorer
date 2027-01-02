@@ -592,7 +592,9 @@ app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** Whether what moves by itself rests now (viewer/pace.js atRest). A view that moves counts as input: a thumb held still on the stick, or a gamepad, sends none.
  * `saving: false`: a low battery alone does not count. */
-app.rests = ({ saving = true } = {}) => atRest({ still: Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000), lite: lite(), reduced: calm.matches, battery: saving && app.batteryLow, owner: app.view.owner });
+/** Seconds since the last input or move of the camera: a stick that is held moves it without a new input. */
+app.stillFor = () => Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000);
+app.rests = ({ saving = true } = {}) => atRest({ still: app.stillFor(), lite: lite(), reduced: calm.matches, battery: saving && app.batteryLow, owner: app.view.owner });
 /** Whether something solid stands between two points (only with what is ready for a ray: nothing is built for it). */
 const between = (from, to) => { const d = to.clone().sub(from), far = d.length() - 1; return far > 0 && !!app.world.raycast(from, d.normalize(), far, { builtOnly: true }); };
 /** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags (viewer/flags.js) and water (viewer/water.js) near enough to see their waves (on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */
@@ -707,7 +709,7 @@ app.bringSmallRooms = () => areas.begin('smallRooms');
 let town = null, townFails = 0;
 const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
 /** Someone is about to go there: its code and the list of its files come (50 KB), no models. */
-app.expectBloomfield = () => { const asked = townCode(); asked.then(t => t.know().catch(() => {}), () => { town = null; }); }; // what fails is asked for again by the trip
+app.expectBloomfield = () => townCode().then(t => t.know().catch(() => {}), () => { town = null; }); // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
 app.toBloomfield = how => travel(async () => {
   let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.world.rest(false); app.toast('Bloomfield did not load. Try again.'); return false; }
@@ -724,7 +726,7 @@ app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();
 loop.start();
-offline.catch(e => console.warn(e)).then(() => ui.start()); // the campus loads once a new offline version had its chance to take over
+offline.catch(e => console.warn(e)); ui.start();
 
 // test hook for headless screenshots and the smoke test
 window.__campus = {

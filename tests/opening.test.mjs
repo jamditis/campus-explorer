@@ -12,44 +12,40 @@ import { joinedStyles } from '../tools/web-export/join_styles.mjs';
 import { fileURLToPath } from 'node:url';
 
 const script = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
-/** Run the script at `now` on a page: does it show the still of the afternoon? */
-function poster(now, { hash = '', search = '', home = false, chose = null, trees = false, dark = false, start = false, back = false } = {}) {
+/** Run the script at `now` on a page: does it begin with the choice of the place? `trees`: which trees its still has; `dark`: whether the still is darker. */
+function opening(now, { hash = '', search = '', trees = false, dark = false } = {}) {
   const seen = [], page = { documentElement: { dataset: {}, classList: { add: c => seen.push(c) } } }, D = class extends Date { static now() { return now; } };
-  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(page, { hash, search }, () => ({ matches: home }), {}, D, { getItem: k => { if (chose === 'shut') throw new Error('storage is off'); return k === 'campus-trees' ? chose : k === 'campus-welcome' && back ? '1' : null; } });
-  if (start) return seen.includes('start');
+  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(page, { hash, search }, () => ({ matches: false }), {}, D, {});
   if (dark) return 'dark' in page.documentElement.dataset;
-  return trees ? page.documentElement.dataset.trees : seen.includes('poster');
+  return trees ? page.documentElement.dataset.trees : seen.includes('start');
 }
 const height = t => sunPosition(new Date(t), CAMPUS.lat, CAMPUS.lon).elevation;
 
-test('the still of the afternoon shows by day only, and the page\'s short sum of the sun is right to half a degree', () => {
+test('the still is darker after sunset, and the page\'s short sum of the sun is right to half a degree', () => {
   let shown = 0, turns = 0;
   for (let day = 0; day < 1100; day += 3) for (let min = 0; min < 1440; min += 7) {
-    const t = Date.UTC(2026, 0, 1 + day, 0, min), el = height(t), on = poster(t); shown += on; turns += Math.abs(el - 12) < 0.6;
-    if (Math.abs(el - 12) >= 0.6) assert.equal(on, el > 12, `${new Date(t).toISOString()}: the sun is ${el.toFixed(1)} degrees up`);
+    const t = Date.UTC(2026, 0, 1 + day, 0, min), el = height(t), on = opening(t, { dark: true }); shown += on; turns += Math.abs(el) < 0.6;
+    if (Math.abs(el) >= 0.6) assert.equal(on, el < 0, `${new Date(t).toISOString()}: the sun is ${el.toFixed(1)} degrees up`);
   }
   assert.ok(shown > 1e4 && turns > 100, `${shown} ${turns}`);
 });
-test('no still over a shared view, or on the home screen; the checks\' fixed afternoon always has it', () => {
-  const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
-  assert.equal(poster(noon), true); assert.equal(poster(night), false); assert.equal(poster(night, { search: '?lite=0&live=0' }), true);
-  assert.equal(poster(noon, { hash: '#v=1' }), false); assert.equal(poster(noon, { home: true }), false);
+test('every visit begins with the choice of the place, at any hour; a shared view and the checks do not', () => {
+  for (const t of [Date.UTC(2026, 11, 22, 17), Date.UTC(2026, 11, 23, 2)]) { assert.equal(opening(t), true); for (const o of [{ hash: '#v=1' }, { search: '?live=0' }]) assert.equal(opening(t, o), false); }
 });
-test('the card is there from the first paint with the sharp still, and on a first visit at any hour', () => {
-  const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
-  assert.equal(poster(noon, { start: true }), true); assert.equal(poster(noon, { start: true, back: true }), true);
-  assert.equal(poster(night, { start: true }), true); assert.equal(poster(night, { start: true, back: true }), false);
-  for (const o of [{ hash: '#v=1' }, { home: true }, { search: '?live=0' }]) assert.equal(poster(night, { ...o, start: true }), false); assert.equal(poster(noon, { search: '?live=0', start: true }), false, 'the checks open on the campus without a choice'); assert.equal(poster(night, { chose: 'shut', start: true }), false);
+test('from the first paint to the train there is one crest: the choice stands under it, in the room of the bar, and has none of its own', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), load = page.slice(page.indexOf('<div id="load">'), page.indexOf('<main'));
+  assert.equal(load.match(/crest\.svg/g).length, 1); assert.ok(load.indexOf('crest.svg') < load.indexOf('load-run') && load.indexOf('load-run') < load.indexOf('id="welcome"'));
+  assert.match(css, /#load:has\(#welcome:not\(\[hidden\]\)\) \.load-run\{display:none\}/); assert.ok(!/html\.start[^{]*\.load-mark[^{]*\{[^}]*display:none/.test(css));
 });
 test('every visit has the campus picture behind its loading bar, darker once the sun is down', () => {
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
-  for (const o of [{}, { hash: '#v=1' }, { home: true }]) {
-    for (const t of [noon, night]) assert.equal(poster(t, { ...o, trees: true }), 'winter');
-    assert.equal(poster(noon, { ...o, dark: true }), false); assert.equal(poster(night, { ...o, dark: true }), true);
+  for (const o of [{}, { hash: '#v=1' }]) {
+    for (const t of [noon, night]) assert.equal(opening(t, { ...o, trees: true }), 'winter');
+    assert.equal(opening(noon, { ...o, dark: true }), false); assert.equal(opening(night, { ...o, dark: true }), true);
   }
-  assert.equal(poster(night, { search: '?live=0', dark: true }), false, 'the checks open in an afternoon');
+  assert.equal(opening(night, { search: '?live=0', dark: true }), false, 'the checks open in an afternoon');
   const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(css, /#load::before\{[^}]*background:var\(--still\)[^}]*filter:blur/); assert.match(css, /html\.poster #load::before\{[^}]*filter:none/, 'the first visit fades into the same picture: it stays sharp');
+  assert.match(css, /#load::before\{[^}]*background:var\(--still\)[^}]*filter:blur/);
   assert.ok(!/load-floor/.test(css + page), 'the red grid is gone');
 });
 test('the first paint has the campus: every still is also in the style sheet, under the real one, and the page shows nothing before the loading screen', async () => {
@@ -76,28 +72,25 @@ function goesOn(kept, now = Date.UTC(2027, 0, 2, 17)) {
     { hash: '', search: '' }, () => ({ matches: false }), {}, D, { getItem: () => '1' }, session, window);
   return { names: [...names], vars, window, dataset, left: store.size };
 }
-test('after a reload for a new version the loading screen goes on where it was, once, with the choice made on the card', () => {
+test('after a reload the loading screen goes on where it was, once, with the choice made on the card', () => {
   const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), night = Date.UTC(2027, 0, 3, 5);
-  const on = goesOn({ ran: 2650 }); assert.deepEqual([on.names, on.vars, on.window, on.left], [['again', 'poster', 'start'], { '--load-ran': '2650ms' }, {}, 0]);
-  const walk = goesOn({ ran: 900, way: 'walk' }); assert.deepEqual([walk.names, walk.window], [['again'], { campusAsked: 'walk' }], 'the plain look, with the bar');
-  const shut = goesOn({ ran: 900, way: 'close' }); assert.deepEqual([shut.names, shut.window, shut.dataset.chosen], [['again', 'poster', 'start'], { campusAsked: 'close' }, 'close'], 'the still stays sharp'); assert.equal(card({ asked: 'close' }).at.welcome.hidden, true, 'and the card closed');
+  const on = goesOn({ ran: 2650 }); assert.deepEqual([on.names, on.vars, on.window, on.left], [['again', 'start'], { '--load-ran': '2650ms' }, {}, 0]);
+  const walk = goesOn({ ran: 900, way: 'walk' }); assert.deepEqual([walk.names, walk.window], [['again', 'start'], { campusAsked: 'walk' }]); assert.equal(card({ asked: 'walk' }).at.welcome.hidden, true, 'the bar, and no choice a second time');
   const day = goesOn({ ran: 900, day: true }, night); assert.deepEqual([day.window, 'dark' in day.dataset, 'dark' in goesOn(null, night).dataset], [{ campusDay: true }, false, true]);
-  assert.deepEqual(goesOn(null).names, ['poster', 'start']);
-  for (const [what, late] of [['\n.load-body{', '1s'], ['html.start #welcome{', '.25s'], ['.load-mark::after{', '0ms']]) assert.ok(css.split(what)[1].split('}')[0].includes(`calc(${late} - var(--load-ran,0ms))`), `${what} goes on too`);
+  assert.deepEqual(goesOn(null).names, ['start']);
+  for (const [what, late] of [['\n.load-body{', '1s'], ['.load-mark::after{', '0ms']]) assert.ok(css.split(what)[1].split('}')[0].includes(`calc(${late} - var(--load-ran,0ms))`), `${what} goes on too`);
 });
-test('both opening screens name the university under its crest, whose file stays as the university made it', () => {
+test('the opening screen names the university under its crest, whose file stays as the university made it', () => {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), crest = readFileSync(new URL('../viewer/crest.svg', import.meta.url));
-  for (const id of ['load', 'welcome']) {
-    const part = page.slice(page.indexOf(`id="${id}"`)); const head = part.slice(0, part.indexOf('</h2>'));
-    assert.match(head, /src="\.\/viewer\/crest\.svg"/, id); assert.match(head, />Montclair State University$/, id);
-  }
+  const part = page.slice(page.indexOf('id="load"')), head = part.slice(0, part.indexOf('</h2>'));
+  assert.match(head, /src="\.\/viewer\/crest\.svg"/); assert.match(head, />Montclair State University$/);
   assert.deepEqual(readFileSync(new URL('../favicon.svg', import.meta.url)), crest, 'the tab shows the same crest');
   assert.equal(createHash('sha256').update(crest).digest('hex'), 'b64d6666c3c7c8a3a61ae32ce5d8e19d5ba39352a6e21d011a9d965790b23a36');
 });
 /** Run the page's second script, which stands after the card, on a page with or without the card in its first paint. */
 function card({ start = true, dark = false, online = true, asked } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
-  const names = new Set(start ? ['poster', 'start'] : []), heard = {}, window = { campusAsked: asked, addEventListener: (type, run) => { heard[type] = run; } }, dataset = dark ? { dark: '' } : {};
+  const names = new Set(start ? ['start'] : []), heard = {}, window = { campusAsked: asked, addEventListener: (type, run) => { heard[type] = run; } }, dataset = dark ? { dark: '' } : {};
   const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true }, error: { hidden: true }, 'load-text': { textContent: 'Preparing campus…', focus() { at.focused = 'load-text'; } } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { add: c => names.add(`${id}.${c}`), toggle(c, on) { t[id][c] = on; } }, setAttribute(k, v) { t[id][k] = v; } }) });
   const web = { now: 0, tick: null, file: null, kept: null, reloads: 0 }, body = { children: ['load', 'canvas', 'error'].map(id => Object.assign(at[id], { id })) };
   new Function('document', 'window', 'performance', 'PerformanceObserver', 'setInterval', 'clearInterval', 'navigator', 'location', 'sessionStorage', src)({ body, documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window,
@@ -113,9 +106,8 @@ test('a tap on the card before the scripts are in shows the loading bar, and is 
   for (const way of ['walk', 'bloomfield', 'find']) {
     const { at, window, names, dataset } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
-    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(dataset.chosen, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
+    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(dataset.chosen, way); assert.ok(names.has('start'), 'the crest keeps its place'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
   }
-  const { at, window, names } = card(); assert.deepEqual([at['menu-call'].on, at['menu-call']['aria-label']], [true, 'Close']); at['menu-call'].onclick(); assert.deepEqual([at['menu-call'].on, at['menu-call']['aria-label']], [false, 'Menu']); assert.equal(window.campusAsked, 'close'); assert.equal(at.welcome.hidden, true); assert.equal(names.size, 2, 'from above the campus comes as the still shows it: that stays sharp');
   assert.equal(card({ start: false }).at.welcome.hidden, true);
 });
 test('after sunset the card offers the day from the first paint, and an early tap on it is kept', () => {
@@ -128,7 +120,7 @@ test('when a script of the viewer does not come, the page itself says so, with a
   assert.match(page, /<script type="module" src="\.\/app\.js" onload="campusScripts\(true\)" onerror="campusScripts\(false\)">/);
   for (const came of [false, true]) { // true: the files are in, but they do not fit together, so nothing ran
     const { at, window, names, web, heard } = card(); window.campusScripts(came);
-    assert.equal(at.error.hidden, false); assert.equal(at.welcome.hidden, true, 'the card would lie over it'); assert.ok(names.has('load.failed') && !names.has('start'));
+    assert.equal(at.error.hidden, false); assert.equal(at.welcome.hidden, true, 'the card would lie over it'); assert.ok(names.has('load.failed'));
     assert.equal(at['error-text'].textContent, 'Part of the page did not load.'); assert.equal(at.focused, 'retry'); assert.ok(at.canvas.inert && !at.error.inert); assert.equal(web.tick, null);
     at.retry.onclick(); assert.equal(web.reloads, 1); assert.equal(web.kept[0], 'campus-reload'); heard.online(); assert.equal(web.reloads, 2, 'by itself when the device is online again');
   }
@@ -153,13 +145,13 @@ test('scripts that only hang: the words after 15 s without a file, a way on afte
 });
 test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then', () => {
   for (let day = 1; day <= 365; day++) {
-    const t = Date.UTC(2027, 0, day, 17), at = poster(t, { trees: true }), woods = woodsOn(day), down = woodsBare(woods), red = woods[SORTS.length * 8] / woodsOn(290)[SORTS.length * 8];
+    const t = Date.UTC(2027, 0, day, 17), at = opening(t, { trees: true }), woods = woodsOn(day), down = woodsBare(woods), red = woods[SORTS.length * 8] / woodsOn(290)[SORTS.length * 8];
     if (down > 0.75) assert.equal(at, 'winter', `day ${day}`); if (down < 0.2 && red < 0.2) assert.equal(at, 'summer', `day ${day}`); if (down < 0.6 && red > 0.8) assert.equal(at, 'autumn', `day ${day}`);
   }
   const winter = Date.UTC(2026, 11, 24, 17);
-  for (const chose of [null, 'date', 'shut']) assert.equal(poster(winter, { trees: true, chose }), 'winter', `${chose}`);
-  assert.equal(poster(winter, { trees: true, search: '?season=1' }), 'winter');
-  assert.equal(poster(winter, { trees: true, search: '?season=0' }), 'summer'); assert.equal(poster(winter, { trees: true, search: '?live=0' }), 'summer', 'the checks\' day is in September'); assert.equal(poster(winter, { chose: 'shut' }), true);
+  assert.equal(opening(winter, { trees: true }), 'winter');
+  assert.equal(opening(winter, { trees: true, search: '?season=1' }), 'winter');
+  assert.equal(opening(winter, { trees: true, search: '?season=0' }), 'summer'); assert.equal(opening(winter, { trees: true, search: '?live=0' }), 'summer', 'the checks\' day is in September');
 });
 test('the six stills are there under the names that the page asks for, small enough for a first paint, and no other', () => {
   const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), viewer = new URL('../viewer/', import.meta.url), all = ['autumn', 'summer', 'winter'].flatMap(k => [`poster-${k}-tall.webp`, `poster-${k}-wide.webp`]);
@@ -172,7 +164,8 @@ test('the start card has two small pictures and no other', () => {
 });
 test('every page a tool opens holds the campus still in time, so no check depends on the hour or asks for the weather, and tells of a shader that fails', () => {
   const tools = new URL('../tools/', import.meta.url), files = readdirSync(tools, { recursive: true }).filter(f => f.endsWith('.mjs') && !f.includes('node_modules'));
-  const opens = files.flatMap(f => [...readFileSync(new URL(f, tools), 'utf8').matchAll(/\bpage\.goto\(.*/g)].map(m => [f, m[0]]));
+  // phonestart.mjs measures the live start as a visitor has it: `live=0` has no start card, and `shaders=1` makes the page wait for the graphics chip. It sets its own hour
+  const opens = files.filter(f => f !== 'viewer-test/phonestart.mjs').flatMap(f => [...readFileSync(new URL(f, tools), 'utf8').matchAll(/\bpage\.goto\(.*/g)].map(m => [f, m[0]]));
   assert.ok(opens.length >= 7, `${opens.length} found`); for (const [f, line] of opens) assert.match(line, /\bstill\(/, `${f}: ${line}`);
   assert.equal(still('http://x/?a=1#v=1'), 'http://x/?a=1&live=0&shaders=1#v=1'); assert.equal(still('http://x/?live=1'), 'http://x/?live=1&shaders=1');
 });
@@ -190,8 +183,7 @@ test('the page asks for the still that its style sheet shows, by season and by s
     };
     const still = `./${shown(portrait ? tall : wide, trees)}`, places = ['montclair', 'bloomfield'].map(k => `./viewer/place-${k}.webp`);
     for (const p of places) assert.ok(css.includes(`url(${p.slice(2)})`), p);
-    assert.deepEqual(ask(17, '1'), [still, ...places], 'by day: the still, then the two pictures of the card');
-    assert.deepEqual(ask(4, null), [still, ...places], 'a first visit after dark has the card too'); assert.deepEqual(ask(4, '1'), [still], 'a later one has not');
+    for (const hour of [17, 4]) assert.deepEqual(ask(hour, null), [still, ...places], 'the still, then the two pictures of the choice');
   }
   assert.ok(page.indexOf("rel: 'preload'") < page.indexOf('rel="stylesheet"'), 'a script under the style sheet waits for it');
 });

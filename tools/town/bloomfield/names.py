@@ -42,9 +42,14 @@ FOOT = {
     "1288160285": (138.0, -301.0),  # westminster.py
     "1231077357": (-67.0, 308.5),  # Broad Street
     "1202455691": (144.7, -517.0),  # cityhall.py
+    "1075610646": (9.0, 21.0),  # the walk before the Children's Library's front
     "786595801": (115.0, -179.0),  # quad.py: the stone front to the lawn
     "Bloomfield station": (-191.8, -419.2),  # station.py
     "Bloomfield Town Green": (45.0, -70.0),  # its narrow end, toward the middle of the town
+}
+# Where a walker stands for a place too wide for FOOT, which ends 24 m from its middle.
+STAND = {
+    "Bloomfield Police Headquarters": (178.6, -512.6),  # before the front with its name
 }
 # When it was built, as the page named with it says.
 BUILT = {
@@ -65,11 +70,14 @@ def area_and_middle(ring):
 
 
 def more(use, key, move):
-    """What a place has beside its name and spot, where it is known: `use`, `foot`, `built`."""
-    foot, built = FOOT.get(key), BUILT.get(key)
-    at = foot and {"x": round(foot[0] + move[0], 1), "z": round(-foot[1] - move[1], 1)}
+    """What a place has beside its name and spot, where it is known: `use`, `foot`, `stand`,
+    `built`."""
+    foot, stand, built = FOOT.get(key), STAND.get(key), BUILT.get(key)
+    at, on = (
+        q and {"x": round(q[0] + move[0], 1), "z": round(-q[1] - move[1], 1)} for q in (foot, stand)
+    )
     when = built and {"year": built[0], "source": built[1]}
-    return {k: v for k, v in (("use", use), ("foot", at), ("built", when)) if v}
+    return {k: v for k, v in (("use", use), ("foot", at), ("stand", on), ("built", when)) if v}
 
 
 def places(buildings, stations, move, crossings=(), parks=(), halls=()):
@@ -103,5 +111,6 @@ def places(buildings, stations, move, crossings=(), parks=(), halls=()):
                 out[-1]["tags"] = {"alt_name": "park"}
     for name, kind, x, y, z, r in halls:
         out.append({"name": name, "kind": kind, "x": round(x + move[0], 1),
-                    "z": round(-y - move[1], 1), "floor": z, "r": r})  # fmt: skip
+                    "z": round(-y - move[1], 1), "floor": z, "r": r,
+                    **more(None, name, move)})  # fmt: skip
     return sorted(out, key=lambda p: (p["name"], p["x"]))

@@ -63,6 +63,7 @@ app = {
   weatherNow,        // viewer/weather-now.js: { follow(opts), on, asking, report }. See "The campus as it is now"
   clocks,            // viewer/clocks.js: { count, forget(root) }. See "Tower clocks"
   sinceInput(),      // seconds since the last input
+  stillFor(),        // seconds since the last input or move of the camera: a stick that is held moves it without a new input
   rests({ saving }), // whether what moves by itself rests now: the one rule (pace.js atRest). `saving: false`: a low battery alone does not count
   finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, here }
   trains,            // viewer/trains.js, set once it loads after `scene:ready` (null if its data failed): { now, plan, clock(), watch(), setClock(text), film(second, { held }) }
@@ -78,6 +79,7 @@ app = {
 | `camera` | none | The picture has moved since the last frame, by 0.05 pixel or more. |
 | `fly` | `{ by }` | A module asked for a camera move (`app.flyTo`, or a jump to a share link). `by` is the asking module's name or null. The tour stops on a move that is not its own. |
 | `drawn` | none | A frame was drawn. |
+| `cover` | `on` | The loading cover came over the view, or went from it (`app.covered`). |
 | `scene:start` | `{ manifest, focus, base }` | The campus began loading. |
 | `places` | none | `app.places` is ready. |
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |

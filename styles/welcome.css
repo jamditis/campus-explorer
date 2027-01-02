@@ -1,10 +1,7 @@
-/* ---- welcome: the start card over the opening view (viewer/ui.js): the two campuses by their pictures, and the search ---- */
-/* opaque, unlike the other panels: the crest's file has a white ground, which would show as a square */
-#welcome{outline:0;background:#fff;position:fixed;z-index:15;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px);transform:translateX(-50%);display:grid;gap:10px;width:min(440px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow:auto;padding:16px;animation:welcome-in .9s ease-out .25s both}
-.welcome-head{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;margin-bottom:4px}
-.welcome-head img,.welcome-head:has([hidden]) h2{grid-row:1/3}
-#welcome h2{margin:0;font-size:clamp(17px,4.8vw,19px);line-height:1.25;font-weight:650}
-#welcome p{margin:0;min-height:1.4em;line-height:1.4;color:var(--muted);font-size:14px} /* a line kept free: the time and the weather come with the scripts */
+/* ---- welcome: the choice at the start, under the crest and the name of the loading screen (viewer/ui.js): the two places by their pictures, and the search ---- */
+#welcome{outline:0;display:grid;gap:10px;width:min(440px,calc(100vw - 2*var(--gap)));justify-self:center;text-align:left}
+#welcome[hidden]{display:none}
+#welcome p{margin:0;min-height:1.4em;line-height:1.4;color:rgba(244,239,233,.82);font-size:14px;text-align:center} /* a line kept free: the time and the weather come with the scripts */
 .welcome-places{display:flex;flex-wrap:wrap;gap:10px} /* side by side, and one under the other when a name in large text needs more than half */
 .welcome-places button{position:relative;flex:1 1 calc(50% - 5px);min-width:min-content;display:flex;align-items:flex-end;height:156px;padding:0;border:0;border-radius:9px;overflow:hidden;background:#565b60;color:#fff;text-align:left}
 .welcome-places button::before{content:"";position:absolute;inset:0;background:center/cover no-repeat;transition:scale .3s ease}
@@ -14,17 +11,10 @@
 .welcome-places button>span{position:relative;flex:1;padding:36px 12px 10px;font-size:17px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 34px,rgba(0,0,0,.74))} /* behind the words dark enough for 4.5:1 over a white picture */
 .welcome-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:9px;font-size:15px;text-align:left}
 .welcome-row svg{flex:none}
-/* a low window (a phone held sideways): the pictures beside the rest, so the card leaves the picture behind it free */
-@media (max-height:560px) and (min-width:560px){
-  #welcome{width:min(680px,calc(100vw - 2*var(--gap)));grid-template:1fr auto auto/1fr 1.15fr;column-gap:14px}
-  #welcome h2{font-size:17px}
-  .welcome-places{grid-row:1/4}.welcome-head,.welcome-row{grid-column:2}.welcome-head{align-content:center}
-  .welcome-places button{height:auto;min-height:144px}
+/* a low window (a phone held sideways) */
+@media (max-height:560px){
+  html.start .load-body{gap:8px;margin-top:max(10px,env(safe-area-inset-top))}.load-mark{width:48px;height:48px}
+  .welcome-places button{height:min(156px,32dvh)}
+  #welcome{grid-template-columns:1fr 1fr;width:min(560px,calc(100vw - 2*var(--gap)))}.welcome-places,#welcome p,#welcome:has(#welcome-day[hidden]) #welcome-find{grid-column:1/3}
 }
-@keyframes welcome-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){#welcome{animation:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
-/* while the card is up the view is a picture with only the card: the header, panel, map and
-   labels come with the first move (the labels keep their layout, so their sizes stay measured). The credit stays. */
-body:has(#welcome:not([hidden])) :is(#top,.hud,.touch-buttons){display:none}
-/* hidden, not just faded: no label takes a tab or a tap under the card (visibility keeps their layout measured) */
-body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){canvas.ride{transition:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}

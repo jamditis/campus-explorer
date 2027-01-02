@@ -80,7 +80,7 @@ export async function campus({ files, tiles, levels, prepare = () => {}, release
   };
   const on = {}, app = {
     renderer, scene: new THREE.Scene(),
-    camera: new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), look: { quality: 'medium', arrive: async () => {} }, bounds: new THREE.Box3(), state: { mode: focus ? 'orbit' : 'walk' }, idle,
+    camera: new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), look: { quality: 'medium', arrive: async () => {}, dressAhead() {}, atRoom: () => false, forget() {} }, bounds: new THREE.Box3(), state: { mode: focus ? 'orbit' : 'walk' }, idle,
     on(name, f) { (on[name] ??= []).push(f); }, emit(name, e) { for (const f of on[name] ?? []) f(e); }, invalidate() {}, isIdle: () => app.idle,
     focus: v => v.copy(focus ?? app.camera.position), canvas: null,
   };

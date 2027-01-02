@@ -389,7 +389,7 @@ POINT_KINDS = {
     "bike_rack", "ticket_machine", "mini_high", "utility_pole", "pylon", "foul_pole",
     "soccer_goal", "tree", "mast", "clump", "cafe_table", "litter_bin", "boulder",
     # furniture.py
-    "post_lamp", "bollard", "strap_bench", "directory", "blue_light", "flagpole", "table_chairs",
+    "post_lamp", "bollard", "strap_bench", "blue_light", "flagpole", "table_chairs",
     "string_lights", "game_table",
     # details.py
     "equipment_box", "cover", "post_sign", "hall_sign", "planter", "hydrant", "vent_pipe",

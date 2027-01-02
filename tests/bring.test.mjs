@@ -55,12 +55,13 @@ const OWN = {
   'viewer/treecards.js url': 'due, in trees.js', 'trees.js ./viewer/growntrees.js': 'bring, in scenery.js', 'viewer/weather-now.js REPORTS': 'every 10 minutes',
   'viewer/world.js base': 'the queue of the tiles; the manifest: the Retry button',
   'viewer/weather.js ./precip.js': 'the next rain or snow', 'viewer/weather.js ./weather-sound.js': 'the next rain', 'viewer/pictures.js url': 'its own rounds',
+  'viewer/ride-host.js ./ride-loop.js': 'without the train the loading screen stays',
 };
 test('every download of the viewer is asked for again after a failure', () => {
   const root = new URL('../', import.meta.url), files = ['app.js', 'look.js', 'trees.js', ...readdirSync(new URL('viewer/', root)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)], seen = new Set(), bare = [];
   for (const f of files) if (f !== 'viewer/fetching.js') for (const line of readFileSync(new URL(f, root), 'utf8').split('\n')) for (const m of line.replace(/\/\/ .*$|^\s*\*.*$|^\s*\/\*\*.*$/g, '').matchAll(/(?<![.\w])(import|fetch|fetchBytes|fetchJson)\(([^)]*)/g)) {
     const of = m[2].match(/^['"`]([^'"`$?]+)/)?.[1] ?? m[2].match(/^\w+ \? .* : '([^']+)'/)?.[1] ?? m[2].match(/\w+/)?.[0], who = Object.keys(OWN).find(k => k === `${f} ${of}`);
-    if (who) seen.add(who); else if (!/\b(bring|bringOr)\(/.test(line) && !(f === 'viewer/ui.js' && /^ {4}load\(/.test(line)) && !(f === 'viewer/areas.js' && /^ {2}\{ name: /.test(line))) bare.push(`${f}: ${m[0]}`);
+    if (who) seen.add(who); else if (!/\b(bring|bringOr)\(/.test(line) && !(f === 'viewer/ui.js' && /^ {4}load\(/.test(line)) && !((f === 'viewer/areas.js' || f === 'viewer/surprises.js') && /^ {2}\{ name: /.test(line))) bare.push(`${f}: ${m[0]}`);
   }
   assert.deepEqual(bare, [], 'goes through bring (viewer/fetching.js), or has its line in OWN'); assert.deepEqual(Object.keys(OWN).filter(k => !seen.has(k)), [], 'these are gone');
 });

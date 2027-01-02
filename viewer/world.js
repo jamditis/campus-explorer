@@ -14,8 +14,9 @@ import { withFullRange } from './treelod-math.js';
 import { bring, fetchBytes, fetchEither, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
+import { headOf, shellOf } from './early-math.js';
 import { createUpload, STEP } from './upload.js';
-import { staysHere } from './parts.js';
+import { MOST, staysHere } from './parts.js';
 import { createHorizon } from './horizon.js';
 import { HANDRAIL, createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
@@ -235,13 +236,26 @@ export function createWorld(app, prepare, release = () => {}) {
     await upload.send(root, texturesOf(root), wanted);
   }
 
+  /** Ask for the shaders of a tile from the list at the head of its file, while the rest of it comes and the cover hides the view. The small scene that asks holds them until the tile wears them: `free()`. */
+  function askEarly(tile, my) {
+    let shell = null, over = false; const end = () => { over = true; if (shell) { app.look.forget(shell); free(shell); shell = null; } };
+    const add = headOf(async json => {
+      await app.roomsReady; const small = !over && app.covered && shellOf(json, { atRoom: app.look.atRoom, most: MOST }); if (!small) return;
+      try {
+        const root = (await loader.parseAsync(small, base)).scene; if (over || my !== token) { free(root); return; }
+        shell = root; root.name = nameOf(tile.file); strip(root); app.look.dressAhead(root); parts.plan(root); await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look.drawTarget });
+      } catch (e) { console.warn('shaders not asked for early', e); }
+    });
+    return { add, free: end };
+  }
+
   async function loadTile(tile, my) {
     tile.state = 'loading'; tile.got = 0;
-    let root;
+    let root; const early = askEarly(tile, my);
     try {
       const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
       if (had) { root = await had; come(tile.bytes); } else {
-        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come });
+        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add });
         if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
         root = await unpack(buf, tile.file, nameOf(tile.file), my);
       }
@@ -281,7 +295,7 @@ export function createWorld(app, prepare, release = () => {}) {
       trimFloor(); // the town counts as in once its last tile has settled
       app.emit('tile:error', { tile, error: e });
       retryLater(my);
-    }
+    } finally { early.free(); }
   }
 
   // The campus box (app.bounds) grows by the meshes of a centred tile (campusBox), but not by far-field ground
@@ -669,7 +683,7 @@ export function createWorld(app, prepare, release = () => {}) {
     let rest = [];
     if (stream && !elsewhere) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
-      viewing = true; if (hurried) await bringStart?.(); if (my === token) runOff();
+      viewing = true; if (hurried) { await bringStart?.(); await uncovered(); } if (my === token) runOff();
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
       // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
       const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) && stillNear(t) : !t.stand)).map(t => loadTile(t, my)); };
@@ -693,11 +707,13 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** Whoever stands at the start can run off at once: what lies ahead of them comes beside the levels of the view. */
   function runOff() { if (viewing && !bringStart) { flowing = true; pump(token); } }
+  /** When the loading cover is off the view, or a walk is given up for a view that needs more. Until then the last steps to the walk have the processor alone: levels and farther tiles wait. */
+  const uncovered = () => new Promise(done => { if (!app.covered) { done(); return; } const offs = [app.on('cover', on => { if (!on) end(); }), app.on('mode', ({ mode }) => { if (mode !== 'walk') end(); })], end = () => { for (const off of offs) off(); done(); }; });
   /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
   async function startIn() {
     if (!bringStart) return;
     const my = token; hurried = true; await bringStart();
-    if (my === token) { hurried = false; levels.pump(); runOff(); }
+    uncovered().then(() => { if (my === token) { hurried = false; levels.pump(); runOff(); } });
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, cells: undefined, levels: undefined, full: t });

@@ -72,9 +72,10 @@ def looks(t, eye, way, foot, far=FAR, deep=DEEP):
             on = (a[:, 0] * to[:, None, 1] - a[:, 1] * to[:, None, 0]) / den
             hit = (to @ n.T < 0) & (go > 1e-4) & (on > -1e-3) & (on < 1 + 1e-3)
         end = np.where(hit, go, np.inf).min(1)
-    # how far a look goes until it is under the ground
+    # how far a look goes until it is under the ground. One that meets a face still deeper sees the
+    # bed of a brook or a railway.
     under = (foot - deep - eye[2]) / to[:, 1]
-    return (end > under) & (under * OFF < far)
+    return np.where(deep < DEEP, end > under, np.isinf(end)) & (under * OFF < far)
 
 
 def inside(t, eye):
@@ -98,12 +99,15 @@ def cropped(rows, axis, k, more):
     return t[a], lo[a], hi[a]
 
 
-def found(t, cut, ground, solid, bounds=None):
+def found(t, cut, ground, solid, bounds=None, again=None):
     """[(x, y, lowest, highest)] of the places, metres over the ground there. `t`: all triangles,
     [n, 3, 3]; `cut`: where there is no ground; `ground(x, y)`: how high it is; `solid`: where
-    nobody walks."""
+    nobody walks. `again`: only round these rows that it found before."""
     cut = cut.simplify(0.02)
     rows = edges(cut)
+    if again is not None:
+        at = np.array([(x, y, 2.5 + n) for x, y, *_, n in again])  # a long gap is one row
+        rows = rows[[bool((np.hypot(*(at[:, :2] - r[:2]).T) < at[:, 2]).any()) for r in rows]]
     eyes = rows[:, :2] - OFF * rows[:, 2:]
     solid = solid | cut
     prepare(solid)
@@ -128,7 +132,7 @@ def found(t, cut, ground, solid, bounds=None):
             eye = np.array([*eyes[k], max(foot, ground(*eyes[k])) + EYE])
 
             def see(q, deep, **more):
-                near = (q[2][:, 2] > foot - deep) & (q[1][:, 2] < eye[2])  # noqa: B023
+                near = (q[2][:, 2] > foot - 4 * deep) & (q[1][:, 2] < eye[2])  # noqa: B023
                 return looks(q[0][near], eye, way, foot, deep=deep, **more)  # noqa: B023
 
             if see(small, 0.5, far=NEAR).sum() < LEAST or inside(small[0], eye):
@@ -141,11 +145,11 @@ def found(t, cut, ground, solid, bounds=None):
     return joined(out)
 
 
-def town(m, cut, ground, solid, bounds):
+def town(m, cut, ground, solid, bounds, again=None):
     """`found` in a mesh.Mesh."""
     parts = [np.asarray(pos, float)[np.asarray(idx, int).reshape(-1, 3)]
              for pos, _, idx in m.parts.values() if len(idx)]  # fmt: skip
-    return found(np.concatenate(parts), cut, ground, solid, bounds)
+    return found(np.concatenate(parts), cut, ground, solid, bounds, again)
 
 
 def unknown(rows, known, near=2.0):

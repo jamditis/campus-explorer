@@ -18,6 +18,7 @@ from blantonhall import model as blanton_hall
 from bohnhall import model as bohn_hall
 from bondhouse import model as bond_house
 from calciahall import model as calcia_hall
+from campussigns import model as campus_signs
 from carparcdiem import model as carparc_diem
 from ccisexterior import model as ccis_exterior
 from ccom import model as ccom_exterior
@@ -171,6 +172,7 @@ EXTERIOR_MODELS = {
     "low_house": lowhouse.build,
     "machuga_heights": machuga_heights.build,
     "main_gates": main_gates.build,
+    "campus_signs": campus_signs.build,
     "morehead_exterior": morehead_exterior.build,
     "msu_station": msu_station.build,
     "name_board": crossings_ground.build_board,

@@ -1,8 +1,8 @@
 {
  "about": "The words of the street kit, written by tools/kit/words.py: where each street's name (OpenStreetMap, ODbL) and each made-up license plate stands on the sheet, in pixels: x, y, width, height",
  "file": "words.webp",
- "bytes": 78096,
- "sha256": "b88f7140d896c568724c63397e6c15e4819e5efe2faa16e7104c3e28ba2c5e9e",
+ "bytes": 80030,
+ "sha256": "4ec62f3af9b0614f6582a65e350e2dd5431009aee08d04eee84e5b695e90fbef",
  "size": [1024, 1296],
  "names": {
   "Appleton Place": [0, 0, 256, 56],

@@ -236,3 +236,10 @@ test('a page of words on signs says so, and the soft shadows leave it out', () =
   const pages = []; scene.traverse(p => { if (p.userData.page) pages.push(p); });
   assert.equal(pages.length, 1); assert.ok(pages[0].material.userData.words); assert.ok(pages[0].geometry.getAttribute('uv'));
 });
+
+test('for its first draw ahead each page shows one corner, also outside the view, and then what it showed before', () => {
+  const { gl, scene, parts } = setup(); tile(scene, parts, mesh(0, 0, 0), mesh(0, 0, 900)); // in front of the camera and behind it
+  const own = scene.onBeforeRender, [page] = parts.pages; page.visible = false;
+  parts.oneEach(() => { assert.equal(page.visible, true); scene.onBeforeRender(); page.onBeforeRender(); assert.equal(page.geometry.drawRange.count, 3); page.onAfterRender(); });
+  assert.equal(page.visible, false); assert.equal(scene.onBeforeRender, own); assert.equal(gl.draws.length, 0, 'three.js draws it, and nothing comes after');
+});

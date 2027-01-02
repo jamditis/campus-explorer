@@ -61,11 +61,11 @@ def pillar(m, c, u, low, high):
     m.box(c, u, (0.52, 0.52), low + high - 0.2, low + high, STONE, True)
 
 
-def sign(m, ground, at, along, pier="right", over=(), seal=None, tall=2.78):
+def sign(m, ground, at, along, pier="right", over=(), seal=None, tall=2.78, both=False):
     """The board with its middle at `at`; `along`: the unit vector from its left to its right end as
     one reads it; `over`: small lines over the college's name; `pier`: the end with the pier, or
     False; `seal`: the end with the round seal, else that of the pier, or the left; `tall`: the
-    height of the pier.
+    height of the pier; `both`: the words stand on the back too, the seal at the same post.
     """
     seal = seal or pier or "left"
     u, back = along, (-along[1], along[0])
@@ -76,7 +76,19 @@ def sign(m, ground, at, along, pier="right", over=(), seal=None, tall=2.78):
           BRICK if pier == "left" else BLOCKS[0])  # fmt: skip
     m.box(spot(0, 0.12), u, (1.6, 0.3), base - 0.08, base, STONE)
     m.box(spot(0, 0.1), u, (1.5, 0.09), base, top, WHITE)
-    w = Wall(m, spot(-1.5, 0), spot(1.5, 0), MATS)
+    board(Wall(m, spot(-1.5, 0), spot(1.5, 0), MATS), base, over, seal)
+    if both:
+        other = "left" if seal == "right" else "right"
+        board(Wall(m, spot(1.5, 0.2), spot(-1.5, 0.2), MATS), base, over, other)
+    m.box(spot(0, 0.1), u, (1.56, 0.15), top, top + 0.05, CREAM, True)
+    if pier:
+        side = 1.95 if pier == "right" else -1.95
+        pillar(m, spot(side, 0.45 if seal == pier == "right" else 0.12), u, low, tall)
+
+
+def board(w, base, over, seal):
+    """One face of the college's sign: the red board, the words and the round seal."""
+    m, top = w.m, base + 0.9
     w.flat(0.06, 2.94, base + 0.06, top - 0.06, "red", 0.01)
     name, middle = (0.95, 2.3) if seal == "right" else (2.05, 0.7)
     font = {"wide": 0.66, "face": "DejaVu Serif"}
@@ -85,7 +97,6 @@ def sign(m, ground, at, along, pier="right", over=(), seal=None, tall=2.78):
     write(w, "COLLEGE", 0.21 - down / 4, name, base + 0.19 - down / 2, "gold", 0.03, **font)
     for k, line in enumerate(over):
         write(w, line, 0.07, name, base + 0.75 - 0.1 * k, "gold", 0.03, 0.8)
-    m.box(spot(0, 0.1), u, (1.56, 0.15), top, top + 0.05, CREAM, True)
     c = (middle, base + 0.62)
     for r, mat, out in ((0.5, WHITE, 0.07), (0.45, RED, 0.08)):  # before the board's top edge
         ring = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t))
@@ -105,6 +116,3 @@ def sign(m, ground, at, along, pier="right", over=(), seal=None, tall=2.78):
     for a, b, d, e in ((0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)):
         m.poly([w.at(c[0] + ribbon[k][0], c[1] + ribbon[k][1], 0.1) for k in (a, b, d, e)], WHITE)
     write(w, "1868", 0.095, c[0], c[1] - 0.36, "dark", 0.11, face="DejaVu Serif")
-    if pier:
-        side = 1.95 if pier == "right" else -1.95
-        pillar(m, spot(side, 0.45 if seal == pier == "right" else 0.12), u, low, tall)

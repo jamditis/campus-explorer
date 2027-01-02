@@ -11,6 +11,7 @@ import { roundNormals, worldOf } from './points-math.js';
 import { rowTrees } from './trees-math.js';
 import { treeChart } from './tree-chart-math.js';
 import { roomLightsOf } from './window-math.js';
+import { shopLamps } from './shine-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
 const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
@@ -38,8 +39,8 @@ export const JOBS = {
   /** The square of waves on all water (water.js). */
   waves: () => wavePicture(),
   // What a square of the town needs counted before it can stand (look.js decorateApart, away.js dress). `at`: a mesh's points (points-math.js spread)
-  /** The light of the room behind each vertex of some glass: window-math.js. */
-  rooms: ({ meshes }) => roomLightsOf(meshes.map(({ at, index, open }) => ({ xyz: worldOf(at), index, open }))),
+  /** The light of the room behind each vertex of some glass (window-math.js), and the lamps behind the shops' (shine-math.js). */
+  rooms({ meshes }) { const glass = meshes.map(({ at, index, open, town }) => ({ xyz: worldOf(at), index, open, town })), lights = roomLightsOf(glass); return { lights, shine: shopLamps(glass, lights) }; },
   /** The separate bodies of each mesh of lamp glass: lamp-math.js. */
   bodies: ({ meshes }) => meshes.map(({ at, index }) => bodies(worldOf(at), index)),
   /** The normals of round shrubs. */
@@ -50,11 +51,11 @@ export const JOBS = {
   chart: ({ trees, beside, size, all }) => treeChart(trees, beside, size, all),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
   async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
-  /** The see-through of an ImageBitmap, a byte a pixel (words.js). */
-  alpha({ image }) {
+  /** The see-through of an ImageBitmap, a byte a pixel (words.js), or its `channel` 0: the red (ground-look.js). */
+  alpha({ image, channel = 3 }) {
     const { width: w, height: h } = image, canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
     const c = canvas.getContext('2d', { willReadFrequently: true }); c.drawImage(image, 0, 0); const { data } = c.getImageData(0, 0, w, h), alpha = new Uint8Array(w * h);
-    for (let i = 0; i < alpha.length; i++) alpha[i] = data[4 * i + 3];
+    for (let i = 0; i < alpha.length; i++) alpha[i] = data[4 * i + channel];
     image.close(); return { w, h, alpha };
   },
   /** What is in a gzip file (blocks.js). The browser unpacks it where it is asked, and on a phone that is some ms of the page for each sheet. */

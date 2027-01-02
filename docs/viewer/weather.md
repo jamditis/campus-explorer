@@ -21,8 +21,8 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
 - **Links** (`lightFor`, `lightIn` in `viewer/permalink.js`). A link to the campus as it is now holds neither time nor
   weather, so it opens as it is then. A chosen weather is in it, and a chosen time takes the weather it was seen in with it.
   A link with a time and no weather is from before there was any: its sky is clear.
-- **The opening still** is of an afternoon, so the page's first script shows it only while the sun stands over 12 degrees;
-  the welcome card says the time and the weather, and after dark offers the campus by day.
+- **The opening still** is of an afternoon, so it is blurred, and darker while the sun is down;
+  the choice at the start says the time and the weather, and after dark offers the campus by day.
 - **`?live=0`** opens the campus in the default afternoon under a clear sky and asks nobody. Every check, still and film
   opens the viewer that way (`still` in `tools/viewer-test/lib.mjs`; a test holds every tool to it), so that none depends on
   the hour. A check of the live opening gives the page a clock and reports of its own (`open(url, { now, reports })`).
@@ -58,10 +58,10 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   or membrane holds its snow, unless it is of metal (`weatherOf` in `viewer/surfaces.js`, by its name and kind);
   in a lighter version of a square its vertices say so (`WX_ROOFS`). Soft ground
   takes snow whatever its normal says, so the low steps of a lawn drift over, and near the eye the snow lies in low drifts.
-- **Lamps on wet ground.** On High, after dark, wet ground mirrors the 8 lamps nearest to a point 30 m ahead of the eye (`mirrorLamps`, `look.js`; `MAPS_TAIL`, `viewer/weather-glsl.js`; `QUALITY.mirrors`), up to
+- **Lamps on wet ground.** After dark, wet ground mirrors the 8 lamps (4 on Medium) nearest to a point 30 m ahead of the eye (`mirrorLamps`, `look.js`; `MAPS_TAIL`, `viewer/weather-glsl.js`; `QUALITY.mirrors`), up to
   110 m away, and the 3 nearest traffic lights that look toward the eye. Each makes one highlight, which low rays draw out to a streak, at half of what the lamp's light on the ground would give (UNVERIFIED, by eye).
-  It knows no walls, so a lamp behind a house shows too. The floodlights of the sports fields are left out: they stand in the lamp list at a height made for the map. Dry ground and daylight skip it. The shaders of
-  Low and Medium do not have it (`WET_LAMPS`, `viewer/lamp-glsl.js`), nor has a phone on any quality.
+  It knows no walls, so a lamp behind a house shows too. The floodlights of the sports fields are left out: they stand in the lamp list at a height made for the map. Dry ground and daylight skip it. Low leaves it out,
+  and the shaders of a phone do not have it on any quality (`WET_LAMPS`, `viewer/lamp-glsl.js`). Pavement before a lit shop mirrors its window as a soft patch (`WET_SHOP`, same file).
 - **Leaves.** Between a tenth and half white (`bareOf`) the trees that shed lose their leaves, each leaf by a number
   of its own, the far cards texel by texel. From the first one on, branches grown for that day stand inside the leaves
   in place of the summer wood (see "Bare trees in snow" under "Trees and shrubs"). They are asked for with the first
