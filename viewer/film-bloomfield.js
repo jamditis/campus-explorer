@@ -8,7 +8,7 @@ export const SHOTS = {
   // wide: the town, and New York behind it
   town: { caption: 'Toward Manhattan, 18 km east', theme: 'skyline', hours: 'day dusk', seconds: 32, fov: 30, light: ['set', -20], far: true, near: 10,
     pos: [[-600, 174.7, 6988], [-500, 159, 7018]], look: [[300, 105.4, 7264], [330, 99.4, 7272]] },
-  towncity: { caption: 'The skyline after dark', theme: 'skyline', hours: 'night', seconds: 36, fov: 9, light: ['set', 24, 50], far: true, near: 10, still: 0.6,
+  towncity: { caption: 'The skyline after dark', theme: 'skyline', hours: 'night', seconds: 36, fov: 9, light: ['set', 24, 50], dry: true, far: true, near: 10, still: 0.6,
     pos: [[420, 400, 7076], [434, 404, 7086]], look: [[540, 400, 7103], [554, 404, 7113]] },
   spire: { caption: 'Bloomfield Presbyterian Church', theme: 'skyline', hours: 'day dusk', seconds: 28, fov: 12, light: ['set', -50], far: true, near: 10,
     pos: [[-165, 87.6, 6710], [-150, 87.4, 6720]], look: [[90, 81.3, 6771], [90, 80.3, 6773]] },

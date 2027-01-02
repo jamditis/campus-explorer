@@ -127,6 +127,7 @@ test('a film of Bloomfield shows only Bloomfield, goes one way through its day, 
       const hour = r.train === null ? order.indexOf(hourOf(r.light)) : order.indexOf('gold'), spot = spotOf(r); assert.ok(hour >= at, `${id} ${nameOf(r)}`); at = hour;
       assert.ok(spot.x > min[0] && spot.x < max[0] && spot.z > min[2] && spot.z < max[2], `${id} ${nameOf(r)}: in the town`);
       for (const w of [...r.weather, r.after ?? 'clear']) assert.ok(w === 'clear' || p.needs.includes(w), `${id}: ${w}`);
+      assert.ok(!(r.after && r.shot.dry), `${id} ${nameOf(r)}: in the mist after ${r.after}`);
       if (!r.shot.id) assert.ok(['day', 'gold'].includes(order[hour]) && town.places.some(q => q.name === r.shot.caption && BLOOMFIELD.about(q)), `${id} ${nameOf(r)} in the ${order[hour]}`);
       const q = poseAt({ base: 40, ...r.shot }, 1); assert.ok([...q.position, ...q.target].every(Number.isFinite), nameOf(r));
     }

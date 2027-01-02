@@ -23,6 +23,7 @@
 //              plan (from above), walk
 //   hours      other hours of a film it may play in than the hour of its own `light` (film-plan.js HOURS)
 //   air        the only weathers it shows its subject in (a skyline: clear air, if nothing is given)
+//   dry        true: not when it has just rained or snowed; the mist that stays over the low ground hides what the shot needs
 //   then       the shot that follows it without a cut
 //   floods     the floodlights of the stadiums are on
 export const SHOTS = {
