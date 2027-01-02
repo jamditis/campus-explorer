@@ -835,9 +835,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // that pass draws with one opaque material what the picture shows (viewer/again.js). See-through glass is not in it: the occlusion is of what stands behind a
     // pane, not of the pane. Left out too: the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476), and the trees'
     // cards and crowns (trees.js, growntrees.js), whose shaders stand each card and cut each leaf's outline, both lost in that pass; and the words on signs (words.js), whose shader
-    // cuts each letter out of its rectangle: a board's own occlusion lies on its words
+    // cuts each letter out of its rectangle: a board's own occlusion lies on its words; and the blades of grass (scenery.js): each face lies there twice, once
+    // for each side, and that pass turned the back's normal into the ground, which drew the blades black
     const again = createAgain(renderer, scene); gtao.scene = again.scene;
-    gtao.overrideVisibility = () => again.list(o => o === sky || o.userData.treeCard || o.material.userData?.words); gtao.restoreVisibility = () => again.done();
+    gtao.overrideVisibility = () => again.list(o => o === sky || o.userData.treeCard || o.userData.blades || o.material.userData?.words); gtao.restoreVisibility = () => again.done();
     // The occlusion is laid over the finished picture, so a crown before a wall would show the wall's: it is laid only where the picture shows what it was reckoned of
     const laid = gtao.blendMaterial, pass = gtao.render; Object.assign(laid.uniforms, { tShown: { value: null }, tDepth: { value: gtao.normalRenderTarget.depthTexture }, reach: { value: new THREE.Vector2() } });
     laid.fragmentShader = laid.fragmentShader.replace('void main() {', `uniform highp sampler2D tShown, tDepth; uniform vec2 reach;
@@ -849,7 +850,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
 
   // the ground, its paint and every surface with a picture (viewer/ground-look.js)
-  const { water, macroUniform, texturize, canopy, setPaint, setChart, setLand, lawnGround, barkWood } = createGround({ renderer, onChange, pictures, hold, HAZE, CITY });
+  const { water, macroUniform, texturize, canopy, setPaint, setChart, setLand, readStreets, onStreet, lawnGround, barkWood } = createGround({ renderer, onChange, pictures, hold, HAZE, CITY });
 
   // --- per-mesh screen-size culling ---
   let items = [], wide = []; // what the culling asks after, and what is too large for it; `on`: in the picture's scene when last looked at (standing)
@@ -1231,7 +1232,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

@@ -48,11 +48,11 @@ export const JOBS = {
   chart: ({ trees, beside, size, all }) => treeChart(trees, beside, size, all),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
   async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
-  /** The see-through of an ImageBitmap, a byte a pixel (words.js). */
-  alpha({ image }) {
+  /** The see-through of an ImageBitmap, a byte a pixel (words.js), or its `channel` 0: the red (ground-look.js). */
+  alpha({ image, channel = 3 }) {
     const { width: w, height: h } = image, canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
     const c = canvas.getContext('2d', { willReadFrequently: true }); c.drawImage(image, 0, 0); const { data } = c.getImageData(0, 0, w, h), alpha = new Uint8Array(w * h);
-    for (let i = 0; i < alpha.length; i++) alpha[i] = data[4 * i + 3];
+    for (let i = 0; i < alpha.length; i++) alpha[i] = data[4 * i + channel];
     image.close(); return { w, h, alpha };
   },
   /** What is in a gzip file (blocks.js). The browser unpacks it where it is asked, and on a phone that is some ms of the page for each sheet. */
