@@ -221,7 +221,7 @@ def counter(f, e):
 def pendant(f, e):
     """A hanging line of light, `length` along `face`, its lens `height` over the floor, on a rod
     every 2.4 m up to the ceiling at `ceiling`."""
-    half, z, top = e.get("length", 7.2) / 2, e.get("height", 2.55), e.get("ceiling", 3.25)
+    half, z, top = e.get("length", 7.2) / 2, e.get("height", 2.55), e.get("ceiling", 2.95)
     body = ("fixture", "metal", "#b9bbbd")
     out = [
         f.box(-0.08, 0.08, -half, half, z + 0.01, z + 0.08, *body),
@@ -237,7 +237,8 @@ def pendant(f, e):
 def false_ceiling(f, e):
     """The board over a lower ceiling of `width` by `depth`, `height` over the floor: the tiles of a
     `ceiling` hang under it."""
-    w, deep, h = e["width"] / 2, e["depth"] / 2, e["height"]
+    w, deep = e.get("width", 3.0) / 2, e.get("depth", 3.0) / 2
+    h = e.get("height", 2.7)
     return [f.box(-w, w, -deep, deep, h, h + 0.03, "false_ceiling", "plaster", "#eceae5")]
 
 
