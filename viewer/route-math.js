@@ -95,10 +95,10 @@ export function tracksBar(routes, x, y, z, reach = SNAP_M) {
   return (tx, tz) => near.some(([ax, az, bx, bz]) => side(x, z, tx, tz, ax, az) * side(x, z, tx, tz, bx, bz) < 0 && side(ax, az, bx, bz, x, z) * side(ax, az, bx, bz, tx, tz) < 0);
 }
 
-/** Whether the way from `from` to its start on a path, a long one, runs down a whole flight of stairs. */
+/** Whether the way from `from` to its start on a path runs down a whole flight of stairs. */
 function downStairs(g, from, start) {
   const dx = start.x - from.x, dz = start.z - from.z, len2 = dx * dx + dz * dz;
-  if (len2 < 15 * 15) return false;
+  if (len2 < 2 * 2) return false; // the walker stands on the path
   const on = i => { const t = Math.max(0, Math.min(1, ((g.x[i] - from.x) * dx + (g.z[i] - from.z) * dz) / len2)); return Math.hypot(g.x[i] - from.x - t * dx, g.z[i] - from.z - t * dz) < 1.5; };
   return g.edges.some(e => e.flags & STEPS && on(e.a) && on(e.b));
 }

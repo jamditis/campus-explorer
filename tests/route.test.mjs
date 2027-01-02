@@ -318,6 +318,9 @@ test('a walker on a station platform starts on the paths of their side of the tr
   assert.ok(free.points[0][0] < 0);
   assert.equal(free.steps, true, 'step-free says so when the way to the first path runs down the stairs');
   assert.equal(tracksBar(tracks, from.x, 38, from.z), null, 'from the street under the bridge there is nothing to keep off');
+  // a short flight counts too: from the top of 10 m of stairs, the way to the path at their foot is down them
+  const short = parsePaths({ nodes: [0, 0, 10, 0, 10, 50], edges: [[0, 1, STEPS, 0], [1, 2, 0, 0]], entrances: [{ osm: 'way/1', node: 2, mapped: true }] });
+  assert.equal(route(short, { x: 0, z: 0 }, place, { stepFree: true }).steps, true);
   // with no path on this side that leads there, the other side's is better than no way
   const one = parsePaths({ nodes: [10, -20, 10, 100], edges: [[0, 1, 0, 0]], entrances: [{ osm: 'way/1', node: 0, mapped: true }] });
   assert.deepEqual(route(one, from, place, { bar }).points[0], [10, 0]);

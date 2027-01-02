@@ -78,12 +78,12 @@ test('a closed tour gives the walk back; one that ran to its end leaves the over
   await route.go(HALL);
   await tour();
   assert.equal(drawn(), null);
-  app.view.release('tour'); await later(); // closed
+  app.view.release('tour'); app.emit('tour', { running: false, index: 1, count: 3 }); await later(); // closed
   assert.equal(app.state.mode, 'walk');
   assert.deepEqual(app.walked.at(-1), { x: 0, y: 1, z: 0 }, 'where the walker stood');
   assert.equal(drawn(), 'Hall');
   await tour();
-  app.view.release('tour'); app.gliding = true; await later(); // finished: the flight to the overview is under way
+  app.view.release('tour'); app.emit('tour', { running: false, index: 3, count: 3 }); await later(); // it ran to its end
   assert.equal(app.state.mode, 'orbit');
   assert.equal(route.wish.name, 'Hall');
 });
@@ -123,4 +123,22 @@ test('a reload in the tab keeps the way, also from the other place, whose addres
   assert.equal(after.drawn(), 'Hall');
   after.route.clear();
   assert.equal(page(t).route.wish, null, 'End is the end, also after a reload');
+});
+
+test('after Follow me has run, no spot of the walker is kept for a link or a way back', async t => {
+  const { app, route, to } = page(t);
+  app.emit('follow', { on: true });
+  await route.go(HALL);
+  assert.equal(route.link().from, null);
+  await to('orbit');
+  assert.equal(route.back, null);
+});
+
+test('a new destination takes the old line off the screen before the new one is found', async t => {
+  const { route, drawn } = page(t);
+  await route.go(HALL);
+  const next = route.go(GYM);
+  assert.equal(drawn(), null);
+  await next;
+  assert.equal(drawn(), 'Gym');
 });

@@ -33,6 +33,8 @@ export function createRoute(app, { picked }) {
   let indoor = null, indoorLoading = null, current = null, ask = 0;
   // { name, spot: [x, z], map, stepFree, from: [x, y, z] | null, place: null until looked up, back: {x, y, z} | null }
   let wish = null;
+  // once Follow me has run, where the walker stands can be where the visitor is: no spot of theirs is kept or shared
+  let located = false;
   const shown = () => app.away ?? null;
   // the wish stays in the tab too: a reload in the other place, whose address holds none, brings it back
   const KEPT = 'campus-way', keep = () => { try { sessionStorage.setItem(KEPT, JSON.stringify(wish && { ...wish, place: null, back: null })); } catch {} };
@@ -97,7 +99,11 @@ export function createRoute(app, { picked }) {
    */
   async function go(place, { stepFree = free.checked, again = false, resume = false } = {}) {
     const my = ++ask;
-    if (!again && !resume) { wish = { name: place.name, spot: [place.x, place.z], map: shown(), stepFree, from: null, place, back: null }; current = null; tell(); }
+    if (!again && !resume) {
+      // the old way goes at once: while the new one is looked for, nobody is guided along it, or arrives by it
+      if (current) { current = null; app.emit('route', null); }
+      wish = { name: place.name, spot: [place.x, place.z], map: shown(), stepFree, from: null, place, back: null }; tell();
+    }
     await loadGraph();
     // the walker's position is stale until walk mode has put them on the ground
     while (!player.guide && (!player.placed || player.busy) && my === ask && app.state.mode === 'walk') await new Promise(r => setTimeout(r, 150));
@@ -106,7 +112,8 @@ export function createRoute(app, { picked }) {
     if (!graph) { app.toast('Directions did not load'); return null; }
     const from = player.guide ?? player.position;
     // where this walk began, for a link: never the visitor's own position (follow me)
-    if (wish && !wish.from && !app.follow?.private) wish.from = [from.x, player.position.y, from.z];
+    if (app.follow?.private) located = true;
+    if (wish && !wish.from && !located) wish.from = [from.x, player.position.y, from.z];
     // a walker on a station platform starts on the paths of that side: none of the line goes over the rails
     const bar = tracksBar(app.trains?.tracks.routes, from.x, player.position.y, from.z);
     let r = null;
@@ -153,7 +160,7 @@ export function createRoute(app, { picked }) {
   function arrived() { wish = null; tell(); }
   /** Something else is on the screen, or the other place: the line goes and the wish stays. */
   function wait() {
-    if (wish && current) { const { x, y, z } = player.position; wish.back = { x, y, z }; } // where the walker stood
+    if (wish && current && !located) { const { x, y, z } = player.position; wish.back = { x, y, z }; } // where the walker stood
     hide(); tell();
   }
 
@@ -205,15 +212,19 @@ export function createRoute(app, { picked }) {
   });
   app.on('mode', ({ mode }) => { if (mode !== 'walk') wait(); else { resume(); tell(); } });
   app.on('travel', () => { resume(); tell(); });
+  app.on('follow', ({ on }) => { if (on) { located = true; if (wish) wish.back = null; } });
+  // the tracks came in after the way was drawn: it is looked for again, on the walker's side of them
+  app.on('trains:there', () => { if (current) go(current.place, { stepFree: current.stepFree, again: true }); });
   app.on('places', () => resume());
   // a tour that the visitor closes gives them their walk back; one that ran to its end shows the whole campus instead
-  let toured = false;
+  let toured = false, over = false;
+  app.on('tour', ({ running, index, count }) => { over = !running && index >= count; });
   app.on('view', ({ owner, previous, reason }) => {
     if (owner === 'tour') toured = app.state.mode === 'walk' && !!wish;
     else if (previous === 'tour' && toured) {
       toured = false;
-      // after the tour's own stop, which cancels its flight or starts the one to the overview
-      if (owner === null && reason === 'release') queueMicrotask(() => { if (!app.gliding && app.view.owner === null && app.state.mode === 'orbit') walkOn(); });
+      // after the tour's own stop or end, which says which of the two it was
+      if (owner === null && reason === 'release') queueMicrotask(() => { if (!over && app.view.owner === null && app.state.mode === 'orbit') walkOn(); });
     }
     tell();
   });
