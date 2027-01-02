@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { LOST, launch, optionsFor, still, viewTools } from './lib.mjs';
 
+// Starts Playwright's command line so that every port it opens is on this machine's loopback: its tunnel to the script's local servers (exposeNetwork) names no address, and would listen to the whole network
+const LOOPBACK = "const { Server } = require('net'), listen = Server.prototype.listen, here = '127.0.0.1'; Server.prototype.listen = function (at, ...rest) { if (typeof at === 'string' && !/^[0-9]+$/.test(at)) return listen.call(this, at, ...rest); if (at && typeof at === 'object') return listen.call(this, at.path ? at : { ...at, host: here }, ...rest); return listen.call(this, { port: Number(typeof at === 'function' ? 0 : at ?? 0), host: here }, ...[at, ...rest].filter(a => typeof a === 'function')); }; require(process.argv[1]);";
 const ipc = Boolean(process.send);
 let ending = false; // a page lost its WebGL context (lostContext): what the rest of the run still says is about a browser that is gone
 const send = (msg, last = false) => ending && !last ? new Promise(() => {}) : new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
@@ -502,7 +504,7 @@ async function main(job) {
     // Windows: somebody may sit at that machine, and the browser inherits this. Frame times are taken at the usual priority
     if (process.platform === 'win32' && !job.builds?.some(b => b.groups.some(g => g.poses.some(p => p.frametime)))) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
     if (job.lend) { // shots.mjs --lend: a browser for a script on another machine. Playwright's `run-server` starts it with these options when the script connects, as only that way the browser reaches the script's local servers (exposeNetwork). It listens on this loopback, under a name that nobody else knows
-      const path = `/${randomUUID()}`, server = spawn(process.execPath, [join(job.gpu.playwright, 'playwright-core', 'cli.js'), 'run-server', '--host', '127.0.0.1', '--port', String(job.lend), '--path', path, '--max-clients', '1', '--unsafe'], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const path = `/${randomUUID()}`, server = spawn(process.execPath, ['-e', LOOPBACK, join(job.gpu.playwright, 'playwright-core', 'cli.js'), 'run-server', '--host', '127.0.0.1', '--port', String(job.lend), '--path', path, '--max-clients', '1', '--unsafe'], { stdio: ['ignore', 'pipe', 'inherit'] });
       server.stdout.once('data', () => send({ winPid: process.pid, winStart: Math.round(performance.timeOrigin), lend: { path, options: { ...optionsFor(job.gpu), headless: true } } }));
       await new Promise(done => { server.on('error', done); server.on('close', done); }); process.exit(1);
     }

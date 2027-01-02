@@ -10,7 +10,7 @@
 export const LEVELS = {
   // all round
   birds: 50, spring: 48, winter: 32, cicadas: 48, insects: 46, crickets: 40, peepers: 56, leaves: 30, dry: 30, wind: 28,
-  hum: 28, traffic: 40, // far traffic everywhere, and a street from 10 m: no car drives in the model, so none is near
+  hum: 28, traffic: 40, highway: 76, // far traffic everywhere, a street from 10 m, and a highway from 10 m: no car drives in the model, so none is near
   rain: 48, drops: 44, downpour: 56, pane: 38, // on leaves, under a tree, a heavy shower, on a window or a roof over the head
   brook: 40, fountain: 48, // from 10 m
   room: 32, vent: 28,

@@ -73,7 +73,7 @@ stateDiagram-v2
   starting --> off: speaker button off
 ```
 
-**The sound of a place.** `mix` in `viewer/sound.js` gives each layer its gain from what is round the camera: the nearest street (the paths of the place that is shown), the ponds of the campus, the trees within 14 m (`leaves`, `dry`) and the running water of `WATERS` in `viewer/sound-math.js` (in Bloomfield, Toney's Brook and the fountain). A new brook or fountain is a row there. Under a roof in the open, rain drums with the recording of rain on a window (`rainMix`).
+**The sound of a place.** `mix` in `viewer/sound.js` gives each layer its gain from what is round the camera: the nearest street (the paths of the place that is shown), the ponds of the campus, the trees within 14 m (`leaves`, `dry`) and the running water of `WATERS` in `viewer/sound-math.js` (in Bloomfield, Toney's Brook and the fountain). A new brook or fountain is a row there. The highways of `HIGHWAYS` add a far hum to the traffic, more at night and downwind. A room's echo time comes from its size and the names of the materials that the walker's rays meet (`echoSeconds`); it sets the loudness of the room's air, and `viewer/sound-room.js` dulls or rings what sounds inside. Under a roof in the open, rain drums with the recording of rain on a window (`rainMix`).
 
 **The sound of the visitor's own train** (`app.ownTrain`, set by `ride-film.js` while the train of a trip is in view): the wheels at full speed 12 m under the visitor, and the brakes once when it stops; the trains of the map are silent meanwhile.
 
