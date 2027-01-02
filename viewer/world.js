@@ -16,6 +16,7 @@ import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { headOf, shellOf } from './early-math.js';
 import { createUpload, STEP } from './upload.js';
+import { inOrder, sharing } from './bloomfield-math.js';
 import { MOST, staysHere } from './parts.js';
 import { createHorizon } from './horizon.js';
 import { HANDRAIL, createSolids, groupTriangles, aheadOf } from './solids-math.js';
@@ -49,7 +50,7 @@ const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeo
 
 /**
  * @param app the shared app object (see docs/VIEWER.md)
- * @param prepare called with (root, tile) once per tile before it is added: materials, textures, culling
+ * @param prepare called with (root, tile, turn) once per tile before it is added: materials, textures, culling; each piece of it in a `turn(job)`
  * @param release called with (root) when a tile is dropped from memory
  */
 export function createWorld(app, prepare, release = () => {}) {
@@ -229,6 +230,10 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) { free(root); return null; }
     return root;
   }
+  const GONE = new Error('not wanted any more');
+  const spread = inOrder(sharing(() => upload.turn()));
+  /** turn(job) for the work on what arrives: one piece of it after a picture, small ones together, while it is `wanted()`; else it ends with GONE. */
+  const inTurns = wanted => job => spread(() => { if (!wanted()) throw GONE; return job(); });
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
   async function toChip(root, wanted, { alone = false } = {}) { // alone: none of its meshes is a part
     if (!alone) parts.plan(root);
@@ -251,7 +256,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   async function loadTile(tile, my) {
     tile.state = 'loading'; tile.got = 0;
-    let root; const early = askEarly(tile, my);
+    let root, far = null, stood = false; const early = askEarly(tile, my); // stood: it joined the scene, and is no longer this one's to free
     try {
       const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
       if (had) { root = await had; come(tile.bytes); } else {
@@ -260,34 +265,36 @@ export function createWorld(app, prepare, release = () => {}) {
         root = await unpack(buf, tile.file, nameOf(tile.file), my);
       }
       if (!root) return;
-      prepare(root, tile);
-      share(root);
-      freeze(root);
+      const wanted = () => my === token && tile.state !== 'dropped', turn = inTurns(wanted);
+      await prepare(root, tile, turn);
+      await turn(() => { share(root); freeze(root); });
       if (near) { // what it holds is known now, not guessed
-        tile.holds = contentsOf(root, tile.file, texturesOf(root), pictureKey, pictureSizes);
+        tile.holds = await turn(() => contentsOf(root, tile.file, texturesOf(root), pictureKey, pictureSizes));
         if (!await room(tile, my)) { free(root); release(root); putBack(tile); return; }
         if (my !== token) { free(root); release(root); return; }
       }
-      const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
+      far = await turn(() => horizon.from(root));
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
-      if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
-      if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
-      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      // what is solid first, in a turn of its own: the squares that stand here are left alone by it
+      if (wanted()) await turn(() => { if (far && far !== root) collect(far, tile); collect(root, tile); }); // before a place cuts its box out of it: the tree for picks is of the whole land
+      const box = wanted() ? await turn(() => campusBox(root)) : null;
+      if (!wanted()) throw GONE;
+      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); stood = true; tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
-      const box = campusBox(root); if (inFrame(tile)) app.bounds.union(box);
+      if (inFrame(tile)) app.bounds.union(box);
       // the first centred tile in makes the floor if the first batch had none (only the skirt came); a lower one lowers it
       if (floorWanted && !floor) addFloor();
       else if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
       trimFloor();
-      collect(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
-      app.emit('tile', { tile }); app.emit('progress', progress); app.invalidate(true); // lazy: see app.invalidate
+      app.invalidate(true); // lazy: see app.invalidate
+      await turn(() => { if (tile.root === root) app.emit('tile', { tile }); app.emit('progress', progress); app.invalidate(true); }); // it can have gone again
     } catch (e) {
-      if (root && root !== tile.root) { free(root); release(root); tile.plain = null; }
-      if (my !== token || e.name === 'AbortError') return;
+      if (root && !stood) { unfile(tile); for (const o of new Set([root, far ?? root])) free(o); release(root); tile.plain = null; }
+      if (my !== token || e === GONE || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
       tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
       tile.retryAt = performance.now() + retryWait(tile.fails);
@@ -403,9 +410,10 @@ export function createWorld(app, prepare, release = () => {}) {
     const undo = () => { free(root); release(root); return null; };
     try {
       for (const o of root.children) o.traverse(p => { p.userData.level = f.k; });
-      prepare(root, of, { level: f.k }); share(root); freeze(root); const out = done(root);
+      const turn = inTurns(() => my === token && wanted());
+      await prepare(root, of, turn, { level: f.k }); const out = await turn(() => { share(root); freeze(root); return done(root); });
       await toChip(root, wanted); return wanted() ? out : undo();
-    } catch (e) { undo(); throw e; }
+    } catch (e) { undo(); if (e === GONE) return null; throw e; }
   }
   const place = { add: root => group.add(root), drop: root => { group.remove(root); free(root); release(root); } };
   const levels = createLevels(app, {
@@ -460,10 +468,9 @@ export function createWorld(app, prepare, release = () => {}) {
       for (const part of [...g.scene.children]) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
         if (!tile || tile.state === 'ready') { free(part); continue; }
-        strip(part); prepare(part, tile, { standIn: true }); freeze(part);
-        await toChip(part, () => my === token);
-        // in meanwhile, or replaced by its full version (loadAll)
-        if (my !== token || tile.state === 'ready' || !tiles.includes(tile)) { free(part); release(part); continue; }
+        const wanted = () => my === token && tile.state !== 'ready' && tiles.includes(tile), turn = inTurns(wanted); // else it is in meanwhile, or replaced by its full version (loadAll)
+        try { strip(part); await prepare(part, tile, turn, { standIn: true }); await turn(() => freeze(part)); await toChip(part, wanted); } catch (e) { free(part); release(part); if (e === GONE) continue; throw e; }
+        if (!wanted()) { free(part); release(part); continue; }
         group.add(part); tile.stand = part;
       }
       trimFloor(); app.invalidate(true);
@@ -545,11 +552,12 @@ export function createWorld(app, prepare, release = () => {}) {
     }
     return my !== token;
   }
+  /** What is solid of a tile is no longer. */
+  function unfile(tile) { for (const c of campusSolids ?? solids) if (c.tile === tile) c.file.remove(c); changes++; }
   function evict(tile) {
     group.remove(tile.root); if (tile.far) { horizon.remove(tile.far); if (tile.far !== tile.root) free(tile.far); tile.far = null; }
     free(tile.root); release(tile.root);
-    for (const c of campusSolids ?? solids) if (c.tile === tile) c.file.remove(c);
-    changes++;
+    unfile(tile);
     tile.root = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;
     if (tile.square || tile.levels) updateLevels(); // a level stands in, or the floor
     trimFloor();
@@ -1118,7 +1126,7 @@ export function createWorld(app, prepare, release = () => {}) {
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
     /** The shapes and pictures of a guest's `root` go to the graphics chip in steps, before it joins the scene. */
-    sendGuest: (root, wanted) => upload.send(root, texturesOf(root), wanted),
+    sendGuest: (root, wanted) => upload.send(root, texturesOf(root), wanted), turn: () => upload.turn(), /** One piece of work on what arrives, in the line of the tiles' own. */ inTurn: spread,
     /** Counts up each time that something to walk into or to stand on came or went, also when a guest's root lends its points or has them again. */
     get changes() { return changes; },
     clearGuest() {

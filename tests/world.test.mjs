@@ -122,3 +122,11 @@ test('a tile that fails after it was prepared is given back to who prepared it',
   app.on('tile:error', () => failed++);
   try { await until(() => failed > 0); assert.equal(held.size, 0); } finally { close(); console.error = was; }
 });
+
+for (const [what, kind] of [['a tile', /^t_/], ['a level', /^lv_/]]) test(`${what} that is being dressed when the campus goes is let go of: nothing more is done to it, and it does not join the scene`, async () => {
+  const held = new Set(), faults = [], was = console.error, warn = console.warn; console.error = console.warn = (...a) => faults.push(a); let open, late = 0; const wait = new Promise(r => { open = r; });
+  const { app, world, close } = await campus({ ...row(3), wait: false, async prepare(root, tile, turn) { if (!kind.test(root.name)) return; await turn(() => { held.add(root); }); await wait; await turn(() => { late++; }); }, release: root => held.delete(root) });
+  try {
+    await until(() => held.size > 0); const [root] = held; world.dispose(); open(); await until(() => !held.size); assert.equal(late, 0); assert.equal(root.parent, null); assert.deepEqual(faults, []); assert.equal(app.scene.getObjectByName('Wall'), undefined);
+  } finally { close(); console.error = was; console.warn = warn; }
+});

@@ -1116,9 +1116,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     for (const o of lines) lift(o, 2);
   }
   /** Lay the tiles of a roof: tell each corner where it lies on its slope (viewer/roof-math.js), and give each slope that meets in a corner a corner of its own. */
-  function laySlopes(o) {
+  function laySlopes(o, made = null) { // made: its slopes, counted beside the page
     if (o.isInstancedMesh) { o.geometry.attributes.roof ??= new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count * 3), 3); return; }
-    const { at, from, index, nrm } = slopes(worldXyz(o), o.geometry.index?.array ?? null), old = o.geometry;
+    const { at, from, index, nrm } = made ?? slopes(worldXyz(o), o.geometry.index?.array ?? null), old = o.geometry;
     const g = o.geometry = from || old.attributes.roof ? new THREE.BufferGeometry() : old; // two meshes may share one geometry
     if (g !== old) {
       g.setIndex(index ? new THREE.BufferAttribute(index, 1) : old.index); g.name = old.name;
@@ -1148,7 +1148,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
-    wear(root, level); const panes = panesOf(root); layRooms(panes, JOBS.rooms({ meshes: panes }), !level && root);
+    wear(root, level); roofsOf(root).forEach(o => laySlopes(o)); const panes = panesOf(root); layRooms(panes, JOBS.rooms({ meshes: panes }), !level && root);
     enlist(root, level); addLamps(root, lampsIn(root, !level));
   }
   /** The materials of a small scene that only asks for shaders (world.js askEarly), dressed as decorate dresses those of the tile. */
@@ -1161,14 +1161,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Whether a box stands at a room with a light of its own, as claim asks it. */
   const atRoom = (min, max) => { _room.set(_from.fromArray(min), _to.fromArray(max)); return volumes().some(v => v.box.intersectsBox(_room)); };
   /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
-  async function decorateApart(root, turn) {
+  async function decorateApart(root, turn, { level = 0, here = false } = {}) { // here: a tile or a level of the campus, whose lamps shine at once
+    if (root.name === 'skyline' || root.name === 'plain') { await turn(() => skyline.dress(root)); return; }
     await roundApart(root);
     const bare = []; root.traverse(o => { if (o.isMesh && o.material.userData?.cat === 'farwall' && !o.geometry.attributes.pane) bare.push(o); });
     for (const o of bare) await turn(() => layWindows(o)); // a mesh a turn: wear finds the grids of windows laid
-    await turn(() => wear(root, 0));
+    await turn(() => wear(root, level));
+    const roofs = await turn(() => roofsOf(root).filter(o => !o.isInstancedMesh || laySlopes(o)).map(o => [o, pointsOf(o)])), sloped = roofs.length ? await aside('slopes', { meshes: roofs.map(([, p]) => p) }) : [];
+    for (const [i, [o]] of roofs.entries()) await turn(() => laySlopes(o, sloped[i]));
     const panes = await turn(() => panesOf(root)), made = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open, town }) => ({ at, index, open, town })) }) : { lights: [], shine: [] };
-    const lit = await turn(() => { layRooms(panes, made, root); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
-    const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : []; foundLamps.set(root, [lit, own]); // they shine when the root stands (visit)
+    await turn(() => layRooms(panes, made, !level && root)); await turn(() => enlist(root, level));
+    const lit = await turn(() => (here ? lampsIn(root, !level) : lampsIn(root, true, false))), glass = lit.found.filter(f => f.at);
+    const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : [];
+    if (here) await turn(() => addLamps(root, lit, own)); else foundLamps.set(root, [lit, own]); // they shine when the root stands (visit)
   }
   /** The normals of the round shrubs of `root`, counted beside the page. */
   async function roundApart(root) {
@@ -1230,12 +1235,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       }
     });
   }
-  /** The glass of a tile that asks window-math.js for the light behind it, each geometry once, all of the tile together; its roofs get their slopes on the way. */
+  /** The tiled roofs of a tile. */
+  function roofsOf(root) { const roofs = []; root.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m?.userData.tp === 'rooftile')) roofs.push(o); }); return roofs; }
+  /** The glass of a tile that asks window-math.js for the light behind it, each geometry once, all of the tile together. */
   function panesOf(root) {
     const panes = new Map();
     root.traverse(o => {
       if (!o.isMesh) return;
-      if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
       if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, open: o.material.name === 'opening', town: o.material.name === 'window', ...pointsOf(o) });
     });
     return [...panes.values()];

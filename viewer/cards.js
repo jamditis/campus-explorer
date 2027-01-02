@@ -25,7 +25,9 @@ const PILE = 0.5; // share of a card's picture in the pile
 
 export async function createCards(app) {
   const sets = parseCards(await bring(() => fetchJson('./viewer/cards.json'))), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet, front }
+  const less = matchMedia('(prefers-reduced-motion: reduce)'), calm = { matches: less.matches }; let high = innerHeight; // kept from the events: a picture that asks the browser for them makes it work out the page's style anew
+  less.addEventListener('change', () => { calm.matches = less.matches; }); addEventListener('resize', () => { high = innerHeight; });
+  const _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet, front }
   let record = load(), t = 0, hum = null, near = null, way = null; // the card that the walker can pick up; how they walk since one is in the hand
   let lit = null, ran = false, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null }, _to = new THREE.Vector3(), _from = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
@@ -160,7 +162,7 @@ export async function createCards(app) {
     spark.visible = strong > 0;
     if (strong) {
       spark.position.copy(app.camera.position).sub(e.at).setLength(NEARER).add(e.at); spark.position.y += behind ? SPARK_OVER : RAISED; spark.material.depthTest = !behind; // their own back stands before the card
-      spark.material.opacity = strong; spark.scale.setScalar(sparkScale(SPARK_PX, innerHeight, app.camera.fov));
+      spark.material.opacity = strong; spark.scale.setScalar(sparkScale(SPARK_PX, high, app.camera.fov));
     }
     ask(time, moves && (k !== null || was));
   }

@@ -20,7 +20,7 @@ import { parseTracks } from './trains-math.js';
 import { farRows } from './trees-math.js';
 import { wordsIn } from './words.js';
 
-const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
+const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4; // LINES: files on their way at the same time
 const HOME_MS = 5, RUSH_MS = 50; // ms of work between two pictures for the campus on its way back: while the film plays, and behind the still picture at its end
 const REACH = 1800; // m from the town to the end of its own far country (tools/town/far.py)
 const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles of the campus
@@ -186,19 +186,17 @@ export function createBloomfield(app, { away }) {
   }
   /** The other squares, each in the place of its plain ground: the nearest to the visitor first, and before them one that somebody waits for, which comes also while the visitor arrives. With data saver on, those round the visitor. */
   function follow(squares, my) {
-    let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
+    let n = 0; const planting = job => apart(async () => { await halt; if (my !== trip) throw new Error('they have left'); return job(); }), plant = () => away.plant(planting).catch(e => { if (my === trip) console.warn(e); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     const known = new Set();
     /** Dressed, and its shaders built before it joins the scene: a picture that has to build one stands still for a second or two on some drivers. */
-    const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, hidden: () => app.covered, pause: () => turn(() => {}) }); };
+    const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, hidden: () => app.covered, pause: () => turn(() => {}) }); await app.world.sendGuest(root, () => my === trip); };
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
       load: f => fetchBytes(urlOf(f)), unpack, dress: ready, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) { app.world.bringHorizon(); app.emit('town:complete'); } return plant(); }, // the device has kept more files meanwhile
     });
     squares.onAsk(more);
   }
-  const apart = inOrder(sharing(() => picture())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
-  /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
-  const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
+  const apart = inOrder(sharing(() => app.world.turn())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { trip++; more = town = null; lastAsk = ''; stood.clear(); [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
   async function leave(stop, stand = null, at = null) {

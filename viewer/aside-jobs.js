@@ -3,7 +3,7 @@ import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, RUBBLE, flagstonePixels, h
 import { RIB, ribPixels } from './ribs-math.js';
 import { SHINGLE, SIDING, shinglePixels, sidingPixels } from './cladding-math.js';
 import { TERRAZZO, terrazzoPixels } from './terrazzo-math.js';
-import { TILE, tileNormals, tilePixels } from './roof-math.js';
+import { slopes, TILE, tileNormals, tilePixels } from './roof-math.js';
 import { reliefPixels } from './relief-math.js';
 import { wavePicture } from './water-math.js';
 import { bodies } from './lamp-math.js';
@@ -41,6 +41,8 @@ export const JOBS = {
   // What a square of the town needs counted before it can stand (look.js decorateApart, away.js dress). `at`: a mesh's points (points-math.js spread)
   /** The light of the room behind each vertex of some glass (window-math.js), and the lamps behind the shops' (shine-math.js). */
   rooms({ meshes }) { const glass = meshes.map(({ at, index, open, town }) => ({ xyz: worldOf(at), index, open, town })), lights = roomLightsOf(glass); return { lights, shine: shopLamps(glass, lights) }; },
+  /** Where the tiles of each roof lie (roof-math.js). */
+  slopes: ({ meshes }) => meshes.map(({ at, index }) => slopes(worldOf(at), index)),
   /** The separate bodies of each mesh of lamp glass: lamp-math.js. */
   bodies: ({ meshes }) => meshes.map(({ at, index }) => bodies(worldOf(at), index)),
   /** The normals of round shrubs. */
