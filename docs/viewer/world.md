@@ -34,6 +34,7 @@ world.profile, world.whole       // 'lite' or 'full'; whether every tile is aske
 world.loadAll()                  // -> every tile, for good; on lite also the one change to full (full versions of the light ones)
 world.foresee(views, { only })   // -> bring what the film or the tour is about to show: [{ position, target, fov, later, around }] in place of the last ones (later: 1 the next shot, 2 what
                                  //    comes after; around: the ring round that place, not the picture alone; only: nothing beside those and the picture on the screen is needed). A phone does without
+                                 //    In a town (away.js): the squares that the views show come before the others
 world.foreseen()                 // -> true when what those views need, but for the later ones, is in or will not come (failed, or no place under the cap)
 world.groundFor({ position, target, fov }) // -> a function: whether something stands in all that this camera sees; it asks for the last detail level where nothing does
 world.rest(on)                   // -> while on, nothing of the campus starts to load but what is asked for by name: another place has the line

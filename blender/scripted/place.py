@@ -11,6 +11,7 @@ import re
 import building
 import court_steps
 import details
+import doorways
 import fixtures
 import furniture
 import geom
@@ -430,6 +431,7 @@ def trees(lay, terrain, assets):
 
 
 def build(lay, terrain, assets=None):
+    doorways.set_sills(lay, ground_at(lay, terrain))
     return (
         trees(lay, terrain, assets)
         + stands(lay, terrain)
