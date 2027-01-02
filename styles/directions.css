@@ -1,4 +1,4 @@
-/* Walking directions from viewer/route.js: the picker is the Directions page of the menu, the card stands under the next step. */
+/* Walking directions from viewer/route.js: the picker is the Directions page of the menu, the card says that there is no route. */
 .route-card{padding:10px 12px;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .route-card[hidden]{display:none}
 .route-row{display:flex;gap:6px}
@@ -9,13 +9,10 @@
 .route-results button:hover,.route-results button:focus-visible{background:color-mix(in srgb,#2f80ed 10%,transparent)}
 .route-far{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
 .route-card{display:flex;flex-direction:column;gap:3px}
-.route-to{font-weight:600}
-.route-len{font-variant-numeric:tabular-nums}
-.route-notes{opacity:.85;font-size:12px}
 .route-clear{align-self:flex-start;min-height:44px;margin-top:4px;padding:6px 14px;border:0;border-radius:8px;background:rgba(255,255,255,.16);color:inherit;font:inherit;cursor:pointer}
 .route-search:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* Navigation HUD from viewer/nav.js: big arrow and next turn, readable on a phone held upright while walking. */
-.nav{position:relative;overflow:hidden;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px 8px 8px;box-sizing:border-box;font:15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.nav{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px 8px 8px;box-sizing:border-box;font:15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .nav[hidden]{display:none}
 .nav-sign{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:9px;background:#1f6fd6}.nav-arrow{width:28px;height:28px;fill:#fff}
 .nav-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -24,10 +21,6 @@
 .nav-then:empty{display:none}
 .nav-left{font-size:13px;font-variant-numeric:tabular-nums;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav.arrived .nav-left{white-space:normal}
-.nav .nav-more:not(:focus-visible){position:absolute;right:52px;opacity:0;pointer-events:none} /* a tap anywhere on the banner does the same: the button is for the keyboard and a screen reader */
-.nav.arrived .nav-more{display:none}
-/* the banner already says where and how far: the card waits for a tap on it */
-.way:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
 .nav.arrived{background:rgba(22,96,52,.94)}
 .nav.arrived .nav-sign{display:none}
 /* how much of the way is done, along the card's foot */
