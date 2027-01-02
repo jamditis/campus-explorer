@@ -72,7 +72,8 @@ export async function frameStop(app, place, sweep = 0) {
   await app.landing.bring(); // the paths, for the entrances
   const side = sideOf(place, app.route.graph) ?? SOUTHWEST, at = (bearing, m) => ({ x: x + Math.sin(bearing * DEG) * m, z: z - Math.cos(bearing * DEG) * m });
   const before = at(side, r + 40);
-  if (!world.isReady(x, z) || !world.isReady(before.x, before.z)) return null;
+  // the ground under it and before it, by name: a phone's small ring leaves it for the flight, and then the camera arrives at a guess and moves again
+  if (!world.isReady(x, z) || !world.isReady(before.x, before.z)) { world.prioritize(before.x, before.z); world.prioritize(x, z); return null; }
   await world.warm(x, z, r + 10); await world.warm(before.x, before.z, 60);
   let face = r * 0.9; // from there to the front
   if (foot && place.floor !== undefined) { // a long church has its middle far behind its front: from the street to the first wall, and a little in
