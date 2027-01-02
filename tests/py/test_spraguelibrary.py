@@ -48,8 +48,9 @@ MODULES = {
 }
 PLANS = {n: json.loads((FOLDER / f"{n}.json").read_text())["buildings"][0] for n in MODULES}
 ALL = {(n, label): (a, b) for n, m in MODULES.items() for label, a, b in m.parts(PLANS[n])}
-# the screens are strips that show the same from both sides: not solids
-SOLID = {key: made for key, made in ALL.items() if key[0] != "screens"}
+SCRIPT = ("fittings", "_cafe_sign")
+# the screens and the cafe's script are strips that show the same from both sides: not solids
+SOLID = {key: made for key, made in ALL.items() if key[0] != "screens" and key != SCRIPT}
 WALLS = ALL["south", "_walls"][0]
 HIDDEN = {
     ("front", "_raised_back_UNVERIFIED"),
@@ -61,16 +62,12 @@ HIDDEN = {
     ("cafe", "_back_wall_north_UNVERIFIED"),
     ("cafe", "_canopy_north_end_UNVERIFIED"),
 }
-# the strokes of the cafe's script cross a few millimetres apart; they have one colour and look one
-# way, so nothing shows where they do
-SCRIPT = ("fittings", "_cafe_sign")
 EAST_UP, EAST_LOW = Side(0.05, 0).line, Side(0.0, 0).line
 
 
 def flat(name):
     """The faces of one plan's parts that lie flat: letters and rails cross their neighbours."""
-    made = [made for key, (made, _) in SOLID.items() if key[0] == name and key != SCRIPT]
-    return [f for part in made for f in faces_of(part)]
+    return [f for (n, _), (made, _) in SOLID.items() if n == name for f in faces_of(made)]
 
 
 class Solids(unittest.TestCase):
@@ -90,8 +87,6 @@ class Solids(unittest.TestCase):
 
     def test_no_two_faces_in_view_share_a_plane(self):
         for (name, label), (made, _) in SOLID.items():
-            if (name, label) == SCRIPT:
-                continue
             with self.subTest((name, label)):
                 self.assertEqual(shared_planes(faces_of(made), faces_of(made))[:4], [])
 
@@ -112,8 +107,8 @@ class Solids(unittest.TestCase):
         edge = PLANS["cafe"]["canopy"]["edge"]
         self.assertTrue(70.0 < s[0] < s[1] < 72.9)
         self.assertTrue(edge[1][0] < z[1] < edge[0][1] and z[0] > 140.8)
-        self.assertTrue(3.94 < u[0] < u[1] < PLANS["cafe"]["canopy"]["u"][0])
-        self.assertLess(2 * len(faces), 1400)
+        self.assertTrue(3.96 < u[0] < u[1] < PLANS["cafe"]["canopy"]["u"][0])
+        self.assertLess(2 * len(faces), 800)
         self.assertRegex(materials.MATERIALS["cafe_sign"][1], "lit")  # viewer/lamp-math.js LIT
 
     def test_the_screens_show_from_both_sides(self):

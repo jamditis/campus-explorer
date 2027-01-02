@@ -12,7 +12,7 @@ from .cafe import falls
 from .letters import word
 from .plain import Front
 from .roof import tube
-from .script import plates
+from .script import strips
 
 
 def names(plan):
@@ -42,11 +42,10 @@ def front_name(plan):
 
 
 def canopy_name(plan):
-    """The cafe's name in script, half on the canopy's edge and half under it: its front and back,
-    and its sides, which are shaded as one curve along each stroke."""
+    """The cafe's name in script, half on the canopy's edge and half under it."""
     v = plan["canopy_sign"]
     line, k = Front("east", v["face"]).side.line, v["size"]
-    return plates(line, lambda x, y: (v["s"] + k * x, v["z"] + k * y), v["pen"], v["out"])
+    return strips(line, lambda x, y: (v["s"] + k * x, v["z"] + k * y), v["pen"], v["out"])
 
 
 def on_the_walls(plan):
@@ -128,11 +127,10 @@ def parts(plan):
             ("unit", v["radius"], p, q) for p, q in zip(v["pole"], v["pole"][1:], strict=False)
         ]
     lamps, d = lights(plan), plan["downpipe"]
-    name, sides = canopy_name(plan)
     rods.append(("unit", d["radius"], *((*d["at"], z) for z in d["z"])))
     return [
         ("_name", [("white", names(plan)), ("dark", front_name(plan))], []),
-        ("_cafe_sign", [("cafe_sign", name), ("round cafe_sign", sides)], []),
+        ("_cafe_sign", [("cafe_sign", canopy_name(plan))], []),
         ("_wall_things", walls, rods),
         (
             "_soffit_lights",

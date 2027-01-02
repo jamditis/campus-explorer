@@ -1,20 +1,21 @@
-"""The red script "Cafe Diem" on the canopy: flat letters with one even stroke, as channel letters
-have. Drawn by eye after photographs of April 2009 and December 2019, in which it shines. Pure."""
+"""The red script "Cafe Diem" on the canopy: flat letters with one even stroke. Drawn by eye after
+photographs of April 2009 and December 2019, in which it shines. Pure."""
 
 import math
 
-STEP = 0.006
+STEP = 0.006  # m between strokes that cross
+THICK = 0.004  # m from the front of a letter to its back
 
 # The strokes of the pen, where a capital is 1 high and a small letter 0.5. A stroke does not cross
-# itself: its front becomes one face.
+# itself: where it did, two faces would share one plane.
 SCRIPT = [
     [(0.70, 0.78), (0.62, 0.96), (0.42, 0.98), (0.2, 0.78), (0.1, 0.42), (0.18, 0.12), (0.4, 0.02),
      (0.62, 0.1), (0.76, 0.24)],
     [(1.2, 0.44), (1.06, 0.51), (0.9, 0.4), (0.84, 0.18), (0.94, 0.03), (1.08, 0.1), (1.19, 0.32)],
     [(1.24, 0.52), (1.2, 0.2), (1.26, 0.04), (1.4, 0.1), (1.52, 0.26)],
-    [(1.52, 0.26), (1.68, 0.56), (1.76, 0.86), (1.69, 1.0), (1.58, 0.86), (1.53, 0.5), (1.5, 0.1),
-     (1.48, -0.24)],
-    [(1.49, -0.08), (1.48, -0.28), (1.56, -0.35), (1.65, -0.14), (1.58, 0.06)],
+    [(1.52, 0.26), (1.68, 0.54), (1.77, 0.82), (1.74, 0.97), (1.65, 1.0), (1.57, 0.86), (1.53, 0.5),
+     (1.49, 0.1), (1.46, -0.22)],
+    [(1.48, -0.06), (1.45, -0.26), (1.5, -0.38), (1.6, -0.37), (1.68, -0.16), (1.58, 0.06)],
     [(1.58, 0.06), (1.74, 0.07), (1.9, 0.16)],
     [(1.9, 0.16), (2.06, 0.26), (2.13, 0.4), (2.05, 0.51), (1.92, 0.42), (1.87, 0.22)],
     [(1.92, 0.42), (1.87, 0.22), (1.94, 0.05), (2.1, 0.03), (2.28, 0.16)],
@@ -75,22 +76,17 @@ def edges(pts, half):
     return left, right
 
 
-def plates(line, place, pen, d):
-    """The words as closed plates: (the front and back faces, the sides). `place(x, y)` gives a
-    point's way along the wall and its height, `pen` is the width of a stroke, a capital being 1
-    high, and `d` holds the back's and the front's way out of the wall. Strokes that cross stand a
-    step apart, so that no two faces share a plane."""
-    flat, sides = [], []
+def strips(line, place, pen, out):
+    """The words as flat strips that show from both sides. `place(x, y)` gives a point's way along
+    the wall and its height, `pen` is the width of a stroke, a capital being 1 high, and `out` is
+    how far the front stands off the wall. They have no sides: the lamps in the soffit are so near
+    that a side shows as a broken white line at night. Strokes that cross stand a step apart."""
+    faces = []
     for n, stroke in enumerate(SCRIPT):
-        back, front = (out + STEP * (n % 4) for out in d)
+        front = out + STEP * (n % 4)
         left, right = edges(thin(smooth(stroke), 0.015), pen / 2)
         for i in range(len(left) - 1):
             ring = [place(*p) for p in (right[i], right[i + 1], left[i + 1], left[i])]
-            near, far = ([(*line.at(a, -out), z) for a, z in ring] for out in (front, back))
-            flat += [near, far[::-1]]
-            sides += [[near[1], near[0], far[0], far[1]], [near[3], near[2], far[2], far[3]]]
-            if i == 0:
-                sides.append([near[0], near[3], far[3], far[0]])
-            if i == len(left) - 2:
-                sides.append([near[2], near[1], far[1], far[2]])
-    return flat, sides
+            near, far = ([(*line.at(a, -d), z) for a, z in ring] for d in (front, front - THICK))
+            faces += [near, far[::-1]]
+    return faces
