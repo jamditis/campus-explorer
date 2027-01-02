@@ -3,7 +3,7 @@
 ## Film
 
 `viewer/cinema.js` (Film, key N) is an idle screensaver: a slow camera over the campus, the city behind it and the railway,
-in the light of a real sunset or sunrise and in four kinds of weather. It starts from the Film button or N, from a link with
+in the light of a real sunset or sunrise and in its own weather. It starts from the Film button or N, from a link with
 `?film=<programme>`, and by itself after 30 seconds with no input (`IDLE_SECONDS`). Any pointer press or move, key, touch or
 wheel stops it and gives back the pose, the navigation mode (fly looks from the old camera; walk stands where the walker
 stood), the lens, the time, the weather and the trains. A pointer move counts past 12 px, and not in the first 2 s after a
@@ -58,12 +58,12 @@ the last one again (`nextProgramme`). With a date the user set, the seasons play
 weather the viewer does not have is left out. A row whose shot cannot show is skipped. Once 20 minutes have gone the film stops
 at the end of its programme. A programme goes one way through the day; only the train comes when it comes.
 
-**Shots made from the campus data.** One shot in each act, and sometimes the first, is made while the film runs, so new buildings
+**Shots made from the campus data.** Some shots are made while the film runs (`made` in `viewer/film-plan.js`), so new buildings
 and interiors in the data get shots with no code change. None goes to a building that the film has shown, nor to the plants and
 yards that serve the campus (`subjects`):
 
 - a move round a building, quad or field of `viewer/places.json` (`moveFor`): round it, up and away from it, down to it, or
-  from straight above, on the side of the sun. The other three are its alternates, should something stand in the way;
+  from straight above. The other three are its alternates, should something stand in the way;
 - `walk`: a glide at eye height along footways of
   `viewer/paths.json` (no streets, no steps) toward a building: from a node 30 to 120 m out, each step the edge
   heading most directly at it, up to 60 m, ending at least 15 m from its edge and before its roof leaves the frame
@@ -135,7 +135,7 @@ limit lifted, so an eye-level camera can look up at a building on higher ground;
 
 **On a phone** the same films play, over the whole campus, with their weather and trains. The film asks ahead for each picture
 within the phone's own ring and memory cap: the tiles round the camera and round what it looks at, and only those that the
-picture shows. Beyond the ring the detail levels stand. A lens under 20 degrees is left out there (`NARROW`): it brings near what
+picture shows. Beyond the ring the detail levels stand. A lens under `NARROW` is left out there, but not a dolly zoom: it brings near what
 the phone holds in little detail.
 
 **Checks.** The film's own shots are checked in CI, not while a visitor watches (`hits`, run by `tools/viewer-test/smoke.mjs`

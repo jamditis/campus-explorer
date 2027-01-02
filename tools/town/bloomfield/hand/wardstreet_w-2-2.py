@@ -97,13 +97,10 @@ def tall(m, p, all_, b, known):
     body = block(m, p, all_, b, known, main, high, [(Polygon(tower), z + TOWER_HIGH)])
     w = side(m, body, "front", {"stone": STONE})
     stones(w, z + high + 0.55, 1.5)
-    w.mats |= {"black": looks.paint("#1f2023"), "white": looks.paint("#f1efe9"),
-               "mark": looks.paint("#d8752c")}  # fmt: skip
+    w.mats |= {"black": looks.paint("#1f2023"), "white": looks.paint("#f1efe9")}
     mid = w.len / 2
     w.slab(mid - 3.7, mid + 3.7, z + 3.02, z + 3.78, 0.14, "black")
-    letters.write(w, "EMPIRE BEAUTY SCHOOL", 0.31, mid + 0.42, z + 3.245, "white", 0.16)
-    disc = [(0.27 * math.cos(k * math.pi / 8), 0.27 * math.sin(k * math.pi / 8)) for k in range(16)]
-    m.poly([w.at(mid - 3.2 + x, z + 3.4 + y, 0.16) for x, y in disc], w.mats["mark"])
+    letters.write(w, "EMPIRE BEAUTY SCHOOL", 0.31, mid, z + 3.245, "white", 0.16)
     w.slab(w.len * 0.015, w.len * 0.135, z - 0.6, z, 0.32, "stone")  # the step of the left door
 
     cream = known["walls"]["right"]

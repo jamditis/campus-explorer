@@ -1,9 +1,9 @@
 """The names over the shops of Bloomfield Avenue from State Street to Municipal Plaza, the boards
-on two roofs and the pancake house's sign on its blue posts, as seen in the street in December
-2026. The shops themselves are the kit's, from their looks, or their own modules'; here is only what
-stands on their fronts. The shops round the west square of Six Points have theirs in
-sixpoints.py. `s` is a share of the front from its left end seen from the street, `z` is over the
-building's floor.
+on two roofs and the pancake house's sign on its post, as seen in the street in December 2026. A
+company's name stands in plain letters, without its mark and its colours. The shops themselves
+are the kit's, from their looks, or their own modules'; here is only what stands on their fronts.
+The shops round the west square of Six Points have theirs in sixpoints.py. `s` is a share of the
+front from its left end seen from the street, `z` is over the building's floor.
 UNVERIFIED: the sizes of letters and boards, how the boards on the roofs are turned."""
 
 import math
@@ -42,8 +42,8 @@ WORDS = {  # building: [(text, s, z, height, colour, before the wall, face)]
     "786603422": [
         ("BLOOMFIELD", 0.235, 3.48, 0.27, "#b8487a", 0.15, SERIF),
         ("SMOKE & CONVENIENCE", 0.235, 3.2, 0.17, "#2b3566", 0.15, None),
-        ("boost", 0.75, 3.72, 0.42, WHITE, 0.98, None),
-        ("mobile", 0.75, 3.4, 0.22, WHITE, 0.98, None),
+        ("BOOST", 0.75, 3.78, 0.3, WHITE, 0.98, None),
+        ("MOBILE", 0.75, 3.4, 0.22, WHITE, 0.98, None),
     ],
     "786603424": [
         ("THE PUBLIC GARDEN", 0.36, 6.6, 0.42, "#6d7073", 0.06, None),
@@ -60,12 +60,12 @@ BOARDS = {  # building: [(s, z, width, height, colour, before the wall)]
 CLOTH = {  # words on awnings: (text, s, height, colour, foot, head), each (z, before the wall)
     "1238417697": [("Rainbow", 0.5, 0.5, WHITE, (2.68, 1.18), (3.16, 0.95)),
                    ("BEAUTY SALON", 0.5, 0.18, WHITE, (2.36, 1.26), (2.56, 1.21))],
-    "786595792": [("DOLLAR", 0.3366, 0.36, "#6d6840", (3.2, 1.1), (3.54, 0.98)),
-                  ("GENERAL", 0.5567, 0.36, "#6d6840", (3.2, 1.1), (3.54, 0.98))],
-    "1238417684": [("Carvel", 0.9, 0.42, WHITE, (2.65, 0.88), (3.0, 0.5)),
+    "786595792": [("DOLLAR", 0.3366, 0.3, BLACK, (3.2, 1.1), (3.54, 0.98)),
+                  ("GENERAL", 0.5567, 0.3, BLACK, (3.2, 1.1), (3.54, 0.98))],
+    "1238417684": [("CARVEL", 0.9, 0.3, WHITE, (2.65, 0.88), (3.0, 0.5)),
                    ("4 SEASONS NAILS", 0.7, 0.28, WHITE, (2.68, 0.85), (2.92, 0.59)),
                    ("CROWN FRIED CHICKEN", 0.465, 0.26, WHITE, (2.68, 0.85), (2.9, 0.61)),
-        ("total wireless", 0.135, 0.34, WHITE, (2.68, 0.85), (2.97, 0.54))],
+        ("TOTAL WIRELESS", 0.135, 0.26, WHITE, (2.68, 0.85), (2.97, 0.54))],
 }  # fmt: skip
 
 
@@ -134,36 +134,25 @@ def turned(w, degrees):
 
 
 def murdoch(m, p, b, known):
-    """The board of the shoe shop with three green discs, to those who come down the avenue."""
+    """The board of the shoe shop, to those who come down the avenue."""
     w, top = front(m, b, known, p.shape("road")), max(t for _, t in b["body"]) - 0.6
-    words = (("MURDOCH", 0.5, 1.7, 0.3, "#6f787c", SERIF),)
-    v = hoarding(m, w.at(2.6, 0, -2.4)[:2], turned(w, 62), 2.9, top, 1.0, 2.5, "#e6e8e4", words)
-    for k in (-1, 0, 1):
-        ring = [math.tau * i / 14 for i in range(14)]
-        for r, colour, out in ((0.3, "#4f9a3f", 0.06), (0.16, "#e6e8e4", 0.09)):
-            c = 1.45 + 0.82 * k + (0.08 if r < 0.3 else 0)
-            m.poly([v.at(c + r * math.cos(i), top + 1.85 + r * math.sin(i), out) for i in ring],
-                   v.mats[ink(v, colour)])  # fmt: skip
+    words = (("MURDOCH", 0.5, 1.1, 0.4, "#6f787c", SERIF),)
+    hoarding(m, w.at(2.6, 0, -2.4)[:2], turned(w, 62), 2.9, top, 1.0, 2.5, "#e6e8e4", words)
 
 
 def pancakes(m, p, *_):
-    """The blue board between two rails on a blue post, by the drive."""
+    """The board between two rails on a post, by the drive."""
     street = streetlines.Way("Bloomfield Avenue")
     (x, y), (_, way) = street.at(102.5, 11.7), street.frame(102.5)
     z = p.z(x, y)
-    u, blue = (-way[1], way[0]), "#4f86c0"
+    u, steel = (-way[1], way[0]), "#8b8f92"
     v = Wall(m, (x - u[0] * 1.6, y - u[1] * 1.6), (x + u[0] * 1.6, y + u[1] * 1.6), {})
-    ink(v, blue)
-    v.slab(2.3, 2.6, z - 0.2, z + 5.9, 0.14, blue, back=-0.14)
+    ink(v, steel)
+    v.slab(2.3, 2.6, z - 0.2, z + 5.9, 0.14, steel, back=-0.14)
     for up in (2.55, 5.25):
-        v.slab(0.3, 3.6, z + up, z + up + 0.18, 0.09, blue, back=-0.09)
-    v.slab(-0.1, 2.3, z + 2.95, z + 4.95, 0.08, ink(v, "#2f69ad"), back=-0.08)
-    letters.write(v, "IHOP", 0.6, 1.1, z + 3.95, ink(v, WHITE), 0.11)
-    arc = [math.pi * (1.15 + 0.7 * k / 8) for k in range(9)]
-    for t, q in zip(arc, arc[1:], strict=False):  # the red smile under the letters
-        v.m.poly([v.at(1.35 + r * math.cos(s), z + 4.45 + r * math.sin(s), 0.11)
-                  for r, s in ((0.98, t), (0.98, q), (0.88, q), (0.88, t))],
-                 v.mats[ink(v, "#c9403a")])  # fmt: skip
+        v.slab(0.3, 3.6, z + up, z + up + 0.18, 0.09, steel, back=-0.09)
+    v.slab(-0.1, 2.3, z + 2.95, z + 4.95, 0.08, ink(v, STEEL), back=-0.08)
+    letters.write(v, "IHOP", 0.6, 1.1, z + 3.65, ink(v, WHITE), 0.11)
 
 
 MORE = {"1238417701": murdoch, "1238387562": pancakes}

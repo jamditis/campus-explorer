@@ -33,7 +33,7 @@ MATS = {
     "dark": paint("#7d6e60"), "frame": paint("#34383a", "metal"),
     "glass": ("glass", "window", "#2b3640"), "ink": paint("#35322e", "metal"),
     "white": paint("#e4e4e0", "metal"), "paint": material("stucco", "#e9e6d8"),
-    "dark_green": paint("#24543a", "plaster"), "lime": paint("#9ab53d", "plaster"),
+    "dark_green": paint("#24543a", "plaster"),
     "bronze": paint("#3a2f28", "metal"),
     "sash": paint("#73808c", "metal"),
 }  # fmt: skip
@@ -107,9 +107,9 @@ def side(m, a, b, low, flip):
         )
         end = s + 1.5
     if not flip:  # the avenue's side, from the far end to the corner
-        for s, cloth in zip(arches, ("dark_green", "lime"), strict=False):
+        for s, cloth in zip(arches, ("dark_green", "dark_green"), strict=False):
             awning(w, s, z, cloth)
-        letters.write(w, "SUBWAY", 0.42, arches[0], z + 4.35, "lime", 0.1)
+        letters.write(w, "SUBWAY", 0.42, arches[0], z + 4.35, "ink", 0.1)
     p.flat(end, p.len, z + 1.6, z + big, "stone")
     p.flat(end, p.len, z + 1.6, z + PAINT, "paint", 0.012)
     p.flat(0, p.len, z + big, z + BASE, "stone")

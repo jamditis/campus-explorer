@@ -8,7 +8,7 @@ Hall BC jeh.jpg" of Wikimedia Commons (17 March 2010, CC0), taken square to it: 
 the scan's width of the front, the wings on it are as high as in the scan. The Austin Place side,
 the drive side, the banner, the seats, the roses and the trees are as seen by eye in October 2026:
 the order and the kinds are known, the sizes in between are set to fit the scan's height and length.
-UNVERIFIED: the banner's words (plain strokes stand for them), the south side toward Schweitzer
+UNVERIFIED: the banner's words (it stays blank), the south side toward Schweitzer
 Hall, and the rails' ends. The bins and the rest of the planting are those of the university's
 photographs of 2023 and 2024.
 """
@@ -104,16 +104,6 @@ def banner(w):
     a, b, z0, z1 = 0.25, w.len - 0.25, 44.4, 45.55
     w.slab(a, b, z0, z1, 0.1, "banner", back=0.07)
     w.flat(a, b, z0, z1, "banner", 0.069)
-    with w.m.inferred():  # strokes that look like capitals from afar, and say nothing
-        s, k = a + 0.75, 0
-        for count in (7, 4, 6, 5):
-            for _ in range(count):
-                for q in (s, s + 0.2):
-                    w.flat(q, q + 0.065, z0 + 0.33, z1 - 0.33, "pale", 0.106)
-                z = (z1 - 0.4, (z0 + z1) / 2, z0 + 0.33)[k * 5 % 3]
-                w.flat(s + 0.065, s + 0.2, z, z + 0.07, "pale", 0.106)
-                s, k = s + 0.365, k + 1
-            s += 0.27
 
 
 def front(w):

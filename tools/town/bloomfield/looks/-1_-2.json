@@ -1977,7 +1977,7 @@
     "sill": 0.14,
     "awning": {
      "kind": "round",
-     "color": "#e2c23c",
+     "color": "#b5a88c",
      "high": 1.15,
      "deep": 1.1
     },
@@ -1995,7 +1995,7 @@
     "sill": 0.14,
     "awning": {
      "kind": "round",
-     "color": "#e2c23c",
+     "color": "#b5a88c",
      "high": 1.15,
      "deep": 1.1
     },
@@ -2013,7 +2013,7 @@
     "sill": 0.14,
     "awning": {
      "kind": "round",
-     "color": "#e2c23c",
+     "color": "#b5a88c",
      "high": 1.15,
      "deep": 1.1
     },
@@ -2031,7 +2031,7 @@
     "sill": 0.14,
     "awning": {
      "kind": "round",
-     "color": "#e2c23c",
+     "color": "#b5a88c",
      "high": 1.15,
      "deep": 1.1
     },
@@ -2566,8 +2566,8 @@
      "high": 0.55,
      "from": 0.12,
      "to": 0.88,
-     "ink": "#4b4a8c",
-     "text": "metro"
+     "ink": "#26292c",
+     "text": "METRO"
     },
     "base": [
      "fieldstone",

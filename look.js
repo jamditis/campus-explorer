@@ -42,7 +42,8 @@ import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, SLOPE_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
-import { FLAT, GRAVEL, LAWN_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
+import { MIX_GLSL } from './viewer/mix-math.js';
+import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
 import { SURFACES, surfaceOf } from './viewer/surfaces.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
@@ -1152,7 +1153,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
     const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name), squares = row.kind === 'squares';
-    const courses = cat === 'shingle'; // its picture lies on each slope, the way the normal says: along the eave and up
+    const mix = row.mix, courses = cat === 'shingle'; // its picture lies on each slope, the way the normal says: along the eave and up
     const flat = row.wear?.recipe === 'flatroof' && m.vertexColors; // some of its points may lie on a flat roof: their colour says so (layFlat)
     const worn = flat || row.wear?.recipe !== 'flatroof' ? RECIPES[row.wear?.recipe] : undefined;
     m.onBeforeCompile = sh => {
@@ -1189,7 +1190,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
-          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : ''}${flat ? `
+          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : mix ? NOISE_GLSL : ''}${mix ? `float tpSlow = 0.5;${MIX_GLSL}` : ''}${flat ? `
           #ifdef USE_COLOR_ALPHA
             #define WR_WAY vColor.a
           #else
@@ -1217,11 +1218,27 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec3 t = mix(vec3(1.0), t4.rgb * 2.7, lay) * clayTone(mix(vTpPos.xz * 4.0, rq, lay), lay);` : `
             ${courses ? 'vec2 p = tpSlope(normalize(vTpNrm)), dx = dFdx(p), dy = dFdy(p);' : 'vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p); tpW = tpShares(normalize(vTpNrm));'}
             ${flat ? `bool bare = WR_WAY < ${FLAT}${courses ? '' : ' && tpMacro < 0.5'}; if (bare) tpTile = 0.0; // a membrane has no shingles; and a phone reads no picture for it, which pays for its wear` : ''}
-            vec4 t4 = ${flat ? 'bare ? vec4(1.0) : ' : ''}${courses ? 'textureGrad(tpMap, p, dx, dy)' : 'tpSample(p, tpW, dx, dy)'};
+            ${mix ? 'vec2 at = mixPlane(vTpPos, vTpNrm); tpSlow = wrNoise(at / 23.0 + 7.0);' : ''}
+            vec4 t4 = ${flat ? 'bare ? vec4(1.0) : ' : ''}${mix ? 'mixRead(tpMap, at, tpScale, tpSlow, tpMacro)' : courses ? 'textureGrad(tpMap, p, dx, dy)' : 'tpSample(p, tpW, dx, dy)'};
             tpH = mix(0.5, t4.a, tpTile);
-            vec3 t = t4.rgb;
-            ${courses ? 't *= tpTab(p, dx, dy);' : 'if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);'}
+            vec3 t = ${mix ? 't4.rrr' : 't4.rgb'};
+            ${mix ? '' : courses ? 't *= tpTab(p, dx, dy);' : 'if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);'}
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
+            ${mix ? `float px = sqrt(max(dot(dx, dx), dot(dy, dy))) / tpScale, tone = 1.0 + 0.30 * (tpSlow - 0.5);${painted ? `
+            vec3 own = diffuseColor.rgb; float rolled = 0.0;
+            #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+              own *= vColor.rgb;
+            #endif
+            #ifdef USE_COLOR_ALPHA
+              rolled = 1.0 - vColor.a;
+            #endif
+            float paint = smoothstep(0.22, 0.32, dot(own, vec3(0.2126, 0.7152, 0.0722)));
+            if (paint > 0.0) { // lighter than any asphalt: paint, which fills the grain
+              float bare = paint * mixBare(at, t4.b, tpSlow, rolled, px); paint -= bare;
+              diffuseColor.rgb *= mix(vec3(1.0), vec3(0.135, 0.13, 0.125) / max(own, vec3(0.02)), bare);
+              t = mix(t, mix(vec3(1.0), t, 0.35), paint); tone = mix(tone, 1.0, paint);
+            }` : ''}
+            diffuseColor.rgb *= tone;` : ''}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
             {
@@ -1245,7 +1262,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec4 pc;
               // sampler arrays need constant indices in GLSL
               ${Array.from({ length: PAINT_MAX }, (_, k) => `${k ? 'else ' : ''}if (i == ${k}) pc = texture2D(pMap[${k}], uv);`).join(' ')}
-              diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * mix(1.0, t.r, 0.25), pc.a);
+              diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * mix(1.0, t.r, 0.25), pc.a${mix ? ' * (pc.a > 0.0 ? 1.0 - mixBare(at, t4.b, tpSlow, 0.0, px) : 1.0)' : ''});
             }` : ''}
           }`)
         .replace('#include <color_fragment>', `#include <color_fragment>${flat ? `
@@ -1278,7 +1295,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             }
           }` : hasN ? `#include <normal_fragment_maps>
           {
-            float fade = ${FADE}; vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p);
+            float fade = ${FADE}; vec3 p = vTpPos * tpScale${mix ? ' + vec3(2.3, 0.0, -1.7) * tpSlow' : ''}, dx = dFdx(p), dy = dFdy(p);
             if (fade * tpTile > 0.0) { // no relief is left past it: nothing to read
               vec3 Nw = normalize(vTpNrm);
               normal = normalize(normal + mat3(viewMatrix) * (tpRelief(Nw, p, tpW, dx, dy) - Nw) * tpNStr * fade * tpTile);
@@ -1288,7 +1305,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '') + (mix ? '_mix' : '');
     m.needsUpdate = true;
   }
 
