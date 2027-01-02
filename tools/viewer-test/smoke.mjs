@@ -436,7 +436,7 @@ try {
         for (let i = 0; i < at.count; i += 2) { const x = (at.getX(i) + at.getX(i + 1)) / 2, z = (at.getZ(i) + at.getZ(i + 1)) / 2, y = a.world.groundAt(x, z, at.getY(i) + 1); if (y === null || Math.abs(at.getY(i) - y) > 0.5) off.push([x, at.getY(i), z].map(Math.round).join(' ')); }
         return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, button: getComputedStyle(document.querySelector('.follow-btn:not(.route-open)')).display };
       });
-      assert.ok(way.to === 'Six Points' && way.far < 20 && way.button === 'none', JSON.stringify(way)); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
+      assert.ok(way.to === 'Six Points' && way.far < 20 && way.button !== 'none', JSON.stringify(way)); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
