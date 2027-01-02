@@ -14,7 +14,7 @@ export function createFirstDraw(app) {
   /** One pixel that makes the programs the real target makes: three.js gives one for a headset the colours of the page's canvas. */
   function dot() {
     const real = app.look.drawTarget; if (real) { const t = real.clone(); t.setSize(1, 1); return t; }
-    return Object.assign(new THREE.WebGLRenderTarget(1, 1, { samples: gl.getParameter(gl.SAMPLES), colorSpace: renderer.outputColorSpace, generateMipmaps: false }), { isXRRenderTarget: true });
+    return Object.assign(new THREE.WebGLRenderTarget(1, 1, { samples: gl.getParameter(gl.SAMPLES), colorSpace: renderer.outputColorSpace, internalFormat: 'RGBA8', generateMipmaps: false }), { isXRRenderTarget: true }); // the format by its name: three.js gives the picture and its samples two different ones else
   }
   function fresh() {
     const kinds = new Map();
