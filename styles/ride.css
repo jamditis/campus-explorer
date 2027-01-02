@@ -17,20 +17,15 @@ body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load):not(#say){displ
 body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the page would lie on the film; a screen reader still hears it, and the message of a failed load is still up when the film ends */
 .ride-film{position:fixed;inset:0;z-index:40;color:#fff;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 3px #000}
 .ride-film[hidden]{display:none}
-.ride-film::before,.ride-film::after{content:"";position:absolute;left:0;right:0;z-index:1;height:9vh;background:#000;opacity:0;transition:opacity .45s linear}
-.ride-film.play::before,.ride-film.play::after{opacity:1}
-.ride-film::before{top:0}
-.ride-film::after{bottom:0}
+.ride-track{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .45s linear}
+.ride-track.on{opacity:1}
+.ride-track canvas.ride{transition:none}
 .ride-still{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s linear}
 .ride-still.on{opacity:1;transition:none}
 .ride-end{position:absolute;right:calc(2px + env(safe-area-inset-right,0px));bottom:calc(max(4.5vh,30px) + env(safe-area-inset-bottom,0px));transform:translateY(50%);z-index:2}
-.ride-veil{position:absolute;inset:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:-webkit-backdrop-filter 1.5s linear,backdrop-filter 1.5s linear}
-.ride-veil.on{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.ride-film.play .ride-late{animation:ride-late 0s 2s backwards}
-@keyframes ride-late{from{visibility:hidden}}
 .ride-still.drift{animation:ride-drift 40s ease-out forwards}
 @keyframes ride-drift{to{transform:scale(1.08)}}
-/* past the last shot (viewer/ride-story.js): a picture in one slow move that goes there and back, and one line at a time */
+/* in a long trip (viewer/ride-story.js): a picture in one slow move that goes there and back, and one line at a time */
 .ride-story{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s linear,visibility 0s .45s}
 .ride-story.on{opacity:1;visibility:visible;transition:none}
 .ride-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s linear;animation:ride-ken 12s ease-in-out infinite alternate}
