@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { INWARD, KIND, OPENING, TRADES, USES, alone, openingsOf, roomLights, roomLightsOf, litShare, tradeAt, useAt } from '../viewer/window-math.js';
+import { ENTRY, INWARD, KIND, OPENING, TRADES, USES, alone, openingsOf, roomLights, roomLightsOf, litShare, tradeAt, useAt } from '../viewer/window-math.js';
 
 /** An upright pane on the wall z = `z`, two triangles without an index: [x, y] its lower left corner. */
 const pane = (x, y, w = 1, h = 1.4, z = 0) => [[x, y], [x + w, y], [x + w, y + h], [x, y], [x + w, y + h], [x, y + h]].flatMap(([a, b]) => [a, b, z]);
@@ -92,7 +92,7 @@ test('an instanced pane is one window by itself in a detail level: no hall and n
 });
 test('a wide window under a round arch is the hall of a church, not a shop', () => {
   const round = (x, wide, foot, head, z = 7110) => { const r = wide / 2, top = Array.from({ length: 9 }, (_, i) => [x + r + r * Math.cos(i * Math.PI / 8), head - r + r * Math.sin(i * Math.PI / 8)]), ring = [[x, foot], [x + wide, foot], ...top]; return ring.slice(2).flatMap((c, i) => [ring[0], ring[i + 1], c]).flatMap(([a, b]) => [a, b, z]); };
-  const [church, shop] = roomLightsOf([{ xyz: new Float32Array(round(0, 2, 1, 5)), index: null }, { xyz: new Float32Array(pane(20, 1, 3, 3, 7110)), index: null }]); assert.equal(church[1] >> 6, KIND.hall); assert.ok((church[1] & 63) < 32); assert.equal(shop[1] >> 6, KIND.shop);
+  const [church, shop] = roomLightsOf([{ xyz: new Float32Array(round(0, 2, 1, 5)), index: null }, { xyz: new Float32Array(pane(-246.5, 1, 3, 3, 7592)), index: null }]); assert.equal(church[1] >> 6, KIND.hall); assert.ok((church[1] & 63) < 32); assert.equal(shop[1] >> 6, KIND.shop);
   const [hx, hz] = USES.home[0], inHall = round(hx, 2, 1, 5, hz); assert.equal(roomLights(new Float32Array(inHall), null)[1] >> 6, KIND.home, 'none in a residence hall');
   const night = church[0] / 255; assert.ok(night < litShare(20) && night > litShare(2), 'lit in the evening and dark after midnight');
 });
@@ -110,8 +110,11 @@ test('what a building of the campus is for sets its light: students are in, lect
   const [hx, hz] = USES.home[0], lobby = lights([pane(hx, 0, 4, 2.6, hz)])[0].room.split(',')[1] >> 6; assert.equal(lobby, KIND.home, 'no room is drawn behind the large glass of a residence hall');
   assert.ok(n >= 32 && n < 64 && o < 32, 'a student\'s window and a lecture room have different numbers'); assert.equal(d >> 6, KIND.hall); assert.ok((d & 63) < 12);
 });
-test('a shop has the room of its trade: each front its own, and a shop that nobody knows sells goods', () => {
+test('a shop has the room of its trade, each front its own, and large glass where no shop is known is an entrance', () => {
   const kinds = Object.keys(TRADES); for (const [k, list] of Object.entries(TRADES)) for (const [x, z] of list) assert.equal(kinds[tradeAt(x, z)], k, `${k} ${x} ${z}`);
-  assert.equal(kinds[tradeAt(400, 7000)], 'goods');
+  assert.equal(tradeAt(400, 7000), null);
   const look = (x, z) => +lights([pane(x - 1.5, 0.4, 3, 2.6, z)])[0].room.split(',')[1], [x, z] = TRADES.eat[0]; assert.equal(look(x, z) >> 6, KIND.shop); assert.equal(kinds[look(x, z) >> 4 & 3], 'eat');
+  const room = (...p) => +lights([pane(...p)])[0].room.split(',')[1];
+  for (const wide of [2, 4]) { const door = room(400, 0, wide, 2.6, 7000); assert.equal(door >> 6, KIND.hall); assert.ok((door & 63) >= ENTRY && (door & 63) < ENTRY + 8, 'no goods and no sign behind the door of a house'); }
+  assert.equal(room(400, 1, 3.2, 1.9, 7000) >> 6, KIND.home, 'the wide window of a living room has curtains like the others');
 });

@@ -15,7 +15,7 @@ test('a shop window has a lamp behind its glass, whichever way it looks, and a h
   }
 });
 test('a long shop front has several lamps, and a residence hall none', () => {
-  const long = lampsOf(Array.from({ length: 6 }, (_, i) => pane(-80 + 3 * i, 0.4, 2.9, 2.8, 7309)).flat()); assert.ok(long.length >= 3, `${long.length}`);
+  const long = lampsOf(Array.from({ length: 6 }, (_, i) => pane(-91 + 3 * i, 0.4, 2.9, 2.8, 7309)).flat()); assert.ok(long.length >= 3, `${long.length}`);
   const [x, z] = USES.home.at(-1); assert.equal(useAt(x, z), 'home'); assert.deepEqual(lampsOf(pane(x - 2, 0, 4, 2.6, z)), []);
 });
 test('a shop that is closed throws no light: the lamps go out with the glass', () => {
