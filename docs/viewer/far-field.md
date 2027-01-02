@@ -3,7 +3,7 @@
 ## Far field
 
 What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile loads its light version `lite/skirt.glb`), `context.glb` (campus terrain, roads and paths, the far
-3DEP ground `BD_farfield_3DEP_ortho` out to 29 km east and south, and `BD_farfield_west_3DEP` out to 10 km west and north, the mid-distance houses, street trees and canopy out to 10 km),
+3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km),
 `skyline.glb` (New York; see "Skyline" in [skyline.md](skyline.md)), `plain.glb` (what stands between; see "The plain before the city"), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `lakes.glb`, `far_trees.bin` and `landcover.webp`. Two facts set what of it can be seen. The haze (see "Haze" below) fades far surfaces. The flight limit keeps the
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
 without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
@@ -108,10 +108,6 @@ and of the far houses:
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
-- **West and north.** `BD_farfield_3DEP_ortho` ends 1.4 km west and 3.3 km north of the campus. `tools/farview/build_west.py` builds the ground
-  past it, out to the end of the two maps, 10 km west and north, from USGS 3DEP heights (public domain): 5,384 triangles, 45 kB in `context.glb`.
-  Its corners on the old rim are the old ground's own, so there is no step and no crack, and it goes under the skirt. It is at most 0.16 % of the
-  distance from the campus off the heights (3 m near by, 20 m at most).
 - The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
   built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each
   share, where a patch lies is UNVERIFIED. It costs one texture read and no file.
