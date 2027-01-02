@@ -19,12 +19,14 @@ test('the sheet follows a slope, and lies over a walk beside a street, not under
 });
 test('one mesh for the nearest trees that have lost leaves, once the ground under them is known', async () => {
   const scene = new THREE.Scene(), warmed = []; let told = 0;
-  const leaves = createFallenLeaves(scene, () => ({ warm: async (x, z) => { warmed.push([x, z]); }, groundAt: () => 5 }), () => { told++; });
+  const leaves = createFallenLeaves(scene, () => ({ warm: async (x, z) => { warmed.push([x, z]); }, groundAt: () => 5, raycast: ({ x }) => ({ object: { material: { userData: { cat: x > 27 ? 'concrete' : 'grass' } } } }) }), () => { told++; });
   const tree = (i, more) => ({ name: 'RedMaple', age: 'grown', h: 15, wide: 1, base: new THREE.Vector3(i * 9, 4.6, 0), d: i, sheds: true, down: 0.5, colour: [0.2, 0.1, 0.02], turn: [0.3, 0.05, 0.02, 1.5], ...more });
   const trees = [tree(3), tree(1), tree(2, { down: 0 }), tree(4, { d: 500 }), tree(5, { sheds: false })], wait = () => new Promise(setImmediate);
   leaves.lay(trees, 305); assert.equal(scene.children.length, 0, 'the ground is not known yet'); await wait(); await wait(); assert.deepEqual(warmed.map(w => w[0]), [9, 27], 'the nearest first, and none for a tree without leaves to show'); assert.equal(told, 2);
-  leaves.lay(trees, 305); const [mesh] = scene.children, { position, fall } = mesh.geometry.attributes; assert.ok(mesh.visible); assert.equal(mesh.geometry.drawRange.count, 2 * 84 * 3); assert.equal(position.getX(0), 9); assert.ok(Math.abs(position.getY(0) - 5.03) < 1e-5); assert.ok(Math.abs(fall.getX(0) - 0.3) < 1e-6, 'in the colour that its leaves turn');
-  const I = mesh.geometry.index.array, p = i => new THREE.Vector3().fromBufferAttribute(position, i); for (let i = 0; i < 84 * 3; i += 3) { const [a, b, c] = [p(I[i]), p(I[i + 1]), p(I[i + 2])]; assert.ok(b.sub(a).cross(c.sub(a)).y > 0, 'each face looks up'); }
-  leaves.lay(Array.from({ length: 70 }, (_, i) => tree(i, { lie: trees[0].lie })), 305); assert.equal(mesh.geometry.drawRange.count, FALLEN_MOST * 84 * 3);
+  leaves.lay(trees, 305); const [mesh] = scene.children, { position, fall } = mesh.geometry.attributes; assert.ok(mesh.visible); assert.equal(mesh.geometry.drawRange.count, 2 * 220 * 3); assert.equal(position.getX(0), 9); assert.ok(Math.abs(position.getY(0) - 5.03) < 1e-5); assert.ok(Math.abs(fall.getX(0) - 0.3) < 1e-6, 'in the colour that its leaves turn');
+  const lie = [0, 1].map(t => sheet().map((_, i) => fall.getW(t * sheet().length + i))); assert.ok(lie[0].every(v => Math.abs(v - lie[0][0]) < 1e-6)); assert.ok(lie[1].some(v => Math.abs(v - 0.3 * lie[0][0]) < 1e-6) && lie[1].some(v => Math.abs(v - lie[0][0]) < 1e-6), 'few stay on a walk');
+  const { rim } = mesh.geometry.attributes, out = sheet().length - 20; assert.ok(rim.getX(out) < rim.getX(out + 10), 'they lie farther out in the east, where the wind takes them');
+  const I = mesh.geometry.index.array, p = i => new THREE.Vector3().fromBufferAttribute(position, i); for (let i = 0; i < 220 * 3; i += 3) { const [a, b, c] = [p(I[i]), p(I[i + 1]), p(I[i + 2])]; assert.ok(b.sub(a).cross(c.sub(a)).y > 0, 'each face looks up'); }
+  leaves.lay(Array.from({ length: 70 }, (_, i) => tree(i, { lie: trees[0].lie })), 305); assert.equal(mesh.geometry.drawRange.count, FALLEN_MOST * 220 * 3);
   leaves.lay(trees, 180); assert.equal(mesh.visible, false); leaves.lay(trees, 305); leaves.clear(); assert.equal(mesh.visible, false);
 });

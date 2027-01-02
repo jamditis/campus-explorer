@@ -2,11 +2,13 @@
 // of the crown they came from. One mesh for all of them. trees.js says which trees and when.
 import * as THREE from 'three';
 import { habitOf } from './tree-grow-math.js';
+import { DOWNWIND } from './weather-math.js';
 
-const SIDES = 12, RINGS = [0.4, 0.75, 1.1, 1.5], LIFT = 0.03, STEP = 0.2; // the sheet: its corners round about, its rings in crown radii, metres over the ground, and the height of a curb and a little
+const SIDES = 20, RINGS = [0.15, 0.35, 0.55, 0.8, 1.1, 1.5], LIFT = 0.03, STEP = 0.2; // the sheet: its corners round about, its rings in crown radii, metres over the ground, and the height of a curb and a little
 export const FALLEN_FAR = 90, FALLEN_MOST = 48; // metres from the eye, and trees at a time
 const DAYS = [330, 362]; // on which the leaves are raked up or gone to pieces. UNVERIFIED
-const POINTS = 1 + SIDES * RINGS.length, LEAF = 0.13; // the side of the cell that a leaf lies in, metres
+const POINTS = 1 + SIDES * RINGS.length, CELL = 0.125, LEAF = [0.08, 0.12]; // the side of the cell that a leaf lies in, and how wide a leaf is, metres
+const LEE = 0.22, SOFT = /^(grass|mulch|gravel|river)$/, HARD = 0.3; // how far the wind shifts the whole, in crown radii; the surfaces that hold leaves, and the share that stays on a walk or a street. UNVERIFIED
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** How much of the ground under a crown its leaves cover on `day`, when the share `down` of them has fallen: the first ones already show. */
@@ -39,21 +41,24 @@ function material() {
 varying vec4 vFall; varying vec3 vFallAt;
 vec3 fallHash(vec2 p) { vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
 float fallNoise(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(fallHash(i).x, fallHash(i + vec2(1.0, 0.0)).x, f.x), mix(fallHash(i + vec2(0.0, 1.0)).x, fallHash(i + vec2(1.0)).x, f.x), f.y); }
-/** One layer of leaves, each of its own size and turn: how much of the pixel they cover, and how light they are. */
-vec2 fallLeaves(vec2 p, float dense, float wide) {
-  vec2 id = floor(p), q = p - id - 0.5; vec3 h = fallHash(id); float a = h.y * 6.2832, c = cos(a), s = sin(a);
-  q = (q - (h.zx - 0.5) * 0.5) * (0.85 + 0.55 * fract(h.y * 13.0)); q = vec2(c * q.x + s * q.y, 1.3 * (c * q.y - s * q.x));
-  float r = length(q) * (1.0 + 0.22 * cos(5.0 * atan(q.y, q.x))), on = step(h.x, dense) * (1.0 - smoothstep(0.52 - wide, 0.52 + wide, r));
-  return vec2(on, clamp(fract(h.y * 7.0 + h.z * 3.0) + 0.35 * q.x, 0.0, 1.0)); // one half of a leaf lies higher than the other
+/** One more layer over \`u\` (light and cover, the light times the cover): single leaves of five lobes, each of its own place, size, turn and tone, and the shade each throws on what lies under it. */
+vec4 fallLay(vec4 u, vec2 p, float dense, float wide, vec3 tone) {
+  vec2 id = floor(p); vec3 h = fallHash(id), k = fallHash(id + 57.0); float big = mix(${(LEAF[0] / CELL / 2).toFixed(3)}, ${(LEAF[1] / CELL / 2).toFixed(3)}, k.x), here = step(h.x, dense);
+  vec2 q = p - id - 0.5 - (vec2(h.z, k.z) - 0.5) * 2.0 * (0.5 - big); float a = h.y * 6.2832, c = cos(a), s = sin(a); q = vec2(c * q.x + s * q.y, c * q.y - s * q.x);
+  float r = length(q) / big, edge = 0.76 + 0.24 * cos(5.0 * atan(q.y, q.x)), on = here * (1.0 - smoothstep(edge - wide, edge + wide, r)), shade = 0.4 * here * (1.0 - smoothstep(0.7, 1.15, r));
+  float old = fract(h.y * 7.0 + k.y * 3.0), light = 0.6 + 0.75 * k.y + 0.25 * q.x / big; // one half of a leaf lies higher than the other
+  vec3 leaf = mix(mix(tone, vec3(0.17, 0.085, 0.035), old * old * 0.85), vec3(0.34, 0.235, 0.11), 0.6 * step(0.86, k.z)) * light; // some have gone brown, some show their pale side
+  u = u * (1.0 - shade) + vec4(0.0, 0.0, 0.0, shade); return u * (1.0 - on) + vec4(leaf * on, on);
 }`).replace('#include <color_fragment>', `
   {
-    vec2 at = mod(vFallAt.xy, 512.0); float drift = fallNoise(at * 0.9) * 0.6 + fallNoise(at * 2.7) * 0.4, dense = vFall.a * (1.0 - smoothstep(0.75, 1.5, vFallAt.z + 0.7 * (drift - 0.5))) * mix(0.55, 1.35, drift);
-    float pixel = length(fwidth(at)) / ${LEAF.toFixed(2)}, far = smoothstep(0.5, 1.6, pixel), wide = clamp(0.5 * pixel, 0.03, 0.3);
-    vec2 one = fallLeaves(mat2(0.91, 0.41, -0.41, 0.91) * at / ${LEAF.toFixed(2)}, dense, wide), three = fallLeaves(mat2(-0.2, 0.98, -0.98, -0.2) * at / ${(LEAF * 1.15).toFixed(4)} + 7.3, 0.8 * dense, wide), two = fallLeaves(mat2(0.54, -0.84, 0.84, 0.54) * at / ${(LEAF * 0.83).toFixed(4)} + 31.7, dense, wide);
-    if (two.x > one.x) one = two; if (three.x > one.x) one = three;
-    float on = mix(one.x, clamp(0.9 * dense, 0.0, 0.92), far), own = mix(one.y, 0.5, far);
-    if (on < 0.01) discard;
-    diffuseColor = vec4(mix(vFall.rgb, vec3(0.20, 0.11, 0.045), 0.1 + 0.4 * own * own) * (0.65 + 0.9 * own), on);
+    vec2 at = mod(vFallAt.xy, 512.0); float drift = fallNoise(at * 0.9) * 0.6 + fallNoise(at * 2.7) * 0.4, dense = clamp(vFall.a * mix(1.25, 0.0, smoothstep(0.1, 1.5, vFallAt.z + 0.6 * (drift - 0.5))) * mix(0.6, 1.3, drift), 0.0, 1.0);
+    float pixel = length(fwidth(at)) / ${CELL.toFixed(3)}, far = smoothstep(0.5, 1.6, pixel), wide = clamp(0.9 * pixel, 0.04, 0.5), deep = 0.9 * smoothstep(0.35, 0.95, dense);
+    vec4 u = vec4(mix(vec3(0.055, 0.032, 0.016), vFall.rgb * 0.4, 0.5) * deep, deep); // where they lie thick: the leaves under the leaves
+    u = fallLay(u, mat2(0.91, 0.41, -0.41, 0.91) * at / ${CELL.toFixed(3)}, dense, wide, vFall.rgb); u = fallLay(u, mat2(0.54, -0.84, 0.84, 0.54) * at / ${CELL.toFixed(3)} + 31.7, dense, wide, vFall.rgb);
+    u = fallLay(u, mat2(-0.2, 0.98, -0.98, -0.2) * at / ${CELL.toFixed(3)} + 7.3, dense, wide, vFall.rgb); u = fallLay(u, mat2(0.77, 0.64, -0.64, 0.77) * at / ${CELL.toFixed(3)} + 77.1, dense, wide, vFall.rgb);
+    float all = min(0.95, 1.1 * dense); u = mix(u, vec4(mix(vFall.rgb, vec3(0.17, 0.085, 0.035), 0.3) * 0.85 * all, all), far);
+    if (u.a < 0.01) discard;
+    diffuseColor = vec4(u.rgb / u.a, u.a);
   }`);
   };
   return m;
@@ -68,10 +73,14 @@ export function createFallenLeaves(scene, world, changed) {
     g.setAttribute('position', list(3)); g.setAttribute('fall', list(4)); g.setAttribute('rim', list(1)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0);
     mesh = new THREE.Mesh(g, material()); mesh.name = 'grown_fallen_leaves'; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.userData.treeLod = mesh.userData.treeCard = true; scene.add(mesh);
   }
-  /** The ground under a tree, once: for each corner its height, and 0 where the sheet may not lie (a wall, a drop). */
+  const DOWN = new THREE.Vector3(0, -1, 0), at = new THREE.Vector3();
+  /** How much of its leaves the surface at (x, y, z) keeps: a lawn all of them, a walk few. */
+  function keeps(x, y, z) { const hit = world().raycast(at.set(x, y + 0.2, z), DOWN, 0.5), cat = hit && [].concat(hit.object.material)[0]?.userData.cat; return !cat || SOFT.test(cat) ? 1 : HARD; }
+  /** The ground under a tree, once: for each corner its height, and the share of its leaves that lies there, 0 where the sheet may not lie (a wall, a drop). */
   function measure(t) {
     const R = wideOf(t), { x, z } = t.base, foot = t.base.y + t.h * habitOf(t.name, t.age).ground, ground = corners.map(([a, b, r]) => world().groundAt(x + a * R, z + b * R, foot + 2 + 0.3 * r * R));
-    return { R, out: draped(ground.map((y, i) => (y !== null && Math.abs(y - foot) < 0.6 + 0.25 * corners[i][2] * R ? y : null))) };
+    const out = draped(ground.map((y, i) => (y !== null && Math.abs(y - foot) < 0.6 + 0.25 * corners[i][2] * R ? y : null)));
+    for (const [i, c] of out.entries()) if (c[1]) c[1] = keeps(x + corners[i][0] * R, ground[i], z + corners[i][1] * R); return { R, out };
   }
   /** One tree of `line` after the other, the nearest first: what stands there gets its collision a little in each frame, and then the ground is read. */
   async function ask() {
@@ -86,8 +95,8 @@ export function createFallenLeaves(scene, world, changed) {
     if (!now.length) { if (mesh) mesh.visible = false; shown = []; return; }
     if (!mesh) build(); mesh.visible = true; if (now.length === shown.length && now.every(([t, c], i) => shown[i][0] === t && shown[i][1] === c)) return;
     shown = now; const { position, fall, rim } = mesh.geometry.attributes; let n = 0;
-    for (const [t, cover, { R, out }] of now) for (const [i, [a, b, r]] of corners.entries()) {
-      position.setXYZ(n, t.base.x + a * R, out[i][0] + LIFT, t.base.z + b * R); fall.setXYZW(n, ...(t.turn ?? t.colour).slice(0, 3), cover * out[i][1]); rim.setX(n++, r);
+    for (const [t, cover, { R, out }] of now) for (const [i, [a, b]] of corners.entries()) {
+      position.setXYZ(n, t.base.x + a * R, out[i][0] + LIFT, t.base.z + b * R); fall.setXYZW(n, ...(t.turn ?? t.colour).slice(0, 3), cover * out[i][1]); rim.setX(n++, Math.hypot(a - LEE * DOWNWIND[0], b - LEE * DOWNWIND[1]));
     }
     position.needsUpdate = fall.needsUpdate = rim.needsUpdate = true; mesh.geometry.setDrawRange(0, now.length * triangles().length);
   }

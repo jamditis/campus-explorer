@@ -14,7 +14,7 @@ const mean = list => list.reduce((a, b) => a + b, 0) / list.length, turned = t =
 test('every kind that sheds has its year, in order, and an evergreen has none', () => {
   assert.deepEqual([...KINDS].sort(), Object.keys(HABIT).sort()); assert.ok(KINDS.every(sheds));
   for (const [k, { leaf, turn, fall, tones }] of Object.entries(YEAR)) {
-    assert.ok(leaf[0] < leaf[1] && leaf[1] < turn[0] && turn[0] < turn[1] && fall[0] < fall[1] && turn[0] < fall[0] && turn[1] < fall[1], k); assert.equal(tones.length, 2);
+    assert.ok(leaf[0] < leaf[1] && leaf[1] < turn[0] && turn[0] < turn[1] && fall[0] < fall[1] && turn[0] < fall[0] && turn[1] < fall[1], k); assert.equal(tones.length >= 2, true);
     assert.ok(leaf[0] >= dayOf(4, 8) && leaf[1] <= dayOf(5, 24), `${k} opens in April and May`); assert.ok(turn[1] >= dayOf(10, 17) && turn[1] <= dayOf(11, 6), `${k} at its height`); assert.ok(fall[1] <= dayOf(11, 26), `${k} bare`);
   }
   for (const day of [1, 100, 200, 300, 360]) assert.deepEqual(seasonOf(day, 'WhitePine', 0.2, 0.7, GREEN.WhitePine), { down: 0, colour: GREEN.WhitePine, green: GREEN.WhitePine, turn: [0, 0, 0, 0] });
@@ -28,6 +28,12 @@ test('the days of the dated photographs', () => {
   const early = on(10, 8); assert.ok(mean(early.map(t => t.down)) < 0.02); const share = mean(early.map(t => +begun(t))); assert.ok(share > 0.1 && share < 0.5, `${share} have begun to turn on 8 October`); assert.ok(mean(early.map(t => +turned(t))) < 0.2, 'and most crowns are green');
   const height = on(10, 27); assert.ok(mean(height.map(t => +turned(t))) > 0.75); assert.ok(mean(height.map(t => t.down)) < 0.45, 'most leaves still on');
   for (const [m, d] of [[12, 10], [2, 5], [11, 30], [4, 1], [12, 31], [1, 1]]) assert.ok(on(m, d).every(t => t.down === 1), `bare on ${m}/${d}`);
+});
+test('a row of maples is not of one colour: crimson to orange-red, orange to yellow, and no step on the way', () => {
+  for (const [k, from, to] of [['RedMaple', 0.1, 0.25], ['SugarMaple', 0.32, 0.6]]) {
+    const row = Array.from({ length: 101 }, (_, i) => seasonOf(dayOf(11, 8), k, 0.5, i / 100, GREEN[k]).turn), part = row.map(c => c[1] / c[0]); assert.ok(part[0] < from && part[100] > to, `${k} ${part[0]} ${part[100]}`);
+    for (let i = 1; i <= 100; i++) for (const c of [0, 1, 2]) assert.ok(Math.abs(row[i][c] - row[i - 1][c]) < 0.005); for (const c of row) assert.ok(lum(c) < 0.3, 'darker than the sky');
+  }
 });
 test('maples turn red and orange, locusts and tulip trees yellow, oaks and beeches brown', () => {
   const tone = k => seasonOf(YEAR[k].turn[1] + 8, k, 0.5, 0.5, GREEN[k]).colour, [red, orange, locust, tulip, oak, beech] = ['RedMaple', 'SugarMaple', 'HoneyLocust', 'TulipPoplar', 'PinOak', 'AmericanBeech'].map(tone), yellow = c => c[1] / c[0];
