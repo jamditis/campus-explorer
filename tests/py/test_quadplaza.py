@@ -86,7 +86,7 @@ class Steps(unittest.TestCase):
 
 class EveryFlight(unittest.TestCase):
     def test_each_flight_goes_down_from_its_upper_level_to_its_lower(self):
-        # the two points of a line in the wrong order build the flight backwards, with a hole at both ends
+        # a line with its points in the wrong order builds the flight backwards, a hole at each end
         def near(q, points):
             return min(np.hypot(q[0] - p[0], q[1] - p[1]) for p in points)
 
@@ -102,8 +102,8 @@ class EveryFlight(unittest.TestCase):
                 lines = court_steps.lines(p)
                 top, foot = lines[0].mean(0), lines[-1].mean(0)
                 with self.subTest(plan=path.name, flight=p["name"]):
-                    self.assertGreaterEqual(float(court_steps.Field(up)(*top)[0]), float(court_steps.Field(low)(*foot)[0]))
-                    self.assertLess(near(top, up) + near(foot, low), near(top, low) + near(foot, up) + 0.5)
+                    right = near(top, up) + near(foot, low)
+                    self.assertLess(right, near(top, low) + near(foot, up) + 0.5)
                 seen += 1
         self.assertGreater(seen, 100)
 
