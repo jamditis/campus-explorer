@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { isClearGlass, isDarkGlass } from './cat.js';
 import { inVolume, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './rooms-math.js';
 import { INWARD } from './window-math.js';
+import { ROWS, shopRows } from './shops-math.js';
+import { drawShops, SHEET } from './shop-pictures.js';
 
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
 const INTERIOR_LIGHT = 0.6;
@@ -25,27 +27,56 @@ export function createGlass({ CITY, DULL, parts, items, changed }) {
   // What stands behind a pane, worked out for each corner of it from the room's dice (window-math.js roomLightsOf), so a
   // pixel has two edges and one mirrored ray to do. Everything lies in the pane itself: nothing shifts as one walks past.
   // vGi: across the room (-1 to 1), up it, where the blind ends, where the curtains begin. UNVERIFIED, set by eye.
+  // The shops (shops-math.js): what the shader knows of each, and the sheet of pictures. The sheet is drawn when the first glass of a town is dressed, in a few milliseconds.
+  const shops = { giShops: { value: null }, giShopSheet: { value: null } }, VARY = 'varying vec3 vShAt; varying vec3 vShEye; varying vec3 vShBox; varying vec3 vShFloor; varying vec4 vShKind;';
+  function makeShops() {
+    const rows = shopRows(), table = new THREE.DataTexture(rows, rows.length / 4 / ROWS, ROWS, THREE.RGBAFormat, THREE.FloatType); table.needsUpdate = true; shops.giShops.value = table;
+    const sheet = new THREE.CanvasTexture(drawShops(document.createElement('canvas'))); sheet.colorSpace = THREE.SRGBColorSpace; sheet.premultiplyAlpha = true; sheet.flipY = false; sheet.minFilter = THREE.LinearMipmapLinearFilter; shops.giShopSheet.value = sheet;
+  }
+  const SHOP_PICTURE = `uniform sampler2D giShopSheet;
+          // picture \`row\` of the shop's kind (0 the back wall, 1 what stands before it, 2 behind the glass) at \`at\`, metres from the left and from the floor, for a pixel of \`soft\` metres. A wall longer than a picture has it again, turned
+          // round and without the back door, and every other shop has its door on the right.
+          vec4 shPicture(vec2 at, float row, float soft) {
+            if (at.y < 0.0 || at.y > ${(SHEET.high / SHEET.metre).toFixed(3)} || vShKind.x < 0.5) return vec4(0.0);
+            float x = vShKind.y > 0.5 ? vShBox.x - at.x : at.x; if (x > 7.9) { float s = mod(x - 7.9, 13.0); x = 7.9 - min(s, 13.0 - s); }
+            float lod = clamp(log2(soft * ${SHEET.metre.toFixed(1)}), 0.0, 4.0), rim = 0.5 * exp2(lod), kind = floor(vShKind.x + 0.5); vec2 cell = vec2(mod(kind, ${SHEET.across.toFixed(1)}), floor(kind / ${SHEET.across.toFixed(1)})) * ${SHEET.tile.toFixed(1)};
+            vec2 p = cell + vec2(clamp(x * ${SHEET.metre.toFixed(1)}, rim, ${SHEET.tile.toFixed(1)} - rim), (row + 1.0) * ${SHEET.high.toFixed(1)} - clamp(at.y * ${SHEET.metre.toFixed(1)}, rim, ${SHEET.high.toFixed(1)} - rim));
+            p = mix(p, floor(p) + clamp((fract(p) - 0.5) / clamp(soft * ${SHEET.metre.toFixed(1)}, 0.3, 1.0) + 0.5, 0.0, 1.0), step(lod, 0.0)); // seen from near, an edge stays an edge
+            return textureLod(giShopSheet, p / vec2(textureSize(giShopSheet, 0)), lod);
+          }`;
   const PANE_ROOM = town => `
           bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
           bool giOpen = room.y > 0.998 && room.w < 0.999;
           vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
-          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : ${town ? '3.0' : '0.0'}, giD = fract(giBits);${town ? ' float giTrade = 0.0; if (abs(giK - 1.0) < 0.5) { giTrade = floor(giD * 4.0); giD = fract(giD * 4.0); } // what the shop sells (window-math.js TRADES)' : ''}
-          bool giHome = giK < 0.5, giShop = ${town ? 'abs(giK - 1.0) < 0.5' : 'false'}, giWide = ${town ? 'false' : 'giK > 0.5'}, giNave = ${town ? 'giOwn && giK > 2.5 && giD < 0.36' : 'false'}, giEntry = ${town ? 'giOwn && giK > 2.5 && giD > 0.36 && giD < 0.5' : 'false'}; // the hall of a church, and an entrance (window-math.js NAVE, ENTRY)
+          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : ${town ? '3.0' : '0.0'}, giD = fract(giBits);
+          bool giHome = giK < 0.5, giShop = ${town ? 'giOwn && abs(giK - 1.0) < 0.5' : 'false'}, giWide = ${town ? 'false' : 'giK > 0.5'}, giNave = ${town ? 'giOwn && giK > 2.5 && giD < 0.36' : 'false'}, giEntry = ${town ? 'giOwn && giK > 2.5 && giD > 0.36 && giD < 0.5' : 'false'}; // the hall of a church, and an entrance (window-math.js NAVE, ENTRY)
           float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
           float giPale = giHome ? ${town ? 'mix(PALE, 0.62, giCity)' : 'giD > 0.499 ? mix(PALE, 0.62, giCity) : 0.8 * PALE'} : giEntry ? 0.25 : giK < 2.5 && !giShop && !giWide ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
           vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
           if (giQ < 1.0) { if (${town ? '!giHome || giQ < 0.5' : 'true'}) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
-          vGiTone = vec4(giShop || giEntry ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
-          bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
+          vGiTone = vec4(giEntry ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) ); // w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
+          bool giOn = giDice.x < giLit;
           float giDusk = min(1.0, 1.6 * giCity + giDull); // the lamps go on before it is dark, and show on a dull day
-          float giFull = giEntry ? mix(0.04, 0.42, giDusk) * (0.7 + 0.6 * giE) : giShop ? mix(0.05, 0.5, giDusk) * ${town ? '(giTrade < 0.5 ? 0.6 + 0.6 * giD : giTrade < 2.5 ? 1.1 + 0.5 * giD : 0.7 + 0.5 * giD)' : '1.0'} : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (giNave ? 0.15 : 0.2 + 0.16 * giD);
-          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : giShop ? ${town ? '(giTrade < 0.5 ? 0.02 + 0.35 * giF : giTrade < 1.5 ? 0.95 : 0.4 + 0.5 * giF)' : '0.5'} : giNave ? 0.1 : giEntry ? 0.15 + 0.3 * giF : 0.85 + 0.15 * giF) * (giNave ? 1.15 - 0.7 * vGi.y : 0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
-          vGiGlow.a = giShop ? ${town ? '0.6 + 0.2 * giTrade' : '1.0'} : giEntry ? 0.4 : 0.0;${town ? '' : `
+          float giFull = giEntry ? mix(0.04, 0.42, giDusk) * (0.7 + 0.6 * giE)  : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (giNave ? 0.15 : 0.2 + 0.16 * giD);
+          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : giNave ? 0.1 : giEntry ? 0.15 + 0.3 * giF : 0.85 + 0.15 * giF) * (giNave ? 1.15 - 0.7 * vGi.y : 0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
+          vGiGlow.a = giEntry ? 0.4 : 0.0;${town ? `
+          // a shop: the eye and the pane as its room has them, in metres from the corner at the left of the wall that one looks through: to the right, up and inward. The pixels find the rest (PANE_SHOP)
+          vShAt = vShEye = vec3(0.0); vShBox = vec3(1.0); vShFloor = vec3(0.0); vShKind = vec4(0.0);
+          if (giShop) {
+            int shN = int(room.x * 255.0 + 0.5); vec4 shPut = texelFetch(giShops, ivec2(shN, 0), 0), shSize = texelFetch(giShops, ivec2(shN, 1), 0), shLook = texelFetch(giShops, ivec2(shN, 2), 0), shLight = texelFetch(giShops, ivec2(shN, 3), 0);
+            vec3 shP = (giM * vec4(transformed, 1.0)).xyz, shFace = normalize(mat3(giM) * normal); vec2 shR = shPut.zw, shD = vec2(shR.y, -shR.x);
+            vec2 shA = vec2(dot(shP.xz - shPut.xy, shR), dot(shP.xz - shPut.xy, shD)), shB = vec2(dot(cameraPosition.xz - shPut.xy, shR), dot(cameraPosition.xz - shPut.xy, shD)), shW = shSize.xy; float shTurn = dot(shFace.xz, shR);
+            if (shTurn < -0.7) { shA = vec2(shW.y - shA.y, shA.x); shB = vec2(shW.y - shB.y, shB.x); shW = shW.yx; } else if (shTurn > 0.7) { shA = vec2(shA.y, shW.x - shA.x); shB = vec2(shB.y, shW.x - shB.x); shW = shW.yx; } // the glass round the corner
+            else if (dot(shFace.xz, shD) > 0.7) { shA = shW - shA; shB = shW - shB; }
+            vShAt = vec3(shA.x, shP.y - shSize.w, shA.y); vShEye = vec3(shB.x, cameraPosition.y - shSize.w, shB.y); vShBox = vec3(shW.x, shSize.z, shW.y); vShFloor = texelFetch(giShops, ivec2(shN, 5), 0).rgb;
+            vShKind = vec4(shLook.x, shLook.z, abs(shTurn) < 0.7 ? shLook.w : -99.0, shLight.a);
+            vGiTone.rgb = texelFetch(giShops, ivec2(shN, 4), 0).rgb; vGiTone.w += 0.3; vGiGlow = vec4(shLook.y < 1.45 * giLit ? mix(0.05, 0.5, giDusk) * shLight.rgb : vec3(0.010, 0.011, 0.014) * giCity, 1.0);
+          }` : `
           // the campus: one window is an office or a student's room, each with its own light; a glass wall, a hall or a stair (giWide, none in a residence hall) is looked into (PANE_HALL), and one with its lamps off has some light from the corridor
           // (window-math.js USES has what a building is for: lamps of every strength and color in a residence hall, one even light in the offices, plain white on the stairs of a deck)
           bool giStudents = giHome && giD > 0.499, giDeck = giK > 2.5 && giD < 0.2; float giS = fract(2.0 * giD);
           if (giUp && (giOn || giWide)) vGiGlow.rgb = (giWide ? mix(0.04, 0.8, giDusk) * (0.6 + 0.4 * giD) * (giOn ? 1.0 : 0.12) : mix(0.03, giStudents ? 0.1 + 0.9 * giS * giS : 0.3 + 0.2 * giS, giDusk)) * (giDeck ? vec3(1.0, 0.99, 0.95) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.9, 0.76), giWide ? 0.25 + 0.45 * giF : giStudents ? 0.9 * giF * giF : 0.6 + 0.4 * giF));
-          if (giWide) { vec2 giN = normalize((mat3(giM) * normal).xz); vGi.x = dot((giM * vec4(transformed, 1.0)).xz, vec2(-giN.y, giN.x)); vGi.w = 1e6; vGiGlow.a = giDeck ? 0.8 : giK > 2.5 ? 1.0 : 1.4; } // vGi.x: metres along the wall; w: 0.8 the bare stairs of a deck, 1 a hall or a stair, which has no desks, 1.4 a glass wall`}          if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
+          if (giWide) { vec2 giN = normalize((mat3(giM) * normal).xz); vGi.x = dot((giM * vec4(transformed, 1.0)).xz, vec2(-giN.y, giN.x)); vGi.w = 1e6; vGiTone.r = room.w * 255.0 / 254.0; vGiGlow.a = giDeck ? 0.8 : giK > 2.5 ? 1.0 : 1.4; } // vGi.x: metres along the wall; tone.r: the share of the whole wall; w: 0.8 the bare stairs of a deck, 1 a hall or a stair, which has no desks, 1.4 a glass wall`}          if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
   // An opening (window-math.js openingsOf): the way into a garage has no glass. vGi: across it (-1 to 1), up it, metres inward; its lamps are on day and night. What the model's box ends with, its back
   // wall, is looked through: the eye's way goes on to the floor, a wall or the ceiling of a garage DEEP metres longer. Daylight fades inward from the opening, so all of it takes the light that falls on
   // the opening itself. UNVERIFIED, by eye: nobody saw the inside.
@@ -71,8 +102,7 @@ export function createGlass({ CITY, DULL, parts, items, changed }) {
           float opLamp = opFace == 2 ? giBar(0.08 - abs(opBeside), opPx.x) * min(1.0, 0.16 / opPx.x) * giBar(0.62 - abs(opAlong), opPx.y) * min(1.0, 1.24 / opPx.y) : 0.0;
           diffuseColor.rgb = opHue * opDay * (opFace == 2 ? 0.45 : opFace == 0 ? 0.95 : 0.65); normal = opFace == 2 ? -opUp : -opIn; /* no sun on a ceiling */ metalnessFactor = 0.0;
           totalEmissiveRadiance += vec3(1.0, 0.95, 0.84) * opFar * (opHue * mix(0.3, 1.0, vGiGlow.g) * (opFace == 2 ? 0.1 : (opFace == 0 ? 2.2 : 1.0) * opNear + 0.04) + mix(0.45, 1.5, vGiGlow.g) * opLamp);`;
-  // The room of a shop behind its glass, in metres as the opening above: the eye's way goes on to the back wall, the floor or the ceiling, and past a counter that stands in between, so all of it lies still as one
-  // walks past. It has no side walls: panes beside each other look into one room. Each shop has its own depth, paint, lamps and light, and some are closed and have one lamp on at the back. UNVERIFIED, by eye.
+  // The way of the eye through a pane, in metres: aside and up for each metre inward. What stands behind the glass lies still as one walks past.
   const PANE_RAY = `
             vec3 shE = normalize(-vViewPosition), shIn = -normalize(vNormal) * faceDirection, shSide = normalize(cross(shIn, giUpward)); shSide *= dot(vec2(dFdx(vGi.x), dFdy(vGi.x)), vec2(dot(giDx, shSide), dot(giDy, shSide))) > 0.0 ? -1.0 : 1.0; // vViewPosition runs from the surface to the eye
             vec2 shWay = vec2(dot(shE, shSide), dot(shE, giUpward)) / max(dot(shE, shIn), 0.06); // metres aside and up for each metre inward`; // the eye's way inward, in the pane's own metres
@@ -85,72 +115,58 @@ export function createGlass({ CITY, DULL, parts, items, changed }) {
             vec3 enPaint = enFlat ? (shWay.y > 0.0 ? vec3(0.5, 0.48, 0.44) : vGiTone.r < 0.5 ? vec3(0.2, 0.125, 0.07) : vec3(0.24, 0.23, 0.21)) : mix(vGiTone.g < 0.5 ? vec3(0.5, 0.45, 0.36) : vGiTone.g < 0.8 ? vec3(0.44, 0.45, 0.42) : vec3(0.36, 0.4, 0.43), vec3(0.58, 0.56, 0.5), giBar(0.14 - enAt.y, enPx));
             giLamps = giBar(0.13 - enNear, 2.0 * enPx) * smoothstep(0.02, 0.05, vGiGlow.r) * (1.0 - giCover);
             giRoom = mix(enPaint * (enEnd == enGo.x ? 0.85 : 1.0) * (0.45 + 2.0 / (1.0 + 0.9 * dot(enOff, enOff))), vec3(0.6), giCover);`;
-  const PANE_SHOP = `${PANE_RAY}
-            float shDeep = 3.5 + 4.5 * vGiTone.b, shHigh = giMetres.y + 0.35, shFoot = giMetres.y > 2.7 ? 0.0 : -0.5, shEnd = shWay.y > 0.0 ? (shHigh - giP.y) / max(shWay.y, 1e-4) : (giP.y - shFoot) / max(-shWay.y, 1e-4), shGo = min(shDeep, shEnd);
-            bool shEat = vGiGlow.a < 0.7, shCare = !shEat && vGiGlow.a < 0.9, shGoods = vGiGlow.a > 0.9 && vGiGlow.a < 1.1;
-            // what stands in the middle: tables, each with a gap to the next, chairs by a counter, racks as high as a chest, or one long counter
-            float shAt = (shEat ? 0.3 : 0.45) * shDeep, shCut = shEat ? 1.5 : shCare ? 1.3 : 2.4, shPlace = (giP.x + shWay.x * shAt) / shCut + vGiTone.r, shUp = giP.y + shWay.y * shAt - shFoot, shSlot = abs(fract(shPlace) - 0.5) * shCut;
-            float shDesk = step(shAt, shGo) * (shEat ? step(shSlot, 0.42) * (step(abs(shUp - 0.74), 0.03) + step(shSlot, 0.04) * step(shUp, 0.74) + step(0.3, shSlot) * step(shUp, 0.9) * step(0.45, shUp)) : shCare ? step(shSlot, 0.3) * step(shUp, 1.15) : shGoods ? step(shSlot, 1.0) * step(shUp, 1.45) : step(shUp, 1.05)); shDesk = min(shDesk, 1.0); shGo = mix(shGo, shAt, shDesk);
-            vec3 shP = vec3(giP + shWay * shGo, shGo); float shPx = giPx.y * (1.0 + shGo / max(length(vViewPosition), 0.5)), shOver = shHigh - shP.y;
-            bool shBack = shEnd >= shDeep || shDesk > 0.5;
-            vec3 shPaint = vGiTone.g < 0.4 ? vec3(0.5, 0.45, 0.36) : vGiTone.g < 0.6 ? vec3(0.3, 0.33, 0.27) : vGiTone.g < 0.8 ? vec3(0.34, 0.2, 0.13) : vec3(0.22, 0.26, 0.32), shWood = vec3(0.2, 0.125, 0.07);
-            if (shCare) shPaint = mix(vec3(0.5, 0.5, 0.48), shPaint, 0.25);
-            if (shDesk > 0.5) { shPaint = shCare ? vec3(0.06, 0.05, 0.05) : shWood * (0.7 + 0.6 * vGiTone.r);
-              if (shGoods) { vec2 shBox = vec2(shP.x / 0.16, shUp / 0.36); float shOne = mix(fract(floor(shBox.x) * 0.755 + floor(shBox.y) * 0.569), 0.5, clamp(shPx / 0.1 - 0.4, 0.0, 1.0)); shPaint = mix(shWood * 0.5, shOne < 0.35 ? vec3(0.34, 0.07, 0.05) : shOne < 0.55 ? vec3(0.3, 0.25, 0.16) : shOne < 0.75 ? vec3(0.07, 0.15, 0.24) : vec3(0.42, 0.33, 0.1), step(fract(shBox.y), 0.78) * step(0.12, shUp)); } }
-            else if (shBack) { // shelves on the wall, and what stands on them; a doorway to the back
-              float shCell = shP.x / 0.22 + 17.0 * vGiTone.r, shRow = (shP.y - shFoot) / 0.42, shDice = fract(floor(shCell) * 0.755 + floor(shRow) * 0.569 + vGiTone.b), shFar = clamp(shPx / 0.12 - 0.4, 0.0, 1.0);
-              float shShelf = (shGoods ? 1.0 : shEat ? step(0.72, fract(floor(shCell / 14.0) * 0.618 + vGiTone.b)) : 0.0) * step(1.0, shRow) * step(shRow, 5.0), shThing = mix(giBar(0.2 + 0.55 * shDice - fract(shRow), shPx / 0.42) * step(0.15, shDice), 0.4, shFar);
-              vec3 shHue = mix(shDice < 0.5 ? vec3(0.19, 0.15, 0.11) * (0.5 + shDice) : shDice < 0.65 ? vec3(0.22, 0.07, 0.05) : shDice < 0.8 ? vec3(0.08, 0.13, 0.17) : vec3(0.36, 0.33, 0.27), vec3(0.19, 0.15, 0.12), shFar);
-              shPaint = mix(shPaint, mix(shWood * 0.6, shHue, shThing), shShelf * 0.9); shPaint *= 1.0 - 0.85 * (1.0 - shShelf) * step(0.72, fract(floor(shCell / 14.0) * 0.755 + vGiTone.r)) * giBar(0.45 - abs(fract(shCell / 14.0) - 0.5) * 3.08, shPx) * giBar(2.05 - shP.y + shFoot, shPx);
-              // mirrors over a counter, menu boards, or framed sheets
-              float shHigh2 = shP.y - shFoot, shHang = abs(fract(shP.x / (shEat ? 1.25 : 1.3) + vGiTone.g) - 0.5) * 1.3, shPane = giBar((shEat ? 0.52 : shCare ? 0.34 : 0.26) - shHang, shPx) * (shGoods ? 0.0 : shEat ? giBar(0.36 - abs(shHigh2 - 2.2), shPx) : shCare ? giBar(0.55 - abs(shHigh2 - 1.55), shPx) : giBar(0.34 - abs(shHigh2 - 1.65), shPx) * step(0.4, fract(floor(shP.x / 1.3 + vGiTone.g) * 0.618 + vGiTone.r)));
-              shPaint = mix(shPaint, shCare ? vec3(0.62, 0.66, 0.68) : shEat ? mix(vec3(0.035, 0.035, 0.03), vec3(0.5, 0.42, 0.28), 0.5 * step(0.55, fract(shHigh2 / 0.11)) * step(shHang, 0.42)) : vec3(0.6, 0.58, 0.52), shPane); if (shCare) shPaint = mix(shPaint, vec3(0.2, 0.17, 0.15), giBar(0.06 - abs(shHigh2 - 0.88), shPx));
-            } else shPaint = shWay.y > 0.0 ? vec3(0.42, 0.4, 0.36) : mix(shWood, vec3(0.2, 0.19, 0.17), step(0.5, vGiTone.r)) * (0.85 + 0.3 * step(0.5, fract(shP.x / 0.6)) * (1.0 - clamp(shPx / 0.3, 0.0, 1.0)));
-            // lamps in rows under the ceiling, the light under each, and the dark between and behind them
-            float shStep = 1.8 + 1.4 * vGiTone.r; vec2 shLamp = (fract(vec2(shP.x, shP.z - 0.4) / shStep) - 0.5) * shStep; bool shShut = vGiTone.g > 0.72 && vGiTone.r > (shEat ? 0.7 : 0.35); // one in six or so is closed
-            float shNear = shShut ? exp(-0.9 * (shDeep - shP.z)) : 0.3 + 1.1 / (1.0 + (shBack ? shLamp.x * shLamp.x : dot(shLamp, shLamp)) + 0.6 * shOver * shOver);
-            giLamps = !shShut && !shBack && shWay.y > 0.0 ? giBar(0.11 - length(shLamp), 2.0 * shPx) * smoothstep(0.02, 0.03, vGiGlow.g) * min(1.0, 0.03 / (shPx * shPx)) : 0.0;
-            giRoom = shPaint * 1.9 * shNear * exp(-0.05 * shP.z) * (shShut ? 0.5 : 1.0);`;
+  // The room of a shop: one box for all its panes (shops-math.js), so each of them, also round a corner, shows the same walls, and the room ends where the shop ends. The eye's way goes on from the glass to the first
+  // wall, the floor or the ceiling. On the back wall, and on two sheets that stand before it, hang the pictures of shop-pictures.js. They are blurred to the size of a pixel, so nothing breaks up at a slant.
+  const PANE_SHOP = `
+            vec3 shWay = vShAt - vShEye; float shFar = max(length(shWay), 0.3); shWay /= shFar; shWay.z = max(shWay.z, 0.03); shWay += 1e-4 * (step(0.0, shWay) * 2.0 - 1.0);
+            vec3 shFrom = clamp(vShAt, vec3(0.01), vShBox - 0.01), shGo = (step(0.0, shWay) * vShBox - shFrom) / shWay; float shEnd = min(shGo.x, min(shGo.y, shGo.z)), shPx = sqrt(length(dFdx(vShAt)) * length(dFdy(vShAt))) + 1e-4;
+            vec3 shP = shFrom + shWay * shEnd; float shSoft = shPx * (1.0 + shEnd / shFar), shTube = step(0.85, vGiGlow.b / max(vGiGlow.r, 1e-4));
+            bool shBack = shEnd == shGo.z, shSide = !shBack && shEnd == shGo.x; vec3 shPaint;
+            // lamps in rows under the ceiling, as many as the room has place for: round ones, or tubes where the light is white
+            vec2 shRows = max(vec2(1.0), floor(vShBox.xz / vec2(2.3, 2.6) + 0.5)), shStep = vShBox.xz / shRows, shLamp = (fract(shP.xz / shStep) - 0.5) * shStep;
+            if (shBack) { shPaint = vGiTone.rgb; vec4 shPic = shPicture(shP.xy, 0.0, shSoft); shPaint = shPaint * (1.0 - shPic.a) + shPic.rgb; }
+            else if (shSide) { shPaint = vGiTone.rgb * 0.8; if (vShKind.w > 0.5) { vec4 shPic = shPicture(vec2(1.5 + shP.z, shP.y), 0.0, shSoft); shPaint = shPaint * (1.0 - shPic.a) + 0.8 * shPic.rgb; } }
+            else shPaint = shWay.y > 0.0 ? vec3(0.44, 0.43, 0.4) : vShFloor;
+            float shOver = vShBox.y - shP.y, shNear = 0.42 + 0.95 / (1.0 + (shBack || shSide ? 0.15 : 0.3) * dot(shLamp, shLamp) + 0.3 * shOver * shOver);
+            giLamps = !shBack && !shSide && shWay.y > 0.0 ? mix(giBar(0.13 - length(shLamp), 2.0 * shSoft), giBar(0.08 - abs(shLamp.x), shSoft) * giBar(0.6 - abs(shLamp.y), 2.0 * shSoft), shTube) * min(1.0, 0.1 / shSoft) * smoothstep(0.02, 0.06, vGiGlow.r) : 0.0;
+            vec3 shSee = shPaint * shNear * 1.5;
+            for (int i = 1; i < 3; i++) { // the counter or the machines, then the tables
+              float shAt = i == 1 ? min(0.68 * vShBox.z, 5.0) : min(0.3 * vShBox.z, 2.0), shT = (shAt - shFrom.z) / shWay.z; if (shT < 0.0 || shT > shEnd) continue;
+              vec2 shQ = shFrom.xy + shWay.xy * shT; vec4 shPic = shPicture(shQ, float(i), shPx * (1.0 + shT / shFar)); shSee = shSee * (1.0 - shPic.a) + shPic.rgb * (i == 1 ? 1.45 : 1.25); giLamps *= 1.0 - shPic.a;
+            }
+            giRoom = shSee;
+            vec2 neAt = vShAt.xy - vec2(vShKind.z, min(1.95, 0.72 * vShBox.y)), nePx = fwidth(vShAt.xy) + 1e-4; // the lit sign of an open shop, once in its glass: a blue oval round red letters
+            if (abs(neAt.x) < 0.5 && abs(neAt.y) < 0.35) {
+              float neRound = length(neAt / vec2(0.34, 0.19)), neSoft = nePx.x / 0.2;
+              giNeon = smoothstep(0.02, 0.05, vGiGlow.g) * (vec3(0.12, 0.35, 1.6) * giBar(0.09 - abs(neRound - 1.0), neSoft) + vec3(1.9, 0.12, 0.07) * giBar(0.2 - abs(neAt.x), nePx.x) * giBar(0.065 - abs(neAt.y), nePx.y) * mix(step(abs(fract(neAt.x / 0.1) - 0.5), 0.36), 0.72, clamp(nePx.x / 0.04 - 0.3, 0.0, 1.0)));
+            }`;
   // A glass wall, a hall or a stair of the campus: the eye's way goes on to the back wall, the floor or the ceiling as in a shop, and past desks and seats in between. Lamps in rows along the whole wall, so panes beside
   // each other look into one space. One window by itself, and all glass of a residence hall, may be a student's room: no room is drawn there (the repository has no interiors of housing), only light that is strongest near a lamp. UNVERIFIED, by eye.
   const PANE_HALL = `
           if (vGiGlow.a > 0.5) {
             vec3 haE = normalize(-vViewPosition), haIn = -normalize(vNormal) * faceDirection, haSide = normalize(cross(vNormal, giUpward));
             vec2 haWay = vec2(dot(haE, haSide), dot(haE, giUpward)) / max(dot(haE, haIn), 0.06);
-            float haHigh = clamp(length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6), 2.4, 9.0), haDeep = mix(6.5, 11.0, smoothstep(4.0, 7.0, haHigh)), haEnd = (haWay.y > 0.0 ? 1.0 - vGi.y : vGi.y) * haHigh / max(abs(haWay.y), 1e-4);
+            float haHigh = clamp(length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6), 2.4, 9.0), haDeep = mix(6.0, 9.0, smoothstep(4.0, 7.0, haHigh)), haEnd = (haWay.y > 0.0 ? 1.0 - vGi.y : vGi.y) * haHigh / max(abs(haWay.y), 1e-4);
+            // the side walls stand half a metre past the ends of the glass wall
+            vec2 haAlong = vec2(dFdx(vGi.x), dFdy(vGi.x)), haShare = vec2(dFdx(vGiTone.r), dFdy(vGiTone.r)); float haWide = min(length(haAlong) / max(length(haShare), 1e-6), 200.0), haTurn = dot(haAlong, haShare) < 0.0 ? 1.0 - vGiTone.r : vGiTone.r;
+            float haSideEnd = ((haWay.x > 0.0 ? 1.0 - haTurn : haTurn) * haWide + 0.5) / max(abs(haWay.x), 1e-4); bool haSideWall = haSideEnd < min(haDeep, haEnd); haEnd = min(haEnd, haSideEnd);
             float haAt = 0.4 * haDeep, haSeat = floor((vGi.x + haWay.x * haAt) / 1.7), haDesk = step(1.2, vGiGlow.a) * step(haAt, haEnd) * step(0.45, fract(haSeat * 0.618)) * giBar(0.72 + 0.35 * fract(haSeat * 0.755) - vGi.y * haHigh - haWay.y * haAt, giW.x * (1.0 + haAt / max(length(vViewPosition), 0.5))), haGo = mix(min(haDeep, haEnd), haAt, haDesk);
             vec3 haP = vec3(vGi.x + haWay.x * haGo, vGi.y * haHigh + haWay.y * haGo, haGo); float haPx = giW.x * (1.0 + haGo / max(length(vViewPosition), 0.5)), haOver = haHigh - haP.y, haDoor = haP.x / 4.6;
             bool haBack = haEnd >= haDeep || haDesk > 0.5; vec2 haLamp = (fract(vec2(haP.x / 2.4, (haP.z - 0.3) / 3.0)) - 0.5) * vec2(2.4, 3.0);
-            vec3 haPaint = vGiGlow.a < 0.9 ? vec3(haBack ? 0.55 : 0.45) : haDesk > 0.5 ? vec3(0.2, 0.15, 0.11) : !haBack ? (haWay.y > 0.0 ? vec3(0.4, 0.39, 0.36) : vec3(0.2, 0.17, 0.14)) : mix(vec3(0.5, 0.46, 0.39), vec3(0.17, 0.11, 0.08), step(0.45, fract(floor(haDoor) * 0.618)) * giBar(0.5 - abs(fract(haDoor) - 0.5) * 4.6, haPx) * giBar(2.1 - haP.y, haPx));
-            float haNear = 0.3 + 1.2 / (1.0 + (haBack ? haLamp.x * haLamp.x : dot(haLamp, haLamp)) + 0.45 * haOver * haOver);
-            giLamps = !haBack && haWay.y > 0.0 ? giBar(0.3 - abs(haLamp.x), haPx) * giBar(0.6 - abs(haLamp.y), 2.0 * haPx) * min(1.0, 0.6 / haPx) * smoothstep(0.06, 0.15, vGiGlow.g) * (1.0 - giCover) : 0.0;
+            vec3 haPaint = vGiGlow.a < 0.9 ? vec3(haBack ? 0.55 : 0.45) : haDesk > 0.5 ? vec3(0.2, 0.15, 0.11) : haSideWall ? vec3(0.42, 0.39, 0.33) : !haBack ? (haWay.y > 0.0 ? vec3(0.4, 0.39, 0.36) : vec3(0.2, 0.17, 0.14)) : mix(vec3(0.5, 0.46, 0.39), vec3(0.17, 0.11, 0.08), step(0.7, fract(floor(haDoor) * 0.618)) * giBar(0.5 - abs(fract(haDoor) - 0.5) * 4.6, haPx) * giBar(2.1 - haP.y, haPx));
+            float haNear = 0.3 + 1.2 / (1.0 + (haBack || haSideWall ? haLamp.x * haLamp.x : dot(haLamp, haLamp)) + 0.45 * haOver * haOver);
+            giLamps = !haBack && !haSideWall && haWay.y > 0.0 ? giBar(0.3 - abs(haLamp.x), haPx) * giBar(0.6 - abs(haLamp.y), 2.0 * haPx) * min(1.0, 0.6 / haPx) * smoothstep(0.06, 0.15, vGiGlow.g) * (1.0 - giCover) : 0.0;
             giRoom = mix(haPaint * 1.9 * haNear * exp(-0.04 * haP.z), vec3(0.6), giCover);
           } else { vec2 giOff = vec2(vGi.x - 1.4 * fract(vGiTone.r * 37.0) + 0.7, 1.1 - vGi.y); giRoom = vec3(mix(0.4 + 1.1 / (1.0 + 3.0 * dot(giOff, giOff)), 0.8, 0.6 * giCover)); }`;
   const PANE_LOOK = town => `
           vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
           float giCover = max(giEdge.x, giEdge.y);
-          // a shop, in metres from the middle and the foot of its glass: a low table (higher where the glass is so high that it begins at the floor) with boxes, bottles and stacks of 15 to 45 cm, a sheet of paper on some panes,
-          // and a few lamps under the ceiling; where a thing is narrower than a pixel, the mean of them
           vec3 giDx = dFdx(vViewPosition), giDy = dFdy(vViewPosition), giUpward = viewMatrix[1].xyz;
           vec2 giRise = vec2(dot(giDx, giUpward), dot(giDy, giUpward)), giAlong = vec2(length(giDx - giRise.x * giUpward), length(giDy - giRise.y * giUpward));
-          float giGoods = 0.0, giSign = 0.0, giLamps = 0.0; vec3 giBlind = vGiTone.rgb, giHue = vec3(0.0), giNeon = vec3(0.0), giRoom = vec3(1.0);${town ? `
+          float giLamps = 0.0; vec3 giBlind = vGiTone.rgb, giNeon = vec3(0.0), giRoom = vec3(1.0);${town ? `
           vec2 giMetres = vec2(length(giAlong) / max(length(vec2(dFdx(vGi.x), dFdy(vGi.x))), 1e-6), length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6));
           if (vGiGlow.a > 0.5) {
-            giMetres = clamp(giMetres, 0.5, 9.0); vec2 giP = vGi.xy * giMetres, giPx = giW * giMetres;
-            float giCell = giP.x / 0.3 + 31.0 * vGiTone.r, giPane = floor(giCell / 4.0), giFar = clamp(giPx.x / 0.15 - 0.5, 0.0, 1.0);
-            float giAny = fract(giPane * 0.618 + vGiTone.g), giOne = mix(fract(floor(giCell) * 0.755 + vGiTone.b), 0.5, giFar), giTwo = fract(giOne * 13.7), giAside = mix(abs(fract(giCell) - 0.5) * 0.3, 0.07, giFar);
-            float giUpon = giP.y - (0.3 + 0.4 * vGiTone.b + (giMetres.y > 2.7 ? 0.2 : 0.0)); if (giAny > 0.7 && giUpon > 0.56) { giUpon -= 0.6; giOne = fract(giOne + 0.37); giTwo = fract(giOne * 13.7); } // some have a shelf over the table
-            float giTall = giOne > 0.72 ? 0.3 : 0.15 + 0.3 * giTwo;
-            float giWide = giOne > 0.72 ? (giUpon > 0.2 ? 0.014 : 0.04) : giOne < 0.17 ? -1.0 : 0.06 + 0.085 * fract(giOne * 5.3); // a bottle, a gap, a box
-            float giLaid = giOne > 0.5 && giOne < 0.72 ? 1.0 - 0.6 * (1.0 - giFar) * giBar(0.008 - abs(fract(giUpon / 0.09) - 0.5) * 0.09, giPx.y) : 1.0; // a stack
-            giGoods = step(vGiGlow.a > 0.9 && vGiGlow.a < 1.1 ? 0.3 : vGiGlow.a < 0.7 ? 0.85 : 0.93, giAny) * max(giBar(giWide - giAside, giPx.x) * giBar(giTall - giUpon, giPx.y) * giBar(giUpon, giPx.y) * giLaid, giBar(0.02 - abs(giUpon + 0.02), giPx.y));
-            giSign = step(0.8, fract(giAny * 7.3)) * giBar(0.15 - abs(fract(giCell / 4.0) - 0.5) * 1.2, giPx.x) * giBar(0.21 - abs(giP.y - 1.25), giPx.y);
 ${PANE_SHOP}
-            if (!shShut && !shCare && vGiGlow.a < 1.1 && vGiTone.r < 0.65) { // the lit sign of an open shop, once in its glass: a blue oval round red letters
-              vec2 neAt = giP - vec2((vGiTone.b - 0.5) * giMetres.x, min(1.75, 0.72 * giMetres.y)); float neRound = length(neAt / vec2(0.34, 0.19)), neSoft = giPx.x / 0.2;
-              giNeon = smoothstep(0.02, 0.05, vGiGlow.g) * (vec3(0.12, 0.35, 1.6) * giBar(0.09 - abs(neRound - 1.0), neSoft) + vec3(1.9, 0.12, 0.07) * giBar(0.2 - abs(neAt.x), giPx.x) * giBar(0.065 - abs(neAt.y), giPx.y) * mix(step(abs(fract(neAt.x / 0.1) - 0.5), 0.36), 0.72, clamp(giPx.x / 0.04 - 0.3, 0.0, 1.0)));
-            }
-            giHue = giUpon < 0.0 ? vec3(0.2, 0.14, 0.09) : giTwo < 0.4 ? vec3(0.12, 0.1, 0.085) * (0.6 + 2.5 * giTwo) : giTwo < 0.55 ? vec3(0.32, 0.06, 0.045) : giTwo < 0.7 ? vec3(0.06, 0.12, 0.22) : giTwo < 0.83 ? vec3(0.36, 0.26, 0.11) : vec3(0.5, 0.48, 0.43);
           } else if (vGiGlow.a > 0.3) {${PANE_ENTRY}
           }` : PANE_HALL}`;
   // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
@@ -166,10 +182,10 @@ ${PANE_SHOP}
     const town = m.name === 'window' || m.name === 'opening';
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
-      if (vol) Object.assign(sh.uniforms, giUniforms);
+      if (vol) Object.assign(sh.uniforms, giUniforms); if (town) { if (!shops.giShops.value) makeShops(); Object.assign(sh.uniforms, shops); }
       sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT; sh.uniforms.giDull = DULL;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit; uniform float giDull;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
+        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} ${town ? `uniform highp sampler2D giShops; ${VARY}` : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit; uniform float giDull;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
         // no two panes hang quite alike, and old glass is not flat: each mirrors its own piece of the sky
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           if (room.w < 0.999) objectNormal = normalize(objectNormal + 0.03 * (fract(room.y * vec3(91.7, 57.3, 33.1)) - 0.5) + vec3(-objectNormal.z * (room.w - 0.5), room.z - 0.5, objectNormal.x * (room.w - 0.5)) * 0.03);`)
@@ -182,7 +198,7 @@ ${PANE_SHOP}
           vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);` : ''}${PANE_ROOM(town)}`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          ${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow;
+          ${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; ${town ? VARY + SHOP_PICTURE : ''}
           const float MIRROR = 1.5, FACE = 0.13;
           bool giIn = false; float giFres = 0.0;
           float giBar(float inside, float pixel) { return clamp(inside / pixel + 0.5, 0.0, 1.0); } // an edge as soft as a pixel is wide
@@ -217,8 +233,8 @@ ${PANE_SHOP}
             ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(normalize(vGiPos - cameraPosition), normalize(vGiNrm))), 0.0, 1.0), 5.0);' : ''}
             ${town ? `if (vGiGlow.a > 1.5) {${PANE_OPENING}
             } else ` : ''}if (!giIn) {${PANE_LOOK(town)}
-              diffuseColor.rgb = mix(mix(mix(vec3(0.024, 0.027, 0.031), giHue, giGoods), vec3(0.72, 0.7, 0.64), giSign), giBlind, giCover);
-              totalEmissiveRadiance += vGiGlow.rgb * giRoom * mix((1.0 - 0.9 * giGoods) * (1.0 - 0.4 * giSign), 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps + giNeon;
+              diffuseColor.rgb = mix(vec3(0.024, 0.027, 0.031), giBlind, giCover);
+              totalEmissiveRadiance += vGiGlow.rgb * giRoom * mix(1.0, 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps + giNeon;
               metalnessFactor = 0.0;
             }
           }`)

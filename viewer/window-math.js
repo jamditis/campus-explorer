@@ -1,5 +1,6 @@
 // The windows: which panes of glass belong to one room, what the room is, and which rooms have their light on after dark. Pure: no DOM.
 import { parts } from './lamp-math.js';
+import { shopAt } from './shops-math.js';
 
 const ROOM = [5.5, 4.4]; // metres: the widest and the highest a room's window is
 const HALL = [2.4, 3.2, 9]; // metres: wider and higher than the first two and no larger than the last, a window by itself is a hall's or a stair's, which stays lit
@@ -33,24 +34,9 @@ export function useAt(x, z) {
 }
 /** The dice of a room's light, moved so that `busy` of the rooms are lit while EVENING of all are. */
 const busier = (on, busy) => { const v = on / 255; return Math.round(255 * (v < busy ? v * EVENING / busy : EVENING + (1 - EVENING) * (v - busy) / (1 - busy))); };
-/**
- * What the shops of Bloomfield sell, each by the middle of its front (x and z in whole metres, on the glass), in four kinds: food and drink; hair, nails, teeth and doctors; goods on shelves; and what is done over a
- * desk or a counter. First by the signs over the doors (tools/town/bloomfield/avenuesigns.py), then by viewer/search.json and the map (trades.json), as of January 2, 2027.
- */
-export const TRADES = {
-  eat: [[-314, 6940], [-245, 7592], [-186, 7145], [-132, 7542], [-129, 7374], [-121, 7527], [-118, 7377], [-106, 7508], [-98, 7498], [-95, 7139], [-91, 7387], [-57, 7444], [-56, 7357], [-53, 7362], [-47, 7373], [-16, 7431], [-8, 7160], [44, 6663], [44, 7488], [46, 7492], [52, 6631], [456, 7522]],
-  care: [[-275, 6895], [-219, 6934], [-131, 7540], [-117, 7521], [-116, 7194], [-113, 7198], [-85, 7482], [-84, 7479], [-80, 7475], [-72, 7275], [-72, 7416], [-68, 7282], [-61, 7346], [-50, 7367], [-40, 7421], [-14, 7265]],
-  goods: [[-240, 7587], [-165, 7199], [-139, 7371], [-113, 7483], [-92, 7489], [-90, 7296], [-89, 7242], [-85, 7446], [-82, 7309], [-80, 7312], [-78, 7264], [-67, 7335], [-48, 7431], [-16, 7307], [-10, 7440], [5, 7417], [12, 7481]],
-  desk: [[-638, 6649], [-322, 6899], [-244, 6928], [-236, 7581], [-231, 7574], [-117, 7192], [-86, 7247], [-77, 7469], [-69, 7429], [-64, 7341], [-60, 7349], [-46, 7322], [-42, 7381], [-24, 7425], [-17, 7317], [3, 7353], [8, 7474], [20, 7503], [24, 7503], [41, 7482], [504, 6910], [506, 6912], [555, 7537]],
-};
-const KINDS = Object.keys(TRADES), NEAR = 7; // metres: how far a pane may be from the middle of its shop's front
-const inTown = z => z > 4000; // Montclair's campus ends at 400, Bloomfield begins at 6400
-/** The number of a shop's trade (0 to 3, the order of TRADES) by the middle of its glass, or null: neither the map nor a sign has a shop there. */
-export function tradeAt(x, z) {
-  let trade = null, best = NEAR;
-  for (const k in TRADES) for (const [a, b] of TRADES[k]) { const d = Math.hypot(x - a, z - b); if (d < best) { best = d; trade = KINDS.indexOf(k); } }
-  return trade;
-}
+/** Whether a place is in a town, by its z: Montclair's campus ends at 400, Bloomfield begins at 6400. */
+export const inTown = z => z > 4000;
+const ENTRANCE = [1.2, 9]; // metres: windows of an entrance with no more wall between them are one room; and the widest such room
 const GAP = 0.3, CELL = [4.6, 3.9]; // metres: the frame between two panes of one window; the rooms behind a glass wall, along it and up
 
 /** Two numbers from 0 to 255 for a place, the same in every version of a tile. */
@@ -132,19 +118,33 @@ export function roomLightsOf(meshes) {
     const t = tops.get(r); tops.set(r, t ? [Math.min(t[0], x), Math.min(t[1], z), Math.max(t[2], x), Math.max(t[3], z)] : [x, z, x, z]);
   } });
   const arched = (r, wide) => { const t = tops.get(r); return !!t && Math.hypot(t[2] - t[0], t[3] - t[1]) < 0.6 * wide; };
+  // in a town: the shop of each window (shops-math.js), and the entrances, which are large glass at the pavement where no shop is known. On the campus such glass is a glass wall.
+  const atFoot = w => w[4] - w[1] >= SHOP[1] && Math.hypot(w[3] - w[0], w[5] - w[2]) >= SHOP[0] && Math.hypot(w[3] - w[0], w[5] - w[2]) * (w[4] - w[1]) >= SHOP[2] && w[1] - low.get(`${cell(w[0])},${cell(w[2])}`) < SHOP[3];
+  const shopOf = new Map(), doors = [];
+  for (const [r, w] of windows) if (inTown(w[2])) { const n = shopAt((w[0] + w[3]) / 2, (w[2] + w[5]) / 2, w[1], w[4]); if (n >= 0) shopOf.set(r, n); else if (w[4] - w[1] >= DOOR && atFoot(w)) doors.push({ of: [r], box: w }); }
+  for (let a = doors.length - 1; a > 0; a--) for (let b = 0; b < a; b++) {
+    const p = doors[a].box, q = doors[b].box, sum = p.map((v, k) => (k < 3 ? Math.min : Math.max)(v, q[k])), turn = w => Math.abs(w[3] - w[0]) / (Math.hypot(w[3] - w[0], w[5] - w[2]) || 1);
+    if (Math.hypot(Math.max(0, p[0] - q[3], q[0] - p[3]), Math.max(0, p[2] - q[5], q[2] - p[5])) > ENTRANCE[0] || Math.abs(p[1] - q[1]) > 1.2 || Math.hypot(sum[3] - sum[0], sum[5] - sum[2]) > ENTRANCE[1] || Math.abs(turn(p) - turn(q)) > 0.1 || Math.abs(turn(sum) - turn(p)) > 0.1) continue;
+    doors[b].of.push(...doors[a].of); doors[b].box = sum; doors.splice(a, 1); break;
+  }
+  const doorOf = new Map(doors.flatMap(d => d.of.map(r => [r, d.box])));
   const rooms = list.map((pane, i) => {
+    if (shopOf.has(find(i))) { const w = windows.get(find(i)), k = w[3] - w[0] > w[5] - w[2] ? 0 : 2; return { on: shopOf.get(find(i)), look: 64 * KIND.shop, foot: w[1], high: w[4] - w[1], k, from: w[k], wide: w[k + 3] - w[k] }; } // the number of its shop, where a room has its dice
     const at = place(pane, i), w = windows.get(find(i)), wide = Math.hypot(w[3] - w[0], w[5] - w[2]), high = w[4] - w[1];
     const hall = wide > HALL[0] && high > HALL[1] && Math.max(wide, high) < HALL[2], one = hall || (wide <= ROOM[0] && high <= ROOM[1]);
     const [x, y, z] = one ? [0, 0, 0] : [0, 1, 2].map(k => Math.floor((at[k] - w[k]) / CELL[k % 2])), foot = w[1] + y * CELL[1];
-    const large = y === 0 && wide >= SHOP[0] && high >= SHOP[1] && wide * high >= SHOP[2] && w[1] - low.get(`${cell(w[0])},${cell(w[2])}`) < SHOP[3];
-    // on the campus such glass is a glass wall; in a town it is a shop's only where a shop is known, else an entrance or a plain room, or a window like any other
-    const town = inTown(w[2]), trade = town && large ? tradeAt((w[0] + w[3]) / 2, (w[2] + w[5]) / 2) : null, shop = large && (!town || trade !== null), entry = town && large && !shop && high >= DOOR;
-    const use = useAt((w[0] + w[3]) / 2, (w[2] + w[5]) / 2), nave = !use && (large || hall) && high > 1.2 * wide && arched(find(i), wide); if (nave) return { on: NAVE[0], look: 64 * KIND.hall + NAVE[1], foot: w[1], high, k: w[3] - w[0] > w[5] - w[2] ? 0 : 2, from: w[w[3] - w[0] > w[5] - w[2] ? 0 : 2], wide: w[3] - w[0] > w[5] - w[2] ? w[3] - w[0] : w[5] - w[2] };
+    const shop = y === 0 && !inTown(w[2]) && atFoot(w), door = doorOf.get(find(i));
+    const use = useAt((w[0] + w[3]) / 2, (w[2] + w[5]) / 2), nave = !use && (shop || door || hall) && high > 1.2 * wide && arched(find(i), wide); if (nave) return { on: NAVE[0], look: 64 * KIND.hall + NAVE[1], foot: w[1], high, k: w[3] - w[0] > w[5] - w[2] ? 0 : 2, from: w[w[3] - w[0] > w[5] - w[2] ? 0 : 2], wide: w[3] - w[0] > w[5] - w[2] ? w[3] - w[0] : w[5] - w[2] };
+    if (door && !use) { // one room behind all windows of an entrance; a front wider than such a room has several beside each other
+      const k = door[3] - door[0] > door[5] - door[2] ? 0 : 2, long = Math.hypot(door[3] - door[0], door[5] - door[2]), n = Math.ceil(long / ENTRANCE[1] - 0.01), step = (door[k + 3] - door[k]) / n, m = Math.min(n - 1, Math.max(0, Math.floor((at[k] - door[k]) / step)));
+      const [a, b] = dice(door[0] + m * 5, door[1], door[2] + m * 5); return { on: a, look: 64 * KIND.hall + ENTRY + (b >> 5), foot: door[1], high: door[4] - door[1], k, from: door[k] + m * step, wide: step };
+    }
     const kind = shop ? KIND.shop : hall ? KIND.hall : one ? KIND.home : KIND.office, k = w[3] - w[0] > w[5] - w[2] ? 0 : 2; // k: the axis the wall runs along
     const [a, b] = dice(w[0] + x * CELL[0], foot, w[2] + z * CELL[0]);
-    const on = use === 'deck' || (hall && !entry && use !== 'teach') ? 0 : hall && !entry ? TEACH_HALL : BUSY[use] ? busier(a, BUSY[use]) : a;
-    // a shop has its trade in the upper two bits of its six; all glass of a residence hall has the upper half of a single window's numbers (nothing is looked into there), a single window of another known building the lower half (look.js PANE_ROOM)
-    const look = use === 'deck' ? 64 * KIND.hall + DECK_LOOK : use === 'home' ? 64 * KIND.home + 32 + (b >> 3) : entry ? 64 * KIND.hall + ENTRY + (b >> 5) : 64 * kind + (hall ? HALL_LOOK : kind === KIND.shop ? 16 * (trade ?? 2) + (b >> 4) : use && kind === KIND.home ? b >> 3 : b >> 2);
+    const on = use === 'deck' || (hall && use !== 'teach') ? 0 : hall ? TEACH_HALL : BUSY[use] ? busier(a, BUSY[use]) : a;
+    // all glass of a residence hall has the upper half of a single window's numbers (nothing is looked into there), a single window of another known building the lower half (look.js PANE_ROOM)
+    const look = use === 'deck' ? 64 * KIND.hall + DECK_LOOK : use === 'home' ? 64 * KIND.home + 32 + (b >> 3) : 64 * kind + (hall ? HALL_LOOK : use && kind === KIND.home ? b >> 3 : b >> 2);
+    if (!inTown(w[2]) && look >> 6 !== KIND.home) return { on, look, foot, high: one ? high : CELL[1], k, from: w[k], wide: w[k + 3] - w[k] }; // the campus: glass that is looked into knows where its whole wall ends
     return { on, look, foot, high: one ? high : CELL[1], k, from: one ? w[k] : w[k] + (k ? z : x) * CELL[0], wide: one ? w[k + 3] - w[k] : CELL[0] };
   });
   let first = 0;
