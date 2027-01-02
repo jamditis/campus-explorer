@@ -16,7 +16,7 @@ The built site (`tools/web-export/site.sh`) is at Cloudflare as Workers static a
 
 ## Release
 
-The `cloudflare` job of `.github/workflows/pages.yml` runs `publish.sh` on `main` after the four required checks. Its environment `cloudflare` holds the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`, and gives them to `main` alone. The key may change this Worker and nothing else: no address, no DNS.
+The `cloudflare` job of `.github/workflows/pages.yml` runs `publish.sh` on `main` after the build. Its environment `cloudflare` holds the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`, and gives them to `main` alone. The key may change this Worker and nothing else: no address, no DNS.
 
 A release goes out in two steps, so that a page finds its files at a place that is one step behind or ahead. First comes the site as it is, with the new files beside it: Cloudflare needs some seconds to reach every place, and a new page can ask a place that still has the old site. Then comes the new site, with the files beside it that the last ten releases dropped, for pages that stay open. The files of earlier releases are in the Actions cache (`past-`). If GitHub has thrown that cache away, one release goes out in one step. Cloudflare does not say when a release has reached every place: a place two steps behind can miss a new file for some seconds, and the viewer loads that tile again.
 
@@ -28,7 +28,7 @@ cd tools/edge && npx wrangler versions list && npx wrangler rollback VERSION_ID
 
 The next merge publishes `main` again, so revert the bad change as well.
 
-**Old runs:** runs on `main` wait for each other, and the publish is part of the run, so an older push cannot publish after a newer one. A manual rerun of an old run puts its old files live. Rerun only the newest run on `main`, and revert to bring back an old state.
+**Order of releases:** the builds of several commits run side by side, and one release goes out at a time. Each release takes the newest site of `main` that is built (`newest.sh`), so a build that ends late, or an old run that is started again, never puts an older site over a newer one.
 
 **To look at work before it goes live:** `CONFIG=preview.toml tools/edge/publish.sh _site`, by hand, puts a built site at `campus-explorer-preview.<account>.workers.dev`.
 

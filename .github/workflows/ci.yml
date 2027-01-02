@@ -1,7 +1,6 @@
 name: checks
 
-# The quick required checks of a pull request: lint, viewer, repo-guard. next.yml has the one that builds the site, viewer-smoke.
-# main gets no second run: what merges passed on its join with main, and pages.yml publishes it.
+# The required checks of a pull request: lint, viewer, repo-guard. main gets no second run: pages.yml publishes it, and after.yml looks at the live page.
 on:
   pull_request:
 
