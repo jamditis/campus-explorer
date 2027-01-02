@@ -45,3 +45,10 @@ test('each picture of the campus hangs upright, 1 to 10 mm before its board or w
     }
   }
 });
+
+test('a picture that is still on its way stops when its room goes', async () => {
+  const { loadInto } = await import('../viewer/bitmap.js'), stop = new AbortController(), real = globalThis.fetch; let asked = null;
+  globalThis.fetch = (_, { signal }) => { asked = signal; return new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason), { once: true })); };
+  try { const load = loadInto(new THREE.Texture(), 'a.webp', { first: true, signal: stop.signal }); assert.equal(asked.aborted, false); stop.abort(); await assert.rejects(load); assert.ok(asked.aborted); } finally { globalThis.fetch = real; }
+  const js = readFileSync(at('viewer/smallrooms.js'), 'utf8'); assert.match(js, /hang\(root, p, stop\.signal\)/); assert.match(js, /\{ first: true, signal \}/);
+});

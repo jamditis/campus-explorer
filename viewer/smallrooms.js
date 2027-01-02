@@ -40,7 +40,7 @@ export function createSmallRooms(app, json) {
     try {
       const bytes = await fetchBytes(`${BASE}${room.file}?v=${room.sha256.slice(0, 12)}`, { signal: stop.signal });
       ({ scene: root } = await loader.parseAsync(bytes, BASE)); stop.signal.throwIfAborted();
-      root.name = `room_${room.id}`; await Promise.all((room.pictures ?? []).map(p => hang(root, p))); stop.signal.throwIfAborted(); root.updateMatrixWorld(true);
+      root.name = `room_${room.id}`; await Promise.all((room.pictures ?? []).map(p => hang(root, p, stop.signal))); stop.signal.throwIfAborted(); root.updateMatrixWorld(true);
       app.look.decorate(root); await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); stop.signal.throwIfAborted();
     } catch (e) {
       if (root) discard(root);
@@ -53,12 +53,12 @@ export function createSmallRooms(app, json) {
     app.doors.free(room.id, true); app.emit('room', { id: room.id, root, card: room.card }); app.look.invalidateShadows(); app.invalidate();
   }
   /** A picture on a wall of a room; a phone gets its smaller file. */
-  async function hang(root, p) {
+  async function hang(root, p, signal) {
     const { file, sha256 } = (app.world.profile === 'lite' && p.small) || p, map = new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...p.size), new THREE.MeshStandardMaterial({ name: 'room_picture', map, roughness: 0.8, metalness: 0 })), x = new THREE.Vector3(...p.across), y = new THREE.Vector3(...p.up);
     mesh.name = `picture_${file.replace(/\.\w+$/, '')}`; mesh.userData.picture = map; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     mesh.matrix.makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)).setPosition(...p.at); root.add(mesh);
-    await loadInto(map, `${ART}${file}?v=${sha256.slice(0, 12)}`, { first: true });
+    await loadInto(map, `${ART}${file}?v=${sha256.slice(0, 12)}`, { first: true, signal });
   }
   /** Before a visitor is put at `p` by a link or a reload: when that is in a room, the room stands first, or there is no floor for them. */
   async function wait(p) {
