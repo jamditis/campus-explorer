@@ -47,6 +47,7 @@ export function createUI(app) {
   // ---- what each control of the menu does, by its id in controls.js ----
   const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
   const figure = () => (app.state.view === 'first' ? FIGURES[0] : app.walker), showFigure = () => { for (const id of FIGURES) menu.set(id, id === figure()); };
+  const QUALITIES = CONTROLS.filter(c => c.part === 'quality').map(c => c.id);
   /** Walk or fly as one of the figures, or see with one's own eyes. */
   function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } if (app.state.mode === 'orbit') app.setMode('walk'); }
   /** The trip to a place; to where its walks begin for one who is there. */
@@ -59,7 +60,7 @@ export function createUI(app) {
     montclair: () => travel('montclair'), bloomfield: () => travel('bloomfield'),
     weather: () => sky.setOpen(true),
     locate: () => app.follow.toggle(),
-    way: () => setPage('way'), trains: () => setPage('trains'),
+    way: () => setPage('way'), trains: () => app.trains?.show(), ...Object.fromEntries(QUALITIES.map(id => [id, () => app.setQuality(id)])),
     earlier: () => sky.nudge(-15), later: () => sky.nudge(15), sky: e => sky.next(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     names: () => tools.labels?.setVisible(!tools.labels.visible), map: () => tools.hud?.setMap(!tools.hud.map),
     // tour and film take the view when they start (app.view), which stops the other
@@ -69,7 +70,7 @@ export function createUI(app) {
     find: () => { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); },
     fullscreen: () => fullscreen(), info: () => setInfo(info.hidden),
   }, c => { if (!c.stays) setMenu(false); });
-  app.on('trains', ({ soon }) => { menu.button('trains').disabled = !soon; }); menu.button('trains').disabled = true; // until the next one is known
+  app.on('trains', () => { menu.button('trains').disabled = false; }); menu.button('trains').disabled = true; // until they are there
 
   // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
@@ -298,8 +299,7 @@ export function createUI(app) {
   });
 
   // ---- quality and stats ----
-  $('quality').onchange = e => app.setQuality(e.target.value);
-  app.on('quality', ({ name }) => { $('quality').value = name; });
+  app.on('quality', ({ name }) => { for (const id of QUALITIES) menu.set(id, id === name); });
   app.on('stats', ({ fps, triangles, scale }) => {
     const res = scale < 0.99 ? ` · ${Math.round(scale * 100)}% resolution while moving` : '';
     $('performance').textContent = `${fps ? `${fps} fps` : 'idle'} · ${(triangles / 1e6).toFixed(1)} M triangles${res}`;
@@ -480,7 +480,7 @@ export function createUI(app) {
   }
   call.onclick = () => { if (sky.open) sky.setOpen(false); else setMenu(card.hidden); };
   $('menu-back').onclick = () => { const from = card.dataset.page; setPage(null); if (viaKeys) menu.button(from).focus(); };
-  $('cards-open').addEventListener('click', () => setMenu(false)); $('trains-watch').addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
+  $('cards-open').addEventListener('click', () => setMenu(false));
   app.on('sky', showCall);
   canvas.addEventListener('pointerdown', () => setMenu(false));
   addEventListener('keydown', e => {

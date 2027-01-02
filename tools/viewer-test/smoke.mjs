@@ -67,7 +67,7 @@ await step('no button of the menu loses part of its word at any width, and none 
         const edge = document.getElementById('menu').getBoundingClientRect().right + 0.5;
         return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.offsetHeight < 44)).map(b => b.id || b.textContent);
       });
-      for (const id of [null, 'way', 'trains']) {
+      for (const id of [null, 'way']) {
         if (id) await page.click(`#do-${id}`);
         assert.deepEqual(await faults(), [], `cut off or too small at ${width} px, ${id ?? 'the menu'}`);
         if (id) await page.click('#menu-back');

@@ -65,17 +65,18 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu-tool{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#menu-tool:has([hidden]){grid-template-columns:repeat(5,1fr)}#menu-tool:has([hidden]~[hidden]){grid-template-columns:repeat(4,1fr)}
 #menu-tool button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink)}#menu-tool svg{width:23px;height:23px}
 #menu-tool :is(.active,button:hover:not(:disabled)){background:#f6e3e4}#menu-tool .active{color:var(--accent);font-weight:650}
+#menu-quality{display:flex;align-items:center;gap:3px;font-size:14px}#menu-quality span:first-child{flex:none}#quality-name{padding:0 9px 0 8px;color:var(--muted)}
+#menu-quality button{flex:1;min-height:44px;padding:0;border:0;border-radius:8px;background:#eef0f1;font-size:14px}#menu-quality .active{background:var(--accent);color:var(--accent-ink,#fff);font-weight:650}
 #menu-last{display:flex;justify-content:space-between;border-top:1px solid var(--line)}#menu-last button{flex:1;padding:0;border:0;background:none;color:var(--ink);font-size:14px}#menu-last .active{color:var(--accent)}
 #menu-about{margin:-10px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:28px}#menu-about a{color:inherit;padding:8px 0}
-/* a page in the card's own frame: Directions, Trains */
+/* a page in the card's own frame: Directions */
 .menu-page{position:absolute;inset:0;overflow:auto;padding:12px;background:#fff;font-size:14px}
 .menu-page h2{margin:0 0 10px;padding-left:44px;font-size:17px;line-height:44px}
 #menu #menu-back{position:absolute;left:8px;top:12px;width:44px;height:44px;border:0;background:none}
 .menu-page .route-search{min-height:48px;font-size:16px}
-.menu-page p{margin:0 0 10px;font-size:15px}#trains-watch{display:flex;flex-wrap:wrap;gap:6px}#trains-watch-name{flex:0 0 100%}#trains-watch button{flex:1 1 auto}
+.menu-page p{margin:0 0 10px;font-size:15px}
 #menu .menu-page button{font-size:14px}
 /* a short page: the card is as high as its text */
-#menu[data-page=trains] :is(#menu-main,#menu-grab){display:none}#menu[data-page=trains] .menu-page{position:static;padding:4px 0}
 #search-results{top:calc(100% + 4px)}
 #menu,#menu-call,#top{-webkit-tap-highlight-color:transparent}
 body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility:hidden}
@@ -110,8 +111,8 @@ body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility
 @media (max-width:359px){.menu-head>img{display:none}} /* the time and the weather need the room */
 /* a phone held upright: the card takes the screen down to its button, and the pictures take what the rest leaves */
 @media (max-width:700px) and (min-height:521px),(max-width:639px){
-  #menu:not(.finding,[data-page=way],[data-page=trains]){top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column}
-  #menu:not(.finding,[data-page=way],[data-page=trains]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}#menu:not(.finding) .menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
+  #menu:not(.finding,[data-page=way]){top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column}
+  #menu:not(.finding,[data-page=way]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}#menu:not(.finding) .menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
   #menu-place button{height:auto}#menu-go{flex-wrap:wrap}#menu-go .search{flex:1 0 100%}#menu:not(.finding) #menu-go>button{flex:1;width:auto}#menu:not(.finding) #menu-go>button span{position:static;width:auto;height:auto;clip-path:none}
 }
 @media (max-height:780px){

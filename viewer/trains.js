@@ -3,8 +3,8 @@
 // comes from trains-math.js (pure, tested), its shape from train-model.js. All trains share nine draw calls: one instanced mesh per kind of part, and the lamps' glow.
 // The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
-import { parseTracks, planDay, trainsOn, carryOn, settle, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock } from './trains-math.js';
-import { timetableOf, serviceDays, nextTrain, readLive, trainRow, trainSoon } from './service.js';
+import { parseTracks, planDay, trainsOn, carryOn, settle, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock, visitOf, standsAt } from './trains-math.js';
+import { timetableOf, serviceDays, nextTrain, readLive, trainRow } from './service.js';
 import { followTrains } from './live-trains.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf, paceDue } from './shot-math.js';
@@ -22,7 +22,8 @@ const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus red
 const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
 const SOON = 60; // minutes before a train from which its live news is asked for
-const WATCH_MIN = 15; // minutes before a train from which its station can be watched
+const WAIT_S = 60; // Trains in the menu: a train of the timetable that comes within this is the one to see
+const RIDE_IN_S = 14; // else one rides in, about 70 m before its place at first, and stands after so many seconds
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
 // the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from high over the
 // platform's south end, at Montclair Heights from over the level crossing at its north end (chosen from pictures: trees hide the sides)
@@ -39,7 +40,6 @@ export async function createTrains(app, params, late) {
   const tracks = parseTracks(lines), plan = await piece(() => planDay(service.timetables[0], tracks)); // the ordinary weekday's, for the film
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [text, places] = ['next', 'watch'].map(k => document.getElementById(`trains-${k}`));
 
   // ---- the clock: the wall clock in Montclair, or a test time that runs on from when the page asked for it ----
   // the test time as if it were UTC, so adding seconds rolls the date over; no daylight change in between
@@ -83,6 +83,7 @@ export async function createTrains(app, params, late) {
   // The menu's line keeps the real clock
   let filmAt = null;
   function film(second, { held = false, clock: since = null, plan: day = weekday() } = {}) { const asked = performance.now(); filmAt = second === null ? null : { second, held, plan: day, since: since ?? (now => Math.max(0, now - asked) / 1000) }; sleepUntil = 0; }
+  let shown = null; // a train beside the timetable, for who asks to see one (`show`): { run, from: its second at first, asked: when that was }
   const filmSecond = now => filmAt.second + (filmAt.held ? 0 : filmAt.since(now));
 
   // ---- the meshes ----
@@ -257,6 +258,7 @@ export async function createTrains(app, params, late) {
     const days = filmAt ? [{ plan: filmAt.plan, t: filmSecond(now) }]
       : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.plan, t, d.lead, (now - settledAt) / 1000); return { ...d, t }; });
     settledAt = now;
+    if (shown && !filmAt) { const t = shown.from + (now - shown.asked) / 1000; if (t < shown.run.t1) days.push({ plan: [shown.run], t }); else shown = null; }
     const before = list.length;
     list = days.flatMap(d => trainsOn(d.plan, d.t, d.lead));
     // reduced motion: a train shows only while it stands at a platform, or where the film holds it
@@ -286,28 +288,25 @@ export async function createTrains(app, params, late) {
   function visit(place) {
     for (const k of Object.keys(guest?.routes ?? {})) delete tracks.routes[k];
     if (line.beyond) { app.scene.remove(line.beyond); line.beyond.geometry.dispose(); }
-    guest = place; Object.assign(tracks.routes, guest?.routes); line = guest ? { ...guest, plans: new Map(), beyond: trackBeyond(guest.routes) } : home;
-    list = []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate(); offer(); tell();
+    shown = null; guest = place; Object.assign(tracks.routes, guest?.routes); line = guest ? { ...guest, plans: new Map(), beyond: trackBeyond(guest.routes) } : home;
+    list = []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate(); tell();
   }
   const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; };
   app.on('sun', light); light();
   app.on('frame', ({ time }) => step(time));
 
-  // ---- the menu: when the next train comes, and a place to watch it from ----
+  // ---- the menu: a train, at the station nearest to the visitor ----
   function tell() {
     const was = live, now = Date.now();
     live = readLive(answer, now); // it ages
     if (was && !live) sleepUntil = 0;
-    const t = trainRow(line.service, clock(), live);
-    if (t !== text.textContent) text.textContent = t;
-    worth();
-    app.emit('trains', { soon: trainSoon(line.service, clock(), live) }); // the menu's button (controls.js) and the line at the platform (ride.js) follow
+    app.emit('trains', {}); // the line at the platform (ride.js) follows
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
   setInterval(tell, 5000);
   // the relay is asked, unless ?live=0, while the clock is the real one and a train comes within the hour, or one came just now
   if (testMs === null && params.get('live') !== '0') followTrains({
-    wanted: () => testMs === null && (list.length > 0 || [live, null].some(l => (nextTrain(line.service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
+    wanted: () => testMs === null && (list.some(t => t.run !== shown?.run) || [live, null].some(l => (nextTrain(line.service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
     take: json => { if (testMs === null) setLive(json); },
   });
   /** Move the view to where the trains of a station of the line that runs are seen best. */
@@ -316,25 +315,23 @@ export async function createTrains(app, params, late) {
     app.world.prioritize(target[0], target[2]);
     return app.flyTo({ position: new THREE.Vector3(...position), target: new THREE.Vector3(...target) }, { by: 'trains' });
   }
-  /** A station shows its button while a train comes there within WATCH_MIN or stands there: nobody looks at empty rails in vain. */
-  function worth() {
-    let any = false;
-    for (const b of places.querySelectorAll('button')) { const { stop } = b.dataset, n = nextTrain(line.service, clock(), live, stop); b.hidden = !(n?.wait <= WATCH_MIN || list.some(t => t.at === stop)); any ||= !b.hidden; }
-    places.hidden = !any;
-  }
-  /** A Watch button for each station of the line that runs. */
-  function offer() {
-    for (const b of places.querySelectorAll('button')) b.remove();
-    for (const [stop, { name }] of Object.entries(line.stations)) {
-      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name }); b.dataset.stop = stop; places.append(b);
-      b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(stop); });
+  /**
+   * Trains in the menu: look at the station nearest to the visitor, with a train. It is that of the timetable when one stands
+   * there or comes within WAIT_S; else one of the ordinary weekday rides in beside the timetable, stops, opens its doors and goes on.
+   */
+  async function show() {
+    app.focus(_v);
+    const far = ([, { target }]) => Math.hypot(target[0] - _v.x, target[2] - _v.z), [stop] = Object.entries(line.stations).reduce((a, b) => (far(b) < far(a) ? b : a));
+    const comes = serviceDays(clock()).some(({ date, t }) => standsAt(dayPlan(date).plan, stop, t, WAIT_S)), now = performance.now();
+    if (!comes && !(shown && standsAt([shown.run], stop, shown.from + (now - shown.asked) / 1000, RIDE_IN_S))) {
+      const next = visitOf(weekday(), stop, calm ? 0 : RIDE_IN_S); shown = next && { ...next, asked: now }; sleepUntil = 0;
     }
-    worth();
+    if (app.state.mode !== 'orbit') await app.setMode('orbit');
+    return watch(stop);
   }
-  offer();
 
   return {
-    clock, watch, plan, tracks, setLive, visit, warm, weekday,
+    clock, watch, show, plan, tracks, setLive, visit, warm, weekday,
     /** The words for the next train at a stop of the line that runs (service.js trainRow), for a walker on its platform. */
     next: stop => trainRow(line.service, clock(), live, stop),
     /** The stations of the line that runs, as STATIONS. */

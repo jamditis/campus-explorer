@@ -114,16 +114,12 @@ try {
       </div>
       <div id="menu-figure" role="group" aria-label="Walk or fly as"></div>
       <div id="menu-tool" role="group" aria-label="Tools"></div>
+      <div id="menu-quality" role="group" aria-labelledby="quality-name"><span id="quality-name">Quality</span></div>
     </div>
     <div id="menu-last" role="group" aria-label="This page"></div>
     <p id="menu-about">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></p>
   </div>
   <div id="menu-way" class="menu-page" hidden><h2>Directions</h2></div>
-  <div id="menu-trains" class="menu-page" hidden>
-    <h2>Trains</h2>
-    <p id="trains-next"></p>
-    <div id="trains-watch" role="group" aria-labelledby="trains-watch-name"><span id="trains-watch-name">Watch</span></div>
-  </div>
   <button type="button" id="menu-back" class="icon" aria-label="Back to the menu" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </section>
 <button type="button" id="menu-call" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="call-menu" d="M4 6h16M4 12h16M4 18h16"/><path class="call-shut" d="M6 6l12 12M18 6 6 18"/></svg><span>Menu</span></button>
@@ -207,7 +203,6 @@ try {
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
-    <dt><label for="quality">Quality</label></dt><dd><select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></dd>
   </dl>
   <button type="button" id="load-rest" hidden></button>
   <p id="model-updated"></p>

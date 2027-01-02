@@ -253,6 +253,22 @@ export function trainsOn(plan, clock, lead = null) {
 }
 
 /**
+ * A train to show at `stop` when none of the timetable is there: { run, from }, the run of `plan` that is soonest gone again
+ * of those that ride in, open their doors and go on, and the second `before` its arrival (`before` 0: it stands there).
+ */
+export function visitOf(plan, stop, before) {
+  let best = null;
+  for (const run of plan) {
+    const p = run.yard || run.turns || run.from ? null : run.stops.find(p => p.name === stop && p.opens && p.shuts); if (!p) continue;
+    const left = run.t1 - p.from; if (!best || left < best.left) best = { run, from: p.from - before, left };
+  }
+  return best && { run: best.run, from: best.from };
+}
+
+/** Whether a train of `plan` stands at `stop` at second `t`, and for 10 s more, or comes there within `soon` seconds. */
+export const standsAt = (plan, stop, t, soon = 0) => plan.some(r => r.stops.some(p => p.name === stop && p.from <= t + soon && p.to > t + 10));
+
+/**
  * News that a train is later or earlier than its plan said must not make it jump on the track: how far each train on
  * the line at `t` is then ahead of its new plan, as `lead` for trainsOn. `settle` takes it back to nothing.
  */

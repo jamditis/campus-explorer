@@ -31,12 +31,15 @@ export const CONTROLS = [
   // tools
   { id: 'names', words: 'Names', stays: true, part: 'tool', key: 'KeyL', shown: 'L', state: ['labels', 'on'], icon: '<path d="M4 5h9l7 7-8 8-8-8zM8.5 9.5h.01"/>' },
   { id: 'map', words: 'Map', stays: true, part: 'tool', key: 'KeyM', shown: 'M', state: ['hud:map', 'on'], icon: '<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20"/>' },
-  { id: 'trains', words: 'Trains', stays: true, part: 'tool', opens: 'menu-trains', icon: '<rect x="5" y="3.5" width="14" height="13.5" rx="3"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M8 17l-2.5 3.5M16 17l2.5 3.5"/>' },
+  { id: 'trains', words: 'Trains', part: 'tool', icon: '<rect x="5" y="3.5" width="14" height="13.5" rx="3"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M8 17l-2.5 3.5M16 17l2.5 3.5"/>' },
   { id: 'tour', words: 'Tour', part: 'tool', key: 'KeyG', shown: 'G', state: ['tour', 'running'], icon: '<path d="M5 21V4m0 1h13l-2.8 4L18 13H5"/>' },
   { id: 'film', words: 'Film', part: 'tool', key: 'KeyN', shown: 'N', help: 'Film (any key or click stops it)', state: ['cinema', 'running'], icon: '<rect x="3" y="7" width="12.5" height="10.5" rx="2"/><path d="m15.5 11 5.5-3v8.5l-5.5-3z"/>' },
   { id: 'link', words: 'Copy link', stays: true, part: 'tool', key: 'KeyK', shown: 'K', icon: '<path d="M9.7 14.3a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.1 1.1M14.3 9.7a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.1-1.1"/>' },
   { id: 'overview', words: 'Overview', part: 'view', key: 'KeyO', shown: 'O' },
   { id: 'top', words: 'Top view', part: 'view', key: 'KeyT', shown: 'T' },
+  { id: 'low', words: 'Low', stays: true, part: 'quality' },
+  { id: 'medium', words: 'Medium', stays: true, part: 'quality' },
+  { id: 'high', words: 'High', stays: true, part: 'quality' },
   // about the page
   { id: 'fullscreen', words: 'Full screen', part: 'last', state: ['fullscreen', 'on'], key: 'KeyF', shown: 'F' },
   { id: 'help', words: 'Controls', part: 'last', key: 'Shift+Slash', shown: '?' },

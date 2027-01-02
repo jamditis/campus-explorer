@@ -26,7 +26,7 @@ export function createMenu(app, act, pressed) {
       b.onclick = () => { act[c.id](); pressed(c); };
       if (c.opens) b.setAttribute('aria-controls', c.opens);
       $(`menu-${c.part}`).append(b);
-      if (c.state || c.opens || ['mode', 'figure', 'place'].includes(c.part)) set(c.id, false);
+      if (c.state || c.opens || ['mode', 'figure', 'place', 'quality'].includes(c.part)) set(c.id, false);
     }
     if (c.state) app.on(c.state[0], e => set(c.id, e[c.state[1]]));
     if (c.key) {
