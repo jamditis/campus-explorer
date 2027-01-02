@@ -108,3 +108,11 @@ test('the words stand upright on both faces of a sign, the right way round for w
   }
   assert.equal(wordsOf(rowProps({ kinds: ['car_sedan'], rows: [0, 5, 0, 5, 1, 1, -1, 0, 0] }, kit.kinds)[0], kit.kinds, words).length, 2, 'a plate before and one behind');
 });
+
+test('a kind of prop asks for the same shader before its first copy and after it', async () => {
+  const THREE = await import('three'), { copies } = await import('../viewer/props.js');
+  const g = new THREE.BufferGeometry(), painted = copies(g, new THREE.MeshStandardMaterial({ name: 'kit_gloss' }), true), plain = copies(g, new THREE.MeshStandardMaterial({ name: 'kit_metal' }));
+  assert.ok(painted.isInstancedMesh && painted.count === 0);
+  assert.ok(painted.instanceColor !== null, 'three.js makes a shader of its own for copies with colours, and looks for the list, not for its length');
+  assert.equal(plain.instanceColor, null);
+});
