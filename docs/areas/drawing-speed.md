@@ -15,3 +15,4 @@
 - **Not for squares of the other town:** they share materials with what is in view, and `arrive` hides a material until it can draw.
 - **Cover:** it also waits for the shaders of the tree cards (`cardsSettled` in `trees.js`).
 - **Upload:** the small shader of `viewer/upload.js` is built as the page starts, before the tiles ask for theirs.
+- **First draw:** a built shader is not all that a graphics card needs. The driver puts it together with the layout of a shape at their first draw, and the picture waits for that. So each kind of thing is drawn once into one pixel under the loading cover, beside the downloads (`viewer/first-draw.js`). The cover lifts after a last pass.
