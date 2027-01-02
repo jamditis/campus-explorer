@@ -26,7 +26,8 @@ async function pack(docs) {
   for (let k = 0, moved = 1; moved && k < 3; k++) { const did = settle(list); apart += moved = did.moved; most = Math.max(most, did.most); } // a face that came forward can meet the next one
   for (const [name, doc] of Object.entries(docs)) {
     const to = join(out, name);
-    await doc.transform(dedup()); joinTwins(doc); // a measured part and its guesses are one mesh
+    // names kept: the viewer picks a surface by a material's name, and two alike in all but that are not one (a wall drawn as a roof)
+    await doc.transform(dedup({ keepUniqueNames: true })); joinTwins(doc); // a measured part and its guesses are one mesh
     await doc.transform(weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizationVolume: 'scene', quantizeNormal: 8 }));
     await io.write(to, doc);
     const bytes = readFileSync(to); files[name] = { file: name, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
