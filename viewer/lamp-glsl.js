@@ -21,8 +21,8 @@ uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m)
 const BACK = '0.25'; // the share of the lamps' light that pavement and lawn throw back
 const LIGHT = `
 #if defined( STANDARD ) && defined( RE_Direct )
-#ifndef LAMP_FACE // the way a face looks without its relief; leaves, which bend their normal themselves, name their own
-#define LAMP_FACE nonPerturbedNormal
+#ifndef LAMP_FACE // the way a face looks without its relief: a drawn surface (look.js) names it. Leaves and crowns bend their normal on purpose, and keep it
+#define LAMP_FACE geometryNormal
 #endif
 if ( lampBox.w > 0.0 ) {
   #if defined( WALKER ) && NUM_HEMI_LIGHTS > 0 // after dark the sky draws the edge of a body that looks up, so it stands out from what is behind it

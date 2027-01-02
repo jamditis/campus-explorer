@@ -106,8 +106,8 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   keeps its glow alone, and knows no objects: light reaches round a corner, and only a walking character throws a shadow in it (see "Walking character" in [walking.md](walking.md)). What faces a lamp gets up to 2.9 times
   the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). The lit ground
   throws a quarter of that light back (`BACK` in `viewer/lamp-glsl.js`, UNVERIFIED, by eye): the underside of a roof gets all of it, a wall half, the
-  ground none, so the platform roofs at Bloomfield station are not black over their lamps. Where a lamp's light only grazes a face, the
-  face's own direction counts and not its relief, or concrete looks like rock. A character also gets
+  ground none, so the platform roofs at Bloomfield station are not black over their lamps. Where a lamp's light only grazes a drawn surface, the
+  face's own direction counts (`LAMP_FACE`) and not its relief, or concrete looks like rock. A character also gets
   a part of it back from the lit ground, on the side away from the lamp too, and after dark the sky draws the edge of what looks up, so that a dark
   figure stands out where no lamp is near (as in [Team Fortress 2](https://steamcdn-a.akamaihd.net/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf), section 5.2; the strengths are UNVERIFIED, by eye). Falling rain and snow shine in the lamps
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
