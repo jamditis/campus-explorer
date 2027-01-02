@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { INWARD, KIND, OPENING, TRADES, USES, alone, openingsOf, roomLights, roomLightsOf, litShare, tradeAt, useAt } from '../viewer/window-math.js';
 
 /** An upright pane on the wall z = `z`, two triangles without an index: [x, y] its lower left corner. */
@@ -97,6 +98,8 @@ test('a wide window under a round arch is the hall of a church, not a shop', () 
 });
 test('what a building of the campus is for sets its light: students are in, lecture rooms are empty, the stairs of a deck are white', () => {
   for (const [use, list] of Object.entries(USES)) for (const [x, z] of list) assert.equal(useAt(x, z), use, `${use} ${x} ${z}`);
+  const halls = JSON.parse(readFileSync(new URL('../viewer/places.json', import.meta.url), 'utf8')).places.filter(p => p.tags?.building === 'dormitory');
+  assert.ok(halls.length > 10); for (const p of halls) assert.equal(useAt(p.x, p.z), 'home', `${p.name} is a residence hall on the map: no room may be drawn behind its glass, so it belongs in USES`);
   assert.equal(useAt(16, 7262), null, 'nothing in Bloomfield has one');
   const lit = ([x, z], share) => { const a = lights(Array.from({ length: 400 }, (_, i) => pane(x - 12 + (i % 20) * 1.35, Math.floor(i / 20) * 4, 0.9, 1.4, z))); return a.filter(p => p.on < share * 255).length / a.length; };
   const evening = litShare(20), home = lit(USES.home[0], evening), teach = lit(USES.teach[3], evening), deck = lit(USES.deck[0], litShare(4));
