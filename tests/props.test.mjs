@@ -44,6 +44,7 @@ test('the walls of a prop stand round it, and its lamp is over it', () => {
   assert.equal(position.length, 24); assert.equal(index.length, 36);
   near([Math.min(...side(0)), Math.max(...side(0)), Math.min(...side(1)), Math.max(...side(1)), Math.min(...side(2)), Math.max(...side(2))], [8, 12, 4.7, 8, 19, 21], 'box');
   near(lampPoints(props, kinds, 'lens'), [10, 9, 19], 'lamp'); assert.deepEqual(lampPoints(props, kinds, 'globe'), []);
+  const two = { ...kinds, lamp: { ...kinds.lamp, lamp: { glass: 'lens', at: [1, 4, 0, -1, 4, 0] } } }; near(lampPoints(props, two, 'lens'), [10, 9, 19, 10, 9, 21], 'a post with two heads');
   // the faces look outward, or the walker's rays would pass
   let volume = 0;
   for (let i = 0; i < 36; i += 3) { const [a, b, c] = [0, 1, 2].map(k => position.slice(index[i + k] * 3, index[i + k] * 3 + 3).map((v, j) => v - [10, 5, 20][j])); volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6; }

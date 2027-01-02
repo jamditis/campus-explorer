@@ -97,7 +97,7 @@ export function lampPoints(props, kinds, glass) {
   const out = [];
   for (const { kind, m } of props) {
     const l = kinds[kind].lamp; if (l?.glass !== glass) continue;
-    for (let k = 0; k < 3; k++) out.push(m[k] * l.at[0] + m[4 + k] * l.at[1] + m[8 + k] * l.at[2] + m[12 + k]);
+    for (let i = 0; i < l.at.length; i += 3) for (let k = 0; k < 3; k++) out.push(m[k] * l.at[i] + m[4 + k] * l.at[i + 1] + m[8 + k] * l.at[i + 2] + m[12 + k]);
   }
   return out;
 }

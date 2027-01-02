@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write viewer/campus-props.json: the cars in the campus's marked stalls and the signal masts at
-its junctions, placed with the kit and the rules of a town (tools/town/props.py). viewer/props.js
-draws it as a town's square.
+its junctions and the lamps that the model lacks, placed with the kit and the rules of a town
+(tools/town/props.py). viewer/props.js draws it as a town's square.
 
 The stalls and masts are in campus_props.json. A car stands only where the model has paving under it
 and nothing in its place (ground_probe.mjs), clear of every walk that the directions use
@@ -198,7 +198,8 @@ def main():
     lines = paths()
     tree = STRtree(lines)
     racks = [rack(at, lines, tree) for at in listing["racks"]]
-    feet = [m["at"] for m in masts] + [list(q) for hoops, _ in racks for q in hoops]
+    lamps = listing["lamps"]
+    feet = [m["at"] for m in masts + lamps] + [list(q) for hoops, _ in racks for q in hoops]
     hits = probe(points + feet)
     keep = walks()
     near = STRtree(keep)
@@ -228,8 +229,9 @@ def main():
         if put.car(x, -z, -t + nose + askew, *key, kind=cars[n]):
             parked[lot["name"]] = parked.get(lot["name"], 0) + 1
 
-    def stand(x, z, hit):
-        under.plane = (x, z, 0.0, max(y for y, n in hit if "ground" in n.lower()), 0.0, 0.0)
+    def stand(x, z, hit, up=0.0):
+        floor = max(y for y, n in hit if "ground" in n.lower())
+        under.plane = (x, z, 0.0, floor + up, 0.0, 0.0)
 
     for mast, hit in zip(masts, hits[len(points) :], strict=False):
         (x, z), (tx, tz) = mast["at"], mast["to"]
@@ -237,7 +239,12 @@ def main():
         # the arm runs from the pole toward `to`, as a town's does (bloomfield/streetscape.py)
         put.put("signal_mast", x, -z, math.atan2(z - tz, tx - x), 0.4, always=True)
 
-    hoop_hits = iter(hits[len(points) + len(masts) :])
+    for lamp, hit in zip(lamps, hits[len(points) + len(masts) :], strict=False):
+        x, z = lamp["at"]
+        stand(x, z, hit, lamp.get("up", 0.0))
+        put.put(lamp["kind"], x, -z, math.radians(lamp.get("turn", 0)), 0.3, always=True)
+
+    hoop_hits = iter(hits[len(points) + len(masts) + len(lamps) :])
     stood = 0
     for hoops, heading in racks:
         three = [next(hoop_hits) for _ in hoops]
@@ -250,7 +257,8 @@ def main():
 
     listed = put.square(None, None, 1.0, (0.0, 0.0))
     about = (
-        "The cars in the campus's marked stalls, its signal masts and its bicycle racks, by "
+        "The cars in the campus's marked stalls, its signal masts, its bicycle racks and the lamps "
+        "that its model lacks, by "
         "tools/places/build_campus_props.py from tools/places/campus_props.json: a list as a "
         "town's square carries (viewer/props-math.js). "
         "`plain`: their plates are left blank. Which stall holds a car, and which car, is "
@@ -259,7 +267,10 @@ def main():
     OUT.write_text(
         json.dumps({"about": about, "plain": True, **listed}, separators=(",", ":")) + "\n"
     )
-    print(f"{len(every)} stalls; {lost}; {sum(parked.values())} cars, {len(masts)} signal masts")
+    print(
+        f"{len(every)} stalls; {lost}; {sum(parked.values())} cars, {len(masts)} signal masts, "
+        f"{len(lamps)} lamps"
+    )
     print(f"{stood} of {len(racks)} mapped bicycle racks stand")
     print(", ".join(f"{k} {v}" for k, v in sorted(parked.items())))
 

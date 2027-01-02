@@ -233,3 +233,8 @@ test('beaconsUp: from sunset to sunrise, and by day in weather that hides the to
   for (const name of ['rain', 'storm', 'snow', 'fog']) assert.equal(beaconsUp(40, STATES[name]), 1, name);
   assert.equal(beaconsUp(-5, STATES.clear), 1); assert.equal(beaconsUp(-1, STATES.clear), lampsUp(-1), 'with the campus lamps');
 });
+
+test('the floodlights on the roof of the Student Center light the plaza from their own height', () => {
+  const { lights } = lampsOf([{ name: 'SW_Student_Center_front_lamps', glass: 'SW_glass_lamp_lens', own: [{ at: [0, 154, 0], size: 0.6 }, { at: [6, 147, 0], size: 0.11 }] }]);
+  assert.deepEqual(lights.map(l => [l.kind.id, l.kind.h]), [['roof', 13], ['wall', 3]]);
+});

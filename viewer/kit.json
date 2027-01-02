@@ -1,8 +1,8 @@
 {
  "about": "The street kit (tools/kit), written by tools/web-export/kit_pack.mjs: each prop with the metres past which it is not drawn, its triangles at three levels, the box a walker cannot enter and where its lamp is",
  "file": "street.glb",
- "bytes": 1310512,
- "sha256": "691449531cea8f2a2e6ccd4a3ea97e5c21b01ea50215e0152769c442bc66a98d",
+ "bytes": 1358592,
+ "sha256": "2f7f785d4c7660e14c61531960914de5094d7377e36ea6ee917ca2985c8fb424",
  "kinds": {
   "arborvitae": {
    "reach": 260,
@@ -610,6 +610,41 @@
     1.05
    ]
   },
+  "flood_on_pole": {
+   "reach": 380,
+   "tris": [
+    150,
+    66,
+    14
+   ],
+   "lamp": {
+    "glass": "lens",
+    "at": [
+     0.28,
+     -0.08,
+     0.55
+    ]
+   }
+  },
+  "flood_on_pole_two": {
+   "reach": 380,
+   "tris": [
+    216,
+    48,
+    28
+   ],
+   "lamp": {
+    "glass": "lens",
+    "at": [
+     0.31,
+     -0.13,
+     -0.5,
+     0.31,
+     -0.13,
+     0.5
+    ]
+   }
+  },
   "flowerpot": {
    "reach": 120,
    "tris": [
@@ -687,6 +722,55 @@
     0.8
    ]
   },
+  "lamp_box_double": {
+   "reach": 380,
+   "tris": [
+    304,
+    88,
+    64
+   ],
+   "solid": [
+    -0.1,
+    -0.1,
+    0.1,
+    0.1,
+    4.2
+   ],
+   "lamp": {
+    "glass": "lens",
+    "at": [
+     -0.56,
+     4.48,
+     0,
+     0.56,
+     4.48,
+     0
+    ]
+   }
+  },
+  "lamp_campus": {
+   "reach": 380,
+   "tris": [
+    620,
+    405,
+    44
+   ],
+   "solid": [
+    -0.17,
+    -0.17,
+    0.17,
+    0.17,
+    4
+   ],
+   "lamp": {
+    "glass": "globe",
+    "at": [
+     0,
+     4.3,
+     0
+    ]
+   }
+  },
   "lamp_cobra": {
    "reach": 420,
    "tris": [
@@ -750,7 +834,10 @@
    "lamp": {
     "glass": "lens",
     "at": [
+     -1.85,
+     8,
      0,
+     1.85,
      8,
      0
     ]

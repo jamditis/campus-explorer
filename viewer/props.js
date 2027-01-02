@@ -174,7 +174,7 @@ export function createProps(app) {
     await load(); await there; // not there yet: load asks again, or the next visit of a town does
     await compile({ pause: () => new Promise(requestAnimationFrame) });
     const root = Object.assign(new THREE.Group(), { name: 'campus_props', userData: { propList: list } });
-    dress(root); home = root;
+    dress(root); home = root; app.look.carryLamps(root);
     const meet = () => { const solid = root.getObjectByName('prop_solids'); if (solid) app.world.addSolid(solid); };
     const show = () => { visit(null); app.look.invalidateShadows(); app.invalidate(); };
     if (!app.away) { meet(); show(); return root; }

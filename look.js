@@ -709,6 +709,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let guest = null; // the roots of another place, while it is shown (viewer/away.js)
   /** Only the lamps of `roots` shine: they are no tiles, so the site's list does not know them. null: the campus's again. */
   function visit(roots) { const known = guest ?? []; guest = roots && [...roots]; for (const r of guest ?? []) if (!known.includes(r)) addLamps(r, ...(foundLamps.get(r) ?? [lampsIn(r, true)])); showLamps(); }
+  /** The lamps of a root that is no tile (the campus's street props): the site's list lacks them. */
+  const carryLamps = root => addLamps(root, lampsIn(root, true, false));
   const foundLamps = new WeakMap(); // such a root -> its lamps and their bodies, found before it stands (decorateApart)
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
@@ -1262,7 +1264,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); shops.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, sightBy, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, carryLamps, setPaint, setSun, setLapse, setWeather, sightBy, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

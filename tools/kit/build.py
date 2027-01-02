@@ -71,6 +71,18 @@ def make(entry, lod):
     return s
 
 
+def heads(q, faces):
+    """The middle of a lamp's glass, x, y, z; of each half where no face joins the two."""
+    k = int(np.ptp(q, axis=0).argmax())
+    mid = (q[:, k].min() + q[:, k].max()) / 2
+    low = q[:, k] < mid
+    halves = [q[low], q[~low]]
+    apart = all(len(set(low[np.asarray(t)].tolist())) == 1 for t in faces)
+    return [
+        round(float(v), 2) for p in (halves if apart else [q]) for v in (p.min(0) + p.max(0)) / 2
+    ]
+
+
 def write(props, path):
     blob, views, acc, meshes, nodes, kinds = bytearray(), [], [], [], [], {}
     mats = [(m, "") for m in MATS if m not in ("leaf", "hedge")]
@@ -103,10 +115,7 @@ def write(props, path):
                 yup = lambda v: np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1).astype("<f4")  # noqa: E731
                 if lod == 0 and mat in ("lens", "globe"):
                     q = yup(p)
-                    lamp = {
-                        "glass": mat,
-                        "at": [round(float(v), 2) for v in (q.min(0) + q.max(0)) / 2],
-                    }
+                    lamp = {"glass": mat, "at": heads(q, f)}
                 key = (mat, own_green(mat, c))
                 if key not in mats:
                     mats.append(key)

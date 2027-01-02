@@ -55,6 +55,7 @@ const KINDS = [
   [/lamp_beacon/i, { id: 'beacon', size: 3, rgb: [1, 0.02, 0.01], light: 0, h: 40, beacon: true }], // a tower's red obstruction lamp: drawn by beacons.js, lights nothing
   [/lamp_canopy/i, { id: 'canopy', size: 1.1, rgb: [1, 1, 1], light: 0.55, h: 4.5, strung: true }], // let into the roof over a gas station's pumps
   [/lamp_downlight/i, { id: 'downlight', size: 0.4, rgb: [1, 0.82, 0.55], light: 0.08, h: 3.4, strung: true }], // small lights let into a soffit
+  [/lamp_lens/i, { ...POST, id: 'roof', h: 13, light: 1.2, of: /Student_Center_front_lamps/i }], // floodlights on a roof's edge that light the plaza before it
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_wall/i, { id: 'wall', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.3, h: 3 }], // a small lamp at a building: the same glass as in the streets, told by its size (lampsOf)
   [/lamp_globe|globeglass_opal/i, POST],
@@ -205,7 +206,7 @@ export function lampsOf(meshes) {
   const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(); // kind -> its bulbs, its masts' lamps
   for (const { name, glass, xyz, index = null, own = null } of meshes) { // own: its bodies, when they are known
     const kind = (xyz || own) && lampKind(glass, name); if (!kind) continue;
-    const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), least = kind === POST ? SMALL_GLOBE : SMALL, street = (kind === POST || kind.id === 'lens') && !POLES.test(name) ? found.filter(b => b.size >= least) : found, heads = street.flatMap(b => b.at);
+    const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), least = kind === POST ? SMALL_GLOBE : SMALL, street = (kind === POST || /^(lens|roof)$/.test(kind.id)) && !POLES.test(name) ? found.filter(b => b.size >= least) : found, heads = street.flatMap(b => b.at);
     const each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
     const small = street === found ? [] : apart(onePerPost(found.filter(b => b.size < least && !street.some(({ at }) => Math.hypot(at[0] - b.at[0], at[2] - b.at[2]) < 0.6)).flatMap(b => b.at))); // none that is a part of a bigger one
     if (kind.field) masts.set(kind, (masts.get(kind) ?? []).concat(heads));

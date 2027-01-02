@@ -5,7 +5,7 @@ viewer draws each kind many times at once (`viewer/props.js`), so a place's own 
 
 | File | What it does |
 |---|---|
-| `kinds/*.py` | The props, one function each: `furniture.py` (lamps, benches, bins, hydrant, planters, shelter, tree grate, cafe table), `poles.py` (wooden poles, traffic signals, tall lamps), `signs.py` (signs, pay station, mailbox, covers), `cars.py`, `planting.py` (bushes, hedge, fences, carts, pots) |
+| `kinds/*.py` | The props, one function each: `furniture.py` (lamps, benches, bins, hydrant, planters, shelter, tree grate, cafe table), `poles.py` (wooden poles, traffic signals, tall lamps), `signs.py` (signs, pay station, mailbox, covers), `cars.py`, `planting.py` (bushes, hedge, fences, carts, pots), `campus.py` (the lamps of the campus that its model lacks) |
 | `shape.py` | The forms they are made of (box, tube, lathe, loft, plate, ball) and the materials |
 | `words.py` | The words that differ from one prop to the next (street names, license plates that are made up), all on one sheet: `models/kit/words.webp` with the table `viewer/words.json`. A prop leaves room for them with `Shape.words(slot, ...)` |
 | `build.py` | All props at three levels of detail into one raw file; stops when a prop has more triangles than it allows itself |

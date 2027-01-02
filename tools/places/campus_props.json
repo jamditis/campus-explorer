@@ -1,5 +1,5 @@
 {
- "about": "What stands on the campus that the model lacks. `masts`: signal masts at three junctions, `at` the pole and `to` the end of its arm. `racks`: bicycle parking that OpenStreetMap maps (ODbL) and the model has no rack for. `lots`: the marked stalls of the campus's surface lots and of the open roofs of its decks, read from New Jersey's 2020 aerial pictures (NJGIN Natural2020, public). The lot names and places are OpenStreetMap's (ODbL). A row runs through the middle of its stalls, from the first stall to the last, in viewer metres. `double`: the row is the painted line between two rows. `accessible`: marked spaces, mostly empty. `turn`: the cars stand this many degrees off square to the row (angled stalls), `step` metres apart. A deck's roof stands off its place in the picture (it leans), so its rows are moved onto the model's roof. Which stall holds a car, and which car, is the tool's choice (UNVERIFIED). The masts come from the same pictures.",
+ "about": "What stands on the campus that the model lacks. `masts`: signal masts at three junctions, `at` the pole and `to` the end of its arm. `lamps`: lamps that photographs show and the model lacks, `turn` degrees anticlockwise from east; `up`: metres over the ground, for a floodlight on a pole of the model. They are read from photographs of December 2026 and of the student paper and from the same aerial pictures, within 1.5 m. UNVERIFIED: the two posts farthest south at Bohn Hall, which stand at the others' distance, and the height and turn of the floodlights. `racks`: bicycle parking that OpenStreetMap maps (ODbL) and the model has no rack for. `lots`: the marked stalls of the campus's surface lots and of the open roofs of its decks, read from New Jersey's 2020 aerial pictures (NJGIN Natural2020, public). The lot names and places are OpenStreetMap's (ODbL). A row runs through the middle of its stalls, from the first stall to the last, in viewer metres. `double`: the row is the painted line between two rows. `accessible`: marked spaces, mostly empty. `turn`: the cars stand this many degrees off square to the row (angled stalls), `step` metres apart. A deck's roof stands off its place in the picture (it leans), so its rows are moved onto the model's roof. Which stall holds a car, and which car, is the tool's choice (UNVERIFIED). The masts come from the same pictures.",
  "masts": [
   {"at": [-43.5, 321.2], "to": [-51.5, 317.8]},
   {"at": [-52.6, 291.5], "to": [-46.7, 295.0]},
@@ -9,6 +9,17 @@
   {"at": [-173.9, -944.0], "to": [-167.3, -942.0]}
  ],
  "racks": [[-35.8, -888.9], [-59.6, -73.1], [-241.6, 186.1], [-136.4, 231.2], [-328.4, 18.5], [-133.9, -92.5], [-228.3, -166.8], [138.4, -251.2], [-31.7, -265.9], [-22.5, -356.9], [163.0, -433.0], [228.2, -395.1], [122.7, -356.4], [178.9, -736.3], [201.9, -750.3], [-182.2, -774.5], [-181.4, -1087.6], [-212.8, -1113.0], [-137.3, -1220.8], [-100.9, -1202.1]],
+ "lamps": [
+  {"kind": "lamp_box_double", "at": [-19.7, -234.0], "turn": 7},
+  {"kind": "lamp_box_double", "at": [-36.8, -243.3], "turn": -29},
+  {"kind": "lamp_campus", "at": [165.5, -336.6]},
+  {"kind": "lamp_campus", "at": [173.5, -360.5]},
+  {"kind": "lamp_campus", "at": [182.8, -380.9]},
+  {"kind": "lamp_campus", "at": [191.7, -399.3]},
+  {"kind": "lamp_campus", "at": [200.6, -417.1]},
+  {"kind": "flood_on_pole", "at": [46.75, -473.44], "turn": 115, "up": 10.6},
+  {"kind": "flood_on_pole_two", "at": [55.14, -455.77], "turn": 130, "up": 6.5}
+ ],
  "lots": [
   {"name": "Lot 45", "rows": [
    {"at":[[-373.4,-1229.7],[-365.3,-1235.4],[-357.0,-1241.0],[-347.3,-1246.1],[-336.8,-1250.7],[-327.1,-1254.3],[-317.4,-1256.6],[-307.7,-1258.4],[-297.2,-1261.0]]},
