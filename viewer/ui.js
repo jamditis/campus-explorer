@@ -139,6 +139,10 @@ export function createUI(app) {
     const { profile, whole, paused, fuller } = app.world, rest = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: downloadOf(p.total - p.loaded + fuller), done: p.tiles >= p.count });
     offerRest(!!rest); if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
   });
+  // the date of the model that is shown: the campus's from its manifest, another place's its own (away.js)
+  let campusModel = '';
+  const dated = () => { const day = app.modelDate ?? campusModel; $('model-updated').textContent = day ? `Model updated ${day}` : ''; };
+  app.on('away', dated);
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk' || installed() && !start0) app.world.startIn(); // the walk's squares ahead of the view from above
     if (asked === 'bloomfield') app.toBloomfield(); // tapped before this script was in
@@ -147,7 +151,7 @@ export function createUI(app) {
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
     const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
     const day = saved.sort((a, b) => Date.parse(b) - Date.parse(a))[0];
-    $('model-updated').textContent = day ? `Model updated ${day}` : '';
+    campusModel = day ?? ''; dated();
   });
   app.on('scene:ready', () => {
     // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then My location) keeps it;

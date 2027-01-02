@@ -5,6 +5,7 @@ talbott.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what t
 to know of it."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 import broadbridge
@@ -255,6 +256,7 @@ def plain(p, x0, z0):
 def place(p, rail_z):
     """What the viewer needs to know of the place, in the frame of the campus (y up, z south)."""
     dx, dy = ORIGIN
+    built = date.today()
     x0, x1, z0, z1 = p.x0 + dx, p.x1 + dx, -p.y1 - dy, -p.y0 - dy
 
     def stand(at, to, z, up):
@@ -268,6 +270,7 @@ def place(p, rail_z):
     return {
         "spawn": stand(*START, round(p.z(*START[0]), 2), 4),
         "platform": stand(*PLATFORM, station.FLOOR, 2.5),
+        "modelDate": f"{built:%B} {built.day}, {built.year}",  # About shows it in Bloomfield
         "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5, "y1": 420},
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
         "places": names.places(
