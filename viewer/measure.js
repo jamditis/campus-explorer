@@ -97,7 +97,7 @@ export function createMeasure(app) {
 
   // ---- DOM: toolbar, segment labels and the totals card ----
   const bar = el('div', 'msr-bar');
-  bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Measure'); bar.hidden = true;
+  bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Measure');
   const hint = el('p', 'msr-hint', HINT);
   const buttons = el('div', 'msr-buttons');
   const undoBtn = button('Undo point', 'Undo (Z)', undo);
@@ -108,7 +108,7 @@ export function createMeasure(app) {
   const layer = el('div', 'msr-layer');
   const card = el('div', 'msr-card'); card.setAttribute('role', 'status'); card.setAttribute('aria-live', 'polite');
   layer.append(card);
-  overlay.append(layer, bar);
+  overlay.append(layer); app.out.add('measure', bar);
 
   function el(tag, cls, text) {
     const e = document.createElement(tag); e.className = cls;
@@ -247,12 +247,12 @@ export function createMeasure(app) {
     active = on;
     if (on) {
       savedCursor = canvas.style.cursor; canvas.style.cursor = 'crosshair';
-      scene.add(group); bar.hidden = false; layer.hidden = false;
+      scene.add(group); app.out.show('measure', true); layer.hidden = false;
       renderLabels();
     } else {
       canvas.style.cursor = savedCursor;
       points.length = 0; changed(false);
-      scene.remove(group); bar.hidden = true; layer.hidden = true;
+      scene.remove(group); app.out.show('measure', false); layer.hidden = true;
     }
     app.invalidate();
     app.emit('measure', { active, count: points.length });

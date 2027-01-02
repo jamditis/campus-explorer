@@ -17,9 +17,10 @@ app = {
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
-                     //   place to stand, or null, stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
+                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
+  interiors,         // the volumes with the light and the sound of an interior: of `rooms`, and of the small rooms that stand
   state,             // { mode: 'orbit'|'fly'|'walk', view: 'first'|'third', ready, complete }
   bounds,            // THREE.Box3 around the campus tiles
   home,              // { x, z }, with { y } where a roof lies over it: where loading began, or where a trip arrived
@@ -95,7 +96,6 @@ app = {
 | `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
-| `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
 | `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
@@ -134,7 +134,7 @@ One stylesheet. Colours and sizes come from the custom properties at the top of 
 
 ## Words on the screen
 
-A control shows its name, a readout its value. No sentence beside it says how it works, where it comes from or how exact it is: a control that needs one is the wrong control. A tooltip is the name and the key, a message (`app.toast`) says what happened. Sources, estimates and privacy stand once, short, in the info box (`#info`, its Notes). `tests/words.test.mjs` holds the lengths.
+A control shows its name, a readout its value. No sentence beside it says how it works, where it comes from or how exact it is: a control that needs one is the wrong control. The menu's controls, their words and their keys are the rows of `viewer/controls.js`. A tooltip is the name and the key, a message (`app.toast`) says what happened. Sources, estimates and privacy stand once, short, in the info box (`#info`, its Notes). `tests/words.test.mjs` holds the lengths.
 
 - **How to move** shows once on a device, at the first walk or flight (`HINT` in `viewer/ui.js`); all controls are in the Controls dialog.
-- **Load full campus** stands in the panel with the megabytes to download (`detailWords`, `downloadOf`, `viewer/near-math.js`), on phones and computers; while they come it shows the share, and it goes when all is in.
+- **Load full campus** stands under Settings and help with the megabytes to download (`detailWords`, `downloadOf`, `viewer/near-math.js`), on phones and computers; while they come it shows the share, and it goes when all is in.
