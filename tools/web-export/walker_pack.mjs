@@ -35,5 +35,6 @@ for (const file of readdirSync(raw).filter(f => f.endsWith('.json')).sort()) {
   const [thin] = MeshoptSimplifier.simplify(new Uint32Array(prim.getIndices().getArray()), points, 3, Math.round(mesh.triangles * SHADE) * 3, SHADE_OFF, ['Prune']);
   doc.getRoot().listMeshes()[0].addPrimitive(prim.clone().setIndices(put('SCALAR', new Uint16Array(thin))));
   await io.write(join(out, `${name}.glb`), doc);
-  console.log(`${name}.glb: ${readFileSync(join(out, `${name}.glb`)).length} bytes, ${mesh.triangles} triangles, ${thin.length / 3} for the shadow`);
+  const made = readFileSync(join(out, `${name}.glb`)), version = createHash('sha256').update(made).digest('hex').slice(0, 12); // goes into FILES of viewer/avatar-math.js
+  console.log(`${name}.glb: ${made.length} bytes, version ${version}, ${mesh.triangles} triangles, ${thin.length / 3} for the shadow`);
 }

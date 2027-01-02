@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FOOTING } from './footing-glsl.js';
-import { GIRTH, TRUNK, clamp, ease, gait, half, smooth } from './avatar-math.js';
+import { GIRTH, TRUNK, clamp, ease, gait, half, smooth, walkerFile } from './avatar-math.js';
 
 const LOOPS = ['walk', 'jog', 'sprint'], SIDES = ['L', 'R'];
 const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot looks for its ground
@@ -48,7 +48,7 @@ export function createAvatar(app, group) {
   }
   async function bring(id) {
     const my = ++asked; if (body?.id === id) return;
-    const got = await fetch(`./models/walkers/${id}.glb`); if (!got.ok) throw new Error(`walkers/${id}.glb: ${got.status}`);
+    const got = await fetch(walkerFile(id)); if (!got.ok) throw new Error(`walkers/${id}.glb: ${got.status}`);
     const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (my !== asked) return;
     const quirks = id === 'screech' ? await import('./screech.js') : null; if (my !== asked) return;
     const root = gltf.scene, bone = {}, mixer = new THREE.AnimationMixer(root), clips = {}, { strides } = root.userData;
