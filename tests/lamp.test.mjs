@@ -170,7 +170,8 @@ test('litSurface: a deck\'s tubes outshine what they light, and no other surface
   assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
 });
 
-test('groundLit: the ground lights the ceiling over the pumps by day, and no wall, sign or lamp', () => {
+test('groundLit: the ceiling over the pumps and the letters over the cafe shine by day, and no wall or lamp', () => {
+  assert.ok(groundLit('SW_plastic_sprague_lit_cafe_sign') > 0.2);
   assert.ok(groundLit('SW_metal_station_lit_ceiling_delta') > 0.2 && groundLit('SW_metal_station_lit_ceiling') > 0.2);
   assert.ok(litSurface('SW_metal_station_lit_ceiling') > 0, 'the lamps in it light it after dark');
   for (const name of ['SW_metal_station_lit_white', 'SW_plastic_lamp_canopy_lens', 'SW_concrete_deck_lit_slab', undefined]) assert.equal(groundLit(name), 0);
