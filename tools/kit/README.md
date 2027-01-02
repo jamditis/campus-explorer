@@ -9,7 +9,7 @@ viewer draws each kind many times at once (`viewer/props.js`), so a place's own 
 | `shape.py` | The forms they are made of (box, tube, lathe, loft, plate, ball) and the materials |
 | `words.py` | The words that differ from one prop to the next (street names, license plates that are made up), all on one sheet: `models/kit/words.webp` with the table `viewer/words.json`. A prop leaves room for them with `Shape.words(slot, ...)` |
 | `build.py` | All props at three levels of detail into one raw file; stops when a prop has more triangles than it allows itself |
-| `hands.py` | The four hands that hold a card (`models/walkers/hand-*.glb`), one for each walking character, each from one distance field: `python3 tools/kit/hands.py RAW`, then `node tools/web-export/hands_pack.mjs RAW models/walkers`; `--look OUT.png` draws them for the work on the shapes |
+| `hands.py` | The hands that hold a card (`models/walkers/hand-*.glb`), one for each walking character, each from one distance field: `python3 tools/kit/hands.py RAW`, then `node tools/web-export/hands_pack.mjs RAW models/walkers`; `--look OUT.png` draws them for the work on the shapes |
 | `fonts.py` | The two fonts of the cards (`models/kit/fonts/`, `viewer/card-type.json`), cut to the letters that the cards use |
 | `cards/` | The pictures of the cards that are renders: a scene for each (`morris_canal.py`), and `render.mjs`, which takes the picture in the viewer's own light |
 | `look.py` | A sheet of pictures of some props without a browser |

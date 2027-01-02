@@ -587,7 +587,7 @@ try {
       await page.setViewportSize({ width, height: 844 });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
       // the page hears of the width with that frame too. ui.js `layout` then moves the mode switch and opens or closes the panel, in one go: a look at the panel before it is of the old width
-      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(w <= 700 ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
+      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
       await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
       if (!await page.isVisible('#sky-open')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
       await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sky-open');
@@ -659,7 +659,13 @@ try {
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
-      assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
+      const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; });
+      assert.match(await jumpTap(), /touch-jump/, 'the jump button does not receive taps');
+      for (const [width, height] of [[844, 390], [820, 1180], [1180, 820], [390, 844]]) { // sideways, a tablet both ways, and back
+        await p.setViewportSize({ width, height });
+        await comes(p, PHONE_S, inVain(`the page did not change to ${width} by ${height}`), w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
+        assert.match(await jumpTap(), /touch-jump/, `the jump button does not receive taps at ${width} by ${height}`);
+      }
       // the Map button and the map agree, on foot too
       for (const on of [true, false]) {
         await p.evaluate(() => document.getElementById('tool-map').click());

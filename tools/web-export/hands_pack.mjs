@@ -7,7 +7,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [raw, out] = process.argv.slice(2), TRIANGLES = { 'hand-hawk': 12000 }, MOST = 5000; // the feathers need more
+const [raw, out] = process.argv.slice(2), TRIANGLES = { 'hand-hawk': 12000, 'hand-hawkette': 11400 }, MOST = 5000; // the feathers need more
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 for (const file of readdirSync(raw).filter(f => /^hand-.*\.json$/.test(f)).sort()) {
