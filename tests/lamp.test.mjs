@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { alwaysLit, beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, groundLit, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
@@ -126,6 +127,12 @@ test('every kind of lamp says how high it hangs', () => {
 test('the lamps\' shader text finds its place in the vendored three.js', async () => {
   const { ShaderChunk } = await import('../vendor/three.module.js'), { joinLamps } = await import('../viewer/lamp-glsl.js'); assert.deepEqual(joinLamps({ ...ShaderChunk }), []);
 });
+test('wet ground mirrors the lamps on High alone: what draws straight to the screen, and a phone, does not even compile it', async () => {
+  const { ShaderChunk } = await import('../vendor/three.module.js'), { joinLamps } = await import('../viewer/lamp-glsl.js'), { MAPS_TAIL } = await import('../viewer/weather-glsl.js'), look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  for (const n of [0, 11]) { const chunk = { ...ShaderChunk }; joinLamps(chunk, n); assert.match(chunk.lights_physical_pars_fragment, new RegExp(`#ifdef TONE_MAPPING[^\\n]*\\n#define WET_LAMPS 0\\n#else\\n#define WET_LAMPS ${n}\\n#endif`)); }
+  assert.match(MAPS_TAIL, /#if WET_LAMPS > 0\n[^#]*wetLamps\[ 2 \* i \][^#]*#endif/); assert.match(look, /MIRRORED = COARSE \? 0 : 11/);
+  const levels = [...look.matchAll(/ mirrors: (\d+) }/g)].map(m => +m[1]), signals = +look.match(/SIGNALS = (\d+)/)[1]; assert.deepEqual(levels, [0, 0, 8]); assert.equal(levels[2] + signals, 11);
+});
 
 test('lampsOf: the lamps among a model\'s meshes, and the same again from the manifest\'s numbers', () => {
   const cube = (x, y, z, r = 0.15) => { const c = [-r, r].flatMap(a => [-r, r].flatMap(b => [-r, r].map(d => [x + a, y + b, z + d]))); return [0, 1, 2, 1, 3, 2, 4, 6, 5, 5, 6, 7, 0, 2, 4, 2, 6, 4, 1, 5, 3, 3, 5, 7, 0, 4, 1, 1, 4, 5, 2, 3, 6, 3, 7, 6].flatMap(i => c[i]); };
@@ -153,6 +160,15 @@ test('lampsOf: the letters of a lit sign in the lamps\' glass are no lamps', () 
 test('lampsUp: the lamps are on at sunset at full strength, and off by day', () => {
   assert.equal(lampsUp(10), 0); assert.equal(lampsUp(2), 0);
   assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
+});
+
+test('lampsOf: the small glass of a lamp at a building is no street lamp, and a small part of a street lamp is no lamp of its own', () => {
+  const bar = (x, size) => ({ at: [x, 104, 0], size }), lens = own => lampsOf([{ name: 'SW_Hall_entrance', glass: 'SW_glass_lamp_lens', own }]);
+  const { glows, lights } = lens([bar(0, 0.6), bar(0.3, 0.2), bar(10, 0.27)]);
+  assert.deepEqual(glows.map(g => [g.kind.id, g.at[0]]), [['lens', 0], ['wall', 10]]);
+  assert.ok(lights.length === 2 && lights[1].k < 0.5 && lights[1].kind.h < 4 && glows[1].kind.size < 1);
+  for (const [name, size] of [['prop_lens', 0.2], ['SW_Montclair_Heights_lamps', 0.36]]) assert.equal(lampsOf([{ name, glass: 'lamp_lens', own: [bar(0, size)] }]).glows[0].kind.id, 'lens', `${name}: on a pole`);
+  assert.deepEqual(unpackLamps(packLamps({ glows, lights })), { glows, lights });
 });
 
 test('a small light in a soffit is no street lamp: it lights little and glows small', () => {
