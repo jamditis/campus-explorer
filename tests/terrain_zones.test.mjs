@@ -50,4 +50,5 @@ test('passErr: the passes\' steps add up to each zone\'s error from the full gro
 test('worthIt: a phone gets no short strip under a crack, but the long ones and every wider piece', () => {
   const P = [0, 0, 0, 0.3, 0, 0, 0, 0, 0.02, /* 0.3 m by 2 cm */ 5, 0, 0, 6, 0, 0, 5, 0, 0.02, /* 1 m by 2 cm */ 9, 0, 0, 9.3, 0, 0, 9, 0, 0.1 /* 0.3 m by 10 cm */];
   assert.deepEqual(worthIt(P, [0, 1, 2, 3, 4, 5, 6, 7, 8]), [3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(worthIt([0, 0, 0, 0.3, 0, 0, 0, 0.02, 0 /* 0.3 m by 2 cm, upright */], [0, 1, 2]), [0, 1, 2], 'a face down stays');
 });
