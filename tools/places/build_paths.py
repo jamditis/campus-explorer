@@ -666,11 +666,17 @@ def main(argv: list[str] | None = None) -> int:
         jogs = town.shorten(nodes, out_edges)
         print(f"{jogs} jogs have a straight way past them", file=sys.stderr)
 
-    # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
-    # ends to the nearest path point
-    known_walks = {"closed": [], "walks": []}  # the lists are the campus's
-    if not town:
-        known_walks = json.loads((repo / "tools" / "places" / "known_walks.json").read_text())
+    # walks that OSM does not have, as under a building or over a town's paved court (the campus's
+    # list, or a town's own), joined to the nearest path point
+    walks = (
+        repo
+        / "tools"
+        / "places"
+        / (f"known_walks_{args.place}.json" if town else "known_walks.json")
+    )
+    known_walks = {"closed": [], "walks": []}
+    if walks.exists():
+        known_walks = json.loads(walks.read_text())
     # (before the walks join: none may end on a path that goes)
     for c in known_walks["closed"]:
         drop_closed(nodes, out_edges, [tuple(p) for p in c["points"]])
