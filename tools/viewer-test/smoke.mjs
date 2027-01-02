@@ -5,6 +5,7 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { cardBacks } from './card-backs.mjs';
 import { comes, drawNothing, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
@@ -635,6 +636,7 @@ try {
     // the rain drew without a stop: the frames sent so far are done before the next step, or its waits stand behind them
     await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
   });
+  await step('the back of every card fits its frame on a phone, and a longer one scrolls', async () => { await cardBacks(browser, new URL('./', base).href); });
   await step('no button of the menu loses part of its word at any width, and none is too small for a finger', async () => {
     for (const [width, height] of [[1280, 844], [844, 340], [320, 640], [390, 844]]) {
       await page.setViewportSize({ width, height });
