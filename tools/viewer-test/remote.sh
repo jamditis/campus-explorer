@@ -75,6 +75,8 @@ attend() {
     fi
   done
 }
+# Waits until the run `1` has ended, also when a signal comes meanwhile: `code`
+finish() { while :; do code=0; wait "$1" || code=$?; kill -0 "$1" 2> /dev/null || break; done; }
 # PLAYWRIGHT_PATH of a Linux machine with a card: where nothing else is installed, Playwright stays in ~/.cache/campus-shots/pw, as it does on Windows
 playwright='[ -n "${PLAYWRIGHT_PATH:-}" ] || [ -d /opt/node-tools/node_modules ] || { export PLAYWRIGHT_PATH=$HOME/.cache/campus-shots/pw/node_modules; [ -d "$PLAYWRIGHT_PATH/playwright-core" ] || npm install --no-save --no-package-lock --no-audit --no-fund --silent --prefix "${PLAYWRIGHT_PATH%/*}" playwright-core@1.65.1 >&2; }'
 # draw POSES FOLDER options: the run on `host`; what comes back lies in FOLDER/now, `code` is its exit code
@@ -83,9 +85,9 @@ draw() {
   if [ "$host" = here ] || [ "$host" = "$me" ]; then
     [ "$host" != halo ] || eval "$playwright"
     local card_here=(--gpu); if [ -n "${SHOTS_AUTO:-}" ]; then card_here=(); export CAMPUS_HERE=1; fi # shots.mjs gave the run away and nobody asked for --gpu: software when the card does not draw
-    node "$self/shots.mjs" "$list" "$dir/now" --url "$after" ${before:+--before-url "$before"} "${card_here[@]}" "$@" < /dev/null > >(trap '' INT TERM HUP; tee "$dir/said") 2> >(trap '' INT TERM HUP; tee "$dir/said2" >&2) & session=$! node_run=$!
+    node "$self/shots.mjs" "$list" "$dir/now" --url "$after" ${before:+--before-url "$before"} "${card_here[@]}" "$@" < /dev/null > >(trap '' INT TERM HUP; tee "$dir/said") 2> >(trap '' INT TERM HUP; tee "$dir/said2" >&2) & session=$! node_run=$!; [ -z "$stop" ] || kill -TERM "$node_run" 2> /dev/null || true # a signal that came before it ran
     attend "$session" "$dir" || kill -TERM "$session" 2> /dev/null || true
-    wait "$session" || code=$?; node_run=; return
+    finish "$session"; node_run=; return
   fi
   reach --url "$after"; [ -z "$before" ] || reach --before-url "$before"
   mkdir -p "$dir/tool/tools/viewer-test"; cp "$self"/{lib,shots,shots-run,slot}.mjs "$dir/tool/tools/viewer-test/"; cp "$list" "$dir/poses.json"
@@ -107,7 +109,7 @@ draw() {
   exec 3> "$dir/in"; { cat "$dir/run.sh" >&3; } 2> /dev/null || true
   attend "$session" "$dir" || true
   exec 3>&- # the run there is over, or it ends now
-  wait "$session" || code=$?
+  finish "$session"
   # PowerShell, the ssh shell of a4000, makes 1 of every exit code that is not 0, so the code also comes as the last line
   tr -d '\r' < "$dir/back" > "$dir/text"; local said; said=$(sed -n 's/^exit \([0-9]*\)$/\1/p' "$dir/text"); code=${said:-$code}; sed -i '/^exit /d' "$dir/text"
   [ ! -s "$dir/text" ] || base64 -d "$dir/text" | { mkdir "$dir/now" && tar -xz -C "$dir/now" --strip-components=1; }

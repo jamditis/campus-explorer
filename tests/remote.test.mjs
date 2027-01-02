@@ -136,7 +136,7 @@ test('remote.sh: a run that is stopped brings back what it has finished, from th
   for (const how of [['--on', 'there'], ['--on', 'here']]) {
     const m = await machine(t, `top="${'$'}{0%/bin/node}"; mkdir -p "$3"; echo picture > "$3/a.png"; trap 'exit 143' TERM; echo > "$top/began"; while :; do sleep 0.05; done`);
     const run = spawn('bash', [TOOL, ...how, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, PLAYWRIGHT_PATH: 'none', SHOTS_CARD: 'yes', SHOTS_SELF: 'small', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' }), ended = end(run);
-    while (!existsSync(join(m.dir, 'began'))) await new Promise(f => setTimeout(f, 20));
-    run.kill('SIGTERM'); assert.equal(await ended, 143); assert.equal(m.read('out/a.png'), 'picture', how[1]);
+    while (!existsSync(join(m.dir, 'began'))) { assert.equal(run.exitCode, null); await new Promise(f => setTimeout(f, 20)); }
+    run.kill('SIGTERM'); run.kill('SIGINT'); assert.equal(await ended, 143); assert.equal(m.read('out/a.png'), 'picture', how[1]);
   }
 });
