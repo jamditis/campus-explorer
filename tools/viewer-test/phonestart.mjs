@@ -8,6 +8,7 @@ import { drawsOn, launch } from './lib.mjs';
 
 const { values: o } = parseArgs({ allowNegative: true, options: { url: { type: 'string', default: 'https://redhawk.world/' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
   mbps: { type: 'string', default: '5' }, visits: { type: 'string', default: '1,2' }, hour: { type: 'string', default: '13' }, place: { type: 'string', default: 'montclair' }, trip: { type: 'boolean', default: true } } });
+if (!['montclair', 'bloomfield'].includes(o.place)) throw new Error(`--place is montclair or bloomfield, not ${o.place}`);
 const LONG = 50, LIMIT = 15 * 60; // ms of a long frame; seconds for one step
 const card = drawsOn();
 
