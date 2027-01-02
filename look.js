@@ -795,11 +795,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const put = (at, rgb, cd) => { if (cd <= 0) return; WET.value.set([...at, cd, ...rgb], 8 * i++); };
     if (q.mirrors && lampsOn() && wx.wet + wx.white > 0.02) {
       const eye = camera.position; gather(eye); camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye); sight?.next();
-      for (const n of nearestLamps(close.xyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = close.lamps[n.i]; if (sight && !sight.sees(close.lamps[n.i], eye)) continue; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
+      for (const n of nearestLamps(close.xyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = close.lamps[n.i]; if (sight && !sight.sees(close.lamps[n.i], eye)) continue; put(at, (kind.mirror ?? kind.rgb).map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
       const seen = facing(close.signals, eye); for (const n of nearestLamps(seen.flatMap(l => l.at), _ahead.x, _ahead.y, _ahead.z, SIGNALS, MIRROR_REACH / 2, 15)) put(seen[n.i].at, seen[n.i].rgb, SIGNAL_CD * lampK * n.w * seen[n.i].k);
     }
     if (i < MIRRORED) WET.value[8 * i + 3] = 0;
   }
+  const LAMP_GLASS = new THREE.Color('#f1ece2'); // of a globe whose own material is dark
   const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
   /** A mesh's vertices in the viewer's metres: as numbers to be counted (points-math.js), and counted. */
   const pointsOf = o => ({ at: spread(o.geometry.attributes.position, o.matrixWorld.elements), index: o.geometry.index?.array ?? null });
@@ -824,7 +825,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (mat.userData.lampDay === undefined) {
           const dark = !mat.emissive.getHex();
           mat.userData.lampDay = dark ? alwaysLit(mat.name) : mat.emissiveIntensity;
-          if (dark) mat.emissive.copy(mat.color);
+          if (dark) mat.emissive.copy(/glass_dark/i.test(mat.name) ? LAMP_GLASS : mat.color);
         }
         glass.add(mat);
       }

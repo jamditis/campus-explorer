@@ -238,3 +238,15 @@ test('the floodlights on the roof of the Student Center light the plaza from the
   const { lights } = lampsOf([{ name: 'SW_Student_Center_front_lamps', glass: 'SW_glass_lamp_lens', own: [{ at: [0, 154, 0], size: 0.6 }, { at: [6, 147, 0], size: 0.11 }] }]);
   assert.deepEqual(lights.map(l => [l.kind.id, l.kind.h]), [['roof', 13], ['wall', 3]]);
 });
+
+test('a neon tube glows along all its length, has its lights on the tube and none for the map of the ground', () => {
+  // two thin strips with a corner between them, 12 m and 9 m long
+  const strip = (a, b) => [...a, ...b, a[0], a[1] + 0.04, a[2], ...b, b[0], b[1] + 0.04, b[2], a[0], a[1] + 0.04, a[2]];
+  const xyz = [...strip([0, 4, 0], [12, 4, 0]), ...strip([12, 4, 0], [12, 4, -9])], on = ([x, , z]) => Math.abs(z) < 0.01 || Math.abs(x - 12) < 0.01;
+  const { glows, lights } = lampsOf([{ name: 'SW_Red_Hawk_Diner_band', glass: 'SW_metal_red_diner_blue_tube', xyz }]);
+  assert.ok(glows.length > 30 && glows.length < 60, String(glows.length));
+  assert.ok(glows.every(g => on(g.at)) && lights.length > 1 && lights.length < 6 && lights.every(l => on(l.at) && l.kind.tint));
+  const red = lampsOf([{ name: 'SW_Red_Hawk_Diner_band', glass: 'SW_metal_red_diner_red_tube', xyz }]);
+  assert.ok(red.glows.length > 30 && red.lights.length === 0);
+  const back = unpackLamps(packLamps({ glows, lights })); assert.equal(back.lights.length, lights.length); assert.equal(back.glows[0].kind.id, 'neonblue');
+});

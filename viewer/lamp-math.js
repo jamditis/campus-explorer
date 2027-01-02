@@ -58,11 +58,11 @@ const KINDS = [
   [/lamp_lens/i, { ...POST, id: 'roof', h: 13, light: 1.2, of: /Student_Center_front_lamps/i }], // floodlights on a roof's edge that light the plaza before it
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_wall/i, { id: 'wall', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.3, h: 3 }], // a small lamp at a building: the same glass as in the streets, told by its size (lampsOf)
-  [/lamp_globe|globeglass_opal/i, POST],
+  [/lamp_globe|globeglass_opal|North_Feliciano_glass_dark/i, POST], // the last: two posts of the Science Quad, whose globes got the glass of a window
   // the neon of the Red Hawk Diner round its eave: a soft glow all along each tube, and its colour in a wet road. `tint`: the map of the
-  // light on the ground holds one colour, so they light none there
-  [/diner_blue_tube/i, { id: 'neonblue', size: 1.7, rgb: [0.02, 0.07, 0.5], light: 0.5, h: 3.4, tint: true, tube: true }],
-  [/diner_red_tube/i, { id: 'neonred', size: 1.3, rgb: [0.34, 0.03, 0.055], light: 0.4, h: 3.1, tint: true, tube: true }],
+  // light on the ground holds one colour, so they light none there. `mirror`: the colour of both in a wet road, where few lights have a place
+  [/diner_blue_tube/i, { id: 'neonblue', size: 1.7, rgb: [0.02, 0.07, 0.5], light: 3.5, mirror: [0.3, 0.07, 0.5], h: 3.4, tint: true, tube: true }],
+  [/diner_red_tube/i, { id: 'neonred', size: 1.3, rgb: [0.34, 0.03, 0.055], light: 0, h: 3.1, tint: true, tube: true }],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
 ];
 export const LAMP_POST = POST;
@@ -223,9 +223,9 @@ export function lampsOf(meshes) {
   const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(), tubes = []; // kind -> its bulbs, its masts' lamps; the lights of neon tubes
   for (const { name, glass, xyz, index = null, own = null } of meshes) { // own: its bodies, when they are known
     const kind = (xyz || own) && lampKind(glass, name); if (!kind) continue;
-    if (kind.tube) { // it shines along all its length, and a wet road shows a piece of it each few metres
+    if (kind.tube) { // it shines along all its length, and a wet road shows a piece of it each 8 m or so
       const on = xyz ? along(xyz, index, TUBE_STEP) : []; for (const at of on) glows.push({ at, kind });
-      for (const { at } of clusters(on.flat(), 2)) tubes.push({ at, kind, k: kind.light });
+      if (kind.light) for (const { at } of clusters(on.flat(), 4)) tubes.push({ at: on.reduce((m, p) => Math.hypot(p[0] - at[0], p[2] - at[2]) < Math.hypot(m[0] - at[0], m[2] - at[2]) ? p : m), kind, k: kind.light }); // on the tube: the middle of a corner is in the house
       continue;
     }
     const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), least = kind === POST ? SMALL_GLOBE : SMALL, street = (kind === POST || /^(lens|roof)$/.test(kind.id)) && !POLES.test(name) ? found.filter(b => b.size >= least) : found, heads = street.flatMap(b => b.at);
