@@ -208,7 +208,7 @@ html.start #welcome{z-index:60}
 @media (max-height:560px) and (min-width:560px){
   #welcome{width:min(680px,calc(100vw - 2*var(--gap)));grid-template:1fr auto auto/1fr 1.15fr;column-gap:14px}
   #welcome h2{font-size:17px}
-  .welcome-places{grid-row:1/4}.welcome-head,.welcome-row{grid-column:2}.welcome-head{align-content:center}
+  .welcome-places{grid-row:1/4}.welcome-head,.welcome-row{grid-column:2}#welcome .search{grid-area:auto;grid-column:2}.welcome-head{align-content:center}
   .welcome-places button{height:auto;min-height:144px}
 }
 @keyframes welcome-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
@@ -216,6 +216,17 @@ html.start #welcome{z-index:60}
 /* while the card is up the view is a picture with only the card: the header, panel, map and
    labels come with the first move (the labels keep their layout, so their sizes stay measured). The credit stays. */
 body:has(#welcome:not([hidden])) :is(#top,#panel,.hud){display:none}
+/* the search on the card: a tap in the box opens the list under it in the room of the pictures, and the arrow closes it */
+#welcome .search{order:1;grid-area:auto;grid-column:1/-1}#welcome-day{order:2}
+#welcome #search{min-height:48px;font-size:16px}
+#welcome-back{display:none;width:48px;min-height:48px;place-items:center}
+#welcome.finding{top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));max-height:none;grid-template:48px 1fr/48px 1fr;gap:8px;overflow:hidden;animation:none}
+#welcome.finding>:not(#welcome-back,.search){display:none}#welcome.finding #welcome-back{display:grid;grid-area:1/1}
+#welcome.finding .search{display:contents}#welcome.finding #search{grid-area:1/2}
+#welcome #search-results{position:static;grid-area:2/1/3/3;max-height:none;border:0;box-shadow:none;padding:0;overscroll-behavior:contain}
+#welcome:not(.finding) #search-results{display:none}
+#welcome #search-results li{min-height:48px;padding:8px 12px;font-size:16px;box-sizing:border-box}#welcome #search-results small{font-size:13px;max-width:45%;text-align:right}
+@media (pointer:coarse){#welcome #search-results{padding-bottom:45dvh}} /* the last names come up over the keyboard */
 /* hidden, not just faded: no label takes a tab or a tap under the card (visibility keeps their layout measured) */
 body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;pointer-events:none}
 /* the map credit sits where the loading overlay's stood, below the card, so the cross-fade does not move it under it */

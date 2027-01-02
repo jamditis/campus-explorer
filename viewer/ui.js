@@ -40,9 +40,9 @@ export function createUI(app) {
   addEventListener('pointerdown', () => { viaKeys = false; }, true);
   // poster: a visit by day with no shared view opens on a still of the opening view with the welcome over it (index.html
   // sets the class). A choice on the card while the campus loads ends it: the still goes behind the loading bar, and `asked`
-  // ('walk', 'bloomfield' or 'find') comes as soon as the campus is there
+  // ('walk' or 'bloomfield') comes as soon as the campus is there; `goal`: the building that the search on the card found
   // start: the card is there from the first paint, with the poster and on a first visit at any hour
-  let asked = window.campusAsked ?? null, [poster, start] = ['poster', 'start'].map(c => document.documentElement.classList.contains(c));
+  let asked = window.campusAsked ?? null, goal = null, [poster, start] = ['poster', 'start'].map(c => document.documentElement.classList.contains(c));
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false, opens = false; // opens: the link that opens the page leads to a town, which loads under the overlay
   // what the first view still waits for, reckoned ten times a second at the most: frames and bytes come far oftener, and it goes over every square
@@ -66,13 +66,13 @@ export function createUI(app) {
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
-    const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
+    waiting = false; asked = null; clearInterval(stallTimer);
     // a returning visitor: the card was the way in while the campus loaded. It stays for one who has pressed on it or whose focus is in it
     if (start && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) endWelcome();
     if (greet) { const from = greet; greet = null; showWelcome(from); }
     // the focus was nowhere yet, or on the loading words or a credit link: it goes to the card, so that Tab leads into it, or to the view
     const at = document.activeElement;
-    if (find) toSearch(); else if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true, focusVisible: viaKeys && welcome.hidden });
+    if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true, focusVisible: viaKeys && welcome.hidden });
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
@@ -168,6 +168,12 @@ export function createUI(app) {
   // under one card: the two campuses, each by its picture, and the search. Any choice, its close button, Esc or a touch on
   // the view ends it, and it does not come back. While the campus loads only a choice ends it: the still does not answer. ----
   const WELCOME = 'campus-welcome', welcome = $('welcome');
+  // the page's one search box stands on the card while that is up, and else in the bar at the top
+  const box = $('search'), choosing = () => welcome.contains(box);
+  function seat(on) {
+    if (on === choosing()) return; const words = box.dataset.words ??= box.placeholder;
+    if (on) { welcome.append(box.parentNode); box.placeholder = 'Find a building'; } else { $('mode-slot').before(box.parentNode); box.placeholder = words; }
+  }
   let greet = null; // the start of the settle while the card waits for the loading overlay to lift
   let pressed = false; welcome.addEventListener('pointerdown', () => { pressed = true; }, { once: true });
   function welcomeDue() { try { return localStorage.getItem(WELCOME) !== '1'; } catch { return false; } }
@@ -176,7 +182,7 @@ export function createUI(app) {
     return { position: target.clone().add(off), target: target.clone() };
   }
   function showWelcome(from) {
-    if (welcome.hidden) { welcome.hidden = false; $('welcome-walk').focus({ preventScroll: true }); } // else it is there from the first paint
+    if (welcome.hidden) { welcome.hidden = false; seat(true); $('welcome-walk').focus({ preventScroll: true }); } // else it is there from the first paint
     // a slow settle (reduced motion: there at once, camera.js), unless something else has moved the view meanwhile
     if (camera.position.distanceTo(from.position) < 1) app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 });
   }
@@ -184,8 +190,8 @@ export function createUI(app) {
   function endWelcome() {
     greet = null; // a choice made while the overlay was still up: the card never shows
     if (welcome.hidden) return;
-    const had = welcome.contains(document.activeElement);
-    welcome.hidden = true;
+    const had = welcome.contains(document.activeElement); leaveSearch();
+    welcome.hidden = true; seat(false);
     keepWelcome();
     if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
   }
@@ -201,19 +207,20 @@ export function createUI(app) {
   $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
-    if (!waiting) { app.walkIn().finally(app.hold.open); return; }
+    const at = goal; goal = null;
+    if (!waiting) { (at ? app.goToPlace(at).then(ok => ok && app.setMode('walk')) : app.walkIn()).finally(app.hold.open); return; }
     // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
-    app.world.startIn().then(() => app.walkIn({ glide: false })).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
+    app.world.startIn().then(() => (at ? app.standBefore(at) : app.walkIn({ glide: false }))).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
   }
-  const toSearch = () => { box.focus(); box.select(); };
-  function enter(way) {
-    endWelcome();
+  const toSearch = () => { box.focus(); if (choosing()) findHere(); else box.select(); };
+  /** A choice on the card: `walk` or `bloomfield`, and there the building `found`. */
+  function enter(way, found = null) {
+    endWelcome(); goal = found;
     if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true, focusVisible: false }); } // from here the bar is what the visitor sees
-    if (way === 'bloomfield') app.toBloomfield();
-    else if (way === 'walk') { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
-    else if (!app.covered) toSearch(); // else as the overlay lifts
+    if (way === 'bloomfield') { goal = null; if (found) app.goToFound(found, { map: 'bloomfield', walk: true }); else app.toBloomfield(); }
+    else { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
   }
-  for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
+  for (const way of ['walk', 'bloomfield']) $(`welcome-${way}`).onclick = () => enter(way);
   $('welcome-close').onclick = endWelcome; // the settle goes on into the arrival view
   // the two campuses: one switch, which shows where the visitor is
   for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
@@ -222,15 +229,15 @@ export function createUI(app) {
   function dropStart() {
     if (!start) return;
     poster = start = false; document.documentElement.classList.remove('poster', 'start');
-    welcome.hidden = true; // the page showed it early; this visit gets no welcome
+    leaveSearch(); welcome.hidden = true; seat(false); // the page showed it early; this visit gets no welcome
     cover(app.covered);
   }
   if (asked) keepWelcome();
   canvas.addEventListener('pointerdown', endWelcome);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden && !app.covered && !waiting) { endWelcome(); e.stopPropagation(); } }, { capture: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden && !app.covered && !waiting) { if (welcome.classList.contains('finding')) leaveSearch(); else endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
   app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
-  $('search').addEventListener('focus', endWelcome);
+  $('search').addEventListener('focus', () => { if (!choosing()) endWelcome(); });
 
   // ---- modes ----
   const walkAs = document.querySelector('.walk-as'), worn = id => { for (const b of walkAs.children) { b.classList.toggle('active', b.dataset.walker === id); b.setAttribute('aria-pressed', b.dataset.walker === id); } };
@@ -287,20 +294,20 @@ export function createUI(app) {
 
   // ---- search ----
   const finder = app.finder = createFinder(app);
-  const box = $('search'), list = $('search-results'); let results = [], cursor = -1, note = '';
+  const list = $('search-results'); let results = [], cursor = -1, note = '';
   function renderResults() {
     list.textContent = '';
     if (note) { const li = document.createElement('li'); li.className = 'search-note'; li.setAttribute('role', 'presentation'); li.textContent = note; li.onmousedown = e => e.preventDefault(); list.append(li); }
     results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
+      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && (app.away || choosing()) ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
       other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind); if (place.kind !== 'campus') li.append(other);
+      li.append(name, kind); if (place.kind !== 'campus' && !choosing()) li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -312,6 +319,7 @@ export function createUI(app) {
   }
   function choose(i, other = false) {
     const r = results[i]; if (!r) return;
+    if (choosing()) { enterAt(r); return; }
     closeResults(); box.value = r.place.name; box.blur();
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
@@ -321,20 +329,57 @@ export function createUI(app) {
     if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
   }
   function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
+  // ---- the search on the start card: the same box and list, for both places ----
+  let hasty = !!window.campusHasty, opened = false, named = false, tried = false; // hasty: Enter was pressed before the names were in; opened: the browser's way back closes the search; named: the campus's names are in; tried: the other files are in, or did not come
+  /** What fits the words, and the row that Enter takes: the first, or the one near name when nothing fits; of several guesses none. */
+  function look(more) { let one; ({ results, note, one = false } = finder.find(box.value, { more })); cursor = results.length && (!note || one) ? 0 : -1; }
+  /** The list under the box on the card: what fits the words, or with none typed every building of both places. */
+  function listHere() {
+    if (box.value.trim()) look([MONTCLAIR, BLOOMFIELD]); else { results = finder.all(); note = ''; cursor = -1; }
+    const in_ = tried && named; if (note && !in_) { note = ''; cursor = -1; } // the names are still on their way
+    if (note) app.say(note); renderResults();
+    if (hasty && cursor >= 0 && in_) { hasty = false; choose(cursor); }
+  }
+  function findHere() {
+    if (!opened) { opened = true; history.pushState({ finding: true }, ''); }
+    welcome.classList.add('finding'); finder.load().then(() => { tried = true; if (choosing() && welcome.classList.contains('finding')) listHere(); }); listHere();
+  }
+  /** Back to the two pictures; `gone`: the browser has gone back already. */
+  function leaveSearch(gone = false) {
+    if (!welcome.classList.contains('finding') && !opened) return;
+    welcome.classList.remove('finding'); hasty = false; box.value = ''; closeResults(); box.blur(); if (opened && !gone) history.back(); opened = false;
+    if (!welcome.hidden) welcome.focus({ preventScroll: true });
+  }
+  /** Off to what was found. A room is reached through the front of its building. */
+  function enterAt({ place, map }) {
+    const way = map || place === BLOOMFIELD ? 'bloomfield' : 'walk'; if (place === BLOOMFIELD || place === MONTCLAIR) { enter(way); return; }
+    const hall = place.kind === 'room' ? app.places.find(p => p.kind === 'building' && p.name === place.building) ?? { name: place.building, kind: 'building', x: place.x, z: place.z, r: 20, tags: {} } : place;
+    const off = app.on('mode', ({ mode }) => { if (mode === 'walk') { off(); toast(hall.name); if (hall !== place) app.walkTo(place); } }); enter(way, hall);
+  }
+  $('welcome-back').onclick = () => leaveSearch(); addEventListener('popstate', () => { if (opened) leaveSearch(true); });
+  app.on('places', () => { named = true; if (choosing() && welcome.classList.contains('finding')) listHere(); });
+  box.onclick = () => { if (choosing() && !welcome.classList.contains('finding')) findHere(); };
+  if (asked || !start) seat(false); else if (welcome.classList.contains('finding')) queueMicrotask(findHere);
   box.oninput = () => {
-    ({ results, note } = finder.find(box.value, { more: [app.away ? MONTCLAIR : BLOOMFIELD] })); cursor = results.length && !note ? 0 : -1; // guesses are not chosen by Enter alone
+    if (choosing()) { hasty = false; findHere(); return; }
+    look([app.away ? MONTCLAIR : BLOOMFIELD]);
     if (note) app.say(note);
     renderResults();
   };
   app.on('away', () => { box.value = ''; closeResults(); }); // the names there are others
   box.onkeydown = e => {
+    if (choosing()) {
+      if (e.key === 'Escape') { leaveSearch(); e.preventDefault(); return; }
+      if (!welcome.classList.contains('finding')) { if (e.key === 'Enter' || e.key === 'ArrowDown') { findHere(); e.preventDefault(); } return; }
+      if (e.key === 'Enter' && !(tried && named)) { hasty = true; e.preventDefault(); return; }
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = e.key === 'ArrowDown' ? (cursor + 1) % results.length : (cursor > 0 ? cursor : results.length) - 1; renderResults(); } e.preventDefault(); }
     else if (e.key === 'Enter') { choose(cursor, e.shiftKey); e.preventDefault(); }
     else if (e.key === 'Escape') { box.value = ''; closeResults(); box.blur(); }
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
-  box.onblur = () => setTimeout(() => { if (document.activeElement !== box && !list.hidden) closeResults(); }, 200);
-  box.onfocus = () => { finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
+  box.onblur = () => setTimeout(() => { if (!choosing() && document.activeElement !== box && !list.hidden) closeResults(); }, 200);
+  box.onfocus = () => { if (choosing()) { finder.load(); return; } finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
   function currentView() {

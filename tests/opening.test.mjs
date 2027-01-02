@@ -78,17 +78,23 @@ test('both opening screens name the university under its crest, whose file stays
 function card({ start = true, dark = false } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
   const names = new Set(start ? ['poster', 'start'] : []), window = {}, dataset = dark ? { dark: '' } : {};
-  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; } }) });
+  const at = new Proxy({ welcome: { hidden: true, append(el) { this.holds = el; }, classList: { toggle(c, on) { at.welcome[c] = on; } } }, 'welcome-day': { hidden: true }, search: { dataset: {}, placeholder: 'Find an address or place', value: '', parentNode: 'the search' } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; } }) });
   new Function('document', 'window', src)({ documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window);
   return { at, window, names, dataset };
 }
 test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
-  for (const way of ['walk', 'bloomfield', 'find']) {
+  for (const way of ['walk', 'bloomfield']) {
     const { at, window, names } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
     assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
   }
   assert.equal(card({ start: false }).at.welcome.hidden, true);
+});
+test('the search of the page stands on the card, and works there before the scripts are in', () => {
+  const { at, window } = card(); assert.equal(at.welcome.holds, 'the search'); assert.equal(at.search.placeholder, 'Find a building');
+  at.search.onclick(); assert.ok(at.welcome.finding); assert.equal(window.campusAsked, undefined, 'nothing is chosen'); assert.equal(at.welcome.hidden, false);
+  at.search.onkeydown({ key: 'Enter' }); assert.equal(window.campusHasty, true); at.search.oninput(); assert.equal(window.campusHasty, false, 'for the words as they were');
+  at['welcome-back'].onclick(); assert.ok(!at.welcome.finding); assert.equal(card({ start: false }).at.welcome.holds, undefined);
 });
 test('after sunset the card offers the day from the first paint, and an early tap on it is kept', () => {
   assert.equal(card().at['welcome-day'].hidden, true);
