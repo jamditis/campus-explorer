@@ -24,10 +24,10 @@ const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, tw
 const SOON = 60; // minutes before a train from which its live news is asked for
 const WATCH_MIN = 15; // minutes before a train from which its station can be watched
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
-// the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from over the
+// the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from high over the
 // platform's south end, at Montclair Heights from over the level crossing at its north end (chosen from pictures: trees hide the sides)
 const STATIONS = {
-  msu: { name: 'Campus', position: [-33, 120, -960], target: [-25, 107.5, -1075] },
+  msu: { name: 'Campus', position: [-38, 138, -985], target: [-31, 107, -1100] },
   heights: { name: 'Montclair Heights', position: [-425, 127, 196], target: [-450, 115, 286] },
 };
 
