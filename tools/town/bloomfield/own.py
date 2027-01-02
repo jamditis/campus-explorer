@@ -268,7 +268,7 @@ def place(p, rail_z):
     return {
         "spawn": stand(*START, round(p.z(*START[0]), 2), 4),
         "platform": stand(*PLATFORM, station.FLOOR, 2.5),
-        "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5, "y1": 420},
+        "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5},
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
         "places": names.places(
             p.d["buildings"],

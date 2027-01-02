@@ -6,7 +6,7 @@ import { fetchBytes } from './fetching.js';
 
 async function behindTiles(url) {
   const res = await fetch(url, { priority: 'low' }); // what the browser gives an <img>
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`${url}: ${res.status}`), { status: res.status });
   return res.blob();
 }
 
