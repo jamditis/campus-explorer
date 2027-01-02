@@ -14,7 +14,7 @@ const GATHER_MS = 600; // while more are growing, the sets that are ready come i
 const KEEP_BYTES = 28e6; // while the shapes are under this, those that no tree needs now stay for the next snow or the next leaves; not on a phone
 const LITE_SETS = 14; // so many grown sets a phone keeps: those of the trees last near the eye
 
-const NONE = [0, 0];
+const NONE = [0, 0], STILL = [0, 0, 0, 0];
 const works = []; // one queue
 const idle = f => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 100 }) : setTimeout(f, 16)); // on a busy page ten slices a second
 let longest = 0, over = 0; // the longest slice so far, ms; when the last one ended
@@ -107,7 +107,7 @@ function lent(geo) {
 }
 /** The same shape with places of its own, for the meshes that throw its shadows: the GPU holds its points once. */
 function again(geo) {
-  const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) if (k !== 'stand') g.setAttribute(k, a);
+  const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) if (k !== 'stand' && k !== 'turn') g.setAttribute(k, a);
   g.setIndex(geo.index); g.setDrawRange(geo.drawRange.start, geo.drawRange.count); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g;
 }
 /**
@@ -117,11 +117,11 @@ function again(geo) {
  * with its trunk and thick limbs; its ribbons have no width there.
  */
 function standOf(name, parts) {
-  const P = { name, trees: [], laid: [], parts, cap: 0, matrix: null, stand: null, colour: null, meshes: [], room(n) {
+  const P = { name, trees: [], laid: [], parts, cap: 0, matrix: null, stand: null, colour: null, turn: null, meshes: [], room(n) {
     if (n <= P.cap) return; P.laid.length = 0; P.cap = Math.max(8, P.cap); while (P.cap < n) P.cap *= 2;
     const list = size => new THREE.InstancedBufferAttribute(new Float32Array(P.cap * size), size).setUsage(THREE.DynamicDrawUsage);
-    P.matrix = list(16); P.stand = list(4); P.colour = list(3);
-    for (const o of P.meshes) { o.instanceMatrix = P.matrix; if (o.userData.crown) o.instanceColor = P.colour; o.geometry.setAttribute('stand', P.stand); }
+    P.matrix = list(16); P.stand = list(4); P.colour = list(3); P.turn = list(4);
+    for (const o of P.meshes) { o.instanceMatrix = P.matrix; if (o.userData.crown) { o.instanceColor = P.colour; o.geometry.setAttribute('turn', P.turn); } o.geometry.setAttribute('stand', P.stand); }
   } };
   for (const [geo, mat, depth, crown] of parts) {
     const o = new THREE.InstancedMesh(geo, mat, 0); o.name = `grown_${crown ? 'crown' : 'wood'}_${name}`; o.visible = o.frustumCulled = false; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
@@ -257,14 +257,14 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
   /** Write the places of `P.trees` and send them, unless the GPU has just these; how many of them bring their wood. `leafy`: a set in leaf. */
   function lay(P, leafy) {
     const n = P.trees.length; P.room(n); if (n > 1) P.trees.sort(order);
-    let wooded = 0, same = P.laid.length === n; const { matrix, colour, stand, laid } = P;
+    let wooded = 0, same = P.laid.length === n; const { matrix, colour, turn, stand, laid } = P;
     for (let i = 0; i < n; i++) {
       const t = P.trees[i], share = leafy ? t.inLeaf : t.inWood, a = stand.array; if (!leafy || !t.stripped) wooded++;
       if (same && laid[i] === t && a[i * 4 + 1] === Math.fround(share)) continue;
-      same = false; laid[i] = t; matrix.array.set(t.m, i * 16); colour.array.set(t.colour, i * 3);
+      same = false; laid[i] = t; matrix.array.set(t.m, i * 16); colour.array.set(t.leaf ?? t.colour, i * 3); turn.array.set(t.turn ?? STILL, i * 4);
       a[i * 4] = t.clear; a[i * 4 + 1] = share; a[i * 4 + 2] = t.sheds ? t.down : -1; a[i * 4 + 3] = t.crowd * airy;
     }
-    laid.length = n; if (!same) upload(renderer, leafy ? [matrix, stand, colour] : [matrix, stand], n);
+    laid.length = n; if (!same) upload(renderer, leafy ? [matrix, stand, colour, turn] : [matrix, stand], n);
     for (const o of P.meshes) { o.count = o.userData.crown ? n : wooded; o.visible = o.count > 0; }
   }
   function end() {

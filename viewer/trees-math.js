@@ -124,6 +124,11 @@ export function rootedIn(t) {
   const { ground } = habitOf(t.name, t.age), h = t.h / (1 - ground), deep = h - t.h, base = [t.base[0], t.base[1] - deep, t.base[2]];
   return { ...t, h, base, trunkH: t.trunkH + deep, wide: t.wide * t.h / h, clear: clearOf(t.name, (t.c[1] - t.s[1] / 0.95 - base[1]) / h) };
 }
+const SUNK = 0.5; // metres: tools/web-export/town.py writes the ground so much lower
+/** The same for a tree of the land beyond: `shape` as farShape gives it, `row` its row of the atlas, `y` its height in far_trees.bin. Returns the shape with `y`, where its card stands. */
+export function farRooted(shape, { name, age }, y) {
+  const { ground } = habitOf(name, age), h = shape.h / (1 - ground); return { ...shape, h, wide: shape.wide * shape.h / h, y: y + SUNK - ground * h };
+}
 
 /**
  * Numbers per tree in the list that a published tile holds in place of tree meshes (scene extras `treeList`: { kinds, rows };

@@ -84,7 +84,7 @@ test('the far trees have trunks too, where their pictures stand, and none while 
   try {
     const look = { setWoods() {}, warm: () => Promise.resolve() }, scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look });
     assert.deepEqual(trees.trunksNear(0, 0, 50), []); trees.addFar(Float32Array.from([...Array(40)].flatMap((_, i) => [i * 20, 3, -30, 5, 18]))); for (let i = 0; i < 400 && !scene.getObjectByName('far_trees'); i++) await new Promise(r => setTimeout(r, 5));
-    const near = trees.trunksNear(200, -30, 30); assert.equal(near.length, 3); for (const [i, t] of near.entries()) { assert.ok(Math.hypot(t.x - (180 + i * 20), t.z + 30) < 2); assert.ok(t.r >= THIN && t.r < 1 && t.low === 2); }
+    const near = trees.trunksNear(200, -30, 30); assert.equal(near.length, 3); for (const [i, t] of near.entries()) { assert.ok(Math.hypot(t.x - (180 + i * 20), t.z + 30) < 2); assert.ok(t.r >= THIN && t.r < 1 && t.low < 2.5 && t.low > 0 && t.high > 6, "a body on the ground there, at 3.5 m, meets it"); }
     trees.visit([]); assert.deepEqual(trees.trunksNear(200, -30, 30), []);
   } finally { globalThis.fetch = files; }
 });
