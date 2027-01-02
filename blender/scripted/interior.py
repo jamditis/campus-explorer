@@ -4,7 +4,8 @@ A shut door is a wood leaf in a maroon frame; an open one too, or glass in a fra
 `"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
 gets a dark base where its walls and piers meet the floor, one with `"skirting": "#8f8c87"` a base
 of that colour, `"skirting_height"` metres high. `"door_paint": "#565652"` paints a floor's shut and
-wooden doors and their frames. `"bar_paint"` is the colour of the posts and rails of its glass walls and glass doors.
+wooden doors and their frames. `"bar_paint"` is the colour of the posts and rails of its glass
+walls and glass doors.
 `rails` are glass guards (handrail.py),
 `writing` words on the walls (writing.py), `swing_doors` doors that open for the walker as an
 entrance's do.

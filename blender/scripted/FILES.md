@@ -29,7 +29,7 @@ room list.
 | `clocks/dial.py`, `clocks/model.py` | Dials and hands of the tower clocks as flat shapes (pure, tested), and the build of each hand as an object of its own |
 | `rooms.py`, `interior.py` | Interiors from floor plans: partitions with door openings, glass walls and doors, slabs, ceilings, room numbers (pure part tested) |
 | `writing.py`, `handrail.py` | Words on an inside wall (capitals, or somebody's own hand from a file) and glass guards along a stair (pure, tested) |
-| `fitout.py`, `office.py`, `lounge.py`, `room_fittings.py`, `rounded.py`, `screen_map.py`, `auditorium.py`, `broadcast.py` | Furniture of a floor from its `fitout` list, what stands in an office and in the college's lounge, what is fixed to a room's ceiling and walls, round and bent pieces, the map on its screens, a hall with fanned seats, a stage and a screen, and what a radio or podcast studio has on its desks, as boxes (pure, tested) |
+| `fitout.py`, `office.py`, `lounge.py`, `library.py`, `room_fittings.py`, `rounded.py`, `screen_map.py`, `auditorium.py`, `broadcast.py` | Furniture of a floor from its `fitout` list, what stands in an office and in the college's lounge, the shelves, pods and carrels of the library, what is fixed to a room's ceiling and walls, round and bent pieces, the map on its screens, a hall with fanned seats, a stage and a screen, and what a radio or podcast studio has on its desks, as boxes (pure, tested) |
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
 | `edge.py` | Samples the ground of the published tiles along an area's footprint, so that the new ground meets it flush |
