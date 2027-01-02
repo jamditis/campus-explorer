@@ -250,12 +250,12 @@ node leaves.mjs "$S" | tail -1
 # have no use for it, for no joint shows at their distance
 node walk_ways.mjs "$S" "$OUT/viewer/paths.json"
 # 4d3. points that the cuts of the ground left twice, alike to the last bit, become one (one_point.mjs); no triangle changes
-node one_point.mjs "$S" "$S/lite"
+printf '%s\0' "$S"/*.glb "$S"/lite/*.glb | each_core node one_point.mjs
 # 4e. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)
 node inst_filter.mjs "$S"/*.glb | tail -1
 # 4f. positions on a grid of 2^-11 m (pos_grid.mjs): a quarter fewer bytes to download, no point moves over 0.25 mm
-node pos_grid.mjs "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
+printf '%s\0' "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb | each_core node pos_grid.mjs
 # 4g. no wire or rail on a grid coarser than half its thickness (lines.mjs): it would be a blade here and gone there
 node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 # and the viewer finds the far land in both versions of the file that holds it
