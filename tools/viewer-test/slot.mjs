@@ -170,12 +170,12 @@ function makeFolder(d) { const mask = process.umask(0); try { mkdirSync(d, { mod
 const SLICE = 'workers.slice', SYSTEMD = ['org.freedesktop.systemd1', '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager'];
 /**
  * Puts this process, with all that it starts from now on, in a scope of its own in `workers.slice`, as `systemd-run --user --scope --slice=workers.slice` does. That slice holds the limits for all workers of a
- * shared Linux machine, and its pause. A script that another machine started over ssh stands outside of it. Says whether it is in there; where the slice does not exist nothing happens.
+ * shared Linux machine, and its pause. A script that another machine started over ssh stands outside of it. The name begins as that of the scope which Chrome makes for itself, so the machine's limit for one browser holds for it; Chrome stays in it (lib.mjs `chromeOptions`). Says whether it is in there; where the slice does not exist nothing happens.
  */
 export async function joinWorkers({ group = () => readFileSync('/proc/self/cgroup', 'utf8'), slice = `/sys/fs/cgroup/user.slice/user-${process.getuid?.()}.slice/user@${process.getuid?.()}.service/${SLICE}`, call = (...a) => execFileSync('busctl', a, { stdio: 'ignore', timeout: 5000, env: { ...process.env, XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR || `/run/user/${process.getuid()}` } }) } = {}) {
   const inside = () => { try { return group().includes(`/${SLICE}/`); } catch { return false; } };
   if (inside()) return true; if (!existsSync(slice)) return false;
-  try { call('--user', 'call', ...SYSTEMD, 'StartTransientUnit', 'ssa(sv)a(sa(sv))', `pictures-${process.pid}-${Date.now()}.scope`, 'fail', '3', 'PIDs', 'au', '1', String(process.pid), 'Slice', 's', SLICE, 'CollectMode', 's', 'inactive-or-failed', '0'); } catch { return false; }
+  try { call('--user', 'call', ...SYSTEMD, 'StartTransientUnit', 'ssa(sv)a(sa(sv))', `app-com.google.Chrome-pictures-${process.pid}-${Date.now()}.scope`, 'fail', '3', 'PIDs', 'au', '1', String(process.pid), 'Slice', 's', SLICE, 'CollectMode', 's', 'inactive-or-failed', '0'); } catch { return false; }
   for (let i = 0; i < 100 && !inside(); i++) await new Promise(f => setTimeout(f, 20)); // systemd answers before it has moved the process
   return inside();
 }
