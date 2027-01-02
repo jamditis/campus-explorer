@@ -498,6 +498,7 @@ body.shoot>:not(#viewer){display:none!important}
   body:has(#sky:not([hidden])) :is(.hud,.nav-marker){visibility:hidden}
 }
 @media (max-width:700px) and (min-height:521px){
+  .hud-map{--size:130px}
   /* what a walker can do here, and when the next train comes, stand over the place of the stick and its hint */
   :is(.ride-board,#ride-near,#card-near){bottom:calc(236px + env(safe-area-inset-bottom))}
   body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
