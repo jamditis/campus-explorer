@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { createFirstDraw } from './first-draw.js';
+import { drawUnderCover } from './first-draw-math.js';
 import { kindOf } from './labels-math.js';
 import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
@@ -135,10 +137,11 @@ export function createUI(app) {
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const drawn = drawUnderCover(app, createFirstDraw(app));
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   // a walker who has no ground yet, or whose walk has not begun, has no view: the camera is still where the view from above or the start left it
   const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
-  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
