@@ -145,6 +145,7 @@ export function createLanding(app) {
     const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null;
     const ok = await player.teleport(x, z, floor, { outside: async () => { if (floor !== null) return null; await bring(); return to = spot(x, z, null, { pressed: true }); } });
     if (ok && to?.face) player.faceToward(to.face.x, to.face.z);
+    if (ok === false) app.toast('Nothing to stand on there');
     return ok;
   }
   /** Where follow me stands for a fix at (x, z): right there, or before the building there, on the side taken before (`prev.side`) while the other is not much nearer (keepAim). */
