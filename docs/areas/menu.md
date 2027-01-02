@@ -28,6 +28,27 @@ How the menu, its controls, the hint of the move stick and the things that come 
 
 `viewer/input.js` shows the buttons (Jump on foot; Fly up and Fly down in flight) while a finger steers. A device whose first pointer is a finger has them before the first touch; a key or a mouse puts them away, a touch brings them back.
 
+A finger that looks round takes the view with it, on foot and in flight, as in the view from above. The two buttons of a flight have 0.4 of its speed (`RISE` in `viewer/player.js`).
+
+## A tap on foot
+
+`viewer/stroll.js` (the steps in `viewer/stroll-math.js`) walks to what a finger taps: none, going, turning.
+
+```mermaid
+stateDiagram-v2
+  [*] --> none
+  none --> going: a tap on the view, on foot, with the menu and the weather closed; the spot is the ground, 0.9 m before a wall or a thing, or 1.2 m before the card that the walker has noticed when the finger is within 44 pixels of it
+  going --> none: there, or 0.5 s without getting 0.2 m nearer; the next touch, the stick, a key, another mode or place, a card picked up
+  going --> turning: there, before a card
+  turning --> none: the view is on the card
+```
+
+- It goes 60 m at the most, and runs while the spot is more than 9 m away, until 4 m before it. The view comes round on the way, unless the visitor turns it.
+- `input.steer` is its place in the frame: it moves the walker by the same intent as the stick, so walls, doors and stairs count. It does not teach the stick (`input.sticks`, `viewer/stick-hint.js`).
+- The statues of Street Crossing and the Red Hawk tell their name (`NAMES`, by the name of the part in the model).
+- A ring (`.tap-dot`) shows where the finger was.
+
+
 ## The credit
 
 `#credit` names the sources of the map. On a phone it stands at the top, centered, for five seconds after the first view or until the first touch of the view; then it is at the foot of the menu. While it stands there, `.out-top` has room for it, and the map and the messages follow through `--out-end`. On a computer it stands at the bottom right.

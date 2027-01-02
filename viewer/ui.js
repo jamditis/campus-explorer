@@ -12,6 +12,7 @@ import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
 import { createSkyBar, fmtTime } from './sky-bar.js';
 import { createStickHint } from './stick-hint.js';
+import { createStroll } from './stroll.js';
 import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
 import { bring } from './fetching.js';
@@ -499,7 +500,8 @@ export function createUI(app) {
   layout(); narrow.addEventListener('change', layout); showCall();
 
   // ---- the hint of the move stick, while the view is all there is ----
-  createStickHint(app, () => app.covered || waiting || !!app.view.owner || app.gliding || app.travelling || sky.open || !card.hidden || !welcome.hidden || !$('info').hidden || !!document.querySelector('dialog[open]'));
+  const busy = () => app.covered || waiting || !!app.view.owner || app.gliding || app.travelling || sky.open || !card.hidden || !welcome.hidden || !$('info').hidden || !!document.querySelector('dialog[open]');
+  createStickHint(app, busy); createStroll(app, busy);
 
   // ---- info: the credits, the position, the drawing stats and notes on the model, from the last line of the card ----
   // The short credit shows on load (a phone: at the top, over the button of the menu) and folds into the card on the first touch of the view, or five seconds

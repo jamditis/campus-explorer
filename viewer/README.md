@@ -88,6 +88,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `flier.js` | The character that flies through a shot of the film |
 | `avatar.js`, `screech.js`, `footing-math.js` | The character of third person; what only Screech does; shadow and patch under the feet |
 | `input.js`, `stick-hint.js` | Keys, mouse, touch, gamepad; the hint of the move stick |
+| `stroll.js` | A tap on foot walks there, on a phone; the statues that tell their name |
 | `doors.js` | Entrance doors that open for a walker |
 | `follow.js`, `sensorlog.js` | Follow me by GPS and compass (the position never leaves the device); `?sensors=1` keeps the raw values |
 | `camera.js`, `pose-math.js`, `view-owner.js` | Camera moves; where a move to a place ends; the one owner of the view |
