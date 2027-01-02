@@ -814,12 +814,12 @@ export function createWorld(app, prepare, release = () => {}) {
     let best = null; for (const box of gaps.values()) { const d = box.containsPoint(ray.origin) ? 0 : ray.intersectBox(box, _p)?.distanceTo(ray.origin) ?? Infinity; if (d < far) { far = d; best = box; } }
     return best?.getCenter(new THREE.Vector3()) ?? null;
   }
-  /** The squares of a town that `ray` enters before `far()` and whose points are out come back, one after the other, `again()` after each: false when one does not. */
-  async function closeGaps(ray, far, again) { for (let gap, more = false; (gap = gapOn(ray, far())); more = true) { if (!await bringRound(gap.x, gap.z, 0, more)) return false; again(); } return true; }
+  /** The squares of a town that `ray` enters before `far()` and whose points are out come back, one after the other, `again()` after each: false when one does not, null when the visitor leaves the town. */
+  async function closeGaps(ray, far, again) { for (let gap, more = false; (gap = gapOn(ray, far())); more = true) { const ok = await bringRound(gap.x, gap.z, 0, more); if (!ok) return ok; again(); } return true; }
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
   /** The same, after what the ray could miss in a town is back in the page; false when that does not come. */
   async function pickSure(clientX, clientY) {
-    const caster = rayAt(clientX, clientY); let hit = firstOn(caster); return await closeGaps(caster.ray, () => hit?.distance ?? PICK_M, () => { hit = firstOn(caster); }) ? hit : false;
+    const caster = rayAt(clientX, clientY); let hit = firstOn(caster); const ok = await closeGaps(caster.ray, () => hit?.distance ?? PICK_M, () => { hit = firstOn(caster); }); return ok ? hit : ok;
   }
   /**
    * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over
@@ -967,7 +967,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Whether every tile over (x, z) is in, not only settled after failing. */
   const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
   const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
-  /** Ask by name for all that a walker meets within `r` metres of (x, z), in a town: a promise of true when its walls and ground are in the page, of false when they cannot come (town-squares.js bring). On the campus a walk waits for its tile (isLoaded). */
+  /** Ask by name for all that a walker meets within `r` metres of (x, z), in a town: a promise of true when its walls and ground are in the page, of false when they cannot come, of null when the visitor leaves the town (town-squares.js bring). On the campus a walk waits for its tile (isLoaded). */
   const bringRound = async (x, z, r = 0, more = false) => guest?.squares?.bring(x, z, r, { offline: () => globalThis.navigator?.onLine === false, more }) ?? true;
   function prioritize(x, z) {
     if (guest) { guest.squares?.prioritize(x, z); return; }
@@ -1088,7 +1088,7 @@ export function createWorld(app, prepare, release = () => {}) {
     /** `root` of the guest goes for good. */
     dropGuest(root) { this.lendGuest(root); gaps.delete(root); },
     clearGuest() {
-      solids = campusSolids ?? solids; campusSolids = guest = null; gaps.clear(); changes++;
+      const left = guest?.squares; solids = campusSolids ?? solids; campusSolids = guest = null; gaps.clear(); changes++; left?.end?.(); // who waits for a square of it goes on
     },
     /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
     addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },

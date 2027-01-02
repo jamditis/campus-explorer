@@ -11,23 +11,25 @@ export const WALLS = 240, LET = 280, TRIES = 2; // metres from the visitor, on a
  * (world.js): a square that never came and failed SETTLE_FAILS times in a row counts as loaded for one who waits, and is still asked for. A spot outside every square has nothing to wait for. A `wide` one, the far country, covers no spot and is near everywhere.
  */
 export function createSquares(list, off, now = () => performance.now()) {
-  const all = new Map(list.map(s => [s, { state: 'queued', stands: false, fails: 0, due: -Infinity, asked: 0, want: 0 }])), waits = new Set(); let asks = 0, want = 0, wake = () => {}; // asked: the number of the last ask by name, 0 without one; want: that of the last errand (a walk, a measured point) that needs it: its squares do not lend until the next one begins
-  const within = (x, z, r) => list.filter(s => !s.wide && off(s, x, z) <= r), over = (x, z) => within(x, z, 0).map(s => all.get(s)), ready = s => s.state === 'ready', given = s => !s.stands && s.fails >= SETTLE_FAILS, tell = () => { for (const look of [...waits]) look(); };
+  const all = new Map(list.map(s => [s, { state: 'queued', stands: false, fails: 0, due: -Infinity, asked: 0, want: 0 }])), waits = new Set(); let asks = 0, want = 0, over = false, wake = () => {}; // asked: the number of the last ask by name, 0 without one; want: that of the last errand (a walk, a measured point) that needs it: its squares do not lend until the next one begins
+  const within = (x, z, r) => list.filter(s => !s.wide && off(s, x, z) <= r), under = (x, z) => within(x, z, 0).map(s => all.get(s)), ready = s => s.state === 'ready', given = s => !s.stands && s.fails >= SETTLE_FAILS, tell = () => { for (const look of [...waits]) look(); };
   return {
-    isReady: (x, z) => over(x, z).every(ready), isLoaded: (x, z) => over(x, z).every(s => ready(s) || given(s)),
-    prioritize(x, z) { const out = over(x, z).filter(s => !ready(s)); if (!out.length) return; asks++; for (const s of out) Object.assign(s, { asked: asks, want }); wake(); },
+    isReady: (x, z) => under(x, z).every(ready), isLoaded: (x, z) => under(x, z).every(s => ready(s) || given(s)),
+    prioritize(x, z) { const out = under(x, z).filter(s => !ready(s)); if (!out.length) return; asks++; for (const s of out) Object.assign(s, { asked: asks, want }); wake(); },
     /**
      * The square under a spot, and those within `r` metres that are out, the nearest first, each tried at once: a promise of true when they are ready (or given up, where only plain ground stands), of false when one of them
-     * fails while the device is `offline()`, or one that is out TRIES times. One beside the spot that never came is not waited for. `more`: the same errand as the last.
+     * fails while the device is `offline()`, or one that is out TRIES times, and of null when the town is left (`end`). One beside the spot that never came is not waited for. `more`: the same errand as the last.
      */
     bring(x, z, r = 0, { offline = () => false, more = false } = {}) {
       if (!more) want++; for (const s of within(x, z, r)) all.get(s).want = want;
       const out = within(x, z, r).sort((a, b) => off(b, x, z) - off(a, x, z)).filter(q => off(q, x, z) === 0 || all.get(q).stands).map(s => all.get(s)).filter(s => !ready(s)), was = new Map(out.map(s => [s, s.fails])); for (const s of out) { s.asked = ++asks; s.due = -Infinity; }
       return new Promise(done => {
-        const look = () => { const lost = out.some(s => { const n = s.fails - was.get(s); return n > 0 && offline() || n >= TRIES && s.stands; }); if (lost || out.every(s => ready(s) || given(s))) { waits.delete(look); done(!lost); } };
+        const look = () => { if (over) { waits.delete(look); done(null); return; } const lost = out.some(s => { const n = s.fails - was.get(s); return n > 0 && offline() || n >= TRIES && s.stands; }); if (lost || out.every(s => ready(s) || given(s))) { waits.delete(look); done(!lost); } };
         waits.add(look); look(); if (waits.has(look)) wake();
       });
     },
+    /** The visitor has left the town: nobody waits for it any longer. */
+    end() { over = true; tell(); },
     /** `f` runs at each ask by name. */
     onAsk(f) { wake = f; },
     /** The next square to bring for a visitor at `eye`, which is 'loading' from now on: first one that someone waits for, the last ask before the others, then the nearest within `reach` metres; one that is out, within WALLS. Null when none is due. */

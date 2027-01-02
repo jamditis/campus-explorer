@@ -24,7 +24,7 @@ function page(place = null) {
   const app = {
     route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips,
     landing: { async bring() {}, stands: () => true, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
-    world: { groundsAt: () => [40], groundAt: () => 40, topAt: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
+    world: { isReady: () => true, groundsAt: () => [40], groundAt: () => 40, topAt: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
     player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z) { this.position.set(x, 40, z); return true; } },
     on(k, f) { (heard.get(k) ?? heard.set(k, []).get(k)).push(f); }, emit(k, d = {}) { for (const f of heard.get(k) ?? []) f(d); },
     async setMode(mode, { at }) { app.state.mode = mode; app.player.position.set(at.x, 40, at.z); },
@@ -67,6 +67,14 @@ test('a spot that does not load is asked for at each fix, and the visitor is tol
   await app.follow.start(); for (let i = 0; i < 3; i++) await fix(-21, 7385); assert.deepEqual(quiet, [false, true, true]); assert.equal(app.player.guide, null);
   there = true; await fix(-21, 7385); assert.ok(app.player.guide, 'it goes on when the spot is in');
   there = false; app.follow.stop(); await app.follow.start(); await fix(-21, 7385); assert.equal(quiet.at(-1), false, 'a new start says it again');
+});
+
+test('a later fix where the ground of the town has left the page keeps the walker until it is back', async () => {
+  const { app, fix } = page('bloomfield'), at = [-21, 6985], out = (x, z) => !there && Math.hypot(x - at[0], z - at[1]) < 90; let there = true, asks = 0;
+  app.world.isReady = (x, z) => !out(x, z); app.world.groundsAt = (x, z) => (out(x, z) ? [] : [40]); app.player.teleport = async (x, z) => { asks++; if (out(x, z)) return null; app.player.position.set(x, 40, z); return true; };
+  await app.follow.start(); await fix(-21, 7385); there = false; for (let i = 0; i < 40; i++) await fix(...at); app.emit('frame', { dt: 0.016 });
+  assert.ok(asks > 1, 'it is asked for'); assert.ok(app.player.guide.z > at[1] + 90, 'the walker is not led into it');
+  there = true; await fix(...at); app.emit('frame', { dt: 0.016 }); assert.ok(Math.hypot(app.player.position.x - at[0], app.player.position.z - at[1]) < 5);
 });
 
 test('far from both places, or with a weak fix, no place is offered', async () => {

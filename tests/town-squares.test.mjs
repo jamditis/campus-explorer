@@ -96,6 +96,11 @@ test('an errand to a place that does not come ends: at once without a network, e
   for (const x of [0, 160]) { said = undefined; s.bring(x, 0, 0, { offline: () => true }).then(ok => { said = ok; }); fail(); await settle(); assert.equal(said, false, `at ${x}`); }
 });
 
+test('who waits for a square is let go when the visitor leaves the town', async () => {
+  const [a] = row(1), s = createSquares([a], on, () => 0); let said; s.came(a); s.lend(a); s.bring(0, 0).then(ok => { said = ok; }); assert.equal(s.next(EYE), a); await settle(); assert.equal(said, undefined);
+  s.end(); await settle(); assert.equal(said, null); assert.equal(await s.bring(0, 0), null);
+});
+
 test('after a lost graphics context what was out comes whole again, also when its points were on their way', () => quiet(async () => {
   const list = row(4), s = createSquares(list, on, () => 0), put = []; for (const q of list) s.came(q); s.lend(list[2]); s.lend(list[3]); let give; const c = lines(s, { eye: () => ({ x: 320, z: 0 }), load: f => new Promise(r => { give = () => r(f); }), points: r => put.push(r) });
   c.fill(); await settle(); assert.deepEqual(s.fell().map(q => q.file), ['2', '3']); assert.deepEqual(s.left.map(q => q.file), ['2', '3']); give(); await settle(); assert.deepEqual(put, []); assert.deepEqual(c.did, ['add 2']); give(); await settle(); assert.deepEqual(c.did, ['add 2', 'add 3']); assert.deepEqual(s.left, []);

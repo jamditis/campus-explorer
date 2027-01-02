@@ -238,9 +238,9 @@ export function createPlayer(app) {
   const openLand = (x, z) => { const top = world.topAt(x, z); return top && TOWN_LAND.test(top.name) ? top.y : null; };
   /** A part of a town that left the page does not come back: the visitor is told why they stay. */
   function sayMissing() { app.toast(globalThis.navigator?.onLine === false ? 'You are offline, and that place is not on this device.' : 'That place did not load. Try again.'); }
-  /** What a walk at (x, z) needs of a town is in the page; `look`: also for a place to stand near there. False, and the visitor is told, when it does not come: then nobody goes there. */
+  /** What a walk at (x, z) needs of a town is in the page; `look`: also for a place to stand near there. False, and the visitor is told, when it does not come, and null when they leave the town: then nobody goes there. */
   async function bringHere(x, z, look = false, quiet = false) {
-    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M); if (!ok && !quiet) sayMissing(); return ok;
+    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M); if (ok === false && !quiet) sayMissing(); return ok;
   }
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.

@@ -399,7 +399,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   if (mode === 'walk' && app.away && from !== 'walk') { // in a town what the visitor will stand on has to be in the page first: else the view stays as it is
     met = !at && from === 'orbit' && !landing.here(controls.target) ? await app.world.pickSure(...middle()) : null; if (met === false && ask === app.modeAsk) { app.player.sayMissing(); return; }
     const to = at ?? met?.point ?? (from === 'orbit' ? controls.target : camera.position);
-    if (ask !== app.modeAsk || !await app.player.bringHere(to.x, to.z, true) || ask !== app.modeAsk) return;
+    if (ask !== app.modeAsk || !app.away || !await app.player.bringHere(to.x, to.z, true) || ask !== app.modeAsk) return;
   }
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
