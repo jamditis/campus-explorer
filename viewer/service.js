@@ -99,7 +99,7 @@ export function trainSoon(service, clock, live = null) {
   return !n ? '' : n.wait < 1 ? 'now' : n.wait < 60 ? `${n.wait} min` : n.days > 0 ? DAYS[(clock.day + n.days) % 7].slice(0, 3) : clockText(n.clock).slice(0, -3); // no AM or PM: the line behind the button has it
 }
 
-/** The panel's line for the next train at the station, or the one a walker on the platform of `stop` reads; '' when none is known. */
+/** The menu's line for the next train at the station, or the one a walker on the platform of `stop` reads; '' when none is known. */
 export function trainRow(service, clock, live = null, stop) {
   const n = nextTrain(service, clock, live, stop);
   if (!n) return '';

@@ -12,20 +12,14 @@ import { volumeAt, floorAt, roomHere } from './rooms-math.js';
  * Builds the destination picker. Returns { go(place), clear(), pick(), get current }. Emits `route` with { route, place,
  * stepFree, again } or null; `again`: the same walk by a new way, because the walker left the old one.
  */
-export function createRoute(app) {
+export function createRoute(app, { picked }) {
   const { player } = app;
-  const box = document.querySelector('.follow') ?? document.getElementById('overlay');
-  const open = document.createElement('button');
-  open.type = 'button'; open.className = 'follow-btn route-open'; open.setAttribute('aria-expanded', 'false');
-  open.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4h10l-1.5 3.5L15 11H7v10z"/></svg><span class="follow-main">Go to a place</span>';
-  open.setAttribute('aria-label', 'Go to a place');
-  const pick = document.createElement('div'); pick.className = 'route-pick'; pick.hidden = true;
-  pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Address, building or room" autocomplete="off" spellcheck="false" aria-label="Where to">
-    <button type="button" class="route-close" aria-label="Close">×</button></div>
+  const pick = document.createElement('div'); pick.className = 'route-pick';
+  pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Address, building or room" autocomplete="off" spellcheck="false" aria-label="Where to"></div>
     <label class="route-free"><input type="checkbox" class="route-stepfree"> Step-free</label>
     <ul class="route-results" role="listbox" aria-label="Places"></ul>`;
   const card = document.createElement('div'); card.className = 'route-card'; card.hidden = true; card.setAttribute('aria-live', 'polite');
-  box.append(open, pick, card);
+  document.getElementById('menu-way').append(pick);
   const input = pick.querySelector('.route-search'), list = pick.querySelector('.route-results'), free = pick.querySelector('.route-stepfree');
 
   const maps = new Map(); // the place shown (app.away) -> its paths: { graph, unblocked, loading }
@@ -48,12 +42,11 @@ export function createRoute(app) {
   const loadIndoor = () => indoorLoading ??= fetch('./viewer/indoor.json').then(r => r.json()).then(j => (indoor = parseIndoor(j)))
     .catch(() => { indoorLoading = null; return (indoor = null); });
 
-  function showPick(on) {
-    pick.hidden = !on; open.setAttribute('aria-expanded', on);
-    if (on) { loadGraph(); app.finder.load().then(() => { if (!pick.hidden && input.value) offer(); }); input.value = ''; offer(); if (document.pointerLockElement) document.exitPointerLock(); input.focus(); }
-  }
-  open.onclick = () => showPick(pick.hidden);
-  pick.querySelector('.route-close').onclick = () => showPick(false);
+  // Directions in the menu opens the picker in the card
+  app.on('menu:page', ({ id }) => {
+    if (id !== 'way') return;
+    loadGraph(); app.finder.load().then(() => { if (input.value) offer(); }); input.value = ''; offer(); input.focus();
+  });
   // with nothing typed: where the last walks went, then the places most people look for, nearest first
   let last = [];
   function offer() {
@@ -66,14 +59,13 @@ export function createRoute(app) {
       const b = document.createElement('button'); b.type = 'button';
       const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far');
       b.append(text(place.name), far);
-      b.onclick = () => { showPick(false); go(place); };
+      b.onclick = () => { picked(); app.walkTo(place); }; // from above or in flight the walk begins first
       li.append(b); return li;
     }));
   }
   input.oninput = offer;
   // the arrows step through the list and back to the box; Enter in the box takes the first (not one of the near names: they are guesses)
   pick.onkeydown = e => {
-    if (e.key === 'Escape') { showPick(false); open.focus(); return; }
     if (e.key === 'Enter' && e.target === input) { if (!list.querySelector('.route-none')) list.querySelector('button')?.click(); e.preventDefault(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.stopPropagation(); // the arrows walk too (viewer/input.js), also with a button in focus
@@ -151,9 +143,9 @@ export function createRoute(app) {
   }
 
   app.on('away', ({ place }) => { // the paths and the names there are others, and the town's search has no rooms
-    showPick(false); clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
+    clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
   });
-  app.on('mode', ({ mode }) => { if (mode !== 'walk') { showPick(false); clear(); } });
+  app.on('mode', ({ mode }) => { if (mode !== 'walk') clear(); });
 
-  return { go, clear, pick: () => showPick(pick.hidden), get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
+  return { go, clear, card, get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
 }
