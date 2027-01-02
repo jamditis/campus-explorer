@@ -8,6 +8,8 @@ import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
 export const SPEED = 21, VIEW_S = 5, ARRIVE_S = 2.2; // m/s, and seconds
 const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.25], OPEN = [1.1, 1.85], WALK = [1.3, 2.2]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
+/** The way out of a real place, in seconds: the eye goes in at the doors, they close, the place goes behind plain light, the train pulls out, and the land stands in the windows until LEAVE_S. */
+export const LEAVE_S = 4.2; const BACK_IN = [0, 1.1], SHUT = [0.7, 1.5], HIDE = [1.5, 1.85], DIM = [1.85, 2.9], PULL = [1.6, 2.6]; // PULL: when it begins to roll, and for how long it gets faster
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
 const SEA = -0.9; // the ground beside the railway, under the top of the rails
@@ -30,6 +32,13 @@ export function gone(ms, from = Infinity) {
   const s = Math.min(ms, from) / 1000 * SPEED, t = Math.min(1, Math.max(0, (ms - from) / 1000 / BRAKE_S));
   return s + SPEED * BRAKE_S * (t - t * t * t + t * t * t * t / 2); // the speed falls as 1 - 3t^2 + 2t^3
 }
+
+/** The ride `ms` after a train began to stand at a real place with open doors: [0 to 1 of the plain light, how clear it is, the doors, how far out the eye is], and the metres gone. */
+export function leaves(ms) {
+  const t = ms / 1000, left = ([a, b]) => 1 - smooth(a, b, t), u = Math.min(1, Math.max(0, (t - PULL[0]) / PULL[1]));
+  return { bright: left(DIM), clear: left(HIDE), open: left(SHUT), walk: left(BACK_IN), metres: u < 1 ? SPEED * PULL[1] * (u * u * u - u * u * u * u / 2) : SPEED * (t - LAG) };
+}
+const LAG = PULL[0] + PULL[1] / 2; // the seconds that the start costs
 
 const PALETTE = {
   day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], grey: ['#7f868d', '#b4babf', '#c3c8cc'], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
@@ -364,11 +373,14 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
     if (open !== opened) openDoors(opened = open);
     renderer.render(scene, camera);
   }
-  let stale = true, opened = -1, last = 0, stop = null; // stop: { from (ms), go: when the place behind the canvas may show (ms, null: not yet), done() }
+  let stale = true, opened = -1, last = 0, leaving = false, stop = null; // stop: { from (ms), go: when the place behind the canvas may show (ms, null: not yet), done() }
+  const clock = () => last - (leaving ? LAG * 1000 : 0); // of the land, in ms
   function draw(ms) {
     const step = Math.max(0, ms - last) / 2000; last = ms; if (grey !== grown) cloudy(grey + Math.min(step, Math.max(-step, grown - grey))); // from clear to overcast in 2 s
     if (calm) { if (stale) { stale = false; picture(0, 3, 30); } return; }
-    if (!stop) { picture(...viewAt(ms), gone(ms)); return; }
+    if (leaving && ms < LEAVE_S * 1000) { const { metres, ...how } = leaves(ms); picture(INSIDE, ms / 1000, metres, how); return; }
+    if (leaving) ms -= LAG * 1000;
+    if (!stop) { picture(...viewAt(leaving ? ms - (LEAVE_S - LAG) * 1000 : ms), gone(ms)); return; }
     const t = (ms - stop.from) / 1000, late = stop.go === null ? Infinity : Math.max(0, (stop.go - stop.from) / 1000 - CLEAR[0]), seen = Math.max(0, t - late); // late: how long the plain light stood in the windows
     const part = ([a, b]) => smooth(a, b, t), after = ([a, b]) => smooth(a, b, seen);
     picture(INSIDE, t, gone(ms, stop.from), { bright: part(LIGHT), clear: after(CLEAR), open: after(OPEN), walk: after(WALK) });
@@ -376,12 +388,14 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   }
   /** Another cloud cover, 0 to 1: at once before the first picture, over 2 s in front of a visitor. */
   function relight({ cloud }) { grown = share(cloud); if (calm || !last) { cloudy(grown); stale = true; } }
+  /** Before the first picture: the ride begins at open doors with the page behind the canvas outside them, and they close on it. */
+  function depart() { leaving = !calm; }
   /** The train brakes and the land outside goes to plain light, which stays in the windows until arrive(). */
-  function brake() { if (!calm && !stop) { stop = { from: last, go: null }; stop.opened = new Promise(done => { stop.done = done; }); } }
+  function brake() { if (!calm && !stop) { stop = { from: clock(), go: null }; stop.opened = new Promise(done => { stop.done = done; }); } }
   /** The train brakes, if it has not yet, the land outside goes to plain light and then clear, so that the page behind the canvas shows through the windows, the doors open and the eye goes out. At the end the whole canvas is clear. `draw` has to go on until then. */
   function arrive() {
     if (calm) return Promise.resolve(); // the still picture stays
-    brake(); stop.go ??= last;
+    brake(); stop.go ??= clock();
     return stop.opened;
   }
   function dispose() {
@@ -395,5 +409,5 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   await renderer.compileAsync(scene, camera);
   VIEWS.forEach((_, v) => picture(v, 0, 0));
   stale = true; draw(0);
-  return { draw, resize, relight, brake, arrive, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
+  return { draw, resize, relight, depart, brake, arrive, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
 }

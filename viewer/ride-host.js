@@ -31,7 +31,7 @@ export function createRide(app, { box }) {
   return {
     ready, calm, dark: light.dark, playing: false,
     /** The train comes over the loading screen. */
-    play() { if (over || this.playing) return; this.playing = true; send?.('play'); run?.play(); canvas.classList.add('on'); },
+    play({ leave = false } = {}) { if (over || this.playing) return; this.playing = true; send?.('play', { leave }); run?.play({ leave }); canvas.classList.add('on'); },
     /** The cloud cover of the place, 0 to 1. */
     relight(cloud) { send?.('relight', { cloud }); run?.relight({ cloud }); },
     /** It brakes, with plain light in its windows, until arrive(). */

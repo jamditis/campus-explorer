@@ -8,7 +8,8 @@ export function createRun(loop, { frame = f => requestAnimationFrame(f), now = (
     last = t; loop.draw(t - from); frame(next);
   }
   return {
-    play() { if (on) return; on = true; from = now(); last = 0; next(); },
+    /** `leave`: from open doors, which close on what lies behind the canvas. */
+    play({ leave = false } = {}) { if (on) return; on = true; if (leave) loop.depart(); from = now(); last = 0; next(); },
     resize({ width, height, dpr }) { loop.resize(width, height, dpr); },
     relight(how) { loop.relight(how); },
     brake() { loop.brake(); },

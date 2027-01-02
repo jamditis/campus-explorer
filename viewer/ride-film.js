@@ -7,7 +7,7 @@ import { createStory } from './ride-story.js';
 const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
 const STILL_PX = 1600; // the picture on top is at most so wide
 const READY_MS = 3000; // ms: how long the view stays for a train that gets ready; then its last picture, until the train comes or the place stands
-const RIDE_MS = 4000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
+const RIDE_MS = 6000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
 
 export function createRideFilm(app, { createRide } = host) {
   const { camera, controls } = app, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +81,7 @@ export function createRideFilm(app, { createRide } = host) {
     try {
       later(BACK_MS, () => show(backBtn, true));
       let aboard; ride ??= createRide(app, { box: track }); ride.ready.then(ok => { aboard = ok; nudge?.(); });
-      const board = async () => { ride.play(); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
+      const board = async () => { ride.play({ leave: true }); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
       for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
       if (went && !over && aboard) await board();
       else if (went && !over) { hold(); later(STORY_MS, story.run); show(backBtn, !done); if (!calm) still.classList.add('drift'); }
