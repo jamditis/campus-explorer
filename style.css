@@ -400,7 +400,7 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .hud-compass{display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 16px 3px 6px;border-radius:999px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 .hud-compass:hover{background:rgba(20,22,26,.96)}
-.hud-map-view:focus-visible,.hud-map-close:focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}
+:is(.hud-map-view,.hud-map-north,.hud-map-close):focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}
 .hud-dial{display:block;width:32px;height:32px;flex:none}
 .hud-dial svg{display:block;width:100%;height:100%}
 .hud-dial-ring{fill:#fff;stroke:var(--line);stroke-width:1.5}
@@ -417,6 +417,8 @@ body.shoot>:not(#viewer){display:none!important}
 .hud[data-light=night] .hud-wedge{fill:#fff;fill-opacity:.2}
 .hud[data-light=night] .hud-arrow{fill:#ff7a73;stroke:#0a0d11}
 /* 44 px to tap, its middle 22 px off the circle on the way to the upper right (--across, --up: that way's cosine and sine), so it covers nothing of the map; the disc that shows is smaller */
+/* the N on the rim turns the view north: a target of 44 pixels over it, with no drawing of its own */
+.hud-map-north{position:absolute;left:-22px;top:-22px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .hud-map-close{--across:.7071;--up:.7071;isolation:isolate;position:absolute;left:calc(var(--size)/2 - 25px + (var(--size)/2 + 22px)*var(--across));top:calc(var(--size)/2 - 25px - (var(--size)/2 + 22px)*var(--up));width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);font:18px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 .hud-map-close::before{content:"";position:absolute;inset:8px;z-index:-1;border:1px solid var(--line);border-radius:50%;background:#fff;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
 .hud-map-close:hover::before{border-color:var(--muted)}

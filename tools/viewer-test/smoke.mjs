@@ -738,6 +738,8 @@ try {
         await p.evaluate(() => document.getElementById('do-map').click());
         await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('do-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
       }
+      await p.evaluate(() => { const q = window.__campus.app.player; q.yaw += 2; q.refresh(); window.__campus.app.invalidate(); }); await p.click('.hud-map-north');
+      assert.ok(await p.evaluate(() => Math.cos(window.__campus.app.heading() * Math.PI / 180)) > 0.999, 'the N of the small map does not turn the view north');
       // nothing that stands on the view lies on another thing, here and in Bloomfield
       const clear = async place => { const { faults, seen } = await phoneBoxes(p); assert.deepEqual(faults, [], `${place}: what stands on the view of a phone`); assert.equal(seen.length, 10, `${place}: only ${seen} came out`); };
       await clear('Montclair');
