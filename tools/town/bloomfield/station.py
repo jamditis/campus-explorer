@@ -27,7 +27,7 @@ BLOCK = (-2.7, 5.7, -1.9, 9.8)
 RIDGE, HIGH = 6.6, 51.7
 SHELTER = (1.0, 25.0, -23.2, -16.1)
 
-WALL = ("concrete", "station_aggregate", "#8a8276")  # raw, its dark pebbles show, never painted
+WALL = ("concrete", "station_aggregate", "#a5927b")  # raw, its dark pebbles show, never painted
 TRIM = ("concrete", "station_trim", "#968e82")
 DARK = ("concrete", "station_streak", "#6b645b")
 PALE = ("concrete", "station_bleached", "#a59e93")

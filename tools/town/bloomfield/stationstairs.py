@@ -14,7 +14,7 @@ import letters
 import numpy as np
 from shapely.geometry import Polygon
 
-WALL = ("concrete", "station_aggregate", "#8a8276")
+WALL = ("concrete", "station_aggregate", "#a5927b")
 PALE = ("concrete", "station_bleached", "#a59e93")
 TREAD = ("concrete", "station_tread", "#8d877d")
 BLACK = ("metal", "station_fence", "#232527")
