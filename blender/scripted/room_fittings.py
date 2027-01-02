@@ -1,6 +1,7 @@
 """What is fixed to a room's ceiling and walls: lay-in tiles in their grid with light panels, air
-vents and sprinklers, a light switch and a wall socket. Pieces for `fitout.py` in
-the frame of a set (`f`: s to the right, d ahead, z up), round ones from `rounded.py`.
+vents, sprinklers, loudspeakers and smoke detectors, a light switch and a wall socket. Pieces for
+`fitout.py` in the frame of a set (`f`: s to the right, d ahead, z up), round ones from
+`rounded.py`.
 
 The sizes are those that are common in the United States: a module of 2 feet, a tee with a face of
 15/16 inch, a wall plate of 2.75 by 4.5 inches. Pure, tested."""
@@ -12,6 +13,9 @@ WHITE, SHADE, STEEL = "#f1f0ec", "#5d5e5f", "#b9bcbf"
 TRIM = ("ceiling_trim", "paint", WHITE)
 TEES = ("ceiling_tees", "paint", "#d9d8d3")
 DROP = 0.004  # a tee's face under the tiles: so flat that its sides do not flicker from afar
+LENS, RIB = ("light", "paint", "#f6f7fb"), "#8d9092"
+LINE = 0.1  # the width of a line of light
+SPEAKER = ("speaker", "paint", "#e4e3de")
 PLATE = ("wall_plate", "plastic", "#f4f3ee")
 
 
@@ -22,33 +26,37 @@ def modules(size):
     return n if size - n * MODULE >= MODULE / 2 or n < 2 else n - 1
 
 
+def _under(f, s0, s1, d0, d1, z0, z1, part, kind, colour):
+    """A flat part under the ceiling: only its face that looks down, as its sides are a few
+    millimetres high and nobody sees its top."""
+    box = f.box(s0, s1, d0, d1, z0, z1, part, kind, colour)
+    down = [(x, y, box[4]) for x, y in box[3]]
+    (ax, ay, _), (bx, by, _), (cx, cy, _) = down[:3]
+    turns_left = (bx - ax) * (cy - by) - (by - ay) * (cx - bx) > 0
+    return (*box, (down, [], [(3, 2, 1, 0) if turns_left else (0, 1, 2, 3)]))
+
+
 def _supply(f, s, d, h):
-    """A square air vent: white steps that go down to its middle, a dark gap round each."""
-    out = []
-    for i, half in enumerate((0.2, 0.135, 0.07)):
-        z, gap = h - 0.006 - 0.02 * i, half + 0.022
-        out.append(f.box(s - gap, s + gap, d - gap, d + gap, z, h, "vent_dark", "paint", SHADE))
-        foot, lip = half - 0.025, z - 0.012
-        ring = [
-            (a * r, b * r) for r in (half, foot) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))
-        ]
-        loops = [
-            [(s + x, d + y, z) for x, y in ring[:4]],
-            [(s + x, d + y, z - 0.004) for x, y in ring[:4]],
-            [(s + x, d + y, lip) for x, y in ring[4:]],
-        ]
-        out.append(rounded.loft(f, loops, *TRIM, smooth=False))
-    return out
+    """A square air vent: a flat white plate that hangs a little under a dark opening."""
+    hole, plate = MODULE / 2 - 0.035, MODULE / 2 - 0.095
+    return [
+        _under(
+            f, s - hole, s + hole, d - hole, d + hole, h - 0.003, h, "vent_dark", "paint", SHADE
+        ),
+        rounded.slab(f, s - plate, s + plate, d - plate, d + plate, h - 0.02, h - 0.006, *TRIM),
+    ]
 
 
 def _return(f, s, d, h):
     """A square grille: white bars before a dark opening."""
     half, n = MODULE / 2 - 0.05, 12
-    out = [f.box(s - half, s + half, d - half, d + half, h - 0.004, h, "vent_dark", "paint", SHADE)]
+    out = [
+        _under(f, s - half, s + half, d - half, d + half, h - 0.004, h, "vent_dark", "paint", SHADE)
+    ]
     step = 2 * half / n
     for i in range(n + 1):
         x = s - half + i * step
-        out.append(f.box(x - 0.008, x + 0.008, d - half, d + half, h - 0.009, h, *TRIM))
+        out.append(_under(f, x - 0.008, x + 0.008, d - half, d + half, h - 0.009, h, *TRIM))
     return out
 
 
@@ -59,25 +67,115 @@ def _sprinkler(f, s, d, h):
     return [rounded.turned(f, (s, d, h), profile, "sprinkler", "metal", STEEL, n=10)]
 
 
+def _speaker(f, s, d, h):
+    """A flat round loudspeaker."""
+    profile = [(0.0, 0.125), (-0.006, 0.122), (-0.008, 0.112)]
+    return [rounded.turned(f, (s, d, h), profile, *SPEAKER, n=16)]
+
+
+def _detector(f, s, d, h):
+    """A smoke detector: a round box on its plate."""
+    profile = [(0.0, 0.06), (-0.012, 0.06), (-0.016, 0.05), (-0.04, 0.046), (-0.048, 0.03)]
+    return [rounded.turned(f, (s, d, h), profile, *TRIM, n=12)]
+
+
+def _troffer(f, s, d, h):
+    """A light panel that fills a tile of 2 by 4 feet: three bands with two dark lines."""
+    half, long = MODULE / 2 - TEE / 2 - 0.008, MODULE - TEE / 2 - 0.008
+    out = [_under(f, s - half, s + half, d - long, d + long, h - DROP, h, *LENS)]
+    for x in (s - 0.085, s + 0.085):
+        z = h - DROP
+        out.append(
+            _under(f, x - 0.007, x + 0.007, d - long, d + long, z - 0.002, z, "rib", "paint", RIB)
+        )
+    return out
+
+
+def _spread(size, count):
+    """`count` whole places in a row of `size`, as evenly as they go and alike from both ends."""
+    if count > 1 and count % 2 == 1 and size % 2 == 0:  # no middle for the odd one
+        count += 1 if size // (count + 1) >= 3 else -1
+    half = [int((k + 0.5) * size / count) for k in range(count // 2)]
+    return half + [(size - 1) // 2] * (count % 2) + [size - 1 - i for i in reversed(half)]
+
+
+def _between(places, size):
+    """The places in the middle between each two, or beside the only one."""
+    pairs = [(a + b) // 2 for a, b in zip(places, places[1:], strict=False)]
+    return pairs or [i for i in (places[0] + 1, places[0] - 1) if 0 <= i < size]
+
+
+def layout(w, deep):
+    """Where a ceiling of `w` by `deep` has its parts when no photograph says so: light panels of a
+    whole tile about 2.4 m apart across and 3 m along; vents and loudspeakers by turns between two
+    panels of a row; sprinklers, and now and then a grille or a smoke detector, between the rows."""
+    n, rows = modules(w), max(modules(deep) // 2, 1)
+    across = _spread(n, max(1, round(w / 2.6)))
+    along = _spread(rows, max(1, min(round(deep / 3.0), (rows + 1) // 2)))
+    out = {"troffers": [[i, 2 * r] for r in along for i in across]}
+    aisles = _between(across, n)[: max(1, len(across) - 1)]
+    for lines, turns, shift in (
+        (along, ("supply", "speakers"), {"speakers": 0.5}),
+        (
+            _between(along, rows),
+            ("sprinklers", "returns", "sprinklers", "detectors"),
+            {"sprinklers": 0.5, "detectors": 0.5},
+        ),
+    ):
+        for a, r in enumerate(lines):
+            for b, i in enumerate(aisles):
+                name = turns[(a + b) % len(turns)]
+                out.setdefault(name, []).append([i, 2 * r + shift.get(name, 0)])
+    return out
+
+
+ROUND = {"sprinklers": _sprinkler, "speakers": _speaker, "detectors": _detector}
+PARTS = ("lights", "troffers", "supply", "returns", "lines", *ROUND)
+
+
 def ceiling(f, e):
     """The ceiling of a room of `width` by `depth` round `at`, `height` over the floor: tiles of 2
-    by 4 feet, their length along `face`. `lights`, `supply`, `returns` and `sprinklers` are places
-    [i, j] in modules, from the left and from the near end; a sprinkler may have halves, and hangs
-    in the middle of a module at a whole number."""
+    by 4 feet, their length along `face`. `lights` (2 by 2 feet), `troffers` (2 by 4, named by their
+    near half), `supply`, `returns`, `sprinklers`, `speakers` and `detectors` are places [i, j] in
+    modules, from the left and from the near end; the round ones may have halves, and hang in the
+    middle of a module at a whole number. `lines` are the joints, counted from the left, that are a
+    line of light from wall to wall. With `bond` each second row of tiles is moved by half a tile.
+    A ceiling that names none of these gets those of `layout`."""
     w, deep, h = e.get("width", 3.0), e.get("depth", 3.0), e.get("height", 2.9)
+    if not any(name in e for name in PARTS):
+        e = {**e, **layout(w, deep)}
     n, m, t = modules(w), modules(deep), TEE / 2
     at_s = lambda i: (i - n / 2) * MODULE  # noqa: E731
     at_d = lambda j: (j - m / 2) * MODULE  # noqa: E731
-    low = h - DROP
-    out = [
-        f.box(at_s(i) - t, at_s(i) + t, -deep / 2, deep / 2, low, h, *TEES) for i in range(n + 1)
-    ]
+    low, out = h - DROP, []
+    for i in range(n + 1):
+        if i in e.get("lines", []):
+            half = deep / 2 - MODULE
+            for side in (-1, 1):  # a narrow frame on both sides of the lens
+                a, b = sorted((at_s(i) + side * LINE / 2, at_s(i) + side * (LINE / 2 + 0.01)))
+                out.append(_under(f, a, b, -half, half, low, h, *TEES))
+            at = (at_s(i) - LINE / 2, at_s(i) + LINE / 2)
+            out.append(_under(f, *at, -half, half, low, h, *LENS))
+            for d0, d1 in ((-deep / 2, -half), (half, deep / 2)):
+                out.append(_under(f, at_s(i) - t, at_s(i) + t, d0, d1, low, h, *TEES))
+        else:
+            out.append(_under(f, at_s(i) - t, at_s(i) + t, -deep / 2, deep / 2, low, h, *TEES))
     rows = sorted({*range(0, m + 1, 2), m})
-    out += [f.box(-w / 2, w / 2, at_d(j) - t, at_d(j) + t, low, h, *TEES) for j in rows]
+    if e.get("bond"):
+        edges = [-w / 2, *(at_s(i) for i in range(n + 1)), w / 2]
+        lit = {at_s(i) for i in e.get("lines", [])}
+        for k, (a, b) in enumerate(zip(edges, edges[1:], strict=False)):
+            a, b = a + (LINE / 2 if a in lit else t), b - (LINE / 2 if b in lit else t)
+            out += [
+                _under(f, a, b, at_d(j) - t, at_d(j) + t, low, h, *TEES)
+                for j in range(k % 2, m + 1, 2)
+            ]
+    else:
+        out += [_under(f, -w / 2, w / 2, at_d(j) - t, at_d(j) + t, low, h, *TEES) for j in rows]
     for s in (-w / 2, w / 2 - TEE):  # the angle along the walls
-        out.append(f.box(s, s + TEE, -deep / 2, deep / 2, low, h, *TEES))
+        out.append(_under(f, s, s + TEE, -deep / 2, deep / 2, low, h, *TEES))
     for d in (-deep / 2, deep / 2 - TEE):
-        out.append(f.box(-w / 2, w / 2, d, d + TEE, low, h, *TEES))
+        out.append(_under(f, -w / 2, w / 2, d, d + TEE, low, h, *TEES))
     half, cut = MODULE / 2 - t - 0.008, set()
     for name, made in (("lights", None), ("supply", _supply), ("returns", _return)):
         for i, j in e.get(name, []):
@@ -86,12 +184,14 @@ def ceiling(f, e):
             if made:
                 out += made(f, s, d, h)
             else:
-                lens = (s - half, s + half, d - half, d + half, low, h)
-                out.append(f.box(*lens, "light", "paint", "#f6f7fb"))
+                out.append(_under(f, s - half, s + half, d - half, d + half, low, h, *LENS))
     for i, j in sorted(cut):  # a tile that gives half its length to one of them
-        out.append(f.box(at_s(i), at_s(i + 1), at_d(j) - t, at_d(j) + t, low, h, *TEES))
-    for i, j in e.get("sprinklers", []):
-        out += _sprinkler(f, at_s(i + 0.5), at_d(j + 0.5), h)
+        out.append(_under(f, at_s(i), at_s(i + 1), at_d(j) - t, at_d(j) + t, low, h, *TEES))
+    for i, j in e.get("troffers", []):
+        out += _troffer(f, at_s(i + 0.5), at_d(j + 1), h)
+    for name, made in ROUND.items():
+        for i, j in e.get(name, []):
+            out += made(f, at_s(i + 0.5), at_d(j + 0.5), h)
     return out
 
 
