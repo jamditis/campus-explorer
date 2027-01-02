@@ -53,6 +53,7 @@ export function createAvatar(app, group) {
     root.traverse(o => { if (o.isBone) bone[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; thins(o.material); } });
     for (const c of gltf.animations) { const a = clips[c.name] = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); }
     if (body) { body.own?.reset(); inner.remove(body.root); body.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); o.skeleton.dispose(); } }); }
+    await app.look.arrive(root.getObjectsByProperty('isSkinnedMesh', true)); if (my !== asked) return; // the one who is there walks on meanwhile
     const own = quirks?.createScreech(bone, () => { if (body?.id !== id || !still || !group.visible || document.hidden) return false; still = false; app.invalidate(); return true; });
     body = { id, root, mixer, clips, strides, bone, own, laid: ['hips', 'neck', 'head', ...SIDES.flatMap(s => [`thigh${s}`, `shin${s}`, `foot${s}`])].filter(n => bone[n]).map(n => ({ o: bone[n], q: bone[n].quaternion.clone(), p: bone[n].position.clone() })) }; inner.add(root); still = false; looked.set(Infinity, 0, 0); app.look.invalidateShadows(); app.invalidate();
   }

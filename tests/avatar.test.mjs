@@ -15,7 +15,7 @@ globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b
 /** `ground(x, z)`: its height there. */
 async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 }; let footing = null;
-  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { invalidate() { seen.draws++; }, look: { arrive: async () => {}, invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
