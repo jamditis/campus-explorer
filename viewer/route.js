@@ -7,7 +7,7 @@ import { roundDistance } from './nav-math.js';
 import { asWalked, frontsOf, parsePaths, route as findRoute } from './route-math.js';
 import { parseIndoor, roomRoute } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
-import { fetchJson } from './fetching.js';
+import { fetchJson, ofRelease } from './fetching.js';
 
 /**
  * Builds the destination picker. Returns { go(place), clear(), pick(), get current }. Emits `route` with { route, place,
@@ -31,7 +31,7 @@ export function createRoute(app, { picked }) {
   // missing list blocks nothing, and is asked for again with the next route
   const loadGraph = () => {
     const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetchJson(`./viewer/paths-blocked${of}.json`).catch(() => { without = true; return null; }); let without = false;
-    return map.loading ??= Promise.all([fetch(`./viewer/paths${of}.json`).then(r => r.json()), blocked()])
+    return map.loading ??= Promise.all([fetch(ofRelease(`./viewer/paths${of}.json`)).then(r => r.json()), blocked()])
       .then(([j, b]) => { map.unblocked = b ? parsePaths(j, { rooms: b.rooms }) : null; if (without) map.loading = null; return (map.graph = parsePaths(j, b)); })
       .catch(() => { map.loading = null; return (map.graph = null); });
   };
@@ -40,7 +40,7 @@ export function createRoute(app, { picked }) {
   const way = (g, from, place, opts) => findRoute(g, from, place, app.away ? { ...opts, goals: frontsOf(g, place, opts) } : opts);
   const outdoor = (from, place, opts) => { const { graph, unblocked } = here(); return way(graph, from, place, opts) ?? (unblocked && way(unblocked, from, place, opts)); };
   // the indoor graphs, the first time a room is chosen
-  const loadIndoor = () => indoorLoading ??= fetch('./viewer/indoor.json').then(r => r.json()).then(j => (indoor = parseIndoor(j)))
+  const loadIndoor = () => indoorLoading ??= fetch(ofRelease('./viewer/indoor.json')).then(r => r.json()).then(j => (indoor = parseIndoor(j)))
     .catch(() => { indoorLoading = null; return (indoor = null); });
 
   // Directions in the menu opens the picker in the card

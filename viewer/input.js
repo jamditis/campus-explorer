@@ -399,8 +399,8 @@ export function createInput(canvas, overlay, options = {}) {
         zoom += (d - pinchDist) / PINCH_SCALE;
         pinchDist = d;
       } else {
-        lookX += dx * TOUCH_LOOK;
-        lookY -= dy * TOUCH_LOOK;
+        lookX -= dx * TOUCH_LOOK; // the view goes with the finger, as it does from above and on every map
+        lookY += dy * TOUCH_LOOK;
       }
       return;
     }
@@ -556,6 +556,7 @@ export function createInput(canvas, overlay, options = {}) {
     lookY = 0;
     zoom = 0;
     jumpPending = false;
+    api.steer?.(dt, intent);
     return intent;
   }
 
@@ -598,13 +599,15 @@ export function createInput(canvas, overlay, options = {}) {
 
   refreshTouchUi();
 
-  return {
+  const api = {
     intent,
     update,
+    steer: null, // (dt, intent): moves the walker where no finger does (viewer/stroll.js)
     setEnabled,
     setMode,
     get locked() { return locked; },
     get kind() { return kind; },
+    get sticks() { return !!stick; },
     hint,
     onHintOver(fn) { overFns.add(fn); return () => overFns.delete(fn); },
     onChange(fn) {
@@ -613,4 +616,5 @@ export function createInput(canvas, overlay, options = {}) {
     },
     dispose,
   };
+  return api;
 }

@@ -38,6 +38,23 @@ def loft(f, loops, part, kind, colour, smooth=True):
     return (part, kind, colour, ring, f.z + z0, f.z + z1, mesh)
 
 
+def hoop(f, loops, part, kind, colour):
+    """A closed band: as `loft`, but its last outline joins the first and it has no ends."""
+    n, points = len(loops[0]), [p for loop in loops for p in loop]
+    m = len(points)
+    faces = [
+        (k + i, k + (i + 1) % n, (k + n) % m + (i + 1) % n, (k + n) % m + i)
+        for k in range(0, m, n)
+        for i in range(n)
+    ]
+    if _volume(points, faces) < 0:
+        faces = [face[::-1] for face in faces]
+    (s0, s1), (d0, d1), (z0, z1) = ((min(v), max(v)) for v in zip(*points, strict=True))
+    ring = f.ring([(s0, d0), (s1, d0), (s1, d1), (s0, d1)])
+    there = [(*f.xy(s, d), f.z + z) for s, d, z in points]
+    return (part, kind, colour, ring, f.z + z0, f.z + z1, (there, faces, []))
+
+
 def corners(s0, s1, d0, d1, r, n=2):
     """An outline [(s, d)] of a rectangle with round corners of radius `r`, each in `n` steps."""
     return [

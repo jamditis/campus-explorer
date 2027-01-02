@@ -9,7 +9,7 @@ import { createBed } from './sound-bed.js';
 import { DEPTH } from './sound-levels.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
-import { bring } from './fetching.js';
+import { bring, ofRelease } from './fetching.js';
 
 const KEY = 'campus-sound';
 const FADE = 0.25;      // seconds, time constant of a master fade in or out
@@ -69,7 +69,7 @@ export function createSound(app) {
   let table = null; const clips = new Map();
   /** The takes of a single sound: { buf, takes: [[from, seconds], ...] }. A failed one is tried again the next time. */
   async function clip(name) {
-    table ??= fetch('./viewer/sound/clips.json').then(r => { if (!r.ok) throw new Error(`${r.status} clips.json`); return r.json(); }).catch(e => { table = null; throw e; });
+    table ??= fetch(ofRelease('./viewer/sound/clips.json')).then(r => { if (!r.ok) throw new Error(`${r.status} clips.json`); return r.json(); }).catch(e => { table = null; throw e; });
     if (!clips.has(name)) clips.set(name, decode(name).catch(e => { clips.delete(name); throw e; }));
     const [takes, buf] = await Promise.all([table, clips.get(name)]);
     return { buf, takes: takes[name] };
@@ -121,7 +121,7 @@ export function createSound(app) {
     mix(true);
     await Promise.all(LAYERS.filter(k => target[k] > 0.005).map(open));
     ready = true;
-    bring(n => Promise.all([(n ? import(`./sound-life.js?${n}`) : import('./sound-life.js')), (n ? import(`./sound-walk.js?${n}`) : import('./sound-walk.js'))])).then(([a, b]) => {
+    bring(n => Promise.all([(n ? import(`${import.meta.resolve('./sound-life.js')}?${n}`) : import('./sound-life.js')), (n ? import(`${import.meta.resolve('./sound-walk.js')}?${n}`) : import('./sound-walk.js'))])).then(([a, b]) => {
       const bus = { ctx, outside, inside, clip, loop, get playing() { return state === 'playing'; }, get height() { return height; } };
       walk = b.createSoundWalk(app, bus); life = a.createSoundLife(app, bus);
       mix(true);

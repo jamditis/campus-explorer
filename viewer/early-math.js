@@ -19,10 +19,10 @@ export function headOf(found) {
 const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 /**
  * A scene for the loader with one tiny mesh for each kind of thing in the file of `json`: a material with the attributes that it is drawn with, one copy or many. The points are noughts, and each picture is one dot,
- * for neither changes the shader. What does: whether a shape stands at a room with a light of its own, `atRoom([x0, y0, z0], [x1, y1, z1])`, and whether it has more than `most` points, for it is no part of a page then (parts.js). Each tiny mesh
+ * for neither changes the shader (a material that `keeps(name)` names has its own). What does: whether a shape stands at a room with a light of its own, `atRoom([x0, y0, z0], [x1, y1, z1])`, and whether it has more than `most` points, for it is no part of a page then (parts.js). Each tiny mesh
  * has the bounds of a whole one. null: the file has nothing to draw.
  */
-export function shellOf(json, { atRoom = () => false, most = Infinity } = {}) {
+export function shellOf(json, { atRoom = () => false, most = Infinity, keeps = () => false } = {}) {
   const kinds = new Map(), accessors = [], meshes = [], nodes = [];
   const few = (i, count) => { const { componentType, type, normalized, min, max } = json.accessors[i]; return accessors.push({ componentType, type, count, ...normalized && { normalized }, ...min && { min, max } }) - 1; };
   const WHOLE = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
@@ -44,9 +44,12 @@ export function shellOf(json, { atRoom = () => false, most = Infinity } = {}) {
     }
   }
   if (!nodes.length) return null;
+  // the picture of a material that `keeps` names stays the real one: its plugin reads it itself (words.js)
+  const real = new Map(); for (const m of json.materials ?? []) { const i = m.pbrMetallicRoughness?.baseColorTexture?.index, t = json.textures?.[i], uri = json.images?.[t?.extensions?.EXT_texture_webp?.source ?? t?.source]?.uri; if (uri && keeps(m.name)) real.set(i, uri); }
+  const images = [{ uri: DOT, mimeType: 'image/png' }, ...[...new Set(real.values())].map(uri => ({ uri }))];
   const known = l => l?.filter(x => !/meshopt|draco/i.test(x));
   return {
     asset: json.asset, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }], nodes, meshes, accessors, materials: json.materials, extensionsUsed: known(json.extensionsUsed) ?? [], extensionsRequired: known(json.extensionsRequired) ?? [],
-    ...json.textures && { textures: json.textures.map(({ sampler }) => ({ source: 0, ...sampler !== undefined && { sampler } })), samplers: json.samplers ?? [], images: [{ uri: DOT, mimeType: 'image/png' }] },
+    ...json.textures && { textures: json.textures.map(({ sampler }, i) => ({ source: Math.max(0, images.findIndex(({ uri }) => uri === real.get(i))), ...sampler !== undefined && { sampler } })), samplers: json.samplers ?? [], images },
   };
 }

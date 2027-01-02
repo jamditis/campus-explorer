@@ -9,6 +9,9 @@
 @media (prefers-reduced-motion:no-preference){.touch-hint .touch-thumb{animation:hint-push 2s cubic-bezier(.45,0,.3,1) .6s 3}}
 @keyframes hint-push{15%{transform:none}50%,65%{transform:translateY(-44px)}95%{transform:none}}
 @media (prefers-reduced-motion:reduce){.touch-hint::after{content:"";position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border:solid var(--accent);border-width:3px 0 0 3px;rotate:45deg}}
+.tap-dot{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(20,22,26,.5),inset 0 0 0 1px rgba(20,22,26,.5);pointer-events:none;animation:tap-dot .9s ease-in forwards}
+@keyframes tap-dot{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:no-preference){@keyframes tap-dot{from{opacity:1;transform:scale(.5)}30%{opacity:1;transform:none}to{opacity:0;transform:none}}}
 .touch-thumb{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
 /* quiet rings: dark enough in themselves that their white signs and rims stay clear over snow and a white wall (3:1 over pure white) */
 .touch-buttons{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;pointer-events:none}

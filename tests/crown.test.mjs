@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEAVES, SPAN, REACH, FEW, GROWN, thin, opening, leavesOf, cards } from '../viewer/crown-math.js';
-import { GREEN, JULY, leafColour, trunkTone } from '../viewer/treecards-math.js';
+import { GREEN, JULY, leafColour, sheds, trunkTone } from '../viewer/treecards-math.js';
 import { cellsOf, CELLS, LINES } from '../viewer/leaf-math.js';
 import { HABIT, EVERGREENS, AGES, grow, mesh, whole, wideOf } from '../viewer/tree-grow-math.js';
 
@@ -25,12 +25,12 @@ test('open: all the light where there are no leaves, half of it, from outside, o
   near(face[3], 0.5, 0.12, 'half of the ways lead out'); assert.ok(face[0] > 0.4 && Math.abs(face[1]) < 0.1 && Math.abs(face[2]) < 0.1, `it is open to one side: ${face}`); assert.ok(deep[3] < 0.02); assert.ok(off[3] > face[3]);
 });
 test('a crown: the same every time, on its own twigs, open outside, dark in the hollows of a closed one', () => {
-  const again = whole(leavesOf(whole(grow('RedMaple')))), s0 = TREES.RedMaple.grown.s; for (const k of ['x', 'y', 'z', 'd', 'up', 'size', 'low', 'rank', 'tint', 'flip']) assert.deepEqual(again[k], s0[k], k);
+  const again = whole(leavesOf(whole(grow('RedMaple')))), s0 = TREES.RedMaple.grown.s; for (const k of ['x', 'y', 'z', 'd', 'up', 'size', 'low', 'rank', 'tint', 'late', 'flip']) assert.deepEqual(again[k], s0[k], k);
   each(({ tree, s }, m) => {
-    assert.ok(s.n > 600 && s.n < 7000, `${m}: ${s.n} sprays`); const on = new Set(); for (const a of tree.axes) if (a.lv >= 3 || a === tree.trunk || (a.lv === 1 && a.at === 1)) for (let i = 0; i < a.x.length; i++) on.add(`${Math.fround(a.x[i])} ${Math.fround(a.y[i])} ${Math.fround(a.z[i])}`);
+    assert.ok(s.n > 600 && s.n < 7000, `${m}: ${s.n} sprays`); const on = new Set(), by = new Set(), cell = (v, d = 0) => Math.floor(v / 0.035) + d; for (const a of tree.axes) if (a.lv >= 3 || a === tree.trunk || (a.lv === 1 && a.at === 1)) for (let i = 0; i < a.x.length; i++) { on.add(`${Math.fround(a.x[i])} ${Math.fround(a.y[i])} ${Math.fround(a.z[i])}`); for (let c = 0; c < 27; c++) by.add(`${cell(a.x[i], c % 3 - 1)} ${cell(a.y[i], Math.floor(c / 3) % 3 - 1)} ${cell(a.z[i], Math.floor(c / 9) - 1)}`); }
     let out = 0, wide = 0, deep = 0; const o = [0, 0, 0, 0], sees = [];
     for (let i = 0; i < s.n; i++) {
-      assert.ok(on.has(`${s.x[i]} ${s.y[i]} ${s.z[i]}`), `${m}: spray ${i} hangs in the air`); near(Math.hypot(...s.d.subarray(i * 3, i * 3 + 3)), 1, 1e-5); near(Math.hypot(...s.up.subarray(i * 3, i * 3 + 3)), 1, 1e-5); near(s.d[i * 3] * s.up[i * 3] + s.d[i * 3 + 1] * s.up[i * 3 + 1] + s.d[i * 3 + 2] * s.up[i * 3 + 2], 0, 1e-5);
+      assert.ok(s.L.tuft ? by.has(`${cell(s.x[i])} ${cell(s.y[i])} ${cell(s.z[i])}`) : on.has(`${s.x[i]} ${s.y[i]} ${s.z[i]}`), `${m}: spray ${i} hangs in the air`); /* in a tuft it stands a little beside its twig */ near(Math.hypot(...s.d.subarray(i * 3, i * 3 + 3)), 1, 1e-5); near(Math.hypot(...s.up.subarray(i * 3, i * 3 + 3)), 1, 1e-5); near(s.d[i * 3] * s.up[i * 3] + s.d[i * 3 + 1] * s.up[i * 3 + 1] + s.d[i * 3 + 2] * s.up[i * 3 + 2], 0, 1e-5);
       s.open(s.x[i], s.y[i], s.z[i], o); assert.ok(o[3] >= 0 && o[3] <= 1); sees.push(o[3]); if (Math.hypot(s.x[i], s.z[i]) > 0.12) { wide++; if (o[0] * s.x[i] + o[2] * s.z[i] + 0.02 > 0) out++; } if (o[1] < -0.35) deep++;
     }
     assert.ok(out / wide > 0.85, `${m}: ${out} of ${wide} sprays are open outward`); assert.ok(deep / s.n < 0.05, m);
@@ -44,6 +44,15 @@ test('a crown in leaf is as wide as the tree of the tile it stands for, and as h
     const g = whole(cards(TREES[k][age].s)), lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < g.position.length; i += 4) for (const q of [0, 1, 2]) { const v = g.position[i + q] / 32767 * SPAN + g.spray[i + q] / 127 * REACH; lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); }
     const w = (hi[0] - lo[0] + hi[2] - lo[2]) / 2; near(wideOf(k, w * 10, w * 10, 10), 1, age === 'young' ? 0.14 : 0.08, `${age} ${k}`); near(hi[1], 1.01, 0.05, `${age} ${k}: its top`);
   }
+});
+test('tufts: the crown keeps its outline and has no more sprays than without them; the tufts outside and high up turn first, and as many sprays before a day as that day says', () => {
+  each(({ tree, s }, m) => {
+    if (!s.L.tuft) { assert.ok(s.late.every(v => v === 0), m); return; } if (!sheds(tree.name)) return; // needles turn on no day
+    const plain = whole(leavesOf(tree, { ...s.L, tuft: 0 })), reach = t => { const r = Array.from({ length: t.n }, (_, i) => Math.hypot(t.x[i], t.z[i])).sort((a, b) => a - b); return [r[Math.floor(0.95 * t.n)], r.at(-1), Math.max(...t.y.subarray(0, t.n))]; }, was = reach(plain);
+    assert.ok(s.n <= plain.n && s.n > 0.7 * plain.n, `${m}: ${s.n} of ${plain.n}`); reach(s).forEach((v, k) => near(v / was[k], 1, 0.05, `${m}: how far it goes`));
+    const late = [...s.late.subarray(0, s.n)]; for (const q of [0.25, 0.5, 0.75]) near(late.filter(v => v < q).length / s.n, q, 0.17, `${m}: before ${q}`);
+    const wide = was[0], mean = f => { let a = 0, n = 0; for (let i = 0; i < s.n; i++) if (f(Math.hypot(s.x[i], s.z[i]) / wide, s.y[i])) { a += late[i]; n++; } return a / n; }, [first, last] = [mean((r, y) => r > 0.6 && y > 0.65), mean((r, y) => r < 0.5 && y < 0.5)]; assert.ok(first < last - 0.2, `${m}: outside and high ${first.toFixed(2)}, inside and low ${last.toFixed(2)}`);
+  });
 });
 test('a leaf has nearly one size on a small tree and a tall one', () => {
   for (const k of Object.keys(HABIT)) { const [a, b, c] = [['young', 7], ['grown', 14], ['old', 25]].map(([age, h]) => { const { s } = TREES[k][age]; return h * s.size.subarray(0, s.n).reduce((t, v) => t + v, 0) / s.n; }); assert.ok(a > 0.45 && c < 1.35, `${k}: sprays of ${a.toFixed(2)}, ${b.toFixed(2)} and ${c.toFixed(2)} m`); assert.ok(c / a < 2.3, k); }

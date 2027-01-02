@@ -60,3 +60,8 @@ test('the touch buttons show while touch is the last way of steering', () => {
   tap(); p.doc.pointerLockElement = p.canvas; p.doc.send('pointerlockchange'); see(false, 'the mouse is taken'); tap(); p.doc.send('mousemove', { movementX: 0, movementY: 0 }); see(true); p.doc.send('mousemove', { movementX: 3, movementY: 0 }); see(false, 'and looks round');
   p.input.setEnabled(false); tap(); see(false, 'not in the view from above'); p.input.setEnabled(true); see(true, 'whose touch counts for the walk');
 });
+
+test('a finger takes the view with it: to the left shows what is on the right, down shows what is above', () => {
+  const p = page(), touch = { pointerType: 'touch', pointerId: 7, clientX: 900, clientY: 50 }, look = (x, y) => { p.canvas.send('pointerdown', touch); p.canvas.send('pointermove', { ...touch, clientX: 900 + x, clientY: 50 + y }); const { lookX, lookY } = p.input.update(0.016); p.canvas.send('pointerup', touch); return [Math.sign(lookX) + 0, Math.sign(lookY) + 0]; };
+  assert.deepEqual(look(-30, 0), [1, 0]); assert.deepEqual(look(0, 30), [0, 1]);
+});

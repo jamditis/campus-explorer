@@ -146,7 +146,7 @@ try {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
     for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
-      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus();
+      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus(); window.dispatchEvent?.(new Event('campus-choice'));
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
@@ -173,7 +173,7 @@ try {
     if (slow) $('error-title').textContent = 'Couldn’t open the campus';
     if (came && window.__campus) { calm(); return; }
     if (!$('error').hidden && $('error-text').textContent !== SLOW) return; // the viewer has said itself why it does not run (viewer/startup-error.js)
-    shut(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
+    shut(); window.campusRide?.end(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
     error('Couldn’t open the campus', navigator.onLine ? 'Part of the page did not load.' : 'You are offline. The campus opens when you are online again.');
     window.addEventListener('online', again, { once: true });
   };
@@ -184,7 +184,7 @@ try {
   <h2 id="help-title">Controls</h2>
   <div class="keys">
     <section class="by-touch"><h3>Walk and fly</h3><dl>
-      <dt>Left thumb</dt><dd>Move, push far to run</dd><dt>Right thumb</dt><dd>Look</dd><dt>Arrow button</dt><dd>Jump, twice to glide as a character</dd><dt>Two fingers</dt><dd>Flight speed</dd></dl></section>
+      <dt>Left thumb</dt><dd>Move, push far to run</dd><dt>Right thumb</dt><dd>Look</dd><dt>Tap</dt><dd>Walk there</dd><dt>Arrow button</dt><dd>Jump, twice to glide as a character</dd><dt>Two fingers</dt><dd>Flight speed</dd></dl></section>
     <section class="by-touch"><h3>Orbit</h3><dl>
       <dt>One finger</dt><dd>Turn the view</dd><dt>Pinch</dt><dd>Zoom</dd><dt>Two fingers</dt><dd>Pan</dd><dt>Double tap</dt><dd>Center on that spot</dd></dl></section>
     <section class="by-keys"><h3>Orbit</h3><dl>
@@ -221,6 +221,7 @@ try {
     </ul>
   </details>
 </section>
+<script type="module" src="./viewer/ride-start.js"></script>
 <script type="module" src="./app.js" onload="campusScripts(true)" onerror="campusScripts(false)"></script>
 </body>
 </html>
