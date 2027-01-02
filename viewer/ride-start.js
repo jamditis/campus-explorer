@@ -3,6 +3,10 @@
 import { createRide } from './ride-host.js';
 
 if (document.documentElement.classList.contains('start')) {
-  const ride = window.campusRide = createRide(null, { box: document.getElementById('load') }), go = () => ride.ready.then(ok => { if (ok) ride.play(); });
+  const make = () => createRide(null, { box: document.getElementById('load') }); window.campusRide = make();
+  const go = () => {
+    if (window.campusDay && window.campusRide.dark) { window.campusRide.end(); window.campusRide = make(); } // See it by day, before the choice
+    const ride = window.campusRide; ride.ready.then(ok => { if (ok) ride.play(); });
+  };
   if (window.campusAsked) go(); else addEventListener('campus-choice', go, { once: true });
 }

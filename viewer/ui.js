@@ -556,7 +556,7 @@ export function createUI(app) {
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       if (start0?.place) app.expectBloomfield();
       if (start) { // the train gets ready while the visitor chooses. It can run already (ride-start.js)
-        ride = window.campusRide ?? null; suit(); if (asked) board();
+        ride = window.campusRide ?? null; window.campusRide = null; suit(); if (asked) board();
       }
       if (decide) ride.ready.then(() => bringAhead(app, { chosen: () => !decide })); // then what both places need
       app.load({ view: start0?.place ? null : start0, place });
