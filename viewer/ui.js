@@ -255,7 +255,7 @@ export function createUI(app) {
   }
   for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
   for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
-  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); menu.button(id).title = here ? 'Walk from the start' : ''; if (here) $('menu-name').textContent = words; } };
+  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); menu.button(id).title = here ? 'Walk from the start' : ''; menu.button(id).setAttribute('aria-label', here ? `${words}: walk from the start` : words); if (here) $('menu-name').textContent = words; } };
   showPlace(app.away); app.on('away', ({ place }) => showPlace(place));
   function dropStart() {
     if (!start) return;
@@ -283,9 +283,9 @@ export function createUI(app) {
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
     toast(HINT[kind] ?? HINT.keyboard, 7000); // long enough to read after the glide down
   });
-  const showSpeed = () => { $('speed-label').textContent = `${Math.round($('speed').value * 2.237)} mph`; };
-  $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(); };
-  app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(); });
+  const showSpeed = speed => { $('speed-label').textContent = `${Math.round(speed * 2.237)} mph`; }; // the wheel goes past both ends of the slider
+  $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(app.player.flySpeed); };
+  app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(speed); });
   // double-click in orbit mode: centre the orbit on that spot
   canvas.addEventListener('dblclick', e => {
     if (app.state.mode !== 'orbit' || tools.measure?.active) return;
