@@ -153,6 +153,16 @@ class Gaps(unittest.TestCase):
         self.assertGreater(joints, 30)
         self.assertEqual(still_open, [])
 
+    def test_paving_that_ends_just_short_of_the_outline_reaches_it(self):
+        road = [(0.5, 1.0), (9.994, 1.0), (9.97, 4.0, 2.0), (0.5, 4.0)]
+        [out] = gaps.to_outline([road], HERE)
+        self.assertEqual([out[0], out[3]], [road[0], road[3]])
+        self.assertAlmostEqual(out[1][0], 10.0 + gaps.PAST)
+        self.assertAlmostEqual(out[2][0], 10.0 + gaps.PAST)
+        self.assertEqual(out[2][1:], (4.0, 2.0))
+        on = [(10.0, 1.0), (10.0, 4.0), (9.9, 4.0), (9.9, 1.0)]
+        self.assertEqual(gaps.to_outline([on], HERE), [on])
+
     def test_the_published_gaps_are_closed(self):
         found = 0
         for d in layout.areas():
