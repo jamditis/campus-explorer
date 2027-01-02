@@ -154,3 +154,13 @@ test('a link names Bloomfield, and one that names no place, or one nobody knows,
   assert.equal(encodeView({ ...view, place: null }), encodeView(view)); assert.equal('place' in decodeView(encodeView(view)), false); assert.equal('place' in decodeView('p=newark&m=orbit'), false);
   assert.equal(decodeView('p=bloomfield').place, 'bloomfield');
 });
+
+test('a link holds where the visitor wants to go, and an old one none', () => {
+  const way = { name: 'Barnes & Noble, A+', at: [12.34, -56.78], from: [1, 2, 3], stepFree: true };
+  const hash = encodeView({ mode: 'walk', way });
+  assert.equal(hash, 'v=1&m=walk&to=Barnes%20%26%20Noble%2C%20A%2B&at=12.3,-56.8&f=1.0,2.0,3.0&sf=1');
+  assert.deepEqual(decodeView(hash).way, { name: way.name, at: [12.3, -56.8], from: [1, 2, 3], stepFree: true });
+  assert.deepEqual(decodeView('v=1&to=Gym&at=0,100').way, { name: 'Gym', at: [0, 100], stepFree: false });
+  for (const bad of ['v=1&to=Gym', 'v=1&at=0,0', 'v=1&to=Gym&at=0', 'v=1&to=Gym&at=0,0,0', `v=1&to=${'a'.repeat(121)}&at=0,0`]) assert.equal(decodeView(bad), null, bad);
+  assert.equal(decodeView('v=1&m=walk').way, undefined);
+});

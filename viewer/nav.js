@@ -44,7 +44,7 @@ function chevronTexture() {
 }
 
 /** What a walker may want to know of the route, for the banner: ' · Stairs'. */
-const notesOf = ({ route: r, place, stepFree }) => [r.steps ? 'Stairs' : r.steep && 'Steep', stepFree && 'Step-free', r.buildingOnly && `As far as ${place.building}`].filter(Boolean).map(s => ` · ${s}`).join('');
+const notesOf = ({ route: r, place, stepFree }) => [r.steps ? 'Stairs' : r.steep && 'Steep', stepFree && !r.steps && 'Step-free', r.buildingOnly && `As far as ${place.building}`].filter(Boolean).map(s => ` · ${s}`).join('');
 
 export function createNav(app) {
   const { scene, world, player, camera } = app;
@@ -52,10 +52,11 @@ export function createNav(app) {
   const hud = document.createElement('div'); hud.className = 'nav';
   hud.innerHTML = `<span class="nav-sign"><svg class="nav-arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 40 L24 31 L8 40 Z"/></svg></span>
     <div class="nav-text"><span class="nav-step"></span><span class="nav-then"></span><span class="nav-left"></span></div>
-    <button type="button" class="nav-end" aria-label="End directions" title="End directions">×</button><i class="nav-bar"></i>`;
+    <button type="button" class="nav-walk">Walk on</button><button type="button" class="nav-end" aria-label="End directions" title="End directions">×</button><i class="nav-bar"></i>`;
   box.append(hud, app.route.card); app.out.add('way', box);
   const arrow = hud.querySelector('.nav-arrow'), stepEl = hud.querySelector('.nav-step'), thenEl = hud.querySelector('.nav-then'), leftEl = hud.querySelector('.nav-left');
   hud.querySelector('.nav-end').onclick = () => app.route.clear();
+  hud.querySelector('.nav-walk').onclick = () => app.route.walkOn();
   const bar = hud.querySelector('.nav-bar'), marker = createMarker(app);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -127,11 +128,19 @@ export function createNav(app) {
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
     nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal, notes: notesOf(r) };
-    arrived = false; offSince = 0; angle = null; if (!r.again) told = null; hud.hidden = false; app.out.show('way', true); hud.classList.remove('arrived');
+    arrived = false; offSince = 0; angle = null; if (!r.again) told = null; hud.hidden = false; app.out.show('way', true); hud.classList.remove('arrived', 'waiting');
     // a new walk begins with the way ahead in view; with Follow me the phone's compass holds the view
     const ahead = pointAt(line, Math.min(8, line.length));
     if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);
     build(); update(performance.now(), true);
+  });
+  // while something else is on the screen: where the way leads, and the step back onto it
+  app.on('way', ({ name, waiting }) => {
+    if (nav) return;
+    if (waiting) {
+      hud.classList.remove('arrived'); hud.classList.add('waiting'); hud.hidden = false; app.out.show('way', true);
+      stepEl.textContent = `Way to ${name}`; thenEl.textContent = ''; leftEl.textContent = '';
+    } else if (hud.classList.contains('waiting')) { hud.classList.remove('waiting'); hud.hidden = true; app.out.show('way', !app.route.card.hidden); }
   });
   app.on('tile', () => { if (nav && !arrived) build(); }); // (at the end the ribbon is gone)
   app.on('ground', ({ seen }) => { if (nav && !arrived && (!seen || nav.rough)) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
@@ -267,7 +276,7 @@ export function createNav(app) {
   }
   /** Arrived: the ribbon and the marker go, and the card a little later, unless another route was asked for. */
   function done() {
-    marker.hide(); put(thenEl, ''); if (mesh) mesh.visible = false;
+    app.route.arrived(); marker.hide(); put(thenEl, ''); if (mesh) mesh.visible = false;
     const n = nav; doneTimer = setTimeout(() => { if (nav === n && arrived) app.route?.clear(); }, DONE_MS);
   }
 

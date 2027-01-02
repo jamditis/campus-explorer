@@ -21,9 +21,13 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #search-results li[aria-selected=true],#search-results li:hover{background:#f3e4e4}
 #search-results li>span{flex:1;min-width:0}
 #search-results .search-note,#search-results .search-note:hover{color:var(--muted);background:none;cursor:default;overflow-wrap:anywhere}
-#search-results small{color:var(--muted);font-size:11px;flex:none}
-.result-other{flex:none;align-self:center;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+#search-results small{display:block;color:var(--muted);font-size:11px}
+#search-results .search-town,#search-results .search-town:hover{padding:8px 8px 3px;color:var(--muted);background:none;cursor:default;font-size:12px;font-weight:650;border-top:1px solid var(--line);border-radius:0}
+#search-results .search-town:first-child{border-top:0}
+.result-other,.result-go{flex:none;align-self:center;min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .result-other:hover,.result-other:focus-visible{border-color:var(--accent);color:var(--accent)}
+.result-go{background:#1f6fd6;border-color:#1f6fd6;color:#fff;font-weight:600}.result-go:hover{background:#2a7de8}
+@media (pointer:coarse){.result-other,.result-go{min-height:44px}}
 
 /* ---- the menu (viewer/menu.js, viewer/ui.js): one button at the bottom calls the card, which stands over it. No veil behind it and no blur: the view goes on. ---- */
 #menu-call{position:fixed;z-index:16;left:50%;translate:-50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));min-width:56px;height:56px;padding:0 24px 0 20px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:28px;font-size:17px;font-weight:600;box-shadow:0 2px 14px rgba(0,0,0,.32);touch-action:manipulation}

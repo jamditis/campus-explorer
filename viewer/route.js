@@ -2,16 +2,21 @@
 // (the campus, or Bloomfield) to its entrance (viewer/paths.json, paths-bloomfield.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
 // indoor-math.js). Starts from the walker: the GPS position when follow me is on, else wherever they stand in
 // the model. viewer/nav.js draws the route and guides.
+// This module is the one owner of where the visitor wants to go (`wish`). The line on the ground is drawn only while they
+// walk: in every other view, and in the other place, the wish waits, and the line comes back with the walk. Only End, a
+// new destination or arrival ends it.
 import { suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
-import { asWalked, frontsOf, parsePaths, route as findRoute } from './route-math.js';
+import { asWalked, frontsOf, parsePaths, route as findRoute, tracksBar } from './route-math.js';
 import { parseIndoor, roomRoute } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
 import { fetchJson, ofRelease } from './fetching.js';
 
 /**
- * Builds the destination picker. Returns { go(place), clear(), pick(), get current }. Emits `route` with { route, place,
- * stepFree, again } or null; `again`: the same walk by a new way, because the walker left the old one.
+ * Builds the destination picker. Returns { go(place), clear(), restore(way), walkOn(), arrived(), link(), get wish,
+ * get current }. Emits `route` with { route, place, stepFree, again } or null (`again`: the same walk by a new way,
+ * because the walker left the old one), and `way` with { name, waiting, ended } whenever the wish or its standing changes:
+ * `waiting`, the visitor looks at something else in the same place and can walk on; `ended`, they ended the way.
  */
 export function createRoute(app, { picked }) {
   const { player } = app;
@@ -26,6 +31,11 @@ export function createRoute(app, { picked }) {
   const maps = new Map(); // the place shown (app.away) -> its paths: { graph, unblocked, loading }
   const here = () => { const id = app.away ?? null; if (!maps.has(id)) maps.set(id, { graph: null, unblocked: null, loading: null }); return maps.get(id); };
   let indoor = null, indoorLoading = null, current = null, ask = 0;
+  // { name, spot: [x, z], map, stepFree, from: [x, y, z] | null, place: null until looked up, back: {x, y, z} | null }
+  let wish = null;
+  const shown = () => app.away ?? null;
+  const waiting = () => !!wish && !current && app.state.mode !== 'walk' && !app.travelling && app.view.owner === null && wish.map === shown();
+  const tell = (ended = false) => app.emit('way', { name: wish?.name ?? null, waiting: waiting(), ended });
   // a failed fetch is not kept, so the next try fetches again
   // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
   // missing list blocks nothing, and is asked for again with the next route
@@ -78,9 +88,13 @@ export function createRoute(app, { picked }) {
   function text(t, cls = '') { const s = document.createElement('span'); s.className = cls; s.textContent = t; return s; }
   function clearButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'route-clear'; b.textContent = 'Clear route'; b.onclick = clear; return b; }
 
-  /** Route from the walker to `place`. Resolves the route, or null when there is none. */
-  async function go(place, { stepFree = free.checked, again = false } = {}) {
+  /**
+   * Route from the walker to `place`. Resolves the route, or null when there is none. A call without `again` or `resume`
+   * is a new wish; `resume` draws the wish that waited, from where the walker stands now.
+   */
+  async function go(place, { stepFree = free.checked, again = false, resume = false } = {}) {
     const my = ++ask;
+    if (!again && !resume) { wish = { name: place.name, spot: [place.x, place.z], map: shown(), stepFree, from: null, place, back: null }; current = null; tell(); }
     await loadGraph();
     // the walker's position is stale until walk mode has put them on the ground
     while (!player.guide && (!player.placed || player.busy) && my === ask && app.state.mode === 'walk') await new Promise(r => setTimeout(r, 150));
@@ -88,6 +102,10 @@ export function createRoute(app, { picked }) {
     const { graph, unblocked } = here();
     if (!graph) { app.toast('Directions did not load'); return null; }
     const from = player.guide ?? player.position;
+    // where this walk began, for a link: never the visitor's own position (follow me)
+    if (wish && !wish.from && !app.follow?.private) wish.from = [from.x, player.position.y, from.z];
+    // a walker on a station platform starts on the paths of that side: none of the line goes over the rails
+    const bar = tracksBar(app.trains?.tracks.routes, from.x, player.position.y, from.z);
     let r = null;
     if (place.kind === 'room') {
       await loadIndoor();
@@ -98,39 +116,104 @@ export function createRoute(app, { picked }) {
       const vols = app.rooms?.volumes ?? [], v = vols[volumeAt(vols, at)];
       const roomAt = (x, z) => app.rooms?.rooms[roomHere(app.rooms, { x, y: at.y + 0.6, z })], here = roomAt(at.x, at.z);
       const inside = v && v.building === place.building ? { floor: floorAt(v.levels, at.y + 0.6), room: here?.building === v.building ? here.name : null, same: (x, z) => !!here && roomAt(x, z) === here } : null;
-      r = indoor ? roomRoute(graph, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })
-        ?? (unblocked && roomRoute(unblocked, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })) : { missing: true };
+      r = indoor ? roomRoute(graph, indoor, { x: from.x, z: from.z }, place, { stepFree, inside, bar })
+        ?? (unblocked && roomRoute(unblocked, indoor, { x: from.x, z: from.z }, place, { stepFree, inside, bar })) : { missing: true };
       if (r?.missing) {
         // no indoor map: to the building's entrance, as for any building
         const b = (app.places ?? []).find(p => p.kind === 'building' && p.name === place.building);
-        r = b ? outdoor({ x: from.x, z: from.z }, b, { stepFree }) : null;
+        r = b ? outdoor({ x: from.x, z: from.z }, b, { stepFree, bar }) : null;
         if (r) r = { ...r, buildingOnly: true };
       }
-    } else r = outdoor({ x: from.x, z: from.z }, place, { stepFree });
+    } else r = outdoor({ x: from.x, z: from.z }, place, { stepFree, bar });
     if (!r && again) return null; // no way from this spot: the old route stays, and the next look may find one
     if (!r) {
       current = null;
+      if (!resume) { wish = null; tell(); } // a wish that waited stays: another spot may have a way
       const none = stepFree ? `No step-free route to ${place.name}` : `No route to ${place.name}`;
       card.hidden = false; card.replaceChildren(text(none), clearButton());
       app.emit('route', null); return null;
     }
     r = asWalked(r);
     current = { route: r, place, stepFree, again };
+    if (wish) wish.back = null;
     if (!again) { const i = last.indexOf(place); if (i >= 0) last.splice(i, 1); last.unshift(place); last.length = Math.min(last.length, 2); }
     card.hidden = true; // the banner says it all (nav.js)
     app.emit('route', current);
+    tell();
     return r;
   }
 
-  function clear() {
-    ask++; current = null; card.hidden = true; card.replaceChildren(); app.emit('route', null);
+  function hide() { ask++; current = null; card.hidden = true; card.replaceChildren(); app.emit('route', null); }
+  /** The visitor ends the way (End, Clear). */
+  function clear() { wish = null; hide(); tell(true); }
+  /** The walker is there: nothing is wished for any more, while the arrival card stays. */
+  function arrived() { wish = null; tell(); }
+  /** Something else is on the screen, or the other place: the line goes and the wish stays. */
+  function wait() {
+    if (wish && current) { const { x, y, z } = player.position; wish.back = { x, y, z }; } // where the walker stood
+    hide(); tell();
+  }
+
+  /** The place a link names, by its name and the nearest spot; null when this place has none of that name. */
+  async function lookUp({ name, spot, map }) {
+    await Promise.all([app.finder.load(), app.roomsReady]);
+    const same = app.finder.find(name, { limit: 20, only: map }).results.map(h => h.place).filter(p => p.name === name);
+    const far = p => Math.hypot(p.x - spot[0], p.z - spot[1]);
+    return same.sort((a, b) => far(a) - far(b))[0] ?? null;
+  }
+
+  /** Draw the wish that waits, once the visitor walks in its place. */
+  async function resume() {
+    const w = wish;
+    if (!w || current || app.state.mode !== 'walk' || app.travelling || w.map !== shown()) return;
+    if (!w.place) {
+      const my = ++ask, found = await lookUp(w);
+      if (my !== ask || wish !== w) return;
+      if (!found) { if (app.places?.length) { wish = null; app.toast(`${w.name} is not on the map`); tell(); } return; } // else: asked again with the names
+      w.place = found;
+    }
+    await go(w.place, { stepFree: w.stepFree, resume: true });
+  }
+
+  /** A wish from a link: `way` of permalink.js, in the place `map`. */
+  function restore({ name, at, from, stepFree }, map) {
+    hide(); free.checked = stepFree;
+    wish = { name, spot: at, map, stepFree, from: from ?? null, place: null, back: null };
+    tell(); resume();
+  }
+
+  /** The wish as a link holds it, while its place is shown. */
+  function link() {
+    if (!wish || wish.map !== shown()) return null;
+    const { name, spot, stepFree, from } = wish;
+    return { name, at: spot, stepFree, from: app.follow?.private ? null : from };
+  }
+
+  /** Back on foot where the walker stood, else where the walk began. The line follows with the mode. */
+  async function walkOn() {
+    const w = wish; if (!w || w.map !== shown()) return;
+    const at = w.back ?? (w.from && { x: w.from[0], y: w.from[1], z: w.from[2] });
+    if (at) await app.setMode('walk', { at }); else await app.walkIn();
   }
 
   app.on('away', ({ place }) => { // the paths and the names there are others, and the town's search has no rooms
-    clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
+    wait(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
     if (pick.offsetParent) picked(); // the picker shows the names of the other place
   });
-  app.on('mode', ({ mode }) => { if (mode !== 'walk') clear(); });
+  app.on('mode', ({ mode }) => { if (mode !== 'walk') wait(); else { resume(); tell(); } });
+  app.on('travel', () => { resume(); tell(); });
+  app.on('places', () => resume());
+  // a tour that the visitor closes gives them their walk back; one that ran to its end shows the whole campus instead
+  let toured = false;
+  app.on('view', ({ owner, previous, reason }) => {
+    if (owner === 'tour') toured = app.state.mode === 'walk' && !!wish;
+    else if (previous === 'tour' && toured) {
+      toured = false;
+      // after the tour's own stop, which cancels its flight or starts the one to the overview
+      if (owner === null && reason === 'release') queueMicrotask(() => { if (!app.gliding && app.view.owner === null && app.state.mode === 'orbit') walkOn(); });
+    }
+    tell();
+  });
 
-  return { go, clear, card, get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
+  return { go, clear, arrived, restore, walkOn, link, card, get wish() { return wish; }, /** Where a walker stood when the wish began to wait, in the place shown; else null. */ get back() { return wish?.map === shown() ? wish.back : null; }, get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
 }

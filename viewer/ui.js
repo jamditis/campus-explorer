@@ -21,6 +21,7 @@ import { bringAhead } from './ahead.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
+const WRITTEN = 'campus-address'; // sessionStorage: the address this tab wrote last, so that a reload is told from a link that somebody sent
 const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
@@ -28,6 +29,7 @@ export function createUI(app) {
   const { camera, controls, canvas } = app;
   const tools = {}; // name -> module API, filled by loadTools()
   const start0 = decodeView(location.hash);
+  const reloaded = (() => { try { return sessionStorage.getItem(WRITTEN) === location.hash; } catch { return false; } })();
 
   // ---- toast ----
   let toastTimer = 0;
@@ -189,8 +191,8 @@ export function createUI(app) {
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
     if (chose || start0) asked = null;
     if (chose) applyView(start0, { pose: false });
-    else if (start0?.place) { jump(app.overviewPose()); applyView(start0, { opens: true }); opens = !!app.travelling; } // what it shows when the town does not come
-    else if (!applyView(start0)) jump(app.arrivalPose());
+    else if (start0?.place) { jump(app.overviewPose()); applyView(start0, { opens: true, own: reloaded }); opens = !!app.travelling; } // what it shows when the town does not come
+    else if (!applyView(start0, { own: reloaded })) jump(app.arrivalPose());
     if (opens) there.then(loadTools); else app.hold.run(loadTools); // in Bloomfield the pictures of the ground come at once, and the labels and the small map after the doors
     waiting = true; viewAt = -Infinity; // the overlay lifts on a drawn frame of that view once its tiles are in
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
@@ -321,19 +323,29 @@ export function createUI(app) {
   // ---- search ----
   const finder = app.finder = createFinder(app);
   const list = $('search-results'); let results = [], cursor = -1, note = '';
+  const TOWN_NAMES = { montclair: 'Montclair', bloomfield: 'Bloomfield' };
+  const here = r => (r.map ?? null) === (app.away ?? null); // a way can be shown only in the place that is on screen
+  /** The place on screen and the other one, each together; the one with the best result first. */
+  const grouped = found => found.length ? [...found.filter(r => here(r) === here(found[0])), ...found.filter(r => here(r) !== here(found[0]))] : found;
   function renderResults() {
     list.textContent = '';
-    if (note) { const li = document.createElement('li'); li.className = 'search-note'; li.setAttribute('role', 'presentation'); li.textContent = note; li.onmousedown = e => e.preventDefault(); list.append(li); }
-    results.forEach(({ place, map }, i) => {
+    const say = (cls, words) => { const li = document.createElement('li'); li.className = cls; li.setAttribute('role', 'presentation'); li.textContent = words; li.onmousedown = e => e.preventDefault(); list.append(li); };
+    if (note) say('search-note', note);
+    results.forEach((r, i) => {
+      const { place, map } = r, town = TOWN_NAMES[map ?? 'montclair'], local = here(r);
+      if (!choosing && (i ? here(results[i - 1]) !== local : !local)) say('search-town', town);
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && (app.away || choosing) ? 'Montclair' : ''); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
-      // the other way to get there: a walk from the wide views, a flight while walking
-      const walking = app.state.mode === 'walk', other = document.createElement('button');
-      other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
-      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
-      other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind); if (place.kind !== 'campus' && !choosing) li.append(other);
+      // on the start card the two places are mixed and each row says its town; else the other place stands under its name
+      const kind = document.createElement('small'); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : choosing ? place.where ?? town : place.where === town ? '' : place.where ?? ''].filter(Boolean).join(', ');
+      // what the row does, in a word; in this place the second button only looks at it
+      const act = (words, show) => {
+        const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = show ? 'result-other' : 'result-go'; b.textContent = words;
+        b.setAttribute('aria-label', `${words}: ${place.name}`);
+        b.onclick = e => { e.stopPropagation(); choose(i, show); }; return b;
+      };
+      if (choosing) li.append(name, kind); else { name.append(kind); li.append(name); }
+      if (place.kind !== 'campus' && !choosing) { if (local) li.append(act('Show', true), act('Directions', false)); else li.append(act('Show', true)); }
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -343,16 +355,15 @@ export function createUI(app) {
     list.hidden = !open; box.setAttribute('aria-expanded', open);
     if (open && cursor >= 0) box.setAttribute('aria-activedescendant', `search-option-${cursor}`); else box.removeAttribute('aria-activedescendant');
   }
-  function choose(i, other = false) {
+  function choose(i, show = false) {
     const r = results[i]; if (!r) return;
     if (choosing) { enterAt(r); return; }
     closeResults(); box.value = r.place.name; box.blur(); setMenu(false);
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
-    const walk = (app.state.mode === 'walk') !== other;
-    const routed = walk && (r.map ?? null) === (app.away ?? null) && !r.place.foot; // directions, which name the place themselves
-    if (!routed && !tools.labels?.visible) toast(r.place.name);
-    if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
+    if (here(r) && !show) { app.walkTo(r.place); return; } // directions, which name the place themselves
+    if (!tools.labels?.visible) toast(r.place.name);
+    app.goToFound(r.place, { map: r.map });
   }
   function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
   // ---- the search on the start card: the same box and list, for both places. A place that is chosen starts the train ----
@@ -387,11 +398,19 @@ export function createUI(app) {
   }
   box.oninput = () => {
     if (choosing) { hasty = false; findHere(); return; }
-    ({ results, note } = finder.find(box.value, { more: [app.away ? MONTCLAIR : BLOOMFIELD] })); cursor = results.length && !note ? 0 : -1; // guesses are not chosen by Enter alone
+    const other = app.away ? MONTCLAIR : BLOOMFIELD;
+    ({ results, note } = finder.find(box.value, { more: [other] }));
+    results = grouped(results.map(r => (r.place === other ? { ...r, map: app.away ? null : 'bloomfield' } : r)));
+    cursor = results.length && !note ? 0 : -1; // guesses are not chosen by Enter alone
     if (note) app.say(note);
     renderResults();
   };
   app.on('away', () => { box.value = ''; closeResults(); }); // the names there are others
+  // the box names the place that is chosen now, however it was chosen: a result, a name on the view, a way from a link
+  const chosen = name => { if (document.activeElement !== box) box.value = name; };
+  let wished = null;
+  app.on('place', ({ place }) => chosen(place.name));
+  app.on('way', ({ name, ended }) => { if (name && (name !== wished || !box.value && app.route.wish?.map === (app.away ?? null))) chosen(name); if (ended && box.value === wished) chosen(''); wished = name; });
   box.onkeydown = e => {
     if (choosing) {
       if (e.key === 'Escape') { leaveSearch(); e.preventDefault(); return; }
@@ -404,7 +423,10 @@ export function createUI(app) {
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
   box.onblur = () => setTimeout(() => { if (choosing || document.activeElement === box) return; card.classList.remove('finding'); if (!list.hidden) closeResults(); }, 200);
-  box.onfocus = () => { if (choosing) { finder.load(); return; } card.classList.toggle('finding', card.contains(box)); finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
+  // a box that names a place is typed over, not into: the click that gives it the focus leaves all of the name chosen
+  let fresh = false;
+  box.onmouseup = e => { if (fresh) e.preventDefault(); fresh = false; };
+  box.onfocus = () => { if (choosing) { finder.load(); return; } fresh = true; box.select(); card.classList.toggle('finding', card.contains(box)); finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
   function currentView() {
@@ -413,7 +435,7 @@ export function createUI(app) {
     // in walk mode the link holds the walker's eye, not the third-person camera behind them
     const eye = app.state.mode === 'walk' && app.player.placed ? app.player.position.clone().setY(app.player.position.y + 1.65) : camera.position;
     return {
-      place: app.away, mode: app.state.mode, position: eye.toArray(), target: target.toArray(),
+      place: app.away, mode: app.state.mode, position: eye.toArray(), target: target.toArray(), way: app.route?.link(),
       labels: !!tools.labels?.visible, summer: !app.season, ...lightFor(time, app.weather.name, app.weatherNow.on),
     };
   }
@@ -426,28 +448,39 @@ export function createUI(app) {
     if (location.hash !== held) return; // a link just put in the address, whose `hashchange` event is still to come: the old view never goes over it
     const v = currentView(), home = app.arrivalPose();
     // nor at the opening view in the light it opens in, so a reload begins with the choice of the place again; a shared link always holds it
-    const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && !app.away && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
-    history.replaceState(null, '', unlinkable() || opening ? location.pathname + location.search : `#${encodeView(v)}`); held = location.hash;
+    const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && !v.way && !app.away && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
+    const link = unlinkable() ? v.way && encodeView({ place: v.place, way: v.way }) : !opening && encodeView(v); // a private view leaves where the way leads
+    history.replaceState(null, '', link ? `#${link}` : location.pathname + location.search); held = location.hash;
+    try { sessionStorage.setItem(WRITTEN, held); } catch { /* storage is off: a reload begins the way at its start */ }
   };
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
-  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash); app.on('travel', scheduleHash); app.on('cinema', scheduleHash);
+  app.on('way', scheduleHash); app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash); app.on('travel', scheduleHash); app.on('cinema', scheduleHash);
   /** The time and the trees of a link (decodeView). As the page opens they are set before the campus loads, so that the first trees are those of its day. False when it holds no time. */
   function applyDay(v) {
     if (typeof v?.summer === 'boolean') { const on = followsDate(new URLSearchParams(location.search).get('season'), v.summer); if (on !== app.season) app.setSeason(on); }
     const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(v?.time ?? ''); if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); return !!m;
   }
   /** Apply a decoded share link. `pose: false` applies only its time, weather, trees and labels, keeping the user's mode and camera. False when it set no pose. */
-  function applyView(v, { pose = true, opens = false } = {}) {
+  function applyView(v, { pose = true, opens = false, own = false } = {}) {
     if (!v) return false;
     // its time and its weather are there at once; a view without them opens as it is now (with ?live=0, in the default light)
     const { weather } = lightIn(v), whole = pose && v.position; if (!applyDay(v) && whole) app.openTime();
     if (weather) app.weather.set(weather, { seconds: 0, by: 'link' }); else if (whole) app.openWeather({ seconds: 0 });
-    if (!pose) { applyLabels(v); return false; }
+    const restore = () => { if (v.way) app.route.restore(v.way, v.place ?? null); };
+    if (!pose) { applyLabels(v); restore(); return false; }
     const posed = !!v.position && !!v.target && Math.hypot(...v.position.map((n, i) => n - v.target[i])) >= 0.5;
-    if (!posed && !v.place) return false;
+    // a way that somebody sent begins where it began; a reload keeps the view it had
+    if (v.way && !(own && posed)) { fromStart(v, { opens }); restore(); applyLabels(v); return true; }
+    if (!posed && !v.place) { restore(); return false; }
     app.openView(posed ? v : { ...v, position: undefined }, { opens });
-    applyLabels(v);
+    restore(); applyLabels(v);
     return true;
+  }
+  /** On foot where the way of a link began, facing where it leads. A way without a start (follow me) begins where walks there begin. */
+  function fromStart({ place = null, way: { from, at } }, { opens }) {
+    if (!from) { if ((app.away ?? null) === place) app.walkIn({ glide: false }); else app.openView({ place, mode: 'walk' }, { opens }); return; }
+    const [x, y, z] = from, eye = [x, y + 1.65, z], far = Math.hypot(at[0] - x, at[1] - z) > 1;
+    app.openView({ place, mode: 'walk', position: eye, target: [far ? at[0] : x, eye[1], far ? at[1] : z - 10] }, { opens });
   }
   function applyLabels(v) {
     if (typeof v.labels !== 'boolean') { wantLabels = undefined; return; } // nor what a link before it asked for

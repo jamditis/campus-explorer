@@ -285,7 +285,7 @@ app.standBefore = async place => {
   app.emit('place', { place });
   const { x, z } = place, there = () => { if (going === place && app.state.mode === 'walk') app.emit('before', { place }); };
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) { await app.setMode('walk'); there(); } return; }
-  app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
+  app.view.take(null, 'move'); app.cancelFly(); // follow me ends here; a way goes on from the new spot
   let to = null;
   const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
   if (ok === false) app.toast('Nothing to stand on there'); else if (ok) { if (to?.face) app.player.faceToward(to.face.x, to.face.z); there(); }
@@ -299,9 +299,9 @@ app.arriveAt = async place => {
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
-/** To what the search found (viewer/find.js): on foot before it, or a view of it. In the other place (`map`, null the campus) always on foot: the train's doors open on the ground. */
-app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
-  if ((app.away ?? null) === map) return walk && place.kind !== 'room' ? app.standBefore(place) : app.goToPlace(place); // the flight to a room ends on foot in it
+/** Show what the search found (viewer/find.js): a view of it where it is. In the other place (`map`, null the campus) always on foot: the train's doors open on the ground. */
+app.goToFound = async (place, { map = null } = {}) => {
+  if ((app.away ?? null) === map) return app.goToPlace(place); // the flight to a room ends on foot in it
   const stand = () => app.arriveAt(place);
   return map ? app.toBloomfield({ at: place, stand }) : app.toMontclair(undefined, stand, place);
 };
@@ -434,9 +434,9 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
   if (mode === from && !at) return;
   const middle = () => { const r = canvas.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; let met = null;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
-  // off: walk in at the spawn instead, as Montclair on the start card does
+  // off: walk in at the spawn instead, as Montclair on the start card does. A walker with a way goes back where they stood
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
-    && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
+    && camera.position.distanceTo(controls.target) > WIDE_M) { if (!app.route?.back) return app.walkIn(); at = { ...app.route.back }; }
   if (mode === 'walk' && app.away && from !== 'walk') { // in a town what the visitor will stand on has to be in the page first: else the view stays as it is
     met = !at && from === 'orbit' && !landing.here(controls.target) ? await app.world.pickSure(...middle()) : null; if (met === false && ask === app.modeAsk) { app.player.sayMissing(); return; }
     const to = at ?? met?.point ?? (from === 'orbit' ? controls.target : camera.position);

@@ -32,24 +32,29 @@ A late answer never starts anything: each await is followed by a `gen` check, in
 
 ## Walking directions and navigation
 
-**Walking directions** (`viewer/route.js`, `viewer/route-math.js`, `viewer/indoor-math.js`): "Directions" in the menu picks a place or a room and routes from the walker (`player.guide` when follow me is on, else `player.position`) along `viewer/paths.json` to the place's entrances (where `tools/places/known_doors.json` lists a door the model has, such as Cole Hall's north gable doors, `build_paths.py` adds the path point nearest it, within 15 m, as a mapped entrance beside the usual ones; routes end at the door, and a step-free route that cannot reach it ends at the others; walks under a building that the map does not tag as a passage come from `tools/places/known_walks.json`, and so do the walks that lead to a door the map leaves out, and the paths of the map that are gone (`closed`). Each is joined at both ends to a path point within 2 m, or to a new point set there on the nearest path; the last end of a walk marked `free_end` may stand alone, at its door. No other entrance is guessed at the points of such a walk, nor at those of a known stair (`steps`). `build_paths.py` stops with an error when any other end has no path within 2 m), never up an edge the way `viewer/paths-blocked.json` shuts it (the walker cannot follow it on the model, or it crosses planting, shut by hand as `planting`; a missing list blocks nothing; a place with no other way keeps the route over it); to a room, on through `viewer/indoor.json` to the room.
+**Walking directions** (`viewer/route.js`, `viewer/route-math.js`, `viewer/indoor-math.js`): `viewer/route.js` is the one owner of where the visitor wants to go (`wish`). "Directions" in the menu picks a place or a room and routes from the walker (`player.guide` when follow me is on, else `player.position`) along `viewer/paths.json` to the place's entrances (where `tools/places/known_doors.json` lists a door the model has, such as Cole Hall's north gable doors, `build_paths.py` adds the path point nearest it, within 15 m, as a mapped entrance beside the usual ones; routes end at the door, and a step-free route that cannot reach it ends at the others; walks under a building that the map does not tag as a passage come from `tools/places/known_walks.json`, and so do the walks that lead to a door the map leaves out, and the paths of the map that are gone (`closed`). Each is joined at both ends to a path point within 2 m, or to a new point set there on the nearest path; the last end of a walk marked `free_end` may stand alone, at its door. No other entrance is guessed at the points of such a walk, nor at those of a known stair (`steps`). `build_paths.py` stops with an error when any other end has no path within 2 m), never up an edge the way `viewer/paths-blocked.json` shuts it (the walker cannot follow it on the model, or it crosses planting, shut by hand as `planting`; a missing list blocks nothing; a place with no other way keeps the route over it); to a room, on through `viewer/indoor.json` to the room.
 
-- **State:** for each place shown (the campus, Bloomfield) `graph` (the parsed path map, fetched on first use; `unblocked`: without the list of shut edges) and `loading` (its promise, dropped on failure so the next try fetches again). The event `away` closes the picker and clears the route, so `here()` always names the paths of the route that is shown, `indoor` and `indoorLoading` (the indoor graphs, fetched the first time a room is picked, the same way), `current` (`{ route, place, stepFree }` or null), `ask` (a token bumped by each request and by `clear`).
-- **Events in:** a picked place or room (`go`); Clear; `mode` (leaving walk clears). A request that was cleared while a map loaded stops at its `ask` check.
+- **State:** for each place shown (the campus, Bloomfield) `graph` (the parsed path map, fetched on first use; `unblocked`: without the list of shut edges) and `loading` (its promise, dropped on failure so the next try fetches again), `indoor` and `indoorLoading` (the indoor graphs, fetched the first time a room is picked, the same way), `current` (the route on the screen, `{ route, place, stepFree, again }`, or null), `ask` (a token bumped by each request and by `hide`) and `wish` (`{ name, spot, map, stepFree, from, place, back }` or null). `map` is the place of the wish (null: the campus), `from` the spot where the walk began (never the visitor's own position from Follow me), `back` where the walker stood when the wish began to wait.
+- **The wish** ends only by End or Clear (`clear`), a new destination (`go`) or arrival (`arrived`). Everything else makes it wait: another mode (orbit, fly, a tour's flight) and the other place (`away`) take the line and the banner off the screen (`wait`). In walk mode in its own place, and with no trip under way, it draws the way again from where the walker stands (`resume`). A place that has no such name any more ends it with a toast.
+- **While it waits** on screen in its own place, out of walk mode, with no trip, tour or film, the banner is a card with "Way to" and the name, **Walk on** and × (`waiting` in the `way` event). **Walk on** goes back to `back`, else to `from`, else walks in at the start (`walkOn`). The walk button from above does the same where `back` is set. A tour that the visitor closes returns them to their walk; a tour that runs to its end leaves the view of the whole campus and the card.
+- **Events in:** a picked place or room (`go`); End and Clear; `mode`, `away`, `travel`, `places`, `view`; a link with a way (`restore`). A request that was dropped while a map loaded stops at its `ask` check.
+- **Starts:** from a station platform or beside the tracks, the route starts on a path of the walker's side: a path point on the other side of a railway at the walker's level (`tracksBar`, the routes of `viewer/trains.js`) is a start only when no path on this side leads there. A step-free way whose first leg runs down stairs says **Stairs**.
 - **A room:** a walker inside the room's building (`volumeAt` in `rooms.json`, at the walker's feet) starts at the node of the room they stand in (`roomHere`) when the plan draws a door into it (a doorless room's node lies outside its walls) and the nearest node is not in that room too (the node of a hall can lie far behind the walker), else the nearest indoor node on their floor; anyone else gets the outdoor route to the entrance whose indoor walk to the room, added to the walk there, is shortest, counting only entrances cut into the model while the building has one. With no cut entrance the route ends at the entrance and the card tells the walk inside (`indoor.cut` false). A building with no indoor graph gets the route to the building (`buildingOnly`): a toast, a card note and an arrival message say it ends at the building.
-- **Event out:** `route { route, place, stepFree, again }` (`route` along the walked line, `asWalked`) or `route null`; `again`: a new way for the same walk, asked by the navigation display when the walker left the old one.
+- **Events out:** `route { route, place, stepFree, again }` (`route` along the walked line, `asWalked`) or `route null`; `again`: a new way for the same walk, asked by the navigation display when the walker left the old one. `way { name, waiting, ended }`: the wish or its standing changed.
 
 ```mermaid
 stateDiagram-v2
   [*] --> none
-  none --> loading: place picked, map not loaded
-  none --> routed: place picked, route found
-  loading --> routed: map in, route found
-  loading --> none: cleared or walk mode left (ask changed), or map failed
-  none --> noroute: no route (the card says so)
+  none --> loading: place picked or link with a way
+  loading --> routed: map in, walk mode, route found
+  loading --> noroute: no route (the card says so, and no wish is left)
   routed --> routed: another place picked
-  routed --> none: Clear or walk mode left
-  noroute --> none: Clear or walk mode left
+  routed --> waiting: walk mode left, or the other place
+  loading --> waiting: walk mode left, or the other place
+  waiting --> loading: walk mode in the place of the wish (Walk on, a tour closed, a trip back)
+  waiting --> none: End
+  routed --> none: End or arrival
+  noroute --> none: Clear
 ```
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
@@ -70,6 +75,6 @@ stateDiagram-v2
   guiding --> arrived: within 10 m of the entrance (outdoors, `arrival` in `nav-math.js`, once: a mapped entrance is faced, "Entrance nearby"; a guessed one, or none, turns the walker to the building, with no note; with Follow me on, no turn; the note gives no direction or distance, so it stays true as the visitor moves), or 3 m of the room on its floor with no ride left
   guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
-  guiding --> idle: route null (Clear, walk mode left)
+  guiding --> idle: route null (End, or the wish waits)
   arrived --> idle: route null, or 12 s later
 ```

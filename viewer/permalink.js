@@ -8,6 +8,7 @@ const WEATHER = ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'snow', 'fog'];
 const COORD_LIMIT = 20000;
 const COORD_PATTERN = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 const TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+const NAME_LIMIT = 120; // letters of a destination's name
 
 function formatNumber(n) {
   const text = (Math.round(n * 10) / 10).toFixed(1);
@@ -38,6 +39,16 @@ function parseVector(text) {
   return out;
 }
 
+/** The way of a link: { name, at: [x, z], from?: [x, y, z], stepFree }, or undefined without a destination and its spot. */
+function parseWay(get) {
+  const name = get('to'), spot = get('at');
+  if (!name || name.length > NAME_LIMIT || spot === null) return undefined;
+  const at = parseVector(`${spot},0`)?.slice(0, 2); // the same limits as a position
+  if (!at || spot.split(',').length !== 2) return undefined;
+  const from = get('f') === null ? undefined : parseVector(get('f'));
+  return { name, at, ...(from && { from }), stepFree: get('sf') === '1' };
+}
+
 function daysInMonth(year, month) {
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   return [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
@@ -61,9 +72,10 @@ function isTime(value) {
  * Encode a view as a URL hash body (no leading '#').
  * position and target are three.js viewer metres (x east, y up, -z grid north), rounded to 0.1 m.
  * time is local wall-clock 'YYYY-MM-DDTHH:MM' or null. Invalid or missing fields are left out.
- * @param {{place?: string|null, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null, summer?: boolean}} view
+ * @param {{place?: string|null, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null, summer?: boolean, way?: {name: string, at: number[], from?: number[]|null, stepFree?: boolean}|null}} view
  *   place: the other place the view is in (`p`); left out on the campus
  *   summer: the trees stand in summer green, not by the date (left out when they follow it)
+ *   way: where the visitor wants to go, by the destination's name and spot [x, z]; `from`: where the walk there began
  * @returns {string}
  */
 export function encodeView(view) {
@@ -77,6 +89,12 @@ export function encodeView(view) {
   if (typeof v.labels === 'boolean') parts.push(`l=${v.labels ? 1 : 0}`);
   if (WEATHER.includes(v.weather)) parts.push(`w=${v.weather}`);
   if (v.summer === true) parts.push('s=1');
+  const way = v.way;
+  if (way && typeof way.name === 'string' && way.name && way.name.length <= NAME_LIMIT && Array.isArray(way.at) && isVector([...way.at, 0])) {
+    parts.push(`to=${encodeURIComponent(way.name)}`, `at=${way.at.map(formatNumber).join(',')}`);
+    if (isVector(way.from)) parts.push(`f=${formatVector(way.from)}`);
+    if (way.stepFree) parts.push('sf=1');
+  }
   return parts.join('&');
 }
 
@@ -86,7 +104,7 @@ export function encodeView(view) {
  * time null, and an absent 'l' leaves the labels as the visitor has them.
  * Coordinates are three.js viewer metres, each within +-20000.
  * @param {string} hash
- * @returns {{place?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, summer?: boolean} | null}
+ * @returns {{place?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, summer?: boolean, way?: {name: string, at: number[], from?: number[], stepFree: boolean}} | null}
  *   null when no field was usable.
  */
 export function decodeView(hash) {
@@ -135,6 +153,8 @@ export function decodeView(hash) {
   if (s === '1' || s === '0') { view.summer = s === '1'; usable++; } // absent: the trees stay as this visitor has them
   const w = get('w');
   if (WEATHER.includes(w)) { view.weather = w; usable++; } // absent: lightIn says what it means
+  const way = parseWay(get);
+  if (way) { view.way = way; usable++; }
 
   return usable > 0 ? view : null;
 }
