@@ -378,7 +378,7 @@ export function createUI(app) {
     return true;
   }
   function applyLabels(v) {
-    if (typeof v.labels !== 'boolean') return;
+    if (typeof v.labels !== 'boolean') { wantLabels = undefined; return; } // nor what a link before it asked for
     if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels, { keep: false }); wantLabels = undefined; }
     else wantLabels = v.labels;
   }
