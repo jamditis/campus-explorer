@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools" / "places"))
 
 import build_indoor  # noqa: E402  (puts blender/scripted on the path)
 import geom  # noqa: E402
+import room_fittings  # noqa: E402
 import rooms  # noqa: E402
 import writing  # noqa: E402
 
@@ -106,11 +107,40 @@ class Inside(unittest.TestCase):
         ((at, screen),) = kinds("display")
         self.assertLess(math.dist(at, (-5.79, -2.1)), 0.2)
         self.assertGreater(screen["height"], files["height"])
-        (art,) = [(p, x) for k, p, x in here if len(x.get("patches", [])) > 5]
+        (art,) = kinds("panel")
+        self.assertAlmostEqual(art[1]["width"] / art[1]["height"], 1440 / 2487, places=3)
         self.assertLess(math.dist(art[0], (-5.73, 3.64)), 0.2)
         self.assertLess(art[1]["base"] + art[1]["height"], 2.0)
         for kind, n in (("fridge", 1), ("printer", 1), ("laptop", 2)):
             self.assertEqual(len(kinds(kind)), n, kind)
+
+    def test_office_2012_has_a_tiled_ceiling_and_a_switch_on_the_handle_side_of_its_door(self):
+        here = [x for x in self.raw[1]["fitout"] if x["kind"] in room_fittings.KINDS]
+        ((u, v), top) = next((uv(x["at"]), x) for x in here if x["kind"] == "ceiling")
+        # from wall to wall, and right under the floor's ceiling
+        self.assertAlmostEqual(u - top["width"] / 2, -8.46, delta=0.03)
+        self.assertAlmostEqual(u + top["width"] / 2, -3.425, delta=0.03)
+        self.assertAlmostEqual(v - top["depth"] / 2, -2.1, delta=0.03)
+        self.assertAlmostEqual(v + top["depth"] / 2, 3.65, delta=0.03)
+        hangs = self.raw[1]["ceiling"] - rooms.CEILING_DROP - self.raw[1]["top"]
+        self.assertAlmostEqual(top["height"], hangs, places=3)
+        n, m = room_fittings.modules(top["width"]), room_fittings.modules(top["depth"])
+        lights = [
+            (u + (i + 0.5 - n / 2) * 0.6096, v + (j + 0.5 - m / 2) * 0.6096)
+            for i, j in top["lights"]
+        ]
+        # the places that the photographs gave, to the nearest tile
+        seen = [(-7.15, 3.05), (-5.25, 3.05), (-7.15, 0.85), (-5.25, 0.85), (-6.4, -1.5)]
+        for at in (*seen, (-4.55, -1.5)):
+            self.assertLess(min(math.dist(at, p) for p in lights), 0.25, at)
+        self.assertEqual(len(lights), 6)
+        # the door hangs on its south jamb (v -1.62); its handle is at the north one (-0.72)
+        ((u, v), plate) = next((uv(x["at"]), x) for x in here if x["kind"] == "switch")
+        self.assertAlmostEqual(u, -3.425, delta=0.01)
+        self.assertTrue(-0.72 + 0.1 < v < -0.72 + 0.35)
+        self.assertEqual(plate["base"], 1.2)
+        for x in here:
+            self.assertTrue(x["unverified"], x["kind"])
 
     def test_office_2012_is_closed_to_the_corridor_by_a_white_wall_and_a_white_door(self):
         for v in (-1.9, 0.0, 1.5, 3.4):

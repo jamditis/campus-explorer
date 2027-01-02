@@ -16,15 +16,16 @@
 
 ```
   away --> coming: a walker is within 40 m of the door (`ROOM_COMES`)
-  coming --> standing: the file is in, decorated and compiled; the door unlocks, its volume joins the interiors, `room` { id, root }
+  coming --> standing: the file and the pictures on its walls are in, decorated and compiled; the door unlocks, its volume joins the interiors, `room` { id, root }
   coming --> away: the walker is 70 m away (`ROOM_GOES`) or has left the place; the download stops
-  coming --> lost: the download or the file failed
+  coming --> lost: a download or the file failed
   lost --> coming: a step after the pause of `retryWait`, which grows with each failure
   standing --> away: the walker is 70 m away or has left the place; the door locks, `room` { id, root: null }, the memory is given back
 ```
 
 - **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`), or a link or a reload whose spot is inside it: `app.setMode` waits for the room (`wait`) before it puts the walker there, and a later mode change wins, as the shell alone has no floor. A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
 - **Movement:** while the camera is in the room (grown by 1 m), its `MOVE_*` nodes go to and fro by the time spent inside, and a step that moved one asks for a frame, 15 a second at the most (`createAsker`). In their own pause (`rest`) they ask for none. At rest (`app.rests`, see "Nothing draws forever on its own") they stop where they are, all together, and go on at the next input. With reduced motion they stand halfway and ask for none.
+- **Pictures on a wall:** `pictures` in `viewer/smallrooms.json` (place, size and file in `models/kit/art/`, with a smaller file for the lite profile). They load with the room and go with it; a walker who leaves stops their download too. The office 2012 of the College of Communication and Media has its anniversary picture and the label beside it that way.
 
 ## Cards
 

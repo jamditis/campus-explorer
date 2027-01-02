@@ -15,6 +15,7 @@ import auditorium
 import broadcast
 import office
 import restroom
+import room_fittings
 import studio
 
 MAPLE = "#d2b183"
@@ -183,8 +184,8 @@ def _round_table(f, w, deep, finish):
 
 
 def panel(f, e):
-    """Something flat before the wall behind `at`: a red wall, a whiteboard, a felt panel, a
-    picture (`patches`: [s, z, width, height, colour] on it), or, away from a wall, a low screen."""
+    """Something flat before the wall behind `at`: a red wall, a whiteboard, a felt panel
+    or, away from a wall, a low screen."""
     w, z, h, d = e.get("width", 1.8), e.get("base", 0.0), e.get("height", 1.2), e.get("depth", 0.02)
     colour = e.get("colour", GREY)
     name = "panel_" + colour[1:]
@@ -193,17 +194,6 @@ def panel(f, e):
         r = 0.03
         rail = ("dark", "metal", DARK) if e["frame"] == "dark" else ("metal", "metal", STEEL)
         out.append(f.box(-w / 2 - r, w / 2 + r, 0.0, d - 0.005, z - r, z + h + r, *rail))
-    laid = []  # none share a plane where they overlap: a patch lies before the ones it covers
-    for s, up, wide, tall, tint in e.get("patches", []):
-        patch = ("patch_" + tint[1:], "paint", tint)
-        under = [
-            n
-            for x, y, w1, h1, n in laid
-            if abs(s - x) < (wide + w1) / 2 and up < y + h1 and y < up + tall
-        ]
-        laid.append((s, up, wide, tall, max(under, default=0) + 1))
-        front = d + 0.003 * laid[-1][4]
-        out.append(f.box(s - wide / 2, s + wide / 2, d, front, z + up, z + up + tall, *patch))
     return out
 
 
@@ -393,6 +383,7 @@ KINDS = {
     "lift_door": lift_door,
     "u_desk": u_desk,
     "rug": rug,
+    **room_fittings.KINDS,
     **restroom.KINDS,
     **studio.KINDS,
 }

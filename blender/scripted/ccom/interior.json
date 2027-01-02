@@ -1,6 +1,6 @@
 {
  "zone": "ccom_interior",
- "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (the way to the next building, a stage door), which is not drawn. Three rooms of floor 2 have a use in words, from Joe's answer of 27 Dec. 2026: 2025 is the radio station's studio (WMSC), 2021 and 2023 are podcast studios. The host's desk with its mixer, the booms, the rack and the grey wall panels follow the university's photograph of the radio studio (Broadcast and Media Operations, rental spaces page: \"seating and mics for four\"; reference only, not in this repository); where they stand in the room, and all of the two podcast rooms, is a guess. Room 2012 stands as on five photographs of it, whose cameras were solved together from the ceiling's lines, the posts of the glass, the desks and the known size of the screen (5 pixels; positions within 0.3 m): a solid white wall and a white door to the corridor, a pier in the north-east corner, the picture behind the desk at the north wall; boxes and other loose things are left out (Joe, 27 Dec. 2026). No other room is given a use in words but the vMix studio on floor 1. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The south-west corner, with room 1000, two lifts, a stair and the way to Morehead Hall, is a plan of its own (ccomlink/interior.json): the south corridor is open to it on both floors, and its slabs leave the well of the steps down to the link open.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs, and so does its white front to the corridor. The shapes of its chairs, desks, cabinets and plants, and all that lies on the desks, are a guess (UNVERIFIED). Three screens show our own map (screen_map.json). 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).\n\nThe restrooms: on floor 1 walls, doors, basins, stalls and urinals stand as the university's level 1 plan draws them; on floor 2 the sign shows the way in, the south room's walls and its counter, and the part north of v 13, which the sign cuts off, repeats floor 1. Room 2050 is the computer lab (Joe, 27 Dec. 2026, recorded in #710: on the left at the top of the stairs, glass walls and a glass door, computers round the walls, open in the middle, two projector screens on the wall opposite the door). Its place and size are what is left of the shell there; the number of desks is a guess. The corridor behind the pair of doors by the restrooms leads into Life Hall, to the offices, control rooms and studios of Broadcast and Media Operations (lifehallinside/interior.json), as the university's level 1 plan draws it; the five doors in the north wall of the lounge's side lead into its south row of rooms.",
+ "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (the way to the next building, a stage door), which is not drawn. Three rooms of floor 2 have a use in words, from Joe's answer of 27 Dec. 2026: 2025 is the radio station's studio (WMSC), 2021 and 2023 are podcast studios. The host's desk with its mixer, the booms, the rack and the grey wall panels follow the university's photograph of the radio studio (Broadcast and Media Operations, rental spaces page: \"seating and mics for four\"; reference only, not in this repository); where they stand in the room, and all of the two podcast rooms, is a guess. Room 2012 stands as on five photographs of it, whose cameras were solved together from the ceiling's lines, the posts of the glass, the desks and the known size of the screen (5 pixels; positions within 0.3 m): a solid white wall and a white door to the corridor, a pier in the north-east corner, the picture behind the desk at the north wall; boxes and other loose things are left out (Joe, 27 Dec. 2026). No other room is given a use in words but the vMix studio on floor 1. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The south-west corner, with room 1000, two lifts, a stair and the way to Morehead Hall, is a plan of its own (ccomlink/interior.json): the south corridor is open to it on both floors, and its slabs leave the well of the steps down to the link open.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs, and so does its white front to the corridor. The shapes of its chairs, desks, cabinets and plants, and all that lies on the desks, are a guess (UNVERIFIED). So are its ceiling tiles, air vents, sprinklers, light switch and wall sockets: they have the standard sizes, and the light panels stand in the tile nearest to their place on the photographs. On its north wall hangs the picture that Michael Hoeweler made for the 10th anniversary of the Center for Cooperative Media; the plan has its board, and the small room office_picture the picture and its label. Three screens show our own map (screen_map.json). 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).\n\nThe restrooms: on floor 1 walls, doors, basins, stalls and urinals stand as the university's level 1 plan draws them; on floor 2 the sign shows the way in, the south room's walls and its counter, and the part north of v 13, which the sign cuts off, repeats floor 1. Room 2050 is the computer lab (Joe, 27 Dec. 2026, recorded in #710: on the left at the top of the stairs, glass walls and a glass door, computers round the walls, open in the middle, two projector screens on the wall opposite the door). Its place and size are what is left of the shell there; the number of desks is a guess. The corridor behind the pair of doors by the restrooms leads into Life Hall, to the offices, control rooms and studios of Broadcast and Media Operations (lifehallinside/interior.json), as the university's level 1 plan draws it; the five doors in the north wall of the lounge's side lead into its south row of rooms.",
  "interiors": [
   {
    "name": "CCOM_F1",
@@ -8114,379 +8114,14 @@
     },
     {
      "kind": "panel",
-     "at": [-4.708, 4.89],
+     "at": [-4.706, 4.9],
      "face": 256.34,
      "base": 0.12,
-     "width": 1.08,
+     "width": 0.984,
      "height": 1.7,
      "depth": 0.03,
-     "colour": "#7fc48e",
-     "patches": [
-      [
-       -0.27,
-       0.85,
-       0.54,
-       0.85,
-       "#e2bf3e"
-      ],
-      [
-       -0.25,
-       0.0,
-       0.58,
-       0.85,
-       "#5b97c4"
-      ],
-      [
-       0.4,
-       0.1,
-       0.28,
-       0.5,
-       "#8cc063"
-      ],
-      [
-       -0.16,
-       0.12,
-       0.3,
-       0.3,
-       "#3f8f7c"
-      ],
-      [
-       0.074,
-       0.6,
-       0.088,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.072,
-       0.642,
-       0.156,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.073,
-       0.683,
-       0.243,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.075,
-       0.725,
-       0.335,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.061,
-       0.767,
-       0.382,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.04,
-       0.808,
-       0.408,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.016,
-       0.85,
-       0.409,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.011,
-       0.892,
-       0.386,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.038,
-       0.933,
-       0.363,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.059,
-       0.975,
-       0.339,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.079,
-       1.017,
-       0.313,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.088,
-       1.058,
-       0.311,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.083,
-       1.1,
-       0.336,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.029,
-       1.142,
-       0.345,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.009,
-       1.183,
-       0.364,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.036,
-       1.225,
-       0.392,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.028,
-       1.267,
-       0.42,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.004,
-       1.308,
-       0.448,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.017,
-       1.35,
-       0.454,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.031,
-       1.392,
-       0.44,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.043,
-       1.433,
-       0.417,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.023,
-       1.475,
-       0.326,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       -0.001,
-       1.517,
-       0.234,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.028,
-       1.558,
-       0.134,
-       0.044,
-       "#dd7a35"
-      ],
-      [
-       0.02,
-       1.06,
-       0.11,
-       0.11,
-       "#c8372d"
-      ],
-      [
-       0.03,
-       0.84,
-       0.2,
-       0.13,
-       "#2c2a2b"
-      ],
-      [
-       -0.1,
-       1.2,
-       0.2,
-       0.13,
-       "#efe0a8"
-      ],
-      [
-       0.08,
-       1.38,
-       0.15,
-       0.07,
-       "#33353a"
-      ],
-      [
-       -0.05,
-       0.9,
-       0.05,
-       0.05,
-       "#8d9093"
-      ],
-      [
-       0.48,
-       1.6,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.44,
-       1.52,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.48,
-       1.2,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.43,
-       1.12,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.48,
-       0.8,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.42,
-       0.72,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       -0.46,
-       1.62,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       -0.4,
-       1.55,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       -0.48,
-       1.1,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       -0.42,
-       1.0,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       -0.48,
-       0.62,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.44,
-       0.1,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.36,
-       0.16,
-       0.05,
-       0.05,
-       "#5e4a93"
-      ],
-      [
-       0.36,
-       1.61,
-       0.2,
-       0.05,
-       "#4f8f45"
-      ],
-      [
-       0.44,
-       1.38,
-       0.1,
-       0.12,
-       "#4f8f45"
-      ],
-      [
-       -0.3,
-       1.62,
-       0.16,
-       0.05,
-       "#4f8f45"
-      ],
-      [
-       -0.46,
-       1.3,
-       0.1,
-       0.16,
-       "#4f8f45"
-      ],
-      [
-       -0.42,
-       0.82,
-       0.14,
-       0.08,
-       "#4f8f45"
-      ],
-      [
-       0.46,
-       0.95,
-       0.1,
-       0.1,
-       "#4f8f45"
-      ]
-     ]
+     "colour": "#938f67",
+     "unverified": "the board of the anniversary picture (tools/town/montclair/rooms/office_picture.py hangs the picture itself on it): its place and height are from the photographs, its width from the picture's own proportions"
     },
     {
      "kind": "light",
@@ -8524,52 +8159,36 @@
      "height": 2.98
     },
     {
-     "kind": "light",
-     "at": [-6.227, 4.652],
+     "kind": "ceiling",
+     "at": [-5.591, 2.156],
      "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
+     "width": 5.035,
+     "depth": 5.75,
+     "height": 3.0,
+     "lights": [[1, 7], [4, 7], [1, 4], [4, 4], [2, 0], [5, 0]],
+     "supply": [[3, 3]],
+     "returns": [[6, 2]],
+     "sprinklers": [[3, 0.5], [3, 6.5]],
+     "unverified": "standard sizes, no photograph at hand: tiles of 2 by 4 feet with two between the light panels, one supply vent, one return, two sprinklers in the middle line; the panels stand within 0.25 m of the places that the photographs gave"
     },
     {
-     "kind": "light",
-     "at": [-4.381, 4.204],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
+     "kind": "switch",
+     "at": [-3.451, 0.304],
+     "face": 166.34,
+     "base": 1.2,
+     "unverified": "standard sizes, no photograph at hand: on the handle side of the door"
     },
     {
-     "kind": "light",
-     "at": [-6.747, 2.514],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
+     "kind": "socket",
+     "at": [-3.151, 1.538],
+     "face": 166.34,
+     "unverified": "standard sizes, no photograph at hand: a guess"
     },
     {
-     "kind": "light",
-     "at": [-4.901, 2.066],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-6.573, 0.054],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-4.776, -0.383],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
+     "kind": "socket",
+     "at": [-5.386, 5.065],
+     "face": 256.34,
+     "unverified": "standard sizes, no photograph at hand: a guess"
     },
     {
      "kind": "light",

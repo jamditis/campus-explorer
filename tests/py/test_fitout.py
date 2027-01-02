@@ -171,12 +171,6 @@ class Furniture(unittest.TestCase):
             self.assertAlmostEqual(low, foot)
             self.assertAlmostEqual(top, foot + more.get("height", 1.0), delta=0.06)
 
-    def test_patches_of_a_picture_that_lie_over_each_other_do_not_share_a_plane(self):
-        patches = [[0, 0.1, 0.4, 0.4, "#aa0000"], [0.1, 0.2, 0.4, 0.4, "#00aa00"]]
-        f = fitout.furnish(floor(dict(kind="panel", at=[0, 0], face=90, patches=patches)))
-        front = {max(p[1] for p in i["boxes"][0][0]) for i in f["items"] if "patch" in i["name"]}
-        self.assertEqual(len(front), 2)
-
     def test_a_carpet_of_its_own_outline_may_have_stripes_too(self):
         ring = [[-2, -2], [2, -2], [2, 2], [-2, 2]]
         more = dict(at=[0, 0], face=0, width=3.8, depth=3.8, stripes=["#112233"])
