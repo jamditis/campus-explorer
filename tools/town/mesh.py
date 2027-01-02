@@ -294,9 +294,17 @@ def surface(m, keys, enough):
     return area
 
 
-def write_glb(mesh, path, scene_extras=None, about=""):
+def even(colour, step=24):
+    """A colour (#rrggbb) on a coarse scale: roofs that are hardly apart get one material."""
+    return "#" + "".join(
+        f"{min(255, round(int(colour[k : k + 2], 16) / step) * step):02x}" for k in (1, 3, 5)
+    )
+
+
+def write_glb(mesh, path, scene_extras=None, about="", plain=False):
     """One mesh for each material and cell; positions as floats (the packing step makes them
-    small)."""
+    small). `plain`: each colour is a material of its own and no point has a colour, as in the
+    campus's tiles, so that the viewer draws the two together (viewer/parts.js)."""
     mats, mat_i, meshes, nodes, acc, views, blob = [], {}, [], [], [], [], bytearray()
 
     def put(data, target, count, kind, comp, lo=None, hi=None):
@@ -320,6 +328,8 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         kind = name.split("_")[0]
         shared = kind in SHARED and SHARED[kind].format(cat, mesh.place)
         key = (cat, shared, None) if shared else (cat, name, colour)
+        if shared and plain:
+            key = (cat, shared, even(colour) if kind == "roof" else colour)
         if own and own != NEAR:
             i = j = 0
         row = joined.setdefault((key, i, j, own, guess), ([], [], [], [], []))
@@ -330,7 +340,7 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         ix.extend(k + len(ps) for k in idx)
         ps.extend(pos)
         ns.extend(nrm)
-        if kind in SHARED:
+        if kind in SHARED and not plain:
             rgb = [round(65535 * v) for v in _hex(colour)]
             way = [*(way or []), *[0.0] * (len(pos) - len(way or []))]
             cs.extend((*rgb, round(65535 * (1 - v))) for v in way)  # worn paint: less than full

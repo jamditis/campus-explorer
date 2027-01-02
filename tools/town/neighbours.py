@@ -110,7 +110,7 @@ def main(folder, out):
     for (i, j), m in parts.items():
         name = f"sw_{where['name']}_t_{i}_{j}.glb"
         part = m.square(None, None, where["origin"], False)
-        mesh_math.write_glb(part, Path(out) / name, {}, "tools/town/neighbours.py")
+        mesh_math.write_glb(part, Path(out) / name, {}, "tools/town/neighbours.py", plain=True)
     (Path(out) / "place.json").write_text(json.dumps({"about": where["about"]}))
 
 
