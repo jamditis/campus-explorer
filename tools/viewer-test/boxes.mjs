@@ -1,11 +1,15 @@
-// What stands on the view of a phone, all of it out at once: no box may cross another or leave the screen. smoke.mjs calls it in both places.
+// What stands on the view of a phone, all of it out at once: no box may cross another or leave the screen. gate.mjs calls it in both places.
 const SIZES = [[390, 844], [844, 390]]; // upright and sideways
 const BOXES = ['#menu-call', '#credit', '#sky', '#card-near', '.touch-btn', '.hud-map', '.hud-map-close', '.hud-compass', '.nav', '.route-card'];
 
 /** In the page: the faults of what is out now, with "Pick up" and the credit shown for as long as it measures. */
-function crossings(boxes) {
+async function crossings(boxes) {
+  const moving = () => document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().endTime));
+  let turns = 0; do { // what glides or fades in is measured where it comes to rest
+    for (const a of moving()) a.finish();
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); // viewer/out.js tells the map and the bar their place a frame after the cards over them have changed
+  } while (moving().length && ++turns < 20);
   const held = ['credit', 'card-near'].map(id => document.getElementById(id)), was = held.map(el => el.hidden); held[0].hidden = !document.getElementById('sky').hidden; held[1].hidden = false; // the menu, which opens the bar for sun and weather, puts the credit away
-  for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); // what glides or fades in is measured where it comes to rest
   const all = boxes.flatMap(q => [...document.querySelectorAll(q)].filter(el => el.checkVisibility({ visibilityProperty: true })).map(el => [q, el.getBoundingClientRect()])).filter(([, r]) => r.width && r.height);
   held.forEach((el, i) => { el.hidden = was[i]; });
   const cross = ([a, r], [b, q]) => !(a === '.hud-map' && b === '.hud-map-close') && r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5;

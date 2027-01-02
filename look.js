@@ -1346,7 +1346,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           { float tpS = mix( tpSpec/*caWet*/, 1.0, wxGloss ); reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
-        .replace('#include <normal_fragment_maps>', roof ? `#include <normal_fragment_maps>
+        .replace('#include <normal_fragment_maps>', (hasN ? '#define LAMP_FACE nonPerturbedNormal // where a lamp only grazes, the face counts and not its relief (lamp-glsl.js)\n' : '') + (roof ? `#include <normal_fragment_maps>
           {
             float fade = ${FADE} * tpTile; vec2 p = vRoof.xy * ROOF_TILE, dx = dFdx(p), dy = dFdy(p);
             if (vRoof.z > 0.5 && fade > 0.0) {
@@ -1369,7 +1369,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 Nw = normalize(vTpNrm);
               normal = normalize(normal + mat3(viewMatrix) * (tpRelief(Nw, p, tpW, dx, dy) - Nw) * tpNStr * fade * tpTile);
             }
-          }` : '#include <normal_fragment_maps>');
+          }` : '#include <normal_fragment_maps>'));
     };
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit

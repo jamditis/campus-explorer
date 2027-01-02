@@ -13,7 +13,7 @@
 - `remote.sh`: runs `shots.mjs` on another machine's graphics card for a site that this one serves (see "On another machine's graphics card").
 - `slot.mjs`: the machine's browser slots. Start each other tool that opens a browser through it: `node tools/viewer-test/slot.mjs COMMAND [ARGS...]`, or `--alone` before the command when it measures time. The command runs in a process group of its own: a signal goes to all of it, and what it leaves running is stopped before the slot goes back. It too has a turn of 5 minutes: a command that works in rounds calls `roundDone(state)` after each one and starts from `kept()` (`townfirst.mjs` does), or exits with 75 and keeps what it needs in the file `SLOT_KEEP`; the tool then lets others past and starts it again. A command alone that does neither is ended after 10 minutes, once another worker waits (exit code 124).
 - `lib.mjs`: the static server and the Chrome launch the tools use.
-- `boxes.mjs`: the box check of smoke part 5. On a phone, upright and sideways, no two things on the view may cross, and none may leave the screen. A new thing that stands on the view gets its selector in `BOXES`.
+- `boxes.mjs`: the box check of `gate.mjs`, in both towns. On a phone, upright and sideways, no two things on the view may cross, and none may leave the screen. A new thing that stands on the view gets its selector in `BOXES`.
 
 ## Setup
 
@@ -65,6 +65,7 @@ A JSON array. Each pose:
 | `camera`, `target` | `[x, y, z]` in viewer metres |
 | `ground` | Optional `[x, z]`: `camera` and `target` heights are then above the ground there (eye level is `1.65`). The height is read once the tile there is in (the lite profile asks for it first); a pose with no ground there fails |
 | `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly`. Use `walk` at eye level: `orbit` cannot look up and raises the camera instead |
+| `lens` | For `walk` and `fly`: the height of the view in degrees (on foot it is 68). A small number brings a small thing close. The small things of a room or a bench show on foot only, so `fly` cannot go near to them |
 | `view` | `"third"`: a `walk` pose from behind the walker (default `"first"`) |
 | `walk` | A `walk` pose in motion: `{"as": "screech", "move": [0, 1], "run": false, "seconds": 1.4, "jump": false, "turn": 0, "tilt": 0, "after": 0}` walks from the pose for so many seconds in even steps (`move`: right and ahead, `jump` at the start), turns the view by `turn` and `tilt` (radians), stands for `after` seconds, and holds the walker there for the picture |
 | `away` | `"bloomfield"`: the picture is of Bloomfield. The page goes there and waits for every square; `ground` is then read there, and only one tile of the campus loads, since it is hidden |

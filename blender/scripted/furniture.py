@@ -368,7 +368,7 @@ def flagpole(name, at, angle, height=10.0, *, flags=("us",), colour=None, unveri
 
 
 def _chair(b, P, blk):
-    """A black strap chair at the local frame `P`, its sitter looking along +u."""
+    """A strap armchair of the metal `blk` at the local frame `P`, its sitter looking along +u."""
     side = ((0.22, 0.42), (0.2, 0.45), (-0.17, 0.44), (-0.22, 0.5), (-0.3, 0.86))
     for i in range(6):
         v0 = (i / 5 - 0.5) * 0.4
@@ -384,10 +384,43 @@ def _chair(b, P, blk):
     b.beam(P(-0.3, -0.25, 0.86), P(-0.3, 0.25, 0.86), 0.025, 0.03, blk)
 
 
-def table_chairs(name, at, angle, chairs=4, *, umbrella=None, unverified=True):
-    """A round black café table, 1.1 m wide, with `chairs` loose strap chairs drawn up to it.
-    `umbrella`: the colour of the cloth of an open umbrella, 2.4 m wide, on a pole through it."""
+def _umbrella(b, P, colour):
+    """An open market umbrella, 2.4 m wide, on a black pole. Eight ribs carry the cloth: it domes
+    from the crown to them, sinks a little between them, and its edge hangs in a shallow arc from
+    tip to tip. Shape read off the university's photograph of the library's terrace (2019)."""
+    # matt: on shining metal the lamps over the cloth drew white strokes under it at night
+    blk = kit.mat("rubber", "umbrella_frame", kit.srgb("#1b1c1e"), rough=0.9)
+    cloth = kit.mat("paint", "umbrella_" + colour.lstrip("#"), kit.srgb(colour), rough=0.9)
+
+    def at(k, r, w):  # k: sixteenths of the turn, a rib at each even one
+        a = math.tau * k / 16
+        return P(r * math.cos(a), r * math.sin(a), w)
+
+    _lathe(b, P(0, 0, 0), ((0.022, 0.7), (0.022, 2.58), (0.0, 2.64)), blk, sides=6)
+    _lathe(b, P(0, 0, 0), ((0.022, 1.98), (0.05, 2.0), (0.022, 2.03)), blk, sides=6)
+    n = 16
+    for up in (1, -1):  # from above and from below, wound to look outward
+        off = 0.005 * up
+        rim = [at(k, *((1.2, 2.05) if k % 2 == 0 else (1.07, 2.105))) for k in range(n)]
+        mid = [at(k, *((0.64, 2.4) if k % 2 == 0 else (0.6, 2.385))) for k in range(n)]
+        v = [(x, y, z + off) for x, y, z in [*rim, *mid, P(0, 0, 2.56)]]
+        f = []
+        for k in range(n):
+            j = (k + 1) % n
+            f += [(k, j, n + j), (k, n + j, n + k)] if k % 2 else [(k, j, n + k), (j, n + j, n + k)]
+            f.append((n + k, n + j, 2 * n))
+        b.faces(v, [q[::up] for q in f], cloth)
+    for k in range(0, n, 2):  # the struts from the slide on the pole to the ribs
+        b.beam(at(k, 0.04, 2.0), at(k, 0.62, 2.385), 0.018, 0.018, blk)
+
+
+def table_chairs(name, at, angle, chairs=4, *, umbrella=None, colour=None, unverified=True):
+    """A round café table, 1.1 m wide, with `chairs` loose strap armchairs drawn up to it, black or
+    in the `colour` of their paint. `umbrella`: the colour of an open umbrella's cloth."""
     b, blk = kit.Builder(_name(name, unverified)), _m("black")
+    if colour:
+        rgb = kit.srgb(colour)
+        blk = kit.mat("metal", "terrace_" + colour.lstrip("#"), rgb, rough=0.7)
     top = ((0.0, 0.7), (0.55, 0.7), (0.55, 0.74), (0.0, 0.74))
     _lathe(b, at, top, blk, sides=16, smooth=False)
     _lathe(b, at, ((0.05, -0.01), (0.04, 0.1), (0.035, 0.71)), blk, sides=8)
@@ -402,15 +435,7 @@ def table_chairs(name, at, angle, chairs=4, *, umbrella=None, unverified=True):
         x, y = at[0] + r * math.cos(math.radians(a)), at[1] + r * math.sin(math.radians(a))
         _chair(b, kit.placer((x, y, at[2]), a + 180 + 8 * math.sin(5.3 * k)), blk)
     if umbrella:
-        cloth = kit.mat("paint", "umbrella_" + umbrella.lstrip("#"), kit.srgb(umbrella), rough=0.9)
-        _lathe(b, at, ((0.025, 0.7), (0.025, 2.62), (0.0, 2.64)), blk, sides=8)
-        for up in (1, -1):  # the cloth from above and from below, wound to look outward
-            tip, rim = P(0, 0, 2.55 + 0.005 * up), []
-            for k in range(8):
-                a = math.radians(45 * k)
-                rim.append(P(1.2 * math.cos(a), 1.2 * math.sin(a), 2.05 + 0.005 * up))
-            face = [(k, (k + 1) % 8, 8)[::up] for k in range(8)]
-            b.faces([*rim, tip], face, cloth)
+        _umbrella(b, P, umbrella)
     return b.finish(weld=0, recalc=False)
 
 
@@ -491,7 +516,7 @@ KINDS = {
     "directory": (directory, ("height", "width")),
     "blue_light": (blue_light, ("height",)),
     "flagpole": (flagpole, ("height", "flags", "colour")),
-    "table_chairs": (table_chairs, ("chairs", "umbrella")),
+    "table_chairs": (table_chairs, ("chairs", "umbrella", "colour")),
     "game_table": (game_table, ("seats",)),
     "string_lights": (string_lights, ("height", "sag", "step", "posts")),
 }

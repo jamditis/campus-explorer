@@ -58,7 +58,6 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **The campus as it is now.** It opens at the time and in the weather it is in Montclair: after dark with the lamps and windows lit, in rain when it rains. The weather is the National Weather Service's newest report from the airport in Caldwell, 4 miles away.
 - **Real sunlight.** Pick a date and time: the sun sits where it really is over the campus. After dark every lamp lights its walk and the windows are lit room by room.
 - **Weather to choose.** Clear, cloudy, overcast, rain, storm, snow or fog, each easing into the next: puddles on the lots, snow on the roofs, fog in the valley, a rainbow when rain clears under a low sun.
-- **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The values are taken on the model.
 - **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input) in eight programmes: a clear evening, a rain front, fog that lifts, a day in spring, summer and autumn, a night, and a snowy January day, at the real sunset or sunrise. Long lenses set the campus before Manhattan, a train comes in, the lamps come on; between them flyovers and walks that differ each time. Any input stops it and gives the view back.
 - **Clocks.** The clocks on University Hall's tower and on the tower of the NJ Transit deck show the time of the campus: the real one, or the one you pick.
@@ -128,7 +127,7 @@ Reference photographs, including Joe's own campus photos, guide the modelling bu
 - **The university's crest** (`viewer/crest.svg`, `favicon.svg`, the icons and `social-card.png`) is the icon file of [montclair.edu](https://www.montclair.edu/), unchanged. It is a mark of Montclair State University and neither licence here covers it: leave it out of a copy of this project for another place, and do not alter or redraw it.
 - **Fonts of the cards** (`models/kit/fonts/`): cut from [Besley](https://github.com/google/fonts/tree/main/ofl/besley) and [Abril Fatface](https://github.com/google/fonts/tree/main/ofl/abrilfatface), under the SIL Open Font License 1.1, whose texts lie beside them.
 - **Letters of the Café Diem sign**: outlines made from [Norican](https://github.com/googlefonts/NoricanFont), copyright 2011 The Norican Project Authors, SIL Open Font License 1.1. The site holds the shape of the sign and no font file.
-- **Pictures of the cards** (`models/kit/cards/`): each has its author, license and source in `viewer/cards.json`.
+- **Pictures of the cards** (`models/kit/cards/`): each has its author, license and source in `viewer/cards.json`. One is an exception: `joe-amditis.webp` is the [GitHub profile picture](https://github.com/jamditis) of Joe Amditis. That picture is not under this repository's license.
 - **Vendored libraries** in `vendor/` keep their own MIT licences.
 
 Map data © OpenStreetMap contributors. Far-field building footprints © Microsoft (ODbL). New York's towers and the buildings before them © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Created by [Joe Amditis](https://github.com/jamditis).

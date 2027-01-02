@@ -41,7 +41,8 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .result-other:hover,.result-other:focus-visible{border-color:var(--accent);color:var(--accent)}
 
 /* ---- the menu (viewer/menu.js, viewer/ui.js): one button at the bottom calls the card, which stands over it. No veil behind it and no blur: the view goes on. ---- */
-#menu-call{position:fixed;z-index:16;left:50%;margin-left:-28px;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));width:56px;height:56px;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 2px 14px rgba(0,0,0,.32);touch-action:manipulation}
+#menu-call{position:fixed;z-index:16;left:50%;translate:-50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));min-width:56px;height:56px;padding:0 24px 0 20px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:28px;font-size:17px;font-weight:600;box-shadow:0 2px 14px rgba(0,0,0,.32);touch-action:manipulation}
+#menu-call.on{padding:0}#menu-call.on span{display:none}
 #menu-call.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 #menu-call:not(.on) .call-shut,#menu-call.on .call-menu{display:none}
 #menu{--foot:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px);position:fixed;z-index:15;left:50%;translate:0;margin-left:-210px;bottom:var(--foot);width:420px;max-height:calc(100dvh - var(--foot) - 8px);overflow:auto;overscroll-behavior:contain;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 34px rgba(0,0,0,.3)}
@@ -51,6 +52,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu-main,.menu-half{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#menu-main[inert]{visibility:hidden}
 .menu-head{display:flex;align-items:center;gap:4px}.menu-head>img{flex:none;width:42px;height:42px;margin-right:6px}
 #menu-now{flex:1;min-width:0}#menu-name{margin:0;font-size:17px;font-weight:650;line-height:1.2}
+#do-weather:not(.night) .by-night,#do-weather.night .by-day{display:none}
 #menu #do-weather{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0;padding:0;border:0;background:none;color:var(--muted);font-size:14px;text-align:left;white-space:nowrap}
 #do-weather span{overflow:hidden;text-overflow:ellipsis}#do-weather svg{flex:none;color:var(--accent)}#do-weather:hover span{color:var(--ink)}#do-weather:focus-visible{outline:0}#do-weather:focus-visible span{outline:var(--ring) solid var(--accent);outline-offset:3px;border-radius:4px}
 #menu .menu-head>.icon{width:44px;height:44px;border:0;background:none;color:var(--ink)}
@@ -64,27 +66,29 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu #search{min-height:48px;font-size:16px}
 #menu-mode{display:flex;gap:3px;padding:3px;border-radius:10px;background:#eef0f1}
 #menu-mode button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;border:0;border-radius:8px;font-size:15px}#menu-mode button:not(.active){background:none}
+#menu-view{display:flex;gap:8px}#menu-view button{flex:1;border-radius:9px;font-size:14px}
 #menu-figure,#flight-controls{min-height:72px}
 #menu-figure{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#menu-figure button{display:grid;justify-items:center;align-content:center;gap:4px;padding:2px 0;border:0;background:none;color:var(--ink);white-space:nowrap}
+#menu-figure button{display:grid;justify-items:center;align-content:center;gap:7px;padding:2px 0;border:0;background:none;color:var(--ink);white-space:nowrap}
 #menu-figure :is(img,svg){display:block;border-radius:50%}#menu-figure svg{width:48px;height:48px;padding:10px;background:#dfe7ea}
 #menu-figure .active{font-weight:650}#menu-figure .active :is(img,svg){box-shadow:0 0 0 2px #fff,0 0 0 5px var(--accent)}
 #flight-controls{display:flex;align-items:center;gap:14px;padding:0 8px;font-size:15px}#flight-controls label{margin:0;font-size:15px;color:inherit}#flight-controls input{flex:1;height:44px}#speed-label{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
-#menu-tool{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+/* six in two rows; where a place has fewer, all in one row, so that no place in a row is empty */
+#menu-tool{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#menu-tool:has([hidden]){grid-template-columns:repeat(5,1fr)}#menu-tool:has([hidden]~[hidden]){grid-template-columns:repeat(4,1fr)}
 #menu-tool button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink)}#menu-tool svg{width:23px;height:23px}
 #menu-tool :is(.active,button:hover:not(:disabled)){background:#f6e3e4}#menu-tool .active{color:var(--accent);font-weight:650}
-#menu-about{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;margin:0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-#menu-about a{color:var(--ink);padding:12px 0}#menu #do-info{padding:0;border:0;background:none;font-size:12px;text-decoration:underline}
-/* a page in the card's own frame: Directions, Trains, Settings */
+#menu-last{display:flex;justify-content:space-between;border-top:1px solid var(--line)}#menu-last button{flex:1;padding:0;border:0;background:none;color:var(--ink);font-size:14px}#menu-last .active{color:var(--accent)}
+#menu-about{margin:-10px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:28px}#menu-about a{color:inherit;padding:8px 0}
+/* a page in the card's own frame: Directions, Trains */
 .menu-page{position:absolute;inset:0;overflow:auto;padding:12px;background:#fff;font-size:14px}
 .menu-page h2{margin:0 0 10px;padding-left:44px;font-size:17px;line-height:44px}
 #menu #menu-back{position:absolute;left:8px;top:12px;width:44px;height:44px;border:0;background:none}
 .menu-page .route-search{min-height:48px;font-size:16px}
 .menu-page p{margin:0 0 10px;font-size:15px}#trains-watch{display:flex;flex-wrap:wrap;gap:6px}#trains-watch-name{flex:0 0 100%}#trains-watch button{flex:1 1 auto}
-#menu-setting{display:grid;grid-template-columns:1fr 1fr;gap:6px}#load-rest{width:100%;margin-top:6px;font-variant-numeric:tabular-nums}#menu .menu-page button,#quality{font-size:14px}#quality{min-height:44px}
+#menu .menu-page button{font-size:14px}
 #search-results{top:calc(100% + 4px)}
 #menu,#menu-call,#top{-webkit-tap-highlight-color:transparent}
-body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:hidden}
+body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint){visibility:hidden}
 @media (max-width:700px),(max-height:520px){
   :root{--gap:8px}
   #top{display:none}
@@ -101,19 +105,28 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 }
 /* a low window, a phone held sideways: two halves beside each other, and the button at the right, clear of the thumb that walks (STICK_ZONE in viewer/input.js) */
 @media (max-height:520px) and (min-width:640px){
-  #menu-call{left:auto;right:max(14px,env(safe-area-inset-right));margin:0}
+  #menu-call{left:auto;right:max(14px,env(safe-area-inset-right));translate:none;padding:0}#menu-call span{display:none}
   #menu{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 68px);bottom:max(12px,env(safe-area-inset-bottom));margin:0;width:556px;max-width:calc(100vw - 94px);max-height:calc(100dvh - 16px);padding:10px 12px 0}
   #menu-grab{display:none}body.menu-open .out{visibility:hidden}
   #menu-main{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:6px 14px}.menu-half{gap:8px}.menu-half+.menu-half{gap:4px}.menu-half:first-child{grid-template-rows:auto 1fr auto}#menu-about{grid-column:1/-1}
   #menu-place button{height:auto;min-height:96px}.menu-head>img{width:36px;height:36px}#menu #do-weather{font-size:13px;gap:4px}
-  #menu-figure button{font-size:12px}#menu-tool button{min-height:50px}#menu-about a{padding:8px 0}#menu #do-info{min-height:32px}
+  #menu-figure button{font-size:12px}#menu-tool button{min-height:50px}
   #menu:is(.finding,[data-page=way]) #menu-main{grid-template-columns:1fr}
 }
 /* Shut, it stays there as a layer of its own, painted and transparent: painting it costs the graphics chip of a phone two frames, and now no opening waits for that.
    `inert` (viewer/ui.js) keeps it from fingers, the keyboard and a screen reader. */
 #menu{will-change:transform,opacity}#menu[hidden]{display:block!important;opacity:0}
 @media (max-width:359px){.menu-head>img{display:none}} /* the time and the weather need the room */
-@media (max-height:680px) and (max-width:639px){#menu-place button{height:88px}}
+/* a phone held upright: the card takes the screen down to its button, and the pictures take what the rest leaves */
+@media (max-width:700px) and (min-height:521px),(max-width:639px){
+  #menu:not(.finding,[data-page=way]){top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column}
+  #menu:not(.finding,[data-page=way]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}.menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
+  #menu-place button{height:auto}#menu-go{flex-wrap:wrap}#menu-go .search{flex:1 0 100%}#menu:not(.finding) #menu-go>button{flex:1;width:auto}#menu:not(.finding) #menu-go>button span{position:static;width:auto;height:auto;clip-path:none}
+}
+@media (max-height:780px){
+  #menu-main,.menu-half{gap:8px}#menu-tool{grid-template-columns:repeat(6,1fr)}#menu-tool:has([hidden]){grid-template-columns:repeat(5,1fr)}#menu-tool:has([hidden]~[hidden]){grid-template-columns:repeat(4,1fr)}#menu-tool button{font-size:12px}#menu-about{margin-top:-8px}
+}
+@media (max-height:520px) and (min-width:640px){#menu-tool{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:no-preference){
   #menu{transition:opacity .18s ease-out,transform .18s ease-out}
   #menu[hidden]{transform:translateY(20px)}
@@ -125,7 +138,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 .out-top{top:calc(max(12px,env(safe-area-inset-top)))}.out-bottom{bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px)}
 .out>*{pointer-events:auto}
 /* dark, so the white words stay clear over a bright view, and the view stays one picture */
-:is(.nav,.tour-card,.hud-compass,.hud-scale,.msr-bar,.route-card){background:rgba(20,22,26,.88);color:#fff;border:0;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.28)}
+:is(.nav,.tour-card,.hud-compass,.hud-scale,.route-card){background:rgba(20,22,26,.88);color:#fff;border:0;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.28)}
 .out button:focus-visible{outline:var(--ring) solid #fff;outline-offset:-3px}
 :is(.nav,.tour-card) button{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
 :is(.nav,.tour-card,.follow-chip) button:hover{background:rgba(255,255,255,.14)}
@@ -180,7 +193,7 @@ body:has(#sky:not([hidden])) :is(.ride-board,#ride-near,#card-near){bottom:calc(
 /* ---- loading, errors, toast, help ---- */
 #error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
 #error h2{font-size:16px;margin:0 0 6px}#error p{font-size:13px;margin:0 0 10px}
-#toast{position:fixed;left:50%;top:calc(var(--out-end,12px) + 8px);transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20}
+#toast{position:fixed;left:50%;width:max-content;top:calc(var(--out-end,12px) + 8px);transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20}
 @media (min-width:701px) and (max-width:1100px) and (min-height:521px){#toast{top:max(calc(var(--out-end,12px) + 8px),76px)}} /* under the search */
 /* an icon button's name while a touch holds it (viewer/tips.js) */
 .tip{position:fixed;z-index:30;transform:translateX(-50%);padding:5px 10px;font-size:13px;white-space:nowrap;background:#1c1d1f;color:#fff;border-radius:6px;pointer-events:none}
@@ -308,7 +321,7 @@ body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;poin
 #info-close{width:30px;height:30px;min-height:0;border:0;background:none}
 #info p{margin:8px 0 0;color:#33363a}
 .info-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;padding:8px 0;border-block:1px solid var(--line)}
-.info-stats dt{color:var(--muted)}
+.info-stats dt{color:var(--muted)}.info-stats:has(#quality){align-items:center}
 .info-stats dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
 #model-updated:empty{display:none}
 /* viewer/card-view.js: a card in the hand, which the canvas draws; here its place, its buttons and the text of its back. The rest of the page waits */
@@ -348,6 +361,7 @@ body.tapped :is(#card-view,#card-stack) button:focus-visible{outline:0}
   .card-place{height:calc(100dvh - 24px)}.card-tools{position:static;translate:none;align-self:center}
   .ticket .ticket-stamp{align-self:center;width:auto;height:auto;margin:0;border:0;transform:none}.ticket-stub>span{font-size:.75rem}#card-near{bottom:calc(36px + env(safe-area-inset-bottom))} /* over the credit */
 }
+#quality{min-height:44px}#load-rest{width:100%;min-height:44px;margin-top:8px;font-variant-numeric:tabular-nums}
 #info details{margin-top:8px}
 #info summary{cursor:pointer;font-weight:600}
 
@@ -371,6 +385,12 @@ body.shoot>:not(#viewer){display:none!important}
 .touch-stick{position:absolute;z-index:1;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 45%,transparent);box-shadow:var(--shadow);pointer-events:none;touch-action:none;opacity:.85}
 .touch-stick[hidden]{display:none}
 .touch-run{border-color:var(--accent)}
+/* the hint (viewer/stick-hint.js): the stick by itself where a thumb rests; it comes, the knob goes up and back three times, and it goes. With less motion it stands still with an arrow up */
+.touch-hint{left:calc(84px + env(safe-area-inset-left,0px));top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));margin:0 0 0 -56px;opacity:0;animation:hint 7.2s linear}
+@keyframes hint{8%,88%{opacity:.85}}
+@media (prefers-reduced-motion:no-preference){.touch-hint .touch-thumb{animation:hint-push 2s cubic-bezier(.45,0,.3,1) .6s 3}}
+@keyframes hint-push{15%{transform:none}50%,65%{transform:translateY(-44px)}95%{transform:none}}
+@media (prefers-reduced-motion:reduce){.touch-hint::after{content:"";position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border:solid var(--accent);border-width:3px 0 0 3px;rotate:45deg}}
 .touch-thumb{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
 /* quiet rings: dark enough in themselves that their white signs and rims stay clear over snow and a white wall (3:1 over pure white) */
 .touch-buttons{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;pointer-events:none}
@@ -389,7 +409,7 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .hud-compass{display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 16px 3px 6px;border-radius:999px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 .hud-compass:hover{background:rgba(20,22,26,.96)}
-.hud-map-view:focus-visible,.hud-map-close:focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}
+:is(.hud-map-view,.hud-map-north,.hud-map-close):focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}
 .hud-dial{display:block;width:32px;height:32px;flex:none}
 .hud-dial svg{display:block;width:100%;height:100%}
 .hud-dial-ring{fill:#fff;stroke:var(--line);stroke-width:1.5}
@@ -406,6 +426,8 @@ body.shoot>:not(#viewer){display:none!important}
 .hud[data-light=night] .hud-wedge{fill:#fff;fill-opacity:.2}
 .hud[data-light=night] .hud-arrow{fill:#ff7a73;stroke:#0a0d11}
 /* 44 px to tap, its middle 22 px off the circle on the way to the upper right (--across, --up: that way's cosine and sine), so it covers nothing of the map; the disc that shows is smaller */
+/* the N on the rim turns the view north: a target of 44 pixels over it, with no drawing of its own */
+.hud-map-north{position:absolute;left:-22px;top:-22px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:none}
 .hud-map-close{--across:.7071;--up:.7071;isolation:isolate;position:absolute;left:calc(var(--size)/2 - 25px + (var(--size)/2 + 22px)*var(--across));top:calc(var(--size)/2 - 25px - (var(--size)/2 + 22px)*var(--up));width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);font:18px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 .hud-map-close::before{content:"";position:absolute;inset:8px;z-index:-1;border:1px solid var(--line);border-radius:50%;background:#fff;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
 .hud-map-close:hover::before{border-color:var(--muted)}
@@ -466,27 +488,6 @@ body.shoot>:not(#viewer){display:none!important}
 .tour-count{font-variant-numeric:tabular-nums}
 .tour-card button:disabled{opacity:.35}
 
-/* ==== viewer/measure.js ==== */
-/* Measuring tool from viewer/measure.js. Its marks lie in #overlay, its bar comes out at the top. */
-.msr-bar{display:flex;align-items:center;gap:10px;max-width:100%;box-sizing:border-box;padding:6px 6px 6px 14px;font-size:13px}
-.msr-layer[hidden],.msr-card[hidden],.msr-seg[hidden]{display:none}
-.msr-hint{margin:0;font-size:13px;line-height:1.3;min-width:0}
-.msr-buttons{display:flex;gap:4px;flex:none}
-.msr-btn{border-color:transparent;background:rgba(255,255,255,.16);color:#fff;font-size:13px;min-height:44px;padding:5px 11px;white-space:nowrap}
-.msr-btn.msr-done{background:var(--accent);border-color:var(--accent);color:#fff}
-.msr-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.msr-seg,.msr-card{position:absolute;left:0;top:0;will-change:transform}
-.msr-seg{padding:1px 6px;border-radius:20px;background:var(--accent);color:#fff;font-size:11px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(0,0,0,.25)}
-.msr-card{width:max-content;max-width:230px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));font-size:12px;color:var(--ink)}
-.msr-totals{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:0}
-.msr-totals dt{color:var(--muted)}
-.msr-totals dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (max-width:700px){
-  .msr-bar{width:100%;flex-wrap:wrap;gap:6px;padding:6px 6px 6px 10px}
-  .msr-hint,.msr-buttons{flex:1 1 100%}.msr-btn{flex:1}
-  .msr-card{max-width:200px}
-}
-
 /* ==== phones: tools share the bottom of the screen ==== */
 @media (max-width:700px),(max-height:520px){
   /* the tour caption needs the full width: the compass and readouts step aside while it is up */
@@ -496,15 +497,19 @@ body.shoot>:not(#viewer){display:none!important}
   body:has(#sky:not([hidden])) :is(.hud,.nav-marker){visibility:hidden}
 }
 @media (max-width:700px) and (min-height:521px){
+  .hud-map{--size:130px}
+  /* what a walker can do here, and when the next train comes, stand over the place of the stick and its hint */
+  :is(.ride-board,#ride-near,#card-near){bottom:calc(236px + env(safe-area-inset-bottom))}
   body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
   body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
 }
+@media (max-height:520px) and (max-width:639px){body:has(.nav:not([hidden]),.route-card:not([hidden])) .hud{display:none}} /* no room for both */
 /* a low screen has its cards on the left: the map goes to the other side */
 @media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}
-  /* what a walker can do here stands beside the directions, and the compass waits while the bar for sun and weather is under them */
-  body:has(.nav:not([hidden]),.route-card:not([hidden])) :is(.ride-board,#ride-near,#card-near){left:calc(50% + 139px);max-width:calc(100vw - 490px)}
-  body:has(#sky:not([hidden])):has(.nav:not([hidden]),.route-card:not([hidden])) .hud-compass{display:none}
+  /* the bar for sun and weather takes the place of the route card, and what a walker can do here stands beside the directions */
+  body:has(#sky:not([hidden])) .route-card{display:none}
 }
+@media (max-height:520px) and (min-width:640px){body:has(.nav:not([hidden]),.route-card:not([hidden])) :is(.ride-board,#ride-near,#card-near){left:calc(50% + 139px);max-width:calc(100vw - 490px)}}
 
 /* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
    and the place name fades in and out in the lower left */
@@ -521,7 +526,7 @@ body.cinema{cursor:none}
 .follow-chip{flex-wrap:wrap}.follow-chip .follow-save{display:block;width:100%;height:auto;min-height:44px;padding:0 0 6px;text-align:left;font-size:13px}
 /* the visitor is in the other place: the button that goes there */
 .follow-chip:has(.follow-go:not([hidden])){width:100%;padding:0 8px 8px;border-radius:20px;row-gap:0}.follow-chip:has(.follow-go:not([hidden]))>span{flex:1}
-.follow-chip .follow-go{width:100%;height:44px;border-radius:999px;background:#fff;color:#1f6fd6;font-weight:650}
+.follow-chip .follow-go{width:100%;height:44px;border-radius:999px;background:#fff;color:#1f6fd6;font-weight:650}.follow-chip .follow-go:hover{background:#fff;color:#174f9a}
 .follow-save-note{display:block;font-weight:400;font-size:11px;opacity:.8}
 /* Walking directions from viewer/route.js: the picker is the Directions page of the menu, the card stands under the next step. */
 .route-card{padding:10px 12px;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -619,9 +624,6 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
 .ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}
 #ride-near button{display:flex;align-items:center;gap:10px}
 #ride-near{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100vw - 2*var(--gap))}
-@media (max-width:700px) and (min-height:521px){
-  #ride-near{bottom:calc(188px + env(safe-area-inset-bottom))} /* over the small map */
-}
 
 /* ---- the bar for sun and weather on a narrow screen: the full width; on foot and in flight it stands at the top, clear of the
    thumbs, the prompts beside a card or a train and the sticks ---- */

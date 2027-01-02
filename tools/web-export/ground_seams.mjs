@@ -13,6 +13,7 @@ import { FLUSH, kind, TopIndex } from './pave.mjs';
 import { cracks, EYE, gapQuads, joined, LEVEL as AS_HIGH, lips, looks, meetsLook, openEdges, reaches, risers, STEP, WIDE } from './gaps.mjs';
 import { TILES } from './loose.mjs';
 import { toModel } from './glbcut.mjs';
+import { cellId, meet, sumCells } from './cells.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir] = process.argv.slice(2);
@@ -64,7 +65,7 @@ const thin = cracks(rims, (x, y, z) => { // corners that lie a little beside ano
   return asked.get(k);
 });
 asked.clear(); rims.length = 0; // over a million: their memory is needed below
-const CELL = 1, spots = new Set(), spot = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
+const CELL = 1, spots = new Set(), spot = (x, y) => cellId(Math.floor(x / CELL), Math.floor(y / CELL));
 const WALK = 0.1; // metres between two looks across
 /** Whether one of a few points along edge [a, b] has no ground as high beside it and, going straight out to `far` metres, `other(x, y, z)` somewhere. */
 const beyond = ([a, b], far, other) => {
@@ -85,23 +86,23 @@ for (const [a, b] of bare) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0],
 
 // 2. what is built at those edges, and the skirt there
 const built = new TopIndex(0), near = new Map(), far = new Map(), faces9 = { at: new Float64Array(9 << 16), n: 0 }; // the skirt's faces by spot: the largest are wider than an index of all their cells can hold; `near`: every face of the campus, upright ones too, by its place in `faces9`, nine numbers each
-const columns = new Map(); // x: the spots' y there
-for (const s of spots) { const [x, y] = s.split(' ').map(Number); columns.has(x) ? columns.get(x).push(y) : columns.set(x, [y]); }
+const columns = new Map(), sums = sumCells(spots); // x: the spots' y there
+for (const s of spots) { const x = Math.floor(s / 4e5) - 1e5, y = s - cellId(x, 0); columns.has(x) ? columns.get(x).push(y) : columns.set(x, [y]); }
 for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
   const P = points();
   for (let t = 0; t < ix.length; t += 3) {
-    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], xs = T.map(p => p[0]), ys = T.map(p => p[1]);
-    const x0 = Math.floor(Math.min(...xs) / CELL), x1 = Math.floor(Math.max(...xs) / CELL), y0 = Math.floor(Math.min(...ys) / CELL), y1 = Math.floor(Math.max(...ys) / CELL);
-    const here = [];
-    for (const x of x1 - x0 < columns.size ? Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i) : columns.keys()) {
-      const list = x >= x0 && x <= x1 && columns.get(x);
-      if (list && y1 - y0 < list.length) { for (let y = y0; y <= y1; y++) if (spots.has(`${x} ${y}`)) here.push(`${x} ${y}`); }
-      else if (list) for (const y of list) if (y >= y0 && y <= y1) here.push(`${x} ${y}`);
-    }
-    if (!here.length) continue;
+    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], [a, b, c] = T;
+    const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL), y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
+    if (!meet(sums, x0, x1, y0, y1)) continue;
+    const here = [], column = x => {
+      const list = columns.get(x);
+      if (list && y1 - y0 < list.length) { for (let y = y0; y <= y1; y++) if (spots.has(cellId(x, y))) here.push(cellId(x, y)); }
+      else if (list) for (const y of list) if (y >= y0 && y <= y1) here.push(cellId(x, y));
+    };
+    if (x1 - x0 < columns.size) for (let x = x0; x <= x1; x++) column(x); else for (const x of columns.keys()) if (x >= x0 && x <= x1) column(x);
     if (what !== 'far') {
       if (9 * (faces9.n + 1) > faces9.at.length) { const more = new Float64Array(2 * faces9.at.length); more.set(faces9.at); faces9.at = more; }
-      faces9.at.set(T.flat(), 9 * faces9.n);
+      for (let k = 0; k < 9; k++) faces9.at[9 * faces9.n + k] = T[(k / 3) | 0][k % 3];
     }
     const [by, it] = what === 'far' ? [far, T.map(p => [...p])] : [near, faces9.n++];
     for (const k of here) by.has(k) ? by.get(k).push(it) : by.set(k, [it]);
@@ -224,24 +225,34 @@ for (const r of rays) { // a visitor stands on the ground there, on a bank's upp
   r.from[2] += up; r.dir[2] -= up;
 }
 const REACH = 100; // times a look's own length: 340 m on
-const boxes = rays.map(r => [0, 1, 2].map(k => [Math.min(r.from[k], r.from[k] + REACH * r.dir[k]), Math.max(r.from[k], r.from[k] + REACH * r.dir[k])]));
-const cross = (lo, hi, list) => list.filter(i => {
+const box = Float64Array.from(rays.flatMap(r => [0, 1, 2].flatMap(k => [Math.min(r.from[k], r.from[k] + REACH * r.dir[k]), Math.max(r.from[k], r.from[k] + REACH * r.dir[k]), r.from[k], r.dir[k]]))); // twelve numbers a look
+const passes = (i, lo, hi) => {
+  for (let k = 0, o = 12 * i; k < 3; k++, o += 4) if (box[o + 1] < lo[k] || box[o] > hi[k]) return false;
   let from = 0, to = REACH; // the part of the look inside the box
-  for (let k = 0; k < 3; k++) {
-    if (boxes[i][k][1] < lo[k] || boxes[i][k][0] > hi[k]) return false;
-    const s = (lo[k] - rays[i].from[k]) / rays[i].dir[k], e = (hi[k] - rays[i].from[k]) / rays[i].dir[k];
+  for (let k = 0, o = 12 * i; k < 3; k++, o += 4) {
+    const s = (lo[k] - box[o + 2]) / box[o + 3], e = (hi[k] - box[o + 2]) / box[o + 3];
     if (Number.isNaN(s) || Number.isNaN(e)) continue;
     from = Math.max(from, Math.min(s, e)); to = Math.min(to, Math.max(s, e));
   }
   return from <= to;
-});
-const limits = list => [Math.min, Math.max].map(f => [0, 1, 2].map(k => list.reduce((m, p) => f(m, p[k]), f === Math.min ? Infinity : -Infinity)));
+};
+const limits = list => {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of list) for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
+  return [lo, hi];
+};
+const WAY = 4, way = new Set(), at4 = v => Math.floor(v / WAY); // the cells that a look goes through, and those round them: most faces lie in none
+for (const { from, dir } of rays) {
+  const n = Math.ceil(REACH * Math.hypot(dir[0], dir[1]) / WAY);
+  for (let i = 0; i <= n; i++) for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) way.add(cellId(at4(from[0] + REACH * dir[0] * i / (n || 1)) + u, at4(from[1] + REACH * dir[1] * i / (n || 1)) + v));
+}
+const ways = sumCells(way);
 const every = rays.map((_, i) => i);
 if (rays.length) for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
-  const P = points(), some = cross(...limits(P), every);
+  const P = points(), [least, most] = limits(P), some = every.filter(i => passes(i, least, most));
   if (some.length) for (let t = 0; t < ix.length; t += 3) {
-    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
-    for (const i of cross(...limits(T), some)) { const d = meetsLook(rays[i], ...T); if (d !== null && d < rays[i].first) { rays[i].first = d; rays[i].what = what; } }
+    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], [lo, hi] = limits(T);
+    if (meet(ways, at4(lo[0]), at4(hi[0]), at4(lo[1]), at4(hi[1]))) for (const i of some) if (passes(i, lo, hi)) { const d = meetsLook(rays[i], ...T); if (d !== null && d < rays[i].first) { rays[i].first = d; rays[i].what = what; } }
   }
 }
 const seen = wide.map(g => ({ ...g, sky: g.looks.filter(r => r.what === 'sky').length, far: g.looks.filter(r => r.what === 'far' && r.first > 1 - 1e-3).length })).filter(g => g.sky || g.far);
