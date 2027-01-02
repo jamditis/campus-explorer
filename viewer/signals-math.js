@@ -33,9 +33,9 @@ export function lensesOf(xyz, index, whole = false) {
 }
 
 /** A lens of the kit where its prop stands: `m`, the prop's matrix (props-math.js matrixOf). */
-export function placed({ at, way, r, lit }, m) {
+export function placed({ at, way, r, ...rest }, m) {
   const s = Math.hypot(m[0], m[1], m[2]), turn = (v, w) => [0, 1, 2].map(k => m[k] * v[0] + m[4 + k] * v[1] + m[8 + k] * v[2] + m[12 + k] * w);
-  return { at: turn(at, 1), way: turn(way, 0).map(v => v / s), r: r * s, lit };
+  return { at: turn(at, 1), way: turn(way, 0).map(v => v / s), r: r * s, ...rest };
 }
 
 const CROSSING = 60, ALONG = 0.8; // metres: the lights of one crossing; how alike two ways are (cosine) that have green together

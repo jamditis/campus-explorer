@@ -28,9 +28,9 @@ export async function pack(list) {
   for (const [r, t] of list.entries()) {
     for (let y = 0; y < F; y++) for (let x = 0; x < W; x++) { const i = y * W + x, o = (r * F + F - 1 - y) * W + x; cover[o] = Math.round(Math.min(1, t.cover[i]) * 3) * 85; tone[o] = byte(Math.sqrt(t.tone[i] / TONE)); }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 5, o = ((r * h + h - 1 - y) * w + x) * 3, below = o + w * (H / 2) * 3;
+      const i = (y * w + x) * 6, o = ((r * h + h - 1 - y) * w + x) * 3, below = o + w * (H / 2) * 3;
       for (let k = 0; k < 3; k++) open[o + k] = byte(t.open[i + k] / 2 + 0.5);
-      open[below] = open[below + 2] = byte(t.open[i + 3]); open[below + 1] = byte(t.open[i + 4]);
+      open[below] = byte(t.open[i + 3]); open[below + 2] = byte(t.open[i + 5]); open[below + 1] = byte(t.open[i + 4]);
     }
   }
   const grey = data => sharp(data, { raw: { width: W, height: H, channels: 1 } });

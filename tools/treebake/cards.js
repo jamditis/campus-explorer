@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { createLook } from '../../look.js';
 import { habitOf, whole, grow, mesh } from '../../viewer/tree-grow-math.js';
-import { leavesOf, cards, REACH, SPAN, FEW, GROWN } from '../../viewer/crown-math.js';
+import { leavesOf, cards, REACH, SPAN, FEW, GROWN, LATES } from '../../viewer/crown-math.js';
 import { leafAtlas } from '../../viewer/leaf-math.js';
 import { leafTexture, leafGeometry, leafMaterial, leafDepth, LEAF_FAR } from '../../viewer/leaves.js';
 import { woodMaterial, woodDepth, geometryOf, LIMB } from '../../viewer/growntrees.js';
@@ -22,20 +22,21 @@ level('low');
 LEAF_FAR.value.set(-2, -1);
 
 // ---- the meshes, and what they are at each point ----
-const mode = { value: 0 }; // 0: in the light; 1: is it wood, how open it is there, its tone; 2: the way it is open; 3: the colour of the wood
-/** Let a material say `one`, `two`, `three` in place of its light, by `mode`. */
-function telling(m, one, two, three) {
+const mode = { value: 0 }; // 0: in the light; 1: is it wood, how open it is there, its tone; 2: the way it is open; 3: the colour of the wood; 4: when its tuft turns, and the share that is leaves
+/** Let a material say `one`, `two`, `three`, `four` in place of its light, by `mode`. */
+function telling(m, one, two, three, four) {
   const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
   m.onBeforeCompile = (sh, r) => {
     base.call(m, sh, r); sh.uniforms.bakeMode = mode; if (!sh.fragmentShader.includes('#include <dithering_fragment>')) throw new Error('no end to hook on');
-    sh.fragmentShader = 'uniform int bakeMode;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>\n  gl_FragColor.a = 1.0; if (bakeMode == 1) gl_FragColor.rgb = ${one}; if (bakeMode == 2) gl_FragColor.rgb = ${two}; if (bakeMode == 3) gl_FragColor.rgb = ${three};`);
+    sh.fragmentShader = 'uniform int bakeMode;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>\n  gl_FragColor.a = 1.0; if (bakeMode == 1) gl_FragColor.rgb = ${one}; if (bakeMode == 2) gl_FragColor.rgb = ${two}; if (bakeMode == 3) gl_FragColor.rgb = ${three}; if (bakeMode == 4) gl_FragColor.rgb = ${four};`);
+    if (sh.vertexShader.includes('float leafTag =')) { sh.vertexShader = 'flat varying float bakeLate;\n' + sh.vertexShader.replace(/(float leafTag = [^;]*;)/, `$1 bakeLate = floor(leafTag / 8.0) / ${(LATES - 1).toFixed(1)};`); sh.fragmentShader = 'flat varying float bakeLate;\n' + sh.fragmentShader; }
   };
   m.customProgramCacheKey = () => key + '_bake'; m.alphaToCoverage = false; m.blending = THREE.NoBlending; return m;
 }
 const vec = a => `vec3(${a.map(v => v.toFixed(5)).join(', ')})`, TWIG = '(1.0 - smoothstep(0.05, 0.12, leafT.b))';
 const map = leafTexture(whole(leafAtlas())), shade = [woodDepth(), leafDepth(map)];
-const leaf = telling(leafMaterial(map), `vec3(${TWIG}, vLeafOpen.w, leafT.b * 2.0 * (0.8 + 0.4 * vLeafTint.x))`, 'vLeafOpen.xyz', `vec3(0.09, 0.07, 0.05) * ${TWIG}`);
-const wood = telling(woodMaterial(look), 'vec3(1.0, vWoodOpen, 1.0)', 'vec3(0.0)', `diffuseColor.rgb * (vWoodSeason < 0.0 ? vec3(1.0) : ${vec(JULY)})`);
+const leaf = telling(leafMaterial(map), `vec3(${TWIG}, vLeafOpen.w, leafT.b * 2.0 * (0.8 + 0.4 * vLeafTint.x))`, 'vLeafOpen.xyz', `vec3(0.09, 0.07, 0.05) * ${TWIG}`, `vec3(bakeLate, 1.0, 0.0) * (1.0 - ${TWIG})`);
+const wood = telling(woodMaterial(look), 'vec3(1.0, vWoodOpen, 1.0)', 'vec3(0.0)', `diffuseColor.rgb * (vWoodSeason < 0.0 ? vec3(1.0) : ${vec(JULY)})`, 'vec3(0.0)');
 
 /** How far a crown and its wood reach from the tree's middle, in tree heights. */
 function reachOf(d, w) {
@@ -49,7 +50,7 @@ export function meshesOf(name, age) {
   const seed = habitOf(name, age).seeds[0], tree = whole(grow(name, seed, age)), s = whole(leavesOf(tree)), d = whole(cards(s)), w = whole(mesh(tree, { mid: true, leafy: true, open: s.open })), group = new THREE.Group();
   const colour = leafColour(name, 0.5, 0.5);
   for (const [geo, mat] of [[geometryOf(w), wood], [leafGeometry(d).far, leaf]]) {
-    geo.setAttribute('stand', new THREE.InstancedBufferAttribute(new Float32Array([0, 1, sheds(name) ? 0 : -1, 0]), 4));
+    geo.setAttribute('stand', new THREE.InstancedBufferAttribute(new Float32Array([0, 1, sheds(name) ? 0 : -1, 0]), 4)); geo.setAttribute('turn', new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
     const o = new THREE.InstancedMesh(geo, mat, 1); o.setMatrixAt(0, at); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shade[+(mat === leaf)]; if (mat === leaf) o.setColorAt(0, new THREE.Color(...colour)); group.add(o);
   }
   return { group, colour, row: { name, age, seed, r: +(reachOf(d, w) * 1.005).toFixed(4), width: habitOf(name, age).box, through: s.L.through } };
@@ -101,18 +102,20 @@ function filled(v, a, n) {
 const picture = (data, w, h, format, filter) => Object.assign(new THREE.DataTexture(data, w, h, format, THREE.FloatType), { minFilter: filter, magFilter: filter, needsUpdate: true });
 /**
  * Bake `rows` ([name, age]): { row, its line in treecards.json; cover, W x F, the share of a texel that the tree covers; tone, W x F, what is left of the light between the mesh and the
- * card (1: none); open, half as large, five numbers a texel: the way the crown is open there (in the view's axes), how open it is, the share that is wood; bias, by sun and view, the light of the
+ * card (1: none); open, half as large, six numbers a texel: the way the crown is open there (in the view's axes), how open it is, the share that is wood, when the tuft turns in fall; bias, by sun and view, the light of the
  * finished card against the mesh's }. The lowest line first.
  */
 window.bakeCards = rows => {
   const N = W * F, done = []; light(SUNS[0]);
   for (const [name, age] of rows) {
-    const t = meshesOf(name, age), { r } = t.row; mode.value = 1; const one = pass(t.group, r, true); mode.value = 2; const two = pass(t.group, r, true); mode.value = 3; const three = pass(t.group, r, true); mode.value = 0;
+    const t = meshesOf(name, age), { r } = t.row; mode.value = 1; const one = pass(t.group, r, true); mode.value = 2; const two = pass(t.group, r, true); mode.value = 3; const three = pass(t.group, r, true); mode.value = 4; const four = pass(t.group, r, true); mode.value = 0;
     const cover = Float32Array.from({ length: N }, (_, i) => one[i * 4 + 3]), five = new Float32Array(N * 5), bark = [0, 0, 0]; let logs = 0;
     for (let i = 0; i < N; i++) { const a = cover[i], q = i * 4; if (!(a > 0)) continue; five.set([two[q] / a, two[q + 1] / a, two[q + 2] / a, one[q + 1] / a, one[q] / a], i * 5); logs += one[q]; for (let k = 0; k < 3; k++) bark[k] += three[q + k]; }
     t.row.wood = bark.map(v => +(v / Math.max(logs, 1e-6)).toFixed(4));
-    const [, open] = filled(five, cover, 5), M = N / 4, both = new Float32Array(N * 2); // the two halves of the picture `open`, as the viewer has them
-    for (let i = 0; i < M; i++) { both.set([open[i * 5 + 3], open[i * 5 + 4], 0, 1], i * 4); both.set([0, 1, 2].map(k => open[i * 5 + k] / 2 + 0.5).concat(1), (M + i) * 4); }
+    const [, rest] = filled(five, cover, 5), M = N / 4, leafy = Float32Array.from({ length: N }, (_, i) => four[i * 4 + 1]), [, late] = filled(Float32Array.from({ length: N }, (_, i) => four[i * 4] / (leafy[i] || 1)), leafy, 1), evergreen = !sheds(name), open = new Float32Array(M * 6);
+    for (let i = 0; i < M; i++) { open.set(rest.subarray(i * 5, i * 5 + 5), i * 6); open[i * 6 + 5] = evergreen ? open[i * 6 + 3] : late[i]; } // (one that keeps its needles turns on no day: the openness again is the smallest file)
+    const both = new Float32Array(N * 2); // the two halves of the picture `open`, as the viewer has them
+    for (let i = 0; i < M; i++) { both.set([open[i * 6 + 3], open[i * 6 + 4], open[i * 6 + 5], 1], i * 4); both.set([0, 1, 2].map(k => open[i * 6 + k] / 2 + 0.5).concat(1), (M + i) * 4); }
     const maps = { cover: picture(cover.map(v => (v > 0 ? 1 : 0)), W, F, THREE.RedFormat, THREE.NearestFilter), tone: picture(new Float32Array(N).fill(Math.sqrt(1 / TONE)), W, F, THREE.RedFormat, THREE.NearestFilter), open: picture(both, W / 2, F, THREE.RGBAFormat, THREE.LinearFilter) };
     const m = cardMaterial({ az: TREE_AZ, el: TREE_EL, frame: F, grid: [COLS, 1], rows: [t.row] }, maps, sunAt); m.alphaToCoverage = false; m.blending = THREE.NoBlending;
     const g = cardGeometry(); g.setAttribute('cardSp', new THREE.InstancedBufferAttribute(new Float32Array(2), 2)); t.card = new THREE.InstancedMesh(g, m, 1); t.card.setMatrixAt(0, at); t.card.setColorAt(0, new THREE.Color(...t.colour)); t.card.frustumCulled = false;

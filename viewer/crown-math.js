@@ -11,25 +11,55 @@ const norm = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y
  * The leaves of each habit (tree-grow-math.js HABIT, EVERGREENS). kind: the picture (leaf-math.js). card: how long a spray is on a
  * grown tree, a share of its height (SIZE for the other ages). level: how level the sprays lie, 0 every way to 1 flat. hang: how much they hang (under 0: they
  * point up). shade: a spray that stands less open than this has died of shade, so the inside of the crown is hollow. cover: how
- * much of its card a spray covers. through: how much of the sun's light passes a leaf, against what it throws back. UNVERIFIED: set by eye beside photographs of the campus.
+ * much of its card a spray covers. tuft: how much its leaves stand in tufts with air between them, 0 (not at all) to 1 (an open crown, as of an oak). through: how much of the sun's light passes a leaf, against what it throws back. UNVERIFIED: set by eye beside photographs of the campus.
  */
 export const LEAVES = {
-  AmericanBeech: { kind: 'beech', card: 0.052, level: 0.60, hang: 0.16, shade: 0.11, cover: 0.59, through: 1.05 },
-  HoneyLocust: { kind: 'locust', card: 0.056, level: 0.60, hang: 0.15, shade: 0.14, cover: 0.47, through: 0.9 },
-  LondonPlane: { kind: 'plane', card: 0.056, level: 0.45, hang: 0.20, shade: 0.34, cover: 0.52, through: 1 },
-  PinOak: { kind: 'oak', card: 0.050, level: 0.55, hang: 0.05, shade: 0.12, cover: 0.49, through: 0.8 },
-  RedMaple: { kind: 'redmaple', card: 0.058, level: 0.52, hang: 0.26, shade: 0.14, cover: 0.56, through: 1 },
-  SugarMaple: { kind: 'sugarmaple', card: 0.057, level: 0.55, hang: 0.22, shade: 0.14, cover: 0.59, through: 1 },
-  Sweetgum: { kind: 'sweetgum', card: 0.052, level: 0.40, hang: 0.20, shade: 0.25, cover: 0.53, through: 1 },
-  TulipPoplar: { kind: 'tulip', card: 0.054, level: 0.40, hang: 0.20, shade: 0.27, cover: 0.48, through: 1.05 },
-  Cherry: { kind: 'cherry', card: 0.062, level: 0.30, hang: 0.55, shade: 0.12, cover: 0.48, through: 0.95 },
-  WhitePine: { kind: 'pine', card: 0.050, level: 0.68, hang: -0.18, shade: 0.06, cover: 0.42, through: 0.5 },
-  NorwaySpruce: { kind: 'spruce', card: 0.044, level: 0.0, hang: 1.8, shade: 0.05, cover: 0.50, through: 0.3 },
-  BlueSpruce: { kind: 'spruce', card: 0.044, level: 0.3, hang: 0.2, shade: 0.05, cover: 0.50, through: 0.25 },
-  OldCedar: { kind: 'cedar', card: 0.038, level: 0.50, hang: -0.12, shade: 0.28, cover: 0.43, through: 0.35 },
+  AmericanBeech: { kind: 'beech', card: 0.052, level: 0.60, hang: 0.16, shade: 0.11, cover: 0.59, tuft: 0.5, through: 1.05 },
+  HoneyLocust: { kind: 'locust', card: 0.056, level: 0.60, hang: 0.15, shade: 0.14, cover: 0.47, tuft: 0.8, through: 0.9 },
+  LondonPlane: { kind: 'plane', card: 0.056, level: 0.45, hang: 0.20, shade: 0.34, cover: 0.52, tuft: 0.7, through: 1 },
+  PinOak: { kind: 'oak', card: 0.050, level: 0.55, hang: 0.05, shade: 0.12, cover: 0.49, tuft: 1, through: 0.8 },
+  RedMaple: { kind: 'redmaple', card: 0.058, level: 0.52, hang: 0.26, shade: 0.14, cover: 0.56, tuft: 0.35, through: 1 },
+  SugarMaple: { kind: 'sugarmaple', card: 0.057, level: 0.55, hang: 0.22, shade: 0.14, cover: 0.59, tuft: 0.35, through: 1 },
+  Sweetgum: { kind: 'sweetgum', card: 0.052, level: 0.40, hang: 0.20, shade: 0.25, cover: 0.53, tuft: 0.5, through: 1 },
+  TulipPoplar: { kind: 'tulip', card: 0.054, level: 0.40, hang: 0.20, shade: 0.27, cover: 0.48, tuft: 0.6, through: 1.05 },
+  Cherry: { kind: 'cherry', card: 0.062, level: 0.30, hang: 0.55, shade: 0.12, cover: 0.48, tuft: 0.5, through: 0.95 },
+  WhitePine: { kind: 'pine', card: 0.050, level: 0.68, hang: -0.18, shade: 0.06, cover: 0.42, tuft: 0.25, through: 0.5 },
+  NorwaySpruce: { kind: 'spruce', card: 0.044, level: 0.0, hang: 1.8, shade: 0.05, cover: 0.50, tuft: 0, through: 0.3 },
+  BlueSpruce: { kind: 'spruce', card: 0.044, level: 0.3, hang: 0.2, shade: 0.05, cover: 0.50, tuft: 0, through: 0.25 },
+  OldCedar: { kind: 'cedar', card: 0.038, level: 0.50, hang: -0.12, shade: 0.28, cover: 0.43, tuft: 0, through: 0.35 },
 };
 /** A spray against the tree's height: a small tree's leaves are not small ones. And how many sprays the last twigs of an old tree bear. */
 const SIZE = { young: 1.5, grown: 1, old: 0.85 }, MORE = 0.45;
+
+// ---- tufts ----
+const TUFT = 0.22, FLAT = 1.6, PULL = 0.3, AIR = 0.15; // from the middle of one tuft to the next, a share of the height; how much flatter than wide one is; how far its sprays move toward its middle and how much air stands between two of them where `tuft` is 1
+/**
+ * Stand the sprays of `s` in tufts, each round the nearest of some middles. Those inside the crown move toward it, the outermost stay, so that the crown keeps its outline; and where the kind is an open one the few between two tufts go.
+ * `late`, one number for a tuft, 0..1: when it turns in fall, those outside and high up first. As many sprays have a number under 0.3, say, as 0.3 of them all. A generator.
+ */
+function* tufts(s, age, rnd) {
+  const k = s.L.tuft; if (!k) return;
+  const far = TUFT * (age === 'young' ? 1.2 : age === 'old' ? 0.8 : 1), M = [], own = new Uint8Array(s.n), air = new Float32Array(s.n);
+  const off = (m, i) => Math.sqrt((m.x - s.x[i]) ** 2 + FLAT * (m.y - s.y[i]) ** 2 + (m.z - s.z[i]) ** 2);
+  for (let q = 0; q < s.n; q++) { const i = (q * 7919) % s.n; if (M.every(m => off(m, i) > far)) M.push({ x: s.x[i], y: s.y[i], z: s.z[i], sum: [0, 0, 0], n: 0 }); if (q % 500 === 499) yield; }
+  const all = [0, 0, 0]; let low = 9, high = 0, wide = 0;
+  for (let i = 0; i < s.n; i++) {
+    let a = 9, b = 9; for (const [j, m] of M.entries()) { const e = off(m, i); if (e < a) { b = a; a = e; own[i] = j; } else if (e < b) b = e; }
+    air[i] = (b - a) / far; const m = M[own[i]], at = [s.x[i], s.y[i], s.z[i]]; m.n++; for (let c = 0; c < 3; c++) { m.sum[c] += at[c]; all[c] += at[c]; }
+    low = Math.min(low, at[1]); high = Math.max(high, at[1]); wide = Math.max(wide, Math.hypot(at[0], at[2])); if (i % 500 === 499) yield;
+  }
+  const mid = all.map(v => v / s.n), rim = new Float32Array(8 * 5), wayOf = ([x, y, z]) => Math.min(4, Math.floor((y / Math.hypot(x, y, z) + 1) * 2.5)) * 8 + (Math.floor(Math.atan2(z, x) / TAU * 8) + 8) % 8, from = i => [s.x[i] - mid[0], s.y[i] - mid[1], s.z[i] - mid[2]]; let past = 0;
+  for (let i = 0; i < s.n; i++) { const v = from(i), c = wayOf(v); rim[c] = Math.max(rim[c], Math.hypot(...v)); } // how far the crown goes, by the way from its middle
+  for (const m of M) { m.at = m.sum.map(v => v / m.n); m.late = 0.9 * (1 - Math.hypot(m.at[0], m.at[2]) / wide) + 0.9 * (1 - (m.at[1] - low) / (high - low)) + 0.4 * rnd(); }
+  for (const m of [...M].sort((a, b) => a.late - b.late)) { m.late = (past + m.n / 2) / s.n; past += m.n; }
+  let n = 0; for (let i = 0; i < s.n; i++) {
+    const m = M[own[i]]; if (air[i] < k * AIR * (0.4 + 1.2 * rnd())) continue;
+    const at = [s.x[i], s.y[i], s.z[i]], v = from(i), go = k * PULL * clamp((1 - Math.hypot(...v) / rim[wayOf(v)]) * 4, 0, 1); // all of it in from a quarter under the outline
+    for (const c of ['size', 'low', 'tint']) s[c][n] = s[c][i]; for (let c = 0; c < 3; c++) s.d[n * 3 + c] = s.d[i * 3 + c];
+    [s.x[n], s.y[n], s.z[n]] = at.map((p, c) => p + (m.at[c] - p) * go); s.late[n++] = m.late; if (i % 500 === 499) yield;
+  }
+  s.n = n;
+}
 
 // ---- how open the crown is ----
 const C = 1 / 28, NX = 38, NY = 34, OX = NX / 2 * C, OY = 1.5 * C; // cells of the crown, and where the first one begins
@@ -65,7 +95,7 @@ export function* opening({ x, y, z, n }, a) {
 const AREA = KITE.reduce((s, [x, y], i) => { const [u, v] = KITE[(i + 1) % 4]; return s + (x * v - u * y) / 2; }, 0);
 /**
  * The leaves of a tree from grow(): where a spray sits, which way it points and lies, its size, and how open the crown is there. Returns
- * { L, n, x, y, z (its foot), d (the way it points), up (its upper side), size, low, rank, tint, flip, open }: typed arrays,
+ * { L, n, x, y, z (its foot), d (the way it points), up (its upper side), size, low, rank, tint, late, flip, open }: typed arrays,
  * and `open` as opening() gives it, for the wood too. `rank` 0..1: in which order the leaves fall, and which ones a tree some way off keeps;
  * spread evenly over the crown. A generator.
  */
@@ -77,7 +107,7 @@ export function* leavesOf(tree, L = LEAVES[tree.name]) {
     w += TAU * 0.382; all.push({ lv: 1, parent: tree.trunk, tip: true, x: [a.x[i]], y: [a.y[i]], z: [a.z[i]], low: [a.low[i]], dir: [hung ? [0.35 * Math.cos(w), 1, 0.35 * Math.sin(w)] : [Math.cos(w), 0.5, Math.sin(w)]] });
   }
   const cap = all.length;
-  const s = { L, age: tree.age, n: 0, x: new Float32Array(cap), y: new Float32Array(cap), z: new Float32Array(cap), d: new Float32Array(cap * 3), up: new Float32Array(cap * 3), size: new Float32Array(cap), low: new Float32Array(cap), rank: new Float32Array(cap), tint: new Float32Array(cap), flip: new Uint8Array(cap), open: null };
+  const s = { L, age: tree.age, n: 0, x: new Float32Array(cap), y: new Float32Array(cap), z: new Float32Array(cap), d: new Float32Array(cap * 3), up: new Float32Array(cap * 3), size: new Float32Array(cap), low: new Float32Array(cap), rank: new Float32Array(cap), tint: new Float32Array(cap), late: new Float32Array(cap), flip: new Uint8Array(cap), open: null };
   const hue = new Map(), hueOf = a => { let h = hue.get(a); if (h === undefined) hue.set(a, h = rnd()); return h; }; // each limb a little lighter or darker, and each of its branches
   yield;
   for (const a of all) {
@@ -88,10 +118,10 @@ export function* leavesOf(tree, L = LEAVES[tree.name]) {
     s.d.set(d, n * 3); s.size[n] = card * (0.85 + 0.3 * rnd());
     if (n % 500 === 499) yield;
   }
-  const mean = card ** 2 * AREA * L.cover; let open = yield* opening(s, mean); const o = [0, 0, 0, 0];
+  yield* tufts(s, tree.age, rnd); const mean = card ** 2 * AREA * L.cover; let open = yield* opening(s, mean); const o = [0, 0, 0, 0];
   let n = 0; for (let i = 0; i < s.n; i++) { // the ones in deep shade go
     open(s.x[i] + s.d[i * 3] * card / 2, s.y[i] + s.d[i * 3 + 1] * card / 2, s.z[i] + s.d[i * 3 + 2] * card / 2, o); if (o[3] < L.shade * (0.7 + 0.6 * rnd())) continue;
-    for (const k of ['x', 'y', 'z', 'size', 'low', 'tint']) s[k][n] = s[k][i];
+    for (const k of ['x', 'y', 'z', 'size', 'low', 'tint', 'late']) s[k][n] = s[k][i];
     for (let k = 0; k < 3; k++) s.d[n * 3 + k] = s.d[i * 3 + k];
     n++; if (n % 500 === 499) yield;
   }
@@ -105,6 +135,8 @@ export function* leavesOf(tree, L = LEAVES[tree.name]) {
   return s;
 }
 
+/** In how many steps the cards say when a tuft turns. */
+export const LATES = 16;
 /** What the numbers of cards() are shares of: a place, and how far a card's corner stands from its middle. */
 export const SPAN = 1.25, REACH = 0.0625;
 /**
@@ -117,8 +149,8 @@ export function thin(k) { const stay = lerp(1, GROWN, k); return { stay, go: Mat
 /**
  * The sprays of leavesOf() as cards: kites of two triangles, bent across the middle, four points each: foot, side, tip, side. The sprays that a tree some
  * way off keeps come first: `few`, how much of `index` they take. Returns typed arrays, all but the last two normalized: position (Int16 x 4: the
- * card's middle over SPAN, and `low`, the lowest point of the way from the trunk), spray (Int8 x 4: the corner from the middle over REACH, and the
- * tint), normal (Int8 x 4: what opening() says of the corner), leaf (Uint8 x 4, whole numbers: its place in the atlas in 256ths, the rank, and
+ * card's middle over SPAN, and `low`, the lowest point of the way from the trunk), spray (Int8 x 4: the corner from the middle over REACH, and
+ * LATES steps of `late` with 8 of the tint in each), normal (Int8 x 4: what opening() says of the corner), leaf (Uint8 x 4, whole numbers: its place in the atlas in 256ths, the rank, and
  * `through` in 96ths, 128 more where the picture to the right is a finer one of the kind, for the grown card), index (Uint16). A generator.
  */
 export function* cards(s) {
@@ -132,7 +164,7 @@ export function* cards(s) {
       // past the bend it dips 35 degrees; its sides hang a little
       const f = Math.min(v, KITE[1][1]), t = v - f, w = (u - 0.5) * c, a = (f + t * 0.82 - 0.5) * c, b = -(t * 0.57 + (u === 0.5 ? 0 : 0.07)) * c, x = dx * a + ux * b + sx * w, y = dy * a + uy * b + sy * w, z = dz * a + uz * b + sz * w, k = (q * 4 + j) * 4;
       P[k] = Math.round(mx / SPAN * 32767); P[k + 1] = Math.round(my / SPAN * 32767); P[k + 2] = Math.round(mz / SPAN * 32767); P[k + 3] = Math.round(clamp(s.low[i], 0, 1) * 32767);
-      O[k] = Math.round(clamp(x / REACH, -1, 1) * 127); O[k + 1] = Math.round(clamp(y / REACH, -1, 1) * 127); O[k + 2] = Math.round(clamp(z / REACH, -1, 1) * 127); O[k + 3] = Math.round(s.tint[i] * 127);
+      O[k] = Math.round(clamp(x / REACH, -1, 1) * 127); O[k + 1] = Math.round(clamp(y / REACH, -1, 1) * 127); O[k + 2] = Math.round(clamp(z / REACH, -1, 1) * 127); O[k + 3] = Math.round(s.late[i] * (LATES - 1)) * 8 + Math.round(s.tint[i] * 7);
       open(mx + x, my + y, mz + z, o); for (let e = 0; e < 4; e++) N[k + e] = Math.round(clamp(o[e], -1, 1) * 127);
       U[k] = Math.round((cx + (s.flip[i] ? 1 - u : u)) * 256 / CELLS) || 0; U[k + 1] = Math.min(255, Math.round((cy + v) * 256 / LINES)); U[k + 2] = Math.round(s.rank[i] * 255); U[k + 3] = last;
     }
