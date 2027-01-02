@@ -153,11 +153,11 @@ export class TopIndex {
     this.full = null; // meets(): counts of the cells that hold a triangle, summed over x and y; built when asked, dropped by add()
   }
 
-  /** Whether the plan box of triangle a, b, c meets a cell that holds a triangle. */
-  meets(a, b, c) {
+  /** Whether the plan box of triangle a, b, c meets a cell that holds a triangle, or one of `cells` (sumCells of some of them). */
+  meets(a, b, c, cells = this.full ??= sumCells(this.cells.keys())) {
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);
     const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
-    return meet(this.full ??= sumCells(this.cells.keys()), x0, x1, y0, y1);
+    return meet(cells, x0, x1, y0, y1);
   }
 
   /** Add triangle a, b, c (model frame) named `label`; one steeper than `flat` allows is left out. */
@@ -216,6 +216,28 @@ export class TopIndex {
       if (wa >= 0 && wb >= 0 && wc >= 0) out.push([wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9], this.label[i]]);
     }
     return out;
+  }
+
+  /** The triangles, by number and each once, that can lie over a point of triangle a, b, c and whose label `of` takes, with a height between `low` and `high`. */
+  beside(a, b, c, of, low, high) {
+    const { min, max, floor } = Math, x0 = min(a[0], b[0], c[0]), x1 = max(a[0], b[0], c[0]), y0 = min(a[1], b[1], c[1]), y1 = max(a[1], b[1], c[1]), W = CELL / PARTS, out = [];
+    if (this.asked?.length < this.t.length || !this.asked) { this.asked = new Int32Array(this.t.length); this.turn = 0; }
+    const turn = ++this.turn;
+    for (let u = floor(x0 / W); u <= floor(x1 / W); u++) for (let v = floor(y0 / W); v <= floor(y1 / W); v++) {
+      const l = this.over((u + 0.5) * W, (v + 0.5) * W);
+      for (let k = this.from, to = this.to; k < to; k++) {
+        const i = l[k]; if (this.asked[i] === turn) continue;
+        this.asked[i] = turn; if (!of(this.label[i])) continue;
+        const [p, q, r] = this.t[i];
+        if (max(p[2], q[2], r[2]) >= low && min(p[2], q[2], r[2]) <= high && max(p[0], q[0], r[0]) >= x0 && min(p[0], q[0], r[0]) <= x1 && max(p[1], q[1], r[1]) >= y0 && min(p[1], q[1], r[1]) <= y1) out.push(i);
+      }
+    }
+    return out;
+  }
+  /** The height of triangle `i` at plan point (x, y), null beside it. */
+  height(i, x, y) {
+    const f = this.f, o = 12 * i, d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6], wa = (f[o] * px + f[o + 1] * py) / d, wb = (f[o + 2] * px + f[o + 3] * py) / d, wc = 1 - wa - wb;
+    return wa >= 0 && wb >= 0 && wc >= 0 ? wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9] : null;
   }
 
   /** [height, label] of the top triangle at plan point (x, y); [null, null] where there is none. */
