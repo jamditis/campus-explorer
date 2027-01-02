@@ -467,13 +467,10 @@ app.load = async ({ view = null, place = null } = {}) => {
     console.error(e); app.emit('scene:error', { error: e });
   }
 };
-app.on('scene:start', async ({ manifest, base }) => {
+app.on('scene:start', async ({ manifest }) => {
   app.manifest = manifest;
   app.look.setLamps(manifest.lamps); // only the site build writes them
   setLimit();
-  // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
-  // `small`): the full sheets take about 180 MB of GPU memory
-  app.look.setPaint((manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
   // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
   app.roomsReady = (async () => {
@@ -484,6 +481,11 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.roomPlaces = roomPlaces(app.rooms);
   app.look.setInteriors(app.rooms.volumes);
   app.emit('places');
+});
+app.on('campus:start', ({ base }) => {
+  // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
+  // `small`): the full sheets take about 180 MB of GPU memory
+  app.look.setPaint((app.manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
 });
 app.on('scene:ready', () => {
   app.state.ready = true; setLimit();

@@ -637,7 +637,7 @@ export function createWorld(app, prepare, release = () => {}) {
     // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
     // the town gets the campus with the way back
     const elsewhere = await place === 'bloomfield'; if (my !== token) return;
-    wake = () => { wake = null; app.emit('campus:start'); if (elsewhere && lite && man.town) loadTown(man.town, my); };
+    wake = () => { wake = null; app.emit('campus:start', { base }); if (elsewhere && lite && man.town) loadTown(man.town, my); };
     if (elsewhere) { resting = true; bringStart = null; opening = ground; } else { wake(); await bring(ground); }
     const fails = list => list.length > 0 && !list.some(t => t.state === 'ready'); // the retry timer may have queued them again
     if (my === token && !elsewhere && fails(ground)) await bringStart?.();
