@@ -77,11 +77,11 @@ function ownPrim(doc, node, prim) {
 if (ROADS) await leftovers();
 async function leftovers() {
   const scripted = new TopIndex(0.9);
-  for (const f of files) for (const { node, prim, name, road } of prims(await io.read(`${dir}/${f}`)))
+  for (const f of having(dir, files, (mat, box, mesh) => SCRIPTED_ROAD.test(mesh))) for (const { node, prim, name, road } of prims(await io.read(`${dir}/${f}`)))
     if (road && SCRIPTED_ROAD.test(name)) for (const t of trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray())) scripted.add(...t);
   const onRoad = (x, y, z) => scripted.all(x, y).some(([h]) => Math.abs(h - z) < 0.3);
   let left = 0;
-  for (const f of files) {
+  for (const f of having(dir, files, (mat, [x0, y0, x1, y1], mesh) => !/^SW_/.test(mesh) && scripted.meets([x0, y0], [x1, y1], [x1, y1]))) {
     const doc = await io.read(`${dir}/${f}`);
     let gone = 0;
     for (const { node, prim, mat, cat, what, name, road } of [...prims(doc)]) {
@@ -482,7 +482,15 @@ function strips(doc, q, w) {
 }
 // a copy of a position accessor that holds any height: whole numbers end at the mesh's own box
 const loose = a => { const n = a.getCount(), out = new Float32Array(3 * n), p = [0, 0, 0]; for (let i = 0; i < n; i++) out.set(a.getElement(i, p), 3 * i); return a.clone().setNormalized(false).setArray(out); };
-for (const f of todo) {
+// with --roads only what lies at a sheet's rim moves: most tiles have nothing there and stay unread
+const atRims = new Set(); for (const row of rims.rows.values()) for (const l of row.values()) for (const [x, y] of l) for (const dx of [-JOIN.ease, JOIN.ease]) for (const dy of [-JOIN.ease, JOIN.ease]) atRims.add(cell(x + dx, y + dy));
+const rimSums = sumCells(atRims);
+const rimIn = ([x0, y0, x1, y1]) => holds(rimSums, at8(x0), at8(x1), at8(y0), at8(y1));
+const byRim = (w, pos) => {
+  const [lo, hi] = [pos.getMinNormalized([]), pos.getMaxNormalized([])], at = [0, 1, 2, 3, 4, 5, 6, 7].map(k => toModel(w, [k & 1 ? hi[0] : lo[0], k & 2 ? hi[1] : lo[1], k & 4 ? hi[2] : lo[2]])), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
+  return rimIn([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+};
+for (const f of ROADS ? having(dir, todo, (_, box) => rimIn(box)) : todo) {
   known.clear(); seen.clear(); // what one tile asked first may not count in another
   const doc = await io.read(`${dir}/${f}`), meshes = new Map();
   let changed = !ROADS && copies(doc);
@@ -490,6 +498,7 @@ for (const f of todo) {
     // the walk, lawn, curb and paint beside a road that comes up go with it
     if (!ROADS && q.road || ROADS && (q.what === 'plant' || q.what === 'cover')) continue;
     const w = q.node.getWorldMatrix();
+    if (ROADS && !byRim(w, q.prim.getAttribute('POSITION'))) continue;
     if (!ROADS && (q.what === 'paving' || q.what === 'soft')) { q.prim = finer(doc, q, w, bends); q.low = strips(doc, q, w); }
     if (ROADS && (q.what === 'paving' || q.what === 'soft')) q.prim = finer(doc, q, w, bender(meet(q)));
     if (q.what === 'curb' && stray.size) {
