@@ -48,7 +48,7 @@ class KnownDoor(unittest.TestCase):
     def test_the_town_list_has_one_door_a_building(self):
         doors = json.loads((ROOT / "tools" / "places" / "known_doors_bloomfield.json").read_text())
         places = json.loads((ROOT / "viewer" / "bloomfield.json").read_text())["places"]
-        chosen = {p["osm"] for p in places if p.get("kind") == "building"}
+        chosen = {p.get("osm") for p in places if p.get("kind") == "building"}
         seen = [d["osm"] for d in doors["doors"]]
         self.assertEqual(len(seen), len(set(seen)))
         self.assertLessEqual(set(seen), chosen)
