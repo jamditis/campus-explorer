@@ -57,11 +57,13 @@ jobs:
               - 'blender/montclair-state/scripts/**/*.{py,sh,json,md}'
               - 'models/**/*.glb'
               - 'models/**/labels/*.json'
-            # what the files of tests/py read: the Python tools, the plans and data they build from, and the data they wrote
+            # what the files of tests/py read: the Python tools, the plans and data they build from, the data and tiles they wrote, four scripts of the viewer
             python:
               - '**/*.py'
               - '{blender/scripted,tools}/**/*.json'
               - 'viewer/*.json'
+              - 'viewer/{cards-math,lamp-math,schedule,surfaces}.js'
+              - 'models/{bloomfield,main}/*.glb'
               - '.github/{actions/python-tests/action,workflows/ci}.yml'
       - name: Confirm each skip against the complete diff
         id: scope

@@ -22,8 +22,10 @@ concurrency:
 jobs:
   mark:
     name: turn
-    # the label `hold:merge` taken off changes nothing: the one who wants the tests adds `next`
+    # the label `hold:merge` taken off changes nothing: the one who wants the tests adds `next`. A fork's token writes no check, so a fork's pull
+    # request stays without `viewer-smoke` and cannot merge (CONTRIBUTING.md)
     if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
       (github.event.action != 'edited' || github.event.changes.base) &&
       (github.event.action != 'labeled' || contains(fromJSON('["next","hold:merge"]'), github.event.label.name)) &&
       (github.event.action != 'unlabeled' || github.event.label.name == 'next')
