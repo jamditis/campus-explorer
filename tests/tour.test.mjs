@@ -69,7 +69,7 @@ test('a stop is seen from its street, nearer and lower when it is small, and ove
   assert.ok(free.target.y > 2 && free.target.y < 9 && free.position.y < 16, 'at its walls, from low down');
   const walled = await shot([house, [-60, 18, 60, 20, 12]]); assert.ok(walled.position.y > free.position.y + 3, 'over a wall');
   const tree = { c: new THREE.Vector3(0, 6, 20), s: new THREE.Vector3(6, 6, 4) }, past = await shot([house], { trees: [tree] }); assert.ok(past.position.distanceTo(free.position) > 3, 'past a tree');
-  const two = await shot([house], { sweep: 28 }); assert.ok(Math.abs(Math.atan2(two.position.x, two.position.z) * 180 / Math.PI + 14) < 0.1, 'the circle has the front in its middle');
+  const two = await shot([house], { sweep: 28 }); assert.ok(Math.abs(Math.atan2(two.position.x - two.target.x, two.position.z - two.target.z) * 180 / Math.PI + 14) < 0.1, 'the circle has the front in its middle');
   assert.ok(distanceFor(30, 20, 1.6) > distanceFor(11, 9, 1.6) && distanceFor(20, 45, 1.6) > distanceFor(20, 10, 1.6) && distanceFor(20, 10, 0.46) > distanceFor(20, 10, 1.6), 'by size, height and the shape of the screen');
   assert.equal(await frameStop({ world: { isReady: () => false }, landing: { bring: async () => {} }, route: {} }, place), null, 'its ground is not in');
 });
