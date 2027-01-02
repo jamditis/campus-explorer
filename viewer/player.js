@@ -4,12 +4,14 @@
 import * as THREE from 'three';
 import { TOWN_LAND, groundAhead, glideFrom } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
-import { createUnstick } from './unstick-math.js';
-import { closedStops } from './rooms-math.js';
+import { createUnstick, createWays } from './unstick-math.js';
+import { closedDoor, closedStops } from './rooms-math.js';
 import { clamp, createReach, ease, solidity } from './avatar-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
 const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
+const TRACK = /track(?!_edge)|ballast|(^|[ _])rail(_|$|s)/i; // a railway's bed, by the name of the mesh or its material
+const WAYS_MS = 2; // of a frame for the look for a way out of a pocket
 // Easing out never quite arrives. With nothing pushed, a flight or a walk slower than this (m/s) has ended, and so has the
 // eye's way up a step (m): the rest moves the picture less than anyone can see, and each of its frames would be drawn.
 const FLY_END = 0.05, WALK_END = 0.01, EYE_END = 2e-4;
@@ -25,7 +27,8 @@ export function createPlayer(app) {
   let placed = false; // true once a teleport has put the walker on the ground; until then `position` is stale
   const going = new THREE.Vector3(); // where a teleport in progress is heading
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const unstick = createUnstick(); let clock = 0; // a walker wedged for 2 s goes back to its last open spot (unstick-math.js)
+  const unstick = createUnstick(); let clock = 0, ways = null; // nobody is held by the model (unstick-math.js); `ways`: the look for a way out that is under way
+  const pockets = []; // the looks that found none, until the next teleport
 
   const avatar = new THREE.Group(); avatar.name = 'avatar'; avatar.visible = false; avatar.userData.noShelter = true;
   let figure = null; // who stands there in third person (avatar.js), once app.js has loaded it
@@ -66,11 +69,12 @@ export function createPlayer(app) {
     camera.lookAt(_a.copy(camera.position).add(look));
   }
 
-  function tryStep(dx, dz) {
+  /** One step of a walker. `through`: what the body passes, as in world.pushOut. */
+  function tryStep(dx, dz, through = null) {
     _next.set(position.x + dx, position.y, position.z + dz);
     _a.set(_next.x, _next.y + STEP + RADIUS, _next.z); _b.set(_next.x, _next.y + HEIGHT - RADIUS, _next.z);
     _out.set(0, 0, 0);
-    if (world.pushOut(_a, _b, RADIUS, _out)) { _next.x += _out.x; _next.z += _out.z; }
+    if (world.pushOut(_a, _b, RADIUS, _out, through)) { _next.x += _out.x; _next.z += _out.z; }
     // High in a jump the capsule passes over the side of a low car while the ray to the ground still starts under its roof: it would land in the car.
     // And a push out of one car can end in the next one.
     if (!grounded && world.raycast(_o.set(_next.x, _next.y + HEIGHT, _next.z), DOWN, HEIGHT - STEP)) return false;
@@ -117,6 +121,39 @@ export function createPlayer(app) {
     return true;
   }
 
+  function putAt(p) { position.copy(p); level = p.y; vel.set(0, 0, 0); grounded = true; eyeY = p.y + EYE; app.emit('player:unstuck', { x: p.x, y: p.y, z: p.z }); app.invalidate(); }
+  /** Where a step of the walker from `from` ends, on the ground, with doors that open for them open; null: nowhere. */
+  function stepFrom(from, dx, dz) {
+    const at = position.clone(), was = level; position.copy(from); level = from.y; grounded = true;
+    const n = Math.ceil(Math.hypot(dx, dz) / SUBSTEP); let gone = false;
+    for (let i = 0; i < n && grounded && tryStep(dx / n, dz / n, mesh => app.doors?.opens(mesh)); i++) gone = true;
+    const y = grounded ? position.y : world.groundAt(position.x, position.z, position.y), to = gone && y !== null ? { x: position.x, y, z: position.z } : null;
+    position.copy(at); level = was; grounded = true; return to;
+  }
+  /** A little more of the look whether the ground here leads anywhere. From a pocket the walker goes to the last spot outside it, else to open ground near by, else to the start. */
+  function lookForWays() {
+    ways ??= createWays(position, stepFrom);
+    const end = performance.now() + WAYS_MS, out = ways.look(() => performance.now() >= end); if (out === null) return;
+    const here = ways; ways = null; unstick.settled(); if (out || !here.holds(position.x, position.y, position.z)) return;
+    pockets.push(here); const held = (x, y, z) => pockets.some(p => p.holds(x, y, z)), to = unstick.out(position.y, held) ?? openNear(held);
+    if (to) putAt(to); else respawn();
+  }
+  /** Whether (x, z) at height `g` is a place for a walker to go on from: not in a closed building, not on the track, and under something only where a public way passes (landing.js). */
+  function goesOn(x, g, z) {
+    if (!app.away && closedDoor(app.roomsLoaded ?? app.rooms, x, z)) return false;
+    const on = world.raycast(_o.set(x, g + 0.5, z), DOWN, 1)?.object; if (on && TRACK.test(`${on.name} ${[].concat(on.material)[0]?.name}`)) return false;
+    return !(world.groundsAt(x, z)[0] > g + 2) || !!app.landing?.passes(x, g, z);
+  }
+  /** Ground with room for the body within 12 m, the nearest first, the level of the feet before others; `held`: not there. */
+  function openNear(held) {
+    const { x, y, z } = position;
+    for (const top of [y + 1.2, y + 6]) for (let r = 1; r <= 12; r++) for (let k = 0; k < 16; k++) {
+      const px = x + Math.cos(k * Math.PI / 8) * r, pz = z + Math.sin(k * Math.PI / 8) * r, g = world.groundAt(px, pz, top); if (g === null || held(px, g, pz) || app.props?.boxes?.holding(px, g, pz)) continue;
+      _a.set(px, g + STEP + RADIUS, pz); _b.set(px, g + HEIGHT - RADIUS, pz); if (!world.pushOut(_a, _b, RADIUS, _out.set(0, 0, 0)) && goesOn(px, g, pz)) return { x: px, y: g, z: pz };
+    }
+    return null;
+  }
+
   /** Off the ground, once: event `jump`. */
   function leap() { if (!grounded) return; vel.y = JUMP; grounded = false; app.emit('jump', {}); }
 
@@ -153,7 +190,7 @@ export function createPlayer(app) {
     }
     clock += dt;
     const back = unstick.update(clock, position.x, position.y, position.z, { pushing: Math.hypot(intent.moveX, intent.moveZ) > 0.3, grounded });
-    if (back) { position.set(back.x, back.y, back.z); level = back.y; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; app.emit('player:unstuck', back); }
+    if (back) putAt(back); else if (!unstick.doubt) ways = null; else if (grounded) lookForWays();
     place(dt);
   }
 
@@ -259,7 +296,7 @@ export function createPlayer(app) {
       if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
       const g = world.groundAt(x, z, y === null ? null : y + 1.2) ?? (raised && y !== null ? openLand(x, z) : null);
       if (g === null) return false;
-      position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset(); outOfProp();
+      position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset(); ways = null; pockets.length = 0; outOfProp();
       basis(); place(0); app.invalidate();
       return true;
     } finally { if (my === seq) busy = false; }

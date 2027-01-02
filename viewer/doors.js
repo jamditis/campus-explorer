@@ -59,6 +59,8 @@ export function createDoors(app) {
   app.on('scene:start', () => doors.clear());
   app.on('frame', ({ dt }) => step(dt));
   return {
+    /** Whether `mesh` is part of a leaf that opens for a walker. */
+    opens(mesh) { for (let o = mesh; o; o = o.parent) if (o.name.startsWith('DOOR_')) { const d = doors.get(doorFrom(o.userData.door)?.id); return !!d && (!d.shut || freed.has(d.id)); } return false; },
     /** How far open (0 to 1) a door within `reach` metres of `p` lets the sound outside in: less the further off it is. */
     openNear(p, reach) { let best = 0; for (const d of doors.values()) if (d.s > 0) best = Math.max(best, d.s * (1 - d.at.distanceTo(p) / reach)); return best; },
     /** How far open (0 to 1) the door `id` is, or null when no loaded tile has it. */
