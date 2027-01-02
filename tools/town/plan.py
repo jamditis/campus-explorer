@@ -608,6 +608,29 @@ def structures(ev, origin):
     return out
 
 
+def outlined(ev, origin, pts):
+    """The classes of the scan's points, with a roof (6) where a whole pulse came back from between
+    2.2 and 13 m over the ground inside an outline of USA Structures: the 2023 scan leaves most
+    roofs of Montclair without their class. place.json asks for it with `outlines`."""
+    x, y, z, cls = pts[:, 0] - origin[0], pts[:, 1] - origin[1], pts[:, 2], pts[:, 3].copy()
+    soil = np.flatnonzero(cls == 2)
+    near = cKDTree(np.c_[x[soil], y[soil]])
+    free = np.flatnonzero((cls == 1) & (pts[:, 5] == 1))
+    points = cKDTree(np.c_[x[free], y[free]])
+    for path in ev.glob("*/structures.json"):
+        for v in json.loads(path.read_text()).values():
+            q = Polygon([(a - origin[0], b - origin[1]) for a, b in v["ring"]]).buffer(0.3)
+            if not 30 < q.area < 3000:
+                continue
+            x0, y0, x1, y1 = q.bounds
+            mid = (x0 + x1) / 2, (y0 + y1) / 2
+            i = free[points.query_ball_point(mid, math.hypot(x1 - x0, y1 - y0) / 2)]
+            i = i[shapely.contains_xy(q, x[i], y[i])]
+            up = z[i] - np.median(z[soil[near.query(mid, 12)[1]]])
+            cls[i[(up > 2.2) & (up < 13)]] = 6
+    return cls
+
+
 def rounded(geom, nd=2):
     """A polygon or several as [[outer, hole, ...], ...]."""
     if geom.is_empty:
@@ -686,6 +709,8 @@ def main(folder, evidence, only=""):
     ways, rels, nodes = read_osm(ev / "osm", origin)
     pts = np.load(ev / "lid" / "lidar.npz")["pts"]
     x, y, z, cls = pts[:, 0] - origin[0], pts[:, 1] - origin[1], pts[:, 2], pts[:, 3]
+    if where.get("outlines"):
+        cls = outlined(ev, origin, pts)
     every = cKDTree(np.c_[x, y])
 
     def z_at(px, py, r=1.4):
