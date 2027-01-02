@@ -52,16 +52,17 @@ const stored = async key => (await caches.match(key, { cacheName: META }))?.json
 let shown, asking = null; // shown: the list of the page that opened last; null for one that came without it (a first visit, a checkout without the site build)
 const listShown = async () => (shown !== undefined ? shown : await (asking ??= stored(SHOWN_KEY).then(list => { if (shown === undefined) shown = list ?? null; return shown; })));
 // for some seconds after a release the server gives files of the one before beside new ones (seen on January 2, 2027; 11 s later all were new): ask again until they fit
-const AGAIN_MS = 1000, TRIES = 5;
+const AGAIN_MS = 1000, TRIES = 12;
 async function fitting(get) {
   for (let n = 1; ; n++) { const got = await get(); if (got) return got; if (n === TRIES) throw new Error('a release half way out'); await new Promise(done => setTimeout(done, AGAIN_MS)); }
 }
 const ask = (file, how) => fetch(new Request(scope.href + file, { cache: 'no-cache', ...how })); // the browser may hold that of an earlier release
 /** The newest release: { list, page }, page as { body, headers }. It fails without a network, and when the page and the list do not get to be of one release. */
 const newest = () => fitting(async () => {
-  const [page, answer] = await Promise.all([ask(''), ask(LIST)]), body = await page.arrayBuffer();
+  const [page, answer] = await Promise.all([ask(''), ask(LIST)]); if (!page.ok) throw new Error(`no page: ${page.status}`);
+  const body = await page.arrayBuffer();
   if (answer.status === 404) return { list: null, page: { body, headers: page.headers } }; // a checkout
-  if (!page.ok || !answer.ok) throw new Error(`no release: ${page.status} ${answer.status}`);
+  if (!answer.ok) throw new Error(`no list: ${answer.status}`);
   const list = await answer.json(); return await hashOf(body) === list['index.html'] && { list, page: { body, headers: page.headers } };
 });
 const answerOf = ({ body, headers }) => new Response(body, { headers });
