@@ -221,10 +221,10 @@ html.start :is(.load-mark,.load-title){display:none}
 html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.start #load-text{font-size:12px}
 html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
-html.start #welcome{z-index:60}
+html.start #welcome{z-index:60;animation-delay:calc(.25s - var(--load-ran,0ms))}
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
-  opacity:0;animation:load-body .3s ease 1s forwards}
+  opacity:0;animation:load-body .3s ease calc(1s - var(--load-ran,0ms)) forwards}
 /* the crest, the title, the bar and the words come only when loading takes longer than a moment: a quick reload shows the
    campus alone, then the live view. Their room is kept and a screen reader has the words from the start */
 @keyframes load-body{to{opacity:1}}
@@ -232,12 +232,15 @@ html.start #welcome{z-index:60}
 #load.failed .load-body{opacity:1;animation:none}
 .load-mark{width:72px;height:72px;border-radius:14px;
   position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 12px 40px rgba(179,40,45,.55)}
-/* no empty box: the mark waits for its picture (the image's onload in index.html) */
-.load-mark:not(.in){opacity:0}
+/* no empty box: the mark waits for its picture (the image's onload in index.html), and the title, the bar and the words wait for it,
+   so that they come together. Not after a reload for a new version (`again`): there they are in view already */
+html:not(.again) .load-mark:not(.in){opacity:0}
+.load-body>*{transition:opacity .3s}
+html:not(.start,.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*{opacity:0}
 .load-mark img{display:block;width:100%;height:100%;border-radius:inherit}
 /* the glow pulses by opacity (compositor only), not by animating the shadow */
 .load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;
-  box-shadow:0 0 0 1px rgba(255,255,255,.25),0 12px 64px rgba(230,70,75,.85);animation:load-mark 2.4s ease-in-out infinite}
+  box-shadow:0 0 0 1px rgba(255,255,255,.25),0 12px 64px rgba(230,70,75,.85);animation:load-mark 2.4s ease-in-out calc(0ms - var(--load-ran,0ms)) infinite}
 @keyframes load-mark{50%{opacity:1}}
 .load-title{margin:0;font-size:clamp(20px,4vw,28px);font-weight:650;letter-spacing:.01em}
 #load-bar{-webkit-appearance:none;appearance:none;width:100%;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
@@ -251,7 +254,7 @@ html.start #welcome{z-index:60}
 #load.failed #load-bar{display:none}
 @media (prefers-reduced-motion:reduce){
   .load-mark::after{animation:none}
-  .load-body{animation-duration:1ms}
+  .load-body{animation-duration:1ms}.load-body>*{transition:none}
   #load{transition-duration:.15s,0s;transition-delay:0s,.15s}
   #load.lift .load-body{transform:none}
 }

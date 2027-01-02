@@ -63,7 +63,24 @@ test('the first paint has the campus: every still is also in the style sheet, un
 test('the crest, the bar and the words wait a moment in their own room, and a failure shows them at once', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(css, /\.load-body\{[^}]*opacity:0;animation:load-body [^}]*forwards\}/); assert.match(css, /#load\.failed \.load-body\{opacity:1;animation:none\}/);
-  assert.match(css, /\.load-mark:not\(\.in\)\{opacity:0\}/); assert.match(page, /class="load-mark"><img [^>]*onload="this\.parentNode\.classList\.add\('in'\)"/);
+  assert.match(css, /html:not\(\.start,\.again\) #load:not\(\.failed\) \.load-body:has\(\.load-mark:not\(\.in\)\)>\*\{opacity:0\}/, 'all of them come with the crest');
+  assert.match(css, /html:not\(\.again\) \.load-mark:not\(\.in\)\{opacity:0\}/); assert.match(page, /class="load-mark"><img [^>]*onload="this\.parentNode\.classList\.add\('in'\)"/);
+});
+/** Run the page's first script after a reload for a new version that left `kept` (viewer/offline.js). */
+function goesOn(kept, now = Date.UTC(2027, 0, 2, 17)) {
+  const names = new Set(), vars = {}, window = {}, store = new Map(kept ? [['campus-reload', JSON.stringify(kept)]] : []), dataset = {};
+  const session = { getItem: k => store.get(k) ?? null, removeItem: k => store.delete(k) }, D = class extends Date { static now() { return now; } };
+  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', 'sessionStorage', 'window', script)({ documentElement: { dataset, style: { setProperty: (k, v) => { vars[k] = v; } }, classList: { add: c => names.add(c), contains: c => names.has(c) } }, createElement: () => ({}), head: { append() {} } },
+    { hash: '', search: '' }, () => ({ matches: false }), {}, D, { getItem: () => '1' }, session, window);
+  return { names: [...names], vars, window, dataset, left: store.size };
+}
+test('after a reload for a new version the loading screen goes on where it was, once, with the choice made on the card', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), night = Date.UTC(2027, 0, 3, 5);
+  const on = goesOn({ ran: 2650 }); assert.deepEqual([on.names, on.vars, on.window, on.left], [['again', 'poster', 'start'], { '--load-ran': '2650ms' }, {}, 0]);
+  const walk = goesOn({ ran: 900, way: 'walk' }); assert.deepEqual([walk.names, walk.window], [['again'], { campusAsked: 'walk' }], 'the plain look, with the bar');
+  const day = goesOn({ ran: 900, day: true }, night); assert.deepEqual([day.window, 'dark' in day.dataset, 'dark' in goesOn(null, night).dataset], [{ campusDay: true }, false, true]);
+  assert.deepEqual(goesOn(null).names, ['poster', 'start']);
+  for (const [what, late] of [['\n.load-body{', '1s'], ['html.start #welcome{', '.25s'], ['.load-mark::after{', '0ms']]) assert.ok(css.split(what)[1].split('}')[0].includes(`calc(${late} - var(--load-ran,0ms))`), `${what} goes on too`);
 });
 test('both opening screens name the university under its crest, whose file stays as the university made it', () => {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), crest = readFileSync(new URL('../viewer/crest.svg', import.meta.url));

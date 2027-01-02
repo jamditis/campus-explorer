@@ -1,0 +1,47 @@
+name: Viewer tests
+description: Syntax, unit tests, HTML, references and links of the viewer
+inputs:
+  docs-only:
+    description: "'true': only documents changed, so the code and the unit tests are left out"
+    default: ''
+  skip-viewer-code:
+    description: "'true': nothing changed that the syntax and the HTML checks read"
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      if: inputs.docs-only != 'true'
+      with:
+        node-version: 22
+    - name: JavaScript syntax (viewer and export helpers)
+      if: inputs.skip-viewer-code != 'true'
+      shell: bash
+      run: |
+        set -e
+        for f in $(git ls-files '*.js' '*.mjs' | grep -v '^vendor/'); do
+          echo "node --check $f"
+          cp "$f" "$RUNNER_TEMP/check.mjs"
+          node --check "$RUNNER_TEMP/check.mjs"
+        done
+    - name: Unit tests (pure viewer modules)
+      if: inputs.docs-only != 'true'
+      shell: bash
+      run: node --test
+    - name: HTML validation
+      if: inputs.skip-viewer-code != 'true'
+      shell: bash
+      run: |
+        files=$(git ls-files '*.html' | grep -v '^vendor/' || true)
+        if [ -n "$files" ]; then npx --yes html-validate@9 $files; else echo "no HTML yet"; fi
+    - name: Local references in HTML, import map and model manifest resolve
+      shell: bash
+      run: python3 tools/ci/check_viewer_refs.py
+    - name: Markdown and HTML links (offline, local targets only)
+      uses: lycheeverse/lychee-action@v2
+      with:
+        args: >-
+          --offline --no-progress
+          --exclude-path vendor
+          './**/*.md' './**/*.html'
+        fail: true

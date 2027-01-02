@@ -1,0 +1,22 @@
+name: Lint
+description: Ruff and the syntax of the shell scripts
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Ruff
+      shell: bash
+      run: python3 -m pip install --disable-pip-version-check ruff==0.11.13
+    - name: Ruff (tools, blender helpers, CI scripts)
+      shell: bash
+      run: python3 -m ruff check --output-format github .
+    - name: Syntax-check the Blender session archive
+      # Historical one-off bpy scripts: only real syntax and comparison errors fail.
+      shell: bash
+      run: >
+        python3 -m ruff check --isolated --target-version py311
+        --select E9,F63,F7 --output-format github
+        blender/montclair-state/scripts
+    - name: Shell syntax
+      shell: bash
+      run: |
+        find . -name '*.sh' -not -path './vendor/*' -print0 | xargs -0 -r -n1 bash -n
