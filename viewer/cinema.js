@@ -466,7 +466,8 @@ export function createCinema(app) {
 
   async function run(my) {
     const date = montclairClock(before.time.date).date;
-    graph = await app.route?.loadGraph?.() ?? null;
+    const paths = await app.route?.loadGraph?.() ?? null; if (my !== token) return;
+    graph = paths;
     // the trains load last (app.js): a film in the page's first seconds waits a little, or it plays without its own
     for (let i = 0; i < 20 && app.trains === undefined && my === token; i++) await sleep(100);
     if (my !== token) return;
@@ -511,8 +512,9 @@ export function createCinema(app) {
     // a walk still finding its ground has no place to come back to yet (player.position is stale until it lands);
     // input, a move another module asks for or a mode change while waiting cancels the start (stop)
     while (app.state.mode === 'walk' && app.player.busy) { await sleep(200); if (my !== asked) return; }
-    try { place = app.away ? await PLACES[app.away]() : MONTCLAIR; } catch (e) { console.warn(e); if (my === asked) { stop(); app.toast('The film could not load'); } return; }
+    let record; try { record = app.away ? await PLACES[app.away]() : MONTCLAIR; } catch (e) { console.warn(e); if (my === asked) { stop(); app.toast('The film could not load'); } return; }
     if (my !== asked) return;
+    place = record; // not before: another film may have begun meanwhile, in the other place
     wanted = Object.hasOwn(place.programmes, programme ?? '') ? programme : null;
     if (!app.state.ready) { stop(); app.toast('The campus is still loading'); return; }
     const focus = app.focus();

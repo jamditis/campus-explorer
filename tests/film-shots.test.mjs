@@ -75,28 +75,34 @@ test('every shot is whole: a lens, a light, keys for the camera and for what it 
 });
 
 test('captions are names of the place, or say what is in view', () => {
-  const names = new Set([...json('places.json').places, ...town.places].map(p => p.name).concat(json('finds.json').finds.map(f => f.place), json('search.json').streets.filter(s => s.map === 1).map(s => s.name)));
-  const others = new Set([
+  const streets = json('search.json').streets.filter(s => s.map === 1).map(s => s.name), names = {
+    montclair: new Set([...json('places.json').places.map(p => p.name), ...json('finds.json').finds.map(f => f.place), ...streets]),
+    bloomfield: new Set([...town.places.map(p => p.name), ...streets]),
+  };
+  const others = { montclair: new Set([
     'University Promenade', // docs/ROADMAP.md: the walk from the Science Quad to Morehead Hall
     'The Red Hawk', // the bronze hawk with its wings up beside the stairs to Cole Hall
     'Street Crossing', // George Segal's seven figures west of Cole Hall
     'Montclair State University station', // NJ Transit's name for it (njtransit.com, station list)
     'US 46', // the highway below Overlook Terrace, with its signs
     'Toward Manhattan, 20 km east', 'The skyline after dark', 'Sunrise behind Manhattan',
-    'Bloomfield', 'Toward Manhattan, 18 km east', // from the Green to the Empire State Building: 18.6 km
-    "Soldiers' and Sailors' Monument", // tools/town/bloomfield/monument.py
     'train', // the planner writes the train's own time here
-  ]);
-  for (const [id, s] of ALL) if (s.caption !== null) assert.ok(names.has(s.caption) || others.has(s.caption), `${id}: ${s.caption}`);
+  ]), bloomfield: new Set([
+    'The skyline after dark', 'Bloomfield', 'Toward Manhattan, 18 km east', // from the Green to the Empire State Building: 18.6 km
+    "Soldiers' and Sailors' Monument", // tools/town/bloomfield/monument.py
+    'train',
+  ]) };
+  for (const [where, { place }] of Object.entries(PLACES)) for (const [id, s] of Object.entries(place.shots)) if (s.caption !== null) assert.ok(names[where].has(s.caption) || others[where].has(s.caption), `${where} ${id}: ${s.caption}`);
 });
 
 test('every shot says what it shows and when it may play, so that the planner can draw it', () => {
   const themes = new Set(['skyline', 'train', 'building', 'detail', 'art', 'stadium', 'lights', 'inside', 'place', 'plan', 'walk']);
   for (const [id, s] of ALL) {
     assert.ok(themes.has(s.theme), `${id}: ${s.theme}`); for (const h of s.hours?.split(' ') ?? []) assert.ok(HOURS[h], `${id}: ${h}`);
-    for (const w of s.air ?? []) assert.ok(NAMES.includes(w), `${id}: ${w}`); if (s.then) assert.ok({ ...SHOTS, ...BLOOMFIELD.shots }[s.then], `${id}: then ${s.then}`);
+    for (const w of s.air ?? []) assert.ok(NAMES.includes(w), `${id}: ${w}`);
     assert.ok(!s.floods || hoursOf(s).every(h => h === 'dusk' || h === 'night'), `${id}: floodlights by day`);
   }
+  for (const [where, { place: { shots } }] of Object.entries(PLACES)) for (const [id, s] of Object.entries(shots)) assert.ok(!s.then || shots[s.then], `${where} ${id}: then ${s.then}`);
   const count = t => Object.values(SHOTS).filter(s => s.theme === t).length; for (const t of themes) assert.ok(count(t) >= 1, t);
   for (const h of Object.keys(HOURS)) assert.ok(Object.values(SHOTS).filter(s => hoursOf(s).includes(h)).length >= 6, `${h}: too few to choose from`);
 });

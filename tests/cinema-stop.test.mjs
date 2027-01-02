@@ -189,6 +189,15 @@ test('a phone plays the same film: the whole campus, its weather and its trains,
   a.cinema.stop(); assert.equal(a.trains.at, null);
 });
 
+test('a film that was stopped while the shots of the town still came does not give them to the next one', async () => {
+  const a = campus(), { BLOOMFIELD } = await import('../viewer/film-bloomfield.js');
+  a.away = 'bloomfield'; a.cinema.start(); a.cinema.stop(); a.away = null; a.cinema.start({ programme: 'evening' });
+  const programmes = new Set(), names = () => a.cinema.rows.map(r => r.shot.id ?? r.shot.kind).join(); // the second one is planned long after the late answer
+  for (let i = 0; i < 9000 && programmes.size < 2; i++) { if (i < 20) await new Promise(setImmediate); await a.step(); if (a.cinema.phase === 'playing') programmes.add(names()); }
+  assert.equal(programmes.size, 2); for (const p of programmes) assert.ok(!p.split(',').some(id => id in BLOOMFIELD.shots), p);
+  a.cinema.stop();
+});
+
 test('in Bloomfield the film starts from the menu or a link and plays the town', async () => {
   const a = campus(); a.away = 'bloomfield'; const before = a.seen(), { BLOOMFIELD } = await import('../viewer/film-bloomfield.js');
   for (const from of [undefined, { programme: 'evening' }]) {

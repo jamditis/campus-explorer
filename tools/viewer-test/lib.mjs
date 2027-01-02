@@ -208,10 +208,11 @@ export function viewTools() {
       }
       const [place, { shotPose, lensFor }, { lightInstant, railFor }, { sunTimes }, { CAMPUS }, { montclairClock }] = await Promise.all(
         [app.away ? `film-${app.away}` : 'film-shots', 'shot-math', 'cinema-math', 'sun', 'geo', 'finds-math'].map(f => import(new URL(`viewer/${f}.js`, location.href).href)));
-      const { shots, rail: line } = place[(app.away ?? 'montclair').toUpperCase()], s = typeof id === 'string' ? shots[id] : id; if (!s) throw new Error(`no film shot named ${id}`);
+      // a build from before the records of the places (the base of a comparison) has the campus's list alone
+      const { shots, rail: line } = place[(app.away ?? 'montclair').toUpperCase()] ?? { shots: place.SHOTS }, s = typeof id === 'string' ? shots[id] : id; if (!s) throw new Error(`no film shot named ${id}`);
       const day = sunTimes(date ? new Date(`${date}T17:00:00Z`) : app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
       if (s.train !== undefined) await until(() => app.trains !== undefined); // they load after the campus
-      const rail = s.train === undefined ? null : railFor(app.trains?.weekday(), montclairClock(day.sunset).minute * 60, line);
+      const rail = s.train === undefined ? null : railFor(app.trains?.weekday?.() ?? app.trains?.plan, montclairClock(day.sunset).minute * 60, line);
       if (app.state.mode !== 'orbit') await app.setMode('orbit'); // on foot (a town comes that way) the walker keeps the camera
       await until(() => app.view.modeOf('film')); app.view.take('film'); // as cinema.js: else app.js holds a low camera over the ground
       polar ??= controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01; // an eye-level shot may look up
