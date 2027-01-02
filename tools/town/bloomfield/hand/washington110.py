@@ -244,8 +244,8 @@ def build(m, p):
         for t in cdt(Polygon(r)):
             m.poly([(*q, LOW + 4.3) for q in t], FLOOR)
             with m.inferred():  # the garage behind the openings: its floor, and the floor above it
-                m.poly([(*q, LOW - 0.3) for q in t], FLOOR)
-                m.poly([(*q, LOW + 3.0) for q in t[::-1]], FLOOR)
+                m.poly([(*q, LOW - 0.31) for q in t], FLOOR)
+                m.poly([(*q, LOW + 3.01) for q in t[::-1]], FLOOR)
     props = getattr(p, "props", None)
     if props:
         for q in LAMPS:

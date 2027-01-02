@@ -279,13 +279,14 @@ def build(m, p):
     f.face(
         RUBBLE, (-52.4, -8.2, 55.9), (-52.0, -8.2, 55.9), (-52.0, BACK, 56.7), (-52.4, BACK, 56.7)
     )
-    # the cutting's wall goes on to it
-    ends = [(s, -5.7 + 0.045 * (s + 58.6)) for s in (-58.6, -52.3)]
-    (a, za, ta), (b, zb, tb) = (
-        (q, floor(*q) - RISE - 0.3, p.z(*f.xy(q[0], q[1] - 0.3)) + 0.4) for q in ends
-    )
-    for q in ([(*a, za), (*b, zb), (*b, tb), (*a, ta)], [(*b, zb), (*a, za), (*a, ta), (*b, tb)]):
-        f.face(WALL, *q)
+    # the walls of the cutting go on to both ends of the western platform
+    south = [(s, -5.7 + 0.045 * (s + 58.6)) for s in (-58.6, -52.3)]
+    north = [(WEST[1] + 0.05, v) for v in (-6.3, BACK - 0.3)]
+    for ends, out in ((south, (0, -0.3)), (north, (0.4, 0))):
+        low = [(*q, floor(*q) - RISE - 0.3) for q in ends]
+        top = [(s, v, p.z(*f.xy(s + out[0], v + out[1])) + 0.4) for s, v in ends]
+        f.face(WALL, *low, *top[::-1])
+        f.face(WALL, *low[::-1], *top)
     between_tracks(f, floor)
     for s, z in ((-48.9, 60.9), (65.5, 59.9)):
         gantry(f, s, z)
@@ -325,7 +326,8 @@ def platforms(f, p, floor):
                 zc, zd = floor(*c), floor(*d)
                 foot = [min(z - 0.7, p.z(*f.xy(*q)) - 0.4) for z, q in ((zc, c), (zd, d))]
                 if way > 0 or (track_(c) and track_(d)) or c[0] == d[0]:
-                    f.face(WALL, (*c, foot[0]), (*d, foot[1]), (*d, zd), (*c, zc))
+                    lip = 0.02 if track_(c) and track_(d) else 0  # the floor's pieces end elsewhere
+                    f.face(WALL, (*c, foot[0]), (*d, foot[1]), (*d, zd + lip), (*c, zc + lip))
                     continue
                 k = 0.35 / math.dist(c, d)  # the cutting's wall, seen from the platform
                 out = [(q[0] + (d[1] - c[1]) * k, q[1] - (d[0] - c[0]) * k) for q in (c, d)]
