@@ -68,7 +68,8 @@ export async function startOffline(app, params) {
   if (!r.waiting) await askForNew(r);
   if (!r.waiting) return;
   await new Promise(done => {
-    sw.addEventListener('controllerchange', () => { carryOn(app); location.reload(); }, { once: true });
+    // written as the page goes, not as the reload is asked for: until the next page answers, this one is in view and its words still come
+    sw.addEventListener('controllerchange', () => { addEventListener('pagehide', () => carryOn(app), { once: true }); location.reload(); }, { once: true });
     r.waiting.postMessage({ type: 'activate' });
     const wait = () => setTimeout(done, TAKEOVER_MS);
     if (document.readyState === 'complete') wait(); else addEventListener('load', wait, { once: true });
