@@ -210,7 +210,7 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
 export function viewTools() {
   const c = window.__campus, app = c.app, w = app.world, gl = app.renderer.getContext(), focus = new c.THREE.Vector3();
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
-  let polar = null;
+  let polar = null, flier = null;
   const comes = () => { if (app.away) return false; const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
   // from high up the viewer leaves the square at the focus to its detail level, and it never comes in full
   // (several can lie there, one of them in and another not): then none waits, none loads and none is asked for again after a failure
@@ -235,7 +235,7 @@ export function viewTools() {
     async film(id, k = 0, { light = null, weather = null, turn = [1, 6], after = null, date = null } = {}) {
       const { camera, controls } = c, look = app.look;
       if (id === null) {
-        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); look.setFloods?.(false); app.weather.set('clear', { seconds: 0 }); app.resetTime(); app.view.release('film');
+        app.setLens(null); flier?.hide(); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); look.setFloods?.(false); app.weather.set('clear', { seconds: 0 }); app.resetTime(); app.view.release('film');
         if (polar !== null) { controls.maxPolarAngle = polar; polar = null; }
         return;
       }
@@ -257,7 +257,9 @@ export function viewTools() {
       app.trains?.film(rail && rail.at + s.train + k * s.seconds, { held: true });
       const p = shotPose(s, k * s.seconds), fov = lensFor(p.fov, camera.aspect);
       look.setShadowHalf(s.shadow ?? null); look.setFloods?.(!!s.floods); app.setLens(fov, { near: p.near });
-      camera.position.set(...p.position); controls.target.set(...p.target); camera.lookAt(controls.target); app.refreshView();
+      camera.position.set(...p.position); controls.target.set(...p.target); camera.lookAt(controls.target);
+      flier?.hide(); if (s.fly) { flier ??= (await import(new URL('viewer/flier.js', location.href).href)).createFlier(app); await flier.bring(); flier.show(s, k * s.seconds); }
+      app.refreshView();
     },
   };
 }

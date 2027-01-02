@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_FOV, ENDS, travel, zoomOf, fallAhead, lensFor, splineOf, shotPose, frameSkip, frameTime, paceDue } from '../viewer/shot-math.js';
+import { BASE_FOV, ENDS, travel, zoomOf, fallAhead, lensFor, splineOf, shotPose, flyingAt, frameSkip, frameTime, paceDue } from '../viewer/shot-math.js';
 import { RAIN, CURTAIN, SNOW, FLURRY, dropAt, shiftOf, random } from '../viewer/weather-math.js';
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`);
@@ -100,4 +100,13 @@ test('paceDue: the trains show an even share of the loop\'s pictures, on every s
       near(n * 1000 / last, want, 0.6);
     }
   }
+});
+
+test('a shot with a flier: it flies evenly and leans into its curve, and the camera comes round from one side to another and keeps its distance', () => {
+  const s = { seconds: 10, fov: 40, fly: [[0, 50, 0], [0, 50, -50], [50, 50, -100]], chase: { from: [90, 4, 1], to: [45, 8, 2], by: 0.5 } }, flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+  const at = t => flyingAt(s, t), step = [1, 4, 8].map(t => flat(at(t).position, at(t + 0.5).position)); assert.ok(Math.max(...step) / Math.min(...step) < 1.02, `${step}`);
+  near(at(0).heading, 0, 0.15); assert.ok(at(5).turning < 0 && at(5).lean < 0, 'to the right'); // the walker's headings grow to the left
+  for (const [t, back, up] of [[0, 4, 1], [5, 8, 2], [10, 8, 2]]) { const p = shotPose(s, t), f = at(t).position; near(flat(p.position, f), back, 1e-6); near(p.position[1] - f[1], up, 1e-6); }
+  const p = shotPose(s, 0); assert.ok(p.target[0] > p.position[0]); near(p.target[2], p.position[2], 1e-6); // it looks east
+  assert.deepEqual(shotPose({ ...s, still: 0.5 }, 0, true), shotPose(s, 5));
 });

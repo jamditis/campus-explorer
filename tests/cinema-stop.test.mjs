@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { register } from 'node:module';
 import * as THREE from '../vendor/three.module.js';
 import { createViewOwner } from '../viewer/view-owner.js';
 import { poseAt } from '../viewer/cinema-math.js';
+
+register('./three-hook.mjs', import.meta.url); // flier.js names three.js as the page does
 
 // The film's player on a page and a campus of stand-ins, with a clock that the test moves: it can stop the film at any
 // moment, also between two steps of a join, and look at what is left of it. What a real browser draws is not tested here.
@@ -32,7 +35,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
     rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
     weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
       set(name, { by }) { this.name = this.ground = name; this.by = by; }, keep() { const { name, by, ground } = this; return () => Object.assign(this, { name, by, ground }); } },
-    trains: { weekday: () => RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
+    trains: { weekday: () => RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second, how = {}) { this.at = second; this.clock = how.clock; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
     on(k, f) { (on.get(k) ?? on.set(k, new Set()).get(k)).add(f); }, off(k, f) { on.get(k)?.delete(f); }, emit(k, d) { for (const f of [...on.get(k) ?? []]) f(d); }, invalidate() {}, refreshView() {}, treesNear: () => [],
     focus: () => ({ x: 10, z: 20 }), setTime(d, { preset = false, live = false } = {}) { a.time = { date: d, preset, live }; }, resetTime() { a.setTime(new Date('2026-10-05T19:00:00Z'), { preset: true }); },
     putTime(t) { if (t.live) a.setTime(new Date('2026-12-23T17:00:00Z'), { live: true }); else if (t.preset) a.resetTime(); else a.setTime(t.date); },
@@ -81,12 +84,12 @@ test('a stop at any moment gives everything back, and nothing that still ran cha
 });
 test('a stop while the film looks for an interior: its answer comes too late and moves nothing', async () => {
   // the view went back to the film's last frame, and its lens stayed, up to 12 s after the user had stopped it
-  const ahead = a => { const { rows, row } = a.cinema; return rows[rows.indexOf(row) + 1]?.shot.kind === 'inside'; }; // the shot before the interior shows until one is found
+  const ahead = a => { const { rows, row } = a.cinema; return rows[rows.indexOf(row) + 1]?.shot.kind === 'inside'; }; // the shot before the interior plays on, slower and slower, while one is looked for
   let draw = 0; for (let n = 1; n < 60 && !draw; n++) { const a = campus({ draw: n }); a.cinema.start({ programme: 'evening' }); await a.micro(); if (a.cinema.rows.some((r, i) => i && r.shot.kind === 'inside')) draw = n; a.cinema.stop(); }
   assert.ok(draw, 'no film of these goes inside');
   for (let n = 0; n < 12; n++) {
     let left = n;
-    await stopped({ ...users[0], draw }, 'evening', a => a.cinema.phase === 'joining' && a.world.warmed > 0 && ahead(a) && left-- === 0);
+    await stopped({ ...users[0], draw }, 'evening', a => a.cinema.phase === 'playing' && a.world.warmed > 0 && ahead(a) && left-- === 0);
   }
 });
 test('a hidden tab, the wheel and a gamepad stop it in the same way', async () => {
@@ -111,7 +114,7 @@ test('a phone that is turned while a shot loads keeps the still before it', asyn
   const a = campus(), still = stand.root.querySelector('.cine-still'); let turned = 0;
   a.cinema.start({ programme: 'evening' }); await a.micro();
   for (let i = 0; i < 400; i++, await a.step()) {
-    if (a.cinema.phase !== 'joining') continue;
+    if (a.cinema.phase !== 'joining' || !a.cinema.joins.length && !a.covered) continue; // before the first shot the user's own view goes on
     const { covered } = a; for (const f of page.get('resize') ?? []) f({});
     assert.deepEqual([a.covered, still.style.opacity], [covered, '1'], `step ${i}`); turned += covered;
   }
@@ -138,9 +141,10 @@ test('a tile that came while the film ran is compiled before the next shot shows
 test('a shot asks for what it will show before it starts, and for what the next one shows while it runs; the stop ends that', async () => { // `flat`: the height of a made shot is known only once its ground is
   const flat = p => [p[0], p[2]], a = campus(users[1]), playing = async n => { while (!(a.cinema.phase === 'playing' && a.cinema.row !== n)) await a.step(); return a.cinema.row; }; let is = false; a.world.foreseen = () => is;
   const at = a.camera.position.toArray(); a.cinema.start({ programme: 'evening' }); await a.micro(); for (let i = 0; i < 20; i++) await a.step(); assert.equal(a.cinema.phase, 'joining', 'it waits'); assert.ok(now < 8000);
-  const { views, only } = a.world.seen.at(-1), [first, second] = a.cinema.rows; assert.equal(only, true); assert.deepEqual(views.map(v => v.later), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2]);
-  assert.deepEqual([views[10].position, views[10].fov, views[10].around], [at, 68, true], 'the place the user comes back to');
-  is = true; const row = await playing(null); assert.equal(row, first); assert.deepEqual(flat(views[0].position), flat(poseAt(row.shot, 0).position));
+  const lead = a.world.seen.at(-1), [first, second] = a.cinema.rows; assert.equal(a.covered, false, 'and the view of the user goes on'); assert.equal(lead.only, true); assert.deepEqual(lead.views.map(v => v.later), [0, 1, 1, 1, 1, 1, 2]);
+  assert.deepEqual([lead.views[0].position, lead.views[6].position, lead.views[6].fov, lead.views[6].around], [at, at, 68, true], 'what the user looks at, and the place they come back to');
+  let views = null; const { foresee } = a.world; a.world.foresee = function (v, how) { if (v?.length === 11) views ??= v; foresee.call(this, v, how); };
+  is = true; const row = await playing(null); assert.equal(row, first); assert.deepEqual(views.map(v => v.later), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2]); assert.deepEqual(flat(views[0].position), flat(poseAt(row.shot, 0).position));
   const next = await playing(row); assert.equal(next, second); assert.deepEqual(flat(views[5].position), flat(poseAt(next.shot, 0).position)); assert.deepEqual(flat(a.world.seen.at(-1).views[0].position), flat(views[5].position), 'its turn');
   a.cinema.stop(); assert.deepEqual(a.world.seen.at(-1), { views: [] });
 });
@@ -154,10 +158,17 @@ test('after a stop the world is asked for what is round the user, not round the 
 test('on a slow line the film waits for a view that does not come once, then shows what stands', async () => {
   const a = campus(), waits = []; a.world.foreseen = () => false; a.cinema.start({ programme: 'evening' }); await a.micro();
   for (let row = null, from = now, i = 0; waits.length < 3 && i < 5000; i++, await a.step()) { if (a.cinema.phase === 'joining' && row === a.cinema.row && row) { from = now; row = null; } if (a.cinema.phase === 'playing' && a.cinema.row !== row) { waits.push(now - from); row = a.cinema.row; } }
-  assert.ok(waits[0] >= 8000 && waits[0] < 11000 && waits[1] < 4000 && waits[2] < 4000, `${waits}`);
+  assert.ok(waits[0] >= 12000 && waits[0] < 15500 && waits[1] < 4000 && waits[2] < 4000, `${waits}`);
+});
+test('a shot goes on, slower and slower, while the next one is not ready, and takes up its pace again when it is', async () => {
+  const a = campus(), to = async f => { for (let i = 0; i < 2000 && !f(); i++) await a.step(); }; let is = true; a.world.foreseen = () => is; a.cinema.start({ programme: 'evening' }); await a.micro();
+  await to(() => a.cinema.phase === 'playing'); is = false; await to(() => a.cinema.joins.length === 2); const { row } = a.cinema, from = now, { seconds } = row.shot;
+  await to(() => now > from + seconds * 1000 + 3000); assert.equal(a.cinema.phase, 'playing', 'it would be over by now'); assert.equal(a.covered, false);
+  const here = a.camera.position.clone(); for (let i = 0; i < 6; i++) await a.step(); assert.ok(a.camera.position.distanceTo(here) > 0, 'and it still moves');
+  is = true; const ready = now; await to(() => a.cinema.phase !== 'playing'); assert.ok(now - ready < 6000, `${now - ready}`);
 });
 test('the first shot of the next programme is known before the last shot of this one plays', async () => {
-  const a = campus(); a.cinema.start({ programme: 'fog' }); await a.micro(); const last = a.cinema.rows.length; let rows = 0, row = null, seen = null;
+  const a = campus({ draw: 3 }); a.cinema.start({ programme: 'fog' }); await a.micro(); const last = a.cinema.rows.length; let rows = 0, row = null, seen = null;
   for (let i = 0; i < 20000 && rows <= last; i++, await a.step()) if (a.cinema.phase === 'playing' && a.cinema.row !== row) { row = a.cinema.row; if (++rows === last) seen = a.world.seen.at(-1).views[5].position; }
   assert.ok(seen); assert.deepEqual([0, 2].map(k => a.world.seen.at(-1).views[0].position[k]), [seen[0], seen[2]]);
 });
@@ -187,6 +198,20 @@ test('a phone plays the same film: the whole campus, its weather and its trains,
   for (let i = 0; i < 3000; i++, await a.step()) if (a.cinema.phase === 'playing') { seen.add(a.weather.name); train ||= a.trains.at !== null; }
   assert.ok(seen.has('rain') && train, [...seen].join()); assert.equal(a.world.seen.at(-1).only, true);
   a.cinema.stop(); assert.equal(a.trains.at, null);
+});
+
+test('the train of a shot goes with the shot, also where the shot goes slower because the next one is not ready', async () => {
+  const a = campus(); a.world.foreseen = () => a.cinema.phase !== 'playing'; a.cinema.start({ programme: 'front' }); await a.micro();
+  for (let i = 0; i < 3000 && !(a.cinema.phase === 'playing' && a.trains.clock); i++) await a.step();
+  const { clock } = a.trains, { shot } = a.cinema.row, from = now; assert.ok(clock, 'a shot with a train plays');
+  while (a.cinema.phase === 'playing' && a.cinema.row.shot === shot) { assert.ok(clock(now) <= shot.seconds + 1e-6, `${clock(now)} of ${shot.seconds} s`); await a.step(); }
+  assert.ok(now - from > 1000 * shot.seconds * 1.1, `it went slower: ${now - from} ms`); a.cinema.stop();
+});
+test('a film whose flying character never comes goes on without its shot', async t => {
+  await import('../viewer/flier.js'); const a = campus(), { fetch } = globalThis; t.after(() => { globalThis.fetch = fetch; }); let asked = 0;
+  globalThis.fetch = () => { asked++; return new Promise(() => {}); }; a.scene.add = () => {}; a.walker = 'hawk'; a.emit('glide', { on: true });
+  a.cinema.start({ programme: 'evening' }); for (let i = 0; i < 2000 && a.cinema.phase !== 'playing'; i++) { await new Promise(setImmediate); await a.step(); }
+  assert.equal(a.cinema.phase, 'playing'); assert.ok(asked > 0, 'it was asked for'); assert.ok(!a.cinema.row.shot.fly); assert.ok(now < 40000, `${now} ms`); a.cinema.stop();
 });
 
 test('a film that was stopped while the shots of the town still came does not give them to the next one', async () => {

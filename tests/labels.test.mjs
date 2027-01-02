@@ -105,6 +105,8 @@ test('tour caption: the name, what it is and when it was built', () => {
   assert.deepEqual(c.details, ['Building', 'Built 1908']);
   assert.deepEqual(tourCaption({ name: 'X', kind: 'parking', tags: {} }, 0, 1).details, ['Parking']);
   assert.deepEqual(tourCaption({ name: 'X', kind: 'building', use: 'church', built: { year: 'from 1797' } }, 0, 1).details, ['Church', 'Built from 1797'], 'its use and its year, where they are known');
+  const says = (tags, more) => tourCaption({ name: 'X', kind: 'building', tags, ...more }, 0, 1).details; assert.deepEqual(says({ building: 'yes', amenity: 'theatre' }, { opened: { year: '2004' } }), ['Theater', 'Opened 2004']);
+  assert.deepEqual([{ building: 'university' }, { building: 'dormitory' }, { leisure: 'ice_rink' }, { building: 'yes' }].map(t => says(t)[0]), ['University building', 'Residence hall', 'Ice rink', 'Building']);
 });
 
 test('south-west offset sits west and south of the target', () => {
