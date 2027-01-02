@@ -242,7 +242,11 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
         c += vec3( 0.34, 0.17, 0.08 ) * night * exp( -h * 11.0 ) * 0.5;
         vec2 q = d.xz / ( h + 0.16 ) * 1.5 + 40.0; float cloud = smoothstep( 0.5, 0.82, fbm( q + vec2( fbm( q * 0.7 ), 0.0 ) ) ) * smoothstep( 0.02, 0.22, h );
         c = mix( c, mix( vec3( 0.95, 0.93, 0.9 ) + sunCol * pow( s, 3.0 ) * 0.3, low * 0.55, night ), cloud * 0.62 );
-        c += night * step( 0.9975, rlHash( floor( d.xz / ( h + 0.25 ) * 170.0 ) ) ) * ( 1.0 - cloud ) * smoothstep( 0.1, 0.4, h ) * 0.7;
+        if ( night > 0.0 ) { // stars: at most one in a cell, at its own place in it and of its own brightness, fewer near the horizon
+          vec2 p = d.xz / ( 1.0 + h ) * 38.0, cell = floor( p ), spot = 0.15 + 0.7 * vec2( rlHash( cell + 3.1 ), rlHash( cell + 17.7 ) ); float wide = max( 0.02, length( fwidth( d.xz / ( 1.0 + h ) ) ) * 38.0 * 0.75 ), lit = rlHash( cell + 41.3 );
+          float here = step( rlHash( cell ), 0.5 * smoothstep( 0.06, 0.55, h ) ) * ( 1.0 - smoothstep( wide * 0.4, wide, length( p - cell - spot ) ) );
+          c += night * here * mix( 0.12, 1.1, lit * lit * lit ) * mix( vec3( 1.0, 0.9, 0.78 ), vec3( 0.8, 0.9, 1.0 ), rlHash( cell + 9.4 ) ) * ( 1.0 - cloud );
+        }
         gl_FragColor = vec4( mix( c, plain, white ), 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -276,7 +280,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
         reflectedLight.directDiffuse *= 1.0 - rlShade; reflectedLight.indirectDiffuse *= 1.0 - 0.72 * rlUnder * rlAlong * step( vOn.y, 0.6 ) * step( vFin.x, 0.001 );
         // after dark: light from the train's windows beside it, from its lamps ahead, and under each lamp of the street
         float rlSide = exp( -max( 0.0, abs( vOn.x ) - 1.5 ) * 0.3 ) * smoothstep( ${train.back.toFixed(1)}, ${(train.back + 6).toFixed(1)}, vOn.z ) * ( 1.0 - smoothstep( ${(-LOCO_M / 2 - 5).toFixed(1)}, ${(-LOCO_M / 2).toFixed(1)}, vOn.z ) );
-        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = step( 0.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -pow( vOn.x / ( 1.6 + max( rlGo, 0.0 ) * 0.16 ), 2.0 ) );
+        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = smoothstep( 0.0, 5.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -pow( vOn.x / ( 1.6 + max( rlGo, 0.0 ) * 0.16 ), 2.0 ) );
         vec2 rlPost = vec2( vOwn.x + 18.1, mod( vOwn.z, 40.0 ) - 20.0 ); float rlPool = exp( -dot( rlPost, rlPost ) * 0.016 ) * ( 1.0 - smoothstep( 4.0, 7.0, vOwn.y ) );
         reflectedLight.directDiffuse += diffuseColor.rgb * rlNight * ( vec3( 1.0, 0.76, 0.46 ) * ( rlSide * 0.5 + rlPool * 1.1 ) + vec3( 1.0, 0.93, 0.8 ) * rlAhead * 1.6 );
         if ( vFin.y > 2.5 ) { // inside the car: its own lamps along the ceiling, and the light that comes in at the doors
