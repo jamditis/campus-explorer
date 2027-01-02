@@ -163,6 +163,32 @@ try {
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
+  // The viewer's scripts themselves may not come, and then none of them is there to say so: this does. The browser tells when one failed.
+  // For one that only hangs it tells nothing for minutes, so what counts is the time since a file of the page last came in
+  const WORDS_MS = 15000, CARD_MS = 30000, SLOW = 'The campus is still loading. You can wait or try again.'; // the words as in viewer/ui.js (STALL_MS), then a way on
+  const error = (title, text) => { $('error-title').textContent = title; $('error-text').textContent = text; $('error').hidden = false; $('retry').onclick = again; };
+  const again = () => { // what was chosen on the card stays chosen (viewer/offline.js carryOn, read in the head)
+    try { sessionStorage.setItem('campus-reload', JSON.stringify({ ran: 2000, way: window.campusAsked, day: window.campusDay })); } catch { /* storage is off: the card comes again */ }
+    location.reload();
+  };
+  let last = performance.now(), told = false, slow = false;
+  const files = new PerformanceObserver(() => { last = performance.now(); }); files.observe({ type: 'resource' });
+  const watch = setInterval(() => {
+    const quiet = performance.now() - last;
+    if (quiet > WORDS_MS && !told) { told = true; $('load-text').textContent = 'Slow connection…'; }
+    if (quiet > CARD_MS && !slow && $('welcome').hidden) { slow = true; error('Slow connection', SLOW); }
+  }, 1000);
+  /** The viewer's scripts are in and have run (`came`), or one of them did not come. */
+  window.campusScripts = came => {
+    clearInterval(watch); files.disconnect();
+    if (slow) $('error-title').textContent = 'Couldn’t open the campus';
+    if (came && window.__campus) { if (slow) $('error').hidden = true; return; }
+    if (!$('error').hidden && $('error-text').textContent !== SLOW) return; // the viewer has said itself why it does not run (viewer/startup-error.js)
+    for (const el of document.body.children) if (!['load', 'error', 'toast'].includes(el.id)) el.inert = true;
+    $('welcome').hidden = true; page.classList.remove('poster', 'start'); $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
+    error('Couldn’t open the campus', navigator.onLine ? 'Part of the page did not load.' : 'You are offline. The campus opens when you are online again.');
+    $('retry').focus(); window.addEventListener('online', again, { once: true });
+  };
 }
 </script>
 <section id="error" class="card" role="alert" hidden><h2 id="error-title">Couldn’t open the campus</h2><p id="error-text"></p><button type="button" id="retry">Try again</button></section>
@@ -202,6 +228,6 @@ try {
     </ul>
   </details>
 </section>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js" onload="campusScripts(true)" onerror="campusScripts(false)"></script>
 </body>
 </html>
