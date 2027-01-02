@@ -287,19 +287,20 @@ app.standBefore = async place => {
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) { await app.setMode('walk'); there(); } return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
-  const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
+  const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.arrival(x, z); } });
   if (ok === false) app.toast('Nothing to stand on there'); else if (ok) { if (to?.face) app.player.faceToward(to.face.x, to.face.z); there(); }
 };
-/** Off the train before a place: on foot on the ground, before its front where it has one, looking at it. A room: inside it. */
+/** Arrive before a place: on foot on the ground, before its front where it has one, looking at it. A room: inside it. */
 app.arriveAt = async place => {
   if (place.kind === 'room') return app.goToPlace(place, { duration: 0 });
   app.emit('place', { place }); let to = null, stood = false; const { x, z } = place; // stood: this arrival put the walker down, and no newer move did
   await app.setMode('walk', { at: { x, y: null, z }, put: async () => stood = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.arrival(x, z); } }) });
   if (stood && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (stood && going === place) app.emit('before', { place });
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
-/** To what the search found (viewer/find.js): on foot before it, or a view of it. In the other place (`map`, null the campus) always on foot: the train's doors open on the ground. */
+/** To what the search found (viewer/find.js): on foot before it, or a view of it. In the other place (`map`, null the campus) always on foot. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   if ((app.away ?? null) === map) return walk && place.kind !== 'room' ? app.standBefore(place) : app.goToPlace(place); // the flight to a room ends on foot in it
   const stand = () => app.arriveAt(place);
@@ -375,11 +376,7 @@ app.openView = async (view, { opens: page = false } = {}) => {
   const pose = () => { if (position && target) return view; const p = app.overviewPose(); return { mode, position: p.position.toArray(), target: p.target.toArray() }; }, all = () => app.goToView(pose());
   const stand = position && target ? () => app.goToView(view) : mode === 'orbit' || mode === 'fly' ? all : null;
   if (here) { await stand?.(); return; }
-  // the train's doors open on the ground: a view from above begins on the platform, and the eye goes up from there. Without a train (`under`) the page opens on the view
-  const rises = stand && mode !== 'walk' && !under, foot = rises ? null : stand, from = app.away ?? null;
-  if (place) await app.toBloomfield({ at: rises ? null : at, stand: foot, opens: under }); else await app.toMontclair(undefined, foot, foot && at);
-  if (!rises || my !== opens || app.travelling || (app.away ?? null) === from) return; // another link, another trip, or a trip that was called off
-  const up = pose(); if (await app.flyTo({ position: new THREE.Vector3(...up.position), target: new THREE.Vector3(...up.target) }) && mode === 'fly' && my === opens) await app.goToView(up);
+  if (place) await app.toBloomfield({ at, stand, opens: under }); else await app.toMontclair(undefined, stand, at);
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {

@@ -122,3 +122,7 @@ body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility
   #menu{transition:opacity .18s ease-out,transform .18s ease-out}
   #menu[hidden]{transform:translateY(20px)}
 }
+
+#menu-last label{display:flex;align-items:center;gap:4px;font-size:14px}
+#menu-last #quality{min-height:44px;padding:0 2px;font:inherit}
+@media(max-width:420px),(max-height:520px){#menu-last label{flex-direction:column;gap:0;justify-content:center;font-size:12px}#menu-last #quality{font-size:16px}}

@@ -8,16 +8,11 @@ export function createRun(loop, { frame = f => requestAnimationFrame(f), now = (
     last = t; loop.draw(t - from); frame(() => next(mine));
   }
   return {
-    /** `leave`: from open doors, which close on what lies behind the canvas. */
-    play({ leave = false } = {}) { if (on) return; on = true; if (leave) loop.depart(); from = now(); last = 0; next(++ride); },
+    play() { if (on) return; on = true; from = now(); last = 0; next(++ride); },
     resize({ width, height, dpr }) { loop.resize(width, height, dpr); },
     relight(how) { loop.relight(how); },
-    brake() { loop.brake(); },
-    arrive: () => loop.arrive(),
     /** The pictures since play(): how many, the longest time between two (ms), and how many took longer than 50 and 100 ms. */
     stats: () => ({ ...long, ...loop.info?.() }),
-    /** Until the next play(): nothing is drawn. */
-    rest() { on = false; long = none(); loop.rest(); },
     end() { on = false; loop.dispose(); },
   };
 }

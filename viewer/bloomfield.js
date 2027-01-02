@@ -12,6 +12,7 @@ import { createLoan, placesIn } from './loan.js';
 import { keptFiles } from './offline.js';
 import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
+import { ALONG, ARRIVAL, HOME, SCENES } from './ride-scenes.js';
 import { STOPS } from './ride-math.js';
 import { bringSquares, createSquares, ROUND } from './town-squares.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
@@ -129,7 +130,10 @@ export function createBloomfield(app, { away }) {
     load.ready = (async () => {
       const data = know(how); app.bringSmallRooms(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
-      const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
+      const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform;
+      // A trip home can start far from the station, after the town stops requesting squares.
+      const station = begin ? meta.squares.filter(f => !f.wide && !first.includes(f) && offSquare(meta.ground, f, meta.platform.x, meta.platform.z) === 0) : [];
+      const files = [meta.far, ...first, ...station], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && offSquare(meta.ground, f, spot.x, spot.z) === 0; // where the visitor will stand; any other that fails comes later (follow)
       const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, hidden: () => app.covered, pause: async () => { await (opens ? soon() : pause()); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
       const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
@@ -160,17 +164,15 @@ export function createBloomfield(app, { away }) {
     return load;
   }
 
-  // The visitor rides in a train, so they get off at a station: Bloomfield's, or on the way back Montclair Heights or the stop they chose. Only who
-  // asked for a place (`stand`) is put there, and sees no station on the way.
   /** From the campus to the town. `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found); `opens`: the page opens there, under its own loading cover and without the film. */
-  async function go({ at: begin = null, stand = null, opens = false } = {}) {
+  async function go({ at: begin = null, stand = null, opens = false, shots = SCENES.msu } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip, from = back = viewNow();
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
     if (!opens) film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
     const load = prepare({ begin, opens }), { roots } = load;
     try {
-      const went = opens ? await load.ready.then(() => true) : await film.play({ ready: load.ready, name: 'Bloomfield' });
+      const went = opens ? await load.ready.then(() => true) : await film.play({ shots, more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }
       await load.ready; const { came } = load, squares = createSquares([meta.far, ...meta.squares], (f, x, z) => offSquare(meta.ground, f, x, z)); for (const [f, root] of came) { keep(root, f); squares.came(f); }
       const placed = () => { // before the visitor stands there: they can wait for a square by name
@@ -179,7 +181,7 @@ export function createBloomfield(app, { away }) {
         app.trains?.visit(line); follow(squares, my);
       };
       const { low, usual } = heightsOf(meta.ground), { min, max } = meta.bounds;
-      await away.enter({ id: 'bloomfield', ...meta, bounds: { min: [min[0], low, min[2]], max }, usual, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, land: { x0: min[0], z0: min[2], x1: max[0], z1: max[2], reach: REACH }, placed, stand }, roots);
+      await away.enter({ id: 'bloomfield', ...meta, bounds: { min: [min[0], low, min[2]], max }, usual, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, land: { x0: min[0], z0: min[2], x1: max[0], z1: max[2], reach: REACH }, placed, stand, beforeLanding: opens || stand ? null : () => film.arrive(ARRIVAL.bloomfield, 'Bloomfield') }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
@@ -214,11 +216,15 @@ export function createBloomfield(app, { away }) {
     try {
       film.ahead('Montclair');
       const campus = app.world.unstow(inOrder(sharing(() => (rush ? soon() : pause()), () => (rush ? RUSH_MS : HOME_MS)))), ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(); campus.catch(() => {}); // told below
-      const went = await film.play({ ready, name: 'Montclair' });
+      const went = await film.play({ shots: HOME, more: ALONG.town, day: () => line.plan(line.service.timetables[0], {}), ready, name: 'Montclair' });
       film.hold(); if (!went) { await stay(); return; }
       rush = true; // the film is over, or the visitor has skipped it: what is left comes at once
       try { await Promise.all([ready, campus]); } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await stay(); return; }
-      film.hold(); home(stop); await (stop ? away.land(stop) : stand());
+      film.hold(); home(stop);
+      if (stop) {
+        await film.arrive(stop === STOPS.msu ? ARRIVAL.msu : ARRIVAL.heights, 'Montclair');
+        await away.land(stop);
+      } else await stand();
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
   }

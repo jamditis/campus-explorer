@@ -26,9 +26,9 @@ canvas.ride.on{opacity:1}
 #load:has(canvas.ride)::after{content:"Next stop: Montclair";position:absolute;inset:auto 0 calc(9vh + env(safe-area-inset-bottom));text-align:center;font-size:22px;font-weight:600;text-shadow:0 1px 3px #000,0 0 14px #000;pointer-events:none;opacity:0;transition:opacity .45s ease}
 html[data-chosen=bloomfield] #load::after{content:"Next stop: Bloomfield"}
 #load[data-stop]:has(canvas.ride)::after{content:"Next stop: " attr(data-stop);padding:0 16px;text-wrap:balance}
-#load:has(canvas.ride.on):not(.open)::after{opacity:1}
-/* the train's doors open on the place itself, which the page draws behind this screen */
-#load.open{background:none}#load.open::before,#load.open>:not(.ride){display:none}
+#load:has(canvas.ride.on)::after{opacity:1}
+#load:not(:has(canvas.ride.on)) #load-skip{display:none}
+#load-skip{top:calc(12px + env(safe-area-inset-top));bottom:auto;transform:none;color:#fff}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease calc(1s - var(--load-ran,0ms)) forwards}
 /* the crest, the title, the bar and the words come only when loading takes longer than a moment: a quick reload shows the

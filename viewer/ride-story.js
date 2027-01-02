@@ -43,6 +43,13 @@ export function createStory() {
       fetch(ofRelease('./viewer/facts.json')).then(r => r.json()).then(({ facts }) => { if (my !== trip) return; lines = linesFor(facts, to, matchMedia('(pointer: coarse)').matches); if (running) speak(); })
         .catch(e => console.warn(e)); // the pictures go on without the lines
     },
+    /** The first picture, if it has come: resolves when it covers the view. Null when there is none to show. */
+    show() {
+      if (!loaded(next)) return null;
+      const first = next;
+      box.classList.add('on'); turn();
+      return new Promise(r => first.addEventListener('transitionend', r, { once: true }));
+    },
     /** The lines begin, and the pictures as soon as the first one has come. */
     run() {
       box.classList.add('on'); running = true; speak(); box.append(line);

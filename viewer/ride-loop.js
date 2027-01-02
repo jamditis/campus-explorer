@@ -1,15 +1,12 @@
 // The train ride that a visitor sees while a place loads: a small scene of its own, drawn without the campus. An NJ Transit
 // train (train-model.js) stands at the origin with its front toward +z, and the land, one strip of PERIOD metres laid end to
 // end, runs past it. So the ride has no end and no seam. It runs in a worker (OffscreenCanvas) or on the page's thread: no
-// document, no window, no import of three. The land, the houses and the inside of the car are made up (UNVERIFIED): no real place.
+// document, no window, no import of three. The land, and the houses are made up (UNVERIFIED): no real place.
 import { buildTrainModel, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
-export const SPEED = 21, VIEW_S = 5, ARRIVE_S = 2.2; // m/s, and seconds
-const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.25], OPEN = [1.1, 1.85], WALK = [1.3, 2.2]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
-/** The way out of a real place, in seconds: the eye goes in at the doors, they close, the place goes behind plain light, the train pulls out, and the land passes the windows until LEAVE_S, so that a short ride stays inside. From 4.2 s on it can brake. */
-export const LEAVE_S = 7; const BACK_IN = [0, 1.1], SHUT = [0.7, 1.5], HIDE = [1.5, 1.85], DIM = [1.85, 2.9], PULL = [1.6, 2.6]; // PULL: when it begins to roll, and for how long it gets faster
+export const SPEED = 21, VIEW_S = 5; // m/s, and seconds
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
 const SEA = -0.9; // the ground beside the railway, under the top of the rails
@@ -27,18 +24,7 @@ export function landAt(x, z) {
   return mix(-0.2, SEA, smooth(4.6, 7, a)) + flat * hills + smooth(55, 230, a) * (24 + 9 * Math.sin(w + side * 2) + 5 * Math.sin(w * 2 + side));
 }
 
-/** How far the train has gone, in metres, `ms` after the start; while it brakes from `from` (ms) on, it comes to a stand. */
-export function gone(ms, from = Infinity) {
-  const s = Math.min(ms, from) / 1000 * SPEED, t = Math.min(1, Math.max(0, (ms - from) / 1000 / BRAKE_S));
-  return s + SPEED * BRAKE_S * (t - t * t * t + t * t * t * t / 2); // the speed falls as 1 - 3t^2 + 2t^3
-}
-
-/** The ride `ms` after a train began to stand at a real place with open doors: [0 to 1 of the plain light, how clear it is, the doors, how far out the eye is], and the metres gone. */
-export function departure(ms) {
-  const t = ms / 1000, left = ([a, b]) => 1 - smooth(a, b, t), u = Math.min(1, Math.max(0, (t - PULL[0]) / PULL[1]));
-  return { bright: left(DIM), clear: left(HIDE), open: left(SHUT), walk: left(BACK_IN), metres: u < 1 ? SPEED * PULL[1] * (u * u * u - u * u * u * u / 2) : SPEED * (t - LAG) };
-}
-const LAG = PULL[0] + PULL[1] / 2; // the seconds that the start costs
+export const gone = ms => ms * SPEED / 1000;
 
 const PALETTE = {
   day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], grey: ['#7f868d', '#b4babf', '#c3c8cc'], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
@@ -50,7 +36,7 @@ const SEASON = {
   autumn: { grass: '#7d7a40', wood: '#8a5a30', leaves: ['#8a4320', '#b8672a', '#d29a44'], tones: 0.55 },
 };
 
-/** A mesh in the making: flat faces with a colour and `fin` = [light of its own, 1: grass and gravel, 2: the track's bed, 3: inside the car]. */
+/** A mesh in the making: flat faces with a colour and `fin` = [light of its own, 1: grass and gravel, 2: the track's bed]. */
 function builder(THREE) {
   const pos = [], nor = [], col = [], fin = [], c = new THREE.Color(), u = new THREE.Vector3(), v = new THREE.Vector3();
   const quad = (a, b, d, e, colour, glow = 0, kind = 0) => { // counter-clockwise seen from outside
@@ -169,35 +155,6 @@ function trees(THREE, random, tint, tones = 0) {
   return g;
 }
 
-const DOOR = { half: 0.72, low: 1.295, top: 3.2, wall: -1.45 }; // the doors of the car's inside, in metres (UNVERIFIED)
-/** The inside of a car at its doors: the wall with the doorway and a window on each side, floor, ceiling and grab poles. */
-function inside(THREE) {
-  const s = builder(THREE), { half, low, top, wall: x } = DOOR, E = 3, ceil = 3.5, steel = '#b3b4b0', cream = '#d9d0bd', lap = 0.004;
-  const panel = (z0, z1, y0, y1, colour) => s.box(x - 0.14, x, y0 - lap, y1 + lap, z0 - lap, z1 + lap, colour, 0, 3), part = (...a) => s.box(...a, 0, 3);
-  for (const m of [-1, 1]) {
-    const span = (a, b) => (m > 0 ? [a, b] : [-b, -a]);
-    panel(...span(half, 1.64), low, ceil, cream); panel(...span(2.66, E), low, ceil, cream); panel(...span(1.64, 2.66), low, 2.2, cream); panel(...span(1.64, 2.66), 3.15, ceil, cream);
-    part(x, x + 0.03, 2.14, 2.2, ...span(1.58, 2.72), steel); part(x, x + 0.03, 3.15, 3.21, ...span(1.58, 2.72), steel); part(x, x + 0.03, 2.2, 3.15, ...span(1.58, 1.64), steel); part(x, x + 0.03, 2.2, 3.15, ...span(2.66, 2.72), steel); // the window's frame
-    part(x, x + 0.04, low, top + 0.07, ...span(half, half + 0.08), steel); part(x, x + 0.012, low, low + 0.3, ...span(half + 0.08, E), steel); // the doorway's post and the kick plate
-    part(x + 0.05, x + 0.08, 2.0, 2.95, ...span(0.95, 0.98), '#d9a92c'); part(x, x + 0.08, 2.0, 2.03, ...span(0.95, 0.98), '#d9a92c'); part(x, x + 0.08, 2.92, 2.95, ...span(0.95, 0.98), '#d9a92c'); // a grab bar
-    part(x, x + 0.012, 2.35, 2.78, ...span(1.14, 1.44), '#3458a6'); part(x + 0.012, x + 0.016, 2.39, 2.6, ...span(1.17, 1.41), '#e9e5da'); // a notice
-    part(x + 0.06, x + 0.5, 1.68, 1.78, ...span(1.66, E), '#33457c'); part(x + 0.02, x + 0.13, 1.78, 2.12, ...span(1.66, E), '#3b5194'); part(x + 0.1, x + 0.44, low, 1.68, ...span(1.7, 1.78), steel); part(x + 0.02, x + 0.5, low, 2.02, ...span(1.6, 1.64), cream); // a bench and the screen beside it
-  }
-  panel(-half, half, top, ceil, cream); part(x, x + 0.04, top, top + 0.07, -half, half, steel); part(x, x + 0.03, top + 0.11, top + 0.22, -0.36, 0.36, '#17181a'); s.box(x + 0.03, x + 0.034, top + 0.14, top + 0.19, -0.31, 0.31, '#ff7a2e', 0.55); // a lit strip over the doors
-  const flat = (x0, x1, y, z0, z1, colour) => s.quad([x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0], colour, 0, 3);
-  flat(x, 1.5, low, -E, E, '#565a61'); flat(x, x + 0.16, low + 0.004, -half, half, '#d9b32a');
-  s.quad([1.5, ceil, -E], [1.5, ceil, E], [x, ceil, E], [x, ceil, -E], '#e4dfd2', 0, 3); for (const m of [-1, 1]) s.box(-0.55, -0.25, ceil - 0.04, ceil - 0.01, m * 1.5 - 1.25, m * 1.5 + 1.25, '#fff3dc', 1);
-  for (const m of [-1, 1]) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832, b = (i + 1) / 10 * 6.2832, r = 0.018, px = -0.92, pz = m * 1.02; s.quad([px + Math.cos(b) * r, low, pz + Math.sin(b) * r], [px + Math.cos(a) * r, low, pz + Math.sin(a) * r], [px + Math.cos(a) * r, ceil, pz + Math.sin(a) * r], [px + Math.cos(b) * r, ceil, pz + Math.sin(b) * r], '#dfae2e', 0, 3); }
-  return s.geometry();
-}
-/** One door leaf, its middle at z 0. It is the same from both sides, so a half turn makes the other. */
-function leaf(THREE) {
-  const s = builder(THREE), w = DOOR.half / 2, { low, top } = DOOR, metal = '#b9bab6', y0 = 2.0, y1 = 3.0, g = 0.13;
-  for (const [a, b, c, d] of [[low, y0, -w, w], [y1, top, -w, w], [y0, y1, -w, -w + g], [y0, y1, w - g, w]]) s.box(-0.02, 0.02, a, b, c, d, metal, 0, 3);
-  for (const [a, b, c, d] of [[y0, y0 + 0.025, -w + g, w - g], [y1 - 0.025, y1, -w + g, w - g], [y0, y1, -w + g, -w + g + 0.02], [y0, y1, w - g - 0.02, w - g], [low, top, -w, -w + 0.018], [low, top, w - 0.018, w]]) s.box(-0.026, 0.026, a, b, c, d, '#1d1e20', 0, 3);
-  return s.geometry();
-}
-
 // The views, in order; `s` is the seconds since the view began. `fov` is the height of the picture in degrees, and a narrow
 // screen opens it until `wide` degrees fit across; `tall` is the view for a picture that is higher than wide.
 const VIEWS = [
@@ -205,9 +162,7 @@ const VIEWS = [
     tall: { wide: 27, at: s => [-5.4 - s * 0.16, 1.6 + s * 0.08, 27 - s * 0.6], to: s => [-0.5, 2.9 + s * 0.03, 8 - s * 0.3] } }, // the front, from beside the track
   { fov: 40, wide: 36, at: s => [-38 + s * 1.3, 17 + s * 0.35, -96 + s * 2.2], to: s => [4, 1, -22 + s * 1.6] }, // from over the houses, along the train
   { fov: 46, wide: 34, at: s => [-4.6, 2.1 + s * 0.05, -14 - s * 1.5], to: s => [-0.9, 2.5, -2 - s * 1.5] }, // close along the side
-  { fov: 58, wide: 42, inside: true, at: s => [1.0, 2.86 + Math.sin(s * 9.1) * 0.0025 + Math.sin(s * 3.7) * 0.004, 0.3], to: s => [DOOR.wall, 2.5 + Math.sin(s * 2.9) * 0.006, 0.02 + Math.sin(s * 1.3) * 0.02] }, // inside at the doors
 ];
-export const INSIDE = VIEWS.findIndex(v => v.inside);
 /** The view at `ms`, and how long it has run in seconds. */
 export const viewAt = ms => { const s = Math.max(0, ms) / 1000; return [Math.floor(s / VIEW_S) % VIEWS.length, s % VIEW_S]; };
 
@@ -230,10 +185,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = under(P.haze, P.grey[1]), sunAt = new THREE.Vector3(...P.sunAt).normalize();
   const FAR = { near: 70, far: 460 }; scene.fog = new THREE.Fog(haze.clone(), FAR.near, FAR.far);
   const hemi = new THREE.HemisphereLight(under(P.sky, P.grey[2]), P.ground, P.hemi * (1 + 0.2 * grey)), sun = new THREE.DirectionalLight(P.sun, P.sunI * (1 - 0.85 * grey)); scene.add(hemi); sun.position.copy(sunAt); scene.add(sun);
-  const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, beam = { value: 0 }, sky = { clear: { value: 0 }, plain: { value: new THREE.Color(...P.light) }, top: { value: under(P.top, P.grey[0]) }, low: { value: under(P.low, P.grey[1]) }, grey: { value: grey }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
+  const mist = { value: haze.clone() }, night = { value: P.night }, sky = { top: { value: under(P.top, P.grey[0]) }, low: { value: under(P.low, P.grey[1]) }, grey: { value: grey }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night };
 
   function cloudy(to) {
-    grey = sky.grey.value = to; haze.copy(under(P.haze, P.grey[1])); scene.fog.color.copy(haze); hemi.color.copy(under(P.sky, P.grey[2])); hemi.intensity = P.hemi * (1 + 0.2 * grey);
+    grey = sky.grey.value = to; haze.copy(under(P.haze, P.grey[1])); scene.fog.color.copy(haze); mist.value.copy(haze); hemi.color.copy(under(P.sky, P.grey[2])); hemi.intensity = P.hemi * (1 + 0.2 * grey);
     sun.intensity = P.sunI * (1 - 0.85 * grey); sky.top.value.copy(under(P.top, P.grey[0])); sky.low.value.copy(under(P.low, P.grey[1]));
   }
 
@@ -249,7 +204,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const dome = add(new THREE.Mesh(new THREE.SphereGeometry(1000, 24, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: sky,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform vec3 top, low, sunAt, sunCol, plain; uniform float night, white, clear, grey; varying vec3 vDir; ${NOISE}
+    fragmentShader: `uniform vec3 top, low, sunAt, sunCol; uniform float night, grey; varying vec3 vDir; ${NOISE}
       float fbm( vec2 p ) { return rlNoise( p, 4096.0 ) * 0.55 + rlNoise( p * 2.3, 4096.0 ) * 0.28 + rlNoise( p * 5.1, 4096.0 ) * 0.17; }
       void main() {
         vec3 d = normalize( vDir ); float h = max( d.y, 0.0 ), s = max( dot( d, sunAt ), 0.0 );
@@ -263,10 +218,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
           float here = step( rlHash( cell ), 0.5 * smoothstep( 0.06, 0.55, h ) ) * ( 1.0 - smoothstep( wide * 0.4, wide, length( p - cell - spot ) ) );
           c += night * here * mix( 0.12, 1.1, lit * lit * lit ) * mix( vec3( 1.0, 0.9, 0.78 ), vec3( 0.8, 0.9, 1.0 ), rlHash( cell + 9.4 ) ) * ( 1.0 - cloud ) * ( 1.0 - grey );
         }
-        gl_FragColor = vec4( mix( c, plain, white ), 1.0 );
+        gl_FragColor = vec4( c, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        gl_FragColor *= 1.0 - clear; // the canvas lets the page behind it through
+
       }`,
   })), 'sky'); dome.renderOrder = -1;
 
@@ -274,10 +229,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const train = { front: LOCO_M / 2, back: -LOCO_M / 2 - COACHES * COACH_M }, slope = sunAt.x / sunAt.y; // the shadow falls away from the sun
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
   plain.onBeforeCompile = sh => {
-    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlWhite = beam; sh.uniforms.rlGrey = sky.grey;
+    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlGrey = sky.grey;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fin; varying vec2 vFin; varying vec3 vOwn, vOn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvFin = fin; vOwn = position; vOn = ( modelMatrix * instanceMatrix * vec4( position, 1.0 ) ).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight, rlWhite, rlGrey; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight, rlGrey; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float rlNear = 1.0 - smoothstep( 25.0, 120.0, length( vViewPosition ) );
         if ( vFin.y > 0.5 && vFin.y < 2.5 ) {
@@ -299,12 +254,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
         float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = smoothstep( 0.0, 5.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -vOn.x * vOn.x / pow( 1.6 + max( rlGo, 0.0 ) * 0.16, 2.0 ) );
         vec2 rlPost = vec2( vOwn.x + 18.1, mod( vOwn.z, 40.0 ) - 20.0 ); float rlPool = exp( -dot( rlPost, rlPost ) * 0.016 ) * ( 1.0 - smoothstep( 4.0, 7.0, vOwn.y ) );
         reflectedLight.directDiffuse += diffuseColor.rgb * rlNight * ( vec3( 1.0, 0.76, 0.46 ) * ( rlSide * 0.5 + rlPool * 1.1 ) + vec3( 1.0, 0.93, 0.8 ) * rlAhead * 1.6 );
-        if ( vFin.y > 2.5 ) { // inside the car: its own lamps along the ceiling, and the light that comes in at the doors
-          float up = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), high = smoothstep( 1.2, 3.5, vOwn.y ), corner = smoothstep( 0.0, 0.5, 3.5 - vOwn.y ) * 0.35 + 0.65;
-          vec3 lamp = vec3( 1.0, 0.93, 0.82 ) * ( up > 0.5 ? 0.5 : up < -0.5 ? 0.62 : mix( 0.42, 0.95, high ) * corner );
-          float spill = exp( -( vOn.x + 1.45 ) * 1.1 ) * exp( -vOn.z * vOn.z / 1.69 ) * max( up, 0.0 );
-          reflectedLight.directDiffuse = diffuseColor.rgb * ( lamp * 0.92 + vec3( 0.75, 0.85, 1.0 ) * spill * ( 0.5 * ( 1.0 - rlNight ) + rlWhite * 1.8 ) + rlWhite * 0.1 ); reflectedLight.indirectDiffuse = vec3( 0.0 );
-        }`)
+`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.x * mix( 0.3, 1.7, rlNight );');
   };
   plain.customProgramCacheKey = () => 'ride-land';
@@ -338,10 +288,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
     for (const e of [-1, 1]) put('bogie', move(z + e * 9.07)); // the bogies' places: as in trains-math.js
     for (const l of LEAVES) for (const turn of [0, Math.PI]) put('leaf', move(z + l.z, turn));
   });
-  const outside = [], inner = [];
+
   for (const [kind, list] of Object.entries(parts)) {
     model[kind].setAttribute('own', new THREE.InstancedBufferAttribute(new Float32Array(list.map(p => p[1])), 1));
-    const m = instanced(model[kind], shell, list.length, `train_${kind}`); list.forEach((p, i) => m.setMatrixAt(i, p[0])); outside.push(m);
+    const m = instanced(model[kind], shell, list.length, `train_${kind}`); list.forEach((p, i) => m.setMatrixAt(i, p[0]));
   }
   // the lamps at its front, and the street's: a soft glow each
   const lamps = LAMPS.loco.head.map(([x, y, z, share = 1]) => [x, y, z + 0.1, share * (light.dark ? 1 : 0.5)]), street = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
@@ -351,65 +301,36 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const front = new THREE.Points(new THREE.BufferGeometry(), street.material);
   const points = (p, list, colour) => { const c = new THREE.Color(colour); p.geometry.setAttribute('position', new THREE.Float32BufferAttribute(list.flatMap(l => l.slice(0, 3)), 3)); p.geometry.setAttribute('color', new THREE.Float32BufferAttribute(list.flatMap(l => [c.r * l[3], c.g * l[3], c.b * l[3]]), 3)); };
   points(front, lamps, '#fff0cf'); points(street, COPIES.flatMap(k => [20, 60, 100, 140, 180, 220].map(z => [-18.1, 6.3, k * PERIOD + z, P.night * 0.8])), '#ffc987');
-  outside.push(add(front, 'lamps')); strips.push(add(street, 'street_lamps')); street.visible = light.dark === true;
-  // the inside of the car, and its two door leaves
-  const leaves = instanced(leaf(THREE), plain, 2, 'doors'); inner.push(instanced(inside(THREE), plain, 1, 'car_inside'), leaves); inner[0].setMatrixAt(0, at.identity());
-  function openDoors(by) { for (const [i, m] of [-1, 1].entries()) leaves.setMatrixAt(i, at.makeRotationY(i * Math.PI).setPosition(DOOR.wall - 0.06, 0, m * (DOOR.half / 2 + by * (DOOR.half - 0.03)))); leaves.instanceMatrix.needsUpdate = true; }
-
+  add(front, 'lamps'); strips.push(add(street, 'street_lamps')); street.visible = light.dark === true;
   // ---- a picture ----
   const target = new THREE.Vector3();
   function resize(w, h, ratio = dpr) {
     dpr = ratio; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); stale = true;
   }
-  /** One picture: view `v` after `s` seconds of it, the land `metres` on, and of the arrival, each 0 to 1: the plain light outside, how clear it is, the doors, the way out through them. */
-  function picture(v, s, metres, { bright = 0, clear = 0, open = 0, walk = 0 } = {}) {
+  function picture(v, s, metres) {
     const view = camera.aspect < 1 ? { ...VIEWS[v], ...VIEWS[v].tall } : VIEWS[v], half = Math.tan(view.wide * Math.PI / 360) / camera.aspect; camera.fov = Math.min(84, Math.max(view.fov, Math.atan(half) * 360 / Math.PI)); camera.updateProjectionMatrix();
     camera.position.set(...view.at(s)); target.set(...view.to(s));
-    if (walk) { const { x, y, z } = camera.position; camera.position.set(mix(x, DOOR.wall - 0.5, walk), y, mix(z, 0, walk)); target.x = DOOR.wall - 3 * walk; target.y = mix(target.y, y, walk); }
     camera.lookAt(target); dome.position.copy(camera.position);
-    for (const m of strips) { m.position.z = -(metres % PERIOD); m.visible = !clear && (m !== street || light.dark === true); } // behind full light there is nothing left to see
-    for (const m of outside) m.visible = !view.inside; for (const m of inner) m.visible = !!view.inside;
-    white.value = bright; sky.clear.value = clear; beam.value = bright * (light.dark ? 0.2 : 1 - 0.5 * clear); mist.value.copy(haze).lerp(sky.plain.value, bright); scene.fog.near = mix(FAR.near, 3.4, Math.min(1, bright * 1.6) ** 0.5); scene.fog.far = mix(FAR.far, 5, bright ** 0.35);
-    if (open !== opened) openDoors(opened = open);
+    for (const m of strips) m.position.z = -(metres % PERIOD);
     renderer.render(scene, camera);
   }
-  let stale = true, opened = -1, last = 0, leaving = false, stop = null; // stop: { from (ms), go: when the place behind the canvas may show (ms, null: not yet), done() }
-  const clock = () => last - (leaving ? LAG * 1000 : 0); // of the land, in ms
+  let stale = true, last = 0;
   function draw(ms) {
     const step = Math.max(0, ms - last) / 2000; last = ms; if (grey !== grown) cloudy(grey + Math.min(step, Math.max(-step, grown - grey))); // from clear to overcast in 2 s
     if (calm) { if (stale) { stale = false; picture(0, 3, 30); } return; }
-    if (leaving && !stop && ms < LEAVE_S * 1000) { const { metres, ...how } = departure(ms); picture(INSIDE, ms / 1000, metres, how); return; }
-    if (leaving) ms -= LAG * 1000;
-    if (!stop) { picture(...viewAt(leaving ? ms - (LEAVE_S - LAG) * 1000 : ms), gone(ms)); return; }
-    const t = (ms - stop.from) / 1000, late = stop.go === null ? Infinity : Math.max(0, (stop.go - stop.from) / 1000 - CLEAR[0]), seen = Math.max(0, t - late); // late: how long the plain light stood in the windows
-    const part = ([a, b]) => smooth(a, b, t), after = ([a, b]) => smooth(a, b, seen);
-    picture(INSIDE, t, gone(ms, stop.from), { bright: part(LIGHT), clear: after(CLEAR), open: after(OPEN), walk: after(WALK) });
-    if (seen >= ARRIVE_S) stop.done();
+    picture(...viewAt(ms), gone(ms));
   }
   /** Another cloud cover, 0 to 1: at once before the first picture, over 2 s in front of a visitor. */
   function relight({ cloud }) { grown = share(cloud); if (calm || !last) { cloudy(grown); stale = true; } }
-  /** Before the first picture: the ride begins at open doors with the page behind the canvas outside them, and they close on it. */
-  function depart() { leaving = !calm; }
-  /** The train brakes and the land outside goes to plain light, which stays in the windows until arrive(). */
-  function brake() { if (!calm && !stop) { stop = { from: clock(), go: null }; stop.opened = new Promise(done => { stop.done = done; }); } }
-  /** The train brakes, if it has not yet, the land outside goes to plain light and then clear, so that the page behind the canvas shows through the windows, the doors open and the eye goes out. At the end the whole canvas is clear. `draw` has to go on until then. */
-  function arrive() {
-    if (calm) return Promise.resolve(); // the still picture stays
-    brake(); stop.go ??= clock();
-    return stop.opened;
-  }
-  /** Back to before the first picture, with no room for one: resize() gives it again. */
-  function rest() { stop = null; leaving = false; last = 0; resize(1, 1, 1); }
   function dispose() {
     scene.traverse(o => { o.geometry?.dispose(); for (const k of [o.material].flat()) { k?.map?.dispose(); k?.dispose(); } o.dispose?.(); });
     renderer.dispose();
   }
 
-  resize(width, height, dpr); openDoors(0);
+  resize(width, height, dpr);
   for (const m of [shell, wood, street.material]) renderer.initTexture(m.map);
-  for (const m of [...outside, ...inner]) m.visible = true;
   await renderer.compileAsync(scene, camera);
   VIEWS.forEach((_, v) => picture(v, 0, 0));
   stale = true; draw(0);
-  return { draw, resize, relight, depart, brake, arrive, rest, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
+  return { draw, resize, relight, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
 }

@@ -79,6 +79,7 @@ try {
       <p id="welcome-now"></p>
     </section>
   </div>
+  <button id="load-skip" type="button" class="ride-button ride-end">Skip</button>
   <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
 </div>
 <main id="viewer" aria-label="Interactive 3D map">
@@ -115,14 +116,14 @@ try {
       <div id="menu-figure" role="group" aria-label="Walk or fly as"></div>
       <div id="menu-tool" role="group" aria-label="Tools"></div>
     </div>
-    <div id="menu-last" role="group" aria-label="This page"></div>
+    <div id="menu-last" role="group" aria-label="This page"><label>Quality<select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>
     <p id="menu-about">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></p>
   </div>
   <div id="menu-way" class="menu-page" hidden><h2>Directions</h2></div>
   <div id="menu-trains" class="menu-page" hidden>
     <h2>Trains</h2>
     <p id="trains-next"></p>
-    <div id="trains-watch" role="group" aria-labelledby="trains-watch-name"><span id="trains-watch-name">Watch</span></div>
+    <div id="trains-watch" role="group" aria-labelledby="trains-watch-name"><span id="trains-watch-name">View station</span></div>
   </div>
   <button type="button" id="menu-back" class="icon" aria-label="Back to the menu" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </section>
@@ -212,7 +213,6 @@ try {
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
-    <dt><label for="quality">Quality</label></dt><dd><select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></dd>
   </dl>
   <button type="button" id="load-rest" hidden></button>
   <p id="model-updated"></p>

@@ -1,7 +1,8 @@
 // Hidden NJ Transit ride from a station in Montclair (`STOPS`, ride-math.js) to Bloomfield (bloomfield.js), and from its two
 // stations back to the stop where the visitor got on. Loaded after the trains (app.js). A film of the train
 // (ride-film.js) stands for the way, and the other place loads while it plays (bloomfield.js).
-import { boardingTrain, watchedTrain, watchedStop, berths, STOPS } from './ride-math.js';
+import { SCENES } from './ride-scenes.js';
+import { boardingTrain, watchedStop, berths, STOPS } from './ride-math.js';
 import { carPose, consist } from './trains-math.js';
 
 export function createRide(app) {
@@ -21,7 +22,7 @@ export function createRide(app) {
     const route = app.trains.tracks.routes[t.route];
     return cars.map(car => {
       const p = carPose(route, t.s, car, {});
-      return { x: p.x, z: p.z };
+      return { x: p.x, y: p.y, z: p.z };
     });
   }
   /** The first of `trains` (a train, or a berth: where one would stand) that the walker is beside, or null. */
@@ -31,10 +32,9 @@ export function createRide(app) {
     const p = app.player.position;
     return boardingTrain(trains(), p.x, p.z, cars);
   }
-  /** The train that a visitor can board: beside the walker on the platform, or the one that stands at the station the wide view looks at (Watch). */
+  /** Boarding requires a walk beside a stopped train. Watch only shows a station. */
   function standing() {
-    if (app.state.mode !== 'orbit') return beside(() => app.trains.now, carsOf);
-    return !app.trains || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position, app.trains.stations);
+    return beside(() => app.trains.now, t => carsOf(t).filter(c => Math.abs(c.y - app.player.position.y) < 2));
   }
   let places = null, of = null, told = { stop: null, at: 0 };
   /** The walker stands on a platform, or the wide view looks at a station (Watch), and no train stands there: say when the next one comes, looked up again after 5 s. */
@@ -66,7 +66,7 @@ export function createRide(app) {
     if (!t) return;
     if (app.away) { await rideBack(); return; }
     from = t.at;
-    await trip(() => app.toBloomfield()); // the visitor is back here if the town does not load
+    await trip(() => app.toBloomfield({ shots: SCENES[from] })); // the visitor is back here if the town does not load
   }
 
   /** From Bloomfield to a stop of STOPS. */

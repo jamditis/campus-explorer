@@ -69,7 +69,7 @@ export function createUI(app) {
     find: () => { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); },
     fullscreen: () => fullscreen(), info: () => setInfo(info.hidden),
   }, c => { if (!c.stays) setMenu(false); });
-  app.on('trains', ({ soon }) => { menu.button('trains').disabled = !soon; }); menu.button('trains').disabled = true; // until the next one is known
+  app.on('trains:there', () => { menu.button('trains').disabled = false; }); menu.button('trains').disabled = true;
 
   // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
@@ -113,25 +113,31 @@ export function createUI(app) {
     app.covered = on; app.emit('cover', on);
     for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
-  function uncover() { if (app.covered) { cover(false); if (ride?.playing) ride.brake(); app.invalidate(); } } // the train brakes while the first picture is drawn
+  function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   // the train (ride-host.js) runs over the loading screen from the choice until the view can be used
   let ride = null, landed; const there = new Promise(r => { landed = r; }); // there: the first view has nothing over it
   async function board() { if (ride && await ride.ready && app.covered) ride?.play(); }
   function leave() { ride?.end(); ride = null; }
+  function skipStart() {
+    if (!ride?.playing || load.classList.contains('lift')) return;
+    leave(); $('load-text').focus();
+  }
+  $('load-skip').onclick = skipStart;
+  load.addEventListener('keydown', e => { if (e.key === 'Escape') skipStart(); });
   /** A train in the light of the place: one that was made for the other half of the day goes while nobody sees it, and the clouds follow. */
   function suit() {
+    if (ride?.ended) return;
     if (!ride || !ride.playing && ride.dark !== app.sun.elevation < 0) { leave(); ride = createRide(app, { box: load }); }
     ride.ready.then(ok => { if (ok) ride?.relight(app.weather.state.s.cover); });
   }
   app.on('weather', () => { if (ride && app.covered) suit(); });
-  async function lift() {
+  function lift() {
     waiting = false; asked = null; clearInterval(stallTimer);
-    const clear = ride?.playing && !ride.calm; if (ride?.playing) { // clear: the train has left nothing over the view
-      load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); }
+    if (ride?.playing) ride.stats().then(stats => { app.firstRide = stats; });
     if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
-    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; ride?.keep(); ride = null; }, clear ? 0 : FADE_MS);
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, FADE_MS);
     foldCreditLater();
   }
   cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
@@ -154,7 +160,6 @@ export function createUI(app) {
   const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
   app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
-  app.on('mode', ({ mode }) => { if (opens && mode === 'walk' && app.covered && ride?.playing) ride.brake(); }); // Bloomfield: the train brakes beside the last steps
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
@@ -176,7 +181,7 @@ export function createUI(app) {
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk') app.world.startIn(goal); // the walk's squares ahead of the view from above
     if (asked === 'bloomfield') toTown(); // tapped before this script was in
-    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed', 'open'); $('error').hidden = true; $('load-bar').value = 0;
+    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
     const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
@@ -191,7 +196,7 @@ export function createUI(app) {
     if (chose) applyView(start0, { pose: false });
     else if (start0?.place) { jump(app.overviewPose()); applyView(start0, { opens: true }); opens = !!app.travelling; } // what it shows when the town does not come
     else if (!applyView(start0)) jump(app.arrivalPose());
-    if (opens) there.then(loadTools); else app.hold.run(loadTools); // in Bloomfield the pictures of the ground come at once, and the labels and the small map after the doors
+    if (opens) there.then(loadTools); else app.hold.run(loadTools); // in Bloomfield the pictures of the ground come at once, and the labels and the small map after the fade
     waiting = true; viewAt = -Infinity; // the overlay lifts on a drawn frame of that view once its tiles are in
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
     // walker stands; any other view needs it now
@@ -244,8 +249,8 @@ export function createUI(app) {
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
-    // still under the overlay: straight to eye level at the plaza, while the train brakes, then it lifts on the first frame of the walker
-    app.world.startIn(goal).then(() => { if (ride?.playing) ride.brake(); return goal ? app.arriveAt(goal) : app.walkIn({ glide: false }); }).then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
+    // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
+    app.world.startIn(goal).then(() => goal ? app.arriveAt(goal) : app.walkIn({ glide: false })).then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
   }
   /** Bloomfield chosen on the card, or a place there: the page opens there, and the train runs over its cover. */
   function toTown() { opens = true; const at = goal; app.toBloomfield(at ? { opens, at, stand: () => app.arriveAt(at) } : { opens }); }
@@ -333,7 +338,7 @@ export function createUI(app) {
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
       other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind); if (place.kind !== 'campus' && !choosing) li.append(other);
+      li.append(name, kind); if (place.kind !== 'campus' && !choosing && map === (app.away ?? null)) li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
