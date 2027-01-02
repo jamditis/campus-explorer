@@ -20,7 +20,7 @@ world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are
 world.isReady(x, z)              // -> true when the tiles that cover (x, z) are in the scene (not only settled after failing)
 world.addSolid(mesh), removeSolid(mesh) // a mesh outside the tiles (the finds' art, a standing train) that the walker and rays collide with
 world.viewState()                // -> { ready, loaded, total }: the centred tiles in the camera frustum, all in (themselves, or their square stands without them as well as it will, also where the cap of a phone leaves no place for a finer level, or settled; a square's shrub leaves never hold it, shownInView in schedule.js) and their bytes
-world.viewWaiting()              // -> { paused, pumping, urgent, tiles }: what holds viewState().ready. urgent: how many tiles are asked for first; tiles: each one in view not shown (`waitingTiles` in `viewer/schedule.js`). The smoke test prints it when the first view is late (#620)
+world.viewWaiting()              // -> { paused, pumping, urgent, tiles }: what holds viewState().ready. urgent: how many tiles are asked for first; tiles: each one in view not shown (`waitingTiles` in `viewer/schedule.js`).
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next, and keep them for a minute after the last ask and the last of them came in, whatever the ring says
 world.pictures                   // -> { files, here, sent }: shared image files in use, textures whose picture the page still has, and those whose picture only the GPU has
 world.startIn()                  // -> a promise: the squares round the walk's start are in, or have failed. Before the opening view stands it brings them ahead of that view's levels
