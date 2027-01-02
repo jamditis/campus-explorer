@@ -11,10 +11,21 @@
 .welcome-places button>span{position:relative;flex:1;padding:36px 12px 10px;font-size:17px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 34px,rgba(0,0,0,.74))} /* behind the words dark enough for 4.5:1 over a white picture */
 .welcome-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:9px;font-size:15px;text-align:left}
 .welcome-row svg{flex:none}
+/* the search on the card: a tap in the box opens the list under it, in the room of the pictures, and the arrow closes it */
+#welcome .search{order:1}#welcome-day{order:2}#welcome-now{order:3}
+#welcome #search{min-height:48px;color:#1c1d1f}
+#welcome-back{display:none;min-height:48px;width:48px;flex:none;place-items:center}
+#load.finding #welcome-back{display:grid}
+#load.finding :is(.load-mark,.load-title,.welcome-places,#welcome-day,#welcome-now,.load-credit){display:none}
+#load.finding .load-body{margin-top:max(12px,env(safe-area-inset-top));gap:0}
+#load.finding #welcome{grid-template-columns:48px 1fr;gap:8px}#load.finding #welcome .search{grid-column:2}
+#welcome #search-results{left:-56px;top:calc(100% + 8px);max-height:calc(100dvh - 88px);color:#1c1d1f;overscroll-behavior:contain;box-sizing:border-box}
+#welcome #search-results li{min-height:48px;padding:8px 12px;font-size:16px;box-sizing:border-box}#welcome #search-results small{font-size:13px;max-width:45%;text-align:right}
+@media (pointer:coarse){#welcome #search-results{padding-bottom:45dvh}} /* the last names come up over the keyboard */
 /* a low window (a phone held sideways) */
 @media (max-height:560px){
   html.start .load-body{gap:8px;margin-top:max(10px,env(safe-area-inset-top))}.load-mark{width:48px;height:48px}
   .welcome-places button{height:min(156px,32dvh)}
-  #welcome{grid-template-columns:1fr 1fr;width:min(560px,calc(100vw - 2*var(--gap)))}.welcome-places,#welcome p,#welcome:has(#welcome-day[hidden]) #welcome-find{grid-column:1/3}
+  #welcome{grid-template-columns:1fr 1fr;width:min(560px,calc(100vw - 2*var(--gap)))}.welcome-places,#welcome p,#welcome .search{grid-column:1/3}
 }
 @media (prefers-reduced-motion:reduce){canvas.ride{transition:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
