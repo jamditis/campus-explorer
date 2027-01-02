@@ -131,6 +131,8 @@ and of the far houses:
 - The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
   built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each
   share, where a patch lies is UNVERIFIED. It costs one texture read and no file.
+- **Crowns close at a flat angle** (`crownsSeen`, `FAR_CLOSE` in `viewer/farview-math.js`): from above the far ground shows the map's share of crowns, and the flatter the look, the less of the ground between them. They lean away from the sun less than
+  walls do, for leaves let light through. So the far land goes on in the colour of the trees that are drawn before it, in each season. The strengths are UNVERIFIED, set by eye.
 - It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
   the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`spec` in `viewer/surfaces.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn

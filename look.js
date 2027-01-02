@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_CLOSE, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -1108,6 +1108,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${far ? 'bool caIn = canopyOn > 0.0; float caBlur = ' + FAR_PAST.blur.woods.toFixed(1) + ' * caPast(cuv, canopyBox.zw); cuv = clamp(cuv, 0.0, 1.0);' : 'bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;'}
             // the map is read only where its crowns show
             float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv${far ? ', caBlur' : ''}).r : 0.0; // percent * 2.55 / 255: the cover share
+            ${far ? `float over = cover; // from a flat angle crowns close before the ground between them (farview-math.js crownsSeen)
+            if (cover > 0.0) { vec3 eye = cameraPosition - vCaPos; cover = 1.0 - pow(1.0 - min(cover, 0.99), 1.0 + min(length(eye.xz) / max(eye.y, 1.0), ${FAR_CLOSE.most.toFixed(1)})); }` : ''}
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
             // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
             float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `
@@ -1122,7 +1124,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             lie = max(lie * step(0.001, bare), smoothstep(0.35, 0.8, cover) * caNear);
             if (bare > 0.0 && lie > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * leaf), 0.85 * lie * bare * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
-              ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
+              ${far ? `caGlow *= 1.0 - 0.7 * over; caLean *= 1.0 - ${FAR_CLOSE.glow.toFixed(2)} * cover * caNear;` : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
               vec2 q = vCaPos.xz / 9.0;
               float n = 0.65 * caNoise(q) + 0.35 * caNoise(q * 2.7 + 13.1);
