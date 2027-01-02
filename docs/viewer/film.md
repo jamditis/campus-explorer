@@ -23,7 +23,8 @@ shots, the programmes, the middle that a film does not stay in, the train (its s
 player read it and hold no name of a place. Another place needs a record and a row in `PLACES` (`viewer/cinema.js`). `trains.weekday()` gives the trains of an ordinary weekday of the place that is shown.
 
 **In Bloomfield** the film has 15 shots: the town and the church tower with New York behind them, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
-a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. The film starts there
+a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. Each of the 15 can come in `evening`, on a phone too. A film shows about 9 of them. After rain or snow the
+mist hides the plain before New York, so the three shots with the city stay out of `front` and `winter`. The film starts there
 from the menu, the key or a link, `?film=evening#p=bloomfield`. It does not start by itself after 30 seconds. Its file comes when a film starts there.
 
 **Each film is drawn anew** (`planPlay`, `viewer/film-plan.js`). The maintainer asked for a film that answers to the place of
@@ -143,7 +144,7 @@ limit lifted, so an eye-level camera can look up at a building on higher ground;
 
 **On a phone** the same films play, over the whole campus, with their weather and trains. The film asks ahead for each picture
 within the phone's own ring and memory cap: the tiles round the camera and round what it looks at, and only those that the
-picture shows. Beyond the ring the detail levels stand. A lens under `NARROW` is left out there, but not a dolly zoom: it brings near what
+picture shows. Beyond the ring the detail levels stand. A lens under `NARROW` is left out there, but not a dolly zoom and not a shot with `phone` (New York from Bloomfield): it brings near what
 the phone holds in little detail.
 
 **Checks.** The film's own shots are checked in CI, not while a visitor watches (`hits`, run by `tools/viewer-test/smoke.mjs`

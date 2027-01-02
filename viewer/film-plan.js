@@ -94,7 +94,7 @@ export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volum
   const keys = name => ({ kind: 'keys', id: name, ...SHOTS[name] });
   const fits = (name, act) => {
     const s = SHOTS[name], w = [].concat(act.weather ?? 'clear');
-    return !used.has(name) && s.light !== 'train' && hoursOf(s).includes(act.hour) && !(s.dry && act.after) && w.every(v => showsIn(s, v)) && (!lite || s.fov >= NARROW || s.hold)
+    return !used.has(name) && s.light !== 'train' && hoursOf(s).includes(act.hour) && !(s.dry && act.after) && w.every(v => showsIn(s, v)) && (!lite || s.fov >= NARROW || s.hold || s.phone)
       && (themes.get(s.theme) ?? 0) < (FEW[s.theme] ?? MOST);
   };
   const library = act => {

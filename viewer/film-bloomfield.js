@@ -8,9 +8,9 @@ export const SHOTS = {
   // wide: the town, and New York behind it
   town: { caption: 'Toward Manhattan, 18 km east', theme: 'skyline', hours: 'day dusk', seconds: 32, fov: 30, light: ['set', -20], far: true, near: 10,
     pos: [[-600, 174.7, 6988], [-500, 159, 7018]], look: [[300, 105.4, 7264], [330, 99.4, 7272]] },
-  towncity: { caption: 'The skyline after dark', theme: 'skyline', hours: 'night', seconds: 36, fov: 9, light: ['set', 24, 50], dry: true, far: true, near: 10, still: 0.6,
+  towncity: { caption: 'The skyline after dark', theme: 'skyline', hours: 'night', seconds: 36, fov: 9, light: ['set', 24, 50], dry: true, phone: true, far: true, near: 10, still: 0.6,
     pos: [[420, 400, 7076], [434, 404, 7086]], look: [[540, 400, 7103], [554, 404, 7113]] },
-  spire: { caption: 'Bloomfield Presbyterian Church', theme: 'skyline', hours: 'day dusk', seconds: 28, fov: 12, light: ['set', -50], far: true, near: 10,
+  spire: { caption: 'Bloomfield Presbyterian Church', theme: 'skyline', hours: 'day dusk', seconds: 28, fov: 12, light: ['set', -50], phone: true, far: true, near: 10,
     pos: [[-165, 87.6, 6710], [-150, 87.4, 6720]], look: [[90, 81.3, 6771], [90, 80.3, 6773]] },
   // the railway: one train in two shots, the second later than the first
   townline: { caption: 'train', theme: 'train', seconds: 17, fov: 30, light: 'train', train: -29, far: true, near: 3,
@@ -24,7 +24,7 @@ export const SHOTS = {
     pos: [[-60, 41.1, 7334], [-68, 42, 7317]], look: [[-120, 45.1, 7220], [-128, 45.2, 7205]] },
   broadstreet: { caption: 'Broad Street', theme: 'walk', hours: 'night', seconds: 20, fov: 44, light: ['set', 54],
     pos: [[-5, 41.3, 7317], [-7, 40.7, 7331]], look: [[-20, 41.8, 7420], [-24, 41.7, 7434]] },
-  broadgreen: { caption: 'Broad Street', theme: 'place', hours: 'day morning', seconds: 22, fov: 42, light: ['rise', 130],
+  broadgreen: { caption: 'Broad Street', theme: 'place', hours: 'day gold', seconds: 22, fov: 42, light: ['rise', 130],
     pos: [[26, 48.3, 6868], [24.5, 46.8, 6880]], look: [[8, 42.1, 7060], [7, 42, 7072]] },
   parkavenue: { caption: 'Park Avenue', theme: 'walk', hours: 'day', seconds: 22, fov: 40, light: ['set', -62],
     pos: [[-8, 44.1, 6823], [-22, 44.6, 6820]], look: [[-105, 47.4, 6802], [-120, 47.5, 6799]] },
