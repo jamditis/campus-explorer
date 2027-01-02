@@ -694,6 +694,8 @@ try {
       if (!await p.isVisible('#menu:not([hidden])')) await p.tap('#menu-call');
       await p.tap('#do-walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
+      assert.equal(await p.isVisible('#menu:not([hidden])'), false, 'the menu stayed over the walk'); await p.tap('#menu-call');
+      await comes(p, PHONE_S, inVain('the menu did not open on foot'), shows, '#menu:not([hidden]) #do-walk');
       await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
