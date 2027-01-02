@@ -3,11 +3,13 @@
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY, outsideRoof, openGroundNear, keepAim, isDeck } from './rooms-math.js';
+import { walkNear } from './route-math.js';
 import { createSensorLog } from './sensorlog.js';
 import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, otherPlace, AREAS, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
+const WALK_M = 8;         // metres from a fix under a roof to a walk that may pass there, under a bridge or a canopy
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -102,12 +104,15 @@ export function createFollow(app) {
   // the point to stand at for a fix at (x, z): itself, or outside a building with no inside to stand in (y: standY).
   // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
   // level, not a roof; so does a parking deck's top. Once outside, the same side of the building (`prev.side`) while
-  // the other is not AIM_SLACK nearer (keepAim), the point moving along that side with the fix.
+  // the other is not AIM_SLACK nearer (keepAim), the point moving along that side with the fix. A walk of the path map that is
+  // nearer than the open ground comes first: a visitor under a railway bridge stays under it.
   const aimAt = (x, z, y, current = null, prev = null) => {
     const at = (px, pz) => app.world.groundsAt(px, pz), top = at(x, z)[0], lv = levelAt(x, z, current);
     if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
     const out = outsideRoof(app.rooms.volumes, x, z, y, at, { deck: isDeck(app.world.topAt(x, z)) });
     if (!out) return { x, z };
+    const walk = app.route.graph && walkNear(app.route.graph, x, z, WALK_M);
+    if (walk && walk.distance <= Math.hypot(out.x - x, out.z - z)) return { x: walk.x, z: walk.z };
     const kept = prev?.side !== undefined ? openGroundNear(x, z, at, { toward: prev.side }) : null;
     return kept && keepAim(kept, out, x, z) === kept ? { ...kept, side: prev.side } : out;
   };
@@ -118,6 +123,7 @@ export function createFollow(app) {
     const my = gen;
     placing = true; shown = here(); // the camera moves to the user's position from here on
     try {
+      await app.route.loadGraph(); if (my !== gen) return;
       // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
       const y = standY(app.rooms.volumes, x, z);
       // a building with no inside to stand in: the open ground nearest outside it, never its roof (#584)

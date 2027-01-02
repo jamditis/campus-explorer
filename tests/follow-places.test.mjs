@@ -22,7 +22,7 @@ function page(place = null) {
   made = []; on = null; asked.length = 0;
   const heard = new Map(), trips = [];
   const app = {
-    away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips,
+    route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips,
     world: { groundsAt: () => [40], groundAt: () => 40, topAt: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
     player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z) { this.position.set(x, 40, z); return true; } },
     on(k, f) { (heard.get(k) ?? heard.set(k, []).get(k)).push(f); }, emit(k, d = {}) { for (const f of heard.get(k) ?? []) f(d); },
@@ -50,6 +50,14 @@ test('a visitor in the other place is offered it, and only the tap goes there, t
     await go.onclick(); const [[to, at]] = app.trips; assert.equal(to, there); assert.ok(Math.hypot(at.x - x, at.z - z) < 0.01);
     assert.ok(app.follow.active && go.hidden, 'it goes on there'); await fix(x, z); assert.equal(info.textContent, '±5 m');
   }
+});
+
+test('a visitor under a bridge stays on the walk that passes there, and is not put beside it', async () => {
+  const { app, fix } = page('bloomfield'), bridge = (x, z) => Math.abs(z - 7378) < 10; app.world.groundsAt = (x, z) => (bridge(x, z) ? [43, 37] : [37]);
+  const walk = await import('../viewer/route-math.js').then(m => m.parsePaths({ nodes: [-253, 7300, -253, 7450, -300, 7380, -200, 7380], edges: [[0, 1, 0, 0], [2, 3, 4, 0]], entrances: [] }));
+  const under = async graph => { app.route.graph = graph; app.follow.stop(); await app.follow.start(); await fix(-250, 7378); await fix(-250, 7378); app.emit('frame', { dt: 0.016 }); return app.player.guide; };
+  const on = await under(walk); assert.ok(Math.hypot(on.x + 253, on.z - 7378) < 0.1, 'on the walk, not on the roadway that is nearer');
+  const off = await under(null); assert.ok(!bridge(off.x, off.z), 'without a walk: outside');
 });
 
 test('far from both places, or with a weak fix, no place is offered', async () => {
