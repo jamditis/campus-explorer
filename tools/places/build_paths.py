@@ -565,6 +565,16 @@ def door_entrance(osm: str, node: int, door: dict) -> dict:
     return entrance
 
 
+def mark_front(entrances: list[dict], nodes: list, door: dict) -> None:
+    """A door listed only so that a visitor can be stood before it (`front_only`): it goes onto
+    the entrance of its building that lies nearest, and no route changes."""
+    own = [e for e in entrances if e["osm"] == door["osm"]]
+    if own:
+        at = (door["x"], door["z"])
+        near = min(own, key=lambda e: math.dist(nodes[e["node"]], at))
+        near.update(door_entrance(door["osm"], near["node"], door), mapped=near["mapped"])
+
+
 def main(argv: list[str] | None = None) -> int:
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -704,8 +714,10 @@ def main(argv: list[str] | None = None) -> int:
     known: dict[str, list] = {}
     # (the campus's list, or a town's own: known_doors_<place>.json)
     name = f"known_doors_{args.place}.json" if town else "known_doors.json"
-    for d in json.loads((repo / "tools" / "places" / name).read_text())["doors"]:
-        known.setdefault(d["osm"], []).append(d)
+    listed = json.loads((repo / "tools" / "places" / name).read_text())["doors"]
+    for d in listed:
+        if not d.get("front_only"):
+            known.setdefault(d["osm"], []).append(d)
     # (a parking deck is no building in places.json: only its known doors count)
     decks = [p for p in places if p.get("osm") in known and p not in buildings]
     for b in sorted(buildings + decks, key=lambda p: p["osm"]):
@@ -753,6 +765,10 @@ def main(argv: list[str] | None = None) -> int:
                 ends.append(split_edge(nodes, out_edges, *at))
         for i in ends:
             entrances.append({"osm": b["osm"], "node": i, "mapped": False})
+
+    for d in listed:
+        if d.get("front_only"):
+            mark_front(entrances, nodes, d)
 
     fetched = sorted(fetcher.fetched_dates)
     flat = [round(v, 1) for p in nodes for v in p]
