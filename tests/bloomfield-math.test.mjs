@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FINE, awayFrom, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, campusReady, covers, eyeFrom, heightsOf, inLines, inOrder, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -37,6 +37,7 @@ test('until a square is there, plain ground lies in its place: whole over the to
   }
   assert.equal(area, (bounds.max[0] - bounds.min[0]) * (bounds.max[2] - bounds.min[2]));
   assert.ok(Math.min(...ground.y) > bounds.min[1] && Math.max(...ground.y) < 80);
+  const { low, usual } = heightsOf(ground); assert.equal(low, Math.min(...ground.y)); assert.ok(usual > 35 && usual < 45, `${usual}`);
 });
 
 test('a spot is on the square whose plain ground lies under it, also where the things on it stand to one side', () => {
