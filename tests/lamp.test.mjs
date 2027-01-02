@@ -137,7 +137,7 @@ test('wet ground mirrors the lamps on Medium and High: a phone does not even com
 test('lampsOf: the lamps among a model\'s meshes, and the same again from the manifest\'s numbers', () => {
   const cube = (x, y, z, r = 0.15) => { const c = [-r, r].flatMap(a => [-r, r].flatMap(b => [-r, r].map(d => [x + a, y + b, z + d]))); return [0, 1, 2, 1, 3, 2, 4, 6, 5, 5, 6, 7, 0, 2, 4, 2, 6, 4, 1, 5, 3, 3, 5, 7, 0, 4, 1, 1, 4, 5, 2, 3, 6, 3, 7, 6].flatMap(i => c[i]); };
   const found = lampsOf([
-    { name: 'SW_up_lamp', glass: 'SW_glass_lamp_globe', xyz: [...cube(0, 4, 0), ...cube(20, 4, 0)], index: null },
+    { name: 'SW_up_lamp', glass: 'SW_glass_lamp_globe', xyz: [...cube(0, 4, 0, 0.25), ...cube(20, 4, 0, 0.25)], index: null },
     { name: 'SW_festoon', glass: 'SW_glass_lamp_bulb', xyz: [0, 0.5, 1].flatMap(x => cube(40 + x, 3.6, 0, 0.03)), index: null },
     { name: 'SW_hall_window', glass: 'Glass_Pane', xyz: cube(5, 5, 5), index: null },
     { name: 'Lamp_Acorn', posts: [60, 4.1, 0, 60.1, 3.6, 0] },
@@ -160,6 +160,11 @@ test('lampsOf: the letters of a lit sign in the lamps\' glass are no lamps', () 
 test('lampsUp: the lamps are on at sunset at full strength, and off by day', () => {
   assert.equal(lampsUp(10), 0); assert.equal(lampsUp(2), 0);
   assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
+});
+
+test('lampsOf: a lantern on a wall gives less light than the globe of a post', () => {
+  const globe = (x, size) => ({ at: [x, 104, 0], size }), { glows, lights } = lampsOf([{ name: 'SW_Panzer_center_front_lanterns', glass: 'SW_glass_panzer_lamp_globe', own: [globe(0, 0.38), globe(5, 0.38)] }, { name: 'SW_walk_lamp', glass: 'SW_glass_lamp_globe', own: [globe(20, 0.51)] }]);
+  assert.deepEqual(glows.map(g => g.kind.id), ['wall', 'wall', 'post']); assert.ok(lights[0].k < 0.5 && lights[2].k === 1);
 });
 
 test('lampsOf: the small glass of a lamp at a building is no street lamp, and a small part of a street lamp is no lamp of its own', () => {

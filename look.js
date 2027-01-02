@@ -33,6 +33,7 @@ import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileGently, compileReady, drawOnce, shadeOf } from './viewer/compile.js';
 import { createWetGround } from './viewer/wet-ground.js';
+import { createMirrorSight } from './viewer/mirror-sight.js';
 import { aside } from './viewer/aside.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, duskAt, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
@@ -775,13 +776,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const near = far => l => Math.hypot(l.at[0] - eye.x, l.at[2] - eye.z) < far + AHEAD + ROAM;
     close.of = mirrored; close.lenses = signals.lenses; close.at.copy(eye); close.lamps = mirrored.filter(near(MIRROR_REACH)); close.xyz = close.lamps.flatMap(l => l.at); close.signals = signals.lenses.filter(near(MIRROR_REACH / 2));
   }
+  let sight = null; // whether a lamp's light reaches the ground that mirrors it (mirror-sight.js)
+  /** `blocked(from, dir, far)` (vectors, metres): whether a wall stands on that way; weather.js asks the world. */
+  function sightBy(blocked) { const from = new THREE.Vector3(), way = new THREE.Vector3(); sight = createMirrorSight((a, d, far) => blocked(from.fromArray(a), way.fromArray(d), far)); }
   /** The lamps and the traffic lights that wet ground shows. */
   function mirrorLamps() {
     if (!MIRRORED) return; let i = 0;
     const put = (at, rgb, cd) => { if (cd <= 0) return; WET.value.set([...at, cd, ...rgb], 8 * i++); };
     if (q.mirrors && lampsOn() && wx.wet + wx.white > 0.02) {
-      const eye = camera.position; gather(eye); camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye);
-      for (const n of nearestLamps(close.xyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = close.lamps[n.i]; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
+      const eye = camera.position; gather(eye); camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye); sight?.next();
+      for (const n of nearestLamps(close.xyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = close.lamps[n.i]; if (sight && !sight.sees(close.lamps[n.i], eye)) continue; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
       const seen = facing(close.signals, eye); for (const n of nearestLamps(seen.flatMap(l => l.at), _ahead.x, _ahead.y, _ahead.z, SIGNALS, MIRROR_REACH / 2, 15)) put(seen[n.i].at, seen[n.i].rgb, SIGNAL_CD * lampK * n.w * seen[n.i].k);
     }
     if (i < MIRRORED) WET.value[8 * i + 3] = 0;
@@ -1258,7 +1262,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); shops.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, sightBy, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

@@ -14,6 +14,7 @@ const REST_MS = 500; // an eye that climbs through the fog rests after this long
  * how often they failed, because a browser may remember a module that did not load for as long as the page lives.
  */
 export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `${import.meta.resolve('./precip.js')}?${failed}` : './precip.js'), sound = failed => import(failed ? `${import.meta.resolve('./weather-sound.js')}?${failed}` : './weather-sound.js') } = {}) {
+  app.look.sightBy?.((from, dir, far) => { const hit = app.world.raycast(from, dir, far, { builtOnly: true }); return !!hit && !/^prop_/.test(hit.object.name); }); // wet ground mirrors no lamp that stands behind a house; a pole hides none
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), lite = () => app.world.profile === 'lite';
   const s = { ...STATES.clear }, g = { wet: 0, white: 0, lie: 0, air: 0 }; // the sky now; the ground now (weather-math.js stepGround)
   let name = 'clear', amount = 1, by = null, from = STATES.clear, to = STATES.clear, k = 1, seconds = 6, rate = 1;

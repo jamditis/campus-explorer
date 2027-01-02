@@ -55,7 +55,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 
 | File | Find here |
 |---|---|
-| `lamp-math.js`, `lamp-glsl.js`, `window-math.js`, `shine-math.js` | The lamps and their map of light; which rooms are lit; shop windows on the pavement |
+| `lamp-math.js`, `lamp-glsl.js`, `window-math.js`, `shine-math.js`, `mirror-sight.js` | The lamps and their map of light; which rooms are lit; shop windows on the pavement |
 | `signals.js`, `beacons.js` | Traffic lights after dark; red lamps of the TV tower |
 | `sky.js`, `stars.json` | Stars and the moon |
 | `clock.js`, `weather-now.js` | The sun of the clock; weather from the National Weather Service (`?live=0`: neither) |
