@@ -152,7 +152,7 @@ async function timePose(pages, job, pose) {
 const inTurns = (job, pose) => job.compare && pose.frametime && !pose.strip;
 async function timeBuilds(browser, job) {
   for (const [n, group] of job.builds[0].groups.entries()) {
-    const poses = group.poses.filter(p => inTurns(job, p) && !job.builds.every(b => job.done.includes(`${b.label}/${p.name}`)));
+    const poses = group.poses.filter(p => inTurns(job, p) && !job.timed.includes(p.name) && !job.builds.every(b => job.done.includes(`${b.label}/${p.name}`))); // `timed`: in an earlier turn, or before --resume
     if (!poses.length) continue;
     for (let attempt = 1, left = poses; left.length; attempt++) {
       const open = [];

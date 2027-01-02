@@ -137,12 +137,12 @@ let workDir = null, gpuDir = null;
 function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
 let giveBack = null, since = 0; // the slot, and when this turn in it began (slot.mjs TURN)
 /** Pictures take one of the machine's slots. A run with a frame time has the machine alone, and starts once nothing else there waits for a processor. */
-async function browserSlot() {
-  const what = timing ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
+async function browserSlot(alone = timing) {
+  const what = alone ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
-  clearTimeout(hardStop); giveBack = await takeSlot({ alone: timing, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
-  if (!timing || !(pressure() > QUIET)) return;
+  clearTimeout(hardStop); giveBack = await takeSlot({ alone, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
+  if (!alone || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
   while (pressure() > QUIET) await new Promise(r => setTimeout(r, 2000)); // the kernel makes the number new every 2 s
@@ -364,13 +364,15 @@ try {
   runner ??= asUser();
   loadProgress();
 
+  /** Whether a pose has its time in every build. */
+  const timed = pose => builds.every(b => times.some(t => t.pose === pose && (t.build ?? '') === b.label));
   /** One browser from its start to its end, for the poses not done yet: the exit code. */
   let letPast = false; // this browser was ended after a pose, because its turn was over and another worker waits
   const start = async () => {
     browserStep('starting the browser'); letPast = false;
     const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
     groups.add(child.pid); const own = [child.pid]; let asked = false;
-    /** After a finished pose: what is done stands in progress.json, so a browser that ends here loses nothing but the next view's settling. */
+    /** After a finished piece: what is done stands in progress.json, so a browser that ends here loses nothing but the next view's settling. */
     const turnOver = async () => {
       if (asked || Date.now() - since < TURN || Object.keys(progress.done).length >= progress.total) return;
       asked = true; if (!await othersWait({ holders: lockHolders })) { asked = false; return; }
@@ -391,6 +393,7 @@ try {
         const i = times.findIndex(t => t.pose === msg.frametime.pose && t.build === msg.frametime.build);
         if (i >= 0) times.splice(i, 1);
         times.push(msg.frametime); writeFrametimes();
+        if (timed(msg.frametime.pose)) { saveProgress(); turnOver(); } // a pose timed in every build is a piece too: all of them are timed before the first picture
       }
       if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); turnOver(); }
       if (msg.renderer) {
@@ -406,7 +409,7 @@ try {
     // the pictures of finished poses, for the compare sheets this run still has to draw
     const have = {};
     if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
-    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
+    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), timed: poses.map(p => p.name).filter(timed), have };
     if (runner.pipe) {
       // one JSON message a line; anything else on node.exe's stdout is passed through
       createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
@@ -426,10 +429,9 @@ try {
     code = await start();
     if (letPast) {
       // a pose that this browser timed in every build counts; one that it was at is timed again in one browser
-      const whole = t => kept.includes(t) || builds.every(b => progress.done[`${b.label}/${t.pose}`]);
-      if (times.length) { times.splice(0, times.length, ...again(times, times.filter(whole), progress.done)); writeFrametimes(); saveProgress(); }
+      if (times.length) { times.splice(0, times.length, ...again(times, times.filter(t => timed(t.pose)), progress.done)); writeFrametimes(); saveProgress(); }
       console.log(`turn ${turns} over after ${Math.round((Date.now() - since) / 1000)} s, ${Object.keys(progress.done).length} of ${progress.total} finished: to the end of the line`);
-      giveBack(); await browserSlot(); turns++; n--; continue;
+      giveBack(); await browserSlot(poses.some(p => p.frametime && !timed(p.name))); turns++; n--; continue; // with pictures only left, a slot will do
     }
     if (code !== LOST) break;
     // what that browser timed does not count: both builds of such a pose are timed again, in one browser
@@ -444,12 +446,12 @@ try {
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture
   const missing = poses.map(p => compare ? `${p.name}.compare.png` : (p.strip?.frames ?? (p.strip?.film ? p.strip.at?.length ?? 3 : 6)) > 1 && p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
   if (missing.length) { console.error(`no picture written: ${missing.join(' ')}`); failed = true; }
-  const timed = poses.filter(p => p.frametime).length * (compare ? 2 : 1);
-  if (timed) {
+  const wanted = poses.filter(p => p.frametime).length * (compare ? 2 : 1);
+  if (wanted) {
     writeFrametimes();
     console.log(`frame times (ms, one still frame, CPU and GPU): ${join(out, 'frametime.json')}`);
     for (const t of times) console.log(`  ${[t.build, t.pose].filter(Boolean).join(' ')}: median ${t.median_ms} (turns ${Math.min(...t.turns_ms)} to ${Math.max(...t.turns_ms)}), p95 ${t.p95_ms} (${t.frames} frames, ${t.triangles} triangles)`);
-    if (times.length < timed) { console.error(`frame times missing: ${timed - times.length} of ${timed}`); failed = true; }
+    if (times.length < wanted) { console.error(`frame times missing: ${wanted - times.length} of ${wanted}`); failed = true; }
   }
   const soft = renderers.filter(r => SOFTWARE.test(r.renderer));
   if (gpu && soft.length) console.error(`--gpu, but ${soft[0].page} rendered in software: ${soft[0].renderer}`);
