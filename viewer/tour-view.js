@@ -7,6 +7,7 @@ import { BASE_FOV } from './shot-math.js';
 const DEG = Math.PI / 180;
 const SOUTHWEST = 225; // for a place without a side, and as the campus's tour looks
 const RISES = [16, 22, 29, 37], TURNS = [0, 20, -20, 40, -40]; // degrees: over the middle of the place, and off its side
+const NEARER = [1, 0.8], LOW_RAYS = [[-0.5, -0.5], [0, -0.5], [0.5, -0.5], [-0.25, -0.8], [0.25, -0.8]]; // shares of the distance; and of half the picture, for what stands before the place
 const WALL_M = 3; // metres over the ground: a building, no step or car
 const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
 
@@ -61,7 +62,13 @@ export async function frameStop(app, place, sweep = 0) {
   if (top < low || !isFinite(low)) return null;
   const high = Math.min(top - low, r * STEEPLE), far = distanceFor(r, high, app.camera.aspect), target = new THREE.Vector3(x, low + high * 0.45, z);
   const trees = (app.treesNear?.(x, z, far + 20) ?? []), eye = new THREE.Vector3(), to = new THREE.Vector3(), dir = new THREE.Vector3();
-  const from = (bearing, rise) => { const flat = at(bearing, far * Math.cos(rise * DEG)); return new THREE.Vector3(flat.x, target.y + far * Math.sin(rise * DEG), flat.z); };
+  const from = (bearing, rise, m) => { const flat = at(bearing, m * Math.cos(rise * DEG)); return new THREE.Vector3(flat.x, target.y + m * Math.sin(rise * DEG), flat.z); };
+  const lens = app.camera.clone(); lens.fov = BASE_FOV; lens.updateProjectionMatrix();
+  /** The share of the picture's lower half from `p` that a roof or a wall between it and the place takes. */
+  const filled = p => {
+    lens.position.copy(p); lens.lookAt(target); lens.updateMatrixWorld(); const reach = p.distanceTo(target) - face - 3;
+    return LOW_RAYS.filter(([a, b]) => { dir.set(a, b, 0.5).unproject(lens).sub(p).normalize(); const hit = world.raycast(p, dir, reach); return hit && p.y + dir.y * hit.distance > low + WALL_M; }).length / LOW_RAYS.length;
+  };
   /** The share of the place's front that something hides from `p`. */
   const hidden = (p, bearing) => {
     let n = 0; eye.copy(p); const near = at(bearing, face + 0.5), ax = Math.cos(bearing * DEG), az = Math.sin(bearing * DEG);
@@ -72,10 +79,10 @@ export async function frameStop(app, place, sweep = 0) {
     return n / 9;
   };
   let best = null;
-  for (const [i, rise] of RISES.entries()) for (const turn of TURNS) {
-    const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise));
+  for (const [i, rise] of RISES.entries()) for (const near of NEARER) for (const turn of TURNS) {
+    const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise, far * near));
     if (limit && eyes.some(p => p.x < limit.x0 || p.x > limit.x1 || p.z < limit.z0 || p.z > limit.z1)) continue;
-    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 6 + Math.abs(turn) / 40 + i * 0.4;
+    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 6 + Math.max(...eyes.map(filled)) * 3 + Math.abs(turn) / 40 + i * 0.4 + (1 - near) * 2;
     if (!best || cost < best.cost) best = { cost, position: eyes[0] };
     await new Promise(done => setTimeout(done)); // one at a time: a phone draws between two
   }

@@ -63,8 +63,8 @@ test('a stop is seen from its street, nearer and lower when it is small, and ove
     return { isReady: () => true, warm: async () => {}, groundsAt: () => [0], topAt: (x, z) => ({ y: Math.max(0, ...all.filter(b => x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z).map(b => b.max.y)) }),
       raycast(o, d, far) { ray.set(o, d); const near = Math.min(...all.map(b => (ray.intersectBox(b, hit) ? hit.distanceTo(o) : Infinity))); return near < far ? { distance: near } : null; } };
   };
-  const house = [-10, -10, 10, 10, 9], place = { x: 0, z: 0, r: 11, floor: 0, foot: { x: 0, z: 25 } };
-  const shot = (boxes, { trees = [], p = place, sweep = 0 } = {}) => frameStop({ world: world(boxes), camera: { aspect: 1.6 }, landing: { bring: async () => {} }, route: { graph: null }, treesNear: () => trees }, p, sweep);
+  const house = [-10, -10, 10, 10, 9], place = { x: 0, z: 0, r: 11, floor: 0, foot: { x: 0, z: 16 } };
+  const shot = (boxes, { trees = [], p = place, sweep = 0 } = {}) => frameStop({ world: world(boxes), camera: new THREE.PerspectiveCamera(50, 1.6), landing: { bring: async () => {} }, route: { graph: null }, treesNear: () => trees }, p, sweep);
   const free = await shot([house]); assert.ok(Math.abs(free.position.x) < 0.01 && free.position.z > 20, 'from the south, where its street is');
   assert.ok(free.target.y > 2 && free.target.y < 9 && free.position.y < 16, 'at its walls, from low down');
   const walled = await shot([house, [-60, 18, 60, 20, 12]]); assert.ok(walled.position.y > free.position.y + 3, 'over a wall');

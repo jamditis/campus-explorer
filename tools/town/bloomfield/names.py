@@ -18,6 +18,9 @@ NAMED = {  # buildings whose name stands on the map's point or grounds, not on t
     "1238417689": "Sacred Heart Church",
     "1202455691": "Bloomfield Municipal Building",
 }
+MIDDLE = {  # where the outline on the map takes in more than the building of that name
+    "1202455691": (156.0, -550.0),  # the police headquarters too
+}
 # What a place is, for the viewer's table of kinds (viewer/labels-math.js): a word in its name, else
 # the map's own, but for church and school: on the map a parish hall and an office are that too.
 USE = {"college": "college", "library": "library", "fire_station": "firehouse",
@@ -76,6 +79,7 @@ def places(buildings, stations, move, crossings=(), parks=()):
             continue
         use = next((u for w, u in USES if w in name), None) or USE.get(b.get("use"))
         size, x, y = area_and_middle([tuple(q) for q in b["body"][0][0]])
+        x, y = MIDDLE.get(b["id"], (x, y))
         out.append({"name": name, "kind": "building", "x": round(x + move[0], 1),
                     "z": round(-y - move[1], 1), "floor": b["low"],
                     "r": round(math.sqrt(size / math.pi), 1),

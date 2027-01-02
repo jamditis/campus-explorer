@@ -77,8 +77,8 @@
   {
    "name": "Bloomfield Municipal Building",
    "kind": "building",
-   "x": 182.5,
-   "z": 7587.9,
+   "x": 156,
+   "z": 7590,
    "floor": 36.97,
    "r": 29,
    "osm": "way/1202455691",
