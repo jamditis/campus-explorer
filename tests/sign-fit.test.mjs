@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { blocks, fit, LEAST, MARGIN, placed, WALL } from '../tools/web-export/boards.mjs';
+import { blocks, fit, LEAST, letter, MARGIN, placed, WALL } from '../tools/web-export/boards.mjs';
 
 const quad = (mat, x0, x1, y0, y1, z) => { const [a, b, c, d] = [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]; return [{ mat, t: [a, b, c] }, { mat, t: [a, c, d] }]; };
 const word = (x, y, n = 5, high = 0.2, wide = 0.1, z = 0.02) => Array.from({ length: n }, (_, i) => quad('SW_letter', x + i * wide * 1.5, x + i * wide * 1.5 + wide, y, y + high, z)).flat();
@@ -44,4 +44,12 @@ test('lines over one another are a block, and lines far apart are not', () => {
   const row = z0 => ({ s0: 0, s1: 1, z0, z1: z0 + 0.2 });
   assert.deepEqual(blocks([row(0), row(0.3), row(2)]).map(b => b.length).sort(), [1, 2]);
   assert.equal(placed([{ ...row(0), high: 0.2, face: { s0: 0.9, s1: 0.95, z0: 0, z1: 0.2 } }]), null);
+});
+test('a letter faces the way it is thinnest, also where its sides are larger than its front', () => {
+  const slab = (x0, x1, y0, y1, d) => { // a box from z = 0 to d, without its back
+    const q = (a, b, c, e) => [[a, b, c], [a, c, e]], P = (x, y, z) => [x, y, z];
+    return [q(P(x0, y0, d), P(x1, y0, d), P(x1, y1, d), P(x0, y1, d)), q(P(x0, y0, 0), P(x0, y0, d), P(x0, y1, d), P(x0, y1, 0)), q(P(x1, y0, d), P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, d))].flat();
+  };
+  const l = letter([...slab(0, 0.01, 0, 0.06, 0.02), ...slab(0.03, 0.04, 0, 0.06, 0.02), ...slab(0.01, 0.03, 0.025, 0.035, 0.02)]);
+  assert.deepEqual(l.n.map(Math.abs), [0, 0, 1]);
 });

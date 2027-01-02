@@ -50,6 +50,20 @@ print(f"site: doors.json {len(doors)} doors")
 PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
+# 1b. tiles as committed, with any shared images and geometry back inside them
+node "$W/share_tex.mjs" "$S" --embed | tail -1
+node "$W/share_geo.mjs" "$S" --embed | tail -1
+# 1c. words on signs: the signs of sign_fit.json get their margin, and a word past its board stops the build. Then the shapes of all
+# letters of the campus and of Bloomfield on one sheet, from the cache where no tile changed, and Bloomfield's words flat from it
+# (flat_words.mjs; the campus's in 4c2)
+node "$W/sign_fit.mjs" "$S"
+words=$CACHE/words-$( (cat "$W"/{flat_words,raised,tile_words,glyphs,boards}.mjs "$W/package-lock.json"; grep -h "^RAISED" "$R"/blender/scripted/*/*.py; cd "$OUT/models"; sha256sum main/*.glb bloomfield/*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$words" ]; then tar -xf "$words" -C "$S"; say "sheet of words from the cache"
+else
+  node "$W/flat_words.mjs" sheet "$OUT"; rm -f "$CACHE"/words-*.tar
+  tar -cf "$words.part" -C "$S" words.webp words.json && mv "$words.part" "$words"; say "sheet of words built"
+fi
+node "$W/flat_words.mjs" town "$OUT"
 # lighter triangle lists for the distance in Bloomfield's squares (town_levels.mjs), with their new sizes and hashes in
 # viewer/bloomfield.json: before the shell step, which takes the hash of that file; from the cache where nothing changed
 town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
@@ -82,12 +96,7 @@ sw.write_text(text)
 print(f"sw.js: shell {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes, version {h.hexdigest()[:12]}")
 PY
 
-# 2. tiles as committed, with any shared images and geometry back inside them
 cd "$W"
-node share_tex.mjs "$S" --embed | tail -1
-node share_geo.mjs "$S" --embed | tail -1
-# 2a. words on signs: the signs of sign_fit.json get their margin, and a word past its board stops the build
-node sign_fit.mjs "$S"
 
 # 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
@@ -198,6 +207,9 @@ rm -f "$S/levels/squares.txt" "$S/levels/log.txt"
 for f in "$CACHE"/level-*.tar; do [[ " ${kept[*]} " == *" $f "* ]] || rm -f "$f"; done
 say "detail levels: $built squares built, $cached from the cache, $(du -sh "$S/levels" | cut -f1)"
 
+# 4c2. the campus's words flat (1c), after the levels: those are made from the raised letters
+node flat_words.mjs campus "$OUT"
+
 # 4d. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1
@@ -213,6 +225,7 @@ node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 node share_tex.mjs "$S" | tail -1
 node paint_etc.mjs "$S" "$CACHE/etc"  # the ground paint in files of its own, and in the format of a phone's graphics chip (tex/*.etc)
 node share_geo.mjs "$S" | tail -1
+node flat_words.mjs done "$OUT"  # the sheet lies where the files of both places look for it
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
 rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json" "$S/etc.json"  # read into manifest.json; the viewer never fetches them

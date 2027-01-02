@@ -33,10 +33,12 @@ export function letter(tris) {
     const k = `${Math.round(x * 50)},${Math.round(z * 50)}`, w = ways.get(k) ?? { l: 0, x: 0, z: 0 };
     w.l += l; w.x += x * l; w.z += z * l; ways.set(k, w);
   }
-  const best = [...ways.values()].sort((a, b) => b.l - a.l)[0]; if (!best) return null;
-  const r = Math.hypot(best.x, best.z), n = [best.x / r, 0, best.z / r], points = [...new Set(tris.flat())], box = boxOf(points, n);
+  if (!ways.size) return null;
+  // a letter is thinnest from front to back; the sides of a small thick E or H are larger than its front
+  const points = [...new Set(tris.flat())], most = Math.max(...[...ways.values()].map(w => w.l));
+  const { n, box } = [...ways.values()].filter(w => w.l > 0.25 * most).map(w => { const r = Math.hypot(w.x, w.z), n = [w.x / r, 0, w.z / r]; return { n, box: boxOf(points, n) }; }).sort((a, b) => (a.box.d1 - a.box.d0) - (b.box.d1 - b.box.d0))[0];
   const wide = box.s1 - box.s0, high = box.z1 - box.z0;
-  return high > 2.6 || high < 0.02 || wide < 0.005 || wide > 3.2 * Math.max(high, 0.1) ? null : { n, ...box, points };
+  return high > 2.6 || high < 0.02 || wide < 0.005 || wide > 3.2 * Math.max(high, 0.1) ? null : { n, ...box, points, tris };
 }
 
 /** Letters as words: [[letter, ...], ...], from left to right, of one height and one plane. */
@@ -103,7 +105,7 @@ export function stand(word, tris) {
     if (best && good <= best.good) continue;
     const mid = met.map(h => h.d).sort((a, b) => a - b)[met.length >> 1], share = f => hits.filter(f).length / hits.length;
     const mats = new Set(met.map(h => h.mat).filter((m, _, all) => all.filter(x => x === m).length >= PART * hits.length));
-    best = { n, box, view, good, mid, mats, high: Math.max(...word.map(l => l.z1 - l.z0)), on: met.length / hits.length, off: share(h => h.d === null || Math.abs(h.d - mid) > FLUSH), before: share(h => h.over && !isWord(h.over)), by: hits.find(h => h.over && !isWord(h.over))?.over };
+    best = { n, box, view, good, mid, mats, near: Math.max(...met.map(h => h.d).filter(d => Math.abs(d - mid) <= FLUSH)), high: Math.max(...word.map(l => l.z1 - l.z0)), on: met.length / hits.length, off: share(h => h.d === null || Math.abs(h.d - mid) > FLUSH), before: share(h => h.over && !isWord(h.over)), by: hits.find(h => h.over && !isWord(h.over))?.over };
   }
   return best;
 }

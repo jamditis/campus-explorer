@@ -89,6 +89,8 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Bushes and cones that a module draws wear leaves in the colour they are given (`garden.leafy`, `viewer/cat.js` `ownGreen`).
      A fir with boughs to the ground is a tree of the viewer (`garden.conifer`, kind `BlueSpruce` or `NorwaySpruce`).
    - Words stay on their boards: the build of Bloomfield fits them (`tools/town/boards.py`) and stops when one has no room, with its text and place.
+   - Words are flat: the site build draws the letters of both places from one sheet (`tools/web-export/flat_words.mjs`). Letters that
+     are metal or boxes in reality say so where they are written: `raised=` in Bloomfield, `RAISED` in the campus building's materials.
    - Closed bodies look outside: `tools/town/outward.py` finds those whose faces point into them, and the build of Bloomfield ends
      with an error when there is one. It does not judge a shape that is open somewhere.
    - Private drives are straight strips from the curb to the garage (`tools/town/strips.py`), and each front door gets a walk.

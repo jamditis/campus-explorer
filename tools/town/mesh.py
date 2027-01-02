@@ -30,7 +30,7 @@ SHARED = {
     "roof": "roof_{}",
     "house": "house_{}",
     "painted": "SW_{}_painted_{}",
-    "letter": "letter_{}",  # words on signs
+    "letter": "letter_{}",  # words on signs: the site build draws them flat (flat_words.mjs)
 }
 # the street's colours: asphalt as the viewer draws it everywhere (tone.js ASPHALT.low), and paint
 ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99a2e"}
