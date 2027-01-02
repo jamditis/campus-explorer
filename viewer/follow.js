@@ -14,7 +14,7 @@ const WALK_M = 8;         // metres from a fix under a roof to a walk that may p
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-/** What stands on the view while the visitor's position leads it, and My location in the menu (controls.js). Returns { start, stop, get active }. */
+/** What stands on the view while the visitor's position leads it, and My location in the menu (controls.js). Returns { start, stop, toggle, get active }. */
 export function createFollow(app) {
   const { player, scene } = app;
   const box = document.createElement('div'); box.className = 'follow-chip';
@@ -211,7 +211,7 @@ export function createFollow(app) {
   });
 
   return {
-    start, stop, get active() { return active; },
+    start, stop, toggle: () => (active || starting ? stop() : start()), get active() { return active; },
     /** True from the first fix until the view moves to a place (a `fly` event): until then the view shows where the user is. */
     get private() { return active || shown === here(); },
     /** Metres, the last fix's accuracy (0 when off). */

@@ -250,12 +250,15 @@ app.pickPlace = place => (app.state.mode === 'walk' ? app.walkTo(place) : app.go
  * Walk to a place from any mode. From a view that looks at the place itself, or a wide one, the walk begins at the
  * start of the campus or of the town; else where the view looks.
  */
+let walkAsked = 0;
 app.walkTo = async place => {
+  const my = ++walkAsked;
   if (app.state.mode !== 'walk') {
     const at = app.state.mode === 'orbit' ? controls.target : camera.position;
     if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');
     if (app.state.mode !== 'walk') return null; // a newer move took the view
   }
+  if (my !== walkAsked) return null; // another place was picked on the way down
   return app.route.go(place);
 };
 /** Stand on foot before a place, on the ground, looking at it. */
@@ -265,7 +268,8 @@ app.standBefore = async place => {
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
-  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
+  if (ok === false) app.toast('Nothing to stand on there'); else if (ok && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));

@@ -53,6 +53,11 @@ test('a visitor in the other place is offered it, and only the tap goes there, t
   }
 });
 
+test('a second press on My location on the way down ends it', async () => {
+  const { app } = page(); app.state.mode = 'orbit'; let land; app.setMode = mode => new Promise(r => { land = () => { app.state.mode = mode; r(); }; });
+  const first = app.follow.toggle(); app.follow.toggle(); land(); await first; assert.deepEqual([app.follow.active, on], [false, null]);
+});
+
 test('a tour that starts on the way down to the ground keeps the view', async () => {
   for (const [owner, active] of [[null, true], ['tour', false]]) {
     const { app } = page(), taken = []; app.state.mode = 'orbit'; Object.assign(app.view, { owner: null, take: name => taken.push(name) });

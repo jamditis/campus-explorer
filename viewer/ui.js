@@ -46,7 +46,7 @@ export function createUI(app) {
     figure: () => { if (app.state.mode === 'walk') be(FIGURES[(FIGURES.indexOf(figure()) + 1) % FIGURES.length]); else toast('The characters are for walking'); },
     montclair: () => travel('montclair'), bloomfield: () => travel('bloomfield'),
     weather: () => sky.setOpen(true),
-    locate: () => (app.follow.active ? app.follow.stop() : app.follow.start()),
+    locate: () => app.follow.toggle(),
     way: () => setPage('way'), trains: () => setPage('trains'), settings: () => setPage('settings'),
     earlier: () => sky.nudge(-15), later: () => sky.nudge(15), sky: e => sky.next(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     names: () => tools.labels?.setVisible(!tools.labels.visible), map: () => tools.hud?.setMap(!tools.hud.map),
