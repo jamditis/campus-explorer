@@ -81,7 +81,7 @@ def finish(faces, bones=BONES):
             )
             for p in t:
                 near.setdefault((part, key(p)), []).append(len(tris) - 1)
-    # Screech's open mouth shows only when he runs or jumps: it shades nothing
+    # Screech's open mouth shows only when they run or jump: it shades nothing
     pts = [p for t in tris if t[0] not in ("mouth", "tongue") for p in t[2]]
     tree = BVHTree.FromPolygons(pts, [(i, i + 1, i + 2) for i in range(0, len(pts), 3)])
     sky = []
