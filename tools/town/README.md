@@ -57,7 +57,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
-| `montclair/` | The places outdoors with things on them on the campus in Montclair: `place.json` and `rooms/` only, without a plan |
+| `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
