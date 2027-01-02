@@ -243,8 +243,6 @@ body.holding #overlay{opacity:0} /* a label sets its own visibility */
 body.holding>:not(#viewer):not(#card-view):not(#toast):not(#say):not(dialog){visibility:hidden!important}
 /* the ticket: its type grows with the card and with the reader's own text size, and scrolls in the frame when it is larger than that. Its parts lie in the frame and on the stub that card-art.js paints, whose sizes are pixels of 750 to the card's width here */
 .ticket{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;color:var(--ticket-ink);font:1rem/1.27 var(--ticket-text);font-size:max(1rem,4.47cqw)}
-.written .ticket{visibility:visible;animation:written .15s}
-@keyframes written{from{opacity:0}}
 .ticket p,.ticket h2,.ticket dl,.ticket dd{margin:0}
 .ticket-frame{flex:1;min-height:0;margin:4.3cqw 4.3cqw 3cqw;overflow:auto;display:flex;flex-direction:column}
 .ticket-frame>*{flex:none;padding:0 .6em}
@@ -266,7 +264,8 @@ body.holding>:not(#viewer):not(#card-view):not(#toast):not(#say):not(dialog){vis
 #card-stack li:is(:hover,:focus-within){z-index:1}#card-stack li button:hover{translate:0 -6px}#card-stack li button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #card-stack canvas{display:block;width:100%;height:auto;border-radius:6px}
 #card-stack>.icon{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;width:44px;height:44px;display:grid;place-items:center}
-@media (prefers-reduced-motion:reduce){#card-stack li button{transition:none}.written .ticket{animation:none}}
+@media (prefers-reduced-motion:reduce){#card-stack li button{transition:none}}
+#card-view[inert] .card-tools{visibility:hidden}
 .card-tools{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:10px}.card-tools .icon{width:44px;height:44px;display:grid;place-items:center}
 @media (max-height:520px) and (orientation:landscape){
   #card-view{grid-template-columns:auto auto;place-content:center;gap:24px;padding:0}

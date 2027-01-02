@@ -1,10 +1,11 @@
 // A card that was picked up: a real one in front of the eye, over a dark and soft still picture of what was seen (app.instead). It flies there from its
-// place into the hand of the visitor's own character, leans with the pointer or the phone, and turns over. Its text is card-view.js's. Nothing of the world is drawn while it is held.
+// place into the hand of the visitor's own character, leans with the pointer or the phone, and turns over. The text of its back is card-view.js's and is laid on it here. Nothing of the world is drawn while it is held.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cellDiceGLSL } from './noise-math.js';
 import { SHAPE, STUB_AT, NOTCH_AT } from './card-art.js';
+import { backPose, backSeen } from './cards-math.js';
 
 const FOV = 28, THICK = 0.011; // degrees of the eye that sees the card alone; its thickness, for a card 1 high
 const FLY = 0.45, LEAVE = 0.28; // seconds from its place to the eye, and away
@@ -82,7 +83,7 @@ export function createHeld(app, calm) {
 
   const from = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1 }, rest = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, lean = new THREE.Vector2(), want = new THREE.Vector2();
   const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _m = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
-  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null, asked = false, painted = -1, held = null; // held: the character whose hand it is
+  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null, text = null, asked = false, painted = -1, held = null; // held: the character whose hand it is
 
   /** What is on the canvas now becomes the picture behind the card: as it is, and soft. */
   function keep() {
@@ -109,6 +110,7 @@ export function createHeld(app, calm) {
     const quick = calm(), g = over ? Math.PI : 0;
     turn = quick ? g : turn + (g - turn) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - turn) < 0.002) turn = g;
     _v.set(over || quick ? 0 : want.x, over || quick ? 0 : want.y, 0); lean.x += (_v.x - lean.x) * (1 - Math.exp(-dt * 10)); lean.y += (_v.y - lean.y) * (1 - Math.exp(-dt * 10));
+    const leans = Math.abs(_v.x - lean.x) + Math.abs(_v.y - lean.y) > 0.002; if (!leans) lean.copy(_v); // a back at rest is flat to the last digit, for sharp type
     const flat = 1 - Math.abs(turn) / Math.PI;
     rest.q.setFromEuler(_e.set(REST[0] * flat + lean.y * LEAN, REST[1] * flat + lean.x * LEAN, REST[2] * flat, 'XYZ')); body.quaternion.setFromAxisAngle(Y, turn);
     const k = ease(t); hand.position.lerpVectors(from.p, rest.p, k); hand.quaternion.copy(from.q).slerp(rest.q, k); hand.scale.setScalar(from.s + (1 - from.s) * k);
@@ -116,7 +118,7 @@ export function createHeld(app, calm) {
     wall.uniforms.k.value = k;
     // the hand comes from below to take the card; while the card turns it lets go and waits under it
     const off = Math.max(1 - smooth(0.55, 1, k), LOW * smooth(0, 0.3, Math.abs(Math.sin(turn)))); palm.position.set(off * 0.3, -off, THICK * 0.6); face.uniforms.grip.value = palm.visible ? Math.max(0, 1 - off / LOW) ** 2 : 0;
-    return Math.abs(turn - g) > 0 || Math.abs(_v.x - lean.x) + Math.abs(_v.y - lean.y) > 0.002;
+    return turn !== g || leans;
   }
   const stir = () => { asked = true; app.invalidate(); };
   function draw() {
@@ -128,10 +130,12 @@ export function createHeld(app, calm) {
     if (state === 'out' && t === 0) { end(); return; }
     const moves = pose(dt) || t < 1;
     renderer.setRenderTarget(null); renderer.render(scene, eye);
+    const m = body.matrixWorld.elements, at = { x: box.left + (box.width - innerWidth) / 2, y: box.top + (box.height - innerHeight) / 2, high: box.height };
+    text.style.visibility = backSeen(m) ? 'visible' : ''; text.style.transform = `matrix3d(${backPose(m, innerHeight / (2 * T), at).map(v => v.toFixed(9))})`;
     if (moves) stir();
   }
   function end() {
-    off?.(); off = null; state = ''; app.instead = null; want.set(0, 0); lean.set(0, 0); face.uniforms.front.value = null;
+    off?.(); off = null; state = ''; app.instead = null; text.style.visibility = text.style.transform = ''; want.set(0, 0); lean.set(0, 0); face.uniforms.front.value = null;
     const then = done; done = null; app.invalidate(); then?.();
   }
   /** The hand of the character that the visitor walks as. Without its file the card stands alone. */
@@ -147,11 +151,11 @@ export function createHeld(app, calm) {
   app.on('walker', ({ id }) => { if (held) take(id); });
   /**
    * Picks the card up. `front`, `back`: its pictures; `mesh`: the card as it lay, which has left the world already, or
-   * null for one from the pile; `rect`: where the page keeps its place. The next picture of the world becomes the background.
+   * null for one from the pile; `rect`: where the page keeps its place; `written`: the page's text of the back. The next picture of the world becomes the background.
    */
-  function open({ front, back, mesh, rect }) {
+  function open({ front, back, mesh, rect, written }) {
     if (state) end();
-    state = 'wait'; over = false; turn = 0; t = 0; box = rect; face.uniforms.front.value = front; face.uniforms.back.value = back; place(); start(mesh); take(app.walker);
+    state = 'wait'; over = false; turn = 0; t = 0; box = rect; text = written; face.uniforms.front.value = front; face.uniforms.back.value = back; place(); start(mesh); take(app.walker);
     off = app.on('drawn', () => { off(); off = null; keep(); app.look.sharpen(); state = 'in'; last = performance.now(); app.instead = draw; asked = true; draw(); });
     app.invalidate();
   }
@@ -173,6 +177,6 @@ export function createHeld(app, calm) {
     /** How far the pointer is from the card's middle, -1 to 1 each way: the card leans that way. */
     lean(x, y) { want.set(THREE.MathUtils.clamp(x, -1, 1), THREE.MathUtils.clamp(y, -1, 1)); if (state && !over) stir(); },
     place(rect) { box = rect; if (state) { place(); stir(); } },
-    get shown() { return !!state; }, get still() { return state === 'in' && t === 1 && turn === (over ? Math.PI : 0); },
+    get shown() { return !!state; },
   };
 }

@@ -457,7 +457,7 @@ stateDiagram-v2
   out  --> none: the world is drawn again. Walking on (`walkedOn`: 2.4 m from its place, or 0.4 m after a stop), the end of walk mode, a camera that leaves and reduced motion go from `in` to `none` at once
 ```
 
-- **The page's part** (`viewer/card-view.js`): hidden, front, back. `body.holding` hides the rest of the interface, and the mouse is let go. The text of the back shows when the turned card has come to rest. A card from the pile goes back to it: the pile opens again with the keyboard on that card.
+- **The page's part** (`viewer/card-view.js`): hidden, front, back. `body.holding` hides the rest of the interface, and the mouse is let go. The text of the back (`.ticket`) lies on the card: each picture of the card gives it the card's own pose, and it shows while the back faces the eye, also on the way out. From the moment the card is put away this part is `inert`, and it is hidden when the card is gone. A card from the pile goes back to it: the pile opens again with the keyboard on that card.
 - **The type** (`viewer/card-type.js`): none, on its way, held, in. It is asked for when a card is laid or opens, or with the pile. What arrives while a card is in the hand waits (held) until it is put away. Then the cards are painted again. A load that fails leaves the fallback type, and the next request tries again.
 
 ### Labels and places
