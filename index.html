@@ -146,7 +146,7 @@ try {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
     for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
-      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus();
+      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus(); window.dispatchEvent?.(new Event('campus-choice'));
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
@@ -173,7 +173,7 @@ try {
     if (slow) $('error-title').textContent = 'Couldn’t open the campus';
     if (came && window.__campus) { calm(); return; }
     if (!$('error').hidden && $('error-text').textContent !== SLOW) return; // the viewer has said itself why it does not run (viewer/startup-error.js)
-    shut(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
+    shut(); window.campusRide?.end(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
     error('Couldn’t open the campus', navigator.onLine ? 'Part of the page did not load.' : 'You are offline. The campus opens when you are online again.');
     window.addEventListener('online', again, { once: true });
   };
@@ -221,6 +221,7 @@ try {
     </ul>
   </details>
 </section>
+<script type="module" src="./viewer/ride-start.js"></script>
 <script type="module" src="./app.js" onload="campusScripts(true)" onerror="campusScripts(false)"></script>
 </body>
 </html>

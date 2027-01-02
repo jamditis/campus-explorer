@@ -23,7 +23,9 @@ export const SPOTS = {
   'Bloomfield Public Library': { at: [-44.3, 43.5, 7040.2], side: 98, rise: 12, far: 14 }, // on the plaza, before its trees
   'Bloomfield Town Green': { at: [49, 43, 7010], side: 50, rise: 9, far: 70 }, // from over the street beside it, where no crown is close
   'Bloomfield High School': { at: [6, 51, 6738], side: 90, rise: 15, far: 76 }, // its front with the name, from before the church
+  'Red Hawk Deck': { at: [-286.4, 134, 8.3], side: 204, rise: 22, far: 114 }, // as the rule finds it: the first stop, and working it out kept the camera waiting for 3 to 7 s
   'Memorial Auditorium': { at: [64.3, 149, -101.1], side: 305, rise: 18, far: 82 }, // its round front, over the lawn
+  'NJ Transit Deck': { at: [-44, 116, -1054], side: 5, rise: 12, far: 95 }, // the clock tower, the station and the tracks with it, from over the platform
 };
 
 /** The side a place shows to its street, degrees from north: to `foot`, the point of the street before it, or to where its mapped entrances lie. Null when nothing says so. */
@@ -72,7 +74,8 @@ export async function frameStop(app, place, sweep = 0) {
   await app.landing.bring(); // the paths, for the entrances
   const side = sideOf(place, app.route.graph) ?? SOUTHWEST, at = (bearing, m) => ({ x: x + Math.sin(bearing * DEG) * m, z: z - Math.cos(bearing * DEG) * m });
   const before = at(side, r + 40);
-  if (!world.isReady(x, z) || !world.isReady(before.x, before.z)) return null;
+  // the ground under it and before it, by name: a phone's small ring leaves it for the flight, and then the camera arrives at a guess and moves again
+  if (!world.isReady(x, z) || !world.isReady(before.x, before.z)) { world.prioritize(before.x, before.z); world.prioritize(x, z); return null; }
   await world.warm(x, z, r + 10); await world.warm(before.x, before.z, 60);
   let face = r * 0.9; // from there to the front
   if (foot && place.floor !== undefined) { // a long church has its middle far behind its front: from the street to the first wall, and a little in
