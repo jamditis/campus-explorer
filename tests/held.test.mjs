@@ -14,7 +14,7 @@ const dice = (n = 7) => () => (n = n * 16807 % 2147483647) / 2147483647;
 async function walker(file, at, view = 'first') {
   const name = `t_${Math.round(at[0] / TILE_SIZE)}_${Math.round(-at[2] / TILE_SIZE)}.glb`, put = [];
   const { app, world, close } = await campus({ files: { [name]: file }, tiles: [{ file: name, center: [at[0], at[2]] }], at: { x: at[0], z: at[2] } });
-  Object.assign(app, { state: { mode: 'walk', view }, rooms: null, home: { x: at[0], z: at[2] } }); app.on('player:unstuck', p => put.push(p));
+  Object.assign(app, { toast() {}, state: { mode: 'walk', view }, rooms: null, home: { x: at[0], z: at[2] } }); app.on('player:unstuck', p => put.push(p));
   const player = app.player = createPlayer(app), stand = (x, y, z) => player.teleport(x, z, y);
   assert.equal(await stand(...at), true); return { app, world, player, put, close, stand };
 }

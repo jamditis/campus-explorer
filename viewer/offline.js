@@ -1,6 +1,6 @@
 // The offline cache (sw.js): registered once the first view is up, so it never slows the first load; on lite once the
 // campus round the visitor is in, since the worker's own download (7 MB) takes the slow wire from what is in view.
-// ?sw=0 unregisters it and deletes its caches on this device. docs/STATE-MACHINES.md "Offline cache".
+// ?sw=0 unregisters it and deletes its caches on this device. docs/areas/loading.md "Offline cache".
 
 // bytes of the campus's model files kept on the device (Bloomfield and the kit have a budget of their own, sw.js ELSE_BUDGET). All that one visit loads has to fit (75 to 90 MB on a phone; on full 100 MB as the campus opens, and all of models/main but the phone's own files, 198 MB on 26 December 2026, for who goes everywhere): the worker drops what came first,
 // the land and the last detail levels, and without those a visit offline has holes
