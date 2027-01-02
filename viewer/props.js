@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { LEVELS, createBoxes, lampPoints, levelAt, rowProps, solidBoxes, wordReach, wordsOf } from './props-math.js';
-import { compileReady } from './compile.js';
+import { compileGently, compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
 import { stillGroup } from './still.js';
@@ -21,6 +21,13 @@ const GLASS = { lens: 'lamp_lens', globe: 'lamp_globe' }; // the kit's lamp glas
 const INK = { plate: [0.012, 0.018, 0.06], name: [0.9, 0.9, 0.88] }; // linear
 const ROAD_COVER = /^(manhole|hatch_storm)_/, SOIL = new THREE.Color('#4a382c');
 const HIDDEN = Object.assign(new THREE.MeshBasicMaterial({ name: 'prop_solid', visible: false }), { userData: { cat: 'metal' } });
+
+/** A mesh that can draw many copies, none yet. A `tinted` one has its list of colours from the start: without it a compile makes another shader than the first copy asks for, and that one holds the picture. */
+export function copies(geometry, material, tinted = false) {
+  const mesh = new THREE.InstancedMesh(geometry, material, 0); mesh.userData.tinted = tinted;
+  if (tinted) mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(0), 3);
+  return mesh;
+}
 
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
@@ -65,8 +72,8 @@ export function createProps(app) {
     const material = new THREE.MeshStandardMaterial({ name: 'prop_words', alphaMap: map, transparent: true, depthWrite: false, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
     material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cell;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvAlphaMapUv = cell.xy + uv * cell.zw;'); };
     material.customProgramCacheKey = () => 'prop_words';
-    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, 0);
-    Object.assign(mesh, { name: 'prop_words', visible: false, frustumCulled: false, count: 0, receiveShadow: true }); mesh.userData.treeLod = mesh.userData.tinted = true; group.add(mesh);
+    const mesh = copies(new THREE.PlaneGeometry(1, 1), material, true);
+    Object.assign(mesh, { name: 'prop_words', visible: false, frustumCulled: false, receiveShadow: true }); mesh.userData.treeLod = true; group.add(mesh);
     return { sheet, mesh };
   }
   /** Writes on the signs and plates near the eye. */
@@ -91,10 +98,10 @@ export function createProps(app) {
     return out.setIndex([...keep, ...soil.index.map(i => old + i)]);
   }
   function poolOf(o, name) {
-    const mesh = new THREE.InstancedMesh(o.geometry, o.material, 0); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false; mesh.count = 0;
+    const mesh = copies(o.geometry, o.material, /^kit_(gloss|petal)$/.test(o.material.name)); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false;
     o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, tall = b.max.y > 0.1, big = b.max.y > 1.25; // a cover in the road throws no shadow, a hydrant one near the eye alone
     mesh.castShadow = name.endsWith('0') ? tall : name.endsWith('1') && big; mesh.receiveShadow = true; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
-    mesh.userData.tinted = /^kit_(gloss|petal)$/.test(o.material.name); group.add(mesh); return mesh;
+    group.add(mesh); return mesh;
   }
   /** The lit glass of one of the kit's signals. */
   function litIn(g) {
@@ -121,7 +128,7 @@ export function createProps(app) {
 
   /** A square before it is dressed: its walls for the walker and its lamps' glass go into it. */
   function dress(root) {
-    if (kinds) heads.set(root, headsIn(root));
+    heads.set(root, headsIn(root)); // also without the kit
     const list = root.userData.propList; if (!list || !kinds) return;
     const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
     for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];
@@ -164,7 +171,9 @@ export function createProps(app) {
     }
     write(cp, bands);
   }
-  /** Compiled before the first picture of the place. */
+  /** The kit's shaders, made while a film plays (compile.js `how`). Its meshes need not be in the scene, nor show. */
+  const compile = async how => { await asked; if (kinds) await compileGently(app.renderer, group, app.camera, app.scene, { into: app.look.drawTarget, ...how }); };
+  /** What is still to compile, before the first picture of the place. */
   const ready = () => kinds ? compileReady(app.renderer, group, app.camera, app.scene, { into: app.look.drawTarget }) : null;
   /** The plants of the day that is shown, in summer when the visitor has the seasons off. */
   function dated() {
@@ -173,5 +182,5 @@ export function createProps(app) {
   }
   dated(); app.on('sun', dated); app.on('season', dated);
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
-  return { load, dress, visit, ready, get boxes() { return boxes; }, get count() { return all.length; } };
+  return { load, dress, visit, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }
