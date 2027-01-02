@@ -6,7 +6,6 @@ import { markerAt } from './nav-math.js';
 
 const NEAR_M = 9;   // this near the marker goes: the door, the stairs, are in front of the walker
 const UP_M = 3.2;   // over the ground
-const NAME_PX = 54; // the name and the distance stand this high over the foot
 
 export function createMarker(app) {
   const root = document.createElement('div'); root.className = 'nav-marker'; root.hidden = true; root.setAttribute('aria-hidden', 'true');
@@ -15,13 +14,12 @@ export function createMarker(app) {
   const name = root.querySelector('.nav-marker-name'), far = root.querySelector('.nav-marker-far');
   const v = new THREE.Vector3(), ahead = new THREE.Vector3();
   let shown = '', room = { left: 28, right: 28 }, looked = -Infinity;
-  /** How much of each side the open cards take: the search or the directions on the left, and what stands at the top with the small map under it. */
+  /** What is open: the search or the directions on the left, and the boxes at the top with the small map under them. */
   function sides(w, h) {
     const now = performance.now(); if (now - looked < 500) return; looked = now;
     const box = sel => document.querySelector(sel)?.getBoundingClientRect(), onLeft = r => w > 700 && r?.height && r.left < 200 ? r.right + 28 : 28;
-    const high = [...document.querySelectorAll('.out-top>:not([hidden]),.hud-map,.hud-map-close')].map(el => el.getBoundingClientRect()).filter(r => r.height && r.top < h / 2);
-    const under = near => Math.max(120, ...high.filter(near).map(r => r.bottom + NAME_PX));
-    room = { left: Math.max(onLeft(box('#top')), onLeft(box('.way'))), right: 28, topLeft: under(r => r.left < 200), topRight: under(r => r.right > w - 200) };
+    const boxes = [...document.querySelectorAll('.out-top>:not([hidden]),.hud-map,.hud-map-close')].map(el => el.getBoundingClientRect()).filter(r => r.height && r.top < h / 2).sort((a, b) => a.top - b.top);
+    room = { left: Math.max(onLeft(box('#top')), onLeft(box('.way'))), right: 28, boxes };
   }
 
   /** Stand at (x, y, z) with its name and how far it is; `metres` from the walker, over the ground. */
