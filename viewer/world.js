@@ -813,7 +813,7 @@ export function createWorld(app, prepare, release = () => {}) {
     return guest ? null : scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); c.layers.enableAll(); return told(onLevel(c, top + 500)); }, skyTop());
   }
 
-  const PICK_M = 8000, PICK_MS = 15000; // how far a pick sees; the longest that an exact one waits for the tiles of what it meets
+  const PICK_M = 8000; // how far a pick sees
   function rayAt(clientX, clientY) {
     const r = app.canvas.getBoundingClientRect(), caster = new THREE.Raycaster(); caster.firstHitOnly = true; caster.layers.enableAll(); // the parts of a page are met too (parts.js)
     caster.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera); return caster;
@@ -829,22 +829,6 @@ export function createWorld(app, prepare, release = () => {}) {
     return { point: low.point, normal, distance: low.distance, object: low.object, rough: true };
   }
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
-  /**
-   * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over
-   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`, and null in a town.
-   */
-  async function pickExact(clientX, clientY) {
-    const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token, on = (f, hit) => f(hit.point.x, hit.point.z);
-    // the last level where all tiles over the spot are in: another tile of its square is still to come, none over this spot
-    const meet = () => { const hit = firstOn(caster); return hit?.rough && on(isReady, hit) ? raycast(caster.ray.origin, caster.ray.direction, PICK_M) : hit; };
-    let hit = meet();
-    while (hit && !on(isLoaded, hit) && performance.now() < end) {
-      on(prioritize, hit); while (!on(isLoaded, hit) && performance.now() < end) await sleep(50);
-      if (my !== token) return null;
-      hit = meet();
-    }
-    return !hit || on(isReady, hit) ? hit : guest ? null : { ...hit, rough: true }; // in a town only the plain ground stands there, and a roof may come over it
-  }
 
   // ---- capsule against walls (walk mode) ----
   const _seg = new THREE.Line3(), _box = new THREE.Box3(), _lbox = new THREE.Box3(), _inv = new THREE.Matrix4();
@@ -1032,7 +1016,7 @@ export function createWorld(app, prepare, release = () => {}) {
     load, loadAll, startIn,
     /** Bytes of the full versions that lite leaves out: `loadAll` brings them. */
     get fuller() { return tiles.reduce((s, t) => s + (t.full?.bytes ?? 0), 0); },
-    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
+    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pushOut, warm, unbuiltOver,
     /**
      * The `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked for and not
      * in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.

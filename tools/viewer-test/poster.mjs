@@ -55,7 +55,7 @@ try {
       app.flyTo(app.arrivalPose(), { duration: 0 });
       if (day) { if (!app.season) throw new Error('the trees do not follow the date'); const d = new Date(app.time.date); d.setMonth(...day); app.setTime(d); }
       // the card stays in the page (it hides the chrome round the view) but not in the picture
-      const st = document.createElement('style'); st.textContent = '#welcome,#load,#toast,#info-dock{visibility:hidden!important}'; document.head.append(st);
+      const st = document.createElement('style'); st.textContent = '#welcome,#load,#toast,#menu-call,#credit{visibility:hidden!important}'; document.head.append(st);
       app.invalidate(true);
     }, day);
     // the near trees grow for the day, and come in over some frames

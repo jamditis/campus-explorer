@@ -367,7 +367,7 @@ test('a phone too brings what the film shows, round the camera and round what it
   } finally { c.close(); }
 });
 
-test('a pick meets what stands where the full tiles are not in, and an exact one brings them first', async () => {
+test('a pick meets what stands where the full tiles are not in', async () => {
   const S0 = S, tiles = Array.from({ length: 12 }, (_, i) => ({ file: `t_${i}_0.glb`, center: [i * S0, 0] })), files = {}; // a wall 4 m high in each square, 0.4 m nearer in the last level
   for (const t of tiles) files[t.file] = glb({ parts: [{ name: 'Wall', at: [t.center[0], 2, 0], size: [1, 4, 40] }] });
   const c = await campus({ profile: 'full', tiles, files, levels: levelsOf(tiles, files, (k, t, name) => glb({ parts: [{ name, at: [t.center[0], 2, 0], size: [1 + k * 0.8 / 3, 4, 40] }] })) }), { app, world } = c;
@@ -375,33 +375,7 @@ test('a pick meets what stands where the full tiles are not in, and an exact one
     await until(() => settledNow(world)); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(8.5 * S0, 2, 0); app.camera.lookAt(9 * S0, 2, 0); app.camera.updateMatrixWorld();
     assert.equal(world.groundAt(9 * S0, 0), null); assert.ok(Math.abs(world.roughGroundAt(9 * S0, 0) - 4) < 1e-6); assert.equal(world.roughGroundAt(9 * S0 + 20, 0), null); assert.equal(world.roughGroundAt(0, 0), null, 'the full tile is in');
     const seen = world.pick(100, 50); assert.ok(seen.rough); assert.ok(Math.abs(seen.point.x - (9 * S0 - 0.9)) < 1e-3, `${seen.point.x}`); assert.ok(seen.normal.x < -0.99);
-    const g = gate('t_9_0.glb'), exact = world.pickExact(100, 50); await until(() => g.asked); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld(); g.open(); // the visitor turns while it waits
-    const hit = await exact; assert.ok(!hit.rough); assert.ok(Math.abs(hit.point.x - (9 * S0 - 0.5)) < 1e-3, `${hit.point.x}`); assert.equal(hit.object.name, 'Wall');
-    app.camera.lookAt(8.5 * S0, 900, 0.1); app.camera.updateMatrixWorld(); assert.equal(await world.pickExact(100, 50), null);
   } finally { c.close(); }
-});
-
-test('an exact pick by the edge of a square brings the next square too, where something may stand before what it met', async () => {
-  const S0 = S, edge = 8.5 * S0, tiles = Array.from({ length: 12 }, (_, i) => ({ file: `t_${i}_0.glb`, center: [i * S0, 0] })), files = {}, front = { 8: [0.2, -0.1], 9: [0.05, 0.5] }; // metres past the edge: the full wall, and that of the last level
-  const wall = (i, name, last) => glb({ parts: [{ name, at: [(front[i] ? edge + front[i][last] : i * S0) + 0.5, 2, 0], size: [1, 4, 40] }] }); tiles.forEach((t, i) => { files[t.file] = wall(i, 'Wall', 0); });
-  const c = await campus({ profile: 'full', tiles, files, levels: levelsOf(tiles, files, (k, t, name) => wall(tiles.indexOf(t), name, 1)) }), { app, world } = c;
-  try {
-    await until(() => settledNow(world)); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(8 * S0, 2, 0); app.camera.lookAt(9 * S0, 2, 0); app.camera.updateMatrixWorld();
-    const seen = world.pick(100, 50); assert.ok(seen.rough && Math.abs(seen.point.x - (edge - 0.1)) < 1e-3, `${seen.point.x - edge}`);
-    const g = gate('t_9_0.glb'); let told = false; const exact = world.pickExact(100, 50).finally(() => { told = true; }); await until(() => world.tiles[8].root && g.asked); await new Promise(f => setTimeout(f, 200)); assert.ok(!told, 'it waits for the next square'); g.open();
-    const hit = await exact; assert.ok(!hit.rough && world.isReady(hit.point.x, hit.point.z)); assert.ok(Math.abs(hit.point.x - (edge + 0.05)) < 1e-3, `${hit.point.x - edge}`);
-  } finally { c.close(); }
-});
-
-test('an exact pick of a square whose tile never comes gives what stands there', async () => {
-  const set = desk(3, { whole: true }), was = console.error; console.error = () => {}; set.files['t_1_0.glb'] = ''; const c = await campus({ ...set, wait: false }), { app, world } = c;
-  try {
-    await until(() => outlined(world) && world.tiles[1].fails); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(0, 2, 20); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld();
-    world.tiles[1].fails = 3; const hit = await world.pickExact(100, 50); assert.ok(hit); // both squares' walls stand at the origin in this set
-    for (const ready of [true, false]) { // a town: what stands there is measured, the plain ground of a square that does not come is not
-      const ground = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 1)); ground.updateMatrixWorld(); world.useGuest({ squares: { isReady: () => ready, isLoaded: () => true, prioritize() {} } }); world.addSolid(ground); assert.equal(Boolean(await world.pickExact(100, 50)), ready);
-    }
-  } finally { console.error = was; c.close(); }
 });
 
 // ---- the choice on the start card (world.load `place`) ----
