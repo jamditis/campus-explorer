@@ -14,7 +14,7 @@ const stand = {
   navigator: { userAgent: '', platform: '', maxTouchPoints: 0, geolocation: { watchPosition(f) { on = f; return 1; }, clearWatch() { on = null; } } }, fetch: url => { asked.push(url); throw new Error('no request'); },
 };
 for (const [k, value] of Object.entries(stand)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
-const { createFollow } = await import('../viewer/follow.js');
+const { createFollow } = await import('../viewer/follow.js'); const { createViewOwner } = await import('../viewer/view-owner.js');
 
 const CAMPUS = { min: { x: -460, z: -1520 }, max: { x: 590, z: 470 } }, TOWN = { min: { x: -720, z: 6480 }, max: { x: 560, z: 7600 } };
 /** A page on foot in `place` (null: the campus), on flat open ground. */
@@ -24,7 +24,7 @@ function page(place = null) {
   const app = {
     route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips, out: { add() {}, show() {} },
     landing: { bring: () => app.route.loadGraph(), stands: () => true, passes: () => false, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
-    world: { isReady: () => true, groundsAt: () => [40], groundAt: (x, z, from = Infinity) => app.world.groundsAt(x, z).find(y => y <= from) ?? null, topAt: () => null, raycast: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
+    world: { isReady: () => true, groundsAt: () => [40], groundAt: (x, z, from = Infinity) => app.world.groundsAt(x, z).find(y => y <= from) ?? null, topAt: () => null, raycast: () => null }, view: createViewOwner(), toast() {}, invalidate() {},
     player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z, y, { outside } = {}) { const to = await outside?.() ?? { x, z }; this.position.set(to.x, 40, to.z); return true; } },
     on(k, f) { (heard.get(k) ?? heard.set(k, []).get(k)).push(f); }, emit(k, d = {}) { for (const f of heard.get(k) ?? []) f(d); },
     async setMode(mode, { put }) { app.state.mode = mode; await put(); },
@@ -60,10 +60,10 @@ test('a second press on My location on the way down ends it', async () => {
 });
 
 test('a tour that starts on the way down to the ground keeps the view', async () => {
-  for (const [owner, active] of [[null, true], ['tour', false]]) {
-    const { app } = page(), taken = []; app.state.mode = 'orbit'; Object.assign(app.view, { owner: null, take: name => taken.push(name) });
-    app.setMode = async mode => { app.state.mode = mode; app.view.owner = owner; };
-    await app.follow.start(); assert.deepEqual([app.follow.active, taken], [active, active ? ['follow'] : []]);
+  for (const [starts, active] of [[false, true], [true, false]]) {
+    const { app } = page(); app.state.mode = 'orbit'; app.view.define('tour', { stop() {}, mode: 'orbit' });
+    app.setMode = async mode => { app.view.mode(mode); app.state.mode = mode; if (starts) app.view.take('tour'); };
+    await app.follow.start(); assert.deepEqual([app.follow.active, app.view.owner], [active, active ? 'follow' : 'tour']);
   }
 });
 
@@ -128,4 +128,18 @@ test('in both places the view is private from the first fix until it moves on, a
   }
   const { app, fix, go } = page(); await app.follow.start(); await fix(-21, 7385); await go.onclick(); app.follow.stop();
   assert.ok(app.follow.private, 'after the trip the view is at the visitor\'s spot before a fix there'); app.emit('fly'); assert.equal(app.follow.private, false);
+});
+
+test('another view chosen while the iPhone asks for motion access ends the start, also when the visitor comes back from it', async () => {
+  const granted = async during => {
+    const { app, settle } = page(), go = async mode => { app.view.mode(mode); app.state.mode = mode; }; app.state.mode = 'orbit'; app.setMode = go; app.view.define('tour', { stop() {}, mode: 'orbit' });
+    let answer; globalThis.DeviceOrientationEvent = window.DeviceOrientationEvent = { requestPermission: () => new Promise(r => { answer = r; }) };
+    try { const started = app.follow.start(); during(app, go); answer('granted'); await started; await settle(); } finally { delete globalThis.DeviceOrientationEvent; delete window.DeviceOrientationEvent; }
+    return [app.state.mode, app.follow.active, on !== null, app.view.owner];
+  };
+  assert.deepEqual(await granted((app, go) => go('fly')), ['fly', false, false, null]);
+  assert.deepEqual(await granted((app, go) => { go('fly'); go('orbit'); }), ['orbit', false, false, null]);
+  assert.deepEqual(await granted(app => app.view.take('tour')), ['orbit', false, false, 'tour']);
+  assert.deepEqual(await granted(app => { app.view.take('tour'); app.view.release('tour'); }), ['orbit', false, false, null]);
+  assert.deepEqual(await granted(() => {}), ['walk', true, true, 'follow']);
 });

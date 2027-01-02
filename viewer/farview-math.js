@@ -23,6 +23,12 @@ export const FAR_OPEN = [0.06, 0.08, 0.04];
 export const FAR_BUILT = [0.13, 0.125, 0.115];
 export const FAR_WATER = [0.02, 0.03, 0.035];
 /**
+ * The land round a town that is modelled: over `reach` metres from the camera its lawn takes FAR_BUILT on the share that the land
+ * cover map calls built up, in patches of `cell` metres (about a house), whose tones differ by `vary`. Near the camera the houses
+ * are bodies. Mirrored in look.js. Where each patch lies is UNVERIFIED, how many there are is the map's.
+ */
+export const SUBURB = { reach: [450, 900], cell: 14, vary: 0.5 };
+/**
  * The model's own ground and the skirt end in a square of 4 km; there the far ground has their tone (LAND_BASE and
  * LAND_LIFT with a suburb's grey: `open`, `built`) and goes over to its own over `reach` metres from the campus. Without
  * it the square lay on the plain as a brighter lawn with a sharp edge, in every view from the air.

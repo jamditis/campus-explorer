@@ -1,5 +1,5 @@
 {
- "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. A card needs a reason that matters in history, in culture or to this place, and `what` says it first; a private story is no reason. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
  "sets": [
   {
    "id": "story",
@@ -66,6 +66,21 @@
    "id": "nurse",
    "name": "Nurse",
    "icon": "M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"
+  },
+  {
+   "id": "mascot",
+   "name": "Mascot",
+   "icon": "M2.2 11.5a2 2.6 0 1 0 4 0a2 2.6 0 1 0 -4 0ZM6.9 6.6a2.1 2.9 0 1 0 4.2 0a2.1 2.9 0 1 0 -4.2 0ZM12.9 6.6a2.1 2.9 0 1 0 4.2 0a2.1 2.9 0 1 0 -4.2 0ZM17.8 11.5a2 2.6 0 1 0 4 0a2 2.6 0 1 0 -4 0ZM12 11.5c3 0 6 4 6 6.8 0 2.2-1.8 3.2-3.4 2.9-1.8-.4-3.4-.4-5.2 0-1.6.3-3.4-.7-3.4-2.9 0-2.8 3-6.8 6-6.8Z"
+  },
+  {
+   "id": "puzzle",
+   "name": "Puzzles",
+   "icon": "M2 2H22V22H2ZM4 4V9H9V4ZM15 4V9H20V4ZM10 10V14H14V10ZM15 10V14H20V10ZM4 15V20H9V15ZM10 15V20H14V15Z"
+  },
+  {
+   "id": "theater",
+   "name": "Theater",
+   "icon": "M4 2.5C9 4.5 15 4.5 20 2.5V11C20 17 16 20.8 12 22 8 20.8 4 17 4 11ZM6.8 10C7.8 8 9.8 8 10.6 10ZM13.4 10C14.2 8 16.2 8 17.2 10ZM7.3 13H16.7C16.2 16.5 14.2 18 12 18S7.8 16.5 7.3 13Z"
   }
  ],
  "cards": [
@@ -664,7 +679,7 @@
    "place": "Bloomfield",
    "year": "2021",
    "title": "Connie Chung",
-   "what": "This rest stop on the Parkway has the name of a TV news reporter, Connie Chung.",
+   "what": "Connie Chung was the first woman to co-anchor the CBS Evening News. This rest stop has her name.",
    "kind": "news",
    "of": "New Jersey",
    "picture": {
@@ -679,35 +694,35 @@
    },
    "facts": [
     [
-     "TV news job",
-     "CBS co-anchor, 1993"
+     "CBS co-anchor",
+     "1993–1995"
     ],
     [
-     "Joined Hall of Fame",
-     "2013"
+     "N.J. Hall of Fame",
+     "Class of 2016"
     ],
     [
      "Drivers going",
      "South"
     ]
    ],
-   "text": "This stop was once Brookdale South. In 2021, New Jersey named nine rest stops for Hall of Fame members. Connie Chung reported national TV news. She became the first woman to co-anchor the CBS Evening News. She was also the first Asian American to anchor a major American newscast.",
+   "text": "Chung read the evening news with Dan Rather. No Asian American had anchored a major American newscast before her. As a young reporter, she got an interview with President Nixon during the Watergate scandal. This rest stop was once Brookdale South. In 2021, New Jersey named nine stops on the Parkway for members of its Hall of Fame.",
    "sources": [
     {
      "name": "N.J. Hall of Fame",
-     "url": "https://njhalloffame.org/hall-of-famers/2013-inductees/connie-chung/"
+     "url": "https://njhof.org/hall-of-famers/2013-inductees/connie-chung/"
     },
     {
      "name": "NBC",
      "url": "https://www.nbcnewyork.com/news/local/9-garden-state-parkway-service-areas-to-be-renamed-after-nj-icons-hall-of-famers/3179128/"
     },
     {
-     "name": "Montclair Local",
-     "url": "https://montclairlocal.news/2023/08/connie-chung-service-area-is-officially-open/"
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Connie_Chung"
     },
     {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Garden_State_Parkway"
+     "name": "Montclair Local",
+     "url": "https://montclairlocal.news/2023/08/connie-chung-service-area-is-officially-open/"
     }
    ]
   },
@@ -763,6 +778,155 @@
     {
      "name": "Postal Service",
      "url": "https://about.usps.com/who/profile/history/women-stamp-subjects.htm"
+    }
+   ]
+  },
+  {
+   "id": "pebbles",
+   "set": "story",
+   "room": "montclair_hall_bench",
+   "number": "14",
+   "place": "Montclair",
+   "year": "2022",
+   "title": "Pebbles",
+   "what": "People on this campus love a small dog named Pebbles. The university calls her its pupscot.",
+   "kind": "mascot",
+   "of": "Montclair State",
+   "picture": {
+    "file": "pebbles.webp",
+    "sha256": "9f30e3302ec85db8ca746522943c4ae9a6c5f0da8f77e6c679a2cae3dd47d1bd",
+    "alt": "A black bench beside a path. A small red knit sweater lies on the seat. A yellow tennis ball and a bowl of water are on the ground in front of it.",
+    "title": "A 3D model of a bench on the campus",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
+    "changes": "We made up the things on the bench and the ground."
+   },
+   "facts": [
+    [
+     "Born",
+     "November 1, 2022"
+    ],
+    [
+     "Kind of dog",
+     "Mini labradoodle"
+    ],
+    [
+     "In her photo",
+     "A red knit sweater"
+    ]
+   ],
+   "text": "Pupscot is a mix of two words: pup and mascot. Pebbles is tiny, but people notice her at once. She has a lot of energy, and she likes a crowd. The university shows her on its website in a red knit sweater. We left one like it on this bench, with a ball and a bowl of water, in case she comes by.",
+   "sources": [
+    {
+     "name": "Montclair State University",
+     "url": "https://www.montclair.edu/campus-life/you-belong/our-mascots"
+    }
+   ]
+  },
+  {
+   "id": "eugene-maleska",
+   "set": "story",
+   "room": "montclair_plaza_table",
+   "number": "15",
+   "place": "Montclair",
+   "year": "1916–1993",
+   "title": "Eugene Maleska",
+   "what": "Montclair State alum Eugene Maleska ran the New York Times crossword for 16 years.",
+   "kind": "puzzle",
+   "of": "Montclair State",
+   "picture": {
+    "file": "eugene-maleska.webp",
+    "sha256": "88471fdca1b91c563d860b83d20a445e607e712b6753df9eff1684d141a04a26",
+    "alt": "A newspaper page with a crossword that is half done. A yellow pencil lies on it.",
+    "title": "A 3D model of a table on the campus",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
+    "changes": "We drew this puzzle ourselves."
+   },
+   "facts": [
+    [
+     "Class of",
+     "1937"
+    ],
+    [
+     "Times crossword editor",
+     "1977–1993"
+    ],
+    [
+     "Has his name",
+     "A school in the Bronx"
+    ]
+   ],
+   "text": "The Times crossword began in 1942. Many people see it as the top crossword in the country. Maleska was its third editor. People sent in puzzles, and he chose which ones to print: more than 7,000 in all. The Times had already printed dozens of his own. But his start was hard. Another paper turned down his first forty. Its editors thought he had copied the clues.",
+   "sources": [
+    {
+     "name": "Encyclopedia.com",
+     "url": "https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/maleska-eugene-thomas"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Eugene_T._Maleska"
+    },
+    {
+     "name": "Wikipedia, New York Times crossword",
+     "url": "https://en.wikipedia.org/wiki/The_New_York_Times_crossword"
+    }
+   ]
+  },
+  {
+   "id": "amphitheater",
+   "set": "story",
+   "room": "montclair_amphitheater_row",
+   "number": "16",
+   "place": "Montclair",
+   "year": "1930s",
+   "title": "The Amphitheater",
+   "what": "Two thousand people can sit here. Workers built these rows into the hill in the 1930s.",
+   "kind": "theater",
+   "of": "Montclair State",
+   "picture": {
+    "file": "amphitheater.webp",
+    "sha256": "d014dc27c36201611c40c1b9f2747de2ca974910524517760a0fedf3d85e4467",
+    "alt": "Long curved rows of stone and grass go up a hill. Trees stand at the top.",
+    "title": "A 3D model of the amphitheater",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
+    "changes": "We made it from photos, maps and measurements."
+   },
+   "facts": [
+    [
+     "Builder",
+     "Works Progress Administration"
+    ],
+    [
+     "Seats",
+     "2,000"
+    ],
+    [
+     "Started",
+     "1935"
+    ]
+   ],
+   "text": "In the hard years of the 1930s, many people had no jobs. A government program, the Works Progress Administration, paid them to build things for everyone. Its workers made this outdoor theater for a college that trained teachers. A photo from 1936 shows the building work. The first stage was grass, with a tree in the middle. Later, the university laid a stage of bluestone. Shows, festivals and classes still happen here.",
+   "sources": [
+    {
+     "name": "Living New Deal",
+     "url": "https://livingnewdeal.org/sites/montclair-state-university-amphitheater-montclair-nj/"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Works_Progress_Administration"
+    },
+    {
+     "name": "Stone World, 2005",
+     "url": "https://stoneworld.com/articles/84001-stone-trimmings-enhance-theater-design"
+    },
+    {
+     "name": "Montclair State University",
+     "url": "https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-and-venue-rentals/college-arts-venue-listing"
     }
    ]
   }

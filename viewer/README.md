@@ -59,7 +59,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/loan.js` | The points of a town square leave the page of a phone while the graphics chip has them, and come back from the same file |
 | `viewer/town-squares.js` | Pure: which squares of Bloomfield are in, which comes next, and the lines that bring them, with their waits after a failure |
 | `viewer/bloomfield.js`, `bloomfield-math.js`, `town-trains.js` (pure), `bloomfield.json`, `bloomfield-trains.json`, `models/bloomfield/` | Bloomfield: from the pictures in the menu, the start card or the search; squares of the map, those round the visitor first; NJ Transit's trains of the day at its two stations |
-| `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
+| `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings and the places outdoors with things on them in both places: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
 | `viewer/cards.js`, `cards-math.js`, `chime-math.js` (pure), `card-art.js`, `card-held.js`, `card-view.js`, `card-stack.js`, `card-type.js`, `cards.json`, `card-type.json`, `models/kit/cards/`, `models/kit/fonts/` | The cards that lie in the small rooms: the pick-up, the card in front of the eye (`card-held.js` draws it, in the hand of the visitor's character, `models/walkers/hand-*.glb`, `card-view.js` has its text and buttons), the pile of the found ones, the type (`tools/kit/fonts.py`), glint, hum and chime; the found ids are kept on the device (`campus-cards`) |
 | `viewer/props.js`, `props-math.js` (pure), `kit.json`, `models/kit/` | The street kit: lamps, benches, signs, parked cars, poles, bushes, drawn as instances where a square's `propList` says; made by `tools/kit/` |
 | `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
@@ -85,10 +85,12 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
 | `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |
 | `viewer/farview-math.js` | Pure. Where the far view's maps lie in the viewer frame, how a cover share becomes crowns, and the far ground's colours |
+| `viewer/house-windows.js` | Lays the grid of windows (`house-math.js`) on a mesh of bare walls, for the wall's shader: the campus's far houses and the land past Bloomfield |
 | `viewer/crest.svg` | The university's crest: the icon file of montclair.edu, unchanged (README.md "Licence"). Never redrawn or recoloured |
 | `viewer/sky-math.js` | Pure. Sidereal time, star coordinates to the local horizon, the moon's position and phase, star colour |
 | `viewer/pose-math.js` | Pure. Where a move to a place ends: target on the ground, camera above the ground or roof under it |
 | `viewer/flight-math.js` | Pure. The soft flight limit around the campus |
+| `viewer/tree-chart-math.js` | Pure. The chart of the trees that are drawn: where leaves lie, and where the ground needs no painted crowns |
 | `viewer/trees-math.js` | Pure. What a tile's file says of a tree as one record; far-field trees grouped in ground cells |
 | `viewer/pick-math.js` | Pure. How far past the edges of the picture a pick of trees looks, more the way the camera turns, and until when it holds |
 | `viewer/tuft-math.js` | Pure. The grass tufts near the camera: each at a place of its own in the world, what is known of the ground there |

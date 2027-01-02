@@ -15,7 +15,9 @@ export function createSquares(list, off, now = () => performance.now()) {
   const within = (x, z, r) => list.filter(s => !s.wide && off(s, x, z) <= r), under = (x, z) => within(x, z, 0).map(s => all.get(s)), ready = s => s.state === 'ready', given = s => !s.stands && s.fails >= SETTLE_FAILS, tell = () => { for (const look of [...waits]) look(); };
   return {
     isReady: (x, z) => under(x, z).every(ready), isLoaded: (x, z) => under(x, z).every(s => ready(s) || given(s)),
-    prioritize(x, z) { const out = under(x, z).filter(s => !ready(s)); if (!out.length) return; asks++; for (const s of out) Object.assign(s, { asked: asks, want }); wake(); },
+    prioritize(x, z) { this.inTurn([[x, z]]); },
+    /** The same for many spots [x, z], the first of them first. They are all asked for before the first line takes one, so the last ones do not fill the lines. */
+    inTurn(spots) { let any = false; for (const [x, z] of [...spots].reverse()) { const out = under(x, z).filter(s => !ready(s)); if (!out.length) continue; any = true; asks++; for (const s of out) Object.assign(s, { asked: asks, want }); } if (any) wake(); },
     /**
      * The square under a spot, and those within `r` metres that are out, the nearest first, each tried at once: a promise of true when they are ready (or given up, where only plain ground stands), of false when the one under
      * the spot does not come: it fails while the device is `offline()`, or TRIES times where it is out. One beside the spot that does not come, or never came, holds nobody up. Null when the town is left (`end`).

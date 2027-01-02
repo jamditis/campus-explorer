@@ -7,7 +7,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d3dc;overscroll-behavior:none}
 #viewer,#canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
-#canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* what has the focus shows a ring only while Tab moves it (html.by-tab, viewer/ui.js), a text field always; the view, a dialog, the welcome card and the loading text never do */
+html{--ring:0px}html.by-tab{--ring:2px}:focus-visible{outline:var(--ring) solid var(--accent);outline-offset:-2px}:is(#welcome,#load-text,dialog):focus-visible{outline:0}
 #overlay{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(6px)}
 [hidden]{display:none!important}
@@ -19,7 +20,7 @@ select,input[type=search],input[type=date]{width:100%}
 button:hover:not(:disabled){border-color:#9aa0a6}
 button:disabled{opacity:.5;cursor:not-allowed}
 button.active,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(button,select,input,summary,a):focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}input:not([type=range],[type=checkbox]):focus-visible{outline-width:2px}
 input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
 .label,label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
 .row{display:flex;gap:4px}.row>*{flex:1;min-width:0}
@@ -51,7 +52,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .menu-head{display:flex;align-items:center;gap:4px}.menu-head>img{flex:none;width:42px;height:42px;margin-right:6px}
 #menu-now{flex:1;min-width:0}#menu-name{margin:0;font-size:17px;font-weight:650;line-height:1.2}
 #menu #do-weather{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0;padding:0;border:0;background:none;color:var(--muted);font-size:14px;text-align:left;white-space:nowrap}
-#do-weather span{overflow:hidden;text-overflow:ellipsis}#do-weather svg{flex:none;color:var(--accent)}#do-weather:hover span{color:var(--ink)}#do-weather:focus-visible{outline:0}#do-weather:focus-visible span{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+#do-weather span{overflow:hidden;text-overflow:ellipsis}#do-weather svg{flex:none;color:var(--accent)}#do-weather:hover span{color:var(--ink)}#do-weather:focus-visible{outline:0}#do-weather:focus-visible span{outline:var(--ring) solid var(--accent);outline-offset:3px;border-radius:4px}
 #menu .menu-head>.icon{width:44px;height:44px;border:0;background:none;color:var(--ink)}
 #menu-place{display:flex;gap:8px}
 #menu-place button{position:relative;flex:1;height:112px;padding:0;display:flex;align-items:flex-end;border:0;border-radius:10px;background:#565b60 center/cover no-repeat;color:#fff;text-align:left;overflow:hidden}
@@ -125,7 +126,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 .out>*{pointer-events:auto}
 /* dark, so the white words stay clear over a bright view, and the view stays one picture */
 :is(.nav,.tour-card,.hud-compass,.hud-scale,.msr-bar,.route-card){background:rgba(20,22,26,.88);color:#fff;border:0;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.28)}
-.out button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.out button:focus-visible{outline:var(--ring) solid #fff;outline-offset:-3px}
 :is(.nav,.tour-card) button{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
 :is(.nav,.tour-card,.follow-chip) button:hover{background:rgba(255,255,255,.14)}
 .out-bottom:has(>:not([hidden])){padding-top:8px}
@@ -147,7 +148,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 #sky button,#sky input:not([type=range]){min-height:44px;background:var(--key);border-color:var(--key-edge);color:var(--text);font-size:14px}
 #sky button:hover{border-color:var(--key-over)}
 #sky button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-text)}
-#sky :is(button,input):focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#sky :is(button,input):focus-visible{outline:var(--ring) solid var(--on);outline-offset:2px}#sky input:not([type=range]):focus-visible{outline-width:2px}
 #sky svg{flex:none;display:block}
 .sky-row{display:flex;gap:6px;margin-top:6px}
 .sky-row button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap}
@@ -160,7 +161,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 #sun-time::-webkit-slider-runnable-track{height:44px;background:none}#sun-time::-moz-range-track{height:44px;background:none}
 #sun-time::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;background:none;border:0;cursor:grab}
 #sun-time::-moz-range-thumb{width:44px;height:44px;background:none;border:0;cursor:grab}
-#sky #sun-time:focus-visible{outline:0}#sun-time:focus-visible~#sun-at>#sun-handle{outline:2px solid var(--on);outline-offset:2px}
+#sky #sun-time:focus-visible{outline:0}#sun-time:focus-visible~#sun-at>#sun-handle{outline:var(--ring) solid var(--on);outline-offset:2px}
 #sun-at{position:absolute;left:var(--x);top:0;pointer-events:none}
 #sun-readout{position:absolute;left:0;top:0;translate:-50%;height:20px;padding:0 7px;border-radius:5px;background:var(--tag);color:var(--tag-text);font-size:13px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #sun-handle{position:absolute;left:-20px;top:24px;width:40px;height:40px;box-sizing:border-box;display:grid;place-items:center;border:2px solid var(--knob-edge);border-radius:50%;background:var(--knob);color:#1c1d1f;box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -325,11 +326,12 @@ body.holding>:not(#viewer):not(#card-view):not(#toast):not(#say):not(dialog){vis
 #card-stack li{width:min(15rem,58vw);margin:-14px -20px;rotate:-3deg}#card-stack li:nth-child(3n+2){rotate:2.5deg}#card-stack li:nth-child(3n){rotate:-1deg;translate:0 8px}
 @media (max-width:640px){#card-stack ul:has(li:nth-child(3)){padding:24px 16px}#card-stack ul:has(li:nth-child(3)) li{width:45vw;margin:-14px -8px}}
 #card-stack li button{display:block;width:100%;padding:0;border:0;border-radius:6px;background:none;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.55);transition:translate .15s}
-#card-stack li:is(:hover,:focus-within){z-index:1}#card-stack li button:hover{translate:0 -6px}#card-stack li button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#card-stack li:is(:hover,:focus-within){z-index:1}#card-stack li button:hover{translate:0 -6px}#card-stack li button:focus-visible{outline:var(--ring) solid #fff;outline-offset:3px}
 #card-stack canvas{display:block;width:100%;height:auto;border-radius:6px}
 #card-stack>.icon{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;width:44px;height:44px;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){#card-stack li button{transition:none}}
 #card-view[inert] .card-tools{visibility:hidden}
+body.tapped :is(#card-view,#card-stack) button:focus-visible{outline:0}
 .card-tools{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:10px}.card-tools .icon{width:44px;height:44px;display:grid;place-items:center}
 @media (max-height:520px) and (orientation:landscape){
   #card-view{grid-template-columns:auto auto;place-content:center;gap:24px;padding:0}
@@ -366,7 +368,7 @@ body.shoot>:not(#viewer){display:none!important}
 .touch-btn{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;width:54px;height:54px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.78);background:rgba(20,22,26,.48);color:#fff;cursor:pointer}
 .touch-btn:hover{border-color:#fff}
 .touch-btn:active,.touch-btn.touch-held{background:var(--accent);border-color:#fff}
-.touch-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.touch-btn:focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}
 @media (max-height:520px) and (min-width:640px){.touch-buttons{bottom:calc(84px + env(safe-area-inset-bottom,0px));gap:8px}}
 @media (prefers-reduced-motion:no-preference){.touch-btn{transition:background-color .1s}}
 
@@ -377,7 +379,7 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .hud-compass{display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 16px 3px 6px;border-radius:999px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 .hud-compass:hover{background:rgba(20,22,26,.96)}
-.hud-map-view:focus-visible,.hud-map-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hud-map-view:focus-visible,.hud-map-close:focus-visible{outline:var(--ring) solid var(--accent);outline-offset:2px}
 .hud-dial{display:block;width:32px;height:32px;flex:none}
 .hud-dial svg{display:block;width:100%;height:100%}
 .hud-dial-ring{fill:#fff;stroke:var(--line);stroke-width:1.5}
@@ -437,7 +439,7 @@ body.shoot>:not(#viewer){display:none!important}
 .lbl-room .lbl-stem{height:4px}
 .lbl:hover .lbl-text{border-color:#9aa0a6}
 .lbl:focus-visible{outline:none}
-.lbl:focus-visible .lbl-text{outline:2px solid var(--accent);outline-offset:2px}
+.lbl:focus-visible .lbl-text{outline:var(--ring) solid var(--accent);outline-offset:2px}
 .lbl.lbl-on{z-index:2}
 .lbl.lbl-on .lbl-text{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
 .lbl.lbl-on .lbl-stem{background:var(--accent)}
@@ -549,7 +551,7 @@ body.cinema{cursor:none}
 :is(.ride-board,#ride-near) kbd{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:5px;background:#fff;color:#181615;box-shadow:0 2px 0 rgba(255,255,255,.45);font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button.ride-board:hover{background:#181615;border-color:#fff}
 p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font-weight:400;font-size:14px;white-space:normal;pointer-events:none;cursor:default}
-.ride-board:focus-visible,.ride-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ride-board:focus-visible,.ride-button:focus-visible{outline:var(--ring) solid #fff;outline-offset:2px}
 .ride-board[hidden],body:has(#card-near:not([hidden])) :is(#ride-board,#ride-near){display:none} /* a card at hand comes before a train at the platform */
 body:has(#card-near:not([hidden])) #ride-next{margin-bottom:64px} /* when the next train comes stands over "Pick up" */
 @media (hover:none),(pointer:coarse){

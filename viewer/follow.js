@@ -170,6 +170,7 @@ export function createFollow(app) {
     if (active || starting) return;
     if (!('geolocation' in navigator)) { app.toast('No location in this browser'); return; }
     const my = ++gen; starting = true;
+    app.view.take('follow'); // before the prompt: whatever takes the view while it is open, or another mode, ends the start (stop)
     try {
       // iOS asks for motion access only from a tap, so this comes before anything else awaits
       const ask = window.DeviceOrientationEvent?.requestPermission;
@@ -178,7 +179,7 @@ export function createFollow(app) {
         catch { /* not from a tap, or refused */ }
       }
       if (my === gen && app.state.mode !== 'walk') { // from above or in flight: down to the ground first
-        await app.setMode('walk');
+        app.view.release('follow'); await app.setMode('walk'); // the visitor's own way down: its landing is theirs
         if (my === gen && app.view.owner !== null) gen++; // the tour or the film started on the way down: it keeps the view
       }
       if (my === gen && app.state.mode === 'walk') app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
@@ -206,12 +207,13 @@ export function createFollow(app) {
 
   /** The visitor's own press, in the menu or on what stands on the view. */
   const toggle = () => { trip++; return active || starting ? stop() : start(); };
+  app.on('player:walks', () => { if (active || starting) toggle(); }); // the visitor walks on from where they stand
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
   app.on('fly', () => { if (!active && shown === here()) shown = null; });
   // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
   // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
-  // way), so input on the view leaves it running (userDriven)
+  // way), so a drag on the view leaves it running (userDriven)
   app.view.define('follow', { stop: () => { if (active || starting) stop(); }, mode: 'walk', userDriven: true });
 
   app.on('frame', ({ dt }) => {

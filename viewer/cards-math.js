@@ -5,10 +5,26 @@
 export const KEY = 'campus-cards';
 /** Metres from a card to the walker's eye at which it can be picked up, when they look its way; and the cosine of how far it may be from the middle of the view. */
 export const FOUND_AT = 1.8, FACING = 0.6;
-/** Metres within which a card that lies there is heard, and within which it glints: little more than a room, so that they help only who is there. */
-export const HEARD_AT = 5, GLINT_AT = 6;
-/** A glint crosses a card in `GLINT` seconds, once in `EVERY`. */
+/** Metres from a walker's eye within which a card that lies in sight is noticed (a spark over it, and the character's head turns to it), within which it is heard, and within which light runs over it in place of the spark. */
+export const NOTICED_AT = 12, HEARD_AT = 5, GLINT_AT = 3;
+/** Metres over a card, so that a line to it meets one that lies flat. */
+export const RAISED = 0.06;
+/**
+ * The line that says whether a walker sees the card at `at` from `eye` (both { x, y, z }): { from, dir, far }. It runs from the card to the eye, because to a walker
+ * a bench is one solid box up to the top of its back, and a ray that begins in a box leaves it freely.
+ */
+export function sightLine(at, eye) {
+  const from = { x: at.x, y: at.y + RAISED, z: at.z }, d = [eye.x - from.x, eye.y - from.y, eye.z - from.z], far = Math.hypot(...d) || 1;
+  return { from, dir: { x: d[0] / far, y: d[1] / far, z: d[2] / far }, far };
+}
+/** A glint lasts `GLINT` seconds, once in `EVERY`. */
 export const GLINT = 1.8, EVERY = 6;
+/** The spark's width on the screen at any distance, in CSS pixels: a card 12 m away is 6 high on a phone. And its strength with reduced motion, when it stands still. */
+export const SPARK_PX = 30, SPARK_CALM = 0.6;
+/** How strong the spark is where the glint is `k` of its way (glintAt): it comes and goes softly. */
+export const sparkAt = k => (k === null ? 0 : Math.sin(Math.PI * k));
+/** A sprite's scale, without sizeAttenuation, that is `px` wide on a view `high` CSS pixels high with a lens of `fov` degrees. */
+export const sparkScale = (px, high, fov) => 2 * px / high * Math.tan(fov * Math.PI / 360);
 
 const text = v => typeof v === 'string' && v !== '';
 
@@ -64,6 +80,15 @@ export function backPose(m, f, { x, y, high }) {
 }
 /** Whether the eye sees the back of the card with that matrix. */
 export const backSeen = m => m[8] * m[12] + m[9] * m[13] + m[10] * m[14] > 0;
+
+/** How the wrist turns a card: a spring that starts softly, comes to rest with a small swing past the end, and goes back from where it is. */
+const QUICK = 8.5, DAMPED = 0.8, STEP_S = 1 / 240;
+/** The turn `dt` seconds later. `turn`: { at, v }, radians and radians a second; `to`: where it goes. True while it moves. */
+export function turnWrist(turn, to, dt) {
+  for (let left = dt; left > 1e-9; left -= STEP_S) { const h = Math.min(left, STEP_S); turn.v += (QUICK * QUICK * (to - turn.at) - 2 * DAMPED * QUICK * turn.v) * h; turn.at += turn.v * h; }
+  if (Math.abs(to - turn.at) < 0.002 && Math.abs(turn.v) < 0.02) { turn.at = to; turn.v = 0; }
+  return turn.at !== to;
+}
 
 /** Metres from its place at which a card in the hand is put away, and how far a walker goes after a stop until it does. */
 const LEFT_AT = 2.4, STEP = 0.4, STOOD_MS = 400;

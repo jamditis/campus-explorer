@@ -99,6 +99,7 @@ app = {
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
 | `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving, or who was in a pocket of the model, was put back on an open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
+| `player:walks` | `{}` | In walk mode, each frame in which the user's own keys, touch stick or gamepad move the walker. Follow me stops with it. |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
 | `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |

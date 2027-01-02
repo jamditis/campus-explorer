@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { settle } from './settle.mjs';
+import { joinTwins } from './twins.mjs';
 
 const [raw, out, about] = process.argv.slice(2);
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
@@ -23,7 +24,8 @@ async function pack(docs) {
   for (let k = 0, moved = 1; moved && k < 3; k++) { const did = settle(list); apart += moved = did.moved; most = Math.max(most, did.most); } // a face that came forward can meet the next one
   for (const [name, doc] of Object.entries(docs)) {
     const to = join(out, name);
-    await doc.transform(dedup(), weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizationVolume: 'scene', quantizeNormal: 8 }));
+    await doc.transform(dedup()); joinTwins(doc); // a measured part and its guesses are one mesh
+    await doc.transform(weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizationVolume: 'scene', quantizeNormal: 8 }));
     await io.write(to, doc);
     const bytes = readFileSync(to); files[name] = { file: name, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
     console.log(`${to}: ${bytes.length} bytes, ${doc.getRoot().listMeshes().length} meshes`);

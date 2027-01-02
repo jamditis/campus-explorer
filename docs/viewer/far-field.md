@@ -33,6 +33,8 @@ and from the state's 2020 aerial (`tools/evidence/fetch.py ortho`).
   the other roofs' tones and all wall colours are chosen by place, in the shares of the houses that were looked at: UNVERIFIED.
 - **Windows** cost no triangle and no byte: the viewer works out a grid of whole cells for each wall when the file arrives
   (`viewer/house-math.js`), and the wall's shader draws the panes, dark by day (`look.js` `cityLights`). Where they sit is UNVERIFIED.
+  The land past Bloomfield's built squares has its windows the same way: `tools/town/outskirts.py` gives its walls the category `farwall`, and
+  `viewer/house-windows.js` lays the grid on them. Halls over 1,500 m2 that are lower than 9 m, and sheds, have bare walls.
 - **Trees** (`fartree.py`). Patches of canopy in the scan, 9 m wide near the campus, 12 and 16 m farther off, become one tree each, as high as the
   scan has it and as wide as its share of the canopy (the ground nearest to it that is under leaves). No trunk stands inside a house. The
   viewer draws the kind that fits the crown and stretches it by up to a quarter (`farShape`), so no tree loses height. The scans are of the bare season: a crown is 1.2 times as wide in leaf (UNVERIFIED).
@@ -70,7 +72,15 @@ and of the far houses:
   Bloomfield lies outside the map: its lawns are `LAWN_TONE`, the map's open land as it is drawn near the camera. Near the camera soft patches some
   8 m wide lie on them, lush to sun-dried, and on medium and high clover and thin places a metre or two wide
   (`wrLawn`, `viewer/wear-math.js`; UNVERIFIED, set by eye). They come from noise by position, read no picture and are gone by 600 m.
-  The canopy map is read only past 150 m, where its crowns show, or while leaves lie on the ground.
+  On the full profile at Medium and High the blades near the feet (`viewer/scenery.js`, `tuft-math.js`) stand on its lawns as on those of the campus.
+  The canopy map is read only past 150 m, where its crowns show.
+  **Where the viewer draws the trees, none are painted.** The map's cells are 60 m wide: on a slope with trees of its own, seen through a long lens, its bare
+  crowns of winter lay on the grass as soft grey-brown blobs and as slabs with a sharp edge. `treeChart` (`viewer/tree-chart-math.js`, counted in a worker)
+  charts the trees that stand, of the campus or of the town that is shown, in one picture of two numbers a spot (1024 to a side, 512 on the lite profile): how closely
+  the crowns stand, and how far all trees there are drawn. That ends over 35 m, from 25 m past the last tree on, and there the painted crowns come in. They come back from 2,080 m from the camera on too, since no tree of the campus is drawn past 2,600 m (`FAR` in `trees.js`). On the full profile the trees of the land round
+  the campus count too. On lite, which draws a share of them, they only shed their leaves. `trees.js` asks for a new chart when other trees stand.
+  **Leaves on the ground** lie under those trees and as far as the wind takes them, 9 m past 1.45 times the crown (UNVERIFIED). Under a closed wood they cover the floor, round a tree that stands alone
+  they are thin. Their edge is broken by noise of 9, 2.3 and 0.4 m, each gone before a pixel is as wide as it.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -98,6 +108,9 @@ and of the far houses:
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
+- The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
+  built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each
+  share, where a patch lies is UNVERIFIED. It costs one texture read and no file.
 - It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
   the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`spec` in `viewer/surfaces.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn

@@ -75,6 +75,8 @@ export function createPlayer(app) {
   function walled(x, y, z) {
     _a.set(x, y + STEP + RADIUS, z); _b.set(x, y + HEIGHT - RADIUS, z); return world.pushOut(_a, _b, RADIUS, _out.set(0, 0, 0)) && _out.length() > 0.02;
   }
+  /** Whether a closed building's outline is in the way from (x, z) to (tx, tz). */
+  const shut = (x, z, tx, tz) => !app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, x, z, tx, tz, RADIUS);
   /** One step of a walker. `through`: what the body passes, as in world.pushOut. */
   function tryStep(dx, dz, through = null) {
     _next.set(position.x + dx, position.y, position.z + dz);
@@ -87,7 +89,7 @@ export function createPlayer(app) {
     if (!grounded && world.raycast(_o.set(_next.x, _next.y + HEIGHT, _next.z), DOWN, HEIGHT - STEP)) return false;
     if (app.props?.boxes?.holding(_next.x, _next.y, _next.z)) return false;
     // a closed building's doors and glass are shut (rooms-math.js closedStops; app.rooms starts empty, rooms.json comes first)
-    if (!app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, position.x, position.z, _next.x, _next.z, RADIUS)) return false;
+    if (shut(position.x, position.z, _next.x, _next.z)) return false;
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
     if (!hit) return !grounded && (position.copy(_next), true); // never walk off the model; mid-air keeps drifting
     if (grounded) {
@@ -111,13 +113,13 @@ export function createPlayer(app) {
 
   /**
    * A walker who stands in the box of a prop or in a trunk (a link, a trip or follow me put them there, or its square came in round them) goes to the nearest free
-   * ground at once: no wall there and none on the way, on this level. With none in reach, onto the prop; beside a trunk they stay.
+   * ground at once: no wall there and none on the way, no closed building, on this level. With none in reach, onto the prop; beside a trunk they stay.
    */
   function outOfProp() {
     const { x, y, z } = position, boxes = app.props?.boxes, p = boxes?.holding(x, y, z); trunks(); const stem = p ? null : trunkAt(grove.stems, x, y, z, BODY, 0.05); if (!p && !stem) return false;
     let to = null;
     for (const [px, pz] of p ? boxes.waysOut(p, x, z, RADIUS + 0.05) : waysRound(stem, x, z, RADIUS + 0.05)) {
-      const g = world.groundAt(px, pz, y + 1.2); if (g === null || Math.abs(g - y) > 1 || boxes?.holding(px, g, pz) || boxes?.crossed(x, y, z, px, g, pz) || trunkAt(grove.stems, px, g, pz, BODY)) continue;
+      const g = world.groundAt(px, pz, y + 1.2); if (g === null || Math.abs(g - y) > 1 || boxes?.holding(px, g, pz) || boxes?.crossed(x, y, z, px, g, pz) || trunkAt(grove.stems, px, g, pz, BODY) || shut(x, z, px, pz)) continue;
       _a.set(px, g + STEP + RADIUS, pz); _b.set(px, g + HEIGHT - RADIUS, pz); if (world.pushOut(_a, _b, RADIUS, _out.set(0, 0, 0))) continue;
       const far = Math.hypot(x - px, z - pz), wall = world.raycast(_o.set(px, g + 1, pz), _want.set((x - px) / far, 0, (z - pz) / far), far);
       if (wall && wall.object?.name !== 'prop_solids') continue;
@@ -341,7 +343,9 @@ export function createPlayer(app) {
     return false;
   }
 
+  /** Event `player:walks`: the user's own keys, stick or gamepad move the walker. Follow me ends with it (follow.js), before this step. */
   function step(dt, intent) {
+    if (app.state.mode === 'walk' && (intent.moveX || intent.moveZ)) app.emit('player:walks', {});
     if (guide && app.state.mode === 'walk') { if (guide.look) turn(intent); basis(); glide(dt); return; }
     turn(intent); basis();
     if (app.state.mode === 'fly') fly(dt, intent); else walk(dt, intent);

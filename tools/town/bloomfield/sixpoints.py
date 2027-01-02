@@ -363,8 +363,7 @@ def shop_words(m, rows):
     if "786603420" in rows:
         w, low = Face(m, *PICKINS, INKS), z("786603420")
         for text, h in (("easy", 6.0), ("pickins", 4.85)):
-            for out in (0.05, 0.12, 0.19):  # raised letters
-                write(w, text, 0.85, w.len * 0.55, low + h, "red", out)
+            write(w, text, 0.85, w.len * 0.55, low + h, "red", 0.19, raised=0.19)
     if "786603417" in rows:
         w, low = Face(m, *SCHOOL, INKS), z("786603417")
         mid = w.len * 0.03 + w.len * 0.43 * 0.65

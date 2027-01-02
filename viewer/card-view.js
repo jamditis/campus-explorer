@@ -56,6 +56,7 @@ export function createCardView(app, held) {
 
   app.canvas.addEventListener('webglcontextrestored', () => close({ atOnce: true })); // the picture behind the card is lost with the context
   document.addEventListener('pointerlockchange', free);
+  for (const [type, on] of [['pointerdown', true], ['keydown', false]]) addEventListener(type, () => document.body.classList.toggle('tapped', on), { capture: true }); // who taps needs no ring round the button that has the keyboard
   root.addEventListener('pointermove', e => { const r = rect(); held.lean((e.clientX - r.left - r.width / 2) / r.width, (e.clientY - r.top - r.height / 2) / r.height); });
   addEventListener('deviceorientation', e => { // it comes where the phone gives it unasked, or has been allowed to for the compass
     if (root.inert || e.beta === null) return;

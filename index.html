@@ -150,6 +150,7 @@ try {
 <script>
 {
   const $ = id => document.getElementById(id), page = document.documentElement;
+  window.addEventListener('keydown', e => { if (e.key === 'Tab') page.classList.add('by-tab'); }, true); // before the viewer's scripts are in (ui.js byKeys)
   if (page.classList.contains('start')) {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for

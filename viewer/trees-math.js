@@ -2,7 +2,7 @@
 // far_trees.bin) grouped in square ground cells, so trees.js can draw one instanced mesh per cell with its own bounding
 // sphere (frustum culling then skips the cells out of view, in the view and in the shadow map); the record of each campus tree;
 // and the list of them that a published tile holds.
-import { formOf, wideOf, clearOf } from './tree-grow-math.js';
+import { formOf, wideOf, clearOf, habitOf } from './tree-grow-math.js';
 import { hash2, leafColour } from './treecards-math.js';
 
 /** Side of a far-tree cell, metres. */
@@ -113,6 +113,16 @@ export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[
     kind, ...form, c, s, base, h, rad, trunkH, yaw: yaw ?? hash2(x, z) * Math.PI * 2, wide: wideOf(form.name, s[0] * k, s[2] * k, h) * (form.wide ?? 1), clear: clearOf(form.name, (c[1] - s[1] * k / 2 - base[1]) / h),
     colour: leafColour(form.name, hash2(z, x), hash2(x + 1, z)), ...more,
   };
+}
+
+/**
+ * The same tree, where `base` was given on the ground. A form's height begins at the end of its trunk in the ground, `ground` of it below the grass (tree-grow-math.js HABIT), as the
+ * trees of the campus's tiles have it, and every other use of a record takes `base` for that end. The list of a town (tools/town/build.py tree_list) and a scene of tools/kit/cards give
+ * the height of the ground instead. The top, the width and the form stay as they were.
+ */
+export function rootedIn(t) {
+  const { ground } = habitOf(t.name, t.age), h = t.h / (1 - ground), deep = h - t.h, base = [t.base[0], t.base[1] - deep, t.base[2]];
+  return { ...t, h, base, trunkH: t.trunkH + deep, wide: t.wide * t.h / h, clear: clearOf(t.name, (t.c[1] - t.s[1] / 0.95 - base[1]) / h) };
 }
 
 /**

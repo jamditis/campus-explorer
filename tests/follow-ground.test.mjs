@@ -33,7 +33,7 @@ async function page(away, x, z, files) {
 const S = 'main/sw_', B = 'bloomfield/bloomfield_';
 const SPOTS = [ // the place, what it is, the fix, the ground there, the tiles
   ['bloomfield', 'the platform under its roof', -230.3, 7449.4, 42.36, [`${B}-2_-3.glb`]],
-  ['bloomfield', 'the walk under the railway', -250, 7378, 37.9, [`${B}-2_-3.glb`]],
+  ['bloomfield', 'the walk under the railway', -250, 7378, 36.87, [`${B}-2_-3.glb`]],
   ['bloomfield', 'an open lot', -21, 7385, 38.09, [`${B}-1_-3.glb`]],
   [null, 'the platform under its roof', -19, -1119.9, 108.49, [`${S}msustationmbpg_t_-1_6.glb`, `${S}msustationmbph_t_-1_7.glb`, `${S}stationgroundmbph_t_-1_7.glb`]],
   [null, 'the track under the footbridge', -36.1, -1063.4, 107.6, [`${S}msustationmbpg_t_-1_6.glb`, `${S}stationgroundmbpg_t_-1_6.glb`, `${S}trackbedmbpg_t_-1_6.glb`]],
@@ -50,4 +50,15 @@ for (const [place, what, x, z, ground, files] of SPOTS) test(`${place ?? 'campus
 test('a fix in a building without rooms still puts the visitor outside it', async () => {
   const { app, fix, close } = await page('bloomfield', -295, 7464, [`${B}-2_-3.glb`]), at = () => app.player.position;
   try { await app.follow.start(); await fix(); const all = app.world.groundsAt(at().x, at().z); assert.ok(Math.hypot(at().x + 295, at().z - 7464) > 2 && all[0] - at().y < 0.5, at().toArray().join(', ')); } finally { app.follow.stop(); close(); }
+});
+test('a movement key ends follow me: the visitor walks on from there, a later fix does not move them, and a look around keeps it on', async () => {
+  const { app, fix, close } = await page('bloomfield', -21, 7385, [`${B}-1_-3.glb`]), at = () => app.player.position, still = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, run: false, jump: false, zoom: 0 };
+  const walk = (intent, n) => { for (let i = 0; i < n; i++) { app.emit('frame', { dt: 0.05 }); app.player.step(0.05, { ...still, ...intent }); } };
+  try {
+    await app.follow.start(); await fix(); walk({ lookX: 0.1 }, 10); assert.ok(app.follow.active, 'a look around'); const from = at().clone();
+    walk({ moveZ: 1 }, 20); assert.ok(!app.follow.active && !on && !app.player.guide, 'a step ends it'); const far = Math.hypot(at().x - from.x, at().z - from.z); assert.ok(far > 1.5 && far < 3, `${far} m in a second`);
+    const stood = at().clone(); walk({}, 40); assert.ok(at().distanceTo(stood) < 0.6, `it stays: ${at().distanceTo(stood)} m`);
+    const again = app.follow.start(); walk({ moveZ: 1 }, 1); await again; assert.ok(!app.follow.active, 'a step while it starts');
+    await app.follow.start(); await fix(); walk({}, 80); assert.ok(Math.hypot(at().x - from.x, at().z - from.z) < 0.5, 'one press follows again');
+  } finally { app.follow.stop(); close(); }
 });

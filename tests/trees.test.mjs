@@ -125,3 +125,19 @@ test('a tree that stands in PLACES is as wide there as the photographs show it',
   const at = (x, y) => treeRecord('PinOak', { c: [x, 146, -y], s: [5, 7, 7.6], base: [x, 136, -y], h: 18.7, rad: 0.3 }), wide = at(-57.4, -50.4), other = at(-40, -80);
   assert.equal(wide.age, 'old'); assert.equal(other.age, 'grown'); assert.ok(Math.abs(wide.wide / other.wide - 1.35) < 1e-9);
 });
+
+test('a tree that is given on the ground is drawn with the flare of its trunk on it: every kind at every age', async () => {
+  const { rootedIn } = await import('../viewer/trees-math.js'), { HABIT, EVERGREENS, habitOf, grow, mesh, whole } = await import('../viewer/tree-grow-math.js');
+  const GROUND = 41.8;
+  for (const [age, h] of [['young', 8], ['grown', 16], ['old', 22]]) for (const kind of [...Object.keys(HABIT), ...Object.keys(EVERGREENS)]) {
+    const clear = h * 0.2, given = treeRecord(kind, { c: [10, GROUND + clear + (h - clear) / 2, -20], s: [4, (h - clear) / 2 * 0.95, 4], base: [10, GROUND, -20], h, rad: h / 2, trunkH: clear, yaw: 1 }), t = rootedIn(given), what = `${kind}, ${age}`;
+    assert.deepEqual([t.name, t.age, t.seed, t.key, t.base[0], t.base[2]], [given.name, given.age, given.seed, given.key, 10, -20], what); // the same form in the same place
+    assert.ok(Math.abs(t.base[1] + t.h - (GROUND + h)) < 1e-9 && Math.abs(t.h * t.wide - given.h * given.wide) < 1e-9, `${what}: as high and as wide as it was`);
+    assert.ok(t.base[1] < GROUND, `${what}: its end is in the ground`);
+    const S = habitOf(t.name, t.age), { position } = whole(mesh(whole(grow(t.name, t.seed, t.age)), { leafy: true }));
+    assert.ok(Math.abs(t.base[1] + S.ground * t.h - GROUND) < 1e-9, `${what}: the height of the form that is its ground lies on the ground`);
+    if (kind === 'PinOak') continue; // it stands so deep that flared() draws no ring there
+    const ring = [9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => t.base[1] + position[i * 4 + 1] / 32767 * t.h - GROUND); // the trunk's second ring of nine points, where its flare is widest
+    assert.ok(Math.abs(ring.reduce((a, b) => a + b) / 9) < 0.01, `${what}: and the drawn flare too, not ${ring.map(v => v.toFixed(2))}`);
+  }
+});
