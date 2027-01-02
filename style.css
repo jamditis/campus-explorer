@@ -329,6 +329,7 @@ body.holding>:not(#viewer):not(#card-view):not(#toast):not(#say):not(dialog){vis
 #card-stack>.icon{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;width:44px;height:44px;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){#card-stack li button{transition:none}}
 #card-view[inert] .card-tools{visibility:hidden}
+body.tapped :is(#card-view,#card-stack) button:focus-visible{outline:0}
 .card-tools{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:10px}.card-tools .icon{width:44px;height:44px;display:grid;place-items:center}
 @media (max-height:520px) and (orientation:landscape){
   #card-view{grid-template-columns:auto auto;place-content:center;gap:24px;padding:0}

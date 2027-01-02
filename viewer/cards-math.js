@@ -65,6 +65,15 @@ export function backPose(m, f, { x, y, high }) {
 /** Whether the eye sees the back of the card with that matrix. */
 export const backSeen = m => m[8] * m[12] + m[9] * m[13] + m[10] * m[14] > 0;
 
+/** How the wrist turns a card: a spring that starts softly, comes to rest with a small swing past the end, and goes back from where it is. */
+const QUICK = 8.5, DAMPED = 0.8, STEP_S = 1 / 240;
+/** The turn `dt` seconds later. `turn`: { at, v }, radians and radians a second; `to`: where it goes. True while it moves. */
+export function turnWrist(turn, to, dt) {
+  for (let left = dt; left > 1e-9; left -= STEP_S) { const h = Math.min(left, STEP_S); turn.v += (QUICK * QUICK * (to - turn.at) - 2 * DAMPED * QUICK * turn.v) * h; turn.at += turn.v * h; }
+  if (Math.abs(to - turn.at) < 0.002 && Math.abs(turn.v) < 0.02) { turn.at = to; turn.v = 0; }
+  return turn.at !== to;
+}
+
 /** Metres from its place at which a card in the hand is put away, and how far a walker goes after a stop until it does. */
 const LEFT_AT = 2.4, STEP = 0.4, STOOD_MS = 400;
 /**

@@ -16,6 +16,7 @@ Three navigation modes exclude each other: orbit, fly, walk. Walk has two views:
 - **Events in:** buttons and keys 1, 2, 3 (`viewer/controls.js`); V and the figures switch the walk view and the character (`app.setView`, `app.wear`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:174-182`, flies and then enters walk); the welcome's Montclair and opening from the home screen (`app.walkIn`, `app.js`: glides to the spawn, then enters walk); `app.load` forces orbit (`app.js:225`); a share link (below).
 - **Event out:** `mode { mode, view }` (`app.js:203`).
 - **Mouse in fly and walk** (`viewer/input.js`): free, or held by the page (`locked`). A click on the view asks the browser for the mouse. While the mouse is free, a drag with the primary button turns the view; a press that moves more than `CLICK_PX` is a drag, and the click that ends it neither takes the mouse nor picks a card. A refusal counts for one request: Chrome refuses with a `SecurityError` for a moment after Escape. The click stays wanted while the browser counts it as the visitor's act (`navigator.userActivation.isActive`), and each move of the mouse over the view asks again until then. Another press, a key that does not steer, blur or a change of mode takes the wish back. Escape, a card, the search, the route panel and a trip free the mouse.
+- **Touch buttons** (Jump, or Up and Down, and the stick; `refreshTouchUi`, `viewer/input.js`): they show in walk and fly while touch is the last way of steering (`kind`). A touch on the view brings them, also one in orbit for the walk that follows. A key that steers, a press of the mouse on the view, the taken mouse when it moves, or a gamepad hides them. The events that a browser sends after a touch do not count as a mouse.
 
 ```mermaid
 stateDiagram-v2
@@ -460,12 +461,13 @@ stateDiagram-v2
 
 ```
   none --> wait: it is picked up (the mesh leaves the world), or chosen in the pile; the world is drawn once more
-  wait --> in:   that picture is kept as the background, and the card flies to the eye (0.45 s), where the hand takes it, and stays
-  in   --> out:  Escape, the X or a click beside it; it flies to the button of the pile (0.28 s)
+  wait --> in:   that picture is kept as the background, the hand comes to the card where it lies (0.16 s) and brings it to the eye (0.45 s). One from the pile comes in the hand from under the view
+  in   --> out:  Escape, the X or a click beside it; the hand takes it out of the view, down on the side of the button of the pile (0.28 s)
   out  --> none: the world is drawn again. Walking on (`walkedOn`: 2.4 m from its place, or 0.4 m after a stop), the end of walk mode, a camera that leaves and reduced motion go from `in` to `none` at once
 ```
 
-- **The page's part** (`viewer/card-view.js`): hidden, front, back. `body.holding` hides the rest of the interface, and the mouse is let go. The text of the back (`.ticket`) lies on the card: each picture of the card gives it the card's own pose, and it shows while the back faces the eye, also on the way out. From the moment the card is put away this part is `inert`, and it is hidden when the card is gone. A card from the pile goes back to it: the pile opens again with the keyboard on that card.
+- **The turn** (`turnWrist` in `cards-math.js`): front, back, and on the way to one of them. The wrist is a spring on one angle, 0 to half a turn. A new turn in the middle goes back from where the card is. The hand never lets go; with reduced motion the other side is there at once, still held.
+- **The page's part** (`viewer/card-view.js`): hidden, front, back. `body.holding` hides the rest of the interface, and the mouse is let go. The text of the back (`.ticket`) lies on the card: each picture of the card gives it the card's own pose, and it shows while the back faces the eye, also on the way out. From the moment the card is put away this part is `inert`, and it is hidden when the card is gone. After a tap or a click no ring stands round the button that has the keyboard, here and in the pile (`body.tapped`); the next key brings it back. A card from the pile goes back to it: the pile opens again with the keyboard on that card.
 - **The type** (`viewer/card-type.js`): none, on its way, held, in. It is asked for when a card is laid or opens, or with the pile. What arrives while a card is in the hand waits (held) until it is put away. Then the cards are painted again. A load that fails leaves the fallback type, and the next request tries again.
 
 ### Labels and places
