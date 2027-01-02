@@ -284,11 +284,11 @@ app.walkTo = async place => {
 app.standBefore = async place => {
   app.emit('place', { place });
   const { x, z } = place;
-  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
+  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) { await app.setMode('walk'); app.emit('before', { place }); } return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
   const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
-  if (ok === false) app.toast('Nothing to stand on there'); else if (ok && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (ok === false) app.toast('Nothing to stand on there'); else if (ok) { if (to?.face) app.player.faceToward(to.face.x, to.face.z); app.emit('before', { place }); }
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));

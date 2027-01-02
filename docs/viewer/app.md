@@ -100,6 +100,7 @@ app = {
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
+| `before` | `{ place }` | The walker stands before the place that was picked. |
 | `room` | `{ id, root, card }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). `card`: where its card lies, if it has one. |
 | `card` | `{ id }` | A walker picked up a card (`viewer/cards.js`). |
 | `patch` | `{ patch }` | The warm patch that the small map shows now (`viewer/card-patch.js`): `{ id, x, z, r }`, or null. |

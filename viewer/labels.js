@@ -248,6 +248,12 @@ export function createLabels(app) {
     dirty = true;
   }
 
+  /** A place was picked, or the walker stands before it now: its name is the red one from then on for 6 s. */
+  function picked({ place }) {
+    highlight(place);
+    highlightTimer = setTimeout(() => { if (highlighted === place || highlighted?.osm === place?.osm) highlight(null); }, HIGHLIGHT_MS);
+  }
+
   const offs = [
     app.on('places', build),
     app.on('tile', () => { for (const l of labels) if (!l.found) l.nextTry = 0; }),
@@ -257,10 +263,7 @@ export function createLabels(app) {
     app.on('resize', ({ width: w, height: h }) => { width = w; height = h; measure(true); readBlocked(); }),
     app.on('mode', () => setTimeout(readBlocked)),
     app.on('route', () => setTimeout(readBlocked)), // the route card and navigation card open and close
-    app.on('place', ({ place }) => {
-      highlight(place);
-      highlightTimer = setTimeout(() => { if (highlighted === place || highlighted?.osm === place?.osm) highlight(null); }, HIGHLIGHT_MS);
-    }),
+    app.on('place', picked), app.on('before', picked),
     app.on('frame', ({ time }) => {
       if (visible && labels.length) pump(time ?? performance.now());
       if (dirty || performance.now() >= recheckAt) layout();
