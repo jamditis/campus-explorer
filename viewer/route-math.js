@@ -1,9 +1,19 @@
 // Pure routing for viewer/route.js: the walkable graph from viewer/paths.json and A* over it.
-// No imports, so node --test can run it without three or a DOM.
+// It imports only pure modules, so node --test can run it without three or a DOM.
+
+import { STAIRS_M, walkedLine } from './walk-line.js';
 
 export const STEPS = 1, STEEP = 2, STREET = 4, CROSSING = 8;
 const STREET_COST = 1.25; // walking along a street counts a quarter longer than a footway
 const SNAP_M = 120;       // farther than this from any path, there is no route
+
+// [right, left]: metres that a walker may leave the middle of an edge on the way from its a to its b. Measured
+// (decimetres to the edge of the paving, 16 times the right and the left) in the town's graph, and for the campus in the `rooms` of
+// paths-blocked.json; else a walk has a little, a crossing hardly more, a street much more, and stairs are walked as they lie
+const roomOf = (flags, measured) => {
+  if (measured >= 0) return [(measured >> 4) / 10, (measured & 15) / 10];
+  const m = flags & STEPS ? STAIRS_M : flags & CROSSING ? 0.4 : flags & STREET ? 1.5 : 0.3; return [m, m];
+};
 
 /**
  * An edge's key by its two ends to 0.1 m, either way round, and its flags: paths-blocked.json names edges so. The
@@ -18,7 +28,7 @@ export const edgeKey = (ax, az, bx, bz, flags) => {
  * Graph from paths.json: { x, z (Float64Array), edges [{ a, b, flags, grade, length }], adj [[edge index]], entrances }.
  * `blocked` (viewer/paths-blocked.json): edges the walker cannot follow on the model one way, from (fx, fz) to
  * (tx, tz), with the edge's flags: a rise higher than a step, ground too steep, or no ground ([[fx, fz, tx, tz, flags,
- * ...], ...]). Going down the
+ * ...], ...]), and the `rooms` of the edges where the graph has none. Going down the
  * same edge is fine (`oneWay`: the end no route leaves by it); an edge blocked both ways (`blocked`) takes no route.
  */
 export function parsePaths(json, blocked = null) {
@@ -32,11 +42,12 @@ export function parsePaths(json, blocked = null) {
     if (!shut.has(k)) shut.set(k, new Set());
     shut.get(k).add(end(fx, fz));
   }
-  const edges = (json?.edges ?? []).map(([a, b, flags, grade], i) => {
+  const rooms = blocked?.rooms?.length === json?.edges?.length ? blocked.rooms : null; // of the graph as it was walked
+  const edges = (json?.edges ?? []).map(([a, b, flags, grade, room], i) => {
     const from = shut.get(edgeKey(x[a], z[a], x[b], z[b], flags)), offA = !!from?.has(end(x[a], z[a])), offB = !!from?.has(end(x[b], z[b]));
     if (!(offA && offB)) { adj[a].push(i); adj[b].push(i); }
     return {
-      a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]),
+      a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]), room: roomOf(flags, room ?? rooms?.[i]),
       ...(offA && offB ? { blocked: true } : offA || offB ? { oneWay: offA ? a : b } : {}),
     };
   });
@@ -109,6 +120,30 @@ export function approach(g, goals, place, from) {
   if (!back) return { ...door, face: { x: place.x, z: place.z } };
   const t = Math.min(1, BEFORE_M / far(back, door));
   return { x: door.x + (back.x - door.x) * t, z: door.z + (back.z - door.z) * t, face: door };
+}
+
+const FRONT_M = 6, HOUSE_R = 20; // metres from the middle of a street to its walk, about; a place wider than this is no house
+
+/**
+ * Where a route to a place may end when its door is not known: on the walk before it, as goals for `route`. What stands on
+ * a street (`foot`: the point of the street nearest to it, viewer/search.json) has the walk on its side of that street. A
+ * path that ends at the building is left BEFORE_M from its end, and a guess that only a drive leads to gives way to the
+ * nearest walk. A mapped entrance stays the goal.
+ */
+export function frontsOf(g, place, { stepFree = false } = {}) {
+  const ends = goalsFor(g, place, { stepFree }); if (ends.some(o => o.mapped)) return ends;
+  const walk = (x, z, reach) => { const s = snaps(g, x, z, { stepFree, reach, limit: Infinity }).find(s => !(g.edges[s.edge].flags & (STEPS | STREET | CROSSING)) && !g.edges[s.edge].oneWay); return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : null; };
+  const { foot, x, z, r = 0 } = place, far = foot ? Math.hypot(x - foot.x, z - foot.z) : 0;
+  const k = far ? Math.min(FRONT_M, far) / far : 0;
+  if (foot && r <= HOUSE_R) return walk(foot.x + (x - foot.x) * k, foot.z + (z - foot.z) * k, SNAP_M) ?? ends;
+  if (!g.entrances.get(place.osm)?.length) return walk(x, z, r + SNAP_M) ?? ends;
+  // (a guess at a drive or an aisle of a parking lot is no way in)
+  const paths = ends.filter(o => g.adj[o.node].some(i => !(g.edges[i].flags & STREET))); if (!paths.length) return walk(x, z, r + SNAP_M) ?? ends;
+  return paths.map(o => {
+    if (g.adj[o.node].length !== 1) return o;
+    const edge = g.adj[o.node][0], e = g.edges[edge], back = Math.min(1, BEFORE_M / e.length), t = e.a === o.node ? back : 1 - back;
+    return { edge, t, x: g.x[e.a] + (g.x[e.b] - g.x[e.a]) * t, z: g.z[e.a] + (g.z[e.b] - g.z[e.a]) * t, mapped: false };
+  });
 }
 
 // a small binary heap of [priority, value]
@@ -238,8 +273,25 @@ function search(g, start, goals, stepFree) {
   for (const e of used) if (e.flags & STREET) street += e.length;
   for (const e of legs) { steps ||= !!(e.flags & STEPS); steep ||= !!(e.flags & STEEP); }
   // drop repeated points (a start or goal exactly on a node)
-  points = points.filter((p, k) => !k || p[0] !== points[k - 1][0] || p[1] !== points[k - 1][1]);
-  return { points, length, goal, steps, steep, street, offPath: start.distance };
+  const same = k => k > 0 && points[k][0] === points[k - 1][0] && points[k][1] === points[k - 1][1];
+  const along = goalVia.direct ? [se] : [se, ...used, ...(goal.node === undefined ? [ge] : [])]; // the edge of each leg
+  const room = along.map((e, k) => { // as the leg runs
+    const [p, q] = [points[k], points[k + 1]], back = (q[0] - p[0]) * (g.x[e.b] - g.x[e.a]) + (q[1] - p[1]) * (g.z[e.b] - g.z[e.a]) < 0;
+    return back ? [e.room[1], e.room[0]] : e.room;
+  }).filter((_, k) => !same(k + 1));
+  points = points.filter((_, k) => !same(k));
+  return { points, room, length, goal, steps, steep, street, offPath: start.distance };
+}
+
+/** A route (also roomRoute's, whose points go on indoors) along the line that a person walks (walk-line.js). */
+export function asWalked({ room, ...r }) {
+  const n = room?.length ?? 0; if (n < 2) return r;
+  const line = walkedLine(r.points.slice(0, n + 1), room), more = line.length - n - 1;
+  const metres = pts => pts.reduce((m, p, k) => (k ? m + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0), 0);
+  return {
+    ...r, points: [...line, ...r.points.slice(n + 1)], length: r.length + metres(line) - metres(r.points.slice(0, n + 1)),
+    ...(r.indoor ? { indoor: { ...r.indoor, events: r.indoor.events.map(e => ({ ...e, index: e.index + more, to: e.to + more })) } } : {}),
+  };
 }
 
 /** Walking time in whole minutes at 1.3 m/s (a relaxed pace), at least 1. */

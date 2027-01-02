@@ -2,7 +2,7 @@
 // follow me. One rule (`spot`) for all: open ground is taken as it is; a building without rooms leads to the public walk before
 // it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance.
 import * as THREE from 'three';
-import { goalsFor, approach, parsePaths } from './route-math.js';
+import { goalsFor, approach } from './route-math.js';
 import { glance, SEE_M, shutIn, WALKS_M, walksNear } from './landing-math.js';
 import { inRing, inVolume, isDeck, keepAim, openGroundNear, roofed, standY } from './rooms-math.js';
 
@@ -14,6 +14,7 @@ const BRIDGE = /road|asphalt|walk|lane|bridge|SW_coat/i, ROOF = /roof|rubber/i; 
 const SEEN_M = 24; // metres: from no farther away than this
 const STEP_M = 2, FAR_M = 60, BEARINGS = 24;
 const LOOKED = 90; // spots on the walks that are looked at before the nearest open ground is taken
+const WAIT_MS = 4000; // a fetch that hangs gives no sign of it; 51 KB need about 1 s on a line of 400 kbit/s
 const EYE = 1.65, LOW_M = 5; // metres: the eye over the ground; an awning or a porch no higher than this over it hides the view
 const FAN = 0.14; // radians to each side of the way one looks: a gap between two walls is no view
 const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
@@ -22,11 +23,9 @@ export function createLanding(app) {
   const { world, camera } = app;
   const _eye = new THREE.Vector3(), _to = new THREE.Vector3();
   let chosen = null; // the last place a move went to
-  let town = null, asked = null; // the walking paths of Bloomfield, and their file on its way
-  /** The walking paths of the place that is shown: in, or null. `bring` asks for them, and is done when they are in or did not come. */
-  const graph = () => (app.away ? town : app.route.graph);
-  const get = f => fetch(`./viewer/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
-  const bring = () => (app.away ? asked ??= Promise.all([get(`paths-${app.away}`), get(`paths-blocked-${app.away}`).catch(() => null)]).then(([j, b]) => { town = parsePaths(j, b); }).catch(e => { asked = null; console.warn(e); }) : app.route.loadGraph());
+  /** The walking paths of the place that is shown (route.js): in, or null. `bring` asks for them, and is done when they are in, did not come, or let a visitor wait for WAIT_MS. */
+  const graph = () => app.route.graph;
+  const bring = () => { let t; return Promise.race([app.route.loadGraph(), new Promise(r => { t = setTimeout(r, WAIT_MS); })]).finally(() => clearTimeout(t)); };
   app.on('place', ({ place }) => { chosen = place; bring(); }); // the paths are in by the end of the flight
   app.on('mode', ({ mode }) => { if (mode === 'walk') bring(); });
   app.on('away', () => { chosen = null; });
@@ -124,11 +123,11 @@ export function createLanding(app) {
   }
   /**
    * Where to stand for a walk that would begin at (x, z) under height `y` (null: under the sky): { x, z, face }, or null: right there. Ask when
-   * the tiles there are in (player.js teleport, `outside`).
+   * the tiles there are in (player.js teleport, `outside`). `pressed`: a spot on the map or of a phone, not the place that was chosen before and may lie there.
    */
-  function spot(x, z, y = null) {
+  function spot(x, z, y = null, { pressed = false } = {}) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
-    const wanted = here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: SEE_M }); if (look) return look; }
+    const wanted = pressed ? null : here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: SEE_M }); if (look) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });
     if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
@@ -143,13 +142,13 @@ export function createLanding(app) {
   /** Put the walker down for (x, z), a spot somebody pointed at: on a building's own floor where it has one (rooms-math.js standY), else by the rule. Resolves as player.teleport. */
   async function go(x, z) {
     const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null;
-    const ok = await player.teleport(x, z, floor, { outside: async () => { if (floor !== null) return null; await bring(); return to = spot(x, z); } });
+    const ok = await player.teleport(x, z, floor, { outside: async () => { if (floor !== null) return null; await bring(); return to = spot(x, z, null, { pressed: true }); } });
     if (ok && to?.face) player.faceToward(to.face.x, to.face.z);
     return ok;
   }
   /** Where follow me stands for a fix at (x, z): right there, or before the building there, on the side taken before (`prev.side`) while the other is not much nearer (keepAim). */
   function aim(x, z, prev = null) {
-    const next = spot(x, z); if (!next) return { x, z };
+    const next = spot(x, z, null, { pressed: true }); if (!next) return { x, z };
     const kept = prev?.side === undefined ? null : front(x, z, { toward: prev.side }), at = keepAim(kept, next, x, z);
     return { ...at, side: Math.atan2(at.x - x, z - at.z) };
   }
