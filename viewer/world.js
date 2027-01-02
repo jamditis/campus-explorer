@@ -11,7 +11,7 @@ import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
-import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
+import { bring, fetchBytes, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
@@ -106,6 +106,8 @@ export function createWorld(app, prepare, release = () => {}) {
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
   let campusHeld = false, campusSolids = null, guest = null; // another place (away.js) has solids of its own, the campus's wait here
+  let landAsked = false; // the net of heights for the land past the far land's edge (horizon.js): once, when the far land is in, tried until it is there (fetching.js)
+  const closeLand = () => { if (landAsked || !horizon.open) return; landAsked = true; bring(() => fetchJson('./viewer/horizon.json')).then(net => { horizon.close(net); app.invalidate(true); }).catch(e => console.error(e)); };
   let farWanted = false; // another place is in, and the far country that it shares with the campus is not: it comes now (bringHorizon)
   let resting = false, light = new AbortController(); // resting: another place loads, and has the whole line; light: the levels that are on their way
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
@@ -252,7 +254,8 @@ export function createWorld(app, prepare, release = () => {}) {
       const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
       if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
-      if (far) horizon.add(tile.far = far); if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
+      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
@@ -1086,7 +1089,7 @@ export function createWorld(app, prepare, release = () => {}) {
       retryLater(token); updateLevels();
     },
     /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
-    useGuest({ level = null, squares = null, land = null, net = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; horizon.leaveOut(land, net); },
+    useGuest({ level = null, squares = null, land = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; horizon.leaveOut(land); closeLand(); },
     addGuest(root) { collect(root); },
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
