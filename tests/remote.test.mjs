@@ -131,3 +131,12 @@ test('a browser that is lent opens no port to the network: every listener of its
   const r = spawnSync(process.execPath, ['-e', code, join(dir, 'cli.js'), 'run-server', '--host', 'x'], { encoding: 'utf8' });
   assert.deepEqual(JSON.parse(r.stdout), [Array(7).fill('127.0.0.1'), ['run-server', '--host', 'x']], r.stderr);
 });
+
+test('remote.sh: a run that is stopped brings back what it has finished, from there and from here', async t => {
+  for (const how of [['--on', 'there'], ['--on', 'here']]) {
+    const m = await machine(t, `top="${'$'}{0%/bin/node}"; mkdir -p "$3"; echo picture > "$3/a.png"; trap 'exit 143' TERM; echo > "$top/began"; while :; do sleep 0.05; done`);
+    const run = spawn('bash', [TOOL, ...how, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, PLAYWRIGHT_PATH: 'none', SHOTS_CARD: 'yes', SHOTS_SELF: 'small', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' }), ended = end(run);
+    while (!existsSync(join(m.dir, 'began'))) await new Promise(f => setTimeout(f, 20));
+    run.kill('SIGTERM'); assert.equal(await ended, 143); assert.equal(m.read('out/a.png'), 'picture', how[1]);
+  }
+});

@@ -19,7 +19,8 @@ self=$(cd "$(dirname "$0")" && pwd) me=${SHOTS_SELF:-$(hostname -s)}
 card=${SHOTS_CARD-none}; [ "$card" != none ] || { card=; for f in /dev/dri/renderD*; do [ ! -w "$f" ] || card=yes; done; } # a graphics card of this machine
 timed=; if grep -q '"frametime"' "$poses"; then timed=yes; fi
 who=${SHOTS_WORKER:-$(pwd | sed -nE 's|.*-workers/([^/]+).*|\1|p')}; who=${who:-$(hostname)} # slot.mjs shares the slots out by worker
-node_run=; trap '[ -z "$node_run" ] || kill -TERM "$node_run" 2> /dev/null; exit 143' TERM INT HUP
+# a signal ends the run where it works; then its finished pictures come back as after every run, and this script ends with 143
+node_run= stop=; trap 'stop=yes; [ -z "$node_run" ] || kill -TERM "$node_run" 2> /dev/null || true' TERM INT HUP
 pack=$(mktemp -d); trap 'rm -r -- "$pack"' EXIT
 
 # ---- which machine ----
@@ -67,9 +68,9 @@ may_move() { if [ -n "$timed" ]; then [ -z "$named" ] && [ -z "$some" ] && ! gre
 # Waits for the run `1` in the folder `2`. While it stands in a line the others are asked once a minute, as no machine tells another that a place is free; one with room gets it (`next`).
 attend() {
   local nap; next=
-  while kill -0 "$1" 2> /dev/null; do
+  while [ -z "$stop" ] && kill -0 "$1" 2> /dev/null; do
     sleep "${SHOTS_LOOK:-60}" 3>&- & nap=$!; wait -n "$1" "$nap" || true; kill "$nap" 2> /dev/null || true
-    if [ -z "$next" ] && kill -0 "$1" 2> /dev/null && may_move "$2" && waits "$2"; then
+    if [ -z "$stop$next" ] && kill -0 "$1" 2> /dev/null && may_move "$2" && waits "$2"; then
       local was=$host; if choose free "$was" 3>&-; then next=$host; if waits "$2"; then echo "moves from the line on $was to $next" >&2; return 1; fi; next=; fi; host=$was
     fi
   done
@@ -81,7 +82,8 @@ draw() {
   local list=$1 dir=$2 session tunnel=() there=() port=$((20000 + RANDOM % 20000)); shift 2; mkdir "$dir"; code=0
   if [ "$host" = here ] || [ "$host" = "$me" ]; then
     [ "$host" != halo ] || eval "$playwright"
-    node "$self/shots.mjs" "$list" "$dir/now" --url "$after" ${before:+--before-url "$before"} --gpu "$@" < /dev/null > >(tee "$dir/said") 2> >(tee "$dir/said2" >&2) & session=$! node_run=$!
+    local card_here=(--gpu); if [ -n "${SHOTS_AUTO:-}" ]; then card_here=(); export CAMPUS_HERE=1; fi # shots.mjs gave the run away and nobody asked for --gpu: software when the card does not draw
+    node "$self/shots.mjs" "$list" "$dir/now" --url "$after" ${before:+--before-url "$before"} "${card_here[@]}" "$@" < /dev/null > >(trap '' INT TERM HUP; tee "$dir/said") 2> >(trap '' INT TERM HUP; tee "$dir/said2" >&2) & session=$! node_run=$!
     attend "$session" "$dir" || kill -TERM "$session" 2> /dev/null || true
     wait "$session" || code=$?; node_run=; return
   fi
@@ -101,7 +103,7 @@ draw() {
     echo 'wait $run; code=$?; [ ! -d "$dir/out" ] || tar -cz -C "$dir" out | base64; echo "exit $code"; kill $line 2> /dev/null; exit $code; }'
   } > "$dir/run.sh"
   mkfifo "$dir/in"
-  setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" "$(bash_on "$host")" < "$dir/in" > "$dir/back" 2> >(sed -u 's/\r$//' | tee "$dir/said" >&2) & session=$!
+  setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" "$(bash_on "$host")" < "$dir/in" > "$dir/back" 2> >(trap '' INT TERM HUP; sed -u 's/\r$//' | tee "$dir/said" >&2) & session=$!
   exec 3> "$dir/in"; { cat "$dir/run.sh" >&3; } 2> /dev/null || true
   attend "$session" "$dir" || true
   exec 3>&- # the run there is over, or it ends now
@@ -117,10 +119,12 @@ if [ -n "$only_ask" ]; then choose free || exit 1; echo "${host/#$me/here}"; exi
 mkdir -p "$out"; cp "$poses" "$pack/poses.json"; list=$pack/poses.json next= some= not=()
 if [ -z "$host" ]; then choose ''; elif [ "$host" = here ] && [ "$me" = halo ]; then host=halo; fi
 for ((n = 1; ; n++)); do
+  [ -z "$stop" ] || { code=143; break; }
   echo "drawn on ${host/#here/this machine}" >&2
   draw "$list" "$pack/$n" "$@"
   # what is finished stays; the first part also brings its lists
   if [ -d "$pack/$n/now" ]; then if [ -z "$some" ]; then cp -R "$pack/$n/now/." "$out/"; else find "$pack/$n/now" -maxdepth 1 -name '*.png' -exec cp -t "$out" {} +; fi; fi
+  [ -z "$stop" ] || { code=143; break; }
   # 69 (slot.mjs BUSY) or 143 (stopped there): somebody uses that machine, or the run moves. The poses that are left are drawn elsewhere, each with both of its builds, since two cards never draw one pair.
   [[ $code = 69 || $code = 143 ]] || break
   node - "$list" "$pack/$n/now" "$pack/rest$n.json" "$@" <<'REST'
