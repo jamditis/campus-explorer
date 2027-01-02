@@ -152,7 +152,7 @@ async function timePose(pages, job, pose) {
 const inTurns = (job, pose) => job.compare && pose.frametime && !pose.strip;
 async function timeBuilds(browser, job) {
   for (const [n, group] of job.builds[0].groups.entries()) {
-    const poses = group.poses.filter(p => inTurns(job, p) && !job.builds.every(b => job.done.includes(`${b.label}/${p.name}`)));
+    const poses = group.poses.filter(p => inTurns(job, p) && !job.timed.includes(p.name) && !job.builds.every(b => job.done.includes(`${b.label}/${p.name}`))); // `timed`: in an earlier turn, or before --resume
     if (!poses.length) continue;
     for (let attempt = 1, left = poses; left.length; attempt++) {
       const open = [];
@@ -473,6 +473,10 @@ async function main(job) {
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, version: browser.version() });
     if (job.gpu && !job.probe) await gpuSettled(browser);
     const results = [];
+    if (job.probe && job.gpu?.angle === 'vulkan') { // Linux: Chrome also starts where it cannot use the card, and draws in software
+      const page = await browser.newPage(), name = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; });
+      if (!name || /SwiftShader|llvmpipe|lavapipe|software/i.test(name)) { await send({ problems: [`the graphics card does not draw: ${name || 'no WebGL'}`] }); code = 1; }
+    }
     if (!job.probe) await timeBuilds(browser, job);
     for (const build of job.probe ? [] : job.builds) results.push(await shootBuild(browser, job, build));
     if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
