@@ -128,7 +128,7 @@ Reference photographs, including Joe's own campus photos, guide the modelling bu
 - **The university's crest** (`viewer/crest.svg`, `favicon.svg`, the icons and `social-card.png`) is the icon file of [montclair.edu](https://www.montclair.edu/), unchanged. It is a mark of Montclair State University and neither licence here covers it: leave it out of a copy of this project for another place, and do not alter or redraw it.
 - **Fonts of the cards** (`models/kit/fonts/`): cut from [Besley](https://github.com/google/fonts/tree/main/ofl/besley) and [Abril Fatface](https://github.com/google/fonts/tree/main/ofl/abrilfatface), under the SIL Open Font License 1.1, whose texts lie beside them.
 - **Letters of the Café Diem sign**: outlines made from [Norican](https://github.com/googlefonts/NoricanFont), copyright 2011 The Norican Project Authors, SIL Open Font License 1.1. The site holds the shape of the sign and no font file.
-- **Pictures of the cards** (`models/kit/cards/`): each has its author, license and source in `viewer/cards.json`.
+- **Pictures of the cards** (`models/kit/cards/`): each has its author, license and source in `viewer/cards.json`. One is an exception: `joe-amditis.webp` is the [GitHub profile picture](https://github.com/jamditis) of Joe Amditis. That picture is not under this repository's license.
 - **Vendored libraries** in `vendor/` keep their own MIT licences.
 
 Map data © OpenStreetMap contributors. Far-field building footprints © Microsoft (ODbL). New York's towers and the buildings before them © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Created by [Joe Amditis](https://github.com/jamditis).
