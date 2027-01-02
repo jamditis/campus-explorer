@@ -236,9 +236,16 @@ def build(m, p):
         for k in range(9):
             m.box((-277 + u[0] * 5.4 * k, -526 + u[1] * 5.4 * k), u, (0.8, 0.6), LOW + 17.8,
                   LOW + 18.9, MATS["grey"])  # fmt: skip
-    for r in (BASE, BASE2):
+    for r in (ccw(BASE), ccw(BASE2)):
+        with m.inferred():  # the garage's walls as they are seen from inside
+            for (x, y), (u, v) in zip(r, [*r[1:], r[0]], strict=True):
+                low, top = LOW - 0.3, LOW + 3.0
+                m.poly([(u, v, low), (x, y, low), (x, y, top), (u, v, top)], FLOOR)
         for t in cdt(Polygon(r)):
             m.poly([(*q, LOW + 4.3) for q in t], FLOOR)
+            with m.inferred():  # the garage behind the openings: its floor, and the floor above it
+                m.poly([(*q, LOW - 0.3) for q in t], FLOOR)
+                m.poly([(*q, LOW + 3.0) for q in t[::-1]], FLOOR)
     props = getattr(p, "props", None)
     if props:
         for q in LAMPS:
