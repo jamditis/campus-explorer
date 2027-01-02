@@ -2587,8 +2587,8 @@
  },
  "far": {
   "file": "bloomfield_far.glb",
-  "bytes": 1153112,
-  "sha256": "3970c6ee29520288daf8aa6367277dd63e2276fe16e8b16c37621764bfd7ef08"
+  "bytes": 1153120,
+  "sha256": "bedf44812cf3e289599ed9c7525af2526f65ce5dd6779f22be83aa564b3b4c49"
  },
  "woods": {
   "file": "woods.bin",
