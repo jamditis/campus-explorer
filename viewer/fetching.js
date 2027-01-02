@@ -51,18 +51,21 @@ export async function fetchBytes(url, { signal = null, onBytes = () => {}, stall
 
 /**
  * As fetchBytes, for a small file that much else waits for: when nothing comes for `quiet` ms it is asked for once more beside the first time, and the first to
- * be whole counts. The second one goes round the browser's cache, where it would wait for the first, and both have failed `stall` ms after the last byte. Rejects when none is left on its way.
+ * be whole counts. The second one goes round the browser's cache, where it would wait for the first, and `stall` ms after the last byte of either it is over. Rejects then, and when none is left on its way.
  */
 export function fetchEither(url, { signal = null, onBytes = () => {}, quiet = QUIET_MS, stall = STALL_MS, fetch: get = globalThis.fetch } = {}) {
   return new Promise((done, fail) => {
-    const stops = []; let timer = 0, left = 0;
-    const end = () => { clearTimeout(timer); signal?.removeEventListener('abort', end); for (const stop of stops) stop.abort(); };
-    const wait = () => { clearTimeout(timer); if (stops.length < 2) timer = setTimeout(() => ask({ cache: 'no-store' }, stall - quiet), quiet); };
-    const ask = (more, time) => {
-      const stop = new AbortController(); stops.push(stop); left++; wait();
-      fetchBytes(url, { stall: time, signal: stop.signal, onBytes: n => { wait(); onBytes(n); }, fetch: (u, o) => get(u, { ...o, ...more }) })
+    const stops = []; let timer = 0, last = 0, left = 0;
+    const end = () => { clearTimeout(timer); clearTimeout(last); signal?.removeEventListener('abort', end); for (const stop of stops) stop.abort(); };
+    const wait = () => {
+      clearTimeout(timer); clearTimeout(last); last = setTimeout(() => { end(); fail(new Error(`${url}: no data for ${stall / 1000} s`)); }, stall);
+      if (stops.length < 2) timer = setTimeout(() => ask({ cache: 'no-store' }), quiet);
+    };
+    const ask = more => {
+      const stop = new AbortController(); stops.push(stop); left++;
+      fetchBytes(url, { stall, signal: stop.signal, onBytes: n => { wait(); onBytes(n); }, fetch: (u, o) => get(u, { ...o, ...more }) })
         .then(all => { end(); done(all); }, e => { if (!--left) { end(); fail(e); } });
     };
-    signal?.addEventListener('abort', end, { once: true }); ask({}, stall); if (signal?.aborted) end();
+    signal?.addEventListener('abort', end, { once: true }); ask({}); wait(); if (signal?.aborted) end();
   });
 }

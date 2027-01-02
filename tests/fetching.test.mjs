@@ -70,5 +70,14 @@ test('fetchEither: one that comes is asked for once; a failure or an end before 
   asks = 0; await assert.rejects(fetchEither('a', { fetch: count(fakeFetch({ status: 503 })), quiet: 20 }), /HTTP 503/); await new Promise(r => setTimeout(r, 50)); assert.equal(asks, 1);
   const ctl = new AbortController(), p = fetchEither('a', { fetch: fakeFetch({ hang: true }), signal: ctl.signal, quiet: 20 }); setTimeout(() => ctl.abort(), 50); await assert.rejects(p, e => e.name === 'AbortError');
   const dead = fakeFetch({ status: 503 }), hangs = fakeFetch({ chunks: [4], hang: true }); let n = 0; await assert.rejects(fetchEither('a', { fetch: (...a) => (n++ ? dead : hangs)(...a), quiet: 20, stall: 80 }), /no data/, 'the first had its time');
-  const t = performance.now(); await assert.rejects(fetchEither('a', { fetch: fakeFetch({ hang: true }), quiet: 100, stall: 300 }), /no data/); assert.ok(performance.now() - t < 380, 'two that hang take no longer than one');
+});
+
+test('fetchEither: it is over a fixed time after the last byte of either, also when the second answer begins late', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] }); const rest = async () => { for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r)); };
+  for (const byte of [false, true]) {
+    const asks = [], p = fetchEither('a', { fetch: (u, { signal }) => new Promise((answer, no) => { asks.push(body => answer(new Response(new ReadableStream({ start(q) { body?.(q); signal.addEventListener('abort', () => q.error(signal.reason)); } })))); signal.addEventListener('abort', () => no(signal.reason)); }), quiet: 4000, stall: 30000 });
+    let said = null; p.catch(e => { said = e.message; }); const pass = async ms => { t.mock.timers.tick(ms); await rest(); };
+    await pass(4000); assert.equal(asks.length, 2); await pass(25000); asks[1](q => byte && q.enqueue(new Uint8Array(3))); await rest(); await pass(900); assert.equal(said, null);
+    await pass(200); assert.equal(said, byte ? null : 'a: no data for 30 s', 'headers are no data'); if (byte) { await pass(28000); assert.equal(said, null); await pass(1000); assert.equal(said, 'a: no data for 30 s'); }
+  }
 });
