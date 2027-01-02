@@ -117,7 +117,7 @@ export function createUI(app) {
   });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); await ride?.arrive(); boarded = 0; }
+    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late

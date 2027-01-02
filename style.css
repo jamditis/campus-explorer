@@ -232,7 +232,7 @@ html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 .load-run,#welcome{grid-column:1;justify-self:stretch}
 .load-run{display:grid;gap:14px;justify-items:center}
 #load:has(#welcome:not([hidden])) .load-run{display:none}
-html.start .load-body{opacity:1;animation:none;align-self:start;margin:max(calc(24px + env(safe-area-inset-top)),calc(44dvh - 250px)) 0 0}
+html.start .load-body{width:min(440px,calc(100vw - 2*var(--gap)));opacity:1;animation:none;align-self:start;margin:max(calc(24px + env(safe-area-inset-top)),calc(44dvh - 250px)) 0 0}
 canvas.ride{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
 canvas.ride.on{opacity:1}
 #load.lift canvas.ride.on{transition:none}
