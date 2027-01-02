@@ -235,6 +235,9 @@ def bay(m, w, a, b):
         v.flat(0, v.len, 21.0, 21.6, "slate")
     cap(m, ring, LOW + 21.55, LOW + 22.0, 0.55, MATS["cap"])
     m.poly([(*q, LOW + 21.95) for q in ring], ROOF)
+    # the ceiling over the open corner: without it one looks up from the street into the sky
+    soffit = [f.at(s, 21.0, o) for s, o in ((c, 0), (c, -1.3), (n, -1.3), (n, 0))]
+    m.poly(soffit, MATS["slate"])
 
 
 def farrand(m):
