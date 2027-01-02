@@ -632,6 +632,8 @@ def build(m, p):
         parapet=1.2,
     )
     Face(m, spot(-1.2, 12.1), spot(0.0, 12.1), LOW, MATS).flat(0, 1.2, 7.5, HIGH, "white")
+    # the tower stands 0.3 m before the red wall: the step between them, or the sky shows through
+    Face(m, spot(16.8, 1.2), spot(16.8, 0.9), LOW, MATS).flat(0, 0.3, 7.5, 28.2, "white")
     for a, b in ((spot(0, 12.1), spot(16.8, 12.1)), (spot(16.8, 12.1), spot(16.8, 0.9))):
         w = Face(m, a, b, LOW, MATS)
         w.flat(0, w.len, 28.2, HIGH, "white")
