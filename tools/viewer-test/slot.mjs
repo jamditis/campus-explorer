@@ -12,7 +12,7 @@
 //   slot-1 ... slot-N   one browser each
 //   the folder itself   shared by every run in a slot, whole for a run alone (a plain `flock /tmp/campus-shots COMMAND` is alone too)
 //   gate                taken on the way to the folder
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs';
 import { constants, cpus, tmpdir, totalmem } from 'node:os';
 import { dirname, join, sep } from 'node:path';
@@ -214,30 +214,18 @@ export function windowsSession(ask) {
 }
 /** The exit code of a run that did not start, or did not go on, because somebody else uses the machine. */
 export const BUSY = 69;
-const FOREIGN = 1000; // MB of the graphics card in one program that is not ours. Measured on a4000 with nobody at it: 400 at most (dwm)
-// Ours: the node.exe that shots.mjs starts from its folder campus-shots, and all that it started. Everything else is somebody's, also what has no name.
-const LOOK = `$ErrorActionPreference='Stop'
-$p=@{}; foreach($x in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,CommandLine){ $p[[int]$x.ProcessId]=$x }
-$ours=@{}; foreach($x in $p.Values){ if($x.Name -eq 'node.exe' -and $x.CommandLine -match 'campus-shots'){ $ours[[int]$x.ProcessId]=1 } }
-do { $n=$ours.Count; foreach($x in $p.Values){ if($ours[[int]$x.ParentProcessId]){ $ours[[int]$x.ProcessId]=1 } } } while($ours.Count -gt $n)
-$mem=@{}; foreach($c in Get-CimInstance Win32_PerfRawData_GPUPerformanceCounters_GPUProcessMemory){ if($c.Name -match 'pid_(\\d+)'){ $mem[[int]$matches[1]]+=$c.DedicatedUsage } }
-foreach($i in $mem.Keys){ if(-not $ours[$i]){ '{0} {1}' -f [int64]($mem[$i]/1MB), $p[$i].Name } }
-'end'`;
-/** The programs on Windows' graphics card that are not ours: [{ mb, name }]. Throws when Windows does not say. */
-function foreign() {
-  const text = windowsSession(() => execFileSync('/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(LOOK, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'ignore'] }));
-  const lines = text.split(/\r?\n/).filter(Boolean); if (lines.pop() !== 'end' || !lines.length) throw new Error('no list of the programs on the card');
-  return lines.map(l => ({ mb: Number(l.split(' ')[0]), name: l.slice(l.indexOf(' ') + 1) || 'a program without a name' }));
-}
+/** The exit code of a run whose graphics card stopped answering. On a desktop its guard then starts nothing heavy until somebody has looked. */
+export const STALLED = 70;
+const GUARD = '/mnt/c/ProgramData/jawn-fleet/heavy.json', OLD = 10; // seconds; the guard writes every 2
 /**
  * The one place that decides whether heavy work may start here now: null, or why not. Asked before each start and each new turn. Only a Windows machine with WSL is somebody's desktop.
- * What cannot be read counts as somebody's use. It does not see whether somebody sits at the machine without a large program on the card: Windows tells that only inside their own session.
+ * There the guard of jawn-ops (docs/heavy.md in that repository) answers. No answer, and an old one, count as somebody's use. During a run the guard ends the run itself.
  */
-export function mayStart({ windows = WINDOWS, look = foreign } = {}) {
+export function mayStart({ windows = WINDOWS, read = () => readFileSync(GUARD, 'utf8'), now = Date.now() / 1000 } = {}) {
   if (!windows) return null;
-  let all; try { all = look(); } catch (e) { return `it is not known who uses the graphics card (${e.message.split('\n')[0]})`; }
-  const big = all.filter(a => !(a.mb <= FOREIGN)).sort((a, b) => b.mb - a.mb)[0];
-  return big ? `${big.name} holds ${big.mb} MB of the graphics card` : null;
+  let says; try { says = JSON.parse(read()); } catch (e) { return `the guard of this machine gives no answer (${e.message.split('\n')[0]})`; }
+  if (!(Math.abs(now - says.sampled_at) <= OLD)) return 'the answer of this machine\'s guard is old';
+  return says.start === true ? null : says.why || 'somebody uses this machine';
 }
 
 /** Percent of the last 10 seconds in which something on this machine waited for a processor (Linux, /proc/pressure/cpu), or null where the kernel does not say. */
