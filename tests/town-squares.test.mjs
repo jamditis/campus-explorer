@@ -99,4 +99,5 @@ test('after a lost graphics context what was out comes whole again, also when it
   const list = row(4), s = createSquares(list, on, () => 0), put = []; for (const q of list) s.came(q); s.lend(list[2]); s.lend(list[3]); let give; const c = lines(s, { eye: () => ({ x: 320, z: 0 }), load: f => new Promise(r => { give = () => r(f); }), points: r => put.push(r) });
   c.fill(); await settle(); assert.deepEqual(s.fell().map(q => q.file), ['2', '3']); assert.deepEqual(s.left.map(q => q.file), ['2', '3']); give(); await settle(); assert.deepEqual(put, []); assert.deepEqual(c.did, ['add 2']); give(); await settle(); assert.deepEqual(c.did, ['add 2', 'add 3']); assert.deepEqual(s.left, []);
   s.lend(list[2]); c.fill(); await settle(); give(); await settle(); assert.deepEqual(put, ['2'], 'one that stands gets its points alone'); assert.equal(c.did.length, 2); assert.ok(s.isReady(320, 0));
+  assert.deepEqual(s.fell(q => q !== list[2]), [list[2]], 'its places are back, and the rest was on the chip alone'); assert.deepEqual(s.left, [list[2]]); assert.ok(!s.isReady(320, 0)); assert.ok(s.isReady(0, 0));
 }));

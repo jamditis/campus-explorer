@@ -15,6 +15,7 @@ test('the points leave the page when the chip has them; the places come back fro
   const root = read(), loan = createLoan(root, placesIn(root)), met = hits(root), all = loan.bytes, [list] = root.children.map(o => o.geometry.index.array); assert.ok(met.length && all > 0);
   loan.lend(); assert.equal(loan.bytes, all, 'nothing was drawn yet: the chip has none of it'); upload(root); assert.equal(loan.bytes, 0); assert.equal(root.children[0].geometry.index.array, list, 'the lists stay'); assert.ok(root.children.every(o => o.geometry.boundingSphere && o.geometry.boundingBox));
   const fresh = read(); loan.back(placesIn(fresh)); assert.deepEqual(hits(root), met); assert.ok(loan.bytes > 0 && loan.bytes < all, 'the normals stay on the chip'); loan.lend(); assert.equal(loan.bytes, 0, 'a second time at once');
+  const other = createLoan(fresh, placesIn(fresh)); assert.ok(other.whole); loan.back(placesIn(read())); assert.ok(!loan.whole, 'a new chip could not have it from the page');
 });
 
 test('what the dressing made stays, another file is refused, and after a lost context nothing goes before the chip has it again', () => {

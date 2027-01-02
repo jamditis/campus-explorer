@@ -72,7 +72,7 @@ export function createBloomfield(app, { away }) {
   function points(fresh, f) { const { root, loan } = stood.get(f); loan.back(places.get(fresh)); app.world.addGuest(root); app.emit('ground', { seen: true }); } // seen: it looks as before
   app.renderer.domElement.addEventListener('webglcontextlost', () => { // what has left the page cannot go to the chip again: it comes anew, and the rest has to be there first
     if (!town) return; const lawn = [...stood.values()].map(s => lawnOf(s.root)).find(Boolean);
-    for (const f of town.fell()) { const { root } = stood.get(f); stood.delete(f); away.remove(root); lay(f, lawn); }
+    for (const f of town.fell(f => stood.get(f).loan?.whole ?? true)) { const { root } = stood.get(f); stood.delete(f); away.remove(root); lay(f, lawn); }
     for (const { loan } of stood.values()) loan?.lost();
   });
   function closeUp(now) {

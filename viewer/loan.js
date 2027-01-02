@@ -27,6 +27,8 @@ export function createLoan(root, places) {
     get drawn() { return there > 0; },
     lend() { out = true; for (const [h, up] of all) if (up) h.array = null; },
     back(fresh) { if (fresh.length !== places.length) throw new Error('another file'); out = false; places.forEach((h, i) => { h.array ??= fresh[i].array; }); },
+    /** The page has all of it, for a chip that has nothing: not so any more once it was lent, as only places come back. */
+    get whole() { return [...all.keys()].every(h => h.array); },
     /** The graphics context was lost: the chip has none of them. */
     lost() { there = 0; for (const h of all.keys()) all.set(h, false); },
     /** Bytes that the page has of them now. */
