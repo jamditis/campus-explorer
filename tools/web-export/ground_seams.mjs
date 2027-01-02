@@ -156,7 +156,7 @@ const faces = keep(joined(down), ([a, , , b]) => { // the ground stands on the f
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   return [0, 0.03].map(d => [m[0] - (b[1] - a[1]) / l * d, m[1] + (b[0] - a[0]) / l * d]);
 });
-const strips = keep(thin, q => behind(q, [[0, 1], [3, 2]]));
+const strips = keep(thin, q => behind(q, [[0, 1], [3, 2]])), slim = new Set(strips);
 const base = {}; // the plain materials as some tile has them
 for (const doc of docs.values()) for (const m of doc.getRoot().listMaterials()) if (Object.values(PLAIN).includes(m.getName())) base[m.getName()] ??= m;
 const changed = new Set();
@@ -173,7 +173,10 @@ for (const [k, list] of into) {
   const [f, name] = k.split('\n'), doc = docs.get(f), root = doc.getRoot();
   const mat = root.listMaterials().find(m => m.getName() === name && !m.getBaseColorTexture()) ?? doc.createMaterial(name).setExtras({ ...base[name].getExtras() })
     .setBaseColorFactor(base[name].getBaseColorFactor()).setRoughnessFactor(base[name].getRoughnessFactor()).setMetallicFactor(base[name].getMetallicFactor());
-  lay(doc, `SW_ground_seam_${name}_UNVERIFIED`, mat, list);
+  // the strips in the land round the campus have a mesh of their own: terrain_lite.mjs leaves the short ones out for a phone
+  const own = f === 'context.glb' ? list.filter(q => slim.has(q)) : [], rest = own.length ? list.filter(q => !slim.has(q)) : list;
+  if (rest.length) lay(doc, `SW_ground_seam_${name}_UNVERIFIED`, mat, rest);
+  if (own.length) lay(doc, `SW_ground_seam_strips_${name}_UNVERIFIED`, mat, own);
   changed.add(f);
 }
 // the skirt is made of sheets too, and where two meet a little apart in height the sky showed as a white line in the grass

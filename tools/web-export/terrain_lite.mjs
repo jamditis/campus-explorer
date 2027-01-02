@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { liteZones, passErr, worthIt, ZONES } from './terrain_zones.mjs';
 
-const TERRAIN = /^Terrain_LiDAR_DTM_1m/, SEAM = /^SW_ground_seam_/, PAVING = /^(Footpaths_OSM|Roads_OSM)$/;
+const TERRAIN = /^Terrain_LiDAR_DTM_1m/, STRIPS = /^SW_ground_seam_strips_/, PAVING = /^(Footpaths_OSM|Roads_OSM)$/;
 const [IN, OUT, PATHS] = process.argv.slice(2);
 if (!IN || !OUT || !PATHS) { console.error('usage: node terrain_lite.mjs IN.glb OUT.glb PATHS.json'); process.exit(64); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
@@ -86,7 +86,7 @@ for (const node of nodes) {
   }
 }
 let strips = 0;
-for (const node of nodes) if (SEAM.test(node.getName())) for (const prim of node.getMesh()?.listPrimitives() ?? []) {
+for (const node of nodes) if (STRIPS.test(node.getName())) for (const prim of node.getMesh()?.listPrimitives() ?? []) {
   const idx = prim.getIndices(), A = idx.getArray(), kept = worthIt(world(node, prim), A);
   strips += (A.length - kept.length) / 3; idx.setArray(new A.constructor(kept)); compactPrimitive(prim);
 }

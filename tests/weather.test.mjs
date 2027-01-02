@@ -110,7 +110,7 @@ test('at sunset the grey sky fades with the light on the ground: it does not go 
 test('a fold of the lawn that shows its back is lit as the lawn: no black line in the grass, and no other surface changes', async () => {
   const { SURFACE_MAIN } = await import('../viewer/weather-glsl.js'), line = SURFACE_MAIN.split('\n').find(l => l.includes('normal = - normal'));
   const [, mark] = line.match(/wxMat\.w > ([\d.]+) &&/), lawns = Object.keys(W.SURFACE).filter(k => W.SURFACE[k][3] > Number(mark)).sort();
-  assert.deepEqual(lawns, ['grass', 'turf']); assert.ok(SURFACE_MAIN.indexOf(line) < SURFACE_MAIN.indexOf('if ( wxGround.x'), 'in every weather');
+  assert.deepEqual(lawns, ['grass', 'turf']); assert.ok(line.includes('nonPerturbedNormal = - nonPerturbedNormal'), 'snow and puddles mix the plain normal in again'); assert.ok(SURFACE_MAIN.indexOf(line) < SURFACE_MAIN.indexOf('if ( wxGround.x'), 'in every weather');
 });
 test('snow lies on no water', () => { assert.equal(W.SURFACE.water[3], 0); });
 test('from below one sees the dark side of the snowy boughs, from above their snow', () => {
