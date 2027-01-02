@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 
+import gaps
 import geom
 import letters
 import marks
@@ -271,6 +272,16 @@ def load(plan_dir):
         out["volumes"].extend((plan.get("supersede") or {}).get("volumes", []))
         out["claim"].extend((plan.get("supersede") or {}).get("claim", []))
     take_fields(out)
+    if out["footprint"]:
+        # an opening has the outline of the stair in it
+        paved = [
+            s
+            for s in out["surfaces"]
+            if LAYER[s["kind"]] >= LAYER["asphalt"] and not s.get("opening")
+        ]
+        rings = gaps.to_outline([s["ring"] for s in paved], out["footprint"])
+        for s, ring in zip(paved, rings, strict=True):
+            s["ring"] = ring
     for i, s in enumerate(out["surfaces"]):
         s["layer"] = (s.get("layer", LAYER[s["kind"]]), i)
         if geom.area(s["ring"]) < 0:
