@@ -12,7 +12,7 @@
 //   slot-1 ... slot-N   one browser each
 //   the folder itself   shared by every run in a slot, whole for a run alone (a plain `flock /tmp/campus-shots COMMAND` is alone too)
 //   gate                taken on the way to the folder
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs';
 import { constants, cpus, tmpdir, totalmem } from 'node:os';
 import { dirname, join, sep } from 'node:path';
@@ -167,8 +167,22 @@ export async function othersWait({ dir = LOCK, who = workerOf(), holders = [] } 
 /** A folder that is open to every user from the moment it exists. */
 function makeFolder(d) { const mask = process.umask(0); try { mkdirSync(d, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); } }
 
+const SLICE = 'workers.slice', SYSTEMD = ['org.freedesktop.systemd1', '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager'];
+/**
+ * Puts this process, with all that it starts from now on, in a scope of its own in `workers.slice`, as `systemd-run --user --scope --slice=workers.slice` does. That slice holds the limits for all workers of a
+ * shared Linux machine, and its pause. A script that another machine started over ssh stands outside of it. Says whether it is in there; where the slice does not exist nothing happens.
+ */
+export async function joinWorkers({ group = () => readFileSync('/proc/self/cgroup', 'utf8'), slice = `/sys/fs/cgroup/user.slice/user-${process.getuid?.()}.slice/user@${process.getuid?.()}.service/${SLICE}`, call = (...a) => execFileSync('busctl', a, { stdio: 'ignore', timeout: 5000, env: { ...process.env, XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR || `/run/user/${process.getuid()}` } }) } = {}) {
+  const inside = () => { try { return group().includes(`/${SLICE}/`); } catch { return false; } };
+  if (inside()) return true; if (!existsSync(slice)) return false;
+  try { call('--user', 'call', ...SYSTEMD, 'StartTransientUnit', 'ssa(sv)a(sa(sv))', `pictures-${process.pid}-${Date.now()}.scope`, 'fail', '3', 'PIDs', 'au', '1', String(process.pid), 'Slice', 's', SLICE, 'CollectMode', 's', 'inactive-or-failed', '0'); } catch { return false; }
+  for (let i = 0; i < 100 && !inside(); i++) await new Promise(f => setTimeout(f, 20)); // systemd answers before it has moved the process
+  return inside();
+}
+
 /** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. `beside`: a run alone starts at once, beside the others: halo, where a timed run stopped a line of ten. Returns the function that gives it back. */
 export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf(), beside = TIMED_BESIDE && dir === COMMON } = {}) {
+  if (CHIP && dir === COMMON) await joinWorkers();
   if (alone && beside) { // no place, and nobody waits for it; what else worked here stands beside its numbers (load)
     let open = true; const id = `t${process.pid}`, end = () => { if (!open) return; open = false; process.off('exit', end); note(dir, { event: 'end', n: id }); delete process.env.SHOTS_SLOT; };
     makeFolder(dir); process.on('exit', end); process.env.SHOTS_SLOT = dir; note(dir, { event: 'start', n: id, who, place: 'timed', pid: process.pid, folder: process.cwd() }); return end;
