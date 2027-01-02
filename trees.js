@@ -208,7 +208,7 @@ export function createTrees(app, onChange = () => {}) {
   function add(root, key) {
     ensureCards(); if (suns && !suns.length) suns = null;
     const e = entry(key); e.full = root; if (hand(e, found.get(root) ?? [])) relist(); e.known = true;
-    root.updateMatrixWorld(true); litter?.again?.(standing()); // ground that was not there
+    root.updateMatrixWorld(true); litter?.again?.(standing(), [root]); // ground that was not there
     const beds = new Map(), low = [];
     root.traverse(o => {
       if (!o.isInstancedMesh || o.count < 2 || o.userData.treeLod) return;
@@ -243,7 +243,7 @@ export function createTrees(app, onChange = () => {}) {
    */
   function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
   /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
-  function join(roots) { roots.forEach(settle); grown?.renew(); litter?.again?.(guest); turn(); } // renew: the new trees take light from meshes that stand
+  function join(roots) { roots.forEach(settle); grown?.renew(); litter?.again?.(guest, roots); turn(); } // renew: the new trees take light from meshes that stand
   let guestCrowd = null; // `crowd`, for the trees of that place
   function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */

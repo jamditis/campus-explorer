@@ -33,7 +33,12 @@ test('one mesh for the nearest trees that have lost leaves, once the ground unde
 });
 test('a sheet is measured again when the ground under a part of it has come', async () => {
   const scene = new THREE.Scene(); let half = true; const wait = () => new Promise(setImmediate), on = () => { const { fall } = scene.children[0].geometry.attributes; return sheet().filter((_, i) => fall.getW(i) > 0).length; };
-  const leaves = createFallenLeaves(scene, () => ({ warm: async () => {}, groundAt: x => (half && x > 0 ? null : 5), raycast: () => null }), () => {}), trees = [{ name: 'RedMaple', age: 'grown', h: 15, wide: 1, base: new THREE.Vector3(0, 4.6, 0), d: 5, sheds: true, down: 0.5, colour: [0.2, 0.1, 0.02] }];
+  const leaves = createFallenLeaves(scene, () => ({ warm: async () => {}, groundAt: x => (half && x > 0 ? null : 5), raycast: () => null }), () => {}), tile = x => [new THREE.Mesh(new THREE.BoxGeometry(40, 1, 40)).translateX(x)], trees = [{ name: 'RedMaple', age: 'grown', h: 15, wide: 1, base: new THREE.Vector3(0, 4.6, 0), d: 5, sheds: true, down: 0.5, colour: [0.2, 0.1, 0.02] }];
   leaves.lay(trees, 305); await wait(); await wait(); leaves.lay(trees, 305); const few = on(); assert.ok(few > 0 && few < sheet().length); half = false; leaves.lay(trees, 305); await wait(); await wait(); leaves.lay(trees, 305); assert.equal(on(), few, 'not asked for');
-  leaves.again(trees); leaves.lay(trees, 305); assert.equal(on(), few, 'it stays until it is measured'); await wait(); await wait(); leaves.lay(trees, 305); assert.equal(on(), sheet().length); const { lie } = trees[0]; leaves.again(trees); assert.ok(!lie.again, 'a whole one is left alone');
+  leaves.again(trees, tile(0)); leaves.lay(trees, 305); assert.equal(on(), few, 'it stays until it is measured'); await wait(); await wait(); leaves.lay(trees, 305); assert.equal(on(), sheet().length); const { lie } = trees[0]; leaves.again(trees, tile(200)); assert.ok(!lie.again, 'ground elsewhere'); leaves.again(trees, tile(0)); assert.ok(lie.again, 'a walk may have come on the lawn');
+});
+test('the ground of the other town is not read for a tree that the visitor has left', async () => {
+  let ready; const wait = () => new Promise(setImmediate), leaves = createFallenLeaves(new THREE.Scene(), () => ({ warm: () => new Promise(go => { ready = go; }), groundAt: () => 5, raycast: () => null }), () => {});
+  const tree = { name: 'RedMaple', age: 'grown', h: 15, wide: 1, base: new THREE.Vector3(0, 4.6, 0), d: 5, sheds: true, down: 0.5, colour: [0.2, 0.1, 0.02] };
+  leaves.lay([tree], 305); leaves.lay([], 305); ready(); await wait(); assert.ok(!tree.lie); leaves.lay([tree], 305); ready(); await wait(); assert.ok(tree.lie);
 });

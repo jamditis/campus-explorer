@@ -70,7 +70,7 @@ vec4 fallLay(vec4 u, vec2 p, float dense, float wide, vec3 tone) {
 
 /** `world()`: what knows the ground (world.js warm, groundAt). `changed`: the ground under one more tree is known. */
 export function createFallenLeaves(scene, world, changed) {
-  const corners = sheet(); let mesh = null, shown = [], line = [], asking = false;
+  const corners = sheet(); let mesh = null, shown = [], line = [], asking = false, wanted = new Set();
   function build() {
     const g = new THREE.BufferGeometry(), n = POINTS * FALLEN_MOST, list = size => new THREE.BufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage), one = triangles(), I = new Uint16Array(one.length * FALLEN_MOST), up = new Float32Array(n * 3);
     for (let t = 0; t < FALLEN_MOST; t++) I.set(one.map(i => i + t * POINTS), t * one.length); for (let i = 0; i < n; i++) up[i * 3 + 1] = 1;
@@ -89,12 +89,12 @@ export function createFallenLeaves(scene, world, changed) {
   /** One tree of `line` after the other, the nearest first: what stands there gets its collision a little in each frame, and then the ground is read. */
   async function ask() {
     if (asking) return; asking = true;
-    try { for (let t; (t = line.shift());) { await world().warm(t.base.x, t.base.z, wideOf(t) * RINGS.at(-1)); t.lie = measure(t); changed(); } } finally { asking = false; }
+    try { for (let t; (t = line.shift());) { await world().warm(t.base.x, t.base.z, wideOf(t) * RINGS.at(-1)); if (!wanted.has(t)) continue; /* the other town by now */ t.lie = measure(t); changed(); } } finally { asking = false; }
   }
   /** Lay the leaves of `trees` (trees.js admit) on `day`. */
   function lay(trees, day) {
     const want = []; for (const t of trees) { if (t.d > FALLEN_FAR || !t.sheds) continue; const cover = coverOf(day, t.down); if (cover > 0.02) want.push([t, cover]); }
-    want.sort((a, b) => a[0].d - b[0].d); want.length = Math.min(want.length, FALLEN_MOST);
+    want.sort((a, b) => a[0].d - b[0].d); want.length = Math.min(want.length, FALLEN_MOST); wanted = new Set(want.map(([t]) => t));
     line = want.filter(([t]) => !t.lie || t.lie.again).map(([t]) => t); if (line.length && world()) ask(); const now = want.filter(([t]) => t.lie).map(([t, cover]) => [t, cover, t.lie]);
     if (!now.length) { if (mesh) mesh.visible = false; shown = []; return; }
     if (!mesh) build(); mesh.visible = true; if (now.length === shown.length && now.every(([t, c], i) => shown[i][0] === t && shown[i][1] === c && shown[i][2] === t.lie)) return;
@@ -104,7 +104,10 @@ export function createFallenLeaves(scene, world, changed) {
     }
     position.needsUpdate = fall.needsUpdate = rim.needsUpdate = true; mesh.geometry.setDrawRange(0, now.length * triangles().length);
   }
-  /** More ground is there: the sheets of `trees` that had none under a part of them are measured again, and stay as they are until then. */
-  function again(trees) { for (const { lie } of trees) if (lie?.out.some(c => !c[1])) lie.again = true; }
-  return { lay, again, clear() { if (mesh) mesh.visible = false; shown = []; } };
+  /** More ground is there, `roots`: the sheets of `trees` over it are measured again (it may be a walk on what was a lawn), and stay as they are until then. */
+  function again(trees, roots) {
+    const box = new THREE.Box3(); for (const root of roots) box.expandByObject(root);
+    for (const t of trees) { if (!t.lie) continue; const r = t.lie.R * RINGS.at(-1), { x, z } = t.base; if (x + r > box.min.x && x - r < box.max.x && z + r > box.min.z && z - r < box.max.z) t.lie.again = true; }
+  }
+  return { lay, again, clear() { wanted = new Set(); if (mesh) mesh.visible = false; shown = []; } };
 }
