@@ -27,6 +27,8 @@ a building of the college, like one with classrooms, so a shot is made only abou
 mist hides the plain before New York, so the three shots with the city stay out of `front` and `winter`. The film starts there
 from the menu, the key or a link, `?film=evening#p=bloomfield`. It does not start by itself after 30 seconds. Its file comes when a film starts there.
 
+**A screen reader** hears that the film plays and that any key stops it, the name of each shot, and that the film has stopped (`viewer/ui.js`). The focus then goes back to the control that had it.
+
 **Each film is drawn anew** (`planPlay`, `viewer/film-plan.js`). The maintainer asked for a film that answers to the place of
 the visitor or to chance, or to both, over the whole campus, with a list of shots that keeps growing (Joe, 27 December 2026,
 [recorded in #722](https://github.com/jamditis/campus-explorer/pull/722)). So a film has no fixed list. It begins near the visitor (`NEAR_YOU`, 300 m): with a shot of the library

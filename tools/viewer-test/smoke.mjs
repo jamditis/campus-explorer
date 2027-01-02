@@ -854,7 +854,8 @@ try {
         const { app, tools: { cinema } } = window.__campus, { SHOTS } = await import('./viewer/film-bloomfield.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
         if (app.away !== 'bloomfield') hits.push('the film left the town');
         for (const { shot } of cinema.rows) if (shot.kind === 'keys' && !SHOTS[shot.id]) hits.push(`${shot.id} is not a shot of the town`);
-        cinema.stop();
+        const told = () => document.getElementById('say').textContent, plays = told(); cinema.stop();
+        if (!/plays/.test(plays) || !await window.__within(5, () => /stopped/.test(told()))) hits.push(`a screen reader hears "${plays}", then "${told()}"`);
         for (const [id, s] of Object.entries(SHOTS)) {
           const at = [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position);
           await window.__within(60, () => { for (const [x, , z] of at) app.world.prioritize(x, z); return at.every(([x, , z]) => app.world.isLoaded(x, z)); });
