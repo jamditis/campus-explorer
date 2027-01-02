@@ -577,6 +577,11 @@ def build(m, p):
         for a, b in zip(OUTER[6:17], OUTER[7:18], strict=True):
             grid(Face(m, a, b, LOW, MATS), -1, TOP, [0.6, 4.0, *(z - 0.7 for z in SILLS)], 5.2,
                  1.8, "wall", 1.8, 0.85, 1, 0)  # fmt: skip
+        # the wing's end over the deck stands 0.45 m behind the street wall: close the step, a
+        # centimetre behind the end of the deck's last pier, or the sky shows through
+        a, b = INNER[-1], side.at(n - 57.0, 0)[:2]
+        end = Face(m, (a[0], a[1] - 0.01), (b[0], b[1] - 0.01), LOW, MATS)
+        end.flat(0, end.len, -1, TOP, "wall")
     for t in cdt(Polygon(OUTER)):  # the terraces on the ground floor
         m.poly([(*q, LOW + TERRACE) for q in t], FLOOR)
     # the upper floors: every wall that the streets' sides above have not drawn
