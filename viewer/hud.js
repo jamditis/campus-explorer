@@ -118,7 +118,7 @@ export function createHud(app) {
     const by = apart(h, last), leap = !(by < TURN_DEG); last = h; if (leap) { from = h; return; } // at once: a place turns the visitor to face it, no drag does
     if (by > STILL_DEG && app.out.on('compass') && byHand()) { comeOut(); return; } // out already: it stays while the turn goes on, however small
     if (apart(h, from) < TURN_DEG) return;
-    from = h; if (!mapOn && !app.follow?.active && byHand()) comeOut();
+    from = h; if (!(mapOn && shownMap) && !app.follow?.active && byHand()) comeOut();
   }
   function comeOut() { app.out.show('compass', true); app.out.show('compass', false); } // it goes after its linger
   function faceNorth() {

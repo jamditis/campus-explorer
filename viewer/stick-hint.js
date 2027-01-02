@@ -15,7 +15,7 @@ export function createStickHint(app, busy) {
   const look = setInterval(() => {
     if (document.hidden || state.mode !== 'walk' || !app.player.placed || busy()) { still(); return; }
     if (!hintDue((performance.now() - since) / 1000, times)) return;
-    times++; input.hint(true); since = Infinity; // until it is over
+    if (input.hint(true)) { times++; since = Infinity; } else still(); // until it is over; a finger that rests on the stick has it
   }, LOOK_MS);
   input.onHintOver(still);
   for (const type of ['pointerdown', 'keydown']) addEventListener(type, still, true); // it goes at once, and the stick under it has this touch already

@@ -214,13 +214,14 @@ export function createInput(canvas, overlay, options = {}) {
     if (!show || !stick) { stickEl.classList.remove('touch-hint'); stickEl.hidden = true; }
   }
 
-  /** The stick as a picture of itself, in its place for the thumb (style.css .touch-hint), until `onHintOver` or the first touch. It takes none. */
+  /** The stick as a picture of itself, in its place for the thumb (style.css .touch-hint), until `onHintOver` or the first touch. It takes none. False: a finger has the stick. */
   function hint(on) {
-    if (on ? stick || !enabled : !stickEl.classList.contains('touch-hint')) return;
+    if (on ? stick || !enabled : !stickEl.classList.contains('touch-hint')) return false;
     stickEl.classList.toggle('touch-hint', on);
     for (const el of [stickEl, thumbEl]) el.removeAttribute('style');
     stickEl.hidden = !on && !stick;
     if (!on) drawStick();
+    return true;
   }
 
   function drawStick() {
