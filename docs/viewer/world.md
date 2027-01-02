@@ -58,7 +58,7 @@ Measured on 28 December 2026 in headless Chrome with the draw calls left out, th
 | Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 19.6 s | 19.9 MB |
 | Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 11.4 s | 35.1 MB |
 
-The price: who taps Walk around campus on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
+The price: who taps Montclair on the start card on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
 
 ### Tiles near the visitor
 

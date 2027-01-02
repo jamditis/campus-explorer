@@ -9,10 +9,13 @@ street as a crossing. Standard library only.
 
 from __future__ import annotations
 
+import heapq
 import json
 import math
 from collections import Counter, defaultdict
 from pathlib import Path
+
+from crosswalks import crosswalks
 
 STEP_M = 2.0  # the points of a way stand this far apart while it is laid
 SHIFT_M = 4.0  # a drawn walk farther away than this is another walk
@@ -28,6 +31,16 @@ KNOWN_M = 2.5  # a walk of the map this near is the same walk
 GAP_M = 6.0  # two lines of one side this near are one
 CORNER_M = 14.0  # the end of a walk joins another this near, round a corner
 ARM_M = 20.0  # a street is crossed this near its corner
+JOG_M = 6.0  # a longer way between two others is a walk of its own
+JOG_DEG = 15.0
+WAY_M = 0.3  # half the width that is looked at under a straight way
+STRIPES_M = 0.4  # a walker keeps this near to the middle of a crossing
+MARK_M = 4.0  # a crossing of the map this near to a marked one is that one
+LAWN_M, ROAD_M = 0.5, 2.0  # so much of them may lie between (paint ends before the curb)
+AROUND_M = 15.0  # a longer way round to a crossing is none
+MEET_M = 7.0  # a walk this far from the end of a marked crossing is the one it leads to
+ROOM_M = 1.5  # a walker leaves the middle of a walk no farther than this
+NO_STRIPES_M = 0.3
 SAME_M = 1.6  # a point of a walk this near the drawn one's middle lies on it
 NEW = -1  # the number of the edges that are no edge of the map
 
@@ -76,6 +89,27 @@ def cross(a: tuple, b: tuple, c: tuple, d: tuple) -> tuple[float, float] | None:
     return (s, t) if 0 <= s < 1 and 0 <= t < 1 else None
 
 
+def beside_m(p: tuple, a: tuple, b: tuple) -> float:
+    """Metres from p to the line a-b."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / ((dx * dx + dz * dz) or 1)
+    t = max(0.0, min(1.0, t))
+    return math.dist(p, (a[0] + t * dx, a[1] + t * dz))
+
+
+def split(nodes: list, edges: list, i: int, t: float) -> int:
+    """The node at the share t of edge i: an end within 0.3 m, else a new one that cuts it."""
+    a, b, flags, grade = edges[i]
+    p, q = nodes[a], nodes[b]
+    for n, far in ((a, t), (b, 1 - t)):
+        if far * math.dist(p, q) < 0.3:
+            return n
+    nodes.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    edges[i] = [a, len(nodes) - 1, flags, grade]
+    edges.append([len(nodes) - 1, b, flags, grade])
+    return len(nodes) - 1
+
+
 class Town:
     def __init__(self, repo: Path, name: str):
         folder = repo / "tools" / "town" / name
@@ -101,6 +135,10 @@ class Town:
             )
 
         self.walk, self.lawn, self.road = ground("pave"), ground("lawn"), ground("road")
+        self.marked = [
+            tuple((x + ox, -(y + oy)) for x, y in line)
+            for line in crosswalks(folder, plan["white"])
+        ]
 
     @staticmethod
     def _tiles(x0: float, z0: float, x1: float, z1: float) -> list[tuple[float, float]]:
@@ -287,6 +325,234 @@ class Town:
                 piece = [n for _i, _s, n in whole[i : j + 1]]
                 edges[(piece[0], piece[-1], (key[2][0], part))] = (flags, piece)
                 part += 1
+
+    def mark(self, nodes: list, edges: list) -> int:
+        """Lays the crossings on the marked ones: each marked crossing that meets a walk on both
+        sides becomes an edge along its middle, in place of those of the map beside it. `edges`:
+        [a, b, flags, grade]. Returns how many it laid."""
+        gone, laid = set(), 0
+        for a, b in self.marked:
+            long = math.dist(a, b)
+            if not (self.within(a) and self.within(b)) or long < 3:
+                continue
+            u = ((b[0] - a[0]) / long, (b[1] - a[1]) / long)
+            old = set()
+            for i, (m, n, flags, _grade) in enumerate(edges):
+                p, q = nodes[m], nodes[n]
+                far = math.dist(p, q)
+                if i in gone or not flags & 8 or not far:
+                    continue
+                if abs((q[0] - p[0]) * u[0] + (q[1] - p[1]) * u[1]) < 0.85 * far:
+                    continue
+                mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+                on = (mid[0] - a[0]) * u[0] + (mid[1] - a[1]) * u[1]
+                if 0 <= on <= long and beside_m(mid, a, b) < MARK_M:  # (past its end it goes on)
+                    old.add(i)
+            skip = gone | old
+            one = self._meets(nodes, edges, skip, a, (-u[0], -u[1]))
+            two = self._meets(nodes, edges, skip, b, u)
+            if not one or not two:
+                continue
+            steep = max((edges[i][2] & 2 for i in old), default=0)
+            grade = max((edges[i][3] for i in old), default=-1)
+            ends = [split(nodes, edges, *one)]
+            two = self._meets(nodes, edges, skip, b, u)  # (the first may have cut the same edge)
+            ends.append(split(nodes, edges, *two))
+            if ends[0] == ends[1]:
+                continue
+            gone |= old
+            laid += 1
+            line = [(0.0, len(nodes)), (1.0, len(nodes) + 1)]
+            nodes += [a, b]
+            for i in range(
+                len(edges)
+            ):  # the street under it: one who walks there can leave it here
+                m, n, flags, _grade = edges[i]
+                at = cross(a, b, nodes[m], nodes[n]) if flags & 4 else None
+                if at and 0.02 < at[0] < 0.98:
+                    line.append((at[0], split(nodes, edges, i, at[1])))
+            middle = [n for _share, n in sorted(line)]
+            edges += [[m, n, 8 | steep, grade] for m, n in zip(middle, middle[1:], strict=False)]
+            edges += [[ends[0], middle[0], steep, grade], [middle[-1], ends[1], steep, grade]]
+            # a walk that came to the crossing of the map comes to this one
+            for n in sorted({n for i in old for n in edges[i][:2]}):
+                live = [e for i, e in enumerate(edges) if i not in gone and not e[2] & 5]
+                if any(n in e[:2] for e in live) and not self._joined(nodes, live, n, middle):
+                    near = min(middle, key=lambda m: math.dist(nodes[m], nodes[n]))
+                    edges.append([n, near, 8 | steep, grade])
+        edges[:] = [e for i, e in enumerate(edges) if i not in gone and e[0] != e[1]]
+        return laid
+
+    @staticmethod
+    def _joined(nodes: list, edges: list, start: int, ends: list) -> bool:
+        """Does a way of at most AROUND_M lead from a node to one of `ends`."""
+        todo, seen = [(0.0, start)], set()
+        while todo:
+            far, n = heapq.heappop(todo)
+            if n in ends:
+                return True
+            if n in seen or far > AROUND_M:
+                continue
+            seen.add(n)
+            for a, b, _flags, _grade in edges:
+                if n in (a, b):
+                    m = b if a == n else a
+                    heapq.heappush(todo, (far + math.dist(nodes[n], nodes[m]), m))
+        return False
+
+    def _meets(self, nodes: list, edges: list, skip: set, p: tuple, u: tuple):
+        """(edge, share) where the way on from the end p of a crossing meets a walk: straight on,
+        else the nearest (another crossing where there is no walk); None where lawn or roadway
+        lies between."""
+        on, near = [], []
+        far = (p[0] + u[0] * MEET_M, p[1] + u[1] * MEET_M)
+        for i, (m, n, flags, _grade) in enumerate(edges):
+            a, b = nodes[m], nodes[n]
+            if i in skip or flags & 5 or a == b or beside_m(p, a, b) > MEET_M:
+                continue
+            at = cross(p, far, a, b)
+            if at:
+                on.append((flags & 8, at[0] * MEET_M, i, at[1]))
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz)
+            near.append((flags & 8, beside_m(p, a, b), i, max(0.0, min(1.0, t))))
+        for _kind, _far, i, t in sorted(on) + sorted(near):
+            a, b = nodes[edges[i][0]], nodes[edges[i][1]]
+            q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            n = max(1, math.ceil(math.dist(p, q) / 0.25))
+            way = [tuple(v + (w - v) * k / n for v, w in zip(p, q, strict=True)) for k in range(n)]
+            lawn = sum(0.25 for w in way if self.lawn.has(*w))
+            if lawn <= LAWN_M and sum(0.25 for w in way if self.road.has(*w)) <= ROAD_M:
+                return i, t
+        return None
+
+    def shorten(self, nodes: list, edges: list) -> int:
+        """Adds a straight way past each jog: where a walk of at most JOG_M joins two others that go
+        on to opposite sides, and the ground between these two is paved, or is the crossing that
+        they belong to. `edges`: [a, b, flags, grade]. Returns how many it added."""
+        at = defaultdict(list)
+        for i, (a, b, flags, _grade) in enumerate(edges):
+            if not flags & 5 and math.dist(nodes[a], nodes[b]) > 0.05:
+                at[a].append(i)
+                at[b].append(i)
+        cuts, links = defaultdict(list), {}  # edge: [(share of it from its a, point)]
+
+        def other(i: int, n: int) -> int:
+            return edges[i][1] if edges[i][0] == n else edges[i][0]
+
+        def turn(a: tuple, b: tuple, c: tuple) -> float:
+            """Degrees, to one side or the other."""
+            one = math.atan2(b[1] - a[1], b[0] - a[0])
+            two = math.atan2(c[1] - b[1], c[0] - b[0])
+            return math.degrees(math.remainder(two - one, math.tau))
+
+        def on(i: int, n: int, far: float) -> tuple[float, tuple]:
+            """The point `far` metres from the end n of edge i, as (share from its a, place)."""
+            a, b = nodes[n], nodes[other(i, n)]
+            k = min(1.0, far / math.dist(a, b))
+            p = (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+            return (k if edges[i][0] == n else 1 - k), p
+
+        for m in range(len(edges)):
+            a, b, flags, _grade = edges[m]
+            if m not in at[a] or math.dist(nodes[a], nodes[b]) >= JOG_M:
+                continue
+            for p in at[a]:
+                for q in at[b]:
+                    if m in (p, q) or p == q:
+                        continue
+                    one = turn(nodes[other(p, a)], nodes[a], nodes[b])
+                    two = turn(nodes[a], nodes[b], nodes[other(q, b)])
+                    if one * two >= 0 or min(abs(one), abs(two)) < JOG_DEG:
+                        continue
+                    over = [
+                        (nodes[edges[i][0]], nodes[edges[i][1]])
+                        for i in (p, m, q)
+                        if edges[i][2] & 8
+                    ]
+                    for far in (8.0, 6.0, 4.0, 2.5):
+                        s, t = on(p, a, far), on(q, b, far)
+                        if self._clear(s[1], t[1], over):
+                            links[len(links)] = ((p, *s), (q, *t), m, 8 if over else 0)
+                            break
+        number: dict[tuple, int] = {}
+
+        def point(i: int, share: float, place: tuple) -> int:
+            if share <= 0.0 or share >= 1.0:
+                return edges[i][1] if share >= 1.0 else edges[i][0]
+            key = (i, round(share, 3))
+            if key not in number:
+                number[key] = len(nodes)
+                nodes.append(place)
+                cuts[i].append((share, number[key]))
+            return number[key]
+
+        made = {}
+        for (p, *s), (q, *t), m, flags in links.values():
+            a, b = point(p, *s), point(q, *t)
+            slopes = [edges[i] for i in (p, m, q)]  # it is as steep as the steepest that it passes
+            steep = max(e[2] & 2 for e in slopes)
+            made[min(a, b), max(a, b)] = [a, b, flags | steep, max(e[3] for e in slopes)]
+        for i, places in cuts.items():
+            a, b, flags, grade = edges[i]
+            line = [a, *(n for _share, n in sorted(places)), b]
+            edges[i] = [line[0], line[1], flags, grade]
+            edges += [[c, d, flags, grade] for c, d in zip(line[1:], line[2:], strict=False)]
+        edges += made.values()
+        return len(made)
+
+    def _paved(self, x: float, z: float) -> bool:
+        return self.walk.has(x, z) and not self.road.has(x, z)
+
+    def rooms(self, nodes: list, edges: list) -> None:
+        """Adds to each edge but stairs how far a walker may leave its middle, decimetres: on a walk
+        to the edge of the paving, on a crossing hardly (STRIPES_M), on a street to the lawn.
+        16 times the side to the right of a -> b (x to the east, z to the south), and the other
+        side."""
+        for edge in edges:
+            a, b, flags = nodes[edge[0]], nodes[edge[1]], edge[2]
+            long = math.dist(a, b)
+            if flags & 1:
+                continue
+            if not long:
+                edge.append(0)
+                continue
+            nx, nz = -(b[1] - a[1]) / long, (b[0] - a[0]) / long
+            most = [round((STRIPES_M if flags & 8 else ROOM_M) * 10)] * 2
+            n = math.ceil(long / 0.5)
+            road = 0
+            for i in range(n + 1):
+                x, z = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                if self.lawn.has(x, z) if flags & 12 else not self._paved(x, z):
+                    road += self.road.has(x, z)
+                    continue  # the face of a curb, or a walk that is not drawn
+                for side, sign in enumerate((0.1, -0.1)):
+                    for d in range(1, most[side] + 1):
+                        p = x + nx * sign * d, z + nz * sign * d
+                        if self.lawn.has(*p) if flags & 12 else not self._paved(*p):
+                            most[side] = d - 1
+                            break
+            if road > 2 and not flags & 12:  # a walk over a roadway without stripes
+                most = [min(m, NO_STRIPES_M * 10) for m in most]
+            edge.append(round(most[0]) * 16 + round(most[1]))
+
+    def _clear(self, a: tuple, b: tuple, over: list) -> bool:
+        """Is the straight way from a to b paved on its width, or inside the crossings `over`."""
+        long = math.dist(a, b)
+        if long < 0.5:
+            return False
+        nx, nz = -(b[1] - a[1]) / long * WAY_M, (b[0] - a[0]) / long * WAY_M
+        bare, n = 0.0, math.ceil(long / 0.25)
+        for i in range(n + 1):
+            x, z = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+            crossing = any(beside_m((x, z), *line) < STRIPES_M for line in over)
+            for p in ((x, z), (x + nx, z + nz), (x - nx, z - nz)):
+                if self.walk.has(*p) or (crossing and not self.lawn.has(*p)):
+                    continue
+                if self.lawn.has(*p) or self.road.has(*p):
+                    return False
+                bare += 0.25 / 3
+        return bare <= 0.5  # a joint or the face of a curb
 
     def _off(self, p: tuple, at: tuple, q: tuple, side: int) -> tuple:
         """How far the walk beside a street lies from its middle line at `at`, and where; without

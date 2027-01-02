@@ -162,3 +162,9 @@ test('two turns with the same words are two steps to tell; one turn seen from ne
   assert.ok(!sameStep(at(800), at(887)), 'the next turn, with the same words');
   assert.ok(!sameStep(at(800), { text: 'Turn left', s: 800 }));
 });
+
+test('a corner drawn as a curve is one turn, also with a faint bend the other way in it', () => {
+  const at = [[0, 0]], go = (deg, m) => { const [x, z] = at.at(-1), a = deg * Math.PI / 180; at.push([x + Math.cos(a) * m, z + Math.sin(a) * m]); };
+  for (const [deg, m] of [[0, 20], [20, 1.5], [45, 1.5], [42, 1], [70, 1.5], [90, 20], [88, 5]]) go(deg, m);
+  const told = turns(polyline(at)); assert.equal(told.length, 1); assert.ok(Math.abs(told[0].angle - 90) < 3); assert.ok(Math.abs(told[0].s - 22.75) < 0.1, `at ${told[0].s}`);
+});
