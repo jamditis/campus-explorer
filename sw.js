@@ -35,6 +35,9 @@ const HASHED = /^models\/main\/(tex|geo)\//;
 // never start the worker: Chrome downloads an install icon just after a page loads, the moment it stops the old worker
 // for an update, and a request then starts that worker again; the switch then waits for Chrome's 5-minute limit
 const BROWSER_FILES = ['manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+// what the first paint shows: a browser with static routes takes these from the shell's cache itself, and they do not wait for the worker
+// to start or behind the scripts, which the page asks for at the same moment
+const FIRST = ['style.css', 'viewer/crest.svg', 'viewer/poster-*.webp', 'viewer/place-*.webp'];
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
 // ---- the app shell ----
@@ -67,7 +70,8 @@ async function storeShell() {
 self.addEventListener('install', e => {
   if (KILL) { self.skipWaiting(); return; }
   if (e.addRoutes && self.URLPattern) {
-    const routes = BROWSER_FILES.map(f => ({ condition: { urlPattern: new URLPattern({ pathname: scope.pathname + f }) }, source: 'network' }));
+    const route = source => f => ({ condition: { urlPattern: new URLPattern({ pathname: scope.pathname + f }) }, source });
+    const routes = [...BROWSER_FILES.map(route('network')), ...(BUILD === 'dev' ? [] : FIRST.map(route({ cacheName: SHELL_CACHE })))]; // not in that cache: the network
     e.waitUntil(e.addRoutes(routes).catch(() => {})); // a browser without static routes runs the fetch handler instead
   }
   e.waitUntil(storeShell());
@@ -206,7 +210,8 @@ self.addEventListener('fetch', e => {
       return res;
     }, () => caches.match(req, { cacheName: SHELL_CACHE, ignoreSearch: true })));
   } else {
-    e.respondWith(caches.match(req, { cacheName: SHELL_CACHE, ignoreSearch: true }).then(hit => hit ?? fetch(req)));
+    // by the name without its search part, as it is stored: with `ignoreSearch` Chrome reads every entry of the cache for each of the page's 200 files
+    e.respondWith(caches.match(url.origin + url.pathname, { cacheName: SHELL_CACHE }).then(hit => hit ?? fetch(req)));
   }
 });
 
