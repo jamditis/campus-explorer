@@ -13,13 +13,15 @@ in metres. `tint`: the flowers of a hydrangea.
 
 import math
 
-KIT = {  # word: (the kit's prop, how high that is, metres)
-    "ball": ("shrub_round", 0.9),
-    "low": ("shrub_low", 0.6),
-    "shrub": ("shrub_tall", 1.7),
-    "cone": ("arborvitae", 3.6),
-    "hydrangea": ("hydrangea", 1.0),
+KIT = {  # word: (the kit's prop, how high that is, how far its leaves reach, metres)
+    "ball": ("shrub_round", 0.9, 0.56),
+    "low": ("shrub_low", 0.6, 0.65),
+    "shrub": ("shrub_tall", 1.7, 0.5),
+    "cone": ("arborvitae", 3.6, 0.56),
+    "hydrangea": ("hydrangea", 1.0, 0.6),
 }
+OVER = 0.15  # metres that leaves may hang over a walk
+FOOT = 0.06  # metres between leaves and a wall: its foundation stands out a little
 TREES = {  # name: (its usual height, its crown's radius as a share of the height)
     "BlueSpruce": (7.0, 0.26), "NorwaySpruce": (12.0, 0.32), "WhitePine": (12.0, 0.3),
     "Cherry": (5.0, 0.42), "RedMaple": (8.0, 0.36), "SugarMaple": (9.0, 0.36),
@@ -72,18 +74,31 @@ def spots(ring, way, row, porches=()):
         yield u[0] * s + n[0] * d, u[1] * s + n[1] * d
 
 
-def off_the_paving(q, way, row, hard):
+def off_the_paving(q, way, row, hard, room=0.6, wall=1.5):
     """The spot of a tree, or the first one nearer to the wall whose trunk stands clear of streets
-    and walks (`hard`); None if there is none."""
+    and walks (`hard`); None if there is none. For a bush `room` is the metres from its middle to
+    the paving and `wall` those to the wall."""
     from shapely.geometry import Point
 
     n = way
     for _ in range(TURN[row.get("side", "front")]):
         n = (-n[1], n[0])
-    for k in range(int(max(row.get("out", 0.9) - 1.5, 0) / 0.25) + 1):
-        spot = q[0] - n[0] * k * 0.25, q[1] - n[1] * k * 0.25
-        if all(g.distance(Point(spot)) > 0.6 for g in hard):
+    far = max(row.get("out", 0.9) - wall, 0)
+    for k in range(math.ceil(far / 0.25) + 1):
+        nearer = min(k * 0.25, far)
+        spot = q[0] - n[0] * nearer, q[1] - n[1] * nearer
+        if all(g.distance(Point(spot)) > room for g in hard):
             return spot
+    return None
+
+
+def bed(q, way, row, hard, wide):
+    """(spot, size) of a bush whose leaves reach `wide` metres: where the look has it, else nearer
+    to the wall, else a smaller one. None where there is only paving."""
+    for size in (1.0, 0.85, 0.7, 0.55):
+        reach = wide * size
+        if spot := off_the_paving(q, way, row, hard, max(reach - OVER, 0.1), reach + FOOT):
+            return spot, size
     return None
 
 
@@ -95,8 +110,12 @@ def place(p, x, rows, ring, way, porches=()):
             kind = row["kind"]
             lot = (q[0] * 7.3 + q[1] * 3.1) % 1  # each its own turn and size
             if kind in KIT:
-                prop, tall = KIT[kind]
+                prop, tall, wide = KIT[kind]
                 size = row.get("high", tall) / tall * (0.94 + 0.12 * lot)
+                if (found := bed(q, way, row, hard, wide * size)) is None:
+                    print(f"no bed for a {kind} of a look at {q[0]:.0f}, {q[1]:.0f}")
+                    continue
+                q, size = found[0], size * found[1]
                 x.grow(prop, *q, p.z(*q) - 0.03, lot * math.tau, size, row.get("tint", -1))
                 x.hold(*q, 0.4)
             elif (q := off_the_paving(q, way, row, hard)) is None:

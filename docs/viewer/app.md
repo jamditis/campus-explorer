@@ -16,6 +16,8 @@ app = {
   walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee', 'screech'), kept on the device; wear(): bring it in. Event `walker`
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
+  landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
+                     //   place to stand, or null, stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   state,             // { mode: 'orbit'|'fly'|'walk', view: 'first'|'third', ready, complete }
@@ -37,7 +39,7 @@ app = {
   placePose(place, from), // the pose a move to a place starts from: along the heading, or 'southwest' (the tour)
   hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
-  goToView(view), openView(view), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first
+  goToView(view), openView(view, { opens }), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first; `opens`: the link that opens the page, whose trip to a town runs under the loading cover, with no film
   goToFound(place, { map, walk }), // to what the search found, in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
   overview(), topView(),
@@ -76,10 +78,11 @@ app = {
 | `places` | none | `app.places` is ready. |
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
 | `bytes` | none | A chunk of a detail level or of the light town came in (not counted in `progress`). |
+| `town:bytes` | `{ share }` | Part of a trip to a town: how much of what it waits for has come, 0 to 1. |
 | `scene:ready` | none | The first batch is in (the ground; for a shared view also the squares round it) and the view is interactive. |
 | `tile` | `{ tile }` | One tile was added to the scene. Its objects stand still (`viewer/still.js`): three.js does not bring their matrices up again. A module that moves one writes its `matrix` and calls its `updateMatrixWorld(true)`, as `doors.js` (through `world.refit`) and `clocks.js` do. The same holds for the squares of Bloomfield (`viewer/away.js`), the street kit and the far trees. `tests/still.test.mjs` has the list of all that moves. |
 | `level` | `{ square, level }` | A file of a square's detail levels was added, or its download failed. |
-| `scene:complete` | none | What is asked for is in: the tiles near the visitor, or every one (`world.whole`). Sent again after `world.loadAll`. |
+| `scene:complete` | none | The round of loading is over for the tiles near the visitor, or every one (`world.whole`). A tile that failed is not in. Sent again after `world.loadAll`. |
 | `mode` | `{ mode, view }` | Navigation mode or walking view changed. |
 | `jump` | `{}` | The walker leaves the ground by a jump, once for each. |
 | `sun` | `{ azimuth, elevation, date, preset, live, step }` | The sun moved: once a minute while the campus follows the clock. `step`: one of many small steps of a time lapse (the film), so what costs a while can wait. |
@@ -105,8 +108,8 @@ app = {
 
 How often and how sharp a moving view is drawn is `viewer/pace.js` (docs/STATE-MACHINES.md "Frame loop"): an even 60 pictures a second on 60 and 120 Hz screens; on a device that cannot hold them first a lower resolution, if that makes its frames shorter, then an even slower rate down to 30. A hitch now and then changes neither. A still view is always sharp. `window.__campus.pace` shows the measured `refresh`, the `interval` from picture to picture (ms) and the `step` of the resolution.
 
-The loop does not draw when nothing changed, with four exceptions: a train in view that moves (see "Trains"), weather that moves (see "Weather"), flags and water that are seen to move (see "Flags" and "Water"), and in a storm the idle tree sway (see "Tree sway"), which redraws a
-still view 14 times a second (8 on the lite profile) for 2 minutes after the last input. If a module changes something visible that is not the camera (adds a mesh, moves a marker), it calls `app.invalidate()`. That also wakes the loop, which sleeps between two looks when a view has stood still for 15 s: a handler of `frame` is then called about 15 times a second, so whatever must start at once calls `app.invalidate()` or `app.redraw()` from its own event or timer. `app.invalidate(true)` is the lazy form for changes that can wait a moment, such as a tile that arrived: on a slow GPU the redraw is put off for a few frame times so that loading is not held up by drawing. DOM overlays do not need it.
+The loop does not draw when nothing changed. What moves by itself and is seen asks for its own pictures, for example a train (see "Trains"), weather (see "Weather"),
+flags and water (see "Flags" and "Water"), the flashing lamps on the towers (`viewer/beacons.js`) and, in a storm, the tree sway (see "Tree sway"). If a module changes something visible that is not the camera (adds a mesh, moves a marker), it calls `app.invalidate()`. That also wakes the loop, which sleeps between two looks when a view has stood still for 15 s: a handler of `frame` is then called about 15 times a second, so whatever must start at once calls `app.invalidate()` or `app.redraw()` from its own event or timer. `app.invalidate(true)` is the lazy form for changes that can wait a moment, such as a tile that arrived: on a slow GPU the redraw is put off for a few frame times so that loading is not held up by drawing. DOM overlays do not need it.
 While `app.covered` is set (the loading overlay is up, `viewer/ui.js`, or the film's still hides the next shot as it loads, `viewer/cinema.js`) nothing is drawn.
 
 ## View owner

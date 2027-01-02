@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, roomSky, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, roomSky, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -320,15 +320,6 @@ test('openGroundNear: the nearest point outside the roof, a little clear of the 
   assert.equal(openGroundNear(0, 0, () => [], { max: 6 }), null, 'no ground loaded');
 });
 
-test('outsideRoof: only for a spot under a roof with no floor to stand on', () => {
-  assert.equal(outsideRoof([], 0, 0, 100, block), null, 'standY gave a floor: stay');
-  assert.equal(outsideRoof([], 0, 20, null, block), null, 'open ground: stay');
-  const core = [{ ring: [[-10, -10], [10, -10], [10, 10], [-10, 10]] }];
-  assert.equal(outsideRoof(core, 0, 0, null, block), null, 'a stair core inside an interior: its top, not outside');
-  const p = outsideRoof([], 0, 0, null, block);
-  assert.ok(p && roofed(block(p.x, p.z)) === false);
-});
-
 test('keepAim and openGroundNear toward: the side stays through jitter and moves along with the fix', () => {
   const south = { x: 0, z: -33 }, north = { x: 0, z: 33 };
   assert.equal(keepAim(south, north, 0, 0.1), south, 'a 0.2 m jitter');
@@ -352,5 +343,4 @@ test('isDeck: a parking deck level or ramp, not a roof', () => {
   assert.equal(isDeck({ name: 'JQ_Deck_ramp_E', mat: 'JZ_NJT_deck_top_wearing_surface' }), true);
   assert.equal(isDeck({ name: 'TZ_Cole_north_addition_UNVERIFIED_1', mat: 'S03_Cole_addition_roof_tile_clay_UNVERIFIED' }), false);
   assert.equal(isDeck(null), false);
-  assert.equal(outsideRoof([], 0, 0, null, block, { deck: true }), null, 'a deck top stands');
 });

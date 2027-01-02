@@ -5,12 +5,12 @@ export const BOARD_M = 14;
 /**
  * The stops the ride goes from and home to, by their names in trains-math.js, and where each sets the visitor down: a
  * spot on the platform beside every train that stops, looking along it. At the campus station between the two tracks,
- * north of the stairs, toward the station's bridge; at Montclair Heights on the side of the trains from New York,
+ * north of the stairs, toward the station's bridge; at Montclair Heights on the side of the trains from New York, past a lamp post,
  * toward the campus. `y` is the platform's floor in the model (tests/ride-view.test.mjs reads it from the tiles).
  */
 export const STOPS = {
   msu: { name: 'Montclair State University', x: -23.7, y: 108.63, z: -1106.2, face: { x: -32.4, z: -1057 } },
-  heights: { name: 'Montclair Heights', x: -444.4, y: 115.1, z: 298.2, face: { x: -440, z: 260 } },
+  heights: { name: 'Montclair Heights', x: -443.8, y: 115.13, z: 293, face: { x: -440, z: 260 } },
 };
 /**
  * The train standing at a stop whose cars hold a walker at (x, z), or null.

@@ -83,14 +83,13 @@ export function createRideFilm(app) {
 
   /**
    * The film of a trip: the shots of `shots`, or of `more` when there are none, each one whole. At each cut the film ends
-   * when `ready` (a promise) has settled, so a place that is ready at once gets one shot; the link that opens the page gets
-   * none then. Past the last shot a picture (ride-story.js), or a blur, comes over it while it still moves. "Skip" ends the film at once when
+   * when `ready` (a promise) has settled, so a place that is ready at once gets one shot. Past the last shot a picture (ride-story.js), or a blur, comes over it while it still moves. "Skip" ends the film at once when
    * all is ready; "Go back" shows past the last shot. The view stays as it is until the train can be shown. `day()`: the
    * trains of the shots; `name`: the place that loads, said once. The last picture stays on top (hold). A load that fails
    * ends it at once. Resolves to false when the visitor went back.
    */
   async function play({ shots = [], more, day = () => app.trains.plan, ready, name }) {
-    const list = shots.length ? shots : more, must = !calm && (shots.length > 0 || !app.covered); // must: the first shot plays also when all is ready
+    const list = shots.length ? shots : more, must = !calm; // must: the first shot plays also when all is ready
     let done = false, went = true, over = false, past = false, ended = false, pictured = false, nudge = null; // over: skipped, or the load failed; past: no shot is left to play
     const wait = ms => new Promise(r => { const timer = setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; }), woken = () => new Promise(r => { nudge = r; });
     const opens = i => went && !over && (!done || must && i === 0); // the cut before shot `i`: whether it plays

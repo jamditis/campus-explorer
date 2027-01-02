@@ -173,7 +173,8 @@ How to go on:
    - Two garages, s-706_-455 and s-651_-340, have no drive. Two small buildings near (-615, 416) and (-602, 412) and a garage near (-658, 31) need a check of their form.
    - 1316392820 and 1316392821 are twin blocks with equal colors. The solar panels on the roof of s285_525 are not drawn.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
-   the words that somebody read in the street; where nobody did, the trade that OpenStreetMap has there (`trades.json`), else strokes.
+   the words that somebody read in the street; where nobody did, the trade that OpenStreetMap has there (`trades.json`), else it
+   is blank and worn. A company's name stands in plain capitals and neutral colours, without its mark.
 5. What a look calls `unverified` must be a key of a look, else the build stops (`looks.py`, `KEYS`); a sentence for people goes
    into `guesses`. A tree whose kind somebody saw has its name in its row, and `props.species` leaves it.
 

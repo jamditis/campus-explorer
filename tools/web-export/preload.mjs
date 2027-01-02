@@ -30,10 +30,10 @@ export function startModules(site, html = readFileSync(join(site, 'index.html'),
   return [...files].map(f => relative(site, f));
 }
 
-/** `html` with a preload of each of `files` behind its import map: a browser takes no import map after the first module it was asked for. */
+/** `html` with a preload of each of `files` behind its import map: a browser takes no import map after the first module it was asked for. Of low priority: what the first paint shows goes ahead on a slow line. */
 export function withPreloads(html, files) {
   if (!MAP.test(html)) throw new Error('index.html has no import map');
-  return html.replace(MAP, map => `${map.trimEnd()}\n${files.map(f => `<link rel="modulepreload" href="./${f}">`).join('\n')}\n`);
+  return html.replace(MAP, map => `${map.trimEnd()}\n${files.map(f => `<link rel="modulepreload" href="./${f}" fetchpriority="low">`).join('\n')}\n`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

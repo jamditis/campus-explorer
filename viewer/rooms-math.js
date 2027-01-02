@@ -334,17 +334,6 @@ export function openGroundNear(x, z, surfacesAt, { max = 40, step = 2, bearings 
 /** A top surface that is a parking deck's level or ramp, which a walker may stand on (world.topAt: names). */
 export const isDeck = hit => !!hit && /deck|ramp|parking|garage/i.test(`${hit.name ?? ''} ${hit.mat ?? ''}`);
 
-/**
- * Where to put a walker sent to (x, z) with no height of its own: null (stay at (x, z)), unless the spot is under a
- * roof, outside every interior (inside one, standY's floor or a stair core's top stands), standY has no floor there
- * (`y` null) and the top surface is no parking deck (`deck`); then the nearest open ground outside (null too when
- * none is found).
- */
-export function outsideRoof(volumes, x, z, y, surfacesAt, { deck = false, ...opts } = {}) {
-  if (y !== null || deck || volumes.some(v => inRing(v.ring, x, z)) || !roofed(surfacesAt(x, z))) return null;
-  return openGroundNear(x, z, surfacesAt, opts);
-}
-
 /** Metres the other side of a building must be nearer before a redirected follow me target moves to it (`keepAim`). */
 export const AIM_SLACK = 10;
 /**
