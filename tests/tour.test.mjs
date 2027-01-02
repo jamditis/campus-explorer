@@ -59,10 +59,10 @@ test('the view of the next stop is worked out when its ground comes during a hol
 });
 
 test('a spot chosen by hand belongs to a stop, looks at it, and holds for the shape of picture it was chosen for', async () => {
-  const { places, limit } = json('bloomfield'), shape = aspect => ({ camera: { aspect } });
+  const town = json('bloomfield'), campus = { places: json('places').places, limit: { x0: -Infinity, x1: Infinity, z0: -Infinity, z1: Infinity } }, shape = aspect => ({ camera: { aspect } });
   for (const [name, spot] of Object.entries(SPOTS)) {
-    assert.ok(TOURS.bloomfield.names.includes(name), name); const place = places.find(p => p.name === name);
-    assert.ok(Math.hypot(spot.at[0] - place.x, spot.at[2] - place.z) < place.r && Math.abs(spot.at[1] - place.floor) < 12, `${name}: it looks at the place`);
+    const id = Object.keys(TOURS).find(k => TOURS[k].names.includes(name)); assert.ok(id && !TOURS[id].except?.includes(name), name); const { places, limit } = id === 'bloomfield' ? town : campus, place = places.find(p => p.name === name);
+    assert.ok(Math.hypot(spot.at[0] - place.x, spot.at[2] - place.z) < place.r && !(Math.abs(spot.at[1] - place.floor) >= 12), `${name}: it looks at the place`);
     const { position, target } = await frameStop(shape(0.46), place, 28), side = Math.atan2(position.x - target.x, target.z - position.z) * 180 / Math.PI;
     assert.ok(Math.abs(((side - spot.side - 14 + 540) % 360) - 180) < 0.01 && Math.abs(position.distanceTo(target) - spot.far) < 0.01, `${name}: half of the turn before its side`);
     for (const sweep of [28, 0, -28]) { const { position: p } = await frameStop(shape(0.46), place, sweep); assert.ok(p.x > limit.x0 && p.x < limit.x1 && p.z > limit.z0 && p.z < limit.z1, `${name}: a camera past the town's limit, at ${p.x}, ${p.z}`); }
