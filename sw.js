@@ -1,22 +1,22 @@
-// Service worker: a second visit starts from this device, offline or on weak campus wifi. docs/STATE-MACHINES.md
-// "Offline cache" has the states and the update flow.
-// - The app shell (every served file outside models/, but the ending pictures of the trip film, viewer/ending-*.webp:
-//   only a long download shows them) is stored once per shell version, all or nothing, at install.
-//   tools/web-export/site.sh writes SHELL (each file with a hash of what is in it) and BUILD (a hash of all of them),
-//   so a deploy that changes only models keeps this worker; one that changes the shell installs a new worker, which
-//   downloads the changed files, takes the others from the stored shell, and waits. A page that starts asks for it, has
-//   it take over and reloads once, before anything is drawn: old code never draws new models.
+// Service worker: a second visit starts from this device, offline or on weak campus wifi. docs/areas/loading.md
+// "Offline cache" has the states and the flow of a new release.
+// - The files of the page (every served file outside models/, but the ending pictures of the trip film, viewer/ending-*.webp:
+//   only a long download shows them) are stored by name and hash. tools/web-export/site.sh writes the list of them,
+//   shell.json: { file: hash }. This file names no release, so a release does not change the worker.
+// - A page that opens is the newest: index.html and the list come from the network, and the page gets exactly the files of
+//   that list, from the device where the hash is stored, else from the network. Without an answer in time it is the last
+//   release that is stored whole. Once the page is in, it asks for the rest of the newest release (`keep`).
 // - Model files the visitor loads are kept up to a byte budget, least recently used first out: one for the campus (the
 //   page sends it: smaller in the lite profile) and one for all else, so that no place takes the room of the other. Files
 //   under tex/ and geo/ and addresses with ?v=HASH never change; the other model files keep their names across exports,
 //   so a stored copy is shown and fetched again in the background.
-// - KILL true (a deploy of this file) takes over like a new version, deletes every cache and unregisters; a page
-//   that registers it again gets the same, so it stays gone until KILL is false.
-const BUILD = 'dev';
-const SHELL = {};
+// - KILL true (a deploy of this file) takes over, deletes every cache and unregisters; a page that registers it again gets
+//   the same, so it stays gone until KILL is false.
 const KILL = false;
 
-const SHELL_CACHE = `shell-${BUILD}`, MODELS = 'models', META = 'models-meta';
+const SHELL = 'shell', MODELS = 'models', META = 'models-meta';
+const LIST = 'shell.json', ANSWER_MS = 2000; // how long a page that opens waits for the newest release, where another one is stored
+const SHOWN_KEY = './__shown', WHOLE_KEY = './__whole'; // lists: of the page that opened last, and of the newest release that is stored whole
 const INDEX_KEY = './__models-index', BUDGET_KEY = './__models-budget';
 const MANIFEST = 'models/main/manifest.json', MANIFEST_WAIT_MS = 4000;
 const scope = new URL(self.registration.scope);
@@ -39,50 +39,67 @@ const versionOf = url => /^[0-9a-f]{12}$/.exec(new URL(url).searchParams.get('v'
 const lasts = url => HASHED.test(rel(new URL(url)) ?? '') || versionOf(url) !== null;
 const ofCampus = url => CAMPUS.test(rel(new URL(url)) ?? '');
 // the files the browser asks for on its own (the web app manifest and its icons) go straight to the network, so they
-// never start the worker: Chrome downloads an install icon just after a page loads, the moment it stops the old worker
-// for an update, and a request then starts that worker again; the switch then waits for Chrome's 5-minute limit
+// never start the worker: Chrome downloads an install icon just after a page loads, the moment it stops an old worker
+// for a new one, and a request then starts that worker again; the switch then waits for Chrome's 5-minute limit
 const BROWSER_FILES = ['manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-// what the first paint shows: a browser with static routes takes these from the shell's cache itself, and they do not wait for the worker
-// to start or behind the scripts, which the page asks for at the same moment
-const FIRST = ['style.css', 'viewer/crest.svg', 'viewer/poster-*.webp', 'viewer/place-*.webp'];
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
-// ---- the app shell ----
-const HASH = 'x-hash';
+// ---- the files of the page ----
 /** The hash site.sh gives a file: the first 12 hex digits of its SHA-256. */
 const hashOf = async body => [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
-/**
- * Every file of SHELL into this version's cache: one that a stored shell holds with the same hash is copied, the others
- * come from the server. One that fails, or that is not the file SHELL names (a deploy half way out), fails the install;
- * the browser tries again at the next visit.
- */
-async function storeShell() {
-  const to = await caches.open(SHELL_CACHE), older = (await caches.keys()).filter(n => n.startsWith('shell-') && n !== SHELL_CACHE);
-  const stored = await Promise.all(older.map(n => caches.open(n)));
-  await Promise.all(Object.entries(SHELL).map(async ([file, hash]) => {
-    for (const c of stored) {
-      const hit = await c.match(file);
-      if (hit?.headers.get(HASH) === hash) return to.put(file, hit);
-    }
-    // no-cache: revalidate with the server, so a copy in the HTTP cache from the last version cannot slip in
-    const res = await fetch(new Request(file, { cache: 'no-cache' }));
-    if (!res.ok) throw new Error(`${file}: ${res.status}`);
-    const body = await res.arrayBuffer();
-    if (await hashOf(body) !== hash) throw new Error(`${file} is not of this version`);
-    const headers = new Headers(res.headers); headers.set(HASH, hash);
-    return to.put(file, new Response(body, { headers }));
-  }));
+const placeOf = (file, hash) => `${scope.href}${file}?hash=${hash}`;
+const stored = async key => (await caches.match(key, { cacheName: META }))?.json();
+let shown, asking = null; // shown: the list of the page that opened last; null for one that came without it (a first visit, a checkout without the site build)
+const listShown = async () => (shown !== undefined ? shown : await (asking ??= stored(SHOWN_KEY).then(list => { if (shown === undefined) shown = list ?? null; return shown; })));
+/** The newest release: { list, page }. It fails without a network, and when the page and the list are not of one release (a release half way out). */
+async function newest() {
+  const ask = file => fetch(new Request(scope.href + file, { cache: 'no-cache' })), [page, answer] = await Promise.all([ask(''), ask(LIST)]);
+  if (answer.status === 404) return { list: null, page }; // a checkout
+  if (!page.ok || !answer.ok) throw new Error(`no release: ${page.status} ${answer.status}`);
+  const [body, list] = await Promise.all([page.arrayBuffer(), answer.json()]);
+  if (await hashOf(body) !== list['index.html']) throw new Error('index.html is not of this release');
+  return { list, page: new Response(body, { headers: page.headers }) };
+}
+async function openPage(e) {
+  const show = list => { shown = list; e.waitUntil(write(async () => (await caches.open(META)).put(SHOWN_KEY, new Response(JSON.stringify(list)))).catch(() => {})); };
+  const net = newest().catch(() => null), whole = await stored(WHOLE_KEY);
+  const kept = whole && await caches.match(placeOf('index.html', whole['index.html']), { cacheName: SHELL });
+  const now = await (kept ? Promise.race([net, new Promise(done => setTimeout(done, ANSWER_MS))]) : net);
+  if (now) { show(now.list); return now.page; }
+  if (kept) { show(whole); return kept; }
+  show(null); return fetch(e.request);
+}
+/** `res` into the store, when it is what the list says. */
+async function keepFile(file, hash, res) {
+  const body = await res.arrayBuffer(); if (await hashOf(body) !== hash) throw new Error(`${file} is not of this release`);
+  await write(async () => (await caches.open(SHELL)).put(placeOf(file, hash), new Response(body, { headers: res.headers })));
+}
+async function fileOf(e, file) {
+  const hash = (await listShown())?.[file]; if (!hash) return fetch(e.request);
+  const hit = await caches.match(placeOf(file, hash), { cacheName: SHELL }); if (hit) return hit;
+  const res = await fetch(new Request(e.request, { cache: 'no-cache' })); // the browser may hold that of an earlier release
+  if (res.status === 200) e.waitUntil(keepFile(file, hash, res.clone()).catch(() => {}));
+  return res;
+}
+/** The whole newest release on this device, six files at a time; then those of earlier ones go, but not what the page in view is of. What came stays when one fails: the next visit goes on from there. */
+let keeping = null;
+const keepRelease = () => (keeping ??= bringRelease().finally(() => { keeping = null; }));
+async function bringRelease() {
+  const { list, page } = await newest(); if (!list || stopped()) return;
+  const cache = await caches.open(SHELL), here = new Set((await cache.keys()).map(r => r.url)), all = Object.entries(list), left = all.filter(([file, hash]) => !here.has(placeOf(file, hash)));
+  const lane = async () => { for (let next; (next = left.pop()) && !stopped();) { const [file, hash] = next, res = file === 'index.html' ? page : await fetch(new Request(scope.href + file, { cache: 'no-cache', priority: 'low' })); if (!res.ok) throw new Error(`${file}: ${res.status}`); await keepFile(file, hash, res); } };
+  await Promise.all(Array.from({ length: 6 }, lane)); if (stopped()) return;
+  await write(async () => (await caches.open(META)).put(WHOLE_KEY, new Response(JSON.stringify(list))));
+  const wanted = new Set([list, await listShown() ?? {}].flatMap(l => Object.entries(l)).map(([file, hash]) => placeOf(file, hash)));
+  await write(() => Promise.all([...here].filter(url => !wanted.has(url)).map(url => cache.delete(url))));
 }
 
+// until January 2, 2027 a worker stored each release in a cache of its own (shell-BUILD), and its page reloads when a new worker takes over, which it asks for itself
+const before = name => name.startsWith('shell-');
 self.addEventListener('install', e => {
   if (KILL) { self.skipWaiting(); return; }
-  if (e.addRoutes && self.URLPattern) {
-    const route = source => f => ({ condition: { urlPattern: new URLPattern({ pathname: scope.pathname + f }) }, source });
-    const routes = [...BROWSER_FILES.map(route('network')), ...(BUILD === 'dev' ? [] : FIRST.map(route({ cacheName: SHELL_CACHE })))]; // not in that cache: the network
-    e.waitUntil(e.addRoutes(routes).catch(() => {})); // a browser without static routes runs the fetch handler instead
-  }
-  e.waitUntil(storeShell());
-  if (BUILD === 'dev') self.skipWaiting(); // an unbuilt checkout: nothing to keep consistent
+  if (e.addRoutes && self.URLPattern) e.waitUntil(e.addRoutes(BROWSER_FILES.map(f => ({ condition: { urlPattern: new URLPattern({ pathname: scope.pathname + f }) }, source: 'network' }))).catch(() => {})); // a browser without static routes runs the fetch handler instead
+  e.waitUntil(caches.keys().then(names => { if (!names.some(before)) self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -92,7 +109,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
     await self.registration.unregister(); // open pages carry on from the network; no reload, which would register it again
     return;
   }
-  await Promise.all(names.filter(n => n.startsWith('shell-') && n !== SHELL_CACHE).map(n => caches.delete(n)));
+  await Promise.all(names.filter(before).map(n => caches.delete(n)));
   await self.clients.claim(); // the first visit's later tiles are stored too
 })()));
 
@@ -210,20 +227,13 @@ self.addEventListener('fetch', e => {
   const path = rel(url);
   if (path === null) return;
   if (req.mode === 'navigate') {
-    e.respondWith(BUILD === 'dev' ? fetch(req) : caches.match('./index.html', { cacheName: SHELL_CACHE }).then(hit => hit ?? fetch(req)));
+    if (path === '' || path === 'index.html') e.respondWith(openPage(e));
   } else if (path === MANIFEST) {
     e.respondWith(manifest(e));
   } else if (path.startsWith('models/')) {
     e.respondWith(model(e));
-  } else if (BUILD === 'dev') {
-    // an unbuilt checkout has no shell list, and its files change under the developer: network first, kept for offline
-    e.respondWith(fetch(req).then(res => {
-      if (res.ok) e.waitUntil(caches.open(SHELL_CACHE).then(c => c.put(req, res.clone())));
-      return res;
-    }, () => caches.match(req, { cacheName: SHELL_CACHE, ignoreSearch: true })));
-  } else {
-    // by the name without its search part, as it is stored: with `ignoreSearch` Chrome reads every entry of the cache for each of the page's 200 files
-    e.respondWith(caches.match(url.origin + url.pathname, { cacheName: SHELL_CACHE }).then(hit => hit ?? fetch(req)));
+  } else if (path !== LIST) {
+    e.respondWith(fileOf(e, path)); // by the name without its search part
   }
 });
 
@@ -250,13 +260,15 @@ self.addEventListener('message', e => {
     off = true; // no new writes; the page clears the caches and unregisters once those in flight are done
     e.waitUntil(Promise.allSettled([...writes]).then(() => e.ports[0]?.postMessage('off')));
   } else if (d?.type === 'activate') {
-    self.skipWaiting(); // a page starting up found this worker waiting (viewer/offline.js)
+    self.skipWaiting(); // a page of a release before January 2, 2027 found this worker waiting
   } else if (stopped()) {
     // a page that this worker took over while it ran sends `seen` and `budget` again: opening a cache for them would
     // bring back a cache the kill switch deleted
   } else if (d?.type === 'budget') {
     budget = d.bytes;
     e.waitUntil(write(async () => (await caches.open(META)).put(BUDGET_KEY, new Response(String(budget)))).then(trim));
+  } else if (d?.type === 'keep') {
+    e.waitUntil(keepRelease().catch(() => {})); // no network, or a release half way out: the next visit asks again
   } else if (d?.type === 'seen') {
     e.waitUntil((async () => {
       const models = await caches.open(MODELS);
