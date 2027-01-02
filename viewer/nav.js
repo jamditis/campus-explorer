@@ -44,12 +44,12 @@ function chevronTexture() {
 
 export function createNav(app) {
   const { scene, world, player, camera } = app;
-  const box = document.querySelector('.follow') ?? document.getElementById('overlay');
-  const hud = document.createElement('div'); hud.className = 'nav'; hud.hidden = true;
-  hud.innerHTML = `<svg class="nav-arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 40 L24 31 L8 40 Z"/></svg>
+  const box = document.createElement('div'); box.className = 'way';
+  const hud = document.createElement('div'); hud.className = 'nav';
+  hud.innerHTML = `<span class="nav-sign"><svg class="nav-arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 40 L24 31 L8 40 Z"/></svg></span>
     <div class="nav-text"><span class="nav-step"></span><span class="nav-then"></span><span class="nav-left"></span></div><button type="button" class="nav-more" aria-label="Route details" aria-expanded="false">⋯</button>
     <button type="button" class="nav-end" aria-label="End directions" title="End directions">×</button><i class="nav-bar"></i>`;
-  box.append(hud);
+  box.append(hud, app.route.card); app.out.add('way', box);
   const arrow = hud.querySelector('.nav-arrow'), stepEl = hud.querySelector('.nav-step'), thenEl = hud.querySelector('.nav-then'), leftEl = hud.querySelector('.nav-left');
   // the banner is the route: the route card (destination, notes, Clear route) opens from a tap on it, or from its
   // details button (keyboard)
@@ -125,11 +125,11 @@ export function createNav(app) {
   app.on('route', r => {
     if (!r?.again) showCard(false);
     clearTimeout(doneTimer);
-    if (!r) { nav = null; hud.hidden = true; marker.hide(); build(); return; }
+    if (!r) { nav = null; hud.hidden = true; app.out.show('way', !app.route.card.hidden); marker.hide(); build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
     nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal };
-    arrived = false; offSince = 0; angle = null; if (!r.again) told = null; hud.hidden = false; hud.classList.remove('arrived');
+    arrived = false; offSince = 0; angle = null; if (!r.again) told = null; hud.hidden = false; app.out.show('way', true); hud.classList.remove('arrived');
     // a new walk begins with the way ahead in view; with Follow me the phone's compass holds the view
     const ahead = pointAt(line, Math.min(8, line.length));
     if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);

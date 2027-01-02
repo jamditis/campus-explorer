@@ -26,7 +26,7 @@ export async function createCards(app) {
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   grab.innerHTML = '<kbd aria-hidden="true">E</kbd><span>Pick up</span>'; grab.setAttribute('aria-keyshortcuts', 'E'); document.body.append(grab);
   const pictures = new Map(); // a card's picture, once it was asked for
-  const type = createCardType({ held: () => large.shown, put: () => { for (const e of here.values()) e.sheet.paint(); show(); } });
+  const type = createCardType({ held: () => held.shown, put: () => { for (const e of here.values()) e.sheet.paint(); show(); } });
   const pile = createCardStack({ pick: id => open(all.find(e => e.card.id === id), { closed: () => pile.open(id) }), opened: () => type.load() });
   let back = null; // the empty back, one for all cards
 

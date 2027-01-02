@@ -42,27 +42,28 @@ function held(dir, shared, script, holders, ...args) {
 export const workerOf = (at = process.cwd(), name = process.env.SHOTS_WORKER) => (name || at.match(/-workers\/([^/]+)/)?.[1] || at.split(sep).filter(Boolean).join('.')).replace(/[^\w.-]/g, '_').slice(-60);
 
 /**
- * Who may start now. `line`: the tickets { n: number in order of arrival, alone, state: 'wait' | 'batch' | 'run', who }. Gives { start: tickets, batch: tickets that
- * from now on belong to the batch }. What a run waits for is always the end of another run, never a time:
- *  - Runs alone go one after another in a batch: all that stand in line when it begins. One that comes later waits for the pictures in line before it.
- *  - Pictures that came up to `slots` places after the first run alone may still start before it, so slots do not stand empty while a long run ends. Later ones wait.
- *  - A worker has at most half of the slots while another one waits for pictures. While nobody else waits it leaves one free, where there are three or more.
+ * Who may start now: first come, first served. `line`: the tickets { n: number in order of arrival, alone, state: 'wait' | 'run', who }. Gives the tickets that start.
+ * What a run waits for is always the end of another run, never a time:
+ *  - A run alone waits for its turn, then for the runs before it to end, and has the machine to itself. Nobody behind it starts before it does.
+ *  - Pictures start in order while slots are free. A worker has at most half of the slots while another one waits for pictures too: those of the other go past. While nobody
+ *    else waits it leaves one free, where there are three or more.
+ * 'batch' is a mark that older copies of this tool give to runs alone: they wait until the first so marked has run, and so does everyone.
  */
 export function next(line, slots) {
-  const all = [...line].sort((a, b) => a.n - b.n), run = all.filter(t => t.state === 'run'), batch = all.filter(t => t.state === 'batch'), wait = all.filter(t => t.state === 'wait');
-  const none = { start: [], batch: [] };
-  if (run.some(t => t.alone)) return none;
-  if (batch.length) return run.length ? none : { start: [batch[0]], batch: [] };
-  const first = wait.find(t => t.alone), pictures = wait.filter(t => !t.alone);
-  if (first && !run.length && !pictures.some(t => t.n < first.n)) return { start: [first], batch: wait.filter(t => t.alone) };
-  const start = [], has = who => [...run, ...start].filter(t => t.who === who).length, half = Math.ceil(slots / 2);
-  const open = first ? pictures.filter(t => t.n <= first.n + slots) : pictures;
-  for (const t of open) {
+  const all = [...line].sort((a, b) => a.n - b.n), run = all.filter(t => t.state === 'run'), batch = all.find(t => t.state === 'batch'), wait = all.filter(t => t.state === 'wait');
+  if (run.some(t => t.alone)) return [];
+  if (batch) return run.length ? [] : [batch];
+  const turn = wait.findIndex(t => t.alone), pictures = turn < 0 ? wait : wait.slice(0, turn), start = []; // those whose turn comes before the first run alone
+  if (!pictures.length) return turn < 0 || run.length ? [] : [wait[turn]];
+  const has = who => [...run, ...start].filter(t => t.who === who).length, half = Math.ceil(slots / 2);
+  for (const t of pictures) {
     const others = pictures.some(o => o.who !== t.who && !start.includes(o));
     if (run.length + start.length < slots && has(t.who) < (others ? half : slots > 2 ? slots - 1 : slots)) start.push(t);
   }
-  return { start, batch: [] };
+  return start;
 }
+/** Whether a run draws its number now. A worker has one timed run in line at a time: the next one draws when that is over, so it goes to the end of the line. */
+export const draws = (line, { alone, who }) => !alone || !line.some(t => t.alone && t.who === who);
 
 const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : 'pictures'}.${t.state}.${t.who}`;
 const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', state, who: who.join('.'), name }; };
@@ -77,7 +78,7 @@ async function living(line) {
   return names.filter(name => !free.has(name)).map(ticketOf);
 }
 
-/** Stand in line until next() lets this run start. Returns the function that takes its ticket out of the line. */
+/** Stand in line (draws()) until next() lets this run start. Returns the function that takes its ticket out of the line. */
 async function standInLine({ alone, dir, slots, holders, who }) {
   const line = join(dir, 'line'), book = join(dir, 'book');
   const reading = async f => { const h = hold(book, { holders }); try { await h.got; return await f(await living(line)); } finally { h.drop(); } };
@@ -86,20 +87,20 @@ async function standInLine({ alone, dir, slots, holders, who }) {
   const eye = watch(line, (_, name) => { if (!name || !existsSync(join(line, name))) { left = true; wake(); } });
   const leave = () => { eye.close(); ticket?.end(); };
   try {
-    await reading(async tickets => {
+    const draw = async tickets => {
+      if (!draws(tickets, { alone, who })) return false;
       mine = { n: Math.max(0, ...tickets.map(t => t.n)) + 1, alone, state: 'wait', who };
       // the ticket's child takes the file away when this process ends, also when it is killed, and only then lets the lock go
       ticket = held(join(line, nameOf(mine)), false, 'echo locked; cat; rm -f "$1".*', [], join(line, String(mine.n).padStart(6, '0')));
-      await ticket.got;
-    });
+      await ticket.got; return true;
+    };
     for (;;) {
       left = false;
-      const go = await reading(tickets => {
-        const { start, batch } = next(tickets, slots), put = (t, state) => renameSync(join(line, t.name), join(line, nameOf({ ...t, state })));
-        const me = start.find(t => t.n === mine.n); if (!me) return false;
-        for (const t of batch) if (t !== me) try { put(t, 'batch'); } catch (e) { if (e.code !== 'ENOENT') throw e; } // that run was stopped a moment ago
-        put(me, 'run'); return true;
-      });
+      const go = mine ? await reading(tickets => {
+        const me = next(tickets, slots).find(t => t.n === mine.n); if (!me) return false;
+        renameSync(join(line, me.name), join(line, nameOf({ ...me, state: 'run' }))); return true;
+      }) : await reading(draw) && null;
+      if (go === null) continue; // it has its number: now who may start
       if (go) { eye.close(); return leave; }
       if (!left) await new Promise(f => { wake = f; if (left) f(); });
     }

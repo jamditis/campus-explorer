@@ -19,7 +19,7 @@ import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_O
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
-import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
+import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { INWARD, roomLightsOf, litShare } from './viewer/window-math.js';
 import { spread, worldOf } from './viewer/points-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
@@ -802,7 +802,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (mat.emissive && !kind?.beacon) { // a beacon's glass stays red glass: its light is the glow, which can flash
         if (mat.userData.lampDay === undefined) {
           const dark = !mat.emissive.getHex();
-          mat.userData.lampDay = dark ? 0 : mat.emissiveIntensity;
+          mat.userData.lampDay = dark ? alwaysLit(mat.name) : mat.emissiveIntensity;
           if (dark) mat.emissive.copy(mat.color);
         }
         glass.add(mat);

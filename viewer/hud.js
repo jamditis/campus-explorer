@@ -3,7 +3,7 @@
 // the place when the map first shows.
 import * as THREE from 'three';
 import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } from './geo.js';
-import { metresPerPixel, niceScale, formatScale, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
+import { metresPerPixel, scaleBar, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
 
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -11,6 +11,9 @@ const DRAG_PX = 10;            // a finger that moves this far on the map drags 
 const KEY_STEP = 20;           // metres a press of an arrow key on the map moves
 const STORE = 'campus-map';
 const AT_M = 2;                // metres to walk before the map asks again which street and building the walker is at
+const TURN_DEG = 20;           // the view has turned this far since the compass last came out, or has come nearer or
+const ZOOM = 1.03;             // gone farther off by this share: compass and scale come out, for the time in out-math.js
+const STILL_DEG = 0.05, STILL_ZOOM = 1.001; // less than this in a frame is the end of a glide, not a move
 const AGAIN_MS = 10000;        // from a file of the map that did not come to the next try
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -66,9 +69,8 @@ export function createHud(app) {
   const close = el('button', 'hud-map-close', { type: 'button', 'aria-label': 'Hide map', title: 'Hide map' });
   close.textContent = '×';
   map.append(view, close);
-  left.append(compass, map);
+  left.append(map);
 
-  const info = el('div', 'hud-info');
   const scale = el('div', 'hud-scale', { 'aria-hidden': 'true' });
   const bar = el('span', 'hud-scale-bar');
   const scaleText = el('span', 'hud-scale-label');
@@ -78,9 +80,9 @@ export function createHud(app) {
   const latlon = el('span', 'hud-latlon');
   const elev = el('span', 'hud-elev');
   readout.append(where, latlon, elev);
-  info.append(scale);
+  const bearings = el('div', 'hud-bearings'); bearings.append(compass, scale); app.out.add('compass', bearings);
   document.getElementById('info-position').append(readout);
-  root.append(left, info);
+  root.append(left);
   overlay.append(root);
 
   // ---- state ----
@@ -89,7 +91,7 @@ export function createHud(app) {
   map.hidden = !mapOn;
   let canvasH = app.canvas.clientHeight || innerHeight, aspect = camera.aspect;
   let pending = true, lastReadout = -Infinity;
-  const shown = { dial: NaN, bearing: '', where: null, latlon: '', elev: '', scaleOn: null, metres: -1, px: -1, u: NaN, v: NaN, g: NaN, fov: NaN };
+  const shown = { dial: NaN, bearing: '', where: null, latlon: '', elev: '', length: '', px: -1, u: NaN, v: NaN, g: NaN, fov: NaN };
   const _f = new THREE.Vector3(), _d = new THREE.Vector3();
 
   /** Metres from the eye to what it looks at, or in the air twice its height over the ground. */
@@ -106,8 +108,18 @@ export function createHud(app) {
     if (r !== shown.dial) { shown.dial = r; dial.style.transform = `rotate(${-r}deg)`; }
     const text = headingLabel(h, compassPoint(h));
     if (text !== shown.bearing) { shown.bearing = text; bearing.textContent = text; }
-    return h;
+    turned(h); return h;
   }
+  const byHand = () => app.view.byUser && !app.gliding; // not the tour, the film or a flight to a place
+  // it comes out while the visitor turns the view, unless the small map shows the way north or the phone's own compass turns the view
+  let from = NaN, last = NaN; const apart = (a, b) => Math.abs((a - b + 540) % 360 - 180);
+  function turned(h) {
+    const by = apart(h, last), leap = !(by < TURN_DEG); last = h; if (leap) { from = h; return; } // at once: a place turns the visitor to face it, no drag does
+    if (by > STILL_DEG && app.out.on('compass') && byHand()) { comeOut(); return; } // out already: it stays while the turn goes on, however small
+    if (apart(h, from) < TURN_DEG) return;
+    from = h; if (!mapOn && !app.follow?.active && byHand()) comeOut();
+  }
+  function comeOut() { app.out.show('compass', true); app.out.show('compass', false); } // it goes after its linger
   function faceNorth() {
     if (app.state.mode === 'orbit') {
       const t = controls.target, off = _d.copy(camera.position).sub(t);
@@ -124,15 +136,18 @@ export function createHud(app) {
   function setText(node, key, text) {
     if (shown[key] !== text) { shown[key] = text; node.textContent = text; }
   }
+  let zoomed = NaN;
   function updateScale() {
-    const on = app.state.mode === 'orbit';
-    if (on !== shown.scaleOn) { shown.scaleOn = on; scale.hidden = !on; }
-    if (!on) return;
+    scale.hidden = app.state.mode !== 'orbit'; // on foot and in flight no one distance is the view's
+    if (scale.hidden) { zoomed = NaN; return; }
+    const away = camera.position.distanceTo(controls.target), by = Math.max(away / zoomed, zoomed / away);
+    if (Number.isNaN(zoomed)) zoomed = away;
+    else if (by > (app.out.on('compass') ? STILL_ZOOM : ZOOM)) { zoomed = away; if (byHand()) comeOut(); }
     const mpp = metresPerPixel(camera.position.distanceTo(controls.target), camera.fov, canvasH);
-    const { metres, px } = niceScale(mpp);
+    const { text, px } = scaleBar(mpp);
     const w = Math.round(px);
     if (w !== shown.px) { shown.px = w; bar.style.width = `${w}px`; }
-    if (metres !== shown.metres) { shown.metres = metres; scaleText.textContent = formatScale(metres); }
+    setText(scaleText, 'length', text);
   }
   function updateReadout() {
     const mode = app.state.mode;
@@ -255,7 +270,7 @@ export function createHud(app) {
   close.addEventListener('click', () => {
     const had = document.activeElement === close;
     setMap(false);
-    if (had) compass.focus(); // focus was on the button that just disappeared
+    if (had) app.canvas.focus({ preventScroll: true }); // focus was on the button that just disappeared
   });
 
   // ---- events ----
@@ -282,13 +297,13 @@ export function createHud(app) {
   updateMarks(updateCompass());
 
   return {
-    setMap,
+    setMap, faceNorth,
     get map() { return mapOn; },
     setVisible(on) { root.hidden = !on; },
     dispose() {
       for (const off of offs) off();
       gone = true; clearTimeout(late); fits.disconnect(); calm.removeEventListener('change', onCalm);
-      root.remove(); readout.remove();
+      root.remove(); readout.remove(); bearings.remove();
     },
   };
 }
