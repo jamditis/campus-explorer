@@ -1956,6 +1956,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
   async function decorateApart(root, turn) {
     await roundApart(root);
+    const bare = []; root.traverse(o => { if (o.isMesh && o.material.userData?.cat === 'farwall' && !o.geometry.attributes.pane) bare.push(o); });
+    for (const o of bare) await turn(() => layWindows(o)); // a mesh a turn: wear finds the grids of windows laid
     await turn(() => wear(root, 0));
     const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open }) => ({ at, index, open })) }) : [];
     const lit = await turn(() => { layRooms(panes, lights); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
