@@ -825,6 +825,28 @@ try {
       assert.deepEqual(own.problems, [], 'the page of the film check reported problems');
     } finally { await own.browser.close(); }
   });
+  await step('the film of Bloomfield: a link into the town opens on it, it plays the town, and no shot of its library runs into anything', async () => {
+    const own = await open(`${base}?lite=1&quality=low&film=evening#v=1&p=bloomfield&m=orbit&c=49.0,160.0,7300.0&t=49.0,45.0,7010.0`, { width: 390, height: 844, touch: true });
+    try {
+      const p = own.page;
+      await filmStarts(p); await p.evaluate(drawNothing);
+      await comes(p, 180, 'no shot of the town played', () => window.__campus.tools.cinema.phase === 'playing');
+      const hits = await p.evaluate(async () => {
+        const { app, tools: { cinema } } = window.__campus, { SHOTS } = await import('./viewer/film-bloomfield.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
+        if (app.away !== 'bloomfield') hits.push('the film left the town');
+        for (const { shot } of cinema.rows) if (shot.kind === 'keys' && !SHOTS[shot.id]) hits.push(`${shot.id} is not a shot of the town`);
+        cinema.stop();
+        for (const [id, s] of Object.entries(SHOTS)) {
+          const at = [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position);
+          await window.__within(60, () => { for (const [x, , z] of at) app.world.prioritize(x, z); return at.every(([x, , z]) => app.world.isLoaded(x, z)); });
+          const why = await cinema.check({ kind: 'keys', id, ...s }); if (why) hits.push(`${id}: ${why}`);
+        }
+        return hits;
+      });
+      assert.deepEqual(hits, []);
+      assert.deepEqual(own.problems, [], 'the page of the film check in Bloomfield reported problems');
+    } finally { await own.browser.close(); }
+  });
 } catch (e) {
   failed = true; console.error(`FAIL ${e.stack}`); // the stack names the wait that failed
   if (problems.length) console.error(problems.join('\n'));
