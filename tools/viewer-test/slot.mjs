@@ -182,7 +182,7 @@ export async function joinWorkers({ group = () => readFileSync('/proc/self/cgrou
 
 /** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. `beside`: a run alone starts at once, beside the others: halo, where a timed run stopped a line of ten. Returns the function that gives it back. */
 export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf(), beside = TIMED_BESIDE && dir === COMMON } = {}) {
-  if (CHIP && dir === COMMON) await joinWorkers();
+  if (CHIP && dir === COMMON && !await joinWorkers()) console.error(`this run stands outside of ${SLICE}: the limits for all workers do not reach it`);
   if (alone && beside) { // no place, and nobody waits for it; what else worked here stands beside its numbers (load)
     let open = true; const id = `t${process.pid}`, end = () => { if (!open) return; open = false; process.off('exit', end); note(dir, { event: 'end', n: id }); delete process.env.SHOTS_SLOT; };
     makeFolder(dir); process.on('exit', end); process.env.SHOTS_SLOT = dir; note(dir, { event: 'start', n: id, who, place: 'timed', pid: process.pid, folder: process.cwd() }); return end;
