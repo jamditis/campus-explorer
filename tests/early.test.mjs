@@ -32,3 +32,9 @@ test('the head is found in pieces of any length, once, and a file of another kin
   for (const step of [1, 7, 19, 20, 21, 500, 1e6]) { const seen = []; const add = headOf(j => seen.push(j)); for (let i = 0; i < file.length; i += step) add(file.subarray(i, i + step)); assert.deepEqual(seen, [json]); }
   const add = headOf(() => assert.fail()); add(new Uint8Array(64)); add(new Uint8Array(64));
 });
+
+test('a picture that a plugin reads itself keeps its address, and every other one is a dot', () => {
+  const j = structuredClone(json); j.materials.push({ name: 'x_sign_words', pbrMetallicRoughness: { baseColorTexture: { index: 2 } } }); j.textures.push({ source: 1 }); j.images.push({ uri: 'tex/words.png' });
+  const s = shellOf(j, { keeps: name => /sign_words$/.test(name) });
+  assert.deepEqual(s.images.map(i => i.uri.slice(0, 13)), ['data:image/pn', 'tex/words.png']); assert.deepEqual(s.textures.map(t => t.source), [0, 0, 1]);
+});

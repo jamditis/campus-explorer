@@ -4,8 +4,8 @@ import { bring } from './fetching.js';
 
 /** `place`: app.away there (null: Montclair). `x`, `z`, `r`: near is within r metres of the spot. `code(fails)`: its file, by another address after a failure. */
 export const SPOTS = [
-  { name: 'rocks', place: null, x: -20, z: -335, r: 190, code: n => (n ? import(`./rock-eyes.js?${n}`) : import('./rock-eyes.js')) },
-  { name: 'birds', place: 'bloomfield', x: 49, z: 7010, r: 170, code: n => (n ? import(`./green-birds.js?${n}`) : import('./green-birds.js')) },
+  { name: 'rocks', place: null, x: -20, z: -335, r: 190, code: n => (n ? import(`${import.meta.resolve('./rock-eyes.js')}?${n}`) : import('./rock-eyes.js')) },
+  { name: 'birds', place: 'bloomfield', x: 49, z: 7010, r: 170, code: n => (n ? import(`${import.meta.resolve('./green-birds.js')}?${n}`) : import('./green-birds.js')) },
 ];
 
 export function createSurprises(app, list = SPOTS) {

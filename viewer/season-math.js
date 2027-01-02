@@ -13,11 +13,11 @@ import { SURFACES } from './surfaces.js';
 export const dayOf = (month, day) => [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1] + day;
 /**
  * By kind: `leaf`, the days on which its first leaves open and the last; `turn`, on which its colour begins and is at its height; `fall`, on which the first leaves come down and the
- * last. `tones`: two colours at the height (linear albedo), each tree somewhere between them. A kind that is not here keeps its needles.
+ * last. `tones`: colours at the height (linear albedo), each tree somewhere on the way from the first to the last. A kind that is not here keeps its needles.
  */
 export const YEAR = {
-  RedMaple: { leaf: [101, 126], turn: [274, 294], fall: [291, 316], tones: [[0.230, 0.040, 0.018], [0.260, 0.085, 0.020]] },
-  SugarMaple: { leaf: [104, 128], turn: [276, 297], fall: [296, 319], tones: [[0.300, 0.110, 0.018], [0.320, 0.170, 0.022]] },
+  RedMaple: { leaf: [101, 126], turn: [274, 294], fall: [291, 316], tones: [[0.240, 0.026, 0.020], [0.330, 0.054, 0.018], [0.380, 0.112, 0.020]] },
+  SugarMaple: { leaf: [104, 128], turn: [276, 297], fall: [296, 319], tones: [[0.400, 0.120, 0.018], [0.420, 0.190, 0.020], [0.410, 0.255, 0.026]] },
   TulipPoplar: { leaf: [104, 128], turn: [272, 295], fall: [288, 315], tones: [[0.300, 0.210, 0.024], [0.270, 0.190, 0.030]] },
   HoneyLocust: { leaf: [120, 142], turn: [272, 291], fall: [287, 309], tones: [[0.330, 0.240, 0.028], [0.300, 0.220, 0.034]] },
   Sweetgum: { leaf: [110, 134], turn: [280, 303], fall: [301, 325], tones: [[0.190, 0.050, 0.030], [0.280, 0.140, 0.024]] },
@@ -29,20 +29,35 @@ export const YEAR = {
 const OWN = 9; // the days between the first tree of a kind and the last
 const YOUNG = [1.5, 1.32, 0.95], GROWS = 20; // a leaf that has just opened, against its summer green, and the days until it is as dark
 
+/** The gold that a leaf goes through between its green and its tone at the height (linear albedo), for a tone as light as a maple's; a darker one has a darker gold. */
+const GOLD = [0.300, 0.200, 0.022];
+/** A crown turns tuft by tuft (crown-math.js `late`, 0..1), each from green to gold to its tone. In times of the kind's own `turn` days: how far apart the first tuft and the last are, how long one is gold, and how long a change takes. */
+const TUFTS = { apart: 1.2, gold: 0.25, over: 0.1 };
+export const goldOf = tone => GOLD.map(v => v * Math.min(1, Math.max(0.6, tone[0] / 0.23)));
+/** How much of the tufts is [gold, at its tone] on the mean, `on` of the way. */
+function sharesOf(on) { const n = 32, out = [0, 0]; for (let i = 0; i < n; i++) { const x = on - TUFTS.apart * (i + 0.5) / n, tone = smooth(TUFTS.gold, TUFTS.gold + TUFTS.over, x); out[1] += tone / n; out[0] += (smooth(0, TUFTS.over, x) - tone) / n; } return out; }
+/** The same in a shader: the colour of a tuft in a crown whose summer colour is `green`; `turn`: the tone at the height, and how far on the crown is. */
+export const TURN_GLSL = `vec3 treeTurn(vec3 green, vec4 turn, float late) {
+  float x = turn.w - ${TUFTS.apart.toFixed(3)} * late; if (x <= 0.0) return green;
+  vec3 gold = vec3(${GOLD.map(v => v.toFixed(3)).join(', ')}) * clamp(turn.r / 0.23, 0.6, 1.0);
+  return mix(mix(green, gold, smoothstep(0.0, ${TUFTS.over.toFixed(3)}, x)), turn.rgb, smoothstep(${TUFTS.gold.toFixed(3)}, ${(TUFTS.gold + TUFTS.over).toFixed(3)}, x));
+}`;
+
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /**
  * One tree on `day` of the year: `a` and `b`, two numbers of its own from 0 to 1 (its day in its kind's, its tone), `green` its leaves in summer.
- * { down: the share of its leaves that is not on, colour }.
+ * { down: the share of its leaves that is not on, colour: that of the crown on the mean, green: that of a tuft that has not turned, turn: [its tone at the height, how far on it is] as treeTurn takes it }.
  */
 export function seasonOf(day, name, a, b, green) {
-  const S = YEAR[name]; if (!S) return { down: 0, colour: green };
+  const S = YEAR[name]; if (!S) return { down: 0, colour: green, green, turn: STILL };
   const d = day - OWN * (a - 0.5), spring = d < 200, down = spring ? 1 - smooth(S.leaf[0], S.leaf[1], d) : smooth(S.fall[0], S.fall[1], d);
-  const young = spring ? 1 - smooth(S.leaf[1] - GROWS / 2, S.leaf[1] + GROWS, d) : 0, turned = spring ? 0 : smooth(S.turn[0], S.turn[1], d), [p, q] = S.tones;
-  return { down, colour: green.map((v, i) => { const g = v * (1 + (YOUNG[i] - 1) * young); return g + (p[i] + (q[i] - p[i]) * b - g) * turned; }) };
+  const young = spring ? 1 - smooth(S.leaf[1] - GROWS / 2, S.leaf[1] + GROWS, d) : 0, on = spring ? 0 : Math.min(2, Math.max(0, (d - S.turn[0]) / (S.turn[1] - S.turn[0]))), at = b * (S.tones.length - 1), n = Math.min(S.tones.length - 2, Math.floor(at)), p = S.tones[n], q = S.tones[n + 1];
+  const own = green.map((v, i) => v * (1 + (YOUNG[i] - 1) * young)), tone = p.map((v, i) => v + (q[i] - v) * (at - n)), gold = goldOf(tone), [g, t] = sharesOf(on);
+  return { down, colour: own.map((v, i) => v * (1 - g - t) + gold[i] * g + tone[i] * t), green: own, turn: [...tone, on] };
 }
 /** Of the trees of a kind on `day`: [the least, the most] of their leaves that is down. */
 export function reachOf(day, name) { const [p, q] = [0, 1].map(a => seasonOf(day, name, a, 0.5, NONE).down); return p < q ? [p, q] : [q, p]; }
-const NONE = [0, 0, 0];
+const NONE = [0, 0, 0], STILL = [0, 0, 0, 0];
 
 // ---- the woods ----
 /**

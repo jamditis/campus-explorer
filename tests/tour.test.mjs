@@ -7,7 +7,7 @@ import { THREE } from './world-rig.mjs';
 const node = () => { const kids = new Map(); return { setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s) }; };
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, document: { body: node(), createElement: node, getElementById: () => null } });
 const { createTour } = await import('../viewer/tour.js'), { TOURS, selectStops } = await import('../viewer/labels-math.js');
-const { distanceFor, frameStop, roughView, sideOf, SPOTS } = await import('../viewer/tour-view.js');
+const { distanceFor, frameStop, roughView, sideOf, SPOTS, UPRIGHT_SPOTS } = await import('../viewer/tour-view.js');
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8'));
 const turns = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise(r => setTimeout(r)); };
 
@@ -60,12 +60,12 @@ test('the view of the next stop is worked out when its ground comes during a hol
 
 test('a spot chosen by hand belongs to a stop, looks at it, and holds for the shape of picture it was chosen for', async () => {
   const town = json('bloomfield'), campus = { places: json('places').places, limit: { x0: -Infinity, x1: Infinity, z0: -Infinity, z1: Infinity } }, shape = aspect => ({ camera: { aspect } });
-  for (const [name, spot] of Object.entries(SPOTS)) {
+  for (const [name, spot, aspect] of [...Object.entries(SPOTS).map(e => [...e, 1.6]), ...Object.entries({ ...SPOTS, ...UPRIGHT_SPOTS }).map(e => [...e, 0.46])]) {
     const id = Object.keys(TOURS).find(k => TOURS[k].names.includes(name)); assert.ok(id && !TOURS[id].except?.includes(name), name); const { places, limit } = id === 'bloomfield' ? town : campus, place = places.find(p => p.name === name);
     assert.ok(Math.hypot(spot.at[0] - place.x, spot.at[2] - place.z) < place.r && (id === 'montclair' || Math.abs(spot.at[1] - place.floor) < 12), `${name}: it looks at the place`);
-    const { position, target } = await frameStop(shape(0.46), place, 28), side = Math.atan2(position.x - target.x, target.z - position.z) * 180 / Math.PI;
+    const { position, target } = await frameStop(shape(aspect), place, 28), side = Math.atan2(position.x - target.x, target.z - position.z) * 180 / Math.PI;
     assert.ok(Math.abs(((side - spot.side - 14 + 540) % 360) - 180) < 0.01 && Math.abs(position.distanceTo(target) - spot.far) < 0.01, `${name}: half of the turn before its side`);
-    for (const sweep of [28, 0, -28]) { const { position: p } = await frameStop(shape(0.46), place, sweep); assert.ok(p.x > limit.x0 && p.x < limit.x1 && p.z > limit.z0 && p.z < limit.z1, `${name}: a camera past the town's limit, at ${p.x}, ${p.z}`); }
+    for (const sweep of [28, 0, -28]) { const { position: p } = await frameStop(shape(aspect), place, sweep); assert.ok(p.x > limit.x0 && p.x < limit.x1 && p.z > limit.z0 && p.z < limit.z1, `${name}: a camera past the town's limit, at ${p.x}, ${p.z}`); }
   }
 });
 
@@ -96,5 +96,7 @@ test('a stop is seen from its street, nearer and lower when it is small, and ove
   const middle = arc.position.clone().sub(arc.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), 14 * Math.PI / 180).add(arc.target), sight = new THREE.Ray(middle, arc.target.clone().sub(middle).normalize()), at = new THREE.Vector3(); sight.closestPointToPoint(slim.c, at);
   assert.ok(Math.hypot((at.x - slim.c.x) / 3.5, (at.y - slim.c.y) / 7, (at.z - slim.c.z) / 3.5) > 1, 'no tree before the place in the middle of the turn');
   assert.ok(distanceFor(30, 20, 1.6) > distanceFor(11, 9, 1.6) && distanceFor(20, 45, 1.6) > distanceFor(20, 10, 1.6) && distanceFor(20, 10, 0.46) > distanceFor(20, 10, 1.6), 'by size, height and the shape of the screen');
-  assert.equal(await frameStop({ world: { isReady: () => false }, landing: { bring: async () => {} }, route: {} }, place), null, 'its ground is not in');
+  const asked = [], away = { world: { isReady: () => false, prioritize: (x, z) => asked.push([x, z]) }, landing: { bring: async () => {} }, route: {} };
+  assert.equal(await frameStop(away, place), null, 'its ground is not in');
+  assert.ok(asked.length === 2 && asked.some(([x, z]) => x === place.x && z === place.z) && asked.some(([x, z]) => Math.hypot(x - place.x, z - place.z) > place.r), 'it asks for the ground under the place and before it');
 });

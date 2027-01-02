@@ -28,6 +28,7 @@ A new step gets one row here.
 | `tools/web-export/tiny_stills.mjs` | In the site build, each still of the loading screen a second time in the served `style.css`, small and blurred, so the first paint has a picture |
 | `tools/web-export/paint_etc.mjs`, `etc2.mjs` (pure) | The ground paint for a phone's graphics chip: each painted sheet in a file of its own and, beside it, in ETC2 |
 | `tools/web-export/preload.mjs` | In the site build, the list of all scripts that the page needs to start (`modulepreload`) in the served `index.html`, so they come in one trip |
+| `tools/web-export/release_names.mjs` | In the site build, a name with the hash of the content for each script, style sheet and JSON file of the page, and the import map in the served `index.html` that leads to them, so a page gets all of them from one release |
 | `tools/web-export/leaves.mjs` | In the site build, each tile's shrub leaf cards (instanced `ShrubLeafCard` batches) in a file of their own, `leaves_<tile>.glb`, marked `late` in the manifest: it follows its square and the viewer takes it after every other wanted tile |
 | `tools/web-export/one_point.mjs` | In the site build, makes points that stand twice in a mesh, alike to the last bit, one, in the campus tiles and the light files; stops the build when a triangle gets another corner |
 | `tools/web-export/covers.mjs` | In the site build, after the ground steps: each iron cover, grate or plate of the scripted areas leans as the ground under it does. The scripted build lays them level |
