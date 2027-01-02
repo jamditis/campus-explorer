@@ -13,6 +13,7 @@ from shapely.ops import nearest_points
 WAYS = ("painted_", "drive_", "yard_worn", "freeway_", "lot_", "lane_", "kerb", "platform_",
         "track_", "station_tie", "rail_tie", "brook")  # fmt: skip
 ASIDE, LAWN = 6.0, 0.5  # metres: how far a tree is moved to a lawn, and how far into it
+APART = 2.0  # metres between a tree that is moved and every other trunk
 NEAR, REACH = 0.6, 3.5  # the ground is sought so far over and under the height of the plan
 SINK = 0.25  # the radius round a trunk that must not show air under it on a slope
 
@@ -48,14 +49,18 @@ def off(m, p):
     """Moves each tree on WAYS to the nearest lawn, or takes it out. Returns (moved, taken out)."""
     lawn, road, rows, count = p.laid["lawn"], p.laid["road"], [], [0, 0]
     shapely.prepare(lawn)
+    feet = [t[:2] for t in p.d["trees"]]
     for t, on in zip(p.d["trees"], under(m, p), strict=True):
         if not on or not on[0].startswith(WAYS):
             rows.append(t)
             continue
         spot = onto(lawn, Point(t[:2]), road)
+        if spot and any(f != t[:2] and math.dist(f, spot.coords[0]) < APART for f in feet):
+            spot = None
         count[spot is None] += 1
         if spot:
             rows.append([round(spot.x, 1), round(spot.y, 1), *t[2:5]])
+            feet.append(rows[-1][:2])
     p.d["trees"] = rows
     return tuple(count)
 

@@ -34,6 +34,11 @@ class Trunks(unittest.TestCase):
         self.assertEqual(trunks.off(m, p), (1, 1))
         self.assertEqual([t[:2] for t in p.d["trees"]], [[0.5, 5], [6, 5]])
 
+    def test_a_tree_does_not_move_beside_another_trunk(self):
+        m, p = self.town((-1, 5, 9, 3, 0), (1, 6, 9, 3, 0))
+        self.assertEqual(trunks.off(m, p), (0, 1))
+        self.assertEqual([t[:2] for t in p.d["trees"]], [[1, 6]])
+
     def test_a_trunk_stands_on_the_ground_as_drawn(self):
         far = (60, 5, 9, 3, 0)  # no ground is drawn there
         m, p = self.town((6, 5, 9, 3, 0), far)
