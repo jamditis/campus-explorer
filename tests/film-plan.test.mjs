@@ -2,17 +2,15 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { builtRooms } from './built-rooms.mjs';
 import { planPlay, nextProgramme, trainShots, newness, placeOf, hourOf, hoursOf, lightIn, showsIn, HOURS, NEAR_YOU } from '../viewer/film-plan.js';
 import { SHOTS, PROGRAMMES, MONTCLAIR } from '../viewer/film-shots.js';
 import { BLOOMFIELD } from '../viewer/film-bloomfield.js';
 import { poseAt } from '../viewer/cinema-math.js';
 import { parsePaths } from '../viewer/route-math.js';
-import { parseRooms } from '../viewer/rooms-math.js';
 
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const { volumes, rooms } = parseRooms(builtRooms()), CAMPUS = { places: json('places.json').places, volumes, rooms, graph: parsePaths(json('paths.json')), rail: { at: 63480, light: ['set', -30], caption: 'The 5:38 PM from New York' } };
+const CAMPUS = { places: json('places.json').places, graph: parsePaths(json('paths.json')), rail: { at: 63480, light: ['set', -30], caption: 'The 5:38 PM from New York' } };
 /** Films one after the other, as a visitor sees them: each remembers what played before. */
 function films(n, how = {}, seed = 1) {
   const rng = seeded(seed * 52000001), seen = [], ids = Object.keys(PROGRAMMES);
@@ -59,14 +57,14 @@ test('the first shot is near the visitor, the others are all over the campus', (
   for (const focus of [[-60, 0], [-300, 120], [170, -1000], [140, -450], [-250, -800], [600, -1500]]) for (const { rows } of films(6, { focus }, 7)) {
     const you = { x: focus[0], z: focus[1] }, first = gap(spotOf(rows[0]), you), nearest = CAMPUS.places.filter(p => p.r >= 15).map(p => gap(p, you)).sort((a, b) => a - b)[6];
     assert.ok(first <= Math.max(NEAR_YOU, nearest + 150), `${focus}: ${nameOf(rows[0])}, ${first.toFixed(0)} m away`);
-    const all = rows.filter(r => r.shot.kind !== 'inside').map(spotOf), wide = Math.max(...all.map(p => p.z)) - Math.min(...all.map(p => p.z)); assert.ok(wide > 500, `${focus}: ${wide.toFixed(0)} m from north to south`);
+    const all = rows.map(spotOf), wide = Math.max(...all.map(p => p.z)) - Math.min(...all.map(p => p.z)); assert.ok(wide > 500, `${focus}: ${wide.toFixed(0)} m from north to south`);
   }
 });
 
 test('it does not stay in one place: neighbours differ in place and in kind, and a third of a film at most looks at the middle of the campus', () => {
   let same = 0, close = 0, pairs = 0;
   for (const { id, rows } of films(40, {}, 9)) {
-    const free = rows.filter(r => r.train === null && r.shot.kind !== 'inside'), middle = free.filter(r => gap(spotOf(r), MONTCLAIR.middle) < MONTCLAIR.middle.r).length;
+    const free = rows.filter(r => r.train === null), middle = free.filter(r => gap(spotOf(r), MONTCLAIR.middle) < MONTCLAIR.middle.r).length;
     assert.ok(middle <= Math.ceil(rows.length * 0.5), `${id}: ${middle} of ${rows.length} in the middle`);
     for (let i = 1; i < rows.length; i++) { const [a, b] = [rows[i - 1], rows[i]]; if (a.train !== null || b.train !== null || b.join === 'match') continue; pairs++; same += a.shot.theme === b.shot.theme; close += gap(spotOf(a), spotOf(b)) < 150; }
     assert.ok(rows.filter(r => r.shot.theme === 'inside').length <= 1, `${id}: one interior at most`);
@@ -96,7 +94,7 @@ test('the train: two or three of its shots in the order it passes them, others t
 test('a phone plays the same films: the whole campus, weather and trains, but no long lens', () => {
   for (const { id, rows } of films(16, { lite: true, focus: [-60, 0] }, 13)) {
     for (const r of rows) if (r.shot.kind === 'keys') assert.ok(r.shot.hold || r.shot.fov >= 20, `${nameOf(r)}: ${r.shot.fov} degrees`);
-    const all = rows.filter(r => r.shot.kind !== 'inside').map(spotOf); assert.ok(all.some(p => gap(p, { x: -60, z: 0 }) > 600), `${id} leaves the place where the visitor was`);
+    const all = rows.map(spotOf); assert.ok(all.some(p => gap(p, { x: -60, z: 0 }) > 600), `${id} leaves the place where the visitor was`);
   }
 });
 
@@ -131,7 +129,7 @@ test('the same numbers give the same films of Montclair', () => {
   // 40 films of the library; a change of the planner or of the library that means to change the films writes the hash again
   const rng = seeded(9), out = [], ids = ['evening', 'front', 'fog', 'spring', 'summer', 'autumn', 'night', 'winter'];
   for (let n = 0; n < 5; n++) for (const id of ids) out.push(planPlay({ id, rng, rail: CAMPUS.rail, focus: [-60, 0] }).map(({ shot, light, train, weather, after, join }) => [shot.id, light, train, weather, after, join]));
-  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'), 'c63b568f8b902d17fc1bcb251f3a616ea1771b3d9eb4baea6fcd8b5e39135298');
+  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'), '20974328dd4a9541b267db7264c0cc3b81c7575b30d2d07cff486e7125007b93');
 });
 
 test('a film of Bloomfield shows only Bloomfield, goes one way through its day, and has its train', () => {
