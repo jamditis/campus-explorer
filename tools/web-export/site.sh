@@ -4,10 +4,10 @@
 # tile PR, so two PRs always collided on it (#136): the lite profile's skirt (lite/, skirt_lite.mjs) with the far
 # houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
 # round the campus cut into pieces (land_split.mjs) with lighter levels of its ground (land/, land_levels.mjs), the
-# words of signs fitted to their boards (sign_fit.mjs), the ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
+# ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), loose pieces of the old terrain taken out (loose_ground.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
-# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), slits in the ground closed (ground_seams.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
+# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), slits in the ground closed (ground_seams.mjs), the words of signs fitted to their boards (sign_fit.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
 # share_geo.mjs), the ground paint for a phone's graphics chip (tex/*.etc, paint_etc.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
@@ -86,9 +86,6 @@ PY
 cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
-# 2a. words on signs: the signs of sign_fit.json get their margin, and a word past its board stops the build
-node sign_fit.mjs "$S"
-
 # 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
 # given, the steps as they stand here, their scripts with every file those import or open beside them and the Node
@@ -110,7 +107,7 @@ ground_steps() {
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
   node ground_edges.mjs "$S" | grep '^ground edges: '
   # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
-  printf '%s\0' "$S"/*.glb | xargs -0 -n 1 -P "$(nproc)" node buried.mjs
+  printf '%s\0' "$S"/*.glb | xargs -0 -n 12 -P "$(nproc)" node buried.mjs  # several tiles for each start of Node, which takes as long as a small tile
   node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
@@ -131,6 +128,10 @@ else
   (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"
   say "ground steps built"
 fi
+
+# 2i. words on signs: the signs of sign_fit.json get their margin, and a word past its board stops the build. After the ground,
+# which does not read them: before it, a changed sign had all of the ground built again
+node sign_fit.mjs "$S"
 
 # 3. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
 # phone stands there sooner
