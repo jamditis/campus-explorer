@@ -115,9 +115,9 @@ async function killAll(why, code) {
   cleanup();
   process.exit(left.length ? 1 : code);
 }
-let hardStop = null;
+let hardStop = null, budget = minutes * 60000, started = 0; // the limit counts the time in a slot, over all turns; not the time in line
 /** The time limit counts from here. The wait in the line for a browser slot has none: the order does it. */
-function startLimit() { clearTimeout(hardStop); hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), minutes * 60000); }
+function startLimit() { clearTimeout(hardStop); started = Date.now(); hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), budget); }
 startLimit();
 for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => killAll(`${sig}: killed the browser and everything this run started`, code));
 
@@ -141,7 +141,7 @@ async function browserSlot(alone = timing) {
   const what = alone ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
-  clearTimeout(hardStop); giveBack = await takeSlot({ alone, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
+  clearTimeout(hardStop); if (since) budget -= Date.now() - started; giveBack = await takeSlot({ alone, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
   if (!alone || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
@@ -275,8 +275,8 @@ function windowsSession(ask) {
   throw new Error(`--gpu: no WSL session socket starts Windows programs (WSL_INTEROP ${own ?? 'unset'}, ${sockets.length} under /run/WSL); run it from a WSL shell or a foreground jawn-ops fleet run`);
 }
 /** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
-async function tryLaunch({ cmd, argv, gpu }) {
-  const child = spawn(cmd, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
+async function tryLaunch({ cmd, argv, opts = {}, gpu }) {
+  const child = spawn(cmd, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true, ...opts });
   groups.add(child.pid);
   let why = 'it ended without a message', timer = null;
   createInterface({ input: child.stdout }).on('line', line => {
@@ -309,7 +309,9 @@ async function gpuRunner() {
   if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) {
     if (!renderNode({ env: {} })) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
     console.log('--gpu: the local Chrome through ANGLE on Vulkan');
-    return { ...asUser(), gpu: { angle: 'vulkan' } };
+    const runner = { ...asUser(), gpu: { angle: 'vulkan' } };
+    if (!askedGpu) await tryLaunch(runner);
+    return runner;
   }
   const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }).replace(/\r/g, '').trim();
   const local = windowsSession(() => out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%'])), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
@@ -364,8 +366,10 @@ try {
   runner ??= asUser();
   loadProgress();
 
-  /** Whether a pose has its time in every build. */
-  const timed = pose => builds.every(b => times.some(t => t.pose === pose && (t.build ?? '') === b.label));
+  /** Whether a pose that is timed in turns has its time in every build: that comes before its picture. */
+  const timed = name => compare && !poses.find(p => p.name === name)?.strip && builds.every(b => times.some(t => t.pose === name && (t.build ?? '') === b.label));
+  /** Whether the time of a pose counts when its browser ends: timed in turns, or its picture is there too. */
+  const whole = name => timed(name) || builds.every(b => progress.done[`${b.label}/${name}`]);
   /** One browser from its start to its end, for the poses not done yet: the exit code. */
   let letPast = false; // this browser was ended after a pose, because its turn was over and another worker waits
   const start = async () => {
@@ -429,9 +433,9 @@ try {
     code = await start();
     if (letPast) {
       // a pose that this browser timed in every build counts; one that it was at is timed again in one browser
-      if (times.length) { times.splice(0, times.length, ...again(times, times.filter(t => timed(t.pose)), progress.done)); writeFrametimes(); saveProgress(); }
+      if (times.length) { times.splice(0, times.length, ...again(times, times.filter(t => whole(t.pose)), progress.done)); writeFrametimes(); saveProgress(); }
       console.log(`turn ${turns} over after ${Math.round((Date.now() - since) / 1000)} s, ${Object.keys(progress.done).length} of ${progress.total} finished: to the end of the line`);
-      giveBack(); await browserSlot(poses.some(p => p.frametime && !timed(p.name))); turns++; n--; continue; // with pictures only left, a slot will do
+      giveBack(); await browserSlot(poses.some(p => p.frametime && !whole(p.name))); turns++; n--; continue; // with pictures only left, a slot will do
     }
     if (code !== LOST) break;
     // what that browser timed does not count: both builds of such a pose are timed again, in one browser

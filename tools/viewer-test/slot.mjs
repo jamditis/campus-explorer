@@ -48,10 +48,10 @@ function held(dir, shared, script, holders, ...args) {
 export const workerOf = (at = process.cwd(), name = process.env.SHOTS_WORKER) => (name || at.match(/-workers\/([^/]+)/)?.[1] || at.split(sep).filter(Boolean).join('.')).replace(/[^\w.-]/g, '_').slice(-60);
 
 /**
- * Who may start now: first come, first served. `line`: the tickets { n: number in order of arrival, alone, state: 'wait' | 'run', who }. Gives the tickets that start.
+ * Who may start now: first come, first served. `line`: the tickets { n: number in order of arrival, alone, endless: a command that may not know of turns, state: 'wait' | 'run', who }. Gives the tickets that start.
  * What a run waits for is always the end of another run, never a time:
  *  - A run alone waits for its turn, then for the runs before it to end, and has the machine to itself. Pictures behind it may start in a free slot only while a run from
- *    before it still works, for it could not start then anyway. They end their own turn soon after (TURN), and no more come: so it waits one turn more at most.
+ *    before it still works, for it could not start then anyway. They end their own turn soon after (TURN), and no more come: so it waits one turn more at most. An endless one stays behind it.
  *  - Pictures start in order while slots are free. A worker has at most half of the slots while another one waits for pictures too: those of the other go past. While nobody
  *    else waits it leaves one free, where there are three or more.
  * 'batch' is a mark that older copies of this tool give to runs alone: they wait until the first so marked has run, and so does everyone.
@@ -61,7 +61,7 @@ export function next(line, slots) {
   if (run.some(t => t.alone)) return [];
   if (batch) return run.length ? [] : [batch];
   const turn = wait.findIndex(t => t.alone), pictures = turn < 0 ? [...wait] : wait.slice(0, turn), start = []; // those whose turn comes before the first run alone
-  if (turn >= 0 && run.some(t => t.n < wait[turn].n)) pictures.push(...wait.slice(turn + 1).filter(t => !t.alone));
+  if (turn >= 0 && run.some(t => t.n < wait[turn].n)) pictures.push(...wait.slice(turn + 1).filter(t => !t.alone && !t.endless));
   if (!pictures.length) return turn < 0 || run.length ? [] : [wait[turn]];
   const has = who => [...run, ...start].filter(t => t.who === who).length, half = Math.ceil(slots / 2);
   for (const t of pictures) {
@@ -73,8 +73,8 @@ export function next(line, slots) {
 /** Whether a run draws its number now. A worker has one timed run in line at a time: the next one draws when that is over, so it goes to the end of the line. */
 export const draws = (line, { alone, who }) => !alone || !line.some(t => t.alone && t.who === who);
 
-const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : 'pictures'}.${t.state}.${t.who}`;
-const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', state, who: who.join('.'), name }; };
+const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : t.endless ? 'endless' : 'pictures'}.${t.state}.${t.who}`;
+const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', endless: kind === 'endless', state, who: who.join('.'), name }; };
 /** The tickets in `line` whose runs live. The others go: nobody locks them. */
 async function living(line) {
   const names = readdirSync(line); if (!names.length) return [];
@@ -87,7 +87,7 @@ async function living(line) {
 }
 
 /** Stand in line (draws()) until next() lets this run start. Returns the function that takes its ticket out of the line. */
-async function standInLine({ alone, dir, slots, holders, who }) {
+async function standInLine({ alone, endless, dir, slots, holders, who }) {
   const line = join(dir, 'line'), book = join(dir, 'book');
   const reading = async f => { const h = hold(book, { holders }); try { await h.got; return await f(await living(line)); } finally { h.drop(); } };
   let mine, ticket, wake = () => {}, left = true; // `left`: a ticket went since the line was read last
@@ -97,7 +97,7 @@ async function standInLine({ alone, dir, slots, holders, who }) {
   try {
     const draw = async tickets => {
       if (!draws(tickets, { alone, who })) return false;
-      mine = { n: Math.max(0, ...tickets.map(t => t.n)) + 1, alone, state: 'wait', who };
+      mine = { n: Math.max(0, ...tickets.map(t => t.n)) + 1, alone, endless, state: 'wait', who };
       // the ticket's child takes the file away when this process ends, also when it is killed, and only then lets the lock go
       ticket = held(join(line, nameOf(mine)), false, 'echo locked; cat; rm -f "$1".*', [], join(line, String(mine.n).padStart(6, '0')));
       await ticket.got; return true;
@@ -121,13 +121,13 @@ export async function othersWait({ dir = LOCK, who = workerOf(), holders = [] } 
   try { await book.got; return (await living(join(dir, 'line'))).some(t => t.state !== 'run' && t.who !== who); } finally { book.drop(); }
 }
 
-/** Wait for a slot, or for the machine alone. Returns the function that gives it back. */
-export async function takeSlot({ alone = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf() } = {}) {
+/** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. Returns the function that gives it back. */
+export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf() } = {}) {
   const gateDir = join(dir, 'gate'), names = Array.from({ length: slots }, (_, i) => join(dir, `slot-${i + 1}`)), mine = [];
   // umask 0 for the mkdir, so the folders are open to every user from the moment they exist
   const mask = process.umask(0);
   try { for (const d of [dir, gateDir, join(dir, 'line'), join(dir, 'book'), ...names]) try { mkdirSync(d, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } } finally { process.umask(mask); }
-  const leave = await standInLine({ alone, dir, slots, holders, who });
+  const leave = await standInLine({ alone, endless, dir, slots, holders, who });
   const take = async (d, shared) => { const h = hold(d, { shared, holders }); mine.push(h); await h.got; return h; };
   const back = () => { for (const h of mine.splice(0)) h.drop(); leave(); };
   try {
@@ -166,7 +166,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { if (child) group(sig); else process.exit(128 + constants.signals[sig]); });
   for (;;) {
     const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SLOTS} browser slots`} (${LOCK})`), 1000);
-    const back = await takeSlot({ alone, holders }); clearTimeout(say);
+    const back = await takeSlot({ alone, endless: !alone, holders }); clearTimeout(say);
     child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json') } });
     let ended = false, eye = null;
     const late = alone ? setTimeout(async () => { // a ticket that comes is what ends it from now on
