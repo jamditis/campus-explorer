@@ -356,17 +356,17 @@ export function createUI(app) {
   }
   function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
   // ---- the search on the start card: the same box and list, for both places. A place that is chosen starts the train ----
-  let hasty = !!window.campusHasty, opened = false, named = false; // hasty: Enter was pressed before the names were in; opened: the browser's way back closes the search; named: the campus's names are in
+  let hasty = !!window.campusHasty, opened = false, named = false, tried = false; // hasty: Enter was pressed before the names were in; opened: the browser's way back closes the search; named: the campus's names are in; tried: the other files are in, or did not come, and then the names that are here do
   /** The list under the box on the card: what fits the words, or with none typed every building of both places. */
   function listHere(came = finder.ready) {
     const typed = !!box.value.trim(); ({ results, note } = typed ? finder.find(box.value, { more: [MONTCLAIR, BLOOMFIELD] }) : { results: finder.all(), note: '' });
     if (note && !(came && named)) note = ''; // the names are still on their way
     cursor = typed && results.length && !note ? 0 : -1; if (note) app.say(note); renderResults();
-    if (hasty && cursor >= 0 && finder.ready && named) { hasty = false; choose(cursor); }
+    if (hasty && cursor >= 0 && (finder.ready || tried) && named) { hasty = false; choose(cursor); }
   }
   function findHere() {
     if (!opened) { opened = true; history.pushState({ finding: true }, ''); }
-    load.classList.add('finding'); finder.load().then(() => { if (choosing && load.classList.contains('finding')) listHere(true); }); listHere();
+    load.classList.add('finding'); finder.load().then(() => { tried = true; if (choosing && load.classList.contains('finding')) listHere(true); }); listHere();
   }
   /** Back to the two pictures; `gone`: the browser has gone back already. */
   function leaveSearch(gone = false) {
@@ -396,7 +396,7 @@ export function createUI(app) {
     if (choosing) {
       if (e.key === 'Escape') { leaveSearch(); e.preventDefault(); return; }
       if (!load.classList.contains('finding')) { if (e.key === 'Enter' || e.key === 'ArrowDown') { findHere(); e.preventDefault(); } return; }
-      if (e.key === 'Enter' && !(finder.ready && named)) { hasty = true; e.preventDefault(); return; }
+      if (e.key === 'Enter' && !((finder.ready || tried) && named)) { hasty = true; e.preventDefault(); return; }
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = e.key === 'ArrowDown' ? (cursor + 1) % results.length : (cursor > 0 ? cursor : results.length) - 1; renderResults(); } e.preventDefault(); }
     else if (e.key === 'Enter') { choose(cursor, e.shiftKey); e.preventDefault(); }
