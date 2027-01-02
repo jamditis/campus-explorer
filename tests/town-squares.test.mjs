@@ -126,3 +126,9 @@ test('after a lost graphics context what was out comes whole again, also when it
   s.lend(list[2]); c.fill(); await settle(); give(); await settle(); assert.deepEqual(put, ['2'], 'one that stands gets its points alone'); assert.equal(c.did.length, 2); assert.ok(s.isReady(320, 0));
   assert.deepEqual(s.fell(q => q !== list[2]), [list[2]], 'its places are back, and the rest was on the chip alone'); assert.deepEqual(s.left, [list[2]]); assert.ok(!s.isReady(320, 0)); assert.ok(s.isReady(0, 0));
 }));
+
+test('a square that has never stood and does not come is told; one that stands and is out is not', async () => {
+  const list = row(2), s = createSquares(list, on, () => 0), told = [], { fill } = lines(s, { load: async () => { throw new Error('offline'); }, missed: f => told.push(f.file) });
+  s.came(list[1]); s.lend(list[1]); await quiet(async () => { fill(); await new Promise(r => setTimeout(r, 20)); });
+  assert.deepEqual(told, ['0']);
+});
