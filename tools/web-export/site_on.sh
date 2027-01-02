@@ -22,13 +22,13 @@ if [ -n "$ref" ]; then git diff --binary --no-ext-diff "$base" "$head" > "$pack/
 else git diff --binary --no-ext-diff "$base" > "$pack/patch"; git ls-files -z --others --exclude-standard > "$pack/new"; fi
 
 # puts the site in the folder `1` in the place of OUT
-place() { mkdir -p "$(dirname "$out")"; rm -rf -- "$out.old"; [ ! -e "$out" ] || mv -- "$out" "$out.old"; mv -- "$1" "$out"; rm -rf -- "$out.old"; say "$out: $(find "$out" -type f | wc -l) files of ${head:0:8}$([ ! -s "$pack/patch" ] && [ ! -s "$pack/new" ] || echo ' with changes')"; }
+place() { mkdir -p "$(dirname "$out")"; rm -rf -- "$out.site_on-old"; [ ! -e "$out" ] || mv -- "$out" "$out.site_on-old"; mv -- "$1" "$out"; rm -rf -- "$out.site_on-old"; say "$out: $(find "$out" -type f | wc -l) files of ${head:0:8}$([ ! -s "$pack/patch" ] && [ ! -s "$pack/new" ] || echo ' with changes')"; }
 if [ -z "$host" ] && [ ! -s "$pack/patch" ] && [ ! -s "$pack/new" ]; then
   run=$(gh api "repos/$repo/actions/artifacts?name=site&per_page=50" --jq "[.artifacts[] | select(.expired == false and .workflow_run.head_sha == \"$head\")][0].workflow_run.id // empty" 2> /dev/null || true)
   if [ -n "$run" ]; then
-    say "GitHub has built ${head:0:8}: run $run"; mkdir -p "$(dirname "$out")"; rm -rf -- "$out.new"; mkdir "$out.new"
-    if gh run download "$run" --repo "$repo" --name site --dir "$pack/got" && tar -xf "$pack/got/site.tar" -C "$out.new" --strip-components=1; then place "$out.new"; exit; fi
-    rm -rf -- "$out.new"; say 'the download failed, so it is built'
+    say "GitHub has built ${head:0:8}: run $run"; mkdir -p "$(dirname "$out")"; rm -rf -- "$out.site_on-new"; mkdir "$out.site_on-new"
+    if gh run download "$run" --repo "$repo" --name site --dir "$pack/got" && tar -xf "$pack/got/site.tar" -C "$out.site_on-new" --strip-components=1; then place "$out.site_on-new"; exit; fi
+    rm -rf -- "$out.site_on-new"; say 'the download failed, so it is built'
   fi
 fi
 
@@ -56,7 +56,7 @@ work='set -euo pipefail; top=$HOME/.cache/campus-site all=$(( ($(nproc) + 8) / 1
 for ((k = 1; k <= all; k++)); do mkdir -p "$top/$k"; exec 8> "$top/$k/lock"; if flock -n 8; then d=$top/$k; break; fi; done
 if [ -z "$d" ]; then echo "waiting for a build folder" >&2; d=$top/1; exec 8> "$d/lock"; flock 8; fi
 S=$d/src; [ -d "$S/.git" ] || { git init -q "$S"; git -C "$S" remote add origin "https://github.com/$repo.git"; }; cd "$S"
-git reset -q --hard 2> /dev/null || true; git clean -fdq -e node_modules; git fetch -q --depth 1 origin "$base"; git checkout -q --detach FETCH_HEAD
+git reset -q --hard 2> /dev/null || true; git clean -fdqx -e node_modules; git fetch -q --depth 1 origin "$base"; git checkout -q --detach FETCH_HEAD
 [ ! -s "$in/patch" ] || git apply --whitespace=nowarn "$in/patch"; [ ! -e "$in/new.tar" ] || tar -xf "$in/new.tar"
 lock=$(sha256sum tools/web-export/package-lock.json | cut -c1-16); [ "$(cat "$d/npm" 2> /dev/null)" = "$lock" ] || { npm ci --no-audit --no-fund --silent --prefix tools/web-export >&2; echo "$lock" > "$d/npm"; }
 # what another build folder has made is not made again; site.sh takes the parts away that it does not use
@@ -69,9 +69,10 @@ build() {
   local dir=$pack/$1 session; mkdir "$dir"; code=0
   if [ -d "$out" ]; then sums "$out"; fi > "$pack/have"
   {
-    echo '{ in=$(mktemp -d /tmp/campus-site-XXXXXX); trap "rm -r -- \"$in\"" EXIT; exec 4<&0; base64 -d <<"PACK" | tar -xz -C "$in"'
+    echo '{ set -o pipefail; in=$(mktemp -d /tmp/campus-site-XXXXXX); trap "rm -r -- \"$in\"" EXIT; exec 4<&0; base64 -d <<"PACK" | tar -xz -C "$in"'
     if [ -s "$pack/new" ]; then tar -cf "$pack/new.tar" --verbatim-files-from --null -T "$pack/new"; fi
     (cd "$pack" && tar -cz patch have $([ ! -e new.tar ] || echo new.tar)) | base64; echo PACK
+    echo '[ $? = 0 ] || { echo "site_on: the changes did not arrive whole" >&2; exit 1; }'
     printf 'cat > "$in/work.sh" <<"WORK"\n%s\nWORK\n' "$work"
     printf 'export in base=%q repo=%q; ' "$base" "$repo"
     case $host in halo | shitbox) ;; *) printf 'PATH=/root/.local/lib/jawn-ops/current:$PATH ';; esac
@@ -85,13 +86,13 @@ build() {
   exec 3> "$dir/in"; { cat "$dir/run.sh" >&3; } 2> /dev/null || true; wait "$session" || code=$?; exec 3>&-
   tr -d '\r' < "$dir/back" > "$dir/text"; local said; said=$(sed -n 's/^==exit \([0-9]*\)$/\1/p' "$dir/text"); code=${said:-$code}; [ "$code" = 0 ] || return 0
   say "built on $host"
-  sed -n '/^==sums$/,/^==files$/p' "$dir/text" | sed '1d;$d' > "$dir/sums"; mkdir -p "$(dirname "$out")"; rm -rf -- "$out.new"
-  if [ -d "$out" ]; then cp -al -- "$out" "$out.new"; else mkdir "$out.new"; fi # tar puts a new file in the place of a linked one, so OUT itself stays as it was
-  comm -13 <(cut -c67- "$dir/sums" | sort) <(cut -c67- "$pack/have" | sort) | (cd "$out.new" && xargs -d '\n' -r rm -f --)
-  sed -n '/^==files$/,/^==end$/p' "$dir/text" | sed '1d;$d' | base64 -d | tar -xf - -C "$out.new"
-  find "$out.new" -type d -empty -delete
-  cmp -s <(sums "$out.new" | sort) <(sort "$dir/sums") || { rm -rf -- "$out.new"; echo 'site_on: what came back is not what was built' >&2; exit 1; }
-  place "$out.new"
+  sed -n '/^==sums$/,/^==files$/p' "$dir/text" | sed '1d;$d' > "$dir/sums"; mkdir -p "$(dirname "$out")"; rm -rf -- "$out.site_on-new"
+  if [ -d "$out" ]; then cp -al -- "$out" "$out.site_on-new"; else mkdir "$out.site_on-new"; fi # tar puts a new file in the place of a linked one, so OUT itself stays as it was
+  comm -13 <(cut -c67- "$dir/sums" | sort) <(cut -c67- "$pack/have" | sort) | (cd "$out.site_on-new" && xargs -d '\n' -r rm -f --)
+  sed -n '/^==files$/,/^==end$/p' "$dir/text" | sed '1d;$d' | base64 -d | tar -xf - -C "$out.site_on-new"
+  find "$out.site_on-new" -type d -empty -delete
+  cmp -s <(sums "$out.site_on-new" | sort) <(sort "$dir/sums") || { rm -rf -- "$out.site_on-new"; echo 'site_on: what came back is not what was built' >&2; exit 1; }
+  place "$out.site_on-new"
 }
 named=$host not=(); [ "$host" != here ] || host=$me
 for n in 1 2 3 4; do
