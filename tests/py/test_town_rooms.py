@@ -67,7 +67,9 @@ class Rooms(unittest.TestCase):
         for name, module in self.rooms.items():
             if module.room(self.p).get("open"):
                 continue
-            hand, m = self.hands[f"hand_{name}"], mesh.Mesh(160.0)
+            # the building is a module of hand/, or the one that the room names
+            hand = getattr(module, "outside", None) or self.hands[f"hand_{name}"]
+            m = mesh.Mesh(160.0)
             hand.build(m, self.p)
             doors = [(json.loads(k[3][1])["door"], v[0]) for k, v in m.parts.items() if k[3]]
             leaves = [pos for door, pos in doors if door["id"] == module.KEY]
@@ -78,6 +80,8 @@ class Rooms(unittest.TestCase):
             self.assertLess(Point(middle).distance(Point(room["door"][:2])), 0.5, name)
             self.assertAlmostEqual(min(q[2] for q in pts), room["floor"], delta=0.1)
             body = next(b for b in self.p.d["buildings"] if b["id"] == hand.ID)["body"][0][0]
+            if hasattr(hand, "RING"):  # its own walls, which the scan corrected
+                body = [hand.at(*q) for q in hand.RING]
             self.assertTrue(Polygon(body).contains(Polygon(room["ring"])), name)
 
 

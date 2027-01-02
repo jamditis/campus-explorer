@@ -45,6 +45,18 @@ class Furniture(unittest.TestCase):
         feet = sorted({round(p[4], 3) for p in boards})
         self.assertEqual(feet, [round(k * library.ROW, 3) for k in range(6)])
 
+    def test_a_window_has_as_many_panes_as_it_says(self):
+        made = library.sash(self.f, {"cols": 4, "tiers": 3, "post": 1, "base": 1.0, "height": 2.0})
+        bars = [p for p in made if p[4] > 1.0 and p[5] < 3.0]
+        level = [p for p in bars if p[5] - p[4] < 0.031]
+        upright = [p for p in bars if p[5] - p[4] > 1.5]
+        self.assertEqual((len(level), len(upright)), (2, 3))  # the middle one is the post
+
+    def test_the_stripes_of_a_rug_fill_it_without_a_gap(self):
+        made = library.striped_rug(self.f, {"width": 4.3, "depth": 15.0})
+        area = lambda p: geom.area(p[3])  # noqa: E731
+        self.assertAlmostEqual(sum(map(area, made)), 4.3 * 15.0, places=3)
+
 
 class Plan(unittest.TestCase):
     def test_everything_stands_inside_the_walls(self):

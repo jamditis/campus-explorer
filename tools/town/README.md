@@ -56,6 +56,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
 | `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves of boards or of glass that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
+| `fitted.py` | The furniture, partitions and doors of Montclair's interiors (`blender/scripted/interior.py`, `fitout.py`) in a town's rooms, without Blender |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
 | `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |
 | `wall_art.py` | The web files of the anniversary picture in room 2012 and of the label beside it, from the full picture, which is not in the repository |
@@ -197,6 +198,10 @@ brings its own heights, read from the tiles in `models/main`. `tests/left-things
 
 Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
 place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
+
+A large room with walls and much furniture is a plan as `blender/scripted/<area>/interior.json` has it: `fitted.floor(m, at, plan)` draws it, `at` being the frame of its
+building (`bloomfield/rooms/college_library.py`). Its building can be any module: the room names it `outside`. The light of a room begins `edge` metres (0.2 when not given) inside the
+`ring`, so the faces of the walls lie farther in than that. Glass within 1 m of the `ring` is drawn clear: close such a window of another room with a sheet behind it.
 
 A picture on a wall is a file in `models/kit/art/` and a row in `pictures` of what `room(p)` returns (`montclair/rooms/office_picture.py`). `wall_art.py` makes the files
 of that one and its label. `room_pack.mjs` reads them for their hashes, so they come first.

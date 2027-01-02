@@ -1,6 +1,7 @@
 """Furniture of a library for `fitout.py`: ranges of shelves, carrels, glass study pods, tables of
-readers, service counters and hanging lines of light. After the university's photographs of Sprague
-Library's first level (its tour pages, 2022 to 2026); sizes by eye. Pure Python (no bpy).
+readers, service counters and hanging lines of light; oak tables on trestles, window casings, a
+striped rug and small things. After the university's photographs of Sprague Library's first level
+and of the library in Bloomfield (its tour pages, 2022 to 2026); sizes by eye. Pure Python (no bpy).
 
 The books are a picture (viewer/library-math.js): each shelf is ROW high, and the picture begins at
 a multiple of ROW over the sea, so a floor with a range on it lies at such a height."""
@@ -296,7 +297,175 @@ def nap_pod(f, e):
     return out
 
 
+def trestle_table(f, e):
+    """An oak table on two trestles with a beam between them, with `seats` chairs on each long side
+    and a flat box of sockets in its middle."""
+    w, deep, n = e.get("width", 1.8) / 2, e.get("depth", 1.2) / 2, e.get("seats", 2)
+    top = ("table_oak", "wood", e.get("top", "#d09a50"))
+    leg = ("trestle", "wood", e.get("leg", "#a8692f"))
+    out = [rounded.slab(f, -w, w, -deep, deep, 0.71, 0.75, *top, r=0.02, edge=0.006)]
+    s = w - min(0.35, 0.4 * w)
+    for a in (-s - 0.04, s - 0.04):
+        out.append(f.box(a, a + 0.08, -deep + 0.12, deep - 0.12, 0.0, 0.07, *leg))
+        out.append(f.box(a, a + 0.08, -deep + 0.08, deep - 0.08, 0.64, 0.71, *leg))
+        for d in (-0.17, 0.09):
+            out.append(f.box(a, a + 0.08, d, d + 0.08, 0.07, 0.64, *leg))
+    out.append(f.box(-s - 0.1, s + 0.1, -0.02, 0.02, 0.3, 0.42, *leg))
+    out.append(f.box(-0.11, 0.11, -0.05, 0.05, 0.75, 0.756, "dark", "metal", DARK))
+    for i in range(n):
+        s = (i - (n - 1) / 2) * 2 * w / n
+        for side, turn in ((-1, 0.0), (1, 180.0)):
+            out += office.side_chair(f.moved(s, side * (deep + 0.2), turn), e.get("chair", DARK))
+    return out
+
+
+FOOT = [(0.0, 0.24), (0.02, 0.24), (0.03, 0.04), (0.71, 0.04)]  # a disc and its column
+
+
+def cafe_table(f, e):
+    """A small square table with round corners on a column, and `seats` upholstered cubes to sit on
+    at its two sides."""
+    half, top = e.get("width", 0.76) / 2, ("top_e8e6e0", "plastic", "#e8e6e0")
+    dark, cube = ("dark", "metal", DARK), e.get("seat", "#b6432b")
+    out = [
+        rounded.slab(f, -half, half, -half, half, 0.71, 0.74, *top, r=0.12),
+        rounded.turned(f, (0, 0, 0), FOOT, *dark),
+    ]
+    for side in (-1, 1)[: e.get("seats", 2)]:
+        s = side * (half + 0.24)
+        soft = ("cube_" + cube[1:], "rubber", cube)
+        out.append(rounded.slab(f, s - 0.21, s + 0.21, -0.21, 0.21, 0.03, 0.45, *soft, r=0.05))
+    return out
+
+
+def sash(f, e):
+    """The inner side of a window or of a glazed door, `width` by `height` in a wall behind `at`,
+    its foot `base` over the floor: a casing round it that fills the wall `depth` deep, `cols` by
+    `tiers` panes between thin bars, and with `post` a thick one in the middle. `glass`: with a pane
+    of its own; `both`: the casing shows on the far side too; `sill` 0: no board at its foot."""
+    w, z0, deep = e.get("width", 2.6) / 2, e.get("base", 0.9), e.get("depth", 0.2)
+    z1, colour = z0 + e.get("height", 2.0), e.get("colour", "#b06a2e")
+    wood, edge, bar = ("sash_" + colour[1:], e.get("finish", "wood"), colour), 0.09, 0.03
+    out, near = [], [(-0.01, 0.022)] + ([(-deep - 0.022, -deep + 0.01)] if e.get("both") else [])
+    for d0, d1 in near:
+        for s0, s1, a, b in (
+            (-w - edge, -w, z0, z1 + edge),
+            (w, w + edge, z0, z1 + edge),
+            (-w, w, z1, z1 + edge),
+        ):
+            out.append(f.box(s0, s1, d0, d1, a, b, *wood))
+    if e.get("sill", 1):
+        out.append(f.box(-w - edge - 0.03, w + edge + 0.03, -deep, 0.06, z0 - 0.04, z0, *wood))
+        out.append(f.box(-w - edge, w + edge, 0.0, 0.02, z0 - 0.12, z0 - 0.04, *wood))
+    for s0, s1, a, b in (
+        (-w, -w + 0.035, z0, z1),
+        (w - 0.035, w, z0, z1),
+        (-w + 0.035, w - 0.035, z1 - 0.035, z1),
+        (-w + 0.035, w - 0.035, z0, z0 + 0.035),
+    ):
+        out.append(f.box(s0, s1, -deep, 0.0, a, b, *wood))
+    d = -deep * e.get("at_depth", 0.85)
+    cols, tiers = e.get("cols", 4), e.get("tiers", 3)
+    if e.get("post"):
+        out.append(f.box(-0.08, 0.08, -deep, 0.01, z0 + 0.035, z1 - 0.035, *wood))
+    for k in range(1, cols):
+        s = -w + 2 * w * k / cols
+        if not (e.get("post") and abs(s) < 0.1):
+            out.append(f.box(s - bar / 2, s + bar / 2, d, d + 0.03, z0 + 0.035, z1 - 0.035, *wood))
+    for k in range(1, tiers):
+        z = z0 + (z1 - z0) * k / tiers
+        out.append(f.box(-w + 0.035, w - 0.035, d + 0.002, d + 0.028, z - 0.015, z + 0.015, *wood))
+    if e.get("glass"):
+        pane = (-w + 0.035, w - 0.035, d + 0.01, d + 0.02, z0 + 0.035, z1 - 0.035)
+        out.append(f.box(*pane, "pod_glass", "glass", "#9fb3bd"))
+    return out
+
+
+def striped_rug(f, e):
+    """A long rug with stripes of many widths along `face`, `width` by `depth`, and a band of
+    blocks across each end. The same widths every time."""
+    w, deep = e.get("width", 4.0) / 2, e.get("depth", 10.0) / 2
+    tints = e.get("tints", ["#8d4536", "#a9673f", "#743c3a", "#7d816e", "#b5845a", "#98523c"])
+    out, s, k = [], -w, 0
+    while s < w - 1e-6:
+        wide = 0.05 + 0.035 * ((k * 7 + 3) % 5) + (0.12 if k % 9 == 4 else 0.0)
+        end = min(w, s + wide)
+        end = w if w - end < 0.04 else end
+        tint = tints[(k * 5 + k // 4) % len(tints)]
+        out.append(
+            f.box(s, end, -deep + 0.5, deep - 0.5, 0.0, 0.01, "rug_" + tint[1:], "rubber", tint)
+        )
+        s, k = end, k + 1
+    n = max(1, round(2 * w / 0.28))
+    for side in (-1, 1):
+        for i in range(n):
+            a, b = -w + 2 * w * i / n, -w + 2 * w * (i + 1) / n
+            for row, (d0, d1) in enumerate(((0.0, 0.2), (0.2, 0.34), (0.34, 0.5))):
+                tint = tints[(i * (row + 1) + 2 * row + (side > 0)) % len(tints)]
+                p, q = sorted((side * (deep - d0), side * (deep - d1)))
+                out.append(f.box(a, b, p, q, 0.0, 0.01, "rug_" + tint[1:], "rubber", tint))
+    return out
+
+
+def reading_lamp(f, e):
+    """A lamp of dark wood with a four-sided amber shade, `base` over the floor."""
+    z, wood = e.get("base", 0.75), ("lamp_wood", "wood", "#6b4526")
+    out = [
+        f.box(-0.08, 0.08, -0.08, 0.08, z, z + 0.03, *wood),
+        f.box(-0.02, 0.02, -0.02, 0.02, z + 0.03, z + 0.32, *wood),
+    ]
+    rings = [
+        [(-r, -r, z + h), (r, -r, z + h), (r, r, z + h), (-r, r, z + h)]
+        for r, h in ((0.17, 0.27), (0.07, 0.42))
+    ]
+    out.append(rounded.loft(f, rings, "shade", "paint", "#e9c98a", smooth=False))
+    return out
+
+
+def book_cart(f, e):
+    """A white cart on castors with three shelves of bright books."""
+    white, out = ("cart", "metal", "#e4e2de"), []
+    for s in (-0.42, 0.40):
+        out.append(f.box(s, s + 0.02, -0.19, 0.19, 0.1, 1.15, *white))
+        for d in (-0.15, 0.11):
+            out.append(f.box(s - 0.01, s + 0.03, d, d + 0.05, 0.0, 0.1, "dark", "metal", DARK))
+    tints = ("#6d4a9c", "#b23a48", "#d9a13b", "#4d7ea8", "#8e5ea2", "#5b8a62")
+    for row, z in enumerate((0.16, 0.5, 0.84)):
+        out.append(f.box(-0.40, 0.40, -0.18, 0.18, z, z + 0.02, *white))
+        for k in range(5):
+            s, tint = -0.37 + 0.15 * k, tints[(k + 2 * row) % len(tints)]
+            high = 0.2 + 0.02 * ((k * 3 + row) % 4)
+            spine = ("cart_" + tint[1:], "paint", tint)
+            out.append(f.box(s, s + 0.1, -0.03, 0.14, z + 0.02, z + high, *spine))
+    return out
+
+
+def easel(f, e):
+    """A white board on a folded stand, met from ahead."""
+    dark = ("dark", "metal", DARK)
+    board = [[(s, d, z) for s in (-0.42, 0.42)] for d, z in ((0.30, 0.25), (0.06, 1.78))]
+    (a, b), (c, d) = board
+    ring = [a, b, d, c]
+    back = [(s, y - 0.03, z) for s, y, z in ring]
+    out = [rounded.loft(f, [back, ring], "white", "paint", "#f1f1ee", smooth=False)]
+    for s in (-0.45, 0.42):
+        foot = [(s, 0.335, 0.0), (s + 0.03, 0.335, 0.0), (s + 0.03, 0.30, 0.0), (s, 0.30, 0.0)]
+        head = [(x, y - 0.28, 1.83) for x, y, _ in foot]
+        out.append(rounded.loft(f, [foot, head], *dark, smooth=False))
+        foot = [(x, y - 0.66, 0.0) for x, y, _ in foot]
+        head = [(x, y + 0.34, 1.8) for x, y, _ in foot]
+        out.append(rounded.loft(f, [foot, head], *dark, smooth=False))
+    return out
+
+
 KINDS = {
+    "trestle_table": trestle_table,
+    "cafe_table": cafe_table,
+    "sash": sash,
+    "striped_rug": striped_rug,
+    "reading_lamp": reading_lamp,
+    "book_cart": book_cart,
+    "easel": easel,
     "false_ceiling": false_ceiling,
     "bin": bin_,
     "nap_pod": nap_pod,
