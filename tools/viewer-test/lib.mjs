@@ -122,7 +122,7 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   await page.addInitScript(pageClock);
-  if (init) await page.addInitScript(init);
+  for (const script of [init].flat().filter(Boolean)) await page.addInitScript(script);
   let asked = 0;
   if (now) {
     await page.addInitScript(at => { const D = Date, gone = Date.parse(at) - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + gone])); } static now() { return D.now() + gone; } }; }, now);

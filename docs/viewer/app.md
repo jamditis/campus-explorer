@@ -51,7 +51,7 @@ app = {
                      //   .define(name, { stop, mode, userDriven }), .take(name), .release(name). See "View owner"
   focus(out),        // point of interest: orbit target, or the camera position in fly and walk
   heading(),         // camera bearing, degrees clockwise from true north
-  toast(text),       // short status message
+  toast(text, { hold, ends }), // short status message; hold: it stays until toast('', { ends: text })
   say(text),         // tell a screen reader only (a hidden status line): what the screen already shows elsewhere
   trunksNear(x, z, r), // circles { x, z, r, low, high } of the trunks there that stop a walker, those of the far trees too (trees.js, trunks-math.js)
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
@@ -83,6 +83,7 @@ app = {
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
 | `bytes` | none | A chunk of a detail level or of the light town came in (not counted in `progress`). |
 | `town:bytes` | `{ share }` | Part of a trip to a town: how much of what it waits for has come, 0 to 1. |
+| `town:complete` | | All squares of a town are in, or given up, and none is on its way. |
 | `campus:start` | `{ base }` | The first file of the campus is asked for: after the choice on the start card, or with the way back from a visit that began in Bloomfield. |
 | `scene:ready` | none | The first batch is in (the ground; for a shared view also the squares round it) and the view is interactive. |
 | `tile` | `{ tile }` | One tile was added to the scene. Its objects stand still (`viewer/still.js`): three.js does not bring their matrices up again. A module that moves one writes its `matrix` and calls its `updateMatrixWorld(true)`, as `doors.js` (through `world.refit`) and `clocks.js` do. The same holds for the squares of Bloomfield (`viewer/away.js`), the street kit and the far trees. `tests/still.test.mjs` has the list of all that moves. |
@@ -105,7 +106,7 @@ app = {
 | `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving, or who was in a pocket of the model, was put back on an open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
 | `player:walks` | `{}` | In walk mode, each frame in which the user's own keys, touch stick or gamepad move the walker. Follow me stops with it. |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
-| `toast` | `{ text }` | A short message for the user. |
+| `toast` | `{ text, hold, ends }` | A short message for the user. |
 | `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |
 | `cinema` | `{ running }` | The film started or stopped. |
 | `view` | `{ owner, previous, reason }` | The view changed hands (`app.view`): reason `take`, `release`, `move`, `mode` or `input`. |

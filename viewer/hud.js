@@ -316,7 +316,7 @@ export function createHud(app) {
     }),
     app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
-    app.on('sun', () => { drawDue = true; }), app.on('places', () => { drawDue = true; }), app.on('ground', () => { drawDue = true; app.invalidate(); }),
+    app.on('sun', () => { drawDue = true; }), app.on('places', () => { drawDue = true; }), app.on('ground', ({ seen }) => { if (seen) return; drawDue = true; app.invalidate(); }),
     app.on('patch', e => showPatch(e.patch)),
     app.on('route', () => { drawDue = true; app.invalidate(); }),
   ];

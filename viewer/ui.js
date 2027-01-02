@@ -29,9 +29,9 @@ export function createUI(app) {
   let toastTimer = 0;
   function toast(text, ms = 3200) {
     const el = $('toast'); el.textContent = text; el.hidden = !text;
-    clearTimeout(toastTimer); if (text) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+    clearTimeout(toastTimer); if (text && ms) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
   }
-  app.on('toast', ({ text }) => toast(text));
+  app.on('toast', ({ text, hold, ends }) => { if (!ends || $('toast').textContent === ends) toast(text, hold ? 0 : undefined); });
   app.on('say', ({ text }) => { $('say').textContent = ''; requestAnimationFrame(() => { $('say').textContent = text; }); });
 
   // ---- what each control of the menu does, by its id in controls.js ----
@@ -268,9 +268,11 @@ export function createUI(app) {
   $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(app.player.flySpeed); };
   app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(speed); });
   // double-click in orbit mode: centre the orbit on that spot
-  canvas.addEventListener('dblclick', e => {
+  let taps = 0; const over = () => { taps++; }; app.on('fly', over); for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, over, { passive: true }); // a newer touch or move of the view: the tap that still waits for its ground is void
+  canvas.addEventListener('dblclick', async e => {
     if (app.state.mode !== 'orbit') return;
-    const hit = app.world.pick(e.clientX, e.clientY); if (!hit) return;
+    const my = ++taps, hit = await app.world.pickSure(e.clientX, e.clientY); if (my !== taps || app.state.mode !== 'orbit') return; // the last tap counts
+    if (hit === false) app.player.sayMissing(); if (!hit) return;
     const offset = camera.position.clone().sub(controls.target).multiplyScalar(0.6);
     app.flyTo({ position: hit.point.clone().add(offset), target: hit.point }, { duration: 0.9, lift: 0 });
   });

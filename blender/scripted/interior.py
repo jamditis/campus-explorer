@@ -213,8 +213,14 @@ def floor(f, ceiling=None):
         b = kit.Builder(s["name"])
         spec = (s.get("kind", "plaster"), "interior_" + s["colour"][1:], s["colour"], 0.6)
         m = _mat(spec)
-        for ring, z0, z1 in rooms.copies(s):
-            _add(b, *rooms.prism(ring, z0, z1), m)
+        shapes = s.get("shapes", {})  # furniture that is round or leans (rounded.py)
+        for i, (ring, z0, z1) in enumerate(rooms.copies(s)):
+            if i in shapes:
+                points, curved, flat = shapes[i]
+                b.faces(points, curved, m, smooth=True)
+                b.faces(points, flat, m)
+            else:
+                _add(b, *rooms.prism(ring, z0, z1), m)
         out.append(b.finish(recalc=False))
     out += _rails(f) + _writing(f) + _swing_doors(f)
     if ceiling and ceiling[1]:

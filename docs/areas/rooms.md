@@ -16,15 +16,16 @@
 
 ```
   away --> coming: a walker is within 40 m of the door (`ROOM_COMES`)
-  coming --> standing: the file is in, decorated and compiled; the door unlocks, its volume joins the interiors, `room` { id, root }
+  coming --> standing: the file and the pictures on its walls are in, decorated and compiled; the door unlocks, its volume joins the interiors, `room` { id, root }
   coming --> away: the walker is 70 m away (`ROOM_GOES`) or has left the place; the download stops
-  coming --> lost: the download or the file failed
+  coming --> lost: a download or the file failed
   lost --> coming: a step after the pause of `retryWait`, which grows with each failure
   standing --> away: the walker is 70 m away or has left the place; the door locks, `room` { id, root: null }, the memory is given back
 ```
 
 - **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`), or a link or a reload whose spot is inside it: `app.setMode` waits for the room (`wait`) before it puts the walker there, and a later mode change wins, as the shell alone has no floor. A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
 - **Movement:** while the camera is in the room (grown by 1 m), its `MOVE_*` nodes go to and fro by the time spent inside, and a step that moved one asks for a frame, 15 a second at the most (`createAsker`). In their own pause (`rest`) they ask for none. At rest (`app.rests`, see "Nothing draws forever on its own") they stop where they are, all together, and go on at the next input. With reduced motion they stand halfway and ask for none.
+- **Pictures on a wall:** `pictures` in `viewer/smallrooms.json` (place, size and file in `models/kit/art/`, with a smaller file for the lite profile). They load with the room and go with it; a walker who leaves stops their download too. The office 2012 of the College of Communication and Media has its anniversary picture and the label beside it that way.
 
 ## Cards
 
@@ -36,6 +37,8 @@
 ```
 
 - **A card that lies there** is a mesh in its room. The walker notices the nearest one within 12 m of their eye with nothing between (`notice` in `viewer/cards.js`): one ray from the card to the eye (`sightLine`, `cards-math.js`), asked for again after 0.25 m or 0.5 s. What is noticed has the hum (within 5 m), turns the character's head (`player.notice`, `viewer/avatar.js`) and glints: farther than 3 m a spark of 30 CSS pixels stands over it, nearer a light crosses the card. The glint asks for frames, 15 a second at the most, while it shows. All of it is for a walker only, and ends with walk mode, the find or the room. At rest (`app.rests`) it ends the crossing under way and waits (`glintClock`); the first input starts the next one at once. A low battery alone does not stop it: it shows where a card lies. With reduced motion the spark stands still, nothing crosses the card and no frame is asked for. Its programs and pictures go to the graphics chip when it is laid (`held.ready`), so that the pick-up does not wait for them. A found card is not laid.
+- **Cards near each other:** two cards lie more than 40 m apart, or a wall stands between them (`tests/left-things.test.mjs`). One behind a wall does not hide one in the same room.
+- **A card that hangs** (its `up` points to the sky) can be taken from its front only, not through the wall (`front` in `finds`). The line that says whether a walker sees it begins 6 cm before it, clear of its tack (`sightLine`).
 - **On a find:** the record is read again before it is written, so a find in another tab is kept. Then the pile has the card, `app.say` gives its words, the chime plays and `card` is emitted.
 - **A card in the hand** (`viewer/card-held.js`): none, wait, in, out.
 

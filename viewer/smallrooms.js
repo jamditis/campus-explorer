@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadInto } from './bitmap.js';
 import { compileReady } from './compile.js';
 import { doorFrom, leafMove } from './doors-math.js';
 import { fetchBytes, retryWait } from './fetching.js';
@@ -13,7 +14,7 @@ import { createAsker } from './pace.js';
 import { inVolume } from './rooms-math.js';
 import { parseSmallRooms, roomsFor, wayAt } from './smallrooms-math.js';
 
-const BASE = './models/rooms/';
+const BASE = './models/rooms/', ART = './models/kit/art/'; // the rooms; the pictures on their walls
 const MOVE_FPS = 15; // pictures a second for what moves in a room, in a still view
 const STILL = 0.5; // with reduced motion: how far along its way everything stands
 
@@ -39,7 +40,7 @@ export function createSmallRooms(app, json) {
     try {
       const bytes = await fetchBytes(`${BASE}${room.file}?v=${room.sha256.slice(0, 12)}`, { signal: stop.signal });
       ({ scene: root } = await loader.parseAsync(bytes, BASE)); stop.signal.throwIfAborted();
-      root.name = `room_${room.id}`; root.updateMatrixWorld(true);
+      root.name = `room_${room.id}`; await Promise.all((room.pictures ?? []).map(p => hang(root, p, stop.signal))); stop.signal.throwIfAborted(); root.updateMatrixWorld(true);
       app.look.decorate(root); await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); stop.signal.throwIfAborted();
     } catch (e) {
       if (root) discard(root);
@@ -50,6 +51,14 @@ export function createSmallRooms(app, json) {
     lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
     app.scene.add(root); app.world.addGuest(root); light(); move(entry);
     app.doors.free(room.id, true); app.emit('room', { id: room.id, root, card: room.card }); app.look.invalidateShadows(); app.invalidate();
+  }
+  /** A picture on a wall of a room; a phone gets its smaller file. */
+  async function hang(root, p, signal) {
+    const { file, sha256 } = (app.world.profile === 'lite' && p.small) || p, map = new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...p.size), new THREE.MeshStandardMaterial({ name: 'room_picture', map, roughness: 0.8, metalness: 0 })), x = new THREE.Vector3(...p.across), y = new THREE.Vector3(...p.up);
+    mesh.name = `picture_${file.replace(/\.\w+$/, '')}`; mesh.userData.picture = map; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+    mesh.matrix.makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)).setPosition(...p.at); root.add(mesh);
+    await loadInto(map, `${ART}${file}?v=${sha256.slice(0, 12)}`, { first: true, signal });
   }
   /** Before a visitor is put at `p` by a link or a reload: when that is in a room, the room stands first, or there is no floor for them. */
   async function wait(p) {
@@ -65,7 +74,7 @@ export function createSmallRooms(app, json) {
   }
   function discard(root) {
     app.look.forget(root);
-    root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
+    root.traverse(o => { if (o.isMesh) { o.userData.picture?.dispose(); o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
   }
   /** The rooms that stand have an interior's light, beside the campus's own. `app.interiors`: all of both, for the sound too. */
   function light() { app.look.setInteriors(app.interiors = [...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root && !e.room.open).map(e => e.room)]); }
