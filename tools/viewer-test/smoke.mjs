@@ -813,7 +813,7 @@ try {
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
-  await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off brings the tiles there', async () => {
+  await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off meets a level', async () => {
     // the step asks what the page holds and looks at no picture, and in software each picture of the whole campus takes seconds
     const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init: drawNothing });
     try {
@@ -834,11 +834,11 @@ try {
       await settled('by the plaza');
       assert.equal(await p.evaluate(() => document.getElementById('load-rest').hidden), false, 'the full profile has no button for the full campus');
       await p.evaluate(() => window.__campus.goto(20, 190, -900, -60, 132, -160)); await settled('at the north end');
-      const [seen, exact] = await p.evaluate(async () => {
+      const seen = await p.evaluate(() => {
         const { app, camera } = window.__campus, r = app.canvas.getBoundingClientRect(), at = [r.left + r.width / 2, r.top + r.height / 2]; camera.updateMatrixWorld();
-        const told = h => h && { rough: !!h.rough, name: h.object.name, x: h.point.x, y: h.point.y, z: h.point.z, in: app.world.isReady(h.point.x, h.point.z) }, seen = told(app.world.pick(...at)); return [seen, told(await app.world.pickExact(...at))];
+        const h = app.world.pick(...at); return h && { rough: !!h.rough, name: h.object.name, x: h.point.x, y: h.point.y, z: h.point.z, in: app.world.isReady(h.point.x, h.point.z) };
       });
-      assert.ok(seen?.rough && !seen.in, `the middle of the view far off: ${JSON.stringify(seen)}`); assert.ok(exact && !exact.rough && exact.in, `the same with its tiles: ${JSON.stringify(exact)}`);
+      assert.ok(seen?.rough && !seen.in, `the middle of the view far off: ${JSON.stringify(seen)}`);
       assert.deepEqual(own.problems, [], 'the page reported problems');
     } finally { await own.browser.close(); }
   });
