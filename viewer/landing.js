@@ -1,6 +1,7 @@
 // Where a walker stands who is put down somewhere: by a press on the small map, by a search, by a view from above, by a link, by
 // follow me. One rule (`spot`) for all: open ground is taken as it is; a building without rooms leads to the public walk before
-// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance.
+// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance;
+// in Bloomfield: before its front door, where one is known.
 import * as THREE from 'three';
 import { goalsFor, approach } from './route-math.js';
 import { FAN, glance, SEE_M, shutIn, shutInSteps, WALKS_M, walksNear } from './landing-math.js';
@@ -19,6 +20,8 @@ const WAIT_MS = 4000; // a fetch that hangs gives no sign of it; 51 KB need abou
 const EYE = 1.65, LOW_M = 5; // metres: the eye over the ground; an awning or a porch no higher than this over it hides the view
 const PIECE_MS = 10; // milliseconds of searching between two chances for a picture: a yard without a way out takes 0.3 s on a desktop
 const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
+const DOOR_M = [9, 7, 11, 6, 13], DOOR_TURNS = [0, 0.35, -0.35]; // metres before a known door, and radians to a side of the way it faces (20 degrees)
+const CLEAR_M = 4; // metres: no wall nearer than this between a visitor and the door
 
 /** What the search `steps` (a generator) finds, in pieces of PIECE_MS: the page draws and hears the visitor between them. */
 async function inPieces(steps) {
@@ -130,6 +133,19 @@ export function createLanding(app) {
     }
     return null;
   }
+  /** Before a building's known door (an entrance with `out` in the town's paths): the spot `from`, where one is set by hand; else a few metres out on the side it faces, on paving where there is a spot. Looking at the door. */
+  function* doorway(place) {
+    const known = graph()?.entrances.get(place.osm)?.find(e => e.out); if (!known) return null;
+    const [x, z] = known.door, [ox, oz] = known.out, below = storey(place.floor); let other = null;
+    if (known.from) return { x: known.from[0], z: known.from[1], face: { x, z } }; // trees are no walls to `seen`, so a person chose it
+    for (const m of DOOR_M) for (const turn of DOOR_TURNS) {
+      yield; const c = Math.cos(turn), s = Math.sin(turn), px = x + (ox * c - oz * s) * m, pz = z + (ox * s + oz * c) * m;
+      if (!seen(px, pz, x, z, { below }) || ray(px, world.groundsAt(px, pz)[0] + EYE, pz, x - px, z - pz, m) < Math.min(CLEAR_M, m)) continue;
+      const to = { x: px, z: pz, face: { x, z } };
+      if (PAVED.test(world.topAt(px, pz)?.mat)) return to; other ??= to;
+    }
+    return other;
+  }
   /**
    * Where to stand for a walk that would begin at (x, z) under height `y` (null: under the sky): a promise of { x, z, face }, or null: right there. Ask when
    * the tiles there are in (player.js teleport, `outside`). `pressed`: a spot on the map or of a phone, not the place that was chosen before and may lie there.
@@ -137,7 +153,9 @@ export function createLanding(app) {
   const spot = (x, z, y = null, how = {}) => inPieces(search(x, z, y, how));
   function* search(x, z, y, { pressed = false } = {}) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
-    let look = null; const wanted = pressed ? null : here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
+    let look = null; const wanted = pressed ? null : here({ x, z });
+    if (wanted?.kind === 'building' && app.away && graph()) { const to = yield* doorway(wanted); if (to) return to; }
+    if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });
     if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
