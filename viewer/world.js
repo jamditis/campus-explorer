@@ -251,7 +251,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
       if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
-      if (far) horizon.add(far); if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      if (far) horizon.add(tile.far = far); if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
@@ -424,7 +424,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my !== token) return;
       const now = performance.now();
       for (const t of tiles) if (t.state === 'error' && t.retryAt <= now) { t.state = 'queued'; progress.loaded -= t.bytes; }
-      if (flowing || paused) pump(my); // before that the load takes them itself (paused: only those asked for by name)
+      if (flowing || paused || farWanted) pump(my); // before that the load takes them itself (paused: only those asked for by name; farWanted: the far country, for another place)
       retryLater(my);
     }, Math.max(0, at - performance.now()));
   }
@@ -525,7 +525,8 @@ export function createWorld(app, prepare, release = () => {}) {
     return my !== token;
   }
   function evict(tile) {
-    group.remove(tile.root); free(tile.root); release(tile.root);
+    group.remove(tile.root); if (tile.far) { horizon.remove(tile.far); if (tile.far !== tile.root) free(tile.far); tile.far = null; }
+    free(tile.root); release(tile.root);
     for (const c of campusSolids ?? solids) if (c.tile === tile) c.file.remove(c);
     changes++;
     tile.root = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;

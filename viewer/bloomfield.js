@@ -74,12 +74,12 @@ export function createBloomfield(app, { away }) {
   const once = (url, { onBytes = () => {}, ...how } = {}) => { let came = 0; return fetchBytes(url, { ...how, onBytes: n => { came += n; onBytes(n); } }).catch(e => { onBytes(-came); throw e; }); };
   const bytes = (url, how) => once(url, how).catch(() => once(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
-  /** The town's own data, once: where its squares lie, and its trains. */
-  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
+  /** The town's own data, once: where its squares lie, its trains and the land round it. After a failure the next visit asks again. */
+  const know = how => (known ??= read(how).then(() => { if (!meta.net) known = null; }, e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
   /** The rooms behind its doors. The town does not wait for their list: until it is in, the doors stay shut. After a failure the next visit asks again. */
   const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = app.smallRooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
   async function read(how) {
-    const wide = json('horizon-bloomfield', how).catch(e => { console.warn(e); return null; }); // the town does without
+    const wide = json('horizon-bloomfield', how).catch(e => { console.warn(e); return null; }); // this visit does without
     const [town, service, net] = await Promise.all([...['bloomfield', 'bloomfield-trains'].map(f => json(f, how)), wide]), { routes } = parseTracks(town); // its trains (trains.js visit)
     meta = town; meta.far.wide = true; meta.net = net; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
   }
@@ -151,7 +151,7 @@ export function createBloomfield(app, { away }) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (covers(meta.ground, f, app.player.position.x, app.player.position.z)) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: () => { if (!squares.left.length) app.world.bringHorizon(); return plant(); },
+      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (covers(meta.ground, f, app.player.position.x, app.player.position.z)) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: () => { if (squares.settled) app.world.bringHorizon(); return plant(); },
     });
     squares.onAsk(more);
   }
