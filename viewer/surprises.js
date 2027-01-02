@@ -19,7 +19,7 @@ export function createSurprises(app, list = SPOTS) {
       bring(s.code).then(m => { out[s.name] = m.create(app, s); }).catch(e => console.warn(`${s.name} did not start`, e));
     }
   }
-  const off = app.on('camera', look);
+  const off = app.on('frame', look); // not `camera`: a visitor who has just arrived may stand still
   look();
   return out;
 }

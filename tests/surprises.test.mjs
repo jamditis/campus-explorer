@@ -18,7 +18,7 @@ test('the code of a surprise is asked for near its spot and in its own place onl
   const asked = [], spot = (name, place, x) => ({ name, place, x, z: 0, r: 50, code: async () => { asked.push(name); return { create: () => name }; } });
   const app = { ...createEvents(), away: null, camera: { position: new THREE.Vector3(500, 2, 0) } }, out = createSurprises(app, [spot('a', null, 0), spot('b', 'bloomfield', 0)]);
   assert.deepEqual(asked, []); app.camera.position.x = 20;
-  await new Promise(r => setTimeout(r, 520)); app.emit('camera'); await new Promise(r => setTimeout(r, 5));
+  await new Promise(r => setTimeout(r, 520)); app.emit('frame', {}); await new Promise(r => setTimeout(r, 5));
   assert.deepEqual([asked, out.a, out.b], [['a'], 'a', undefined]);
 });
 

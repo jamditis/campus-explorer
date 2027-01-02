@@ -132,7 +132,7 @@ export function create(app, { x: X, z: Z }) {
     if (state === 'feed') {
       const p = app.focus(), by = Math.hypot(p.x - at[0][0], p.z - at[0][2]), walks = app.state.mode === 'walk'; const pace = dt > 0 ? Math.hypot(p.x - lastX, p.z - lastZ) / dt : 0; if (pace < 30) speed += (pace - speed) * Math.min(1, dt * 6); // a jump to another place is no run
       lastX = p.x; lastZ = p.z;
-      if (walks && hawk && by < HAWK) { flush(true); return; }
+      if (walks && hawk && by < HAWK) { hawk = false; flush(true); return; } // once a glide
       if ((walks || app.state.mode === 'fly' && Math.abs(p.y - at[0][1]) < 8) && by < SPREAD + (speed > FAST ? RUN : SHY)) { flush(false); return; }
       feed(dt, time); return;
     }
