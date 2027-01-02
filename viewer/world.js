@@ -108,6 +108,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
   let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
+  let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
@@ -150,7 +151,7 @@ export function createWorld(app, prepare, release = () => {}) {
     freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
-    floorWanted = viewing = hurried = false; bringStart = null; levels.stop(); land.stop();
+    floorWanted = viewing = hurried = false; bringStart = wake = null; opening = []; levels.stop(); land.stop();
     tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -592,7 +593,7 @@ export function createWorld(app, prepare, release = () => {}) {
    * navigator.deviceMemory); `loadAll` ends that, and `whole` begins without it. `profile` 'lite' (phones) also loads the light
    * version of each tile that has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs); `loadAll` moves it to 'full'.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full', whole = false } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full', whole = false, place = null } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
@@ -633,16 +634,20 @@ export function createWorld(app, prepare, release = () => {}) {
     };
     let walked = null; bringStart = () => (walked ??= bring(walk).then(() => { if (my === token) bringStart = null; }));
     app.emit('scene:start', { manifest: man, focus: at, base });
-    await bring(ground);
+    // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
+    // the town gets the campus with the way back
+    const elsewhere = await place === 'bloomfield'; if (my !== token) return;
+    wake = () => { wake = null; app.emit('campus:start'); if (elsewhere && lite && man.town) loadTown(man.town, my); };
+    if (elsewhere) { resting = true; bringStart = null; opening = ground; } else { wake(); await bring(ground); }
     const fails = list => list.length > 0 && !list.some(t => t.state === 'ready'); // the retry timer may have queued them again
-    if (my === token && fails(ground)) await bringStart?.();
+    if (my === token && !elsewhere && fails(ground)) await bringStart?.();
     if (my !== token) return;
-    if (fails(ground) && fails(first)) throw first[0].error;
+    if (!elsewhere && fails(ground) && fails(first)) throw first[0].error;
     home(at);
     floorWanted = true; addFloor();
     app.emit('scene:ready');
     let rest = [];
-    if (stream) {
+    if (stream && !elsewhere) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
       viewing = true; if (hurried) await bringStart?.();
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
@@ -987,12 +992,13 @@ export function createWorld(app, prepare, release = () => {}) {
 
   /** Fetch and unpack the tiles over (x, z) while another place is shown, so that they stand at once after the way back. Fails when one does not come. */
   async function early(x, z) {
-    const my = token;
-    await Promise.all(tilesAt(x, z).map(async t => {
+    const my = token; wake?.();
+    const bring = async t => {
       while (my === token && t.state === 'loading') await sleep(100); // on its way since before
       if (t.state !== 'ready') await (t.early ??= fetchBytes(base + t.file, { signal: abort.signal }).then(buf => unpack(buf, t.file, nameOf(t.file), my)).catch(e => { t.early = null; throw e; }));
       if (t.state === 'error') { t.state = 'queued'; t.fails = 0; progress.loaded -= t.bytes; } // it is here now: who lands there waits until it stands
-    }));
+    };
+    await Promise.all([...tilesAt(x, z).map(bring), ...opening.map(t => bring(t).catch(() => {}))]); // nobody stands on the ground round the campus: it can come later
   }
 
   /** The centred tiles in the camera frustum, interiors left out, with how rough their squares look now. */
@@ -1053,13 +1059,14 @@ export function createWorld(app, prepare, release = () => {}) {
       return () => campusHeld || levels.ground(sees);
     },
     /** While another place loads nothing of the campus is asked for, but for tiles that someone waits for by name. Levels on their way stop, and come again later. */
-    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; if (near) { _last.x = Infinity; ask(token, true); } else if (flowing) pump(token); levels.pump(); land.pump(); },
+    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; wake?.(); if (near) { _last.x = Infinity; ask(token, true); } else if (flowing) pump(token); levels.pump(); land.pump(); },
     /** Hide the campus and stop streaming while another place (away.js) is shown. */
     holdCampus(on) {
       campusHeld = !!on;
       group.visible = !campusHeld;
       showFloor();
       if (campusHeld) return;
+      for (const t of opening.splice(0)) asked.add(t, performance.now());
       if (near) parked = app.focus(new THREE.Vector3()); // the first step on the campus asks (away)
       else if (flowing) pump(token);
       retryLater(token); updateLevels();

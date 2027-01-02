@@ -150,6 +150,7 @@ html.start :is(.load-mark,.load-title){display:none}
 html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.start #load-text{font-size:12px}
 html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
+html.start #load:not(.failed):has(~#welcome:not([hidden])) .load-body{visibility:hidden} /* nothing loads for the visitor until they choose */
 html.start #welcome{z-index:60}
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
@@ -203,7 +204,6 @@ html.start #welcome{z-index:60}
 .welcome-row svg{flex:none}
 #welcome-close{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none}
 #welcome-close:hover{background:#eef0f1}
-#load:not(.lift,[hidden])~#welcome #welcome-close{visibility:hidden} /* the still does not answer yet */
 /* a low window (a phone held sideways): the pictures beside the rest, so the card leaves the picture behind it free */
 @media (max-height:560px) and (min-width:560px){
   #welcome{width:min(680px,calc(100vw - 2*var(--gap)));grid-template:1fr auto auto/1fr 1.15fr;column-gap:14px}

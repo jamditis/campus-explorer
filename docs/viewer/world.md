@@ -36,6 +36,7 @@ world.foresee(views, { only })   // -> bring what the film or the tour is about 
                                  //    comes after; around: the ring round that place, not the picture alone; only: nothing beside those and the picture on the screen is needed). A phone does without
 world.foreseen()                 // -> true when what those views need, but for the later ones, is in or will not come (failed, or no place under the cap)
 world.groundFor({ position, target, fov }) // -> a function: whether something stands in all that this camera sees; it asks for the last detail level where nothing does
+world.load({ place })            // `place`: what the visitor chose on the start card, or a promise of it. Until then no tile comes; with 'bloomfield' the campus rests, and comes with the way back
 world.rest(on)                   // -> while on, nothing of the campus starts to load but what is asked for by name: another place has the line
 world.early(x, z)                // -> a promise: the tiles over (x, z) are fetched and unpacked while another place is shown, for the way back; fails when one does not come
 world.stow()                     // on a phone, while another place is shown: what only the campus shows leaves the graphics chip, in steps
@@ -50,7 +51,7 @@ The solids are filed by ground cell of 32 m (`viewer/solids-math.js`), so a ray,
 
 ### The first picture
 
-A visit that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from and, beside them on a phone, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles first (`world.startIn`). The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
+A visit that opens on the start card gets the scripts, and then what it chooses (docs/STATE-MACHINES.md "Opening poster"). One that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from and, beside them on a phone, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles first (`world.startIn`). The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
 
 Measured on 28 December 2026 in headless Chrome with the draw calls left out, the median of three visits with an empty cache:
 
@@ -58,8 +59,6 @@ Measured on 28 December 2026 in headless Chrome with the draw calls left out, th
 |---|---|---|---|
 | Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 19.6 s | 19.9 MB |
 | Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 11.4 s | 35.1 MB |
-
-The price: who taps Montclair on the start card on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
 
 ### Tiles near the visitor
 
