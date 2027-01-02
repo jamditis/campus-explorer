@@ -6,8 +6,8 @@ import { buildTrainModel, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
-export const SPEED = 21, VIEW_S = 8, ARRIVE_S = 2.5; // m/s, and seconds
-const BRAKE_S = 1.6, OPEN_S = 1.1; // the train brakes, then the doors open until ARRIVE_S
+export const SPEED = 21, VIEW_S = 8, ARRIVE_S = 2.75; // m/s, and seconds
+const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.45], OPEN = [1.35, 2.25], WALK = [1.75, 3]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
 const SEA = -0.9; // the ground beside the railway, under the top of the rails
@@ -32,8 +32,8 @@ export function gone(ms, from = Infinity) {
 }
 
 const PALETTE = {
-  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, haze: '#b3c6d6', night: 0, tree: '#ffffff' },
-  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, haze: '#2a3049', night: 1, tree: '#434c66' },
+  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
+  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, light: [0.17, 0.115, 0.065], haze: '#2a3049', night: 1, tree: '#434c66' },
 };
 const SEASON = {
   winter: { grass: '#7c7651', wood: '#6b5f4b', leaves: null },
@@ -214,12 +214,12 @@ const hazeFirst = (sh, haze) => { sh.uniforms.rlHaze = haze; sh.fragmentShader =
  */
 export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, light = {}, calm = false }) {
   const P = PALETTE[light.dark ? 'dark' : 'day'], season = SEASON[light.trees] ?? SEASON.winter, random = seeded(20270102);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = new THREE.Color(P.haze), sunAt = new THREE.Vector3(...P.sunAt).normalize();
   const FAR = { near: 70, far: 460 }; scene.fog = new THREE.Fog(haze.clone(), FAR.near, FAR.far);
   scene.add(new THREE.HemisphereLight(P.sky, P.ground, P.hemi)); const sun = new THREE.DirectionalLight(P.sun, P.sunI); sun.position.copy(sunAt); scene.add(sun);
-  const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, sky = { top: { value: new THREE.Color(P.top) }, low: { value: new THREE.Color(P.low) }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
+  const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, beam = { value: 0 }, sky = { clear: { value: 0 }, plain: { value: new THREE.Color(...P.light) }, top: { value: new THREE.Color(P.top) }, low: { value: new THREE.Color(P.low) }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
 
   /** A drawn sheet as a texture. */
   const sheet = (w, h, draw, options = {}) => {
@@ -233,7 +233,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const dome = add(new THREE.Mesh(new THREE.SphereGeometry(1000, 24, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: sky,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform vec3 top, low, sunAt, sunCol; uniform float night, white; varying vec3 vDir; ${NOISE}
+    fragmentShader: `uniform vec3 top, low, sunAt, sunCol, plain; uniform float night, white, clear; varying vec3 vDir; ${NOISE}
       float fbm( vec2 p ) { return rlNoise( p, 4096.0 ) * 0.55 + rlNoise( p * 2.3, 4096.0 ) * 0.28 + rlNoise( p * 5.1, 4096.0 ) * 0.17; }
       void main() {
         vec3 d = normalize( vDir ); float h = max( d.y, 0.0 ), s = max( dot( d, sunAt ), 0.0 );
@@ -243,9 +243,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
         vec2 q = d.xz / ( h + 0.16 ) * 1.5 + 40.0; float cloud = smoothstep( 0.5, 0.82, fbm( q + vec2( fbm( q * 0.7 ), 0.0 ) ) ) * smoothstep( 0.02, 0.22, h );
         c = mix( c, mix( vec3( 0.95, 0.93, 0.9 ) + sunCol * pow( s, 3.0 ) * 0.3, low * 0.55, night ), cloud * 0.62 );
         c += night * step( 0.9975, rlHash( floor( d.xz / ( h + 0.25 ) * 170.0 ) ) ) * ( 1.0 - cloud ) * smoothstep( 0.1, 0.4, h ) * 0.7;
-        gl_FragColor = vec4( mix( c, vec3( 3.0, 2.9, 2.7 ), white ), 1.0 );
+        gl_FragColor = vec4( mix( c, plain, white ), 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        gl_FragColor *= 1.0 - clear; // the canvas lets the page behind it through
       }`,
   })), 'sky'); dome.renderOrder = -1;
 
@@ -253,7 +254,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const train = { front: LOCO_M / 2, back: -LOCO_M / 2 - COACHES * COACH_M }, slope = sunAt.x / sunAt.y; // the shadow falls away from the sun
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
   plain.onBeforeCompile = sh => {
-    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlWhite = white;
+    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlWhite = beam;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fin; varying vec2 vFin; varying vec3 vOwn, vOn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvFin = fin; vOwn = position; vOn = ( modelMatrix * instanceMatrix * vec4( position, 1.0 ) ).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight, rlWhite; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
@@ -336,32 +337,35 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   function openDoors(by) { for (const [i, m] of [-1, 1].entries()) leaves.setMatrixAt(i, at.makeRotationY(i * Math.PI).setPosition(DOOR.wall - 0.06, 0, m * (DOOR.half / 2 + by * (DOOR.half - 0.03)))); leaves.instanceMatrix.needsUpdate = true; }
 
   // ---- a picture ----
-  const target = new THREE.Vector3(), PLAIN_LIGHT = new THREE.Color(3, 2.9, 2.7);
+  const target = new THREE.Vector3();
   function resize(w, h, ratio = dpr) {
     dpr = ratio; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); stale = true;
   }
-  /** One picture: view `v` after `s` seconds of it, the land `metres` on, the light outside and the doors from 0 to 1. */
-  function picture(v, s, metres, bright = 0, open = 0) {
+  /** One picture: view `v` after `s` seconds of it, the land `metres` on, and of the arrival, each 0 to 1: the plain light outside, how clear it is, the doors, the way out through them. */
+  function picture(v, s, metres, { bright = 0, clear = 0, open = 0, walk = 0 } = {}) {
     const view = VIEWS[v], half = Math.tan(view.wide * Math.PI / 360) / camera.aspect; camera.fov = Math.min(84, Math.max(view.fov, Math.atan(half) * 360 / Math.PI)); camera.updateProjectionMatrix();
-    camera.position.set(...view.at(s)); camera.lookAt(target.set(...view.to(s))); dome.position.copy(camera.position);
-    for (const m of strips) m.position.z = -(metres % PERIOD);
+    camera.position.set(...view.at(s)); target.set(...view.to(s));
+    if (walk) { const { x, y, z } = camera.position; camera.position.set(mix(x, DOOR.wall - 0.5, walk), y, mix(z, 0, walk)); target.x = DOOR.wall - 3 * walk; target.y = mix(target.y, y, walk); }
+    camera.lookAt(target); dome.position.copy(camera.position);
+    for (const m of strips) { m.position.z = -(metres % PERIOD); m.visible = !clear && (m !== street || light.dark === true); } // behind full light there is nothing left to see
     for (const m of outside) m.visible = !view.inside; for (const m of inner) m.visible = !!view.inside;
-    white.value = bright; mist.value.copy(haze).lerp(PLAIN_LIGHT, bright); scene.fog.near = mix(FAR.near, 3.4, Math.min(1, bright * 1.6) ** 0.5); scene.fog.far = mix(FAR.far, 5, bright ** 0.35);
+    white.value = bright; sky.clear.value = clear; beam.value = bright * (light.dark ? 0.2 : 1 - 0.5 * clear); mist.value.copy(haze).lerp(sky.plain.value, bright); scene.fog.near = mix(FAR.near, 3.4, Math.min(1, bright * 1.6) ** 0.5); scene.fog.far = mix(FAR.far, 5, bright ** 0.35);
     if (open !== opened) openDoors(opened = open);
     renderer.render(scene, camera);
   }
   let stale = true, opened = -1, last = 0, stop = null; // stop: { from (ms), done() }
   function draw(ms) {
     last = ms;
-    if (calm) { if (stale) { stale = false; picture(0, 3, 30, 0, 0); } return; }
+    if (calm) { if (stale) { stale = false; picture(0, 3, 30); } return; }
     if (!stop) { picture(...viewAt(ms), gone(ms)); return; }
     const t = (ms - stop.from) / 1000;
-    picture(INSIDE, t, gone(ms, stop.from), smooth(0.3, 1.7, t), smooth(ARRIVE_S - OPEN_S, ARRIVE_S, t));
+    const part = ([a, b]) => smooth(a, b, t);
+    picture(INSIDE, t, gone(ms, stop.from), { bright: part(LIGHT), clear: part(CLEAR), open: part(OPEN), walk: part(WALK) });
     if (t >= ARRIVE_S) stop.done();
   }
-  /** The train brakes and the doors open on plain light; the page goes on from that light. `draw` has to go on until then. */
+  /** The train brakes, the land outside goes to plain light and then clear, so that the page behind the canvas shows through the windows, the doors open and the eye goes out. At the end the whole canvas is clear. `draw` has to go on until then. */
   function arrive() {
-    if (calm) { stale = false; picture(INSIDE, 0, 0, 1, 1); return Promise.resolve(); }
+    if (calm) return Promise.resolve(); // the still picture stays
     if (!stop) { stop = { from: last }; stop.opened = new Promise(done => { stop.done = done; }); }
     return stop.opened;
   }
