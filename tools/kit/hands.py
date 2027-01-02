@@ -97,7 +97,8 @@ def screech(p):
         ball(p, (-1.3, -7.4, -0.8), (3.3, 2.9, 2.7)),
         1.6,
     )
-    d = join(d, np.min([chain(p, q, 0.6) for q in f], axis=0), 0.6)
+    one, two, three = (chain(p, q, 0.6) for q in f)
+    d = join(d, join(join(one, two, 0.3), three, 0.3), 0.6)
     d = join(d, chain(p, t, 0.9), 0.8)
     pale = np.clip(1 - np.linalg.norm(p - np.array(t[2][:3]), axis=1) / 3.2, 0, 1)[:, None]
     return d, linear(PLUM) * (1 - 0.3 * pale) + linear("#d9a3c4") * 0.3 * pale
