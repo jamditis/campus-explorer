@@ -10,6 +10,7 @@ export function createRun(loop, { frame = f => requestAnimationFrame(f), now = (
   return {
     play() { if (on) return; on = true; from = now(); last = 0; next(); },
     resize({ width, height, dpr }) { loop.resize(width, height, dpr); },
+    relight(how) { loop.relight(how); },
     brake() { loop.brake(); },
     arrive: () => loop.arrive(),
     /** The pictures since play(): how many, the longest time between two (ms), and how many took longer than 50 and 100 ms. */

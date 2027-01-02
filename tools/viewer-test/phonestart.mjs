@@ -75,7 +75,7 @@ async function visit(context, n) {
   await line.send('Emulation.setCPUThrottlingRate', { rate: +o.cpu });
   await page.goto(o.url, { waitUntil: 'commit' });
   const start = first ?? Date.now(), since = t => +((t - start) / 1000).toFixed(2);
-  const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json/.test(f.url) && f.came); // the list of the files may come before the choice (docs/areas/loading.md)
+  const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json|\/models\/(kit|walkers)\//.test(f.url) && f.came); // the list of the files, and the props and people of both places, may come before the choice (docs/areas/loading.md)
 
   const chooser = await until('the start card', () => notes.findLast(e => /^card/.test(e.what))?.what === 'card' && notes.findLast(e => e.what === 'card').at);
   if (n === 1) {
