@@ -27,6 +27,7 @@ WALL, HALL = ("farwall", "house_far"), 1500  # m2: a low building over this has 
 WALLS = ["#8a5f50", "#7d5548", "#93705a", "#a08a74", "#a39d90", "#8e8a82", "#b0a893", "#6f5a50"]
 ROOFS = ["#6d6b68", "#58585a", "#7f7c76", "#4c4d50"]
 BLEND, SINK = 160.0, 0.35
+TOWER = 15.0  # m: higher than any house
 WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary": 11,
         "residential": 9}  # fmt: skip
 WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
@@ -331,7 +332,8 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         foot = min(land.z(*q) for q in ring) - 0.5
         top = land.z(c.x, c.y) + tall
         close = core.distance(Point(c)) < own.get("near", 0)  # one sees them from the town's edge
-        tones = own["pale"] if close else walls
+        # pale tones are for houses: a tower in them stands out over the trees (brick: UNVERIFIED)
+        tones = WALLS[:3] if close and tall > TOWER else own["pale"] if close else walls
         wall = wall_of(poly.area, tall, tones[(i * 7 + i // 5) % len(tones)])
         roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
         if own and len(ring) == 4 and poly.area < 420:

@@ -16,7 +16,7 @@ export function createRide(app, { box }) {
   async function inWorker() {
     const worker = new Worker(new URL('./ride-worker.js', import.meta.url), { type: 'module' }), own = canvas.transferControlToOffscreen();
     return new Promise((done, fail) => {
-      worker.onmessage = ({ data }) => { if (data.type === 'failed') { fail(new Error(data.text)); fault(); } else if (data.type === 'ready') done(); else waits.get(data.type)?.(data.stats); };
+      worker.onmessage = ({ data }) => { if (data.type === 'failed') { console.warn('the train stops:', data.text); fail(new Error(data.text)); fault(); } else if (data.type === 'ready') done(); else waits.get(data.type)?.(data.stats); };
       worker.onerror = e => { fail(new Error(e.message || 'the worker did not start')); fault(); };
       send = (type, how) => worker.postMessage({ type, ...how });
       worker.postMessage({ type: 'start', canvas: own, light, calm, ...size() }, [own]);
