@@ -165,6 +165,7 @@ test('each room has its own air, from its size and what its surfaces are made of
   const hall = echoSeconds({ area: 190, height: 8.3, up: 'SW_coat_interior', down: 'SW_stone_terrazzo_interior', walls: walls('SW_glass_interior_partition') });
   const office = echoSeconds({ area: 17, height: 3.5, up: 'SW_stucco_interior_ceiling', down: 'SW_rubber_interior', walls: walls('SW_stucco_interior_wall') });
   const deck = echoSeconds({ area: 500, height: 4, up: 'SW_concrete_deck', down: 'SW_concrete_deck', walls: walls(undefined) });
+  assert.equal(echoSeconds({ area: 0, height: 3, walls: Array(8).fill('wall') }), 0);
   assert.ok(library < 0.5 && office < 0.7 && hall > 2 && deck < library * 3 && absorption(undefined) === 1);
   const heard = (area, seconds) => indoorGains({ indoors: true, area, seconds });
   assert.ok(heard(190, hall).room > 1.5 * heard(430, library).room, 'a hall rings, a library is hushed');

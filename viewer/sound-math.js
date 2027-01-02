@@ -156,7 +156,7 @@ export function absorption(name) {
 export function echoSeconds({ area, height, up, down, walls }) {
   const round = 2 * Math.sqrt(Math.PI * area) * height, side = walls.reduce((a, w) => a + absorption(w), 0) / (walls.length || 1);
   const taken = area * (absorption(up) + absorption(down)) + round * side + 0.08 * (2 * area + round);
-  return Math.min(4, 0.161 * area * height / taken);
+  return Math.min(4, 0.161 * area * height / (taken || 1)); // walls at no distance: no room to ring
 }
 
 /** What the room does to what sounds in it (sound-room.js): the low-pass, how much echo, and its three delays. */
