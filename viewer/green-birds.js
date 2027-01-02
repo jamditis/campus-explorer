@@ -67,9 +67,8 @@ export function create(app, { x: X, z: Z }) {
     if (calm.matches) { settle(next); return; } // without the flight
     for (let i = 0; i < n; i++) from[i] = [...at[i]];
     next.slice(0, FEW).forEach((p, i) => { to[i] = p; }); t = 0; state = all ? 'ball' : 'hop'; if (!all) return;
-    const eye = app.camera.position, ahead = app.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), crowns = app.treesNear(X, Z, 75), ground = at[0][1], places = [];
-    for (const far of [17, 21, 25]) for (const aside of [-0.3, -0.15, 0, 0.15, 0.3]) for (const up of [6.5, 8, 9.5]) places.push([eye.x + far * (ahead.x * Math.cos(aside) - ahead.z * Math.sin(aside)), ground + up, eye.z + far * (ahead.z * Math.cos(aside) + ahead.x * Math.sin(aside))]);
-    sky = { at: openSky(places, eye, ahead, crowns, 8), r: 5 };
+    const eye = app.camera.position, ahead = app.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), crowns = app.treesNear(X, Z, 75), ground = at[0][1];
+    sky = openSky(eye, ahead, crowns);
     const near = crowns.filter(({ s }) => s.y > 2).sort((p, q) => Math.hypot(p.c.x - sky.at[0], p.c.z - sky.at[2]) - Math.hypot(q.c.x - sky.at[0], q.c.z - sky.at[2])).slice(0, 12);
     const off = own(Math.round(performance.now()), 1) * 2 * Math.PI;
     for (let i = FEW; i < MANY; i++) {

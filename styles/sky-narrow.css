@@ -7,7 +7,7 @@
   .sky-row button{padding:0 8px;gap:5px}
   body:not([data-mode=orbit]) #sky{bottom:auto;top:calc(var(--out-end,12px) + 8px)}
   body:not([data-mode=orbit]):has(#sky:not([hidden])) #toast{top:calc(var(--sky-end,0px) + 8px)}
-  body:not([data-mode=orbit]):has(#sky:not([hidden])) :is(.ride-board,#ride-near,#card-near){bottom:calc(188px + env(safe-area-inset-bottom))}
+  body:not([data-mode=orbit]):has(#sky:not([hidden])) :is(.ride-board,#card-near){bottom:calc(188px + env(safe-area-inset-bottom))}
 }
 @media (max-width:899px) and (min-height:700px){#sky.drawn .sky-time{display:block}.sky-drawer{margin-bottom:8px}}
 @media (max-width:374px){#sky .sky-chevron{display:none}#sky-now svg{display:none}}
