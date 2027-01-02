@@ -45,7 +45,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 /* ---- panel ---- */
 .panel{position:fixed;top:var(--gap);right:var(--gap);width:256px;max-height:calc(100% - 60px);overflow:auto;padding:12px;font-size:13px;top:max(var(--gap),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-right))}
 .mode{display:flex;gap:4px;margin:0 0 8px}.mode button{flex:1}
-.walk-as{flex-wrap:wrap}.walk-as button{flex:1 1 calc(50% - 2px)}
+.walk-as button{display:grid;justify-items:center;gap:4px;padding:6px 2px}.walk-as button img{display:block;border-radius:50%}
 #campuses{margin-top:8px}
 .mode button svg{display:none}
 #flight-controls,#walk-controls{margin:0 0 8px}

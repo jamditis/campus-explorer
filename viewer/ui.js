@@ -252,7 +252,7 @@ export function createUI(app) {
   });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
-  $('jump').onclick = () => app.player.jump(); $('respawn').onclick = () => app.player.respawn();
+  $('respawn').onclick = () => app.player.respawn();
   $('reset').onclick = () => app.overview(); $('topview').onclick = () => app.topView();
   $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; $('speed-label').textContent = `${$('speed').value} m/s`; };
   app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); $('speed-label').textContent = `${Math.round(speed)} m/s`; });

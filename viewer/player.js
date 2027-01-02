@@ -298,7 +298,6 @@ export function createPlayer(app) {
 
   return {
     position, step, teleport, settle, respawn, lookFromCamera, faceToward,
-    jump() { if (!busy) leap(); },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */

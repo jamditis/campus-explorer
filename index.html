@@ -108,12 +108,11 @@ try {
         <button type="button" id="view-third" aria-pressed="false">Third person</button>
       </div>
       <div class="mode walk-as" role="group" aria-label="Walk as" hidden>
-        <button type="button" data-walker="hawk" aria-pressed="false">Red hawk</button>
-        <button type="button" data-walker="hoodie" aria-pressed="false">Hoodie</button>
-        <button type="button" data-walker="tee" aria-pressed="false">T-shirt</button>
-        <button type="button" data-walker="screech" aria-pressed="false">Screech</button>
+        <button type="button" data-walker="hawk" aria-pressed="false"><img src="./viewer/walker-hawk.webp" width="56" height="56" alt="" loading="lazy"><span>Hawk</span></button>
+        <button type="button" data-walker="hawkette" aria-pressed="false"><img src="./viewer/walker-hawkette.webp" width="56" height="56" alt="" loading="lazy"><span>Hawkette</span></button>
+        <button type="button" data-walker="screech" aria-pressed="false"><img src="./viewer/walker-screech.webp" width="56" height="56" alt="" loading="lazy"><span>Screech</span></button>
       </div>
-      <div class="row"><button type="button" id="jump">Jump</button><button type="button" id="respawn">Back to start</button></div>
+      <div class="row"><button type="button" id="respawn">Back to start</button></div>
       <p id="walk-status" role="status" aria-live="polite"></p>
     </div>
     <div class="row"><button type="button" id="reset"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3 2.5 7.5 10 12l7.5-4.5zM2.5 12.5 10 17l7.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></button><button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 17V3m0 1h10l-2 3.5 2 3.5H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tour</span></button></div>
