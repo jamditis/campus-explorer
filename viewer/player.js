@@ -38,7 +38,6 @@ export function createPlayer(app) {
   const BACK = 3.6, SHOULDER = 0.45, trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
   const reach = createReach(); let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
   const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0; // s that the camera looks ahead, and how often
-  const status = text => app.emit('player:status', { text });
 
   function basis() {
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(-fwd.z, 0, fwd.x);
@@ -249,10 +248,9 @@ export function createPlayer(app) {
     const ready = async () => {
       going.set(x, y ?? 0, z);
       if (!world.isLoaded(x, z)) {
-        status('Loading…'); world.prioritize(x, z);
+        world.prioritize(x, z);
         while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }
       }
-      status('Loading…');
       await world.warm(x, z, 45); return !cancelled();
     };
     try {
@@ -260,10 +258,9 @@ export function createPlayer(app) {
       const out = await outside?.(); if (cancelled()) return null; // it can wait for a file of its own
       if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
       const g = world.groundAt(x, z, y === null ? null : y + 1.2) ?? (raised && y !== null ? openLand(x, z) : null);
-      if (g === null) { status('Nothing to stand on there'); return false; }
+      if (g === null) return false;
       position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset(); outOfProp();
       basis(); place(0); app.invalidate();
-      status('');
       return true;
     } finally { if (my === seq) busy = false; }
   }
@@ -301,8 +298,8 @@ export function createPlayer(app) {
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */
-    cancelMove(n) { if (n === seq) { seq++; busy = false; status(''); } },
-    stop() { vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; status(''); },
+    cancelMove(n) { if (n === seq) { seq++; busy = false; } },
+    stop() { vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; },
     refresh() { basis(); if (app.state.mode === 'walk') place(0); },
     get guide() { return guide; }, set guide(g) { guide = g; if (!g) vel.set(0, 0, 0); },
     get yaw() { return yaw; }, set yaw(v) { yaw = v; },
