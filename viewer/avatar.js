@@ -130,7 +130,7 @@ export function createAvatar(app, group) {
 
   function pose(dt, grounded, speed, yaw) {
     const { clips, strides, bone, mixer, own } = body, { mix, rate } = gait(pace, strides); phase = (phase + rate * dt) % 1;
-    // Screech stumbles through his whole landing; the others only take it up
+    // Screech stumbles through their whole landing; the others only take it up
     const land = landing < 1 ? (own ? 1 - smooth(0.75, 1, landing) : 0.6) * (1 - landing) ** 0.7 * (1 - 0.6 * Math.min(1, pace / 3)) : 0, extra = own?.clips(dt, { speed, grounded }), ground = (1 - air) * (1 - land) * (extra ? (1 - extra.stop[0]) * (1 - extra.fidget[0]) : 1);
     const put = (name, weight, time) => { const a = clips[name]; a.setEffectiveWeight(weight); a.time = time * a.getClip().duration * 0.9999; };
     put('idle', mix.idle * ground, 0); for (const n of LOOPS) put(n, mix[n] * ground, phase);
@@ -157,7 +157,7 @@ export function createAvatar(app, group) {
       const ball = bone[`toe${s}`].getWorldPosition(_v).y - BALL, heel = bone[`foot${s}`].getWorldPosition(_v).y - ANKLE; f.lift = air ? 0 : Math.max(0, base - Math.min(ball, heel)); sinks ||= f.lift > REST;
       low = Math.min(low, f.h);
     }
-    if (!bone.thighL) low = (feet.L.h + feet.R.h) / 2; // legs too short to reach down: he stands between his feet
+    if (!bone.thighL) low = (feet.L.h + feet.R.h) / 2; // legs too short to reach down: Screech stands between their feet
     sunk += (low - sunk) * (dt > 0 ? ease(14, dt) : 1); if (Math.abs(low - sunk) > REST) feet.settled = false; else sunk = low;
     if (!sinks && sunk === 0 && feet.L.h === 0 && feet.R.h === 0 && feet.L.n.y > 0.9999 && feet.R.n.y > 0.9999) return;
     bone.hips.position.y += sunk; bone.hips.updateMatrixWorld(true); _way.set(0, 0, 0);

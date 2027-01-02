@@ -1,9 +1,8 @@
-// The bell of Cole Hall strikes the hour while the campus goes by the clock, and a train that comes in is heard (viewer/sound-life.js, sound-math.js `strokes`).
+// The bell of Cole Hall strikes the hour while the campus goes by the clock, and a train is heard in the parts of its stop (viewer/sound-life.js, sound-math.js `strokes`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BELL, strokes } from '../viewer/sound-math.js';
 import { createSoundLife } from '../viewer/sound-life.js';
-import { TOWN_STATIONS } from '../viewer/town-trains.js';
 
 const at = iso => Date.parse(iso);
 
@@ -50,13 +49,32 @@ test('a recording that comes too late does not strike: the hour is past, or the 
     assert.deepEqual(rung(s).map(h => h.strokes), rings, `after ${wait} ms`); t.mock.timers.reset();
   }
 });
-test('a train that comes in is heard with its bell and brakes at the stations of the line that runs', async t => {
-  for (const [stations, heard] of [[TOWN_STATIONS, [[-217, 43, 7655]]], [{ msu: { target: [-25, 107.5, -1075] } }, []]]) {
-    const s = stage(t, at('2026-12-27T19:30:00Z')), [x, y, z] = TOWN_STATIONS.bloomfield.target, train = { train: 6252, route: 'in', s: 0, speed: 8 };
-    s.bus.loop = async () => ({ gain: { gain: { setTargetAtTime() {} } }, rate() {}, stop() {} });
-    Object.assign(s.app.camera.position, { x, y: 45, z });
-    s.app.trains = { now: [train], stations, tracks: { routes: { in: { d: [0, 400], points: [x, y, z + 400, x, y, z] } } } };
-    for (; train.s < 390; train.s += 10) await s.go(250);
-    assert.deepEqual(s.life.heard.filter(h => h.name === 'arrival').map(h => h.at), heard); t.mock.timers.reset();
+/** A train that runs to a stop, stands there and leaves again, 250 ms at a time; what was heard, and how the loops went. */
+async function ride(t, train, { stop = 'bloomfield', end = 1200, late = false, fails = 0 } = {}) {
+  const loops = [], held = [], got = name => ({ buf: name, takes: [[0.15, 1], [1.3, 1], [2.45, 1]] });
+  const s = stage(t, at('2026-12-27T19:30:00Z'), { clip: name => late ? new Promise(f => held.push(() => f(got(name)))) : Promise.resolve(got(name)) });
+  s.bus.loop = async name => { loops.push(name); if (name === 'engine' && fails-- > 0) throw new Error('no line'); return { gain: { gain: { setTargetAtTime() {} } }, rate() {}, stop() {} }; };
+  Object.assign(s.app.camera.position, { x: 20, y: 45, z: 0 });
+  const now = { train, route: 'in', s: 0, speed: 16, at: null, run: { stops: stop ? [{ name: stop, s: 600 }] : [] } };
+  s.app.trains = { now: [now], tracks: { routes: { in: { d: [0, end], points: [0, 43, 600, 0, 43, 600 - end], away: -1 } } } };
+  const go = async () => { s.bus.ctx.currentTime += 0.25; await s.go(250); };
+  while (now.s < end - 100) {
+    now.speed = stop && now.s < 600 ? Math.min(16, Math.sqrt(1.4 * (600 - now.s)) + 0.2) : 16; now.s += now.speed * 0.25; await go();
+    if (stop && !now.stood && now.s >= 600) { Object.assign(now, { s: 600, speed: 0, at: stop, stood: true }); for (let i = 0; i < 8; i++) await go(); Object.assign(now, { at: null, speed: 0.1, s: 600.1 }); await go(); }
   }
+  for (const send of held) send(); await go();
+  const heard = s.life.heard.map(h => h.name).filter(n => n.startsWith('train')), bells = s.made.filter(n => n.loop).length; t.mock.timers.reset(); return { heard, loops, bells };
+}
+test('a train that stops is heard with its horn, bell and brakes, one that passes only with its wheels and its engine', async t => {
+  assert.deepEqual(await ride(t, 6214), { heard: ['trainhorn', 'trainbrake', 'trainbrake', 'trainbrake'], loops: ['train', 'engine', 'train'], bells: 1 }); // squeal, air, air as it leaves
+  assert.deepEqual((await ride(t, 6216)).heard, ['trainbrake', 'trainbrake', 'trainbrake'], 'not every train blows');
+  assert.ok(!(await ride(t, 6214, { stop: 'heights' })).heard.includes('trainhorn'), 'nor any at Montclair Heights');
+  assert.deepEqual(await ride(t, 6214, { stop: null }), { heard: [], loops: ['train', 'engine'], bells: 0 });
+});
+test('a loop that did not load is asked for again at the next part of the stop, not four times a second', async t => {
+  t.mock.method(console, 'warn', () => {});
+  assert.equal((await ride(t, 6214, { fails: 1 })).loops.filter(n => n === 'engine').length, 2);
+});
+test('a sound that comes when its moment is over is not played', async t => {
+  assert.deepEqual((await ride(t, 6214, { late: true })).heard, []);
 });

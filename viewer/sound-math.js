@@ -231,17 +231,22 @@ export function strokes(last, now) {
   return zonedParts(new Date(now)).hour % 12 || 12;
 }
 
-export const TRAIN = { m: 900 }; // heard to here
+export const TRAIN = { m: 900, comes: 200, slows: 180, brakes: 12, pull: 13 }; // heard to here; metres before a stop where each part of coming in begins; dB that the locomotive gains when it pulls. All UNVERIFIED
+/** Where a train is in its stop: 'stands', 'brakes', 'slows', 'comes', or 'runs' when no stop is near. `left`: metres to the next one. */
+export const trainPhase = (left, stands) => stands ? 'stands' : left < TRAIN.brakes ? 'brakes' : left < TRAIN.slows ? 'slows' : left < TRAIN.comes ? 'comes' : 'runs';
 /**
- * The train that is heard rolling, of `trains` ({ speed in m/s, d: metres away }): the loudest one, and how loud it is 10 m
- * from it in dB(A). A train that stands makes no rolling sound, so it does not hide one that comes. Null for silence.
+ * Whether a train blows its horn as it comes to the stop `name`: every second one of each direction does (UNVERIFIED; the odd numbers go west, the even ones east). None at Montclair Heights: the
+ * level crossings beside it are in the township's quiet zone. None blows for a crossing either: Montclair's are all in that
+ * zone, and Bloomfield's line has none.
  */
-export function loudestTrain(trains) {
+export const blows = (train, name) => name !== 'heights' && Math.floor(Number(train) / 2) % 2 === 1;
+/** dB(A) 10 m from the wheels at `speed` (m/s), 9 dB more for twice the speed, as rolling noise goes; null for a train that stands, which makes no rolling sound. */
+export const wheels = speed => speed < 0.3 ? null : LEVELS.train + 30 * Math.log10(Math.min(1, speed / 15));
+/** dB(A) 10 m from the locomotive, which pulls with `pull` (0 to 1) of what it can. */
+export const engine = pull => LEVELS.engine + TRAIN.pull * pull;
+/** The loudest of some sounds ({ db: dB(A) 10 m from it or null, d: metres away }) where the visitor is; null for silence. */
+export function loudest(sounds) {
   let best = null, most = -Infinity;
-  for (const t of trains) {
-    if (t.d >= TRAIN.m || t.speed < 0.3) continue;
-    const db = LEVELS.train + 20 * Math.log10(Math.min(1, t.speed / 15)), heard = fromAfar(db, t.d);
-    if (heard > most) { most = heard; best = { train: t, db }; }
-  }
+  for (const s of sounds) { const heard = s.db === null || s.d >= TRAIN.m ? -Infinity : fromAfar(s.db, s.d); if (heard > most) { most = heard; best = s; } }
   return best;
 }
