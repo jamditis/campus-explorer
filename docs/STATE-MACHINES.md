@@ -645,6 +645,8 @@ stateDiagram-v2
   starting --> off: speaker button off
 ```
 
+**A train's sound** (`trains` in `viewer/sound-life.js`, `trainPhase` in `viewer/sound-math.js`): each train within 900 m is in one phase, worked out four times a second from `app.trains.now`: `runs`, `comes` (under 200 m before its next stop), `slows` (180 m), `brakes` (12 m), `stands`. A change of phase plays one sound: `comes` the horn of a train that `blows`, `brakes` the squeal, `stands` and the way out of it the air. The bell goes on through `slows` and `brakes`. A train seen for the first time plays none for the phase it is in, and a recording that arrives when its phase is over is not played.
+
 The AudioContext is created only inside a user gesture (`start`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page. The same gestures resume a context the browser interrupted. Off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
 
 Each bed (`beds`) has a small life of its own, driven by `mix`:

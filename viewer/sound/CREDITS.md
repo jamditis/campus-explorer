@@ -1,13 +1,14 @@
 # Ambient sound: sources and licences
 
 The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`, `weather-sound.js`) plays beds and single calls cut
-from field recordings made by people with microphones, and one call made in code (`screech`). No sound is made in the browser. All recordings but five are free of
+from field recordings made by people with microphones, and one call made in code (`screech`). No sound is made in the browser. All recordings but ten are free of
 copyright: the Public Domain Mark 1.0, chosen by the uploader on radio aporee ::: maps and kept on the Internet Archive, or a
 work of the US government. None of those needs a credit; they are credited here anyway. The calls `hawk`,
-`wren`, `nuthatch`, `woodpecker` and `crows` are under CC BY 4.0, which asks for the credit that their rows give. Each licence
+`wren`, `nuthatch`, `woodpecker` and `crows` are under CC BY 4.0, which asks for the credit that their rows give. The five sounds of the trains
+are the maintainer's own recording, used with permission. Each licence
 was checked on the item's own page on the day the file was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`;
 2026-12-28 for `practice`, `singers`, `room`, `vent`, `rain`, `drops`, `pane`, `wren`, `nuthatch`, `woodpecker` and `crows`;
-2026-12-27 for all others.
+2026-12-27 for all others but the trains.
 
 ## Beds
 
@@ -26,7 +27,8 @@ was checked on the item's own page on the day the file was fetched: 2026-11-29 f
 | `dry` | dry leaves: "Lithuania, Utena, dried leaves" (2013-03-16), file `lapai1450.mp3`, 62 to 107 s | alas23/sala | https://archive.org/details/aporee_16988_19781 | Public Domain Mark 1.0 |
 | `room` | the air of an empty stair hall in a film school: "Amsterdam, Noord-Holland, Nederland - Reverberant Staircase Netherlands Filmacademy" (2025-11-14), file `AmsterdamFilmacademyStaircaseBinaural.wav`, 1.5 to 32.5 s | Jillis Molenaar | https://archive.org/details/aporee_70256_81861 | Public Domain Mark 1.0 |
 | `vent` | the ventilation of a quiet room: "Old Town, Klausenburg, Rumänien - Cluj-Napoca - hotel room, ventilation" (2013-11-22), file `ClujHotelTranssylvaniaZimmerVentilation.mp3`, 64 to 82 s | Frank Schulte | https://archive.org/details/aporee_21178_24604 | Public Domain Mark 1.0 |
-| `train` | a train that passes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 344.4 to 350 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
+| `train` | the wheels of a train that rolls by, three stretches | Joe Amditis | The maintainer's own recording, not public | Recorded by Joe Amditis at NJ Transit stations, used with permission |
+| `engine` | a locomotive, two stretches | Joe Amditis | The maintainer's own recording, not public | Recorded by Joe Amditis at NJ Transit stations, used with permission |
 | `rain` | soft rain on leaves: "4WVP+JF Tranekær, Danmark - Langeland sound of rain on leaves" (2008-05-23), file `Langelandsoundofrainonleaves.mp3`, 44 to 114 s | audiotraction (Øivind Weingaarde) | https://archive.org/details/aporee_58350_66941 | Public Domain Mark 1.0 |
 | `drops` | rain and drops under the trees before a college hall: "New Paltz, NY 12561, USA - Rain Under Trees" (2016-10-27), file `Oct27Rain112116857PM.mp3`, 8 to 68 s | tdoak08 | https://archive.org/details/aporee_34166_39273 | Public Domain Mark 1.0 |
 | `downpour` | a heavy shower: "Ericavej 6, 8250 Egå, Danmark - Heavy Rain" (2017-07-14), file `HeavyRain20221003201957.mp3`, 18 to 68 s | audiotraction (Øivind Weingaarde) | https://archive.org/details/aporee_58354_66946 | Public Domain Mark 1.0 |
@@ -49,7 +51,9 @@ One file holds all takes of a name; `clips.json` says where each take is.
 | `flicker` | northern flicker: National Park Service sound clip `nri-NorthernFlickerYOSE.mp3`, 0.1 to 4.1 s | National Park Service | https://www.nps.gov/subjects/sound/gallery.htm | Public domain, work of the US government (17 U.S.C. 105) |
 | `killdeer` | killdeer: National Park Service sound clip `nri-KILLDEER1.mp3`, 0.05 to 3.45 s | National Park Service | https://www.nps.gov/subjects/sound/gallery.htm | Public domain, work of the US government (17 U.S.C. 105) |
 | `owl` | great horned owl: "Commercial Township, NJ, USA - night field crossing ll" (2016-09-28), file `16092802.mp3`, 88.8 to 91.8 s, 205.7 to 208.3 s | soma611 | https://archive.org/details/aporee_33635_38699 | Public Domain Mark 1.0 |
-| `arrival` | a train that comes in, bell and brakes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 333 to 358 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
+| `trainbell` | the bell of a locomotive, two strokes | Joe Amditis | The maintainer's own recording, not public | Recorded by Joe Amditis at NJ Transit stations, used with permission |
+| `trainbrake` | brakes that squeal, and the air that leaves them, two takes | Joe Amditis | The maintainer's own recording, not public | Recorded by Joe Amditis at NJ Transit stations, used with permission |
+| `trainhorn` | a train's horn, three takes | Joe Amditis | The maintainer's own recording, not public | Recorded by Joe Amditis at NJ Transit stations, used with permission |
 | `thunder` | a near strike with its roll: "Eastside, Milwaukee, WI, USA - thunderstorm, WLD 2015" (2015-07-18), file `MKEStorm201507180748.mp3`, 47.9 to 71.9 s | The Green Lama | https://archive.org/details/aporee_28772_33142 | Public Domain Mark 1.0 |
 | `roll` | thunder at a middle distance: National Park Service sound clip `nri-Thunder.mp3`, 2.2 to 28.2 s | National Park Service | https://www.nps.gov/subjects/sound/sounds-thunder.htm | Public domain, work of the US government (17 U.S.C. 105) |
 | `rumble` | thunder far off: National Park Service sound clip `yell-Thunderandbirds140704.mp3`, 8 to 28 s, 146 to 166 s | National Park Service | https://www.nps.gov/yell/learn/photosmultimedia/sounds-thunder.htm | Public domain, work of the US government (17 U.S.C. 105) |
@@ -78,6 +82,10 @@ and stays outside the repository. The stretches, filters and levels are in that 
   insects and birds), their sudden peaks tamed, and all as loud as each other to the ear: -23 LUFS (ITU-R BS.1770-4) with peaks
   under -2 dBFS; one with peaks that cannot be tamed further stays quieter. They are not made seamless: `viewer/sound-bed.js`
   plays passages of them in a random order, each faded into the next. In `crowd` and `rink` no word can be made out.
+- **The trains** (`train`, `engine`, `trainbell`, `trainbrake`, `trainhorn`) come from one recording, `nj-transit.flac`, which stays
+  with the maintainer: without it `cut.py` cannot make these five again. No stretch has a voice or an announcement in it. `train` and
+  `engine` join stretches of several trains at one level; `trainbell` goes round without a seam. The warning before the doors close
+  is missing: no recording of it with a free licence was found, so the doors close without it.
 - **Single calls** are filtered to the bird's own band, the steady background under them is turned down, and the loudest 0.4 s of each
   has -20 LUFS. How loud a sound is in the viewer comes from `viewer/sound-levels.js`, not from its file.
 - Everything is stored twice: Opus in WebM (`.webm`) and AAC in MP4 (`.m4a`) for browsers without Opus (Safari on iOS).

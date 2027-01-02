@@ -3,20 +3,19 @@
 // each full hour. Loaded by sound.js
 // with the first start; everything goes through the way in for outdoor sounds, so walls dull it.
 import { LEVELS, bedGain, clipGain, fromAfar } from './sound-levels.js';
-import { BELL, callGap, callsNow, loudestTrain, pickCall, pondDistance, PONDS, strokes, TRAIN } from './sound-math.js';
-import { pointAt } from './trains-math.js';
+import { BELL, callGap, callsNow, blows, engine, loudest, pickCall, pondDistance, PONDS, strokes, TRAIN, trainPhase, wheels } from './sound-math.js';
+import { consist, pointAt } from './trains-math.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
 
 const TICK_MS = 250, NEAR = [9, 70], FAR = [45, 140]; // metres to a tree with a caller in it
-const ARRIVES = 190; // metres from a station: from here a slowing train is heard with its bell and brakes
+const CARS = consist(), TRAIN_AIR = 150, ON_TRACK = 2; // metres: over which the air takes the high tones of a train, and its sound over the rails
 const AIR_M = 60; // over so many metres the air and the leaves take half of the high tones
 
 export function createSoundLife(app, bus) {
   const { ctx, clip } = bus, heard = [], rnd = (a, b) => a + (b - a) * Math.random();
-  let next = ctx.currentTime + 3, train = null, bout = null; // bout: the caller that goes on from its tree, and how often
+  let next = ctx.currentTime + 3, bout = null; // bout: the caller that goes on from its tree, and how often
   const lastTake = new Map(); // name -> the take heard last
-  const arrived = new Map(); // train -> its distance to the station at the last look, or 'in'
 
   /** Set an audio parameter that older Safari only has as a method of its owner. */
   function place(node, x, y, z, glide = 0) {
@@ -72,12 +71,15 @@ export function createSoundLife(app, bus) {
     return { from: [c.x + far * Math.cos(turn), floor + 9, c.z + far * Math.sin(turn)] };
   }
 
+  /** One of some takes, never the same one twice in a row. */
+  function another(name, takes) {
+    let k = Math.floor(Math.random() * takes.length); if (takes.length > 1 && k === lastTake.get(name)) k = (k + 1) % takes.length;
+    lastTake.set(name, k); return takes[k];
+  }
   async function call(c, at = spot(c.where)) {
     const { buf, takes } = await clip(c.name);
     if (!bus.playing) return;
-    let k = Math.floor(Math.random() * takes.length); if (takes.length > 1 && k === lastTake.get(c.name)) k = (k + 1) % takes.length;
-    lastTake.set(c.name, k);
-    const [from, seconds] = takes[k], { from: a, to } = at, s = put(a, LEVELS[c.name] + rnd(-7, 2), { to, seconds }); // it turns its head, and does not always sing out
+    const [from, seconds] = another(c.name, takes), { from: a, to } = at, s = put(a, LEVELS[c.name] + rnd(-7, 2), { to, seconds }); // it turns its head, and does not always sing out
     const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rnd(0.97, 1.03); src.connect(s.in);
     src.start(ctx.currentTime + 0.05, from, seconds); src.onended = () => { src.disconnect(); s.end(); };
     heard.push({ name: c.name, at: a.map(Math.round) }); if (heard.length > 12) heard.shift();
@@ -95,30 +97,56 @@ export function createSoundLife(app, bus) {
     if (one) call(one, at).catch(e => console.warn('sound:', e));
   }
 
-  // ---- the trains: the loudest one that runs, where it is; one that comes in is heard with its bell and brakes ----
-  const _a = [0, 0, 0];
+  // ---- the trains: the wheels where the train is nearest, the locomotive and the bell where they are; the horn, the brakes and the air each once, as the train comes to that part of its stop ----
+  const seen = new Map(); // route and train (both places have a train 6215) -> { speed, pull, phase, part, t } at the last look; part: how many phases it has been through
+  const runs = { train: null, engine: null, trainbell: null }; // what goes on, each with the train that is loudest in it
   function trains() {
-    const c = app.camera.position, all = app.trains?.now ?? [], stations = all.length ? Object.values(app.trains.stations).map(s => s.target) : []; // of the line that runs
-    for (const k of arrived.keys()) if (!all.some(t => t.train === k)) arrived.delete(k); // the next ride brings the same train in again
+    const c = app.camera.position, all = app.trains?.now ?? [], now = ctx.currentTime;
+    const key = t => `${t.route} ${t.train}`;
+    for (const k of seen.keys()) if (!all.some(t => key(t) === k)) seen.delete(k); // the next ride brings the same train in again
     const near = all.map(t => {
-      pointAt(app.trains.tracks.routes[t.route], t.s, _a);
-      const d = Math.hypot(_a[0] - c.x, _a[2] - c.z), was = arrived.get(t.train), outs = stations.map(([x, , z]) => Math.hypot(_a[0] - x, _a[2] - z)), out = Math.min(...outs);
-      if (was === 'in') { if (out > ARRIVES + 100) arrived.delete(t.train); } else if (d < TRAIN.m && t.speed > 2 && out < ARRIVES && was != null && out < was) { arrived.set(t.train, 'in'); arrival([..._a], stations[outs.indexOf(out)]); } else arrived.set(t.train, out);
-      return { speed: t.speed, d, at: [..._a] };
-    }), best = loudestTrain(near);
-    if (best && !train) {
-      const mine = train = { s: put(best.train.at, best.db, { gain: bedGain, air: 150 }), run: null };
-      bus.loop('train', mine.s.in).then(run => { if (train !== mine) { run.stop(); return; } mine.run = run; run.gain.gain.setTargetAtTime(1, ctx.currentTime, 0.8); }, e => console.warn('sound:', e));
-    }
-    if (!train) return;
-    if (best) { train.s.db = best.db; train.s.move(best.train.at); train.run?.rate(0.75 + 0.3 * Math.min(1, best.train.speed / 20)); return; }
-    const { run, s } = train; train = null; run?.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.5); setTimeout(() => { run?.stop(); s.end(); }, 2500);
+      const route = app.trains.tracks.routes[t.route], on = s => { const p = pointAt(route, s, []); p[1] += ON_TRACK; return p; }, far = p => Math.hypot(p[0] - c.x, p[1] - c.y, p[2] - c.z);
+      const me = key(t), was = seen.get(me), stop = t.run.stops.find(p => p.s > t.s), phase = trainPhase(stop ? stop.s - t.s : Infinity, t.at !== null), part = was ? was.part + (was.phase !== phase) : 0;
+      const gains = was && now > was.t ? Math.min(1, Math.max(0, (t.speed - was.speed) / (now - was.t) / 0.4)) : 0, pull = was ? was.pull + 0.3 * (gains - was.pull) : 0;
+      if (was && was.phase !== phase) for (const name in runs) if (runs[name]?.failed) { runs[name].s.end(); runs[name] = null; } // what did not load is asked for again when a train goes on to its next part
+      seen.set(me, { speed: t.speed, pull, phase, part, t: now });
+      const side = CARS.cars.map(k => on(t.s + route.away * k.at)).reduce((a, b) => far(b) < far(a) ? b : a), loco = on(t.s + route.away * CARS.cars[0].at), head = on(t.s + CARS.length / 2);
+      if (was && was.phase !== phase && far(side) < TRAIN.m) {
+        const still = () => seen.get(me)?.part <= part + (phase === 'comes'), ahead = s => pointAt(route, s + t.speed * 2, []);
+        if (phase === 'comes' && blows(t.train, stop.name)) once('trainhorn', takes => takes, head, ahead(t.s + CARS.length / 2), still);
+        if (phase === 'brakes') once('trainbrake', ([squeal]) => [squeal], side, side, still);
+        if (phase === 'stands') once('trainbrake', ([, ...air]) => air, side, side, still);
+        if (was.phase === 'stands') once('trainbrake', ([, ...air]) => air, side, side, () => still() && seen.get(me).speed < 3);
+      }
+      return { train: { at: side, db: wheels(t.speed), rate: 0.75 + 0.3 * Math.min(1, t.speed / 20) }, engine: { at: loco, db: engine(pull), rate: 0.95 + 0.08 * pull }, trainbell: { at: head, db: phase === 'slows' || phase === 'brakes' ? LEVELS.trainbell : null, rate: 1 } };
+    });
+    for (const name in runs) goOn(name, loudest(near.map(t => ({ ...t[name], d: Math.hypot(t[name].at[0] - c.x, t[name].at[1] - c.y, t[name].at[2] - c.z) }))));
   }
-  async function arrival(at, station) {
-    const { buf, takes: [[from, seconds]] } = await clip('arrival'); if (!bus.playing) return;
-    const src = ctx.createBufferSource(), s = put([at[0], at[1] + 3, at[2]], LEVELS.arrival, { air: 150, to: [station[0], at[1] + 3, station[2]], seconds: 12 });
-    src.buffer = buf; src.connect(s.in); src.start(0, from, seconds); src.onended = () => { src.disconnect(); s.end(); };
-    heard.push({ name: 'arrival', at: at.map(Math.round) });
+  /** Keep the sound `name` going with the train that is loudest in it, `best` ({ at, db, rate }), or let it end. */
+  function goOn(name, best) {
+    let mine = runs[name];
+    if (best && !mine) {
+      mine = runs[name] = { s: put(best.at, best.db, { gain: bedGain, air: TRAIN_AIR }), run: null };
+      (name === 'trainbell' ? round(name, mine.s.in) : bus.loop(name, mine.s.in)).then(run => { if (runs[name] !== mine) { run.stop(); return; } mine.run = run; run.gain.gain.setTargetAtTime(1, ctx.currentTime, 0.4); }, e => { mine.failed = true; console.warn('sound:', e); });
+    }
+    if (!mine) return;
+    if (best) { mine.s.db = best.db; mine.s.move(best.at); mine.run?.rate(best.rate); return; }
+    const { run, s } = mine; runs[name] = null; run?.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(() => { run?.stop(); s.end(); }, 2500);
+  }
+  /** A clip that goes round, as `bus.loop` gives a bed: a bell. */
+  async function round(name, out) {
+    const { buf, takes: [[from, seconds]] } = await clip(name), src = ctx.createBufferSource(), gain = ctx.createGain();
+    gain.gain.value = 0; src.buffer = buf; src.loop = true; src.loopStart = from; src.loopEnd = from + seconds; src.connect(gain).connect(out); src.start(0, from);
+    return { gain, rate() {}, stop() { src.stop(); src.disconnect(); gain.disconnect(); } };
+  }
+  /** One of the takes that `of` picks, at a train that goes `to` meanwhile. Nothing when the moment is over (`still`) before the recording is there. */
+  async function once(name, of, at, to, still) {
+    try {
+      const { buf, takes } = await clip(name); if (!bus.playing || !still()) return;
+      const [from, seconds] = another(name, of(takes)), src = ctx.createBufferSource(), s = put(at, LEVELS[name], { air: TRAIN_AIR, to, seconds: 2 });
+      src.buffer = buf; src.connect(s.in); src.start(0, from, seconds); src.onended = () => { src.disconnect(); s.end(); };
+      heard.push({ name, at: at.map(Math.round) }); if (heard.length > 12) heard.shift();
+    } catch (e) { console.warn('sound:', e); }
   }
 
   // ---- the bell of Cole Hall: at each full hour while the campus goes by the clock; a chosen time stands still ----
