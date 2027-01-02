@@ -58,7 +58,10 @@ test('a visitor under a bridge stays on the walk that passes there, and is not p
   const walk = await import('../viewer/route-math.js').then(m => m.parsePaths({ nodes: [-253, 7300, -253, 7450, -300, 7380, -200, 7380], edges: [[0, 1, 0, 0], [2, 3, 4, 0]], entrances: [] }));
   const under = async graph => { app.route.graph = graph; app.follow.stop(); await app.follow.start(); await fix(-250, 7378); await fix(-250, 7378); app.emit('frame', { dt: 0.016 }); return app.player.guide; };
   const on = await under(walk); assert.ok(Math.hypot(on.x + 253, on.z - 7378) < 0.1, 'on the walk, not on the roadway that is nearer');
-  const off = await under(null); assert.ok(!bridge(off.x, off.z), 'without a walk: outside');
+  // the walks come after the first fix
+  app.route.graph = null; app.follow.stop(); let come; app.route.loadGraph = () => (come ??= new Promise(r => setTimeout(r, 20)).then(() => { app.route.graph = walk; })); await app.follow.start(); await fix(-250, 7378);
+  await new Promise(r => setTimeout(r, 40)); app.emit('frame', { dt: 0.016 }); assert.ok(Math.hypot(app.player.guide.x + 253, app.player.guide.z - 7378) < 0.1, 'on the walk also when the paths come after the fix');
+  app.route.loadGraph = async () => {}; const off = await under(null); assert.ok(!bridge(off.x, off.z), 'without a walk: outside');
 });
 
 test('far from both places, or with a weak fix, no place is offered', async () => {
