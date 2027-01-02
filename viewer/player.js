@@ -7,7 +7,8 @@ import { limitVelocity } from './flight-math.js';
 import { createUnstick, createWays } from './unstick-math.js';
 import { roundTrunks, trunkAt, waysRound } from './trunks-math.js';
 import { closedDoor, closedStops } from './rooms-math.js';
-import { clamp, createReach, ease, solidity } from './avatar-math.js';
+import { clamp, createReach, ease, half, solidity } from './avatar-math.js';
+import { createWings } from './wings-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
 const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
@@ -16,6 +17,7 @@ const WAYS_MS = 2; // of a frame for the look for a way out of a pocket
 // Easing out never quite arrives. With nothing pushed, a flight or a walk slower than this (m/s) has ended, and so has the
 // eye's way up a step (m): the rest moves the picture less than anyone can see, and each of its frames would be drawn.
 const FLY_END = 0.05, WALK_END = 0.01, EYE_END = 2e-4;
+const SPAN = 0.95, FAR_BACK = 5.2; // m: half the open wings with room to spare, and how far behind a glider the camera is
 const WALL_S = 0.25; // seconds between two looks for a wall behind a walker who stands: a tile with one may have come in
 const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -31,6 +33,8 @@ export function createPlayer(app) {
   const unstick = createUnstick(); let clock = 0, ways = null; // nobody is held by the model (unstick-math.js); `ways`: the look for a way out that is under way
   let asOf = -1; const pockets = []; // the looks that found none, until the next teleport
 
+  const wings = createWings(); let under = 0, soft = 0, hands = 0; // `under`: m to the ground below a glider; s left of a soft landing, and since the visitor turned the view
+
   const avatar = new THREE.Group(); avatar.name = 'avatar'; avatar.visible = false; avatar.userData.noShelter = true;
   let figure = null; // who stands there in third person (avatar.js), once app.js has loaded it
   scene.add(avatar);
@@ -39,7 +43,7 @@ export function createPlayer(app) {
   const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _o = new THREE.Vector3(), _out = new THREE.Vector3(), _next = new THREE.Vector3(), _want = new THREE.Vector3();
   // the camera behind the walker: over the right shoulder, trailing a little, nearer where a wall is in the way
   const TRUNK = 0.6, grove = { x: Infinity, z: 0, t: 0, list: [], stems: [] }, BODY = { radius: RADIUS, height: HEIGHT }; // m from a trunk's middle that the camera keeps
-  const BACK = 3.6, SHOULDER = 0.45, trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
+  const BACK = 3.6, SHOULDER = 0.45; let back = BACK; const trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
   const reach = createReach(); let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
   const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0; // s that the camera looks ahead, and how often
 
@@ -90,7 +94,8 @@ export function createPlayer(app) {
     // a closed building's doors and glass are shut (rooms-math.js closedStops; app.rooms starts empty, rooms.json comes first)
     if (shut(position.x, position.z, _next.x, _next.z)) return false;
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
-    if (!hit) return !grounded && (position.copy(_next), true); // never walk off the model; mid-air keeps drifting
+    if (!hit) return !grounded && !wings.used && (position.copy(_next), true); // never walk or glide off the model; a fall keeps drifting
+    under = _next.y - hit.point.y;
     if (grounded) {
       const g = hit.point.y;
       const steep = hit.normal.y < 0.45;
@@ -126,11 +131,11 @@ export function createPlayer(app) {
     }
     if (!to && stem) return false;
     to ??= [x, world.groundAt(x, z, y + 6) ?? y, z];
-    position.set(...to); level = position.y; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; unstick.reset(); app.emit('player:unstuck', { x: to[0], y: to[1], z: to[2] }); app.invalidate();
+    position.set(...to); level = position.y; vel.set(0, 0, 0); grounded = true; fold(); wings.landed(); eyeY = position.y + EYE; unstick.reset(); app.emit('player:unstuck', { x: to[0], y: to[1], z: to[2] }); app.invalidate();
     return true;
   }
 
-  function putAt(p) { position.copy(p); level = p.y; vel.set(0, 0, 0); grounded = true; eyeY = p.y + EYE; app.emit('player:unstuck', { x: p.x, y: p.y, z: p.z }); app.invalidate(); }
+  function putAt(p) { position.copy(p); level = p.y; vel.set(0, 0, 0); grounded = true; fold(); wings.landed(); eyeY = p.y + EYE; app.emit('player:unstuck', { x: p.x, y: p.y, z: p.z }); app.invalidate(); }
   /** Where a step of the walker from `from` ends, on the ground, with doors that open for them open; null: nowhere. */
   function stepFrom(from, dx, dz) {
     const at = position.clone(), was = level; position.copy(from); level = from.y; grounded = true;
@@ -167,16 +172,37 @@ export function createPlayer(app) {
 
   /** Off the ground, once: event `jump`. */
   function leap() { if (!grounded) return; vel.y = JUMP; grounded = false; app.emit('jump', {}); }
+  /** A press of jump in the air, in third person: the wings open, or close again. Event `glide`. */
+  function spread() {
+    if (wings.on) { fold(); return; }
+    if (app.state.view !== 'third' || !figure) return;
+    wings.open(app.walker, vel, position.y, yaw); hands = 0; app.emit('glide', { on: true });
+  }
+  function fold() { if (!wings.on) return; wings.close(); app.emit('glide', { on: false }); }
+  /** Where the open wings would touch something the glider moves off it, as far as there is room. */
+  function aside(dt) {
+    _a.set(position.x, position.y + 0.8 + SPAN, position.z); _b.copy(_a); if (!world.pushOut(_a, _b, SPAN, _out.set(0, 0, 0))) return;
+    const k = ease(8, dt); tryStep(_out.x * k, _out.z * k);
+  }
 
   function walk(dt, intent) {
     if (busy) return;
     outOfProp();
     const speed = intent.run ? RUN : WALK;
     _want.set(0, 0, 0).addScaledVector(fwd, intent.moveZ).addScaledVector(right, intent.moveX).multiplyScalar(speed);
-    const k = 1 - Math.exp(-dt * (grounded ? 12 : 3));
-    vel.x += (_want.x - vel.x) * k; vel.z += (_want.z - vel.z) * k;
+    if (intent.jump && !grounded) spread(); else if (intent.jump) leap();
+    if (wings.on && app.state.view !== 'third') fold();
+    const x0 = position.x, z0 = position.z;
+    if (wings.on) {
+      _want.multiplyScalar(1 / speed); wings.step(dt, vel, { x: _want.x, z: _want.z, run: intent.run, calm }, position.y);
+      // the view comes round behind the glider, unless the visitor turns it: so a push to one side is a long curve
+      hands = intent.lookX || intent.lookY ? 1 : Math.max(0, hands - dt); if (!calm && !hands) yaw += half(wings.heading - yaw) * ease(1.1, dt);
+      aside(dt);
+    } else {
+      soft = Math.max(0, soft - dt); const k = 1 - Math.exp(-dt * (!grounded ? 3 : soft ? 4 : 12)); // out of a glide they run out
+      vel.x += (_want.x - vel.x) * k; vel.z += (_want.z - vel.z) * k;
+    }
     if (grounded && _want.lengthSq() === 0 && Math.hypot(vel.x, vel.z) < WALK_END) vel.x = vel.z = 0;
-    if (intent.jump) leap();
     const dx = vel.x * dt, dz = vel.z * dt, d = Math.hypot(dx, dz);
     if (d > 1e-5) {
       const n = Math.ceil(d / SUBSTEP);
@@ -189,14 +215,15 @@ export function createPlayer(app) {
         vel.x = vel.z = 0; break;
       }
       if (grounded) stride += d;
+      if (wings.on && ((position.x - x0) * dx + (position.z - z0) * dz) / (d * d) < 0.35) { fold(); vel.x = vel.z = 0; } // a wall ends it, also one that `aside` moves it off as fast as it comes
     }
     if (!grounded) {
       const y0 = position.y;
-      vel.y -= GRAVITY * dt; position.y += vel.y * dt;
+      if (!wings.on) vel.y -= GRAVITY * dt; position.y += vel.y * dt;
       // sweep the whole fall since the last frame, so a slow frame cannot carry the feet through a landing
       const top = Math.max(y0, position.y);
       const hit = vel.y <= 0 && world.raycast(_o.set(position.x, top + STEP, position.z), DOWN, top - position.y + STEP + 0.05);
-      if (hit) { position.y = level = hit.point.y; vel.y = 0; grounded = true; }
+      if (hit) { position.y = level = hit.point.y; vel.y = 0; grounded = true; if (wings.on) { soft = 0.7; fold(); } wings.landed(); }
       if (position.y < app.bounds.min.y - 60) respawn();
     }
     clock += dt;
@@ -231,11 +258,12 @@ export function createPlayer(app) {
       camera.position.set(position.x, eyeY + bob, position.z);
       camera.lookAt(_a.copy(camera.position).add(look));
     } else {
+      const far = wings.on && !calm ? FAR_BACK : BACK; back = dt > 0 ? back + (far - back) * ease(2.5, dt) : BACK; if (Math.abs(far - back) < 1e-3) back = far;
       const head = _a.set(position.x, eyeY - 0.1, position.z), k = dt > 0 && trail.distanceToSquared(head) < 9 ? 1 : 0;
       trail.x += (head.x - trail.x) * (k ? ease(14, dt) : 1); trail.z += (head.z - trail.z) * (k ? ease(14, dt) : 1); trail.y += (head.y - trail.y) * (k ? ease(grounded ? 9 : 5, dt) : 1);
       if (trail.distanceToSquared(head) < EYE_END ** 2) trail.copy(head);
       const beside = sideFree ? 1 : 0; side = k ? side + (beside - side) * ease(6, dt) : beside; if (Math.abs(beside - side) < 1e-3) side = beside;
-      const sit = share => seat.copy(trail).addScaledVector(right, SHOULDER * clamp((camera.aspect - 0.6) * 2, 0, 1) * share).addScaledVector(look, -BACK);
+      const sit = share => seat.copy(trail).addScaledVector(right, SHOULDER * clamp((camera.aspect - 0.6) * 2, 0, 1) * share).addScaledVector(look, -back);
       wallIn -= dt; sit(side);
       if (!(dt > 0 && wallIn > 0 && head.equals(rayFrom) && seat.equals(rayTo))) { // keep the camera out of walls
         wallIn = WALL_S; rayFrom.copy(head); rayTo.copy(seat);
@@ -245,7 +273,7 @@ export function createPlayer(app) {
       if (!k || goes < 0.3) soon = 1; else if (soonIn <= 0) { soonIn = SOON_EVERY; soon = ahead(head, goes, clamp(turned, -4, 4) * SOON); }
       open = reach(clear, k ? dt : 0, soon);
       camera.position.copy(head).lerp(seat, open); camera.lookAt(_b.copy(camera.position).add(look));
-      figure?.step(dt, { at: _next.set(position.x, eyeY - EYE, position.z), yaw, grounded });
+      figure?.step(dt, { at: _next.set(position.x, eyeY - EYE, position.z), yaw, grounded, glide: wings.on ? { heading: wings.heading, turning: wings.turning, over: under } : null });
       if (figure) figure.solid = solidity(camera.position.distanceTo(head));
     }
   }
@@ -290,7 +318,7 @@ export function createPlayer(app) {
    * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it.
    */
   async function teleport(x, z, y = null, { outside = null, raised = false } = {}) {
-    const my = ++seq; busy = true;
+    const my = ++seq; busy = true; fold(); wings.landed();
     const cancelled = () => my !== seq || app.state.mode !== 'walk';
     /** The tile at (x, z) in and its collision built: false when the walk was cancelled meanwhile. */
     const ready = async () => {
@@ -349,9 +377,9 @@ export function createPlayer(app) {
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */
     cancelMove(n) { if (n === seq) { seq++; busy = false; } },
-    stop() { vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; },
+    stop() { fold(); wings.landed(); vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; },
     refresh() { basis(); if (app.state.mode === 'walk') place(0); },
-    get guide() { return guide; }, set guide(g) { guide = g; if (!g) vel.set(0, 0, 0); },
+    get guide() { return guide; }, set guide(g) { guide = g; if (g) { fold(); wings.landed(); } if (!g) vel.set(0, 0, 0); },
     get yaw() { return yaw; }, set yaw(v) { yaw = v; },
     get pitch() { return pitch; }, set pitch(v) { pitch = v; },
     get grounded() { return grounded; }, get busy() { return busy; },

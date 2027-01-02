@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cellDiceGLSL } from './noise-math.js';
 import { SHAPE, STUB_AT, NOTCH_AT } from './card-art.js';
 import { backPose, backSeen, turnWrist } from './cards-math.js';
+import { walkerFile } from './avatar-math.js';
 
 const FOV = 28, THICK = 0.011; // degrees of the eye that sees the card alone; its thickness, for a card 1 high
 const FLY = 0.45, LEAVE = 0.28; // seconds from its place to the eye, and away
@@ -168,7 +169,7 @@ export function createHeld(app, calm) {
   async function take(id) {
     if (held === id) return; held = id; palm.visible = false; if (state) stir(); // not the hand of another
     try {
-      const got = await fetch(`./models/walkers/hand-${id}.glb`); if (!got.ok) throw new Error(`hand-${id}.glb: ${got.status}`);
+      const got = await fetch(walkerFile(`hand-${id}`)); if (!got.ok) throw new Error(`hand-${id}.glb: ${got.status}`);
       const { scene: root } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (held !== id) return;
       const tips = face.uniforms.tips.value.set(0, 0, 0, 0); root.updateMatrixWorld(true);
       root.traverse(o => {
