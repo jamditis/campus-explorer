@@ -32,10 +32,11 @@ test('parking shows only close up; minimum hides near labels', () => {
 
 test('a name held in the view stands beside the small map, or under it where there is no room', () => {
   const map = { x: 15, y: 23, w: 124, h: 124 }, width = 390;
-  assert.deepEqual(heldIn({ x: 150, y: -90, w: 100, h: 30 }, { width, blocked: [map] }), { x: 150, y: 8 });
-  assert.deepEqual(heldIn({ x: 90, y: -90, w: 100, h: 30 }, { width, blocked: [map] }), { x: 147, y: 8 });
-  assert.deepEqual(heldIn({ x: 90, y: -90, w: 240, h: 30 }, { width, blocked: [map] }), { x: 90, y: 155 });
-  assert.deepEqual(heldIn({ x: 200, y: 300, w: 100, h: 30 }, { width, blocked: [map] }), { x: 200, y: 300 });
+  assert.deepEqual(heldIn({ x: 150, y: -90, w: 100, h: 30 }, { width, height: 844, blocked: [map] }), { x: 150, y: 8 });
+  assert.deepEqual(heldIn({ x: 90, y: -90, w: 100, h: 30 }, { width, height: 844, blocked: [map] }), { x: 147, y: 8 });
+  assert.deepEqual(heldIn({ x: 90, y: -90, w: 240, h: 30 }, { width, height: 844, blocked: [map] }), { x: 90, y: 155 });
+  assert.deepEqual(heldIn({ x: 200, y: 300, w: 100, h: 30 }, { width, height: 844, blocked: [map] }), { x: 200, y: 300 });
+  assert.deepEqual(heldIn({ x: 200, y: 900, w: 100, h: 30 }, { width, height: 844 }), { x: 200, y: 806 });
 });
 
 test('walk mode reaches less far than the air; parking never past the reach', () => {

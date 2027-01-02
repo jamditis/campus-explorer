@@ -101,7 +101,7 @@ body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility
   #menu-main{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:6px 14px}.menu-half{gap:8px}.menu-half+.menu-half{gap:4px}.menu-half:first-child{grid-template-rows:auto 1fr auto}#menu-about{grid-column:1/-1}
   #menu-place button{height:auto;min-height:96px}.menu-head>img{width:36px;height:36px}#menu #do-weather{font-size:13px;gap:4px}
   #menu-figure button{font-size:12px}#menu-tool button{min-height:50px}
-  body[data-mode=fly] #menu-view{display:none}#flight-controls input{height:36px} /* the speed takes its room: Orbit leads to both views from above */
+  body[data-mode=fly] #menu-view{display:none}#flight-controls input{height:30px} /* the speed takes its room: Orbit leads to both views from above */
   #menu:is(.finding,[data-page=way]) #menu-main{grid-template-columns:1fr}
 }
 /* Shut, it stays there as a layer of its own, painted and transparent: painting it costs the graphics chip of a phone two frames, and now no opening waits for that.

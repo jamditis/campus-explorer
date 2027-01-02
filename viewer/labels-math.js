@@ -117,8 +117,8 @@ export function declutter(items, { max = Infinity, pad = 2, blocked = [] } = {})
  * Where a label of w by h stands whose own place { x, y } lies outside the view or under the interface: in the view,
  * beside each `blocked` box where the width has room for it, else below it.
  */
-export function heldIn({ x, y, w, h }, { width, blocked = [], pad = 8 }) {
-  const at = { x: Math.max(pad, Math.min(width - w - pad, x)), y: Math.max(pad, y), w, h };
+export function heldIn({ x, y, w, h }, { width, height, blocked = [], pad = 8 }) {
+  const at = { x: Math.max(pad, Math.min(width - w - pad, x)), y: Math.max(pad, Math.min(height - h - pad, y)), w, h };
   for (const b of [...blocked].sort((a, b) => a.y - b.y)) {
     if (!overlaps(b, at, pad)) continue;
     const beside = Math.max(at.x, b.x + b.w + pad);

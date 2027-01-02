@@ -200,10 +200,10 @@ export function createLabels(app) {
       const here = isOn && onFoot && l.room < 0 && Math.hypot(l.anchor.x - camera.position.x, l.anchor.z - camera.position.z) < (l.place.r ?? 0) + HERE, ahead = v.z <= -camera.near;
       if (!ahead && !here) { hide(l); continue; }
       v.applyMatrix4(camera.projectionMatrix);
-      const sx = ahead ? (v.x + 1) / 2 * width : width / 2, sy = ahead ? (1 - v.y) / 2 * height : 0;
+      const sx = ahead ? (v.x + 1) / 2 * width : width / 2, down = (1 - v.y) / 2 * height, sy = here && (!ahead || down > height) ? 0 : down; // a held name stands at the top, also while its point is still on the ground
       // anchor is the bottom centre of the label (the dot at the foot of the stem)
       let x = sx - l.w / 2, y = sy - l.h; const own = y;
-      if (here) ({ x, y } = heldIn({ x, y, w: l.w, h: l.h }, { width, blocked }));
+      if (here) ({ x, y } = heldIn({ x, y, w: l.w, h: l.h }, { width, height, blocked }));
       l.el.classList.toggle('lbl-held', y !== own || x !== sx - l.w / 2);
       // only whole labels: one cut by the screen edge reads as a different name
       if (x < 0 || x + l.w > width || y < 0 || y + l.h > height) { hide(l); continue; }
@@ -274,7 +274,7 @@ export function createLabels(app) {
   const onClick = () => setTimeout(readBlocked, 50);
   addEventListener('click', onClick, true);
   addEventListener('keyup', onClick, true);
-  const outs = new ResizeObserver(() => { readBlocked(); layout(); }); for (const el of document.querySelectorAll('.out')) outs.observe(el);
+  const outs = new ResizeObserver(() => { readBlocked(); layout(); }); for (const el of document.querySelectorAll('.out, .hud-map')) outs.observe(el);
   readBlocked();
   document.fonts?.ready.then(() => { measure(true); dirty = true; });
 
