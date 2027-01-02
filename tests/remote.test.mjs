@@ -127,7 +127,7 @@ test('after a lost context both builds of each pose that browser timed are timed
 
 test('a browser that is lent opens no port to the network: every listener of its server is on the loopback', async t => {
   const code = JSON.parse(/^const LOOPBACK = (".*");$/m.exec(readFileSync(new URL('../tools/viewer-test/shots-run.mjs', import.meta.url), 'utf8'))[1]), dir = mkdtempSync(join(tmpdir(), 'loopback-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
-  writeFileSync(join(dir, 'cli.js'), `const { createServer } = require('net'), on = []; for (const how of [[0, undefined], [0], [0, '127.0.0.1']]) { const s = createServer(); s.listen(...how, () => { on.push(s.address().address); s.close(); if (on.length === 3) console.log(JSON.stringify([on, process.argv.slice(2)])); }); }`);
+  writeFileSync(join(dir, 'cli.js'), `const { createServer } = require('net'), on = []; for (const how of [[0, undefined], [0], [0, '127.0.0.1'], [0, '0.0.0.0'], ['0'], [{ port: 0 }], []]) { const s = createServer(); s.listen(...how, () => { on.push(s.address().address); s.close(); if (on.length === 7) console.log(JSON.stringify([on, process.argv.slice(2)])); }); }`);
   const r = spawnSync(process.execPath, ['-e', code, join(dir, 'cli.js'), 'run-server', '--host', 'x'], { encoding: 'utf8' });
-  assert.deepEqual(JSON.parse(r.stdout), [['127.0.0.1', '127.0.0.1', '127.0.0.1'], ['run-server', '--host', 'x']], r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), [Array(7).fill('127.0.0.1'), ['run-server', '--host', 'x']], r.stderr);
 });

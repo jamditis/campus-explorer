@@ -12,7 +12,7 @@ import { createInterface } from 'node:readline';
 import { LOST, launch, optionsFor, still, viewTools } from './lib.mjs';
 
 // Starts Playwright's command line so that every port it opens is on this machine's loopback: its tunnel to the script's local servers (exposeNetwork) names no address, and would listen to the whole network
-const LOOPBACK = "const { Server } = require('net'), listen = Server.prototype.listen; Server.prototype.listen = function (port, host, ...rest) { return typeof port === 'number' && typeof host !== 'string' ? listen.call(this, port, '127.0.0.1', ...[host, ...rest].filter(a => a !== undefined)) : listen.call(this, port, host, ...rest); }; require(process.argv[1]);";
+const LOOPBACK = "const { Server } = require('net'), listen = Server.prototype.listen, here = '127.0.0.1'; Server.prototype.listen = function (at, ...rest) { if (typeof at === 'string' && !/^[0-9]+$/.test(at)) return listen.call(this, at, ...rest); if (at && typeof at === 'object') return listen.call(this, at.path ? at : { ...at, host: here }, ...rest); return listen.call(this, { port: Number(typeof at === 'function' ? 0 : at ?? 0), host: here }, ...[at, ...rest].filter(a => typeof a === 'function')); }; require(process.argv[1]);";
 const ipc = Boolean(process.send);
 let ending = false; // a page lost its WebGL context (lostContext): what the rest of the run still says is about a browser that is gone
 const send = (msg, last = false) => ending && !last ? new Promise(() => {}) : new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
