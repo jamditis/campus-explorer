@@ -3,7 +3,7 @@ import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, RUBBLE, flagstonePixels, h
 import { RIB, ribPixels } from './ribs-math.js';
 import { SHINGLE, SIDING, shinglePixels, sidingPixels } from './cladding-math.js';
 import { TERRAZZO, terrazzoPixels } from './terrazzo-math.js';
-import { BOOKS, CARPET, booksPixels, carpetPixels } from './library-math.js';
+import { BOOKS, CARPET, LOOPS, VINYL, booksPixels, carpetPixels, loopsPixels, vinylPixels } from './library-math.js';
 import { slopes, TILE, tileNormals, tilePixels } from './roof-math.js';
 import { reliefPixels } from './relief-math.js';
 import { wavePicture } from './water-math.js';
@@ -29,7 +29,7 @@ export const PICTURES = {
   octagon: inRelief(OCTAGON, octagonPixels), // and so: the court before the Student Center
   terrazzo: inRelief(TERRAZZO, terrazzoPixels), // the polished floors of the college; it asks for no relief
   books: inRelief(BOOKS, booksPixels), // the library's shelves
-  carpet: inRelief(CARPET, carpetPixels),
+  carpet: inRelief(CARPET, carpetPixels), loops: inRelief(LOOPS, loopsPixels), vinyl: inRelief(VINYL, vinylPixels),
   ribbed: inRelief(RIB, ribPixels), // Student Center precast ribs
   siding: inRelief(SIDING, sidingPixels), // the wooden houses of the towns, and their roofs
   shingle: inRelief(SHINGLE, shinglePixels),

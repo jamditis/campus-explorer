@@ -145,8 +145,8 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
 /** Share of the sound that a surface takes, by the words of its material's name; `undefined` (a ray met nothing): all. UNVERIFIED. */
 export function absorption(name) {
   if (name === undefined) return 1;
-  if (/carpet|felt|books|curtain|fabric|ceiling/i.test(name)) return 0.45;
-  return /glass|metal|terrazzo|stone|concrete|pavers|brick/i.test(name) ? 0.04 : 0.1;
+  if (/carpet|loops|felt|books|curtain|fabric|ceiling/i.test(name)) return 0.45;
+  return /glass|metal|terrazzo|vinyl|stone|concrete|pavers|brick/i.test(name) ? 0.04 : 0.1;
 }
 
 /**
