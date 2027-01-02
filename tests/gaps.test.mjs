@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TopIndex } from '../tools/web-export/pave.mjs';
-import { openEdges, gapQuads, WIDE } from '../tools/web-export/gaps.mjs';
+import { openEdges, gapQuads, joined, lips, looks, meetsLook, reaches, risers, WIDE } from '../tools/web-export/gaps.mjs';
 
 /** A flat rectangle as points and triangles, counter-clockwise seen from above. */
 const slab = (x0, y0, x1, y1, z = 0) => ({ P: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], ix: [0, 1, 2, 0, 2, 3] });
@@ -75,5 +75,83 @@ test('gapQuads: one layer wherever the gap lies on the grid', () => {
   for (const y of [5, 5.04, 5.07]) {
     const a = area(run([slab(0, 0, 10, y), slab(0, y + 0.3, 10, 12)]));
     assert.ok(a > 3.9 && a < 4.2, `${a.toFixed(2)} m2 at ${y}`); // 0.3 m and a lap of 5 cm at each side, 10 m long
+  }
+});
+
+/** The fill of the ground's slits over `slabs`, with `wall(x, y)` true where something is built. */
+function seams(slabs, wall = () => false) {
+  const top = new TopIndex(0.05), edges = [];
+  for (const s of slabs) {
+    for (let t = 0; t < s.ix.length; t += 3) top.add(s.P[s.ix[t]], s.P[s.ix[t + 1]], s.P[s.ix[t + 2]]);
+    edges.push(...openEdges(s.P, s.ix));
+  }
+  return gapQuads(edges, top, () => false, { meets: reaches((x, y) => top.all(x, y).map(([z]) => z), wall), least: 0.02, speck: 0.2 });
+}
+const open = (quads, x, y) => { const f = new TopIndex(0.05); for (const [p, q, r, s] of quads) { f.add(p, q, r); f.add(p, r, s); } return f.top(x, y) === null; };
+
+test('reaches: ground runs on to a wall that stands a little off, and to nothing where no wall is', () => {
+  const to = seams([slab(0, 0, 4, 2)], (x, y) => y > 2.3 && y < 2.6);
+  for (let x = 0.1; x < 4; x += 0.2) assert.ok(!open(to, x, 2.15), `open at ${x}`);
+  assert.ok(to.flat().every(p => p[2] < 0 && p[2] > -0.02), 'level, just under the ground it runs on from');
+  assert.equal(seams([slab(0, 0, 4, 2)]).length, 0);
+  assert.equal(seams([slab(0, 0, 4, 2)], (x, y) => y > 2 + WIDE + 0.1).length, 0);
+});
+
+test('reaches: a slope to ground up to a metre off in height, level under ground that is higher still', () => {
+  const near = seams([slab(0, 0, 4, 2), slab(0, 2.3, 4, 5, 0.6)]);
+  assert.ok(near.some(q => Math.max(...q.map(p => p[2])) > 0.5));
+  const far = seams([slab(0, 0, 4, 2), slab(0, 2.3, 4, 5, 3)]);
+  assert.ok(far.length && far.flat().every(p => p[2] < 0 || p[2] > 2.9), 'no face from one to the other');
+});
+
+test('reaches: a floor far below the ground does not count as the fill of a slit at its top', () => {
+  const both = [slab(0, 0, 4, 2, -2), slab(0, 2.3, 4, 5)], wall = (x, y) => y > 1.9 && y < 2.15; // the last step of a stair, over the cellar's floor
+  for (const slabs of [both, [...both].reverse()]) assert.ok(seams(slabs, wall).some(q => q.every(p => p[2] > -0.1)), 'the upper ground runs on to the step');
+});
+
+test('risers: ground that ends over something lower gets a face down to it, unless something upright stands there', () => {
+  const { P, ix } = slab(0, 0, 4, 2), edges = openEdges(P, ix), low = (x, y) => (y > 2 ? -0.4 : null), faces = joined(risers(edges, low, () => false));
+  assert.equal(faces.length, 1);
+  const [a, c, d, b] = faces[0];
+  assert.ok([a, b, c, d].every(p => p[1] === 2) && a[2] === 0 && b[2] === 0 && c[2] < -0.4 && d[2] < -0.4);
+  const u = c.map((v, k) => v - a[k]), v = d.map((w, k) => w - a[k]);
+  assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'it faces away from the ground, to the north');
+  risers(edges, low, (p, q) => { assert.ok(p[1] > 2 && q[1] < 2 && p[2] === -0.2 && q[2] === -0.2); return true; });
+  assert.equal(risers(edges, low, () => true).length, 0);
+  const part = joined(risers(edges, (x, y) => (y > 2 ? (x > 1.33 ? 0 : -0.4) : null), () => false)); // from 1.33 on something level lies there
+  assert.equal(part.length, 1);
+  assert.ok(Math.abs(Math.max(...part[0].map(p => p[0])) - 1.33) < 0.011, 'the face ends where the other surface starts');
+  assert.equal(risers(edges, (x, y) => (y > 2.05 ? -0.4 : undefined), () => false).length > 0, true, 'a wall that starts 5 cm off');
+  assert.equal(risers(edges, (x, y) => (y > 2 ? -0.01 : null), () => false).length, 0);
+});
+
+test('joined: pieces in one plane become one, a bend stays', () => {
+  const strip = (x, z = 0) => [[x, 0, z], [x, 1, z], [x + 1, 1, z], [x + 1, 0, z]];
+  assert.deepEqual(joined([strip(0), strip(1), strip(2)]), [[[0, 0, 0], [0, 1, 0], [3, 1, 0], [3, 0, 0]]]);
+  assert.equal(joined([strip(0), strip(2)]).length, 2);
+  const up = [[1, 0, 0], [1, 1, 0], [2, 1, 0.1], [2, 0, 0.1]];
+  assert.equal(joined([strip(0), up]).length, 2);
+});
+
+test('lips: the higher of two sheets that meet in plan gets a face down past the lower one', () => {
+  const both = [slab(0, 0, 4, 2, 0.04), slab(0, 2, 4, 5)], edges = both.flatMap(s => openEdges(s.P, s.ix)), out = lips(edges);
+  assert.equal(out.length, 1);
+  const [a, low, under, b] = out[0];
+  assert.ok(a[1] === 2 && b[1] === 2 && a[2] === 0.04 && low[2] < 0);
+  const u = low.map((v, k) => v - a[k]), v = under.map((w, k) => w - a[k]);
+  assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'it faces the lower sheet, to the north');
+  const part = lips([slab(0, 0, 4, 2, 0.04), slab(1, 2, 2.5, 5)].flatMap(s => openEdges(s.P, s.ix)));
+  assert.deepEqual(part.map(q => [q[0][0], q[3][0]].sort()), [[1, 2.5]], 'only where the lower sheet lies');
+  assert.equal(lips([slab(0, 0, 4, 2), slab(0, 2, 4, 5)].flatMap(s => openEdges(s.P, s.ix))).length, 0);
+  assert.equal(lips([slab(0, 0, 4, 2, 0.04), slab(0, 2.5, 4, 5)].flatMap(s => openEdges(s.P, s.ix))).length, 0);
+});
+
+test('looks: from 3 m on both sides of an open place, each through it', () => {
+  const all = looks(1, 2, 3, 0, 1);
+  assert.equal(all.length, 10);
+  for (const r of all) {
+    r.from.forEach((v, k) => assert.ok(Math.abs(v + r.dir[k] - [1, 2, 3][k]) < 1e-9));
+    assert.ok(Math.abs(meetsLook(r, [-9, -9, 3], [11, -9, 3], [1, 20, 3]) - 1) < 1e-9);
+    assert.equal(meetsLook(r, [50, 50, 3], [51, 50, 3], [50, 51, 3]), null);
   }
 });
