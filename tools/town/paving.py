@@ -81,6 +81,7 @@ def field(g, spare=0.0):
 
 
 TRACKS, TIRE = (1.0, 2.6), 0.45  # metres from a street's line to where the wheels of its lane go
+LINE = 0.4  # metres: paint that is thinner is a line, no bar of a crossing (these are 0.5 or more)
 
 
 def rolled(lines):
@@ -93,6 +94,8 @@ def rolled(lines):
         if not lines or not 0.9 < face.area < 2.2:
             return 0.0
         c, across = face.centroid, props.thin(face)
+        if face.area / length(face) < LINE:
+            return 0.0  # a piece of a line across the street, no bar
         line = lines[tree.nearest(c)]
         s = line.project(c)
         a, b = line.interpolate(max(s - 1, 0)), line.interpolate(s + 1)

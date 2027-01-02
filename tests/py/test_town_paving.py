@@ -197,6 +197,7 @@ class Rolled(unittest.TestCase):
         self.assertGreater(min(bars[1], bars[3]), 0.9)
         self.assertLess(max(bars[0], bars[2], bars[4]), 0.1)
         self.assertEqual(at(box(0.2, -0.2, 3.4, 0.2)), 0.0)  # a line to stop at
+        self.assertEqual(at(box(0.85, -2.5, 1.15, 2.5)), 0.0)  # thin: a walk's line, no bar
         self.assertEqual(paving.rolled([])(box(0, 0, 0.5, 3)), 0.0)
 
     def test_worn_paint_says_so_in_its_points(self):

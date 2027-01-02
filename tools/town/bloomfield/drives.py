@@ -108,6 +108,11 @@ WAYS = [
 ]
 COURT = [(-190.8, -394.5), (-194.1, -383.1), (-193.2, -381.0), (-180.4, -377.0), (-128.6, -360.0),
          (-116.4, -364.0), (-114.5, -372.4), (-189.0, -396.0)]  # fmt: skip
+# the small raised island in the mouth of Lackawanna Place, with the STOP sign on it (frames of July
+# 2018, the aerial of 2020 for the place; its exact outline is UNVERIFIED), and the walk that the
+# survey has as bars there and the frames as two lines: the four corners of its strip
+ISLAND = [(-215.0, -322.5), (-211.5, -320.8), (-210.9, -321.4), (-213.9, -324.7), (-215.0, -324.1)]
+MOUTH = [(-224.6, -325.2), (-206.9, -323.1), (-206.5, -326.1), (-223.9, -328.2)]
 OVERCAST = ("corner house", "south of the church", "flats", "round the tree", "before the barn",
             "LOT")  # fmt: skip
 DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
@@ -128,6 +133,21 @@ def lanes():
     """The drives of this file as one shape."""
     bent = [eased(line).buffer(w / 2, cap_style="flat") for line, w in BENT.values()]
     return unary_union([*(Polygon(r).buffer(0) for r in DRIVES.values()), *bent])
+
+
+def mouth(d):
+    """The ISLAND, and two white lines in place of the bars of the walk that leads over it."""
+    strip, isle = Polygon(MOUTH), Polygon(ISLAND).buffer(-0.3).buffer(0.3)
+    street = d["road"] | d["white"] | d["yellow"]
+    (ax, ay), (bx, by), (cx, cy), (ex, ey) = MOUTH
+    lines = [LineString(q).buffer(0.15, cap_style="flat") for q in
+             (((ax, ay), (bx, by)), ((ex, ey), (cx, cy)))]  # fmt: skip
+    lines = unary_union(lines).intersection(street).difference(isle.buffer(0.2))
+    d["white"] = d["white"].difference(strip.buffer(0.4) | isle) | lines
+    d["yellow"] = d["yellow"].difference(isle)
+    d["road"] = street.difference(d["white"] | d["yellow"] | isle)
+    d["pave"] = d["pave"] | isle
+    return d
 
 
 def ways(d):
@@ -175,7 +195,7 @@ def redraw(d):
         ]
     ).intersection(d["lawn"])
     d["pave"], d["lawn"] = d["pave"] | apron, d["lawn"].difference(apron)
-    return ways(d)
+    return ways(mouth(d))
 
 
 def drawn():
