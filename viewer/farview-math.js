@@ -165,7 +165,7 @@ export function crownShare(cover, n, detail) {
  * The share of a wood's crowns that an eye sees: from straight above the map's `cover`, and the flatter the look, the more they close before the ground
  * between them (a line of sight crosses a crown layer about as high as a crown is wide, so the gaps left are (1 - cover) to the number of crowns on its way).
  * `flat`: metres along the ground for each metre down, counted up to FAR_CLOSE.most. `glow`: how little of the lean away from the sun (FAR_LEAN) crowns
- * take, for leaves let the sun through. Both numbers are UNVERIFIED: set by eye beside the trees that are drawn.
+ * take, for leaves let the sun through, and `sun`: how far they lean toward it instead, so a low sun behind them still lights them. The numbers are UNVERIFIED: set by eye beside the trees that are drawn.
  */
-export const FAR_CLOSE = { most: 4, glow: 0.8 };
+export const FAR_CLOSE = { most: 4, glow: 0.8, sun: 0.25 };
 export const crownsSeen = (cover, flat) => 1 - (1 - cover) ** (1 + Math.min(FAR_CLOSE.most, Math.max(0, flat)));
