@@ -6,6 +6,7 @@ import { markerAt } from './nav-math.js';
 
 const NEAR_M = 9;   // this near the marker goes: the door, the stairs, are in front of the walker
 const UP_M = 3.2;   // over the ground
+const NAME_PX = 54; // the name and the distance stand this high over the foot
 
 export function createMarker(app) {
   const root = document.createElement('div'); root.className = 'nav-marker'; root.hidden = true; root.setAttribute('aria-hidden', 'true');
@@ -14,11 +15,13 @@ export function createMarker(app) {
   const name = root.querySelector('.nav-marker-name'), far = root.querySelector('.nav-marker-far');
   const v = new THREE.Vector3(), ahead = new THREE.Vector3();
   let shown = '', room = { left: 28, right: 28 }, looked = -Infinity;
-  /** How much of each side the open cards take (the search on the left). */
-  function sides(w) {
+  /** How much of each side the open cards take: the search on the left, and what stands at the top with the small map under it. */
+  function sides(w, h) {
     const now = performance.now(); if (now - looked < 500) return; looked = now;
     const wide = w > 700, reach = (sel, f) => { const el = document.querySelector(sel), r = el?.getBoundingClientRect(); return wide && r?.width ? f(r) + 28 : 28; };
-    room = { left: reach('#top', r => r.right), right: 28 };
+    const high = [...document.querySelectorAll('.out-top>:not([hidden]),.hud-map,.hud-map-close')].map(el => el.getBoundingClientRect()).filter(r => r.height && r.top < h / 2);
+    const under = near => Math.max(120, ...high.filter(near).map(r => r.bottom + NAME_PX));
+    room = { left: reach('#top', r => r.right), right: 28, topLeft: under(r => r.left < 200), topRight: under(r => r.right > w - 200) };
   }
 
   /** Stand at (x, y, z) with its name and how far it is; `metres` from the walker, over the ground. */
@@ -26,7 +29,7 @@ export function createMarker(app) {
     const on = metres > NEAR_M; root.hidden = !on; if (!on) return;
     const { camera } = app, w = root.parentElement.clientWidth || innerWidth, h = root.parentElement.clientHeight || innerHeight;
     v.set(x, y + UP_M, z); camera.getWorldDirection(ahead);
-    sides(w);
+    sides(w, h);
     const behind = ahead.dot(v.clone().sub(camera.position)) <= 0.1;
     v.project(camera);
     const at = markerAt(v.x, v.y, behind, w, h, room);
