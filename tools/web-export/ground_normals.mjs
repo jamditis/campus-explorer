@@ -23,6 +23,7 @@ if (!dir) { console.error('usage: node ground_normals.mjs MODELS_DIR'); process.
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const isGround = groundTest(JSON.parse(readFileSync(new URL('../../blender/scripted/ground_patterns.json', import.meta.url), 'utf8')));
+const SCRIPTED = /^SW_ground_/; // the scripted ground by its name: 'tree' of not_ground also matches its street meshes
 const PLANT = 0.7; // soft ground whose middle triangle stands steeper than this is a plant (grass blades)
 const WIDE = /^(context|skirt)\.glb$/; // the wide LiDAR terrain: rough, mostly under the campus's own ground: no seam is looked for in it, and the skirt is left as it is
 
@@ -38,7 +39,7 @@ function surface(mesh, w) {
     const ups = [];
     for (let t = 0; t < ix.length; t += 3) ups.push(upness(Q[ix[t]], Q[ix[t + 1]], Q[ix[t + 2]]));
     if (what === 'soft' && ups.sort((a, b) => a - b)[ups.length >> 1] < PLANT) continue;
-    parts.push({ prim, off: P.length, n: Q.length, t0: tris.length, t1: tris.length + ix.length, own: isGround(mesh.getName(), mat?.getName() ?? '') });
+    parts.push({ prim, off: P.length, n: Q.length, t0: tris.length, t1: tris.length + ix.length, own: SCRIPTED.test(mesh.getName()) || isGround(mesh.getName(), mat?.getName() ?? '') });
     for (const i of ix) tris.push(P.length + i);
     Q.forEach((p, i) => {
       const v = toModel(turn, nor.getElement(i, e)), l = Math.hypot(...v) || 1;

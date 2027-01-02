@@ -23,7 +23,7 @@ test('the face under a long seam is lit as the ground, also far from its ends an
     const acc = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
     const prim = doc.createPrimitive().setMaterial(doc.createMaterial('SW_asphalt').setExtras({ cat: 'asphalt' })).setIndices(acc('SCALAR', new Uint16Array(ix)))
       .setAttribute('POSITION', acc('VEC3', up(points))).setAttribute('NORMAL', acc('VEC3', up(normals)));
-    doc.createScene().addChild(doc.createNode('ground').setMesh(doc.createMesh(`SW_ground_${name}_asphalt`).addPrimitive(prim)));
+    doc.createScene().addChild(doc.createNode('ground').setMesh(doc.createMesh(`SW_ground_streets_${name}_asphalt`).addPrimitive(prim)));
     await io.write(join(dir, `${name}.glb`), doc);
   };
   // south: one 24 m long piece with the face that hangs from its north edge; north: small pieces from x = 4 to 20 only
