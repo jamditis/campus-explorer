@@ -655,7 +655,7 @@ function run(now, woken) {
   clampView();
   holdOverGround();
   const want = lens ?? FOV[mode];
-  if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
+  if (fov !== want) { fov = Math.abs(fov - want) > 0.05 ? fov + (want - fov) * (1 - Math.exp(-dt * 6)) : want; camera.fov = fov; camera.updateProjectionMatrix(); } // it ends at `want`, so that a view at rest is the same whatever its frames took (#938)
   const changed = cameraChanged();
   if (changed) { lastMove = now; app.emit('camera'); }
   // the sway clock runs with every drawn frame (the skyline's red lights pulse with it too); in a storm a slow idle
