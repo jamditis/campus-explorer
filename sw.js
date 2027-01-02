@@ -51,35 +51,38 @@ const placeOf = (file, hash) => `${scope.href}${file}?hash=${hash}`;
 const stored = async key => (await caches.match(key, { cacheName: META }))?.json();
 let shown, asking = null; // shown: the list of the page that opened last; null for one that came without it (a first visit, a checkout without the site build)
 const listShown = async () => (shown !== undefined ? shown : await (asking ??= stored(SHOWN_KEY).then(list => { if (shown === undefined) shown = list ?? null; return shown; })));
-/** The newest release: { list, page }. It fails without a network, and when the page and the list are not of one release (a release half way out). */
-async function newest() {
-  const ask = file => fetch(new Request(scope.href + file, { cache: 'no-cache' })), [page, answer] = await Promise.all([ask(''), ask(LIST)]);
-  if (answer.status === 404) return { list: null, page }; // a checkout
-  if (!page.ok || !answer.ok) throw new Error(`no release: ${page.status} ${answer.status}`);
-  const [body, list] = await Promise.all([page.arrayBuffer(), answer.json()]);
-  if (await hashOf(body) !== list['index.html']) throw new Error('index.html is not of this release');
-  return { list, page: new Response(body, { headers: page.headers }) };
+// for some seconds after a release the server gives files of the one before beside new ones (seen on January 2, 2027; 11 s later all were new): ask again until they fit
+const AGAIN_MS = 1000, TRIES = 5;
+async function fitting(get) {
+  for (let n = 1; ; n++) { const got = await get(); if (got) return got; if (n === TRIES) throw new Error('a release half way out'); await new Promise(done => setTimeout(done, AGAIN_MS)); }
 }
+const ask = (file, how) => fetch(new Request(scope.href + file, { cache: 'no-cache', ...how })); // the browser may hold that of an earlier release
+/** The newest release: { list, page }, page as { body, headers }. It fails without a network, and when the page and the list do not get to be of one release. */
+const newest = () => fitting(async () => {
+  const [page, answer] = await Promise.all([ask(''), ask(LIST)]), body = await page.arrayBuffer();
+  if (answer.status === 404) return { list: null, page: { body, headers: page.headers } }; // a checkout
+  if (!page.ok || !answer.ok) throw new Error(`no release: ${page.status} ${answer.status}`);
+  const list = await answer.json(); return await hashOf(body) === list['index.html'] && { list, page: { body, headers: page.headers } };
+});
+const answerOf = ({ body, headers }) => new Response(body, { headers });
 async function openPage(e) {
   const show = list => { shown = list; e.waitUntil(write(async () => (await caches.open(META)).put(SHOWN_KEY, new Response(JSON.stringify(list)))).catch(() => {})); };
   const net = newest().catch(() => null), whole = await stored(WHOLE_KEY);
   const kept = whole && await caches.match(placeOf('index.html', whole['index.html']), { cacheName: SHELL });
   const now = await (kept ? Promise.race([net, new Promise(done => setTimeout(done, ANSWER_MS))]) : net);
-  if (now) { show(now.list); return now.page; }
+  if (now) { show(now.list); return answerOf(now.page); }
   if (kept) { show(whole); return kept; }
   show(null); return fetch(e.request);
 }
-/** `res` into the store, when it is what the list says. */
-async function keepFile(file, hash, res) {
-  const body = await res.arrayBuffer(); if (await hashOf(body) !== hash) throw new Error(`${file} is not of this release`);
-  await write(async () => (await caches.open(SHELL)).put(placeOf(file, hash), new Response(body, { headers: res.headers })));
-}
+/** A file of a release from the network, as { body, headers }. It fails when what comes stays another: a newer release has it. */
+const bring = (file, hash, how) => fitting(async () => { const res = await ask(file, how), body = await res.arrayBuffer(); return res.status === 200 && await hashOf(body) === hash && { body, headers: res.headers }; });
+const keepFile = (file, hash, came) => write(async () => (await caches.open(SHELL)).put(placeOf(file, hash), answerOf(came)));
 async function fileOf(e, file) {
   const hash = (await listShown())?.[file]; if (!hash) return fetch(e.request);
   const hit = await caches.match(placeOf(file, hash), { cacheName: SHELL }); if (hit) return hit;
-  const res = await fetch(new Request(e.request, { cache: 'no-cache' })); // the browser may hold that of an earlier release
-  if (res.status === 200) e.waitUntil(keepFile(file, hash, res.clone()).catch(() => {}));
-  return res;
+  const came = await bring(file, hash).catch(() => null); if (!came) return fetch(e.request); // its file may still do
+  e.waitUntil(keepFile(file, hash, came).catch(() => {}));
+  return answerOf(came);
 }
 /** The whole newest release on this device, six files at a time; then those of earlier ones go, but not what the page in view is of. What came stays when one fails: the next visit goes on from there. */
 let keeping = null;
@@ -87,7 +90,7 @@ const keepRelease = () => (keeping ??= bringRelease().finally(() => { keeping = 
 async function bringRelease() {
   const { list, page } = await newest(); if (!list || stopped()) return;
   const cache = await caches.open(SHELL), here = new Set((await cache.keys()).map(r => r.url)), all = Object.entries(list), left = all.filter(([file, hash]) => !here.has(placeOf(file, hash)));
-  const lane = async () => { for (let next; (next = left.pop()) && !stopped();) { const [file, hash] = next, res = file === 'index.html' ? page : await fetch(new Request(scope.href + file, { cache: 'no-cache', priority: 'low' })); if (!res.ok) throw new Error(`${file}: ${res.status}`); await keepFile(file, hash, res); } };
+  const lane = async () => { for (let next; (next = left.pop()) && !stopped();) { const [file, hash] = next; await keepFile(file, hash, file === 'index.html' ? page : await bring(file, hash, { priority: 'low' })); } };
   await Promise.all(Array.from({ length: 6 }, lane)); if (stopped()) return;
   await write(async () => (await caches.open(META)).put(WHOLE_KEY, new Response(JSON.stringify(list))));
   const wanted = new Set([list, await listShown() ?? {}].flatMap(l => Object.entries(l)).map(([file, hash]) => placeOf(file, hash)));
