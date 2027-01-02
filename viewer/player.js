@@ -17,6 +17,7 @@ const WAYS_MS = 2; // of a frame for the look for a way out of a pocket
 // Easing out never quite arrives. With nothing pushed, a flight or a walk slower than this (m/s) has ended, and so has the
 // eye's way up a step (m): the rest moves the picture less than anyone can see, and each of its frames would be drawn.
 const FLY_END = 0.05, WALK_END = 0.01, EYE_END = 2e-4;
+const RISE = 0.4, FLY_BACK = 5.2, HOVER_S = 3; // the share of the flight's speed that the buttons for up and down have: the ground stays in sight
 const SPAN = 0.95, FAR_BACK = 5.2; // m: half the open wings with room to spare, and how far behind a glider the camera is
 const WALL_S = 0.25; // seconds between two looks for a wall behind a walker who stands: a tile with one may have come in
 const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
@@ -47,7 +48,7 @@ export function createPlayer(app) {
   const TRUNK = 0.6, grove = { x: Infinity, z: 0, t: 0, list: [], stems: [] }, BODY = { radius: RADIUS, height: HEIGHT }; // m from a trunk's middle that the camera keeps
   const BACK = 3.6, SHOULDER = 0.45; let back = BACK; const trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
   const reach = createReach(); let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
-  const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0; // s that the camera looks ahead, and how often
+  const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0, pitchWas = 0, hover = 0, tilt = 0; // s that the camera looks ahead, and how often
 
   function basis() {
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(-fwd.z, 0, fwd.x);
@@ -65,7 +66,7 @@ export function createPlayer(app) {
   function fly(dt, intent) {
     if (intent.zoom) { flySpeed = THREE.MathUtils.clamp(flySpeed * Math.pow(1.12, intent.zoom), 2, 400); app.emit('player:speed', { speed: flySpeed }); }
     _want.set(0, 0, 0).addScaledVector(look, intent.moveZ).addScaledVector(right, intent.moveX);
-    _want.y += intent.rise;
+    _want.y += intent.rise * RISE;
     if (_want.lengthSq() > 1) _want.normalize();
     _want.multiplyScalar(flySpeed * (intent.run ? 3 : 1));
     flyVel.lerp(_want, 1 - Math.exp(-dt * 8)); // ease in and out instead of stopping dead
@@ -74,6 +75,15 @@ export function createPlayer(app) {
     if (app.limit) Object.assign(flyVel, limitVelocity(camera.position, flyVel, app.limit));
     camera.position.addScaledVector(flyVel, dt);
     camera.lookAt(_a.copy(camera.position).add(look));
+  }
+  /** The character of third person flies ahead of the camera, on open wings: after app.js has held the camera over the land. It rests with the view: after HOVER_S without a movement it keeps its pose. */
+  function soars(dt) {
+    if (app.state.view !== 'third' || !figure) return;
+    const turned = dt > 0 ? half(yaw - yawWas) / dt : 0; yawWas = yaw;
+    hover = turned || pitch !== pitchWas || flyVel.lengthSq() ? 0 : hover + dt; pitchWas = pitch; if (hover > HOVER_S) return;
+    tilt += (turned - tilt) * ease(5, dt);
+    figure.step(dt, { at: _next.copy(camera.position).addScaledVector(look, FLY_BACK).setY(camera.position.y + look.y * FLY_BACK - EYE), yaw, grounded: false, glide: { heading: yaw, turning: clamp(tilt, -1.2, 1.2), over: Infinity } });
+    figure.solid = 1;
   }
 
   /** Whether the body at (x, y, z) stands in a wall. */
@@ -391,15 +401,17 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, bringHere: (x, z, look) => telling(false, still => bring(x, z, look, still)), sayMissing, settle, respawn, lookFromCamera, faceToward,
+    position, step, soars, teleport, bringHere: (x, z, look) => telling(false, still => bring(x, z, look, still)), sayMissing, settle, respawn, lookFromCamera, faceToward,
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */
     cancelMove(n) { if (n === seq) { seq++; busy = false; hush(); } },
-    stop() { fold(); wings.landed(); vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; hush(); },
-    refresh() { basis(); if (app.state.mode === 'walk') place(0); },
+    stop() { hover = 0; fold(); wings.landed(); vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; hush(); },
+    refresh() { hover = 0; basis(); if (app.state.mode === 'walk') place(0); },
     get guide() { return guide; }, set guide(g) { guide = g; if (g) { fold(); wings.landed(); } if (!g) vel.set(0, 0, 0); },
     get yaw() { return yaw; }, set yaw(v) { yaw = v; },
+    /** How far below the camera (m) the character of a flight is, for a view that looks down. */
+    get ahead() { return app.state.view === 'third' && figure ? Math.max(0, -look.y) * FLY_BACK : 0; },
     get pitch() { return pitch; }, set pitch(v) { pitch = v; },
     get grounded() { return grounded; }, get busy() { return busy; },
     /** False from a mode change until the walker stands on the ground: `position` is not valid yet. */

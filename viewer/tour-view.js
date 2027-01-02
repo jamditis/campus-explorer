@@ -15,17 +15,25 @@ const WALL_M = 3; // metres over the ground: a building, no step or car
 const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
 
 // Stops whose own spot shows more than the rule finds, chosen by looking: `at`, what the camera turns round; the `side` it stands on in the middle of its turn
-// (degrees from north), its `rise` (degrees) and how `far` off (m). `upright`: in an upright picture only
+// (degrees from north), its `rise` (degrees) and how `far` off (m)
 export const SPOTS = {
   'Bloomfield station': { at: [-212, 46, 7465], side: 74, rise: 20, far: 34 }, // before the garage, over the street
   'Six Points': { at: [-21, 41, 7395], side: 218, rise: 24, far: 58 }, // over the roofs that a lower camera flies through on its way
-  'Bloomfield Municipal Building': { at: [156, 45, 7590], side: 318, rise: 18, far: 58, upright: true }, // past the corner of the post office
+  'Seibert Hall': { at: [72, 46, 7188.8], side: 235, rise: 25, far: 60 }, // the whole house with both doors, past the trees before its front
   'Bloomfield Public Library': { at: [-44.3, 43.5, 7040.2], side: 98, rise: 12, far: 14 }, // on the plaza, before its trees
   'Bloomfield Town Green': { at: [49, 43, 7010], side: 50, rise: 9, far: 70 }, // from over the street beside it, where no crown is close
   'Bloomfield High School': { at: [6, 51, 6738], side: 90, rise: 15, far: 76 }, // its front with the name, from before the church
   'Red Hawk Deck': { at: [-286.4, 134, 8.3], side: 204, rise: 22, far: 114 }, // as the rule finds it: the first stop, and working it out kept the camera waiting for 3 to 7 s
   'Memorial Auditorium': { at: [64.3, 149, -101.1], side: 305, rise: 18, far: 82 }, // its round front, over the lawn
   'NJ Transit Deck': { at: [-44, 116, -1054], side: 5, rise: 12, far: 95 }, // the clock tower, the station and the tracks with it, from over the platform
+};
+// The same for an upright picture, as on a phone, which cuts the sides: the entrance stays in it during the whole turn
+export const UPRIGHT_SPOTS = {
+  'Alexander Kasser Theater': { at: [-216, 134, 27], side: 104, rise: 17, far: 100 }, // with its whole name
+  'Memorial Auditorium': { at: [60, 147, -95], side: 312, rise: 16, far: 95 },
+  'Montclair State University Ice Arena': { at: [-102.5, 114, -642.5], side: 205, rise: 14, far: 85 }, // less of its white roof
+  'Bloomfield Municipal Building': { at: [156, 45, 7590], side: 318, rise: 18, far: 58 }, // past the corner of the post office
+  'Bloomfield High School': { at: [-12, 50, 6713], side: 93, rise: 16, far: 125 }, // the old building with its steps
 };
 
 /** The side a place shows to its street, degrees from north: to `foot`, the point of the street before it, or to where its mapped entrances lie. Null when nothing says so. */
@@ -66,8 +74,8 @@ function treeAt(trees, p, dir) {
  * It is worked out in pieces, so that the page goes on.
  */
 export async function frameStop(app, place, sweep = 0) {
-  const { world, limit } = app, { r = 20, foot } = place, spot = SPOTS[place.name]; let { x, z } = place; // x, z: what the camera turns round
-  if (spot && !(spot.upright && app.camera.aspect >= 1)) {
+  const { world, limit } = app, { r = 20, foot } = place, spot = (app.camera?.aspect < 1 && UPRIGHT_SPOTS[place.name]) || SPOTS[place.name]; let { x, z } = place; // x, z: what the camera turns round
+  if (spot) {
     const target = new THREE.Vector3(...spot.at), flat = spot.far * Math.cos(spot.rise * DEG), b = (spot.side + sweep / 2) * DEG;
     return { position: new THREE.Vector3(target.x + Math.sin(b) * flat, target.y + spot.far * Math.sin(spot.rise * DEG), target.z - Math.cos(b) * flat), target };
   }
