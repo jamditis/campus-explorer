@@ -165,7 +165,7 @@ test('a shot goes on, slower and slower, while the next one is not ready, and ta
   is = true; const ready = now; await to(() => a.cinema.phase !== 'playing'); assert.ok(now - ready < 6000, `${now - ready}`);
 });
 test('the first shot of the next programme is known before the last shot of this one plays', async () => {
-  const a = campus(); a.cinema.start({ programme: 'fog' }); await a.micro(); const last = a.cinema.rows.length; let rows = 0, row = null, seen = null;
+  const a = campus({ draw: 3 }); a.cinema.start({ programme: 'fog' }); await a.micro(); const last = a.cinema.rows.length; let rows = 0, row = null, seen = null;
   for (let i = 0; i < 20000 && rows <= last; i++, await a.step()) if (a.cinema.phase === 'playing' && a.cinema.row !== row) { row = a.cinema.row; if (++rows === last) seen = a.world.seen.at(-1).views[5].position; }
   assert.ok(seen); assert.deepEqual([0, 2].map(k => a.world.seen.at(-1).views[0].position[k]), [seen[0], seen[2]]);
 });

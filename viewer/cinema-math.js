@@ -37,7 +37,6 @@ const MOVES = {
   orbit: (r, u) => ({ seconds: 26, radius: Math.min(220, Math.max(80, r * 2.4 + 30)), high: 0.5 + 0.2 * u, sweep: 56, shrink: 0.12, drop: 0.12 }),
   rise: (r, u) => ({ seconds: 24, radius: r * 1.5 + 40, high: 0.55, sweep: 14 + 16 * u, shrink: -1.1, drop: -1.7 }),
   dive: (r, u) => ({ seconds: 24, radius: r * 3 + 120, high: 0.75, sweep: 20 + 20 * u, shrink: 0.5, drop: 0.55 }),
-  plan: (r, u) => ({ seconds: 22, radius: 22, high: Math.max(110, r * 3) / 22, sweep: 50 + 20 * u, shrink: 0.2, drop: 0.3 }),
 };
 /** A move round a place: one of MOVES, the others its alternates, should something stand in its way. */
 export function moveFor(place, rng = Math.random, { morning = false } = {}) {
@@ -272,7 +271,7 @@ export const viewsOf = (shot, { aspect, floor = 0, later = 0 }) => pathOf({ ...s
 export function spotsOf(shot) {
   if (shot.kind === 'keys') {
     const xz = p => [p[0], p[2]];
-    return [...[0, 0.5, 1].map(k => xz(shotPose(shot, k * shot.seconds).position)), xz(shot.look[0]), xz(shot.look.at(-1))];
+    return [...[0, 0.5, 1].map(k => xz(shotPose(shot, k * shot.seconds).position)), ...[0, 1].map(k => xz(shotPose(shot, k * shot.seconds).target))];
   }
   if (shot.kind === 'arc') return [[shot.cx, shot.cz], ...[0, 0.5, 1].map(k => { const a = shot.a0 + shot.sweep * k; return [shot.cx + Math.sin(a) * shot.radius, shot.cz + Math.cos(a) * shot.radius]; })];
   const subject = [shot.subject.x, shot.subject.z];

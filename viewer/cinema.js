@@ -61,6 +61,14 @@ export function createCinema(app) {
     seen.splice(0, seen.length - SEEN); played.splice(0, played.length - PLAYED);
     try { localStorage.setItem(STORE, JSON.stringify({ seen, played })); } catch { /* private mode */ }
   }
+  // who flies through a shot with `fly` (flier.js): a promise of it, by another address after a failure; and whether the visitor is on open wings now
+  let flier = null, flew = null, flierFails = 0, gliding = false;
+  app.on('glide', ({ on }) => { gliding = on; });
+  /** It is ready to fly. False when its file does not come: then its shot is skipped. */
+  async function brings() {
+    flew ??= (flierFails ? import(`./flier.js?${flierFails}`) : import('./flier.js')).then(m => (flier = m.createFlier(app)));
+    try { await (await flew).bring(); return true; } catch (e) { console.warn('film:', e); if (!flier) { flew = null; flierFails++; } return false; }
+  }
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
   for (const e of ['tile', 'level', 'scene:complete', 'ground']) app.on(e, () => { came++; });
   let sun = null, gaveUp = false, moveFrom = null, polar = controls.maxPolarAngle, graph = null, wanted = null, place = MONTCLAIR;
@@ -372,6 +380,7 @@ export function createCinema(app) {
         // the camera goes to the shot behind the frozen frame: a phone keeps the tiles near the orbit target, and those asked for below
         c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate(); expect(c, next);
         const missing = await tilesOf(c, my); if (my !== token) return null;
+        if (c.fly && !await brings()) { skip(c, 'nobody to fly'); continue; } if (my !== token) return null;
         // the candidates on an interior's storey all stand in one building: without its tile none of them can play
         if (missing) { skip(c, 'tiles not in'); if (s.kind === 'inside') break; continue; }
         if (c === made && c.kind !== 'keys') { /* getReady has checked it */ } else if (c.kind !== 'keys') { // the library's own shots are checked in CI: no collision is built for them
@@ -381,7 +390,7 @@ export function createCinema(app) {
         } else if (!c.far && app.world.profile !== 'lite' && app.look.quality !== 'low') { // but the grass stands only on built ground (scenery.js checkGrass)
           for (const k of [0, 0.5, 1]) { const [x, , z] = poseAt(c, k * c.seconds).position; await app.world.warm(x, z, 15); if (my !== token) return null; }
         }
-        stage(r, c); apply(poseAt(c, 0, calm)); app.refreshView();
+        stage(r, c); flier?.hide(); if (c.fly) flier.show(c, calm ? (c.still ?? 0.5) * c.seconds : 0); apply(poseAt(c, 0, calm)); app.refreshView();
         await compileNew(); if (my !== token) return null; // no longer than compile.js COMPILE_LIMIT
         const until = performance.now() + LOAD_WAIT_MS; // the rain's and the snow's own file, once a page
         while (app.weather?.ready === false && performance.now() < until) { await sleep(50); if (my !== token) return null; }
@@ -437,6 +446,7 @@ export function createCinema(app) {
       for (const q of inside ? await roomy(list, over) : list) {
         if (!inside) await comes(q);
         if (over()) return null;
+        if (q.fly && !await brings()) { skip(q, 'nobody to fly'); return null; }
         if (q.kind === 'keys') return q; // the library's own shots are checked in CI
         for (const e of areas(q)) { await app.world.warm(e.x, e.z, e.r); if (over()) return null; }
         const why = settle(q); if (!why) return q;
@@ -519,7 +529,7 @@ export function createCinema(app) {
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.weekday(), c.minute * 60, place.rail);
     // its train is an ordinary weekday's: on a day it does not run the caption names no train
     if (rail) rail.caption = app.trains.timetable(c.date)?.[place.rail.dir].includes(rail.time / 60) ? place.rail.says(clockText(rail.time / 60)) : place.rail.line;
-    const rows = planPlay({ place, id, places: app.places, volumes: place.rooms ? app.rooms.volumes : [], rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: first ? before.focus : null, rail, seen: last ? [...seen, last] : seen });
+    const rows = planPlay({ place, id, places: app.places, volumes: place.rooms ? app.rooms.volumes : [], rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: first ? before.focus : null, rail, seen: last ? [...seen, last] : seen, wings: first && before.wings });
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }
 
@@ -531,7 +541,7 @@ export function createCinema(app) {
     for (let i = 0; i < 20 && app.trains === undefined && my === token; i++) await sleep(100);
     if (my !== token) return;
     const choose = (lead, last) => { // the first programme of each film follows the user's weather
-      const id = wanted ?? nextProgramme(played, { programmes: place.programmes, weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
+      const id = wanted ?? (lead && before.wings ? 'evening' : null) ?? nextProgramme(played, { programmes: place.programmes, weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
       wanted = null; played.push(id); keep();
       return plan(id, last, lead);
     };
@@ -567,13 +577,14 @@ export function createCinema(app) {
     const t = clock(time);
     if (row.light.length === 3 && !calm) lapseTo(row.light, Math.min(1, t / shot.seconds));
     if (row.weather?.[1] && !turned && !calm && t >= row.turn[0]) { turned = true; app.weather?.set(row.weather[1], { seconds: row.turn[1], by: 'film' }); }
+    if (shot.fly && !calm) flier.show(shot, t);
     apply(poseAt(shot, t, calm)); // the loop redraws because the camera moved
   }
 
   /** Start. `programme`: one of the place's programmes to begin with (?film=); without it they take turns. A place without a record has no film. */
   async function start({ programme = null } = {}) {
     if (phase !== 'off' || app.away && !PLACES[app.away]) return;
-    const my = ++asked;
+    const my = ++asked, wings = gliding; // before the film takes the view, which closes them
     phase = 'starting';
     // the film takes the view (app.view): the tour, measure or follow me stops, and so does a move or landing under way
     app.view.take('film');
@@ -588,7 +599,7 @@ export function createCinema(app) {
     const focus = app.focus();
     before = {
       position: camera.position.clone(), quaternion: camera.quaternion.clone(), target: controls.target.clone(), fov: camera.fov,
-      time: app.time, mode: app.state.mode,
+      time: app.time, mode: app.state.mode, wings,
       walker: app.state.mode === 'walk' ? app.player.position.clone() : null, // the feet, not the eye or a third-person camera
       focus: [focus.x, focus.z], weather: app.weather && { name: app.weather.name, live: !!app.weatherNow?.on, back: app.weather.keep() },
     };
@@ -614,7 +625,7 @@ export function createCinema(app) {
   function stop({ keepView = false, rest = false } = {}) {
     if (phase === 'starting') { asked++; phase = 'off'; app.view.release('film'); return; }
     if (!running()) return;
-    phase = 'off'; token++; shot = row = null; leads = 0; rowsNow = []; hide(false);
+    phase = 'off'; token++; shot = row = null; leads = 0; rowsNow = []; flier?.hide(); hide(false);
     app.setLens(null, { ease: keepView }); // a mode key keeps the view, so its lens eases to the mode's
     app.look.setLapse(null); app.look.setShadowHalf(null); app.look.setFloods(false); app.look.setFilm(false); app.trains?.film(null);
     app.view.release('film'); // before the restore below switches the mode back

@@ -47,7 +47,7 @@ const OWN = {
   'viewer/avatar.js walkerFile': 'the next walk or choice of a walker', 'viewer/avatar.js ./screech.js': 'the next walk or choice of a walker',
   'viewer/bitmap.js url': 'the callers of loadInto', 'viewer/bloomfield.js url': 'the next trip, and the squares by their list', 'viewer/bloomfield.js urlOf': 'the squares by their list, near files after 15 s',
   'viewer/card-held.js walkerFile': 'the next card', 'viewer/card-type.js TABLE': 'the next look at the cards',
-  'viewer/cinema.js ./film-bloomfield.js': 'the next film', 'viewer/tour.js ./tour-view.js': 'the next stop',
+  'viewer/cinema.js ./film-bloomfield.js': 'the next film', 'viewer/cinema.js ./flier.js': 'the next shot with someone who flies', 'viewer/tour.js ./tour-view.js': 'the next stop',
   'viewer/finder.js ./viewer/': 'the next search', 'viewer/hud.js ./map-draw.js': 'the next drawing, after 10 s', 'viewer/hud.js ./viewer/': 'the next drawing, after 10 s',
   'viewer/props.js ./models/kit/': 'bringOr, for the words', 'viewer/props.js ./viewer/words.json': 'bringOr',
   'viewer/ride-story.js ./viewer/facts.json': 'the next trip', 'viewer/route.js ./viewer/paths': 'the next route', 'viewer/route.js ./viewer/paths-blocked': 'the next route', 'viewer/route.js ./viewer/indoor.json': 'the next route',
