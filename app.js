@@ -250,12 +250,16 @@ app.goToPlace = (place, opts) => {
   app.emit('place', { place });
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
-/** A place picked by its label: a walker is shown the way there, from anywhere else the view flies to it, and a second pick sets the visitor down before it. */
+/** A place picked by its label: a walker is shown the way there, from anywhere else the view flies to it, a flight goes on there, and a second pick sets the visitor down before it. */
 let picked = null; app.on('place', ({ place }) => { if (place !== picked) picked = null; });
-app.pickPlace = place => {
-  if (app.state.mode === 'walk') return app.walkTo(place);
-  const again = picked === place && app.state.mode === 'orbit' && Math.hypot(controls.target.x - place.x, controls.target.z - place.z) < (place.r || 20) + 20; picked = place;
-  return again && place.kind !== 'room' ? app.standBefore(place) : app.goToPlace(place);
+app.pickPlace = async place => {
+  const { mode } = app.state; if (mode === 'walk') return app.walkTo(place);
+  const at = mode === 'fly' ? camera.position : controls.target, near = (place.r || 20) + 20 + (mode === 'fly' ? Math.max(70, (place.r || 20) * 2.4) : 0);
+  const again = picked === place && Math.hypot(at.x - place.x, at.z - place.z) < near; picked = place;
+  if (again && place.kind !== 'room') return app.standBefore(place);
+  const ok = await app.goToPlace(place);
+  if (ok && mode === 'fly' && picked === place && app.state.mode === 'orbit') await app.setMode('fly');
+  return ok;
 };
 /**
  * Walk to a place from any mode. From a view that looks at the place itself, or a wide one, the walk begins at the

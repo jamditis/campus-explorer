@@ -10,6 +10,7 @@ import { ofRelease } from './fetching.js';
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
 const DRAG_PX = 10;            // a finger that moves this far on the map drags the view, it does not tap the map
+const SIGN_PX = 18;            // a finger this near to a sign on the map means what the sign stands for
 const KEY_STEP = 20;           // metres a press of an arrow key on the map moves
 const STORE = 'campus-map';
 const AT_M = 2;                // metres to walk before the map asks again which street and building the walker is at
@@ -257,10 +258,15 @@ export function createHud(app) {
       camera.position.x = x; camera.position.z = z; app.invalidate();
     }
   }
+  /** The building at whose wall (x, z) is, once the map of this place is there. */
+  app.hallAt = (x, z) => maps[app.away ?? 'campus']?.hallAt?.(app.places ?? [], x, z) ?? null;
   function onMapClick(e) {
     if (!shownMap) return;
     const r = view.getBoundingClientRect(); // a click, not a frame: one layout read is fine
-    const { x, z } = shownMap.from((e.clientX - r.left) / r.width * shownMap.w, (e.clientY - r.top) / r.height * shownMap.h);
+    const u = (e.clientX - r.left) / r.width * shownMap.w, v = (e.clientY - r.top) / r.height * shownMap.h, away = s => Math.hypot(s.u - u, s.v - v);
+    const sign = shownMap.signs.filter(s => away(s) < SIGN_PX * shownMap.w / r.width).sort((a, b) => away(a) - away(b))[0]?.p; // the sign of a station at the rim stands for the station
+    if (sign?.name && app.state.mode === 'walk') return void app.standBefore(sign);
+    const { x, z } = sign ?? shownMap.from(u, v);
     moveTo(x, z, 0.9);
   }
   const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
