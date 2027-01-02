@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FINE, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
-import { compileGently, compileReady } from './compile.js';
+import { compileGently, compileReady, drawAhead } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
@@ -110,6 +110,7 @@ export function createBloomfield(app, { away }) {
       });
       if (!load.roots.length) throw new Error('nothing of the town came');
       await made; await Promise.all(flying); // every shader asked for is built
+      await alone(() => drawAhead(app.renderer, load.roots, app.camera, app.scene, { into: app.look.drawTarget, pause: gently.pause })); // and each look drawn once, out of sight
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
     return load;

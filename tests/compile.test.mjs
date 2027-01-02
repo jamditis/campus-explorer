@@ -123,3 +123,15 @@ test('shaders are built side by side, a few at a time: the next are asked for wh
   await one('a'); await one('b'); const third = one('c'); await turn(); assert.deepEqual(asked, ['a', 'b']); assert.equal(flying.size, 2);
   ready.add('a'); await third; assert.deepEqual(asked, ['a', 'b', 'c']); ready.add('b').add('c'); await Promise.all(flying);
 });
+
+test('a look drawn ahead leaves one pixel and nothing else: one draw for each, no shadow, the scene as it was, and the picture then builds no shader', async () => {
+  const { THREE } = await import('./world-rig.mjs'), { fakeGl } = await import('./fake-gl.mjs'), { drawAhead } = await import('../viewer/compile.js');
+  const f = fakeGl(), renderer = new THREE.WebGLRenderer({ canvas: f.canvas, context: f.gl }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100), root = new THREE.Group(); renderer.shadowMap.enabled = true;
+  const sun = new THREE.DirectionalLight(); sun.castShadow = true; scene.add(sun, sun.target); const box = new THREE.BoxGeometry(), brick = new THREE.MeshStandardMaterial({ name: 'brick' }), glass = new THREE.MeshStandardMaterial({ name: 'glass', transparent: true });
+  for (const m of [brick, brick, glass]) { const o = new THREE.Mesh(box, m); o.castShadow = true; o.visible = false; root.add(o); } const none = new THREE.InstancedMesh(box, brick, 0), many = new THREE.InstancedMesh(box, brick, 5); many.count = 0; root.add(none, many);
+  await compileReady(renderer, root, camera, scene, { into: null }); const programs = f.sent.programs, before = f.sent.draws.length, known = new Set(); let pauses = 0;
+  const how = { into: null, known, most: 1, pause: async () => { pauses++; } };
+  assert.equal(await drawAhead(renderer, [root], camera, scene, how), 2 + 1); assert.equal(f.sent.draws.length - before, 3); assert.equal(pauses, 2); assert.equal(f.sent.programs, programs);
+  assert.equal(await drawAhead(renderer, [root], camera, scene, how), 0, 'each look once');
+  assert.equal(many.count, 0); assert.deepEqual([box.drawRange.start, box.drawRange.count, renderer.autoClear, renderer.getScissorTest(), renderer.shadowMap.autoUpdate], [0, Infinity, true, false, true]); assert.ok(root.children.every(o => o.parent === root));
+});

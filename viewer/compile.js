@@ -73,3 +73,37 @@ const listOf = meshes => ({ traverse: f => meshes.forEach(f), traverseVisible() 
 
 /** `scene` as its shadow map sees it, the `target` of a compile of shadow materials: three.js counts the lights for them too, but knows no fog and no sky there. */
 export const shadeOf = scene => Object.assign(Object.create(scene), { fog: null, environment: null });
+
+/**
+ * Draws each look under `roots` once, out of sight, while a film plays: a graphics chip makes the last part of a shader, its pipeline, at the first draw, and at a cut to a new
+ * place dozens of them hold the picture. One triangle of one mesh for each program and way of drawing it, into one pixel of `into` (null: the page's canvas, which the next picture
+ * covers), with the lights of `scene`; `most` draws, then `pause()`, which may throw to end it. `known`: the looks that are drawn already. To be called when their shaders are ready.
+ */
+export async function drawAhead(renderer, roots, camera, scene, { into = null, known = new Set(), pause, most = 2 }) {
+  const list = [], lights = [], keep = { copy({ x, y, z, w }) { this.at = [x, y, z, w]; return this; } }; let n = 0;
+  for (const root of roots) root.traverse(o => { if (o.isMesh && o.material && o.geometry?.attributes.position?.count > 2 && !(o.isInstancedMesh && !o.instanceMatrix.count)) list.push(o); });
+  for (const mesh of list) {
+    const materials = [].concat(mesh.material), groups = Array.isArray(mesh.material) ? mesh.geometry.groups : [{ start: 0, materialIndex: 0 }];
+    for (const { start, materialIndex } of groups) {
+      const m = materials[materialIndex], program = m && renderer.properties.get(m).currentProgram; if (!program) continue;
+      const look = [program.cacheKey, m.side, m.transparent, m.blending, m.depthWrite, m.depthTest, m.alphaToCoverage, m.polygonOffset, mesh.matrixWorld.determinant() < 0].join();
+      if (known.has(look)) continue; known.add(look);
+      if (n && n % most === 0) await pause(); n++;
+      lights.length = 0; scene.traverseVisible(o => { if (o.isLight) lights.push(o); });
+      // stand-ins that take all but these from what they stand for: nothing of the scene changes
+      const one = Object.create(mesh, { visible: { value: true }, frustumCulled: { value: false }, castShadow: { value: false }, children: { value: [] }, ...(mesh.isInstancedMesh && { count: { value: 1, writable: true } }) });
+      const still = { value() {} }, stage = Object.create(scene, { children: { value: [...lights, one] }, background: { value: null }, matrixWorldAutoUpdate: { value: false }, onBeforeRender: still, onAfterRender: still });
+      const { autoClear, shadowMap } = renderer, { autoUpdate, needsUpdate } = shadowMap, was = renderer.getRenderTarget(), range = { ...mesh.geometry.drawRange };
+      const hole = into?.scissor.toArray(), holed = into ? into.scissorTest : renderer.getScissorTest(); if (!into) renderer.getScissor(keep);
+      try {
+        renderer.autoClear = false; shadowMap.autoUpdate = shadowMap.needsUpdate = false; mesh.geometry.setDrawRange(start, 3);
+        if (into) { into.scissor.set(0, 0, 1, 1); into.scissorTest = true; } else { renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); }
+        renderer.setRenderTarget(into); renderer.render(stage, camera);
+      } catch (e) { console.warn('not drawn ahead', m.name, e); } finally {
+        if (into) { into.scissor.fromArray(hole); into.scissorTest = holed; } else { renderer.setScissor(...keep.at); renderer.setScissorTest(holed); }
+        mesh.geometry.setDrawRange(range.start, range.count); renderer.autoClear = autoClear; Object.assign(shadowMap, { autoUpdate, needsUpdate }); renderer.setRenderTarget(was);
+      }
+    }
+  }
+  return n;
+}
