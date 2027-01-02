@@ -149,10 +149,10 @@ export async function createCards(app) {
   }
   // one spark for all cards: of one size on the screen, and behind whatever is nearer than its card
   const star = new THREE.CanvasTexture(drawSpark()); star.colorSpace = THREE.SRGBColorSpace;
-  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false, fog: false, color: new THREE.Color(2.2, 1.7, 1.3) })); spark.name = 'card_spark'; spark.visible = false; app.scene.add(spark);
+  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false, fog: false, color: new THREE.Color(2.2, 1.7, 1.3) })); spark.name = 'card_spark'; spark.frustumCulled = false; /* three.js takes its size for metres */ spark.visible = false; app.scene.add(spark);
   const ask = createAsker(() => app.redraw(), GLINT_FPS);
   function frame({ dt, time }) {
-    if (here.size) check(); const e = app.instead ? null : noticed, far = e?.at.distanceTo(app.camera.position), moves = e && !calm.matches, was = spark.visible || lit?.glint.visible;
+    if (here.size) check(); const e = app.instead ? null : noticed, far = e?.at.distanceTo(_eye), moves = e && !calm.matches, was = spark.visible || lit?.glint.visible;
     if (moves) t = glintClock(t, dt, app.rests({ saving: false })); // also with a low battery: it shows where a card lies
     const k = moves ? glintAt(t) : null, close = e && far < GLINT_AT, strong = !e || close ? 0 : moves ? sparkAt(k) : SPARK_CALM;
     if (lit && lit !== e) lit.glint.visible = false; lit = e;
