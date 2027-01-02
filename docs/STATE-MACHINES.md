@@ -150,7 +150,10 @@ stateDiagram-v2
   guiding --> idle: route null (Clear, walk mode left)
   arrived --> idle: route null, or 12 s later
 ```
-**Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): a walker wedged in the model is put back where it last walked freely, never moved through a wall. A step refused at a closed building's outline counts as blocked, like a wall. While grounded it keeps a spot every 1 m it moves (the newest 12). A teleport clears them.
+**Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): nobody is held by the model. A step refused at a closed building's outline counts as blocked, like a wall. While grounded the walker keeps the spots where they stood, 1 m apart (the newest 24). A teleport clears them.
+
+- **Wedged:** who pushes 2 s within 0.25 m goes back to the newest kept spot on this level, 1.5 m or more away.
+- **In a pocket:** who has pushed for 4 s within 3 m, or is wedged with no such spot, has the ways out looked at (`createWays`): steps of the walker's own kind, 2 ms of them in a frame, doors that open for a walker counted as open. They come 6 m away, and nothing happens; or they end before that, and the walker goes to the newest kept spot outside, on any level; with none, to open ground within 12 m (`goesOn`: not in a closed building, not on the track, and under a roof or a bridge only on a public way); with none, to the start.
 
 **Out of a prop** (`createBoxes` in `viewer/props-math.js`, `outOfProp` in `viewer/player.js`): no walker stands in the box of a parked car, a hedge or another solid prop of a town. A step that would end in one is refused, and so is a step in the air that would pass under a roof the feet are not over. A walker who is in one all the same (a link or a trip put them there, or the square came in round them) goes to the nearest free ground at the next frame: on the same level, with no wall there, and no wall or other prop on the way. With no such ground within 6 m, they stand on the prop. Event `player:unstuck`.
 ```mermaid
@@ -159,7 +162,11 @@ stateDiagram-v2
   free --> pushing: grounded, the move stick or keys held
   pushing --> free: moved more than 0.25 m from where the push began (the push starts again from there), or let go, or in the air
   pushing --> back: 2 s pushing within 0.25 m
-  back --> free: set on the newest kept spot 1.5 m or more away and within 1 m of its height (never another storey), and emits player:unstuck; none kept that far: stays
+  back --> free: set on the newest kept spot 1.5 m or more away and within 1 m of its height, and emits player:unstuck
+  pushing --> looking: 2 s pushing within 0.25 m and no such spot, or 4 s of pushing within 3 m
+  looking --> free: a way leads 6 m off
+  looking --> out: no way does, and the walker is still there
+  out --> free: set on a kept spot outside the pocket, on open ground near by, or at the start, and emits player:unstuck
 ```
 **In flight (#119 and PR #140, a4k-ceopt; door leaves from the export, a4k-cebldg):** entrance doors that open for the walker in walk mode.
 
