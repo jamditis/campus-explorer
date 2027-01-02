@@ -684,7 +684,7 @@ app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 // cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; return import('./viewer/card-patch.js'); }).then(m => m.createCardPatch(app)).catch(e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
 const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));

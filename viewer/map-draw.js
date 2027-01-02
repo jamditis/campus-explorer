@@ -17,6 +17,9 @@ const GLYPH = {
   train: 'M4.5 3h7a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 11.5 11h-7A1.5 1.5 0 0 1 3 9.5v-5A1.5 1.5 0 0 1 4.5 3ZM4.6 4.8v2.6h6.8V4.8ZM5 11.6 3.4 14h1.7l1.2-2.4ZM11 11.6l1.6 2.4h-1.7l-1.2-2.4Z',
   book: 'M2 4c2.2-.8 4.2-.6 5.5.5v8.4C6 11.9 4.1 11.700 2 12.300ZM14 4c-2.200-.8-4.200-.6-5.500.5v8.400c1.500-1 3.400-1.200 5.500-.6Z',
   stage: 'M3 3c3.200 1 6.800 1 10 0v5.500c0 3-2.200 5-5 5s-5-2-5-5ZM5 6.200v1.500h2V6.200ZM9 6.200v1.500h2V6.200ZM5.200 9.300c1 2.300 4.600 2.300 5.600 0Z',
+  church: 'M7.200 1.500h1.600v1.700h1.700v1.600H8.800V6.300L13 9.500V14H9.500v-2.500a1.500 1.500 0 0 0-3 0V14H3V9.500L7.200 6.300V4.800H5.500V3.200h1.700Z',
+  school: 'M8 3 15 6.300 8 9.600 1 6.300ZM4 8.900l4 1.900 4-1.900v2.600c-1 1.100-2.400 1.700-4 1.700s-3-.6-4-1.700ZM13.300 7.900l1-.5v4.300h-1Z',
+  park: 'M8 1.500c1.800 0 3 1.200 3.100 2.700 1.400.4 2.300 1.500 2.300 2.900 0 1.800-1.400 3-3.200 3H8.800V14H7.200v-3.900H5.800c-1.800 0-3.200-1.200-3.200-3 0-1.400.9-2.500 2.300-2.900C5 2.700 6.200 1.500 8 1.500Z',
   ball: 'M8 2a6 6 0 1 0 .01 0ZM7.300 3.700v8.600a10 10 0 0 0 0-8.600ZM10.500 4.600a7 7 0 0 0 0 6.800 5 5 0 0 0 0-6.800Z',
   food: 'M3.500 2h1v4h.8V2h1v4h.8V2h1v4.500c0 1-.7 1.700-1.500 2V14H5V8.500c-.8-.3-1.500-1-1.500-2ZM10 2c1.900.5 2.700 2.500 2.700 4.500S12 9 11.700 9v5H10Z',
 };
@@ -31,7 +34,7 @@ const trace = (path, pts, close) => { pts.forEach(([x, z], i) => (i ? path.lineT
 
 /** The lines of a place, by square, ready to draw. */
 function index(data) {
-  const cells = new Map(), streets = [], halls = []; // halls: the outlines of the university's buildings and the named ones
+  const cells = new Map(), streets = [], halls = []; // halls: the outlines of the public buildings and the named ones
   const cellOf = pts => {
     const x = pts.reduce((s, p) => s + p[0], 0) / pts.length, z = pts.reduce((s, p) => s + p[1], 0) / pts.length, key = `${Math.floor(x / CELL)} ${Math.floor(z / CELL)}`;
     let c = cells.get(key);
@@ -68,9 +71,10 @@ export function createSmallMap(data) {
   /**
    * Draws into `ctx`. `at` [x, z]: the visitor; `away`: metres of the eye from what it looks at (orbit) or from the ground
    * (fly); `heading`: radians from the map's north, clockwise; `still`: north stays up; `px`: canvas pixels for a CSS pixel;
-   * `street` and `hall`: the street and the building (one of `places`) that a walker is at. Returns the view.
+   * `street` and `hall`: the street and the building (one of `places`) that a walker is at; `patch` { x, z, r, glow }: a warm
+   * patch of r metres, glow 0 to 1. Returns the view.
    */
-  function draw(ctx, { night, mode, at, away, heading, still, px, places, way = null, street = '', hall = null }) {
+  function draw(ctx, { night, mode, at, away, heading, still, px, places, way = null, street = '', hall = null, patch = null }) {
     const C = night ? COLOURS.night : COLOURS.day, W = ctx.canvas.width, H = ctx.canvas.height, css = W / px;
     const span = drawnSpan(mode, away) * css / 200, mpp = span / css; // things have one size on every screen: a smaller map shows less
     const view = mapView({ x: at[0], z: at[1], span, w: W, h: H, turn: turnOf(heading, still), ay: still ? STAND.still : STAND.turning });
@@ -106,9 +110,17 @@ export function createSmallMap(data) {
     fill('large', C.other); fill('own', C.own);
 
     flat();
+    if (patch) warm(ctx, patch, view, C);
     if (way) route(ctx, way, view, px);
     signs(ctx, { C, view, px, places, near, far, at, still, street, hall });
     return view;
+  }
+
+  /** The warm patch: over the ground and the buildings, under the route, the pictures and the names. */
+  function warm(ctx, { x, z, r, glow }, view, C) {
+    const [u, v] = view.to(x, z), wide = r * view.k, g = ctx.createRadialGradient(u, v, 0, u, v, wide);
+    for (const [at, a] of [[0, 1], [0.55, 0.72], [1, 0]]) g.addColorStop(at, `rgba(${C.warm},${a})`);
+    ctx.globalAlpha = glow; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u, v, wide, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   }
 
   /** The walking route still ahead, and a dot where it ends: at the rim on the way to it when that lies outside. */
