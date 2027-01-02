@@ -32,5 +32,5 @@
 #weather-note{height:16px;margin:2px 0 0;color:var(--soft);font-size:12px;line-height:16px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sky-season:not([hidden]){display:flex;align-items:center;gap:6px}#sky-season [role=group]{flex:1;grid-template-columns:repeat(4,1fr)}
 .sky-exact{display:flex;gap:6px}#sky .sky-exact input{width:auto;min-width:0;border:1px solid var(--key-edge);border-radius:7px;padding:4px 6px;font:inherit;font-size:13px}
-body:has(#sky:not([hidden])) :is(.ride-board,#ride-near,#card-near){bottom:calc(var(--sky-top,0px) + 8px)}
+body:has(#sky:not([hidden])) :is(.ride-board,#card-near){bottom:calc(var(--sky-top,0px) + 8px)}
 @media (prefers-reduced-motion:reduce){.sky-chevron{transition:none}}

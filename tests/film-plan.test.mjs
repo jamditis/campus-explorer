@@ -110,11 +110,28 @@ test('the next programme: one that suits the weather that is on, never the last 
   const played = []; for (let i = 0; i < 24; i++) played.push(nextProgramme(played, { weathers: all }, rng)); assert.equal(new Set(played).size, Object.keys(PROGRAMMES).length, 'each has its turn');
 });
 
-test('the films of Montclair are what they were before the film knew of other places: the same numbers give the same rows', () => {
-  // 40 films of the 69 shots that the library had on January 1, 2027; the hash is of the planner as it was then. A change of the planner that means to change the films writes it again
-  const shots = Object.fromEntries(Object.entries(SHOTS).slice(0, 69)), rng = seeded(9), out = [], ids = ['evening', 'front', 'fog', 'spring', 'summer', 'autumn', 'night', 'winter'];
-  for (let n = 0; n < 5; n++) for (const id of ids) out.push(planPlay({ place: { ...MONTCLAIR, shots }, id, rng, rail: CAMPUS.rail, focus: [-60, 0] }).map(({ shot, light, train, weather, after, join }) => [shot.id, light, train, weather, after, join]));
-  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'), 'fd9948ca5b943b2ec5d801d98d7ef04530b482f62c84070e4509e297ac5e7b8a');
+test('a film that starts from a glide shows the glider first, where the hour and the weather suit it, and any other film may have that shot too', () => {
+  const town = json('bloomfield.json').places, rng = seeded(4);
+  for (const [name, how] of [['wings', CAMPUS], ['townwings', { place: BLOOMFIELD, places: town }]]) for (const lite of [false, true]) for (let n = 0; n < 6; n++) {
+    assert.equal(planPlay({ ...how, rng, lite, focus: [0, 0], id: 'evening', wings: true })[0].shot.id, name); assert.notEqual(planPlay({ ...how, rng, lite, focus: [0, 0], id: 'front', wings: true })[0].shot.id, name, 'not into the clouds');
+  }
+  assert.ok(films(40, { id: 'evening' }).some(({ rows }) => rows.some(r => r.shot.id === 'wings')));
+});
+
+test('the first of a film\'s train shots says which train it is, and the others do not say it again', () => {
+  for (const { rows } of films(24)) { const says = rows.filter(r => r.train !== null).map(r => r.shot.caption); if (says.length) { assert.equal(says.filter(c => c === CAMPUS.rail.caption).length, 1, `${says}`); assert.ok(!says.includes('train')); } }
+});
+
+test('no film is made about a building where people live', () => {
+  const homes = new Set(CAMPUS.places.filter(p => ['dormitory', 'apartments'].includes(p.tags.building)).map(p => p.name)); assert.ok(homes.size > 10);
+  for (const { rows } of films(24, { focus: [229, -728] })) for (const r of rows) assert.ok(r.shot.id || !homes.has(r.shot.caption), r.shot.caption);
+});
+
+test('the same numbers give the same films of Montclair', () => {
+  // 40 films of the library; a change of the planner or of the library that means to change the films writes the hash again
+  const rng = seeded(9), out = [], ids = ['evening', 'front', 'fog', 'spring', 'summer', 'autumn', 'night', 'winter'];
+  for (let n = 0; n < 5; n++) for (const id of ids) out.push(planPlay({ id, rng, rail: CAMPUS.rail, focus: [-60, 0] }).map(({ shot, light, train, weather, after, join }) => [shot.id, light, train, weather, after, join]));
+  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'), 'c63b568f8b902d17fc1bcb251f3a616ea1771b3d9eb4baea6fcd8b5e39135298');
 });
 
 test('a film of Bloomfield shows only Bloomfield, goes one way through its day, and has its train', () => {

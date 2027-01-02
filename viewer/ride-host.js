@@ -36,9 +36,11 @@ export function createRide(app, { box }) {
   const resize = () => { const s = size(); send?.('resize', s); run?.resize(s); };
   ready.then(ok => { if (ok && !over) { resize(); addEventListener('resize', resize); } });
   return {
-    ready,
+    ready, calm,
     /** The train comes over the loading screen. */
     play() { if (over) return; send?.('play'); run?.play(); canvas.classList.add('on'); },
+    /** It brakes, with plain light in its windows, until arrive(). */
+    brake() { send?.('brake'); run?.brake(); },
     /** It brakes and its doors open on what lies behind the canvas. */
     async arrive() { if (lost) return; if (send) { const open = answer('arrived'); send('arrive'); await open; } else await run?.arrive(); },
     async stats() { if (run || !send || lost) return run?.stats() ?? null; const s = answer('stats'); send('stats'); return s; },

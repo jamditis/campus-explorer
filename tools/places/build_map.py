@@ -286,12 +286,27 @@ def draw(name, file, own_names):
     return out
 
 
+def meals(name):
+    """Where one can eat, by the search's list: a picture on the map, [x, z] in whole metres."""
+    x0, z0, x1, z1 = BOX[name]
+    shops = json.loads((ROOT / "viewer/search.json").read_text())["places"]
+    return [
+        [round(p["x"]), round(p["z"])]
+        for p in shops
+        if p["what"] in ("Restaurant", "Cafe")
+        and p["map"] == (name == "bloomfield")
+        and x0 < p["x"] < x1
+        and z0 < p["z"] < z1
+    ]
+
+
 def main(campus, bloomfield):
     for name, file, names in (
         ("campus", campus, "places.json"),
         ("bloomfield", bloomfield, "bloomfield.json"),
     ):
         lines = draw(name, file, json.loads((ROOT / "viewer" / names).read_text())["places"])
+        lines["food"] = meals(name)
         head = {
             "about": "The small map's lines (tools/places/build_map.py), quarter metres",
             "licence": "Data (c) OpenStreetMap contributors, ODbL 1.0",

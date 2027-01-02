@@ -30,14 +30,13 @@ export const subjects = places => (places ?? []).filter(p => ['building', 'landm
 
 /**
  * Camera moves round a place, each a part of a circle whose radius and height change: `orbit` round it, `rise` up and away from it until its
- * neighbours are in the picture, `dive` down to it from high up, `plan` from straight above, turning. They stay on the side of the sun: south to
+ * neighbours are in the picture, `dive` down to it from high up. They stay on the side of the sun: south to
  * west of it, in the morning south to east. Radius and height grow with the place.
  */
 const MOVES = {
   orbit: (r, u) => ({ seconds: 26, radius: Math.min(220, Math.max(80, r * 2.4 + 30)), high: 0.5 + 0.2 * u, sweep: 56, shrink: 0.12, drop: 0.12 }),
   rise: (r, u) => ({ seconds: 24, radius: r * 1.5 + 40, high: 0.55, sweep: 14 + 16 * u, shrink: -1.1, drop: -1.7 }),
   dive: (r, u) => ({ seconds: 24, radius: r * 3 + 120, high: 0.75, sweep: 20 + 20 * u, shrink: 0.5, drop: 0.55 }),
-  plan: (r, u) => ({ seconds: 22, radius: 22, high: Math.max(110, r * 3) / 22, sweep: 50 + 20 * u, shrink: 0.2, drop: 0.3 }),
 };
 /** A move round a place: one of MOVES, the others its alternates, should something stand in its way. */
 export function moveFor(place, rng = Math.random, { morning = false } = {}) {
@@ -214,6 +213,18 @@ export function railFor(runs, sunset, { stop, dir, through = false }) {
   return at === null ? null : { at, time, light: ['set', Math.min(-14.2, (at - sunset) / 60)] };
 }
 
+// ---- the pace of a shot ----
+
+const SLOW_S = 6, CRAWL = 0.15, PACE_S = 0.8; // seconds of a shot before its end in which it slows down, its least pace, and the time in which the pace follows
+/**
+ * The pace of a shot one step of `dt` seconds on, as a share of its own: 1, but while it `waits` for the next one to be ready it gets slower toward its
+ * end (`left`: seconds of it that are still to come). So a wait is a slow move and no still: the last 6 s take up to 18. Ready, it takes up its pace again.
+ */
+export function paceOn(pace, { left, waits, dt }) {
+  const goal = waits ? Math.min(1, Math.max(CRAWL, left / SLOW_S)) : 1;
+  return pace + (goal - pace) * (1 - Math.exp(-dt / PACE_S));
+}
+
 // ---- poses ----
 
 /**
@@ -260,7 +271,7 @@ export const viewsOf = (shot, { aspect, floor = 0, later = 0 }) => pathOf({ ...s
 export function spotsOf(shot) {
   if (shot.kind === 'keys') {
     const xz = p => [p[0], p[2]];
-    return [...[0, 0.5, 1].map(k => xz(shotPose(shot, k * shot.seconds).position)), xz(shot.look[0]), xz(shot.look.at(-1))];
+    return [...[0, 0.5, 1].map(k => xz(shotPose(shot, k * shot.seconds).position)), ...[0, 1].map(k => xz(shotPose(shot, k * shot.seconds).target))];
   }
   if (shot.kind === 'arc') return [[shot.cx, shot.cz], ...[0, 0.5, 1].map(k => { const a = shot.a0 + shot.sweep * k; return [shot.cx + Math.sin(a) * shot.radius, shot.cz + Math.cos(a) * shot.radius]; })];
   const subject = [shot.subject.x, shot.subject.z];
