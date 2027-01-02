@@ -58,6 +58,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
 | `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |
+| `wall_art.py` | The web files of the anniversary picture in room 2012 and of the label beside it, from the full picture, which is not in the repository |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
@@ -192,6 +193,9 @@ brings its own heights, read from the tiles in `models/main`. `tests/left-things
 
 Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
 place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
+
+A picture on a wall is a file in `models/kit/art/` and a row in `pictures` of what `room(p)` returns (`montclair/rooms/office_picture.py`). `wall_art.py` makes the files
+of that one and its label. `room_pack.mjs` reads them for their hashes, so they come first.
 
 `room_pack.mjs` writes `models/rooms/` anew from the folder, so give it the rooms of both places and not one. The parkhouse's room has 35,514
 triangles in 10 meshes and 258 KB.
