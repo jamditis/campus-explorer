@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { createFirstDraw } from './first-draw.js';
+import { drawUnderCover } from './first-draw-math.js';
+import { kindOf } from './labels-math.js';
 import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
@@ -15,7 +18,6 @@ import { bring } from './fetching.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner', intersection: 'Intersection' };
 const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
@@ -33,6 +35,12 @@ export function createUI(app) {
   }
   app.on('toast', ({ text, hold, ends }) => { if (!ends || $('toast').textContent === ends) toast(text, hold ? 0 : undefined); });
   app.on('say', ({ text }) => { $('say').textContent = ''; requestAnimationFrame(() => { $('say').textContent = text; }); });
+  // a film hides the controls and with them the focus: say that it plays, and give the focus back after it
+  let beforeFilm = null;
+  app.on('cinema', ({ running }) => {
+    app.say(running ? 'The film plays. Any key stops it.' : 'The film has stopped.');
+    if (running) beforeFilm = document.activeElement; else { if (document.activeElement === document.body) beforeFilm?.focus({ preventScroll: true, focusVisible: false }); beforeFilm = null; }
+  });
 
   // ---- what each control of the menu does, by its id in controls.js ----
   const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
@@ -129,10 +137,11 @@ export function createUI(app) {
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const drawn = drawUnderCover(app, createFirstDraw(app));
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   // a walker who has no ground yet, or whose walk has not begun, has no view: the camera is still where the view from above or the start left it
   const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
-  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
@@ -305,7 +314,7 @@ export function createUI(app) {
     results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
+      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
@@ -415,8 +424,15 @@ export function createUI(app) {
       if (wantLabels !== undefined && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
       wantLabels = undefined; menu.set('names', tools.labels.visible);
     });
-    load('tour', 'tour', n => (n ? import(`./tour.js?${n}`) : import('./tour.js')), 'createTour');
+    load('tour', 'tour', n => (n ? import(`./tour.js?${n}`) : import('./tour.js')), 'createTour', () => opensOn('tour', () => tools.tour.start()));
     load('cinema', 'film', n => (n ? import(`./cinema.js?${n}`) : import('./cinema.js')), 'createCinema', filmReady);
+  }
+  /** ?film=<programme> (viewer/film-shots.js) opens on the film and ?tour on the tour of the place in the link, once the tool is in and the cover has
+   * lifted. The address loses it, so a reload or a link shared later opens the view. */
+  function opensOn(name, start) {
+    const url = new URL(location.href), value = url.searchParams.get(name); if (value === null) return;
+    url.searchParams.delete(name); history.replaceState(null, '', url);
+    const off = app.on('drawn', () => { if (!waiting && !app.travelling) { off(); start(value); } }); app.invalidate();
   }
   function filmReady() {
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
@@ -426,13 +442,7 @@ export function createUI(app) {
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: !card.hidden, lowBattery: app.batteryLow,
       away: !!app.away,
     }));
-    // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
-    // reload or a link shared later opens the view
-    const url = new URL(location.href), film = url.searchParams.get('film');
-    if (film !== null) {
-      url.searchParams.delete('film'); history.replaceState(null, '', url);
-      const off = app.on('drawn', () => { if (!waiting) { off(); tools.cinema.start({ programme: film }); } }); app.invalidate();
-    }
+    opensOn('film', programme => tools.cinema.start({ programme }));
   }
 
   // ---- the card: the button at the bottom calls it, and a press beside it, Esc, a swipe down or the same button sends it away ----

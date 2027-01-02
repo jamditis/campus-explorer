@@ -56,7 +56,8 @@
    "z": 7211.3,
    "floor": 39.5,
    "r": 18.1,
-   "osm": "way/786603381"
+   "osm": "way/786603381",
+   "use": "college"
   },
   {
    "name": "Bloomfield Fire Headquarters",
@@ -65,7 +66,8 @@
    "z": 7562.1,
    "floor": 37.55,
    "r": 13.7,
-   "osm": "way/1202455763"
+   "osm": "way/1202455763",
+   "use": "firehouse"
   },
   {
    "name": "Bloomfield High School",
@@ -74,7 +76,29 @@
    "z": 6742.5,
    "floor": 41.84,
    "r": 57,
-   "osm": "way/1231077357"
+   "osm": "way/1231077357",
+   "use": "school",
+   "foot": {
+    "x": -67,
+    "z": 6731.5
+   }
+  },
+  {
+   "name": "Bloomfield Municipal Building",
+   "kind": "building",
+   "x": 156,
+   "z": 7590,
+   "floor": 36.97,
+   "r": 29,
+   "osm": "way/1202455691",
+   "use": "townhall",
+   "foot": {
+    "x": 144.7,
+    "z": 7557
+   },
+   "tags": {
+    "alt_name": "Bloomfield Town Hall"
+   }
   },
   {
    "name": "Bloomfield Police Headquarters",
@@ -100,7 +124,16 @@
    "z": 6761.2,
    "floor": 42.47,
    "r": 20.7,
-   "osm": "way/1071175226"
+   "osm": "way/1071175226",
+   "use": "church",
+   "foot": {
+    "x": 84.3,
+    "z": 6813.5
+   },
+   "built": {
+    "year": "from 1797",
+    "source": "https://nj.gov/dca/njht/funded/sitedetails/bloomfieldpresby.shtml"
+   }
   },
   {
    "name": "Bloomfield Public Library",
@@ -109,7 +142,12 @@
    "z": 7038,
    "floor": 40.79,
    "r": 21.1,
-   "osm": "way/1071175227"
+   "osm": "way/1071175227",
+   "use": "library",
+   "foot": {
+    "x": -5,
+    "z": 7045
+   }
   },
   {
    "name": "Bloomfield Town Green",
@@ -118,17 +156,14 @@
    "z": 7010,
    "floor": 40.9,
    "r": 60,
+   "use": "park",
+   "foot": {
+    "x": 45,
+    "z": 7110
+   },
    "tags": {
     "alt_name": "park"
    }
-  },
-  {
-   "name": "Bloomfield Town Hall",
-   "kind": "building",
-   "x": 157.8,
-   "z": 7589.5,
-   "floor": 37.1,
-   "r": 21
   },
   {
    "name": "Bloomfield station",
@@ -136,7 +171,15 @@
    "x": -212,
    "z": 7465,
    "floor": 41.3,
-   "r": 30
+   "r": 30,
+   "foot": {
+    "x": -191.8,
+    "z": 7459.2
+   },
+   "built": {
+    "year": "1912",
+    "source": "https://npgallery.nps.gov/AssetDetail/NRIS/84002631"
+   }
   },
   {
    "name": "Business Division",
@@ -145,7 +188,8 @@
    "z": 7304.2,
    "floor": 39.87,
    "r": 7.6,
-   "osm": "way/1288467577"
+   "osm": "way/1288467577",
+   "use": "college"
   },
   {
    "name": "Center for Career Development",
@@ -154,7 +198,8 @@
    "z": 7273,
    "floor": 39.72,
    "r": 5.4,
-   "osm": "way/786595800"
+   "osm": "way/786595800",
+   "use": "college"
   },
   {
    "name": "Center for Technology and Creativity",
@@ -163,7 +208,8 @@
    "z": 7204,
    "floor": 40.11,
    "r": 18.2,
-   "osm": "way/786603392"
+   "osm": "way/786603392",
+   "use": "college"
   },
   {
    "name": "Central School",
@@ -172,7 +218,8 @@
    "z": 6631.2,
    "floor": 50.49,
    "r": 18.8,
-   "osm": "way/289098555"
+   "osm": "way/289098555",
+   "use": "school"
   },
   {
    "name": "Children's Library",
@@ -181,7 +228,8 @@
    "z": 7019.2,
    "floor": 41.13,
    "r": 14.6,
-   "osm": "way/1075610646"
+   "osm": "way/1075610646",
+   "use": "library"
   },
   {
    "name": "Christ Episcopal Church",
@@ -190,7 +238,8 @@
    "z": 6803.3,
    "floor": 44.06,
    "r": 22.1,
-   "osm": "way/1432281695"
+   "osm": "way/1432281695",
+   "use": "church"
   },
   {
    "name": "Clee Hall",
@@ -199,7 +248,8 @@
    "z": 7184.2,
    "floor": 40.17,
    "r": 11.9,
-   "osm": "way/786595802"
+   "osm": "way/786595802",
+   "use": "college"
   },
   {
    "name": "College Hall",
@@ -208,7 +258,8 @@
    "z": 7137.4,
    "floor": 38.95,
    "r": 24.5,
-   "osm": "way/786603389"
+   "osm": "way/786603389",
+   "use": "college"
   },
   {
    "name": "College library",
@@ -217,7 +268,8 @@
    "z": 7207.8,
    "floor": 39.76,
    "r": 16.8,
-   "osm": "way/786603393"
+   "osm": "way/786603393",
+   "use": "library"
   },
   {
    "name": "First Baptist Church",
@@ -226,7 +278,8 @@
    "z": 7434.3,
    "floor": 38.68,
    "r": 18.6,
-   "osm": "way/1238387530"
+   "osm": "way/1238387530",
+   "use": "church"
   },
   {
    "name": "Francis M. McLaughlin Division of Nursing",
@@ -235,7 +288,8 @@
    "z": 7239.9,
    "floor": 39.65,
    "r": 7.2,
-   "osm": "way/1288467582"
+   "osm": "way/1288467582",
+   "use": "college"
   },
   {
    "name": "Franklin Street Residence Hall",
@@ -244,7 +298,8 @@
    "z": 7272.3,
    "floor": 39.38,
    "r": 25.3,
-   "osm": "way/786595789"
+   "osm": "way/786595789",
+   "use": "college"
   },
   {
    "name": "Glen Ridge Board of Education Office",
@@ -262,7 +317,8 @@
    "z": 6494.6,
    "floor": 60.18,
    "r": 13.2,
-   "osm": "way/289099358"
+   "osm": "way/289099358",
+   "use": "townhall"
   },
   {
    "name": "Glen Ridge Community Pool",
@@ -279,7 +335,8 @@
    "z": 6510.8,
    "floor": 59.12,
    "r": 9.6,
-   "osm": "way/289099356"
+   "osm": "way/289099356",
+   "use": "library"
   },
   {
    "name": "Glen Ridge station",
@@ -296,7 +353,8 @@
    "z": 7148.8,
    "floor": 39.37,
    "r": 8.9,
-   "osm": "way/1288467567"
+   "osm": "way/1288467567",
+   "use": "college"
   },
   {
    "name": "Jarvie Hall",
@@ -305,7 +363,8 @@
    "z": 7290.4,
    "floor": 39.62,
    "r": 7.8,
-   "osm": "way/786595798"
+   "osm": "way/786595798",
+   "use": "college"
   },
   {
    "name": "Knox Hall",
@@ -314,7 +373,8 @@
    "z": 7224.1,
    "floor": 40.21,
    "r": 11.9,
-   "osm": "way/786595795"
+   "osm": "way/786595795",
+   "use": "college"
   },
   {
    "name": "Nardiello Hall",
@@ -332,7 +392,8 @@
    "z": 7239.1,
    "floor": 39.41,
    "r": 6.5,
-   "osm": "way/786603387"
+   "osm": "way/786603387",
+   "use": "college"
   },
   {
    "name": "Office of Enrollment Management, Admissions, & Marketing",
@@ -341,7 +402,8 @@
    "z": 7133.5,
    "floor": 40.35,
    "r": 8.7,
-   "osm": "way/786603380"
+   "osm": "way/786603380",
+   "use": "college"
   },
   {
    "name": "Office of Institutional Advancement",
@@ -350,7 +412,8 @@
    "z": 7263,
    "floor": 39.88,
    "r": 7.8,
-   "osm": "way/1288467581"
+   "osm": "way/1288467581",
+   "use": "college"
   },
   {
    "name": "Park United Methodist Church",
@@ -359,7 +422,12 @@
    "z": 6924.1,
    "floor": 41.42,
    "r": 17.8,
-   "osm": "way/1289161184"
+   "osm": "way/1289161184",
+   "use": "church",
+   "foot": {
+    "x": 25,
+    "z": 6936.9
+   }
   },
   {
    "name": "Physical Plant, Office of International Education",
@@ -368,7 +436,8 @@
    "z": 7140.5,
    "floor": 39.9,
    "r": 8.2,
-   "osm": "way/786603379"
+   "osm": "way/786603379",
+   "use": "college"
   },
   {
    "name": "Residence Hall",
@@ -377,7 +446,8 @@
    "z": 7069,
    "floor": 40.47,
    "r": 14.3,
-   "osm": "way/1288467568"
+   "osm": "way/1288467568",
+   "use": "college"
   },
   {
    "name": "Residence Hall",
@@ -386,7 +456,8 @@
    "z": 7127.9,
    "floor": 39.62,
    "r": 12.4,
-   "osm": "way/786603378"
+   "osm": "way/786603378",
+   "use": "college"
   },
   {
    "name": "Richards Hall",
@@ -395,7 +466,8 @@
    "z": 7249.7,
    "floor": 39.92,
    "r": 7.9,
-   "osm": "way/786595796"
+   "osm": "way/786595796",
+   "use": "college"
   },
   {
    "name": "Ridgewood Avenue School",
@@ -404,7 +476,8 @@
    "z": 6567.8,
    "floor": 59.07,
    "r": 42.4,
-   "osm": "way/288998225"
+   "osm": "way/288998225",
+   "use": "school"
   },
   {
    "name": "Sacred Heart Church",
@@ -413,7 +486,12 @@
    "z": 7110.5,
    "floor": 40.96,
    "r": 23.7,
-   "osm": "way/1238417689"
+   "osm": "way/1238417689",
+   "use": "church",
+   "foot": {
+    "x": 3.4,
+    "z": 7124.1
+   }
   },
   {
    "name": "Sacred Heart School",
@@ -422,7 +500,8 @@
    "z": 7004.8,
    "floor": 40.71,
    "r": 22.7,
-   "osm": "way/1202455719"
+   "osm": "way/1202455719",
+   "use": "school"
   },
   {
    "name": "Schweitzer Hall",
@@ -431,7 +510,8 @@
    "z": 7259.4,
    "floor": 40.14,
    "r": 16.4,
-   "osm": "way/786595799"
+   "osm": "way/786595799",
+   "use": "college"
   },
   {
    "name": "Seibert Hall",
@@ -440,7 +520,8 @@
    "z": 7188.8,
    "floor": 40.16,
    "r": 9.6,
-   "osm": "way/786595794"
+   "osm": "way/786595794",
+   "use": "college"
   },
   {
    "name": "Six Points",
@@ -457,7 +538,8 @@
    "z": 7306.9,
    "floor": 39.87,
    "r": 7,
-   "osm": "way/1288467576"
+   "osm": "way/1288467576",
+   "use": "college"
   },
   {
    "name": "St. John's Lutheran Church",
@@ -466,7 +548,8 @@
    "z": 7197.7,
    "floor": 40.15,
    "r": 14.2,
-   "osm": "way/1288159040"
+   "osm": "way/1288159040",
+   "use": "church"
   },
   {
    "name": "Talbott Hall",
@@ -475,7 +558,12 @@
    "z": 7217.7,
    "floor": 40.5,
    "r": 12.1,
-   "osm": "way/786595801"
+   "osm": "way/786595801",
+   "use": "college",
+   "foot": {
+    "x": 115,
+    "z": 7219
+   }
   },
   {
    "name": "The Glen",
@@ -484,6 +572,7 @@
    "z": 6693.8,
    "floor": 48.1,
    "r": 60,
+   "use": "park",
    "tags": {
     "alt_name": "park"
    }
@@ -495,7 +584,8 @@
    "z": 7562.2,
    "floor": 35.51,
    "r": 8.9,
-   "osm": "way/1238387564"
+   "osm": "way/1238387564",
+   "use": "church"
   },
   {
    "name": "Voorhees Hall",
@@ -504,7 +594,8 @@
    "z": 7272.5,
    "floor": 39.61,
    "r": 7.6,
-   "osm": "way/786595797"
+   "osm": "way/786595797",
+   "use": "college"
   },
   {
    "name": "Westminster Arts Center",
@@ -513,7 +604,12 @@
    "z": 7310,
    "floor": 39.69,
    "r": 21.8,
-   "osm": "way/1288160285"
+   "osm": "way/1288160285",
+   "use": "college",
+   "foot": {
+    "x": 138,
+    "z": 7341
+   }
   }
  ],
  "ground": {

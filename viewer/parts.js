@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { createSlots } from './slots.js';
 import { stands } from './shadow-math.js';
 import { NO_WAY, PAVE_POINT, paveAt } from './walk-math.js';
+import { readTarget } from './treecards.js';
 
 const PIECE = 2 ** 16;            // bytes of a page that go to the chip in one piece of work, when a whole page comes back (unstow)
 const MOST = 65535, FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
@@ -30,7 +31,7 @@ const own = m => { for (const k in m) if (m[k]?.isTexture) return true; return f
 export function canBePart(o) {
   const m = o.material, g = o.geometry, n = g?.attributes.normal;
   return !!o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !!m?.isMeshStandardMaterial && !m.transparent && !(m.transmission > 0) && !m.userData.sway && !m.userData.tender && m.userData.lampDay === undefined
-    && !o.renderOrder && o.receiveShadow && o.onBeforeRender === plainHook && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
+    && !o.renderOrder && o.receiveShadow && (o.onBeforeRender === plainHook || m.userData.words) && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
     && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m) && !moves(o);
 }
 /** Whether matrix `m` turns nothing and scales all three axes alike: the normals stay as they are. */
@@ -59,6 +60,7 @@ function layoutOf(o) {
   if (m.vertexColors) add('color');
   if (a.roof && m.userData.tp === 'rooftile') add('roof');
   if (a.room && m.userData.gi) add('room');
+  if (m.userData.words) add('uv'); // their place on the sheet (words.js)
   return { rows, size: at, key: rows.map(r => r[0] + r[1] + r[2].name + r[3]).join() };
 }
 
@@ -96,7 +98,7 @@ export function createParts(renderer, scene) {
     const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true;
     const list = () => ({ from: new Int32Array(16), count: new Int32Array(16), n: 0 });
     const page = { kind, table, vb, ib, views, mesh, points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
-    mesh.onBeforeRender = () => first(page, page.view); mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
+    mesh.onBeforeRender = (...view) => { if (kind.of.userData.words) readTarget(...view); first(page, page.view); }; mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
     home.add(mesh); kind.pages.push(page); return page;
   }
   /** The material of a kind's pages: that of its first part, but the colour, the roughness and the share of metal come from the table. */
@@ -137,7 +139,7 @@ export function createParts(renderer, scene) {
 
   /** A mesh of nothing that asks for the program of the pages of a kind: for the compile ahead (toCompile). */
   function standIn(m, o) {
-    const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const a = o.geometry.attributes[k]; if (a) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); }
+    const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'uv']) { const a = o.geometry.attributes[k]; if (a) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); }
     const mesh = new THREE.Mesh(g, dress(m, null)); mesh.receiveShadow = true; return mesh;
   }
 
