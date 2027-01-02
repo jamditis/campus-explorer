@@ -61,7 +61,7 @@ test('a door and a clock in a still tile go on moving, for the eye and for the w
   const own = { 't_0_0.glb': glb({ parts: [{ name: 'DOOR_hall_main_a', at: [0, 1, -3], size: [1, 2, 0.1], extras: { door } }, { name: 'CLOCK_tower_minute', at: [0, 31, 0], size: [0.1, 2, 0.1], extras: { clock } }] }) };
   const { app, world, close } = await campus({ files: own, tiles: [{ file: 't_0_0.glb', center: [0, 0] }] });
   try {
-    Object.assign(app, { player: { placed: true, position: new THREE.Vector3(0, 0, 0) }, time: { date: new Date('2026-12-24T17:00:00Z') }, look: { quality: 'medium', invalidateShadows() {} } });
+    Object.assign(app, { player: { placed: true, position: new THREE.Vector3(0, 0, 0) }, time: { date: new Date('2026-12-24T17:00:00Z') }, look: { quality: 'medium', arrive: async () => {}, invalidateShadows() {} } });
     const doors = createDoors(app), clocks = createClocks(app), [tile] = world.tiles; app.emit('tile', { tile }); assert.equal(doors.count, 1); assert.equal(clocks.count, 1);
     const leaf = tile.root.getObjectByName('DOOR_hall_main_a'), hand = tile.root.getObjectByName('CLOCK_tower_minute'); picture(app.scene); const shut = where(leaf), noon = where(hand);
     const way = new THREE.Vector3(0, 0, -1), from = new THREE.Vector3(0, 1, 0); assert.ok(world.raycast(from, way, 5), 'shut: in the way');

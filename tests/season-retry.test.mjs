@@ -12,7 +12,7 @@ const THREE = await import('three'), { createTrees } = await import('../trees.js
 globalThis.setTimeout = (f, ms, ...a) => (ms === RETRY_MS ? later.push(f) : timer(f, ms, ...a));
 const wait = ms => new Promise(f => timer(f, ms)), until = async f => { for (let i = 0; i < 400 && !f(); i++) await wait(5); assert.ok(f()); }, december = () => seasonAt(dayOf(12, 23));
 function page() {
-  const scene = new THREE.Scene(), look = { woods: woodsOn(null), setWoods(w) { this.woods = w; }, warm: () => Promise.resolve() }, renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } };
+  const scene = new THREE.Scene(), look = { woods: woodsOn(null), setWoods(w) { this.woods = w; }, warm: () => Promise.resolve(), arrive: async () => {} }, renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } };
   const trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look }), far = () => scene.getObjectByName('far_trees');
   trees.addFar(Float32Array.from([...Array(40)].flatMap((_, i) => [i * 20, 0, -30, 4, 9]))); // the town's trees: x, y, z, crown radius, height
   return { trees, far, in: () => until(() => trees.cardsSettled && far()), down: () => [...far().geometry.attributes.cardIn.array].filter((_, i) => i % 3 === 2).reduce((a, v) => a + v, 0) / 40 };
