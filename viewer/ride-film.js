@@ -1,14 +1,14 @@
 // The film of a trip between Montclair and Bloomfield: the train of the start (ride-host.js), which a worker draws, so that no work
 // of the page stops a picture of it. It is the loading screen: the other place loads under it, and nothing of the page is drawn
 // meanwhile. When the place stands, the train's doors open on it. Where the train cannot play, the last picture of the view stays.
-import { createRide, steady } from './ride-host.js';
+import * as host from './ride-host.js';
 import { createStory } from './ride-story.js';
 
 const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
 const STILL_PX = 1600; // the picture on top is at most so wide
 const RIDE_MS = 4000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
 
-export function createRideFilm(app) {
+export function createRideFilm(app, { createRide, steady } = host) {
   const { camera, controls } = app, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, className, text = '') => { const e = document.createElement(tag); e.className = className; e.textContent = text; return e; };
   const root = make('div', 'ride-film'), still = make('canvas', 'ride-still'), track = make('div', 'ride-track'), backBtn = make('button', 'ride-button ride-end ride-back', 'Go back'), skipBtn = make('button', 'ride-button ride-end ride-skip', 'Skip');

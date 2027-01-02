@@ -16,7 +16,7 @@ export const steady = app => new Promise(done => {
 export function createRide(app, { box }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = document.createElement('canvas');
   canvas.className = 'ride'; canvas.setAttribute('aria-hidden', 'true'); box.append(canvas);
-  const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app.sun.elevation < 0, trees: document.documentElement.dataset.trees ?? 'summer' };
+  const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app.sun.elevation < 0, trees: document.documentElement.dataset.trees ?? 'summer', cloud: app.weather?.state.s.cover ?? 0 };
   const waits = new Map(), answer = type => new Promise(done => { waits.set(type, done); }); // type of an answer -> who waits for it
   let send = null, run = null, over = false, lost = false; // lost: the worker had a fault, and nobody waits for it
   const fault = () => { lost = true; for (const go of waits.values()) go(null); };
