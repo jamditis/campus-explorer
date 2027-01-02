@@ -3,6 +3,9 @@
 // A file that a visitor asks for (a search, a trip) is asked for again the next time they do; one that nobody asks for comes through `bring`.
 // No DOM and no three: fetch is passed in by the tests.
 
+/** The address of a data file of the page (./viewer/NAME.json): in the built site its name with a hash, by the page's import map, so that it is of the release that the page is of (tools/web-export/release_names.mjs). Every other address stays. */
+export const ofRelease = url => (/^\.\/viewer\/[^?]+\.json$/.test(url) && globalThis.document?.baseURI ? import.meta.resolve(new URL(url, document.baseURI).href) : url);
+
 /** First wait after a failure; each later wait is twice the last, up to RETRY_MAX_MS. */
 export const RETRY_MS = 5000, RETRY_MAX_MS = 300000;
 /** A download that receives nothing for this long fails (and is tried again): no request can hang a loop. */
@@ -31,7 +34,7 @@ export async function fetchBytes(url, { signal = null, onBytes = () => {}, onPar
   if (signal?.aborted) ctl.abort(); else signal?.addEventListener('abort', stop, { once: true });
   arm();
   try {
-    const res = await get(url, { signal: ctl.signal });
+    const res = await get(ofRelease(url), { signal: ctl.signal });
     if (!res.ok) throw Object.assign(new Error(`${url}: HTTP ${res.status}`), { status: res.status });
     if (!res.body) return await res.arrayBuffer();
     const reader = res.body.getReader(), chunks = [];

@@ -270,7 +270,7 @@ export function createTrees(app, onChange = () => {}) {
   let grown = null, asked = null, unloaded = 0;
   /** Load what grows the trees (viewer/growntrees.js), once; scenery.js asks after the first view, the snow at once. A failed load is tried again with the next call. */
   function grow() {
-    return asked ??= Promise.all([import(unloaded ? `./viewer/growntrees.js?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
+    return asked ??= Promise.all([import(unloaded ? `${import.meta.resolve('./viewer/growntrees.js')}?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
       grown = m.createGrownTrees(app, fresh => { update(true); onChange(fresh); }); setGrown(); update(true); return grown;
     }).catch(e => { asked = null; unloaded++; throw e; });
   }
