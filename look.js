@@ -867,9 +867,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     gtao.normalMaterial.side = THREE.DoubleSide;
     // that pass draws with one opaque material what the picture shows (viewer/again.js). See-through glass is not in it: the occlusion is of what stands behind a
     // pane, not of the pane. Left out too: the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476), and the trees'
-    // cards and crowns (trees.js, growntrees.js), whose shaders stand each card and cut each leaf's outline, both lost in that pass
+    // cards and crowns (trees.js, growntrees.js), whose shaders stand each card and cut each leaf's outline, both lost in that pass; and the words on signs (words.js), whose shader
+    // cuts each letter out of its rectangle: a board's own occlusion lies on its words
     const again = createAgain(renderer, scene); gtao.scene = again.scene;
-    gtao.overrideVisibility = () => again.list(o => o === sky || o.userData.treeCard); gtao.restoreVisibility = () => again.done();
+    gtao.overrideVisibility = () => again.list(o => o === sky || o.userData.treeCard || o.material.userData?.words); gtao.restoreVisibility = () => again.done();
     // The occlusion is laid over the finished picture, so a crown before a wall would show the wall's: it is laid only where the picture shows what it was reckoned of
     const laid = gtao.blendMaterial, pass = gtao.render; Object.assign(laid.uniforms, { tShown: { value: null }, tDepth: { value: gtao.normalRenderTarget.depthTexture }, reach: { value: new THREE.Vector2() } });
     laid.fragmentShader = laid.fragmentShader.replace('void main() {', `uniform highp sampler2D tShown, tDepth; uniform vec2 reach;
