@@ -3,9 +3,10 @@ const SIZES = [[390, 844], [844, 390]]; // upright and sideways
 const BOXES = ['#menu-call', '#credit', '#sky', '#card-near', '.touch-btn', '.hud-map', '.hud-map-close', '.hud-compass', '.nav', '.route-card'];
 
 /** In the page: the faults of what is out now, with "Pick up" and the credit shown for as long as it measures. */
-function crossings(boxes) {
-  const held = ['credit', 'card-near'].map(id => document.getElementById(id)), was = held.map(el => el.hidden); held[0].hidden = !document.getElementById('sky').hidden; held[1].hidden = false; // the menu, which opens the bar for sun and weather, puts the credit away
+async function crossings(boxes) {
   for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); // what glides or fades in is measured where it comes to rest
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); // viewer/out.js tells the map and the bar their place a frame after the cards over them have changed
+  const held = ['credit', 'card-near'].map(id => document.getElementById(id)), was = held.map(el => el.hidden); held[0].hidden = !document.getElementById('sky').hidden; held[1].hidden = false; // the menu, which opens the bar for sun and weather, puts the credit away
   const all = boxes.flatMap(q => [...document.querySelectorAll(q)].filter(el => el.checkVisibility({ visibilityProperty: true })).map(el => [q, el.getBoundingClientRect()])).filter(([, r]) => r.width && r.height);
   held.forEach((el, i) => { el.hidden = was[i]; });
   const cross = ([a, r], [b, q]) => !(a === '.hud-map' && b === '.hud-map-close') && r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5;
