@@ -36,7 +36,7 @@ fi
 bash_on() { case $1 in halo | shitbox) echo 'bash -s';; *) echo 'wsl.exe -u root -- bash -s';; esac; }
 # "FREE PLACES": threads that nobody uses, a build counted as 8 from its first second, and build folders that are free; nothing when somebody uses the machine or its memory is short
 ask='g=/mnt/c/ProgramData/jawn-fleet/heavy.json d=$HOME/.cache/campus-site; if [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] && ! tr -d " \r\n" < "$g" 2>/dev/null | grep -q "\"start\":true"; then exit 0; fi
-n=$(nproc) all=$(( ($(nproc) + 8) / 12 )); busy=0; for ((k = 1; k <= all; k++)); do [ ! -e "$d/$k/lock" ] || flock -n "$d/$k/lock" true || busy=$((busy + 1)); done
+n=$(nproc) all=$(( ($(nproc) + 11) / 12 )); busy=0; for ((k = 1; k <= all; k++)); do [ ! -e "$d/$k/lock" ] || flock -n "$d/$k/lock" true || busy=$((busy + 1)); done
 awk -v n="$n" -v busy="$busy" -v all="$all" "/^MemAvailable/ { mem = \$2 / 1e6 } END { getline < \"/proc/loadavg\"; used = \$1 > 8 * busy ? \$1 : 8 * busy; if (mem > 8) printf \"%d %d\\n\", n - used, all - busy }" /proc/meminfo'
 says() { if [ "$1" = "$me" ]; then bash -c "$ask"; else printf '%s\n' "$ask" | timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" "$(bash_on "$1") places" 2> /dev/null | tr -d '\r'; fi; }
 # sets `host` to the machine with the most free threads; one where every build folder is in use comes last. Not those named after it
@@ -52,7 +52,7 @@ choose() {
 }
 
 # ---- the build there ----
-work='set -euo pipefail; top=$HOME/.cache/campus-site all=$(( ($(nproc) + 8) / 12 )) d=; mkdir -p "$top"
+work='set -euo pipefail; top=$HOME/.cache/campus-site all=$(( ($(nproc) + 11) / 12 )) d=; mkdir -p "$top"
 for ((k = 1; k <= all; k++)); do mkdir -p "$top/$k"; exec 8> "$top/$k/lock"; if flock -n 8; then d=$top/$k; break; fi; done
 if [ -z "$d" ]; then echo "waiting for a build folder" >&2; d=$top/1; exec 8> "$d/lock"; flock 8; fi
 S=$d/src; [ -d "$S/.git" ] || { git init -q "$S"; git -C "$S" remote add origin "https://github.com/$repo.git"; }; cd "$S"
