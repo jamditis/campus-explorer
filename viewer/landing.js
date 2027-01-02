@@ -1,7 +1,7 @@
 // Where a walker stands who is put down somewhere: by a press on the small map, by a search, by a view from above, by a link, by
 // follow me. One rule (`spot`) for all: open ground is taken as it is; a building without rooms leads to the public walk before
-// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance;
-// in Bloomfield: before its front door, where one is known.
+// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose: before its front door, where one is
+// known; else, on the campus, the way to its entrance.
 import * as THREE from 'three';
 import { goalsFor, approach } from './route-math.js';
 import { FAN, glance, SEE_M, shutIn, shutInSteps, WALKS_M, walksNear } from './landing-math.js';
@@ -155,7 +155,7 @@ export function createLanding(app) {
   function* search(x, z, y, { pressed = false } = {}) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
     let look = null; const wanted = pressed ? null : here({ x, z });
-    if (wanted?.kind === 'building' && app.away && graph()) { const to = yield* doorway(wanted); if (to) return to; }
+    if (wanted?.kind === 'building' && graph()) { const to = yield* doorway(wanted); if (to) return to; }
     if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });

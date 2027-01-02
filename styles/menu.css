@@ -47,6 +47,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu-place button{position:relative;flex:1;height:112px;padding:0;display:flex;align-items:flex-end;border:0;border-radius:10px;background:#565b60 center/cover no-repeat;color:#fff;text-align:left;overflow:hidden}
 #do-montclair{background-image:url(../viewer/place-montclair.webp)!important}#do-bloomfield{background-image:url(../viewer/place-bloomfield.webp)!important}
 #menu-place span{flex:1;padding:26px 10px 8px;font-size:15px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 24px,rgba(0,0,0,.74))}
+#menu-place small{display:block;font-size:13px;font-weight:500}#menu-place small[hidden]{display:none}
 #menu-place .active{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--accent)}
 #menu-place .active::after{content:"";position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.500 4 4L18 8'/%3E%3C/svg%3E") center/18px no-repeat}
 #menu-go{display:flex;gap:6px}#menu-go>button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0;border-radius:9px;font-size:15px}

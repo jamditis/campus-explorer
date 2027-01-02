@@ -249,7 +249,10 @@ export function createUI(app) {
   }
   for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
   for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
-  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); menu.button(id).title = here ? 'Walk from the start' : ''; menu.button(id).setAttribute('aria-label', here ? `${words}: walk from the start` : words); if (here) $('menu-name').textContent = words; } };
+  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); if (here) { $('menu-name').textContent = words; menu.button(id).lastChild.append(back); back.textContent = place ? 'To the center' : 'Back to the start'; } } };
+  // on the picture of the place one is in, away from the start of its walks: the way there (in the town one comes in at the station, so it is no way back)
+  const back = document.createElement('small'), START_M = 40;
+  const showBack = () => { const s = app.spawn(), { x, z } = app.player.position; back.hidden = !s || app.state.mode === 'walk' && Math.hypot(x - s.x, z - s.z) < START_M; };
   showPlace(app.away); app.on('away', ({ place }) => showPlace(place));
   function dropStart() {
     if (!start && !poster) return;
@@ -272,6 +275,12 @@ export function createUI(app) {
     try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
     toast(HINT[kind] ?? HINT.keyboard, 7000); // long enough to read after the glide down
+  });
+  // the first jump of a character on this device says once that a second press opens the wings (player.js)
+  const offJump = app.on('jump', () => {
+    if (app.state.view !== 'third') return; offJump();
+    try { if (localStorage.getItem('campus-wings-hint') === '1') return; localStorage.setItem('campus-wings-hint', '1'); } catch { return; }
+    toast('Jump again in the air to glide', 5000);
   });
   const showSpeed = speed => { $('speed-label').textContent = `${Math.round(speed * 2.237)} mph`; }; // the wheel goes past both ends of the slider
   $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(app.player.flySpeed); };
@@ -463,7 +472,7 @@ export function createUI(app) {
     const had = card.contains(document.activeElement);
     if (open) { if (card.dataset.page) setPage(null); card.classList.remove('finding'); card.style.translate = ''; } // not as it goes: it leaves as it is
     card.hidden = card.inert = !open; document.body.classList.toggle('menu-open', open);
-    if (open) { toast(''); sky.setOpen(false); closeInfo(); foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); if (viaKeys) menu.button('weather').focus(); }
+    if (open) { showBack(); toast(''); sky.setOpen(false); closeInfo(); foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); if (viaKeys) menu.button('weather').focus(); }
     else if (had) (viaKeys ? call : canvas).focus({ preventScroll: true, focusVisible: viaKeys });
     showCall();
   }

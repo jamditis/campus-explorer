@@ -1,4 +1,4 @@
-// The joints of a concrete walk: a saw cut between two slabs, drawn in the ground shader (look.js `texturize`), no triangles. Each point of such a walk carries `_way`:
+// The joints of a concrete walk: a saw cut between two slabs, drawn in the ground shader (ground-look.js `texturize`), no triangles. Each point of such a walk carries `_way`:
 // the way along it in whole degrees, 0 to 179, and 180 more where the paving is broad; as a share of 360. A narrow walk has joints across it only: it is one slab wide.
 // The town's come from its kerbs (tools/town/dips.py `joints`), the campus's from its walks (tools/web-export/walk_ways.mjs). How long a slab is: `pave` of the row in surfaces.js.
 import { cellDiceGLSL } from './noise-math.js';
