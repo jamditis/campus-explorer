@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain, ASPHALT, SHEET } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -27,6 +27,7 @@ import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
 import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
 import { beaconGlow } from './viewer/beacons.js';
 import { signalLight } from './viewer/signals.js';
+import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady, shadeOf } from './viewer/compile.js';
@@ -44,7 +45,8 @@ import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
-import { SURFACES, surfaceOf } from './viewer/surfaces.js';
+import { SURFACES, surfaceOf, weatherOf } from './viewer/surfaces.js';
+import { layWindows } from './viewer/house-windows.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -126,10 +128,14 @@ const WX = {
 const LAMPS = { box: { value: { x: 0, y: 0, z: 0, w: 0 } }, rgb: { value: new THREE.Color('#ffe4c4') }, map: { value: [new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType)] } };
 LAMPS.map.value[0].magFilter = LAMPS.map.value[0].minFilter = THREE.LinearFilter;
 // who walks (viewer/avatar.js) and the light that it keeps off the ground (footing-glsl.js)
+const COARSE = matchMedia('(pointer: coarse)').matches;
+// the lights that wet ground mirrors (weather-glsl.js MAPS_TAIL), eight numbers each: place, candela, colour, 0. Plain numbers, for three.js copies objects into such a list for every
+// material of every picture, wet or dry. None on a phone: what its chip pays for them was not measured
+const MIRRORED = COARSE ? 0 : 11, WET = { value: new Float32Array(8 * MIRRORED) };
 const FOOT = { value: Array.from({ length: FOOTING.size }, () => new THREE.Vector4()) };
 joinFooting(THREE.ShaderChunk);
-for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk)]) console.warn('three.js changed, no place for', a);
-for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, footing: FOOT });
+for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk, MIRRORED)]) console.warn('three.js changed, no place for', a);
+for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, wetLamps: WET, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
 /** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, origin)` (viewer/pictures.js). */
@@ -163,11 +169,10 @@ const ROOF_GLSL = `
           }`;
 
 export const QUALITY = {
-  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4 }, // lamps: how many of them light the rain and the snow that fall
-  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6 },
-  high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8 },
+  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4, mirrors: 0 }, // lamps: how many of them light the rain and the snow that fall; mirrors: how many of them wet ground mirrors (on High alone: on Medium the high school in rain took about 0.5 ms more)
+  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6, mirrors: 0 },
+  high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8, mirrors: 8 },
 };
-const COARSE = matchMedia('(pointer: coarse)').matches;
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
 const INTERIOR_LIGHT = 0.6;
 // light in a rough interior (a volume made from a footprint, rooms.json `rough`): no sun (its shell's single-sided
@@ -731,11 +736,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
-  let lights = [], lampXyz = [], mapped = []; // what the real lights can go to, the places alone, and what the map is painted from
+  let lights = [], lampXyz = [], mapped = [], mirrored = []; // what the real lights can go to, the places alone, what the map is painted from, and what wet ground can mirror
   function showLamps() {
     const all = guest ? guest.map(r => lamps.get(r)).filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
+    mirrored = lights.filter(l => !l.kind.field); // a field's masts stand in the list at a height made for the map, whose light has its own sheen
     mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); // the map holds one colour: a blue phone keeps its glow alone
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
@@ -778,6 +784,25 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       l.intensity = n ? POOL_CD * lampK * n.w * to.k : 0;
       if (n) { l.position.fromArray(to.at); l.color.setRGB(...to.kind.rgb).multiply(POOL_RGB); }
     }
+  }
+  const MIRROR_K = 0.5, SIGNAL_CD = 12, SIGNALS = 3; // UNVERIFIED, set by eye; of the traffic lights the nearest few
+  const AHEAD = 30, MIRROR_REACH = 110, _ahead = new THREE.Vector3(); // metres: the lamps round a point before the eye, for a lamp down the street is mirrored near the eye
+  const close = { of: null, lenses: null, at: new THREE.Vector3(), lamps: [], xyz: [], signals: [] }, ROAM = 20; // what may come near before the eye has gone ROAM metres on: a town has thousands, and each frame asks
+  function gather(eye) {
+    if (close.of === mirrored && close.lenses === signals.lenses && close.at.distanceTo(eye) < ROAM) return;
+    const near = far => l => Math.hypot(l.at[0] - eye.x, l.at[2] - eye.z) < far + AHEAD + ROAM;
+    close.of = mirrored; close.lenses = signals.lenses; close.at.copy(eye); close.lamps = mirrored.filter(near(MIRROR_REACH)); close.xyz = close.lamps.flatMap(l => l.at); close.signals = signals.lenses.filter(near(MIRROR_REACH / 2));
+  }
+  /** The lamps and the traffic lights that wet ground shows. */
+  function mirrorLamps() {
+    if (!MIRRORED) return; let i = 0;
+    const put = (at, rgb, cd) => { if (cd <= 0) return; WET.value.set([...at, cd, ...rgb], 8 * i++); };
+    if (q.mirrors && lampsOn() && wx.wet + wx.white > 0.02) {
+      const eye = camera.position; gather(eye); camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye);
+      for (const n of nearestLamps(close.xyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = close.lamps[n.i]; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
+      const seen = facing(close.signals, eye); for (const n of nearestLamps(seen.flatMap(l => l.at), _ahead.x, _ahead.y, _ahead.z, SIGNALS, MIRROR_REACH / 2, 15)) put(seen[n.i].at, seen[n.i].rgb, SIGNAL_CD * lampK * n.w * seen[n.i].k);
+    }
+    if (i < MIRRORED) WET.value[8 * i + 3] = 0;
   }
   const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
   /** A mesh's vertices in the viewer's metres: as numbers to be counted (points-math.js), and counted. */
@@ -959,10 +984,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function canopy(m, kind = 'terrain') {
     if (!m || m.userData.canopy) return;
-    const houses = kind === 'houses', far = kind === 'far', land = kind === 'terrain';
+    const houses = kind === 'houses', far = kind === 'far', land = kind === 'terrain', suburb = land && /far_lawn/.test(m.name); // suburb: the land round a town that is modelled
     m.userData.canopy = true; hold.run(() => {
       const crowns = loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
-      return far ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
+      return far || suburb ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
     }, true);
     if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
@@ -1035,7 +1060,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
               vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
               diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
-            }`}
+            }`}${suburb ? `
+            float suFar = farOn * smoothstep(${SUBURB.reach.map(v => v.toFixed(1)).join(', ')}, caDist);
+            if (suFar > 0.0) { // what no model shows from there: roofs, streets and yards, as many as the land cover map has (farview-math.js SUBURB)
+              float built = texture2D(farMap, (vCaPos.xz - farBox.xy) / farBox.zw).r;
+              vec2 sq = vCaPos.xz / ${SUBURB.cell.toFixed(1)};
+              float n = 0.65 * caNoise(sq + 31.0) + 0.35 * caNoise(sq * 2.7 + 7.3), fine = 1.0 - smoothstep(0.6, 2.5, length(fwidth(sq)));
+              float share = mix(built, smoothstep(-0.05, 0.05, n - caQuantile(1.0 - built)), fine) * suFar;
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_BUILT.join(', ')}) * (1.0 + ${SUBURB.vary.toFixed(2)} * fine * (caHash(floor(sq)) - 0.5)), share);
+              caGlow = pow(built, 1.5) * suFar; // the lamps between the houses, as farGlow
+            }` : ''}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1131,7 +1165,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // so do the far streets, which shine as the model's roads do
         .replace('/*caWet*/', ` + (1.0 - tpSpec) * ${land ? 'max(caWet, caRoad)' : 'caWet'}`);
     };
-    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT' }[kind];
+    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: suburb ? '_canopyS' : '_canopyT' }[kind];
     m.needsUpdate = true;
   }
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
@@ -1169,7 +1203,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpSky = { value: row.sky }; // a uniform, not baked into the source: the kinds share programs
       sh.uniforms.tpSpec = { value: row.spec };
       if (worn) sh.uniforms.tpAge = { value: new THREE.Vector4(...Array.from({ length: 4 }, (_, i) => row.wear[worn.numbers[i]] ?? 0)) };
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...row.weather) };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...weatherOf(m.name, row)) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
@@ -1224,20 +1258,25 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec3 t = ${mix ? 't4.rrr' : 't4.rgb'};
             ${mix ? '' : courses ? 't *= tpTab(p, dx, dy);' : 'if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);'}
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
-            ${mix ? `float px = sqrt(max(dot(dx, dx), dot(dy, dy))) / tpScale, tone = 1.0 + 0.30 * (tpSlow - 0.5);${painted ? `
-            vec3 own = diffuseColor.rgb; float rolled = 0.0;
+            ${mix ? `float px = sqrt(max(dot(dx, dx), dot(dy, dy))) / tpScale, tone = 1.0 + 0.55 * (tpSlow - 0.5);${painted ? `
+            vec3 own = diffuseColor.rgb; float rolled = 0.35; // where nothing says how the wheels go
             #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
               own *= vColor.rgb;
             #endif
             #ifdef USE_COLOR_ALPHA
               rolled = 1.0 - vColor.a;
             #endif
-            float paint = smoothstep(0.22, 0.32, dot(own, vec3(0.2126, 0.7152, 0.0722)));
-            if (paint > 0.0) { // lighter than any asphalt: paint, which fills the grain
+            float ownL = dot(own, vec3(0.2126, 0.7152, 0.0722)), paint = smoothstep(${SHEET.paint[0]}, ${SHEET.paint[1]}, ownL), inked = paint, rise = length(vec2(dFdx(ownL), dFdy(ownL))) / px; // the sheet's slope, per metre
+            if (ownL > ${SHEET.asphalt}) { // lighter than any asphalt: paint, which fills the grain
+              float near = 1.0 - smoothstep(0.02, 0.05, px); // near by, the soft rim of a paint sheet is a step on the grain
+              paint = mix(paint, smoothstep(0.25, 0.29, ownL + 0.16 * (0.65 - t4.b) * smoothstep(0.2, 0.26, ownL)), near);
+              vec3 rim = own * mix(1.0, mix(${SHEET.asphalt}, clamp(ownL + 0.035 * rise, 0.35, 0.95), paint) / ownL, near); inked = paint;
+              diffuseColor.rgb *= rim / max(own, vec3(0.02)); own = rim;
               float bare = paint * mixBare(at, t4.b, tpSlow, rolled, px); paint -= bare;
               diffuseColor.rgb *= mix(vec3(1.0), vec3(0.135, 0.13, 0.125) / max(own, vec3(0.02)), bare);
-              t = mix(t, mix(vec3(1.0), t, 0.35), paint); tone = mix(tone, 1.0, paint);
-            }` : ''}
+              t = mix(t, mix(vec3(1.0), t, 0.16), paint); tone = mix(tone, 1.0, paint);
+            }
+            diffuseColor.rgb *= mix(min(1.0, ${ASPHALT.high} / clamp(ownL, 0.01, ${SHEET.asphalt})), 1.0, inked); // viewer/tone.js sheetGain` : ''}
             diffuseColor.rgb *= tone;` : ''}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
@@ -1447,7 +1486,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Follow the view: shadow box, sky and culling. `settle` forces a cull (call it when the camera stops). */
   function update(target, settle = false) {
     focus.copy(target ?? camera.position);
-    placePools(focus); lightFooting();
+    placePools(focus); mirrorLamps(); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
     clear(); // after a draw that threw
@@ -1946,6 +1985,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
   async function decorateApart(root, turn) {
     await roundApart(root);
+    const bare = []; root.traverse(o => { if (o.isMesh && o.material.userData?.cat === 'farwall' && !o.geometry.attributes.pane) bare.push(o); });
+    for (const o of bare) await turn(() => layWindows(o)); // a mesh a turn: wear finds the grids of windows laid
     await turn(() => wear(root, 0));
     const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open }) => ({ at, index, open })) }) : [];
     const lit = await turn(() => { layRooms(panes, lights); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
@@ -1973,6 +2014,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         const raw = /(ground|skirt)_ortho/i.test(m.name) ? 'grass' : m.userData?.cat || '';
         const cat = fixCat(m.name || '', raw);
         fixTone(m.name || '', m.color, !!m.map);
+        if (m.userData.roofs) (m.defines ??= {}).WX_ROOFS = '';
         if (cat !== 'glass' && cat !== (m.userData?.cat || '')) m.userData.glass = false;
         if ((m.userData?.glass || cat === 'glass') && !m.userData.glassDone) {
           m.userData.glassDone = true; // shared materials: tint once
@@ -1992,14 +2034,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           texturize(m, cat);
           finishMetal(m.name || '', m);
         }
-        // a line of paint that is a mesh of its own holds as little snow as the road under it
-        if (!cat && /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '')) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.asphalt) }; };
+        if (!cat) { // a line of paint that is a mesh of its own holds as little snow as the road under it
+          const own = /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '') ? SURFACE.asphalt : weatherOf(m.name, { weather: SURFACE[''] });
+          if (own[3] !== SURFACE[''][3]) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...own) }; };
+        }
         if (m.userData.leaf) leafLight(m);
         if (STATUE_RE.test(m.name)) statue(m);
         const shrub = shrubPart(m.name || ''); if (shrub === 'body') roundOff(o.geometry); if (shrub && !m.userData.shrub) { m.userData.shrub = true; (m.userData.leaf ? shrubLeaf : shrubBody)(m); }
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
-        if (/^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m);
+        if (cat === 'farwall' && !o.geometry.attributes.pane) layWindows(o); // the walls past the edge of a town
+        if (cat === 'farwall' || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m);
         if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
         else if ((cat === 'grass' && !m.map) || /(ground|skirt)_ortho/i.test(m.name)) canopy(m, 'terrain'); // every untextured lawn: one landscape with the skirt
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');

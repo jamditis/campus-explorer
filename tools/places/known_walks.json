@@ -10,6 +10,11 @@
       "name": "The stair behind the College: OpenStreetMap's line, about 2 m beside the stair, and its path over the bank",
       "points": [[35.6, 82.5], [37.6, 77.7], [34.8, 76.2], [21.5, 68.7], [7.3, 65.3], [10.4, 45.9]],
       "source": "the model (blender/scripted/eastbank/), after the 2020 aerial photograph and the 2023 LiDAR: the bank is a wood floor with no path"
+    },
+    {
+      "name": "Montclair Heights station, west platform: OpenStreetMap's line through the fence at the north end",
+      "points": [[-449.1, 234.7], [-450.4, 233.0]],
+      "source": "the model (blender/scripted/heightsstation/platforms.json, fences.json), from the laser scan of 2023; that the fence has bars is UNVERIFIED"
     }
   ],
   "walks": [
@@ -151,6 +156,20 @@
       "steps": true,
       "points": [[-5.4, 57.5], [-4.4, 60.6], [0.0, 60.7], [4.5, 61.3], [6.5, 62.2], [9.0, 65.2], [14.0, 66.1], [17.4, 66.2], [38.0, 78.9], [40.0, 80.3], [41.0, 84.4]],
       "source": "the model (blender/scripted/eastbank/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Montclair Heights station: along the east platform to the opening in its fence",
+      "free_end": true,
+      "grade": 1,
+      "points": [[-440.8, 262.6], [-444.1, 293.0], [-451.0, 355.1]],
+      "source": "the model (blender/scripted/heightsstation/platforms.json, fences.json), from the laser scan of 2023"
+    },
+    {
+      "name": "Montclair Heights station: along the west platform and past the end of its fence to Normal Avenue",
+      "free_end": true,
+      "grade": 1,
+      "points": [[-450.4, 233.0], [-448.1, 233.1], [-448.4, 234.7], [-455.6, 298.3]],
+      "source": "the model (blender/scripted/heightsstation/platforms.json, fences.json), from the laser scan of 2023"
     }
   ]
 }

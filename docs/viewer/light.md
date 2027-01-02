@@ -25,8 +25,8 @@ at for reference and not in this repository).
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
   0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
   fifth as light as the concrete beside them. The viewer's lawns go with the date, as its trees do: fresh green in summer, olive from December to March (`winter` of the grass, `viewer/surfaces.js`). Modelled asphalt lies
-  between the old streets of the photographs (0.11) and grey lots (0.19: `ASPHALT`, `viewer/tone.js`). The streets past campus
-  have the tone of the scripted roads (0.19), lighter than the old streets were in the photographs: US 46 and its side roads go
+  between the old streets of the photographs (0.11) and 0.155, a little darker than their grey lots (0.19): `ASPHALT`, `viewer/tone.js`, and the asphalt of the paint sheets has the same limit (`sheetGain`). The streets past campus
+  have the tone of the scripted roads (0.155), lighter than the old streets were in the photographs: US 46 and its side roads go
   over from one to the other, and a change of tone there read as the end of the road.
 - **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
 
@@ -110,7 +110,7 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is
-  lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others. The red script over the door of Café Diem (`sprague_lit_cafe_sign`) is lit by day too (`alwaysLit`), as in the photographs. The small lights in the canopy over it (`lamp_downlight`) throw a twelfth of a street lamp's light and glow 0.4 m wide.
+  lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others. The red script over the door of Café Diem (`sprague_lit_cafe_sign`) is lit by day too (`alwaysLit`), as in the photographs. The small lights in the canopy over it (`lamp_downlight`) throw a twelfth of a street lamp's light and glow 0.4 m wide. Buildings have their lamps in the glass of the street lamps (`lamp_lens`): a piece shorter than 0.42 m (`SMALL`) counts as a lamp on a wall (`wall`, but not on the poles of `POLES`), with three tenths of the light and a glow of 0.9 m.
   The ceiling over the pumps (`station_lit_ceiling…`) shows pale by day too (`groundLit`): in the world the sunlit ground lights it from below.
 - **Floodlights** of the sports fields are lamps too (`field` in `viewer/lamp-math.js`), but off (`look.setFloods`): the film turns
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of
