@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { SURFACE } from './viewer/weather-math.js';
 import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
 import { woodsBare, lawnOn, woodsOn } from './viewer/season-math.js';
-import { farCells, crowdBook, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
+import { farCells, crowdBook, rowTrees, rootedIn, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
@@ -231,7 +231,7 @@ export function createTrees(app, onChange = () => {}) {
   /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
   function join(roots) { roots.forEach(settle); grown?.renew(); turn(); } // renew: the new trees take light from meshes that stand
   let guestCrowd = null; // `crowd`, for the trees of that place
-  function settle(root) { const come = (found.get(root) ?? []).map(admit); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
+  function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
   function turn() { stale = true; if (far) far.visible = !guest; ensureCards(); update(true); }
