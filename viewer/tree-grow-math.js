@@ -167,6 +167,7 @@ export const PLACES = [
   { box: [-230, -718, -226, -714], of: /maple/i, name: 'Cherry', wide: 1.15 }, // the tree of many stems before the same church
   { box: [-204, -703, -199, -698], of: /pine/i, name: 'WhitePine', age: 'old', wide: 1.6 }, // the two broad pines behind its hall
   { box: [-198, -704, -193, -699], of: /pine/i, name: 'WhitePine', age: 'old', wide: 1.6 },
+  { box: [-29.2, 229.8, -25.2, 233.8], of: /spruce|pine/i, name: 'SugarMaple', age: 'old', wide: 1.9 }, // the big tree with a wide crown at the wall of the Student Center Quad, bare in a photograph of December 1, 2026 (its species: UNVERIFIED)
   { box: [-208, -727, -203, -722], of: /pine/i, name: 'NorwaySpruce', wide: 1.1 }, // the dark spruce at the hall's round end (its species: UNVERIFIED)
 ];
 /**

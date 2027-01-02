@@ -71,6 +71,16 @@ class KnownDoor(unittest.TestCase):
                     d["name"],
                 )
 
+    def test_a_town_walk_to_a_door_ends_the_routes_there(self):
+        walks = json.loads((ROOT / "tools" / "places" / "known_walks_bloomfield.json").read_text())
+        data = json.loads((ROOT / "viewer" / "paths-bloomfield.json").read_text())
+        flat = data["nodes"]
+        nodes = list(zip(flat[::2], flat[1::2], strict=True))
+        for w in walks["walks"]:
+            end = w["points"][-1]
+            ends = [e for e in data["entrances"] if math.dist(nodes[e["node"]], end) < 0.2]
+            self.assertEqual([("door" in e, e["mapped"]) for e in ends], [(True, True)], w["name"])
+
     def test_the_town_list_has_one_door_a_building(self):
         doors = json.loads((ROOT / "tools" / "places" / "known_doors_bloomfield.json").read_text())
         places = json.loads((ROOT / "viewer" / "bloomfield.json").read_text())["places"]

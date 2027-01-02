@@ -23,6 +23,7 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 - A crossing lies in the middle of the marked one (`mark`). `tools/places/crosswalks.py` reads where the model paints them: the bars in `plan.json`, and the lists `MARKED` and `CROSSINGS` in the modules of the town's folder. A marked crossing that meets no walk on one side keeps the line of the map.
 - Where a walk or a crossing meets the next one in a side step (`JOG_M`, up to 6 m), the graph gets a straight way past it, if the ground there is paved or lies inside the stripes (`shorten`).
 - Each of the `edges` but stairs has a fifth number (`rooms`): how far a walker may leave its middle, in decimetres, 16 times the side to the right of a to b and the other side. A walk ends with the paving and a street with the lawn. On a crossing the line stays within 0.4 m of the middle.
+- A walk that the map does not have comes from `tools/places/known_walks_bloomfield.json`, in the form of the campus's `known_walks.json`, and joins after these rules. The one over the Library Esplanade takes a route from Broad Street to the front door of the public library.
 
 `node tools/viewer-test/routecheck.mjs --place bloomfield` walks it on the town's squares and writes `viewer/paths-blocked-bloomfield.json`.
 
