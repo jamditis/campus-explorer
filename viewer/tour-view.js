@@ -31,6 +31,13 @@ export function sideOf(place, graph = null) {
   return ways.length && Math.hypot(x, z) > ways.length * 0.3 ? (Math.atan2(x, -z) / DEG + 360) % 360 : null;
 }
 
+/** A first guess at the view of a stop, for a place whose ground is not in yet: as far off as from the south-west, but from its own side. */
+export function roughView(app, place, sweep = 0) {
+  const { position, target } = app.placePose(place, 'southwest'), side = sideOf(place, app.route.graph); if (side === null) return { position, target };
+  const flat = Math.hypot(position.x - target.x, position.z - target.z), b = (side + sweep / 2) * DEG;
+  return { position: new THREE.Vector3(target.x + Math.sin(b) * flat, position.y, target.z - Math.cos(b) * flat), target };
+}
+
 /** How far off (m) a place of radius `r` and height `high` fills a picture of this shape. An upright picture cuts the sides of a wide one. */
 export function distanceFor(r, high, aspect) {
   const up = Math.tan(BASE_FOV / 2 * DEG), across = up * Math.min(1.6, Math.max(0.6, aspect));

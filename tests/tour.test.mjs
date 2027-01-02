@@ -7,7 +7,7 @@ import { THREE } from './world-rig.mjs';
 const node = () => { const kids = new Map(); return { setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s) }; };
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, document: { body: node(), createElement: node, getElementById: () => null } });
 const { createTour } = await import('../viewer/tour.js'), { TOURS, selectStops } = await import('../viewer/labels-math.js');
-const { distanceFor, frameStop, sideOf, SPOTS } = await import('../viewer/tour-view.js');
+const { distanceFor, frameStop, roughView, sideOf, SPOTS } = await import('../viewer/tour-view.js');
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8'));
 const turns = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise(r => setTimeout(r)); };
 
@@ -49,6 +49,15 @@ test('a tour begins and ends in the place on screen, and a change of place stops
   }
 });
 
+test('the view of the next stop is worked out when its ground comes during a hold, and the camera then flies to it at once', async () => {
+  const two = TOURS.bloomfield.names.slice(1, 2).concat('Westminster Arts Center'), places = json('bloomfield').places.filter(p => two.includes(p.name)), flown = []; let ready = false;
+  const { app, fire } = stand({ away: 'bloomfield', places, world: { isReady: x => ready || Math.abs(x - places.find(p => p.name === 'Six Points').x) < 60, warm: async () => {}, groundsAt: () => [40], topAt: () => ({ y: 50 }), raycast: () => null } });
+  app.camera.aspect = 1.6; app.flyTo = async (pose, o) => { flown.push(o); return true; };
+  const tour = createTour(app); tour.start(); await turns(150); assert.equal(flown.length, 1, 'it holds at the first stop');
+  ready = true; fire('tile', {}); await turns(150); tour.next(); await turns(20);
+  assert.deepEqual(flown.map(o => [o.duration, o.land]), [[3.2, false], [3.2, false]], 'one flight for each stop, to its own view'); tour.stop();
+});
+
 test('a spot chosen by hand belongs to a stop, looks at it, and holds for the shape of picture it was chosen for', async () => {
   const { places } = json('bloomfield'), shape = aspect => ({ camera: { aspect } });
   for (const [name, spot] of Object.entries(SPOTS)) {
@@ -62,8 +71,11 @@ test('a spot chosen by hand belongs to a stop, looks at it, and holds for the sh
 test('the side of a place is toward its street, else where its mapped entrances are', () => {
   const at = { x: 100, z: 50, osm: 'way/1' };
   assert.equal(Math.round(sideOf({ ...at, foot: { x: 130, z: 50 } })), 90); assert.equal(Math.round(sideOf({ ...at, foot: { x: 100, z: 90 } })), 180);
-  const graph = mapped => ({ x: [100], z: [10], adj: [[]], edges: [], entrances: new Map([['way/1', [{ osm: 'way/1', node: 0, mapped }]]]) });
-  assert.equal(Math.round(sideOf(at, graph(true)) % 360), 0); assert.equal(sideOf(at, graph(false)), null, 'a guess at a door is no side'); assert.equal(sideOf(at), null);
+  const graph = mapped => ({ x: [100], z: [10], adj: [[0]], edges: [{ a: 0, b: 0, flags: 0, grade: 0, length: 5 }], entrances: new Map([['way/1', [{ osm: 'way/1', node: 0, mapped }]]]) });
+  const north = sideOf(at, graph(true)); assert.ok(north !== null && Math.abs(Math.sin(north * Math.PI / 180)) < 1e-9 && Math.cos(north * Math.PI / 180) > 0, `${north}`); assert.equal(sideOf(at, graph(false)), null, 'a guess at a door is no side'); assert.equal(sideOf(at), null);
+  const app = { route: { graph: graph(true) }, placePose: p => ({ target: new THREE.Vector3(p.x, 5, p.z), position: new THREE.Vector3(p.x - 30, 65, p.z + 40) }) }, { position, target } = roughView(app, at);
+  assert.deepEqual([position, target].map(p => p.toArray().map(v => Math.round(v) + 0)), [[100, 65, 0], [100, 5, 50]], 'a first guess is from that side, as far off and as high as from the south-west');
+  app.route.graph = null; assert.deepEqual(roughView(app, at).position.toArray(), [70, 65, 90]);
 });
 
 test('a stop is seen from its street, nearer and lower when it is small, and over or past what stands in the way', async () => {

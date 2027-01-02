@@ -24,6 +24,8 @@ export function createTour(app) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SWEEP = calm ? 0 : DEG_PER_SECOND * CIRCLE_SECONDS; // degrees that a stop turns the camera
   let running = false, index = 0, stops = [], token = 0;
+  let rough = null;             // viewer/tour-view.js roughView, once it is here
+  let soon = null;              // while holding: works out the view of the next stop, again with each tile that comes, until it has it
   let views = null;             // a framed tour: each stop -> its view (viewer/tour-view.js), from when it is worked out
   let circling = null;          // { until, resolve, spin } while holding at a stop
   const offset = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
@@ -63,18 +65,18 @@ export function createTour(app) {
   }
 
   const tour = () => TOURS[app.away ?? 'montclair'], plain = place => !!tour().except?.includes(place.name);
-  /** From the south-west, or a place on a street from its street; `land` puts it on the real ground once the tiles there are in (app.js). */
-  const guess = place => app.placePose(place, place.foot ? 'heading' : 'southwest');
+  /** From the south-west until viewer/tour-view.js is here, then from the place's own side; `land` puts it on the real ground once the tiles there are in (app.js). */
+  const guess = place => (rough && !plain(place) ? rough(app, place, SWEEP) : app.placePose(place, 'southwest'));
   /** The view of a stop of a framed tour, or null while its ground is not in: then the next call works it out. */
   async function look(place) {
     const mine = views; if (!mine || !place || plain(place)) return null;
-    if (!mine.has(place)) mine.set(place, import('./tour-view.js').then(m => m.frameStop(app, place, SWEEP)).catch(e => { console.warn('tour:', e); return null; }));
+    if (!mine.has(place)) mine.set(place, import('./tour-view.js').then(m => { rough = m.roughView; return m.frameStop(app, place, SWEEP); }).catch(e => { console.warn('tour:', e); return null; }));
     const view = await mine.get(place); if (!view) mine.delete(place);
     return view;
   }
 
   /** The view of a place as the tour shows it, for pictures (tools/viewer-test/shots.mjs `stop`). */
-  const viewOf = async (place, framed = tour().framed && !plain(place)) => (framed && await (await import('./tour-view.js')).frameStop(app, place, SWEEP)) || guess(place);
+  const viewOf = async (place, framed = tour().framed && !plain(place)) => (framed && await (await import('./tour-view.js')).frameStop(app, place, SWEEP)) || app.placePose(place, 'southwest');
 
   /** What the camera looks at while it circles a place seen in this pose, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
   function viewsAt({ position, target }, later) {
@@ -112,8 +114,9 @@ export function createTour(app) {
         if (view) { arrived = await app.flyTo(view, { duration: TURN_SECONDS, by: 'tour' }); if (my !== token) return; }
       }
       if (!arrived) { stop(); return; }
-      if (views && next) look(next).then(then => { if (then && my === token && stops[index] === place) ahead(view ?? guess(place), then); });
-      await hold();
+      soon = async () => { const then = await look(next); if (then && soon && my === token && stops[index] === place) { soon = null; ahead(view ?? guess(place), then); } };
+      if (views && next) soon();
+      await hold(); soon = null;
       if (my !== token) return;
       index++;
     }
@@ -186,7 +189,7 @@ export function createTour(app) {
   // a move another module asks for (search, a label, the map, a share link) or a mode switch gives the view to the
   // user, and the film or follow me can take it: each stops the tour through its owner entry
   app.view.define('tour', { stop: () => stop(), mode: 'orbit' });
-  const offs = [app.on('frame', onFrame), app.on('away', () => stop())]; // the stops are of one place
+  const offs = [app.on('frame', onFrame), ...['tile', 'ground'].map(e => app.on(e, () => { if (circling) soon?.(); })), app.on('away', () => stop())]; // the stops are of one place
 
   return {
     start, stop: () => stop(), next, previous, viewOf,
