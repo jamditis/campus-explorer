@@ -72,6 +72,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `trees-find.js`, `trees-math.js`, `treelod-math.js`, `pick-math.js`, `tree-chart-math.js` | Trees as records from a tile; where mesh and card change over; which ones a view needs |
 | `growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaves.js`, `leaf-math.js` | Trees grown in a worker: wood, leaves, light, sway |
 | `treecards.js`, `treecards-math.js` | The cards of far trees |
+| `fallen-leaves.js` | Single leaves on the ground under the nearest trees in fall |
 | `trunks-math.js` | Trunks that stop a walker |
 | `shrubs.js`, `plants.js`, `plant-math.js`, `tuft-math.js`, `street-math.js` | Shrubs near the eye; bed plants; grass tufts, and the streets where none stand |
 | `horizon.js`, `farview-math.js` | The far country that both places share; its maps and colors |

@@ -8,6 +8,7 @@ import { SURFACE } from './weather-math.js';
 import { loadInto } from './bitmap.js';
 import { fetchJson } from './fetching.js';
 import { habitOf } from './tree-grow-math.js';
+import { TURN_GLSL } from './season-math.js';
 import { sheds, trunkTone, JULY, BARE, LAYERS } from './treecards-math.js';
 
 /**
@@ -103,7 +104,7 @@ const LIGHT = `
   #define CARD_STEM(high) 1.0
   #define CARD_BARE(high) 1.0
 #endif
-vec2 cardT; vec3 cardO, cardUp, cardBase, cardTop; bool cardBare = false, cardIsNeedle = false; float cardRelief = 0.0, cardStem = 0.0; // cardStem: a trunk or a thick limb; cardT: how open the crown is there, and the share of the texel that is wood; cardO: the way it is open; cardRelief: how much lighter a bough is than what is round it
+vec3 cardT; vec3 cardO, cardUp, cardBase, cardTop; bool cardBare = false, cardIsNeedle = false; float cardRelief = 0.0, cardStem = 0.0; // cardStem: a trunk or a thick limb; cardT: how open the crown is there, the share of the texel that is wood, and when the tuft there turns (crown-math.js late); cardO: the way it is open; cardRelief: how much lighter a bough is than what is round it
 float cardSees(vec3 way, float wide) { return clamp(cardT.x + wide * dot(cardO, way), 0.0, 1.0); }
 ${AMONG}
 float cardAmong(float up, float least) { // how high the crown's face is there: it is about as round as a ball
@@ -150,7 +151,7 @@ vec4 wxRow; // the leaves' row of SURFACE or the needles' (weather-math.js)
 
 /**
  * The material of the cards. Each instance's matrix holds the tree's foot (translation), its height and width (scale) and its turn about the vertical;
- * `cardSp` is its picture's row in the atlas and how closely other trees stand round it (0: alone), its colour that of its leaves, and `cardIn` how much of it its meshes draw: its leaves, its bare wood (0: the card
+ * `cardSp` is its picture's row in the atlas and how closely other trees stand round it (0: alone), its colour that of its leaves, `cardTurn` how far on its tufts are in fall (season-math.js treeTurn; without it the colour stands for all of them), and `cardIn` how much of it its meshes draw: its leaves, its bare wood (0: the card
  * stands alone), and the share of its leaves that the season has taken. The vertex shader stands a square at the tree's middle, facing the eye, and picks the picture whose
  * view is nearest. The shadow pass runs the same sums from the light: the card then shows the tree as the sun sees it.
  * `bare`: the picture of the same trees without leaves (loadBare), for the days when they fall. A texel keeps its leaf until the share
@@ -160,7 +161,7 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
   const rows = meta.rows, n = rows.length, [cols, high] = meta.grid, { az, el } = meta, size = vec([cols * meta.frame, high * meta.frame], 1);
   const by = list => list.reduceRight((a, v, i) => `cardJ < ${i}.5 ? ${v} : ${a}`); // by the elevation's number
   const m = depth ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ name: 'tree_card', roughness: 0.92, side: THREE.DoubleSide });
-  m.defaultAttributeValues = { cardIn: [0, 0, 0] }; // the trees of the land beyond have no meshes
+  m.defaultAttributeValues = { cardIn: [0, 0, 0], cardTurn: [0, 0, 0, 0] }; // the trees of the land beyond have no meshes
   // the share of a pixel that a tree covers goes to its samples; the page's own alpha stays 1
   if (!depth) Object.assign(m, { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   m.onBeforeCompile = sh => {
@@ -171,7 +172,7 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
       .replace('#include <common>', `#include <common>
         attribute vec2 cardSp; attribute vec3 cardIn; uniform vec4 cardRow[${n}]; uniform vec3 cardSun; uniform vec4 wxGround;
         varying vec2 vCardUv; flat varying vec4 vCardShare; // its leaves', its wood's, the leaves that are down, a number of its own
-        ${depth ? '' : 'varying vec4 vCardAt; // where on the card, in heights of the tree from its middle, the sine of the height it is seen from, and how closely others stand round it\n        '}flat varying vec4 vCardLeaf; // what light comes through a leaf, how level the branches run (0: it keeps its leaves), how many leaves lie across the picture, CARD_SUN${depth ? '' : `\nuniform vec3 cardWoodTone[${n}], cardTrunkTone[${n}]; flat varying vec4 vCardWood, vCardTrunk;${bare ? ` uniform vec3 cardBark[${n}], cardTwig[${n}]; flat varying vec3 vCardBark, vCardTwig;` : ''}${AMONG_EYE}`}`)
+        ${depth ? '' : 'varying vec4 vCardAt; // where on the card, in heights of the tree from its middle, the sine of the height it is seen from, and how closely others stand round it\n        '}flat varying vec4 vCardLeaf; // what light comes through a leaf, how level the branches run (0: it keeps its leaves), how many leaves lie across the picture, CARD_SUN${depth ? '' : `\nuniform vec3 cardWoodTone[${n}], cardTrunkTone[${n}]; attribute vec4 cardTurn; flat varying vec4 vCardWood, vCardTrunk, vCardTurn;${bare ? ` uniform vec3 cardBark[${n}], cardTwig[${n}]; flat varying vec3 vCardBark, vCardTwig;` : ''}${AMONG_EYE}`}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 cardM = modelMatrix * instanceMatrix; int cardI = int(cardSp.x + 0.5); vec4 cardS = cardRow[cardI];
         float cardH = length(cardM[1].xyz), cardWf = length(cardM[0].xyz) / cardH; vec3 cardA = normalize(cardM[0].xyz); // across: the tree's own proportion; its own axis
@@ -193,7 +194,7 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
         float cardIsBy = smoothstep(0.9, 1.5, length(vec2(length(cardBy.xz), max(0.0, cardBy.y - cardH))) / cardWide); // an eye in or under the crown sees no flat picture of it
         vCardShare = vec4(cardIsBy * (1.0 - cardIn.xy), cardDown, fract(0.37 * (cardM[3].x + cardM[3].z)));`}
         bool cardGone = (cardDown >= 1.0 || vCardShare.x <= 0.0) && (cardDown <= 0.0 || vCardShare.y <= 0.0); // nothing of it is the card's to draw: no pixels
-        vCardLeaf = vec4(cardS.yz, cardS.x * cardH * ${(2 / LEAF).toFixed(5)}, cardS.w);${depth ? '' : ` vCardWood = vec4(cardWoodTone[cardI], cardWf); vCardTrunk = vec4(cardTrunkTone[cardI], length(vec2(cardE.x, cardE.y * cardWf)));${bare ? ' vCardBark = cardBark[cardI]; vCardTwig = cardTwig[cardI];' : ''}`}
+        vCardLeaf = vec4(cardS.yz, cardS.x * cardH * ${(2 / LEAF).toFixed(5)}, cardS.w);${depth ? '' : ` vCardTurn = cardTurn; vCardWood = vec4(cardWoodTone[cardI], cardWf); vCardTrunk = vec4(cardTrunkTone[cardI], length(vec2(cardE.x, cardE.y * cardWf)));${bare ? ' vCardBark = cardBark[cardI]; vCardTwig = cardTwig[cardI];' : ''}`}
         vec3 cardW = cardC + (cardR * position.x * cardWf + cardU * position.y * length(vec2(cardE.x, cardE.y * cardWf))) * (cardGone ? 0.0 : cardS.x * cardH);`)
       .replace('#include <project_vertex>', `vec4 mvPosition = viewMatrix * vec4(cardW, 1.0);
         gl_Position = projectionMatrix * mvPosition;`)
@@ -215,8 +216,9 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         #define WX_LEAF
         varying vec2 vCardUv; flat varying vec4 vCardShare, vCardLeaf;${depth ? '' : ' varying vec4 vCardAt;'}
-        uniform sampler2D cardMap${bare ? ', cardWood' : ''};${depth ? '' : ` uniform sampler2D cardTone, cardOpen; uniform vec2 treeTarget; flat varying vec4 vCardWood, vCardTrunk;${bare ? ' flat varying vec3 vCardBark, vCardTwig;' : ''}`}
+        uniform sampler2D cardMap${bare ? ', cardWood' : ''};${depth ? '' : ` uniform sampler2D cardTone, cardOpen; uniform vec2 treeTarget; flat varying vec4 vCardWood, vCardTrunk, vCardTurn;${bare ? ' flat varying vec3 vCardBark, vCardTwig;' : ''}`}
         ${DITHER}${bareAt}${depth ? '' : `
+        ${TURN_GLSL}
         /** Leaves lying every way, about one to a square of p: x the share of the place that has to be covered for one to lie here (every value as likely, within 2 %), y a number of that leaf's own. */
         vec2 cardLeaves(vec2 p, vec2 size, vec2 even) {
           vec2 here = floor(p), best = vec2(9.0, 0.0);
@@ -236,10 +238,10 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${LIGHT}`)
       .replace('#include <map_fragment>', `cardIsNeedle = vCardLeaf.x < 0.6; float cardA = texture2D(cardMap, vCardUv).r, cardHas = vCardShare.x;
         wxRow = cardIsNeedle ? vec4(${vec(SURFACE.needle)}) : vec4(${vec(SURFACE.crown)});${bare ? `
-        cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rg; cardT.x = pow(max(cardT.x, 0.001), 1.0 - vCardShare.z); /* the leaves that are left shade each other less, leaves.js */ vec2 cardB = texture2D(cardWood, vCardUv).rg; cardBare = cardIsBare(cardA) || (vCardShare.z > 0.0 && vCardLeaf.y > 0.0 && cardT.y > 0.6); if (cardBare) { cardA = cardB.r; cardHas = vCardShare.y; }` : ''}
+        cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rgb; cardT.x = pow(max(cardT.x, 0.001), 1.0 - vCardShare.z); /* the leaves that are left shade each other less, leaves.js */ vec2 cardB = texture2D(cardWood, vCardUv).rg; cardBare = cardIsBare(cardA) || (vCardShare.z > 0.0 && vCardLeaf.y > 0.0 && cardT.y > 0.6); if (cardBare) { cardA = cardB.r; cardHas = vCardShare.y; }` : ''}
         if (cardHas < 1.0 && treeDither() >= cardHas) discard;
         // nearer than its picture is fine, a card shows leaves and not a blur: as much of each place is one as the picture says is covered, some lighter and some darker
-        ${bare ? '' : 'cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rg; '}cardStem = ${bare ? 'cardBare ? 0.0 : ' : ''}smoothstep(0.6, 0.9, cardT.y); vec2 cardSide = vec2(vCardWood.w, vCardTrunk.w), cardQ = vCardUv * vec2(${vec([cols, high], 1)}) * vCardLeaf.z * cardSide; /* a narrow tree's picture is pressed together, its leaves are not */ float cardPx = max(length(dFdx(cardQ)), length(dFdy(cardQ))), cardRim = max(fwidth(cardA), 0.01), cardSpeck = 1.0;
+        ${bare ? '' : 'cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rgb; '}cardStem = ${bare ? 'cardBare ? 0.0 : ' : ''}smoothstep(0.6, 0.9, cardT.y); vec2 cardSide = vec2(vCardWood.w, vCardTrunk.w), cardQ = vCardUv * vec2(${vec([cols, high], 1)}) * vCardLeaf.z * cardSide; /* a narrow tree's picture is pressed together, its leaves are not */ float cardPx = max(length(dFdx(cardQ)), length(dFdy(cardQ))), cardRim = max(fwidth(cardA), 0.01), cardSpeck = 1.0;
         // further off it shows tufts of leaves, 2 and ${TUFT} times as large, and less of light and dark among them: each spot of the crown goes over to them at a distance of its own
         float cardFar = max(0.0, log2(cardPx / 0.35)), cardBig = exp2(min(${Math.log2(TUFT).toFixed(1)}, floor(cardFar + fract(sin(dot(floor(cardQ / exp2(floor(cardFar) + 1.0)), vec2(12.9898, 78.233))) * 43758.5453)))); cardQ /= cardBig; cardPx /= cardBig;
         float cardClose = ${bare ? 'cardBare ? 0.0 : ' : ''}1.0 - smoothstep(0.35, 0.9, cardPx);
@@ -254,7 +256,7 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
         float cardN = floor(cardA * treeTarget.y + fract(52.9829189 * fract(dot(floor(gl_FragCoord.yx), vec2(0.06711056, 0.00583715))) + vCardShare.w));
         if (cardN < 1.0) discard;
         float cardL = texture2D(cardTone, vCardUv).r; if (wxGround.y > 0.0) cardRelief = cardL - texture2D(cardTone, vCardUv, 2.0).r;
-        diffuseColor = vec4(mix(vColor, mix(vCardWood.rgb, vCardTrunk.rgb, cardStem), cardT.y) * cardL * cardL * cardSpeck * ${TONE.toFixed(2)}, min(1.0, cardN / treeTarget.y));
+        diffuseColor = vec4(mix(treeTurn(vColor, vCardTurn, cardT.z), mix(vCardWood.rgb, vCardTrunk.rgb, cardStem), cardT.y) * cardL * cardL * cardSpeck * ${TONE.toFixed(2)}, min(1.0, cardN / treeTarget.y));
         if (cardIsNeedle) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.62, 0.66, 0.70), 0.7 * wxGround.y); // beside snow their green is dark and grey${bare ? `
         if (cardBare) { // wet and white as the branches are (weather-glsl.js WX_LIMB), on the whole
           float thick = clamp(cardB.g / max(cardB.r, 0.01), 0.0, 1.0); // 1: the trunk and the thickest limbs
@@ -293,7 +295,7 @@ export function cardGeometry() {
 /**
  * The pictures (`pictures`: viewer/pictures.js lets them go once the GPU has them) and the list of their rows, loaded once; a failed load is forgotten, so the next call tries again. The first view shows them, so they go with its tiles.
  * `cover`: the share of a texel that the tree covers. `tone`: see TONE. `open`, at half the size: in its upper half the way the crown is open (x, y, z in the picture's axes), in its
- * lower half how open it is (red) and the share that is wood (green). See-through and size grow alike in small pictures: each has its own smaller ones.
+ * lower half how open it is (red), the share that is wood (green) and when the tuft there turns in fall (blue). See-through and size grow alike in small pictures: each has its own smaller ones.
  */
 let assets = null, wood = null;
 const url = f => new URL(f, import.meta.url).href, tex = (pictures, f, format, anisotropy) => loadInto(Object.assign(new THREE.Texture(), { name: f, colorSpace: THREE.NoColorSpace, format, anisotropy, unpackAlignment: 1 }), url(f), { first: true, pictures, rgba: [0, 0, 0, 0] });

@@ -6,10 +6,10 @@ import { createStory } from './ride-story.js';
 
 const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
 const STILL_PX = 1600; // the picture on top is at most so wide
-const READY_MS = 3000; // ms: how long the train may take to get ready; then the trip goes on without it
+const READY_MS = 3000; // ms: how long the view stays for a train that gets ready; then its last picture, until the train comes or the place stands
 const RIDE_MS = 4000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
 
-export function createRideFilm(app, { createRide, steady } = host) {
+export function createRideFilm(app, { createRide } = host) {
   const { camera, controls } = app, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, className, text = '') => { const e = document.createElement(tag); e.className = className; e.textContent = text; return e; };
   const root = make('div', 'ride-film'), still = make('canvas', 'ride-still'), track = make('div', 'ride-track'), backBtn = make('button', 'ride-button ride-end ride-back', 'Go back'), skipBtn = make('button', 'ride-button ride-end ride-skip', 'Skip');
@@ -48,11 +48,12 @@ export function createRideFilm(app, { createRide, steady } = host) {
   });
   /** The end of a trip: the doors open on the view, or what is on top fades, and the page is the visitor's again. */
   async function end() {
-    if (from || held) { app.covered = false; await drawn(2); }
-    story.end(); let fades = !!from || held;
-    if (from && open && !calm) {
+    const doors = from && open && !calm; let fades = !!from || held; story.end();
+    if (doors) { ride.brake(); app.ownTrain.brakes = true; } // the train brakes while the first picture is drawn
+    if (fades) { app.covered = false; await drawn(2); }
+    if (doors) {
       const skipped = new Promise(r => { skip = r; }); show(skipBtn, true);
-      await Promise.race([steady(app).then(() => { if (ride && app.ownTrain) app.ownTrain.brakes = true; return ride.arrive(); }).then(() => { fades = false; }), skipped]); // after the doors nothing is left on top
+      await Promise.race([ride.arrive().then(() => { fades = false; }), skipped]); // after the doors nothing is left on top
       skip = null; show(skipBtn, false);
     }
     app.ownTrain = null; if (from) app.tripRide = await Promise.race([ride.stats(), sleep(500)]); // a worker that stopped gives none
@@ -80,14 +81,15 @@ export function createRideFilm(app, { createRide, steady } = host) {
     try {
       later(BACK_MS, () => show(backBtn, true));
       let aboard; ride ??= createRide(app, { box: track }); ride.ready.then(ok => { aboard = ok; nudge?.(); });
+      const board = async () => { ride.play(); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
       for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
-      if (went && !over && aboard) {
-        ride.play(); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run);
-        show(skipBtn, done); await sleep(FADE); app.covered = true; // the train hides the view from here on
-      } else if (went && !over) { hold(); show(backBtn, !done); if (!calm) still.classList.add('drift'); later(0, story.run); }
+      if (went && !over && aboard) await board();
+      else if (went && !over) { hold(); later(STORY_MS, story.run); show(backBtn, !done); if (!calm) still.classList.add('drift'); }
       if (went && app.state.mode !== 'orbit') await app.setMode('orbit'); // nobody walks meanwhile
       controls.enabled = false;
-      for (let left; went && !over && (!done || (left = from ? from + RIDE_MS - performance.now() : 0) > 0);) await woken(done ? left : undefined);
+      for (let left; went && !over && (!done || (left = from ? from + RIDE_MS - performance.now() : 0) > 0);) {
+        if (aboard && !from) { story.end(); await board(); } else { if (aboard === false) { aboard = null; later(0, story.run); } await woken(done ? left : undefined); } // a slow phone has its train late
+      }
       open = went && done && !over;
     } finally {
       ended = true; timers.forEach(clearTimeout); hold(); skip = cancel = nudge = null;
