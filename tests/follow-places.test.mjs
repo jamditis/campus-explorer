@@ -89,3 +89,15 @@ test('in both places the view is private from the first fix until it moves on, a
   const { app, fix, go } = page(); await app.follow.start(); await fix(-21, 7385); await go.onclick(); app.follow.stop();
   assert.ok(app.follow.private, 'after the trip the view is at the visitor\'s spot before a fix there'); app.emit('fly'); assert.equal(app.follow.private, false);
 });
+
+test('another view chosen while the iPhone asks for motion access stays, and nothing follows', async () => {
+  const granted = async during => {
+    const { app, settle } = page(); app.state.mode = 'orbit'; app.view.owner = null; app.setMode = async mode => { app.state.mode = mode; };
+    let answer; globalThis.DeviceOrientationEvent = window.DeviceOrientationEvent = { requestPermission: () => new Promise(r => { answer = r; }) };
+    try { const started = app.follow.start(); during(app); answer('granted'); await started; await settle(); } finally { delete globalThis.DeviceOrientationEvent; delete window.DeviceOrientationEvent; }
+    return [app.state.mode, app.follow.active, on !== null];
+  };
+  assert.deepEqual(await granted(app => { app.state.mode = 'fly'; }), ['fly', false, false]);
+  assert.deepEqual(await granted(app => { app.view.owner = 'tour'; }), ['orbit', false, false]);
+  assert.deepEqual(await granted(() => {}), ['walk', true, true]);
+});

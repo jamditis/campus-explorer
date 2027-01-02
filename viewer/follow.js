@@ -150,7 +150,7 @@ export function createFollow(app) {
   async function start() {
     if (active || starting) return;
     if (!('geolocation' in navigator)) { app.toast('No location in this browser'); return; }
-    const my = ++gen; starting = true;
+    const my = ++gen, was = app.state.mode, led = app.view.owner; starting = true;
     try {
       // iOS asks for motion access only from a tap, so this comes before anything else awaits
       const ask = window.DeviceOrientationEvent?.requestPermission;
@@ -158,6 +158,8 @@ export function createFollow(app) {
         try { if (await ask.call(DeviceOrientationEvent) !== 'granted') app.toast('Drag to look around'); }
         catch { /* not from a tap, or refused */ }
       }
+      // another view was chosen while the prompt was open: it stays, and nothing starts
+      if (my === gen && (![was, 'walk'].includes(app.state.mode) || ![led, null].includes(app.view.owner))) gen++;
       if (my === gen && app.state.mode !== 'walk') { // from above or in flight: down to the ground first
         await app.setMode('walk');
         if (my === gen && app.view.owner !== null) gen++; // the tour or the film started on the way down: it keeps the view
