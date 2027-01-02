@@ -334,6 +334,8 @@ export function createUI(app) {
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
   box.onblur = () => setTimeout(() => { if (document.activeElement !== box && !list.hidden) closeResults(); }, 200);
+  // the last name is marked as one comes into the box, so that the next words take its place; a click inside them sets the caret
+  let comes = false; box.onpointerdown = () => { comes = document.activeElement !== box; }; box.onclick = () => { if (comes) box.select(); };
   box.onfocus = () => { finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----

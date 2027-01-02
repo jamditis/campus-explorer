@@ -366,10 +366,9 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-scale-bar{display:block;height:6px;border:2px solid var(--ink);border-top:0;box-sizing:border-box}
 .hud-scale-label{white-space:nowrap}
 .hud-readout{color:var(--ink)}
-.hud-readout span{white-space:nowrap}
+.hud-readout span{display:block}
 .hud-readout span:empty{display:none}
 .hud-where{font-weight:600}
-.hud-where::after,.hud-elev::before{content:" · ";font-weight:400;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.hud-compass,.hud-map-close::before{transition:border-color .12s,background-color .12s}}
 /* Narrow screens: one column, info on top, everything kept left of the touch buttons. */
 @media (max-width:599px),(max-height:520px){
@@ -379,8 +378,6 @@ body.shoot>:not(#viewer){display:none!important}
   .hud-map{--size:150px}
   .hud-compass{padding-right:8px}
   .hud-dial{width:28px;height:28px}
-  .hud-elev{display:block}
-  .hud-elev::before{content:none}
 }
 @media (max-height:520px){.hud-left{flex-direction:row-reverse;align-items:flex-end}.hud-map{--size:120px}.hud-map-close{--across:.94;--up:.342}} /* low: the compass beside the map, as the way's banner ends over it, and the × over the compass */
 
