@@ -23,11 +23,11 @@ function page(place = null) {
   const heard = new Map(), trips = [];
   const app = {
     route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips,
-    landing: { async bring() {}, stands: () => true, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
-    world: { groundsAt: () => [40], groundAt: () => 40, topAt: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
-    player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z) { this.position.set(x, 40, z); return true; } },
+    landing: { bring: () => app.route.loadGraph(), stands: () => true, passes: () => false, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
+    world: { groundsAt: () => [40], groundAt: () => 40, topAt: () => null, raycast: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
+    player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z, y, { outside } = {}) { const to = await outside?.() ?? { x, z }; this.position.set(to.x, 40, to.z); return true; } },
     on(k, f) { (heard.get(k) ?? heard.set(k, []).get(k)).push(f); }, emit(k, d = {}) { for (const f of heard.get(k) ?? []) f(d); },
-    async setMode(mode, { at }) { app.state.mode = mode; app.player.position.set(at.x, 40, at.z); },
+    async setMode(mode, { put }) { app.state.mode = mode; await put(); },
     async toBloomfield({ at, stand }) { trips.push(['bloomfield', at]); app.away = 'bloomfield'; app.bounds = TOWN; await stand(); },
     async toMontclair(stop, stand, at) { trips.push(['campus', at]); app.away = null; app.bounds = CAMPUS; await stand(); },
   };
@@ -51,6 +51,15 @@ test('a visitor in the other place is offered it, and only the tap goes there, t
     await go.onclick(); const [[to, at]] = app.trips; assert.equal(to, there); assert.ok(Math.hypot(at.x - x, at.z - z) < 0.01);
     assert.ok(app.follow.active && go.hidden, 'it goes on there'); await fix(x, z); assert.equal(info.textContent, '±5 m');
   }
+});
+
+test('a trip that is called off or fails leaves follow me on in the place where the visitor still is', async () => {
+  for (const [what, trip] of [['called off', async () => false], ['failed', async () => { throw new Error('no download'); }]]) {
+    const { app, fix, info, go } = page(); app.toBloomfield = trip; await app.follow.start(); await fix(-21, 7385); await go.onclick().catch(() => {});
+    assert.ok(app.follow.active, what); await fix(-21, 7385); assert.deepEqual([info.textContent, go.hidden], ['You are in Bloomfield', false], what);
+    await go.onclick().catch(() => {}); await fix(-168, 78); assert.ok(Math.hypot(app.player.position.x + 168, app.player.position.z - 78) < 0.01, what);
+  }
+  const { app, fix, go } = page(); app.toBloomfield = async () => { app.state.mode = 'orbit'; }; await app.follow.start(); await fix(-21, 7385); await go.onclick(); assert.ok(!app.follow.active, 'not where the visitor has left the walk');
 });
 
 test('a visitor under a bridge stays on the walk that passes there, and is not put beside it', async () => {

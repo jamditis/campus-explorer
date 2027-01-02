@@ -9,6 +9,8 @@ import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, ya
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
+const TALL_M = 2;         // metres of free height where people pass: less is a hollow under a floor
+const UP = new THREE.Vector3(0, 1, 0), _from = new THREE.Vector3();
 const WALK_M = 8;         // metres from a fix under a roof to a walk that may pass there, under a bridge or a canopy
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -63,6 +65,7 @@ export function createFollow(app) {
     const b = app.bounds, town = app.away === 'bloomfield';
     const where = town ? campusCheck(x, z, AREAS.bloomfield, 0) : campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); // the town ends at its edge
     const other = where.on || acc > WEAK_M ? null : otherPlace(x, z, app.away);
+    if (acc <= WEAK_M) { altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy; }
     offer(other && { to: other, x, z });
     if (!where.on) {
       say(other ? `You are ${other === 'campus' ? 'on the campus' : 'in Bloomfield'}` : `${formatDistance(where.distance)} from ${town ? 'Bloomfield' : 'the campus'}`);
@@ -70,7 +73,6 @@ export function createFollow(app) {
     }
     if (acc > WEAK_M) { say(`Weak GPS · ±${Math.round(acc)} m`); return; }
     accuracy = acc;
-    altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = spot = track.add(p.timestamp / 1000, x, z, acc);
     if (placed) lead(); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
@@ -88,55 +90,62 @@ export function createFollow(app) {
     const text = at.to === 'campus' ? 'Go to the campus' : 'Go to Bloomfield'; if (go.textContent !== text) go.textContent = text;
     go.onclick = async () => {
       stop();
-      const { to, x, z } = at, stand = async () => { await app.setMode('walk', { at: { x, y: null, z } }); shown = to; }; // the view is at the visitor's position before the first fix there
-      await (to === 'campus' ? app.toMontclair(undefined, stand, { x, z }) : app.toBloomfield({ at: { x, z }, stand }));
-      if (here() === to && app.state.mode === 'walk') await start();
+      const { to, x, z } = at, my = gen, stand = async () => { await app.setMode('walk', { at: { x, y: null, z }, put: () => putDown(x, z, () => my === gen) }); shown = to; }; // the view is at the visitor's position before the first fix there
+      try { await (to === 'campus' ? app.toMontclair(undefined, stand, { x, z }) : app.toBloomfield({ at: { x, z }, stand })); }
+      finally { if (my === gen && app.state.mode === 'walk') await start(); } // there, or here again after a trip that was called off or failed
     };
   }
 
-  /** The lowest surface at (x, z): a person with a phone is on the ground or the ground floor, not on a roof. */
-  function lowestAt(x, z) {
-    let y = app.world.groundAt(x, z), low = y;
-    for (let i = 0; i < 8 && y !== null; i++) { y = app.world.groundAt(x, z, y - 0.3); if (y !== null) low = y; }
-    return low;
-  }
+  /** The surfaces at (x, z) that a person can stand on, highest first: a hollow under a platform has no room for one. */
+  const levelsAt = (x, z) => app.world.groundsAt(x, z).filter((y, i) => i === 0 || !app.world.raycast(_from.set(x, y + 0.1, z), UP, TALL_M - 0.1));
 
   // the point to stand at for a fix at (x, z): itself, or before a building with no inside to stand in (y: standY; landing.js aim).
   // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
-  // level, not a roof. A walk of the path map that passes under it and is nearer than that place comes first: a visitor
-  // under a railway bridge stays under it.
+  // level, not a roof. Under the roof of a platform or under a bridge: right there, else on a walk of the path map that
+  // passes under it and is nearer than the place outside.
   const aimAt = (x, z, y, current = null, prev = null) => {
     const top = app.world.groundsAt(x, z)[0], lv = levelAt(x, z, current);
     if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
     const out = y === null ? app.landing.aim(x, z, prev) : { x, z }; if (out.x === x && out.z === z) return out;
+    const under = levelsAt(x, z); if (under.length > 1 && app.landing.passes(x, under.at(-1), z)) return { x, z };
     const walk = app.route.graph && walkNear(app.route.graph, x, z, WALK_M), lies = walk && walk.distance <= Math.hypot(out.x - x, out.z - z) ? app.world.groundsAt(walk.x, walk.z) : [];
     return lies.length > 1 && app.landing.stands(walk.x, lies.at(-1), walk.z) ? { x: walk.x, z: walk.z } : out;
   };
   let aim = null, spot = null; // spot: the last fix, filtered
   const lead = () => { aim = aimAt(spot.x, spot.z, standY(app.rooms.volumes, spot.x, spot.z, player.position), player.position.y, aim); };
-  const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
+  const levelAt = (x, z, current = null) => pickLevel(levelsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
+  /**
+   * Put the walker down for a fix at (x, z): on the ground there, or before a building with no inside to stand in. `wanted()`: false once nobody waits for it.
+   * Resolves as player.teleport, and null when it was not wanted to the end.
+   */
+  async function putDown(x, z, wanted) {
+    // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
+    const y = standY(app.rooms.volumes, x, z);
+    // a building with no inside to stand in: before it, never on its roof (#584)
+    const outside = async () => { await app.landing.bring(); const out = aim = aimAt(x, z, y); return out.x === x && out.z === z ? null : out; };
+    let move = player.teleport(x, z, y, { outside }); moveSeq = player.moveSeq;
+    let ok = await move;
+    if (!wanted()) return null;
+    if (!ok) return ok;
+    const at = { x: player.position.x, z: player.position.z };
+    // the level nearest the phone's altitude; with no good altitude, inside an interior its ground floor (standY), else the lowest surface
+    // a person with a phone is on the ground or the ground floor, not on a roof
+    const level = levelAt(at.x, at.z), low = !level && y === null ? levelsAt(at.x, at.z).at(-1) ?? null : null;
+    const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
+    if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(at.x, at.z, to); moveSeq = player.moveSeq; ok = await move; }
+    if (!wanted()) return null;
+    // outside: facing the building (with a compass the phone's own heading turns the view)
+    if (ok && wantHeading === null && (at.x !== x || at.z !== z)) player.faceToward(x, z);
+    return ok;
+  }
   async function place(x, z) {
     const my = gen;
     placing = true; shown = here(); // the camera moves to the user's position from here on
     try {
-      // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
-      const y = standY(app.rooms.volumes, x, z);
-      // a building with no inside to stand in: before it, never on its roof (#584)
-      const fx = x, fz = z, outside = async () => { await app.landing.bring(); const out = aim = aimAt(fx, fz, y); return out.x === fx && out.z === fz ? null : out; };
-      let move = player.teleport(x, z, y, { outside }); moveSeq = player.moveSeq;
-      let ok = await move;
+      const ok = await putDown(x, z, () => my === gen);
       if (my !== gen) return;
-      if (ok) ({ x, z } = player.position);
-      // the level nearest the phone's altitude; with no good altitude, inside an interior its ground floor (standY), else the lowest surface
-      const level = ok ? levelAt(x, z) : null;
-      const low = ok && !level && y === null ? lowestAt(x, z) : null;
-      const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
-      if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(x, z, to); moveSeq = player.moveSeq; ok = await move; }
-      if (my !== gen) return;
-      // outside: facing the building (with a compass the phone's own heading turns the view)
-      if (ok && wantHeading === null && (x !== fx || z !== fz)) player.faceToward(fx, fz);
-      if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; lead(); } // to the last fix, with the ground and the walks there now
+      if (ok) { placed = true; player.guide = { x: player.position.x, z: player.position.z, look: wantHeading === null }; lead(); } // to the last fix, with the ground and the walks there now
       else if (ok === false) say('Not in the model yet');
     } finally { if (my === gen) placing = false; }
   }
