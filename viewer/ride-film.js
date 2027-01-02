@@ -81,11 +81,10 @@ export function createRideFilm(app, { createRide } = host) {
     try {
       later(BACK_MS, () => show(backBtn, true));
       let aboard; ride ??= createRide(app, { box: track }); ride.ready.then(ok => { aboard = ok; nudge?.(); });
-      const board = async () => { ride.play(); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
-      later(STORY_MS, story.run);
+      const board = async () => { ride.play(); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
       for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
       if (went && !over && aboard) await board();
-      else if (went && !over) { hold(); show(backBtn, !done); if (!calm) still.classList.add('drift'); }
+      else if (went && !over) { hold(); later(STORY_MS, story.run); show(backBtn, !done); if (!calm) still.classList.add('drift'); }
       if (went && app.state.mode !== 'orbit') await app.setMode('orbit'); // nobody walks meanwhile
       controls.enabled = false;
       for (let left; went && !over && (!done || (left = from ? from + RIDE_MS - performance.now() : 0) > 0);) {

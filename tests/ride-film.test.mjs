@@ -64,3 +64,8 @@ test('a train that gets ready late comes over the picture, and its doors open', 
   late(true); await c.run(1000); assert.deepEqual(told, ['play']); assert.ok(!c.still.classes.has('on') && c.app.covered, 'the old view is not behind the doors'); await c.ready(); await c.run(1000); assert.equal(c.seen.went, null, 'the shortest ride'); await c.run(3000); assert.equal(c.seen.went, true);
   const over = c.film.end(); await c.run(1000); await over; assert.deepEqual(told, ['play', 'brake', 'arrive', 'end']); assert.ok(!c.app.covered);
 });
+
+test('a train that comes after the pictures gives way to them again when the place still loads', async t => {
+  const c = trip(t, { plays: null }), box = made.div.find(e => e.className === 'ride-story'); c.start(); await c.run(28000); assert.ok(box.classes.has('on')); late(true); await c.run(1000); assert.ok(!box.classes.has('on')); await c.run(25000); assert.ok(box.classes.has('on'));
+  c.back.on.click(); await c.run(100); const over = c.film.end(); await c.run(1000); await over;
+});
