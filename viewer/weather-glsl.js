@@ -150,14 +150,20 @@ export const MAPS_TAIL = `
     radiance *= mix( 1.0, wxGround.z * mix( 0.45, 1.0, smoothstep( 0.05, 0.35, wxR ) ), wxGloss );
     #if WET_LAMPS > 0
     if ( wetLamps[ 0 ].w > 0.0 ) { // and the lamps, drawn out toward the eye; the film of water is smoother than the stones under it
-      vec3 wetP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, wetN = normalize( mix( geometryNormal, nonPerturbedNormal, 0.8 ) );
-      PhysicalMaterial film = material; film.roughness = max( film.roughness, 0.2 ); // rain keeps a puddle rough: a mirror would be a dark hole in the streak
+      // three.js's BRDF_GGX in the world's own axes, with what is the same for all lamps worked out once
+      vec3 wetV = ( vec4( geometryViewDir, 0.0 ) * viewMatrix ).xyz, wetN = normalize( ( vec4( mix( geometryNormal, nonPerturbedNormal, 0.8 ), 0.0 ) * viewMatrix ).xyz );
+      vec3 wetP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, wetSum = vec3( 0.0 );
+      float wetA = pow2( pow2( max( material.roughness, 0.2 ) ) ), wetNV = saturate( dot( wetN, wetV ) ); // rain keeps a puddle rough: a mirror would be a dark hole in the streak
+      float wetGV = sqrt( wetA + ( 1.0 - wetA ) * wetNV * wetNV );
       for ( int i = 0; i < WET_LAMPS; i ++ ) {
         vec4 lamp = wetLamps[ 2 * i ]; if ( lamp.w <= 0.0 ) break;
-        vec3 to = lamp.xyz - wetP; float far = dot( to, to );
-        vec3 way = ( viewMatrix * vec4( to / sqrt( far ), 0.0 ) ).xyz;
-        reflectedLight.directSpecular += wetLamps[ 2 * i + 1 ].rgb * ( lamp.w / max( far, 1.0 ) * wxGloss * saturate( dot( wetN, way ) ) ) * BRDF_GGX( way, geometryViewDir, wetN, film );
+        vec3 to = lamp.xyz - wetP; float far = dot( to, to ); to *= inversesqrt( far );
+        float nl = dot( wetN, to ); if ( nl <= 0.0 ) continue;
+        vec3 h = normalize( to + wetV ); float nh = dot( wetN, h ), d = nh * nh * ( wetA - 1.0 ) + 1.0;
+        wetSum += wetLamps[ 2 * i + 1 ].rgb * F_Schlick( material.specularColor, material.specularF90, saturate( dot( wetV, h ) ) )
+          * ( lamp.w * nl / ( max( far, 1.0 ) * d * d * max( nl * wetGV + wetNV * sqrt( wetA + ( 1.0 - wetA ) * nl * nl ), EPSILON ) ) );
       }
+      reflectedLight.directSpecular += wetSum * ( 0.5 * RECIPROCAL_PI * wetA * wxGloss );
     }
     #endif
   }
