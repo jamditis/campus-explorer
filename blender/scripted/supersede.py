@@ -316,10 +316,16 @@ def _unloop(ring):
 
 
 @functools.cache
-def outline(plan_dir):
-    """An area's footprint and those it closes its gap to. Kept: every area asks for all others."""
+def _outline(plan_dir, _stamp):
     lay = layout.load(plan_dir)
     return lay["footprint"], lay["beside"]
+
+
+def outline(plan_dir):
+    """An area's footprint and the outlines it closes its gap to, read once while its files stay
+    as they are: every area asks for those of all others."""
+    stats = ((f.name, f.stat()) for f in sorted(Path(plan_dir).glob("*.json")))
+    return _outline(plan_dir, tuple((n, s.st_mtime_ns, s.st_size) for n, s in stats))
 
 
 def grow_into(name, areas=None):
