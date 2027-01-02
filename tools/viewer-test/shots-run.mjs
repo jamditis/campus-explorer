@@ -135,7 +135,7 @@ async function timePose(pages, job, pose) {
   await hold(true); // else the page that waits draws on the same card
   for (let n = 0; n < TURNS; n++) for (const i of n % 2 ? pages.map((_, i) => i).reverse() : pages.keys()) {
     await step(`${pages[i].build.label} ${pose.name}: timing frames, turn ${n + 1} of ${TURNS}`.trim());
-    for (const [k, p] of pages.entries()) await p.slow?.(k === i); // two slowed pages slow each other: only the one that is timed is slow
+    for (const [k, p] of pages.entries()) await p.slow?.(k === i); // only the one that is timed is slow
     got[i].push(await pages[i].page.evaluate(frameTimes, turn));
   }
   await hold(false); for (const p of pages) await p.slow?.(true);
@@ -161,12 +161,17 @@ async function timeBuilds(browser, job) {
           const time = timeOf(pose);
           for (const { page, build } of open) { await step(`${build.label} ${pose.name}: settling the view to time it`); await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs }); }
           await timePose(open, job, pose);
-          left = left.slice(1);
+          left = left.slice(1); attempt = 1; // the next pose has a relaunch of its own
         }
       } catch (e) { // a renderer that died gets one fresh pair of pages, as in shootBuild
         if (attempt > 1 || !(e.crashed || /Target crashed/.test(e.message) || open.some(g => g.crashed))) throw e;
         relaunches++; await log(`renderer relaunch ${relaunches}: timing ${left[0].name}: ${CRASH_HINT}; timing it again on fresh pages`);
-      } finally { for (const g of open) await g.context.close().catch(() => {}); }
+      } finally {
+        for (const { build, problems, context } of open) {
+          if (problems.length) await send({ problems: problems.map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal });
+          await context.close().catch(() => {});
+        }
+      }
     }
   }
 }
