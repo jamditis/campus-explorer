@@ -87,6 +87,9 @@ test('from inside the building the route starts on the walker\'s floor', () => {
   // standing in a room: its node, though another node is nearer (it may lie behind a wall)
   const own = roomRoute(outdoor, indoor, { x: 62, z: -12 }, room201, { inside: { floor: 1, room: '102' } });
   assert.deepEqual(own.points[0], [90, -12, 100]);
+  // the nearest node is in the same hall: the route starts there, not at a node behind the walker
+  const hallway = roomRoute(outdoor, indoor, { x: 62, z: -12 }, room201, { inside: { floor: 1, room: '102', same: (x, z) => x === 50 && z === -12 } });
+  assert.deepEqual(hallway.points[0], [50, -12, 100]);
   // a room with no door on the plan: its node lies outside its walls, so the nearest node starts the route
   const shut = roomRoute(outdoor, indoor, { x: 62, z: -12 }, room201, { inside: { floor: 1, room: '101' } });
   assert.deepEqual(shut.points[0], [50, -12, 100]);

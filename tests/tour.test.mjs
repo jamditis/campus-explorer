@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { THREE } from './world-rig.mjs';
 
-const node = () => { const kids = new Map(); return { setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s) }; };
+const node = () => { const kids = new Map(), marks = new Set(); return { classList: { toggle: (c, on) => (on ? marks.add(c) : marks.delete(c)), contains: c => marks.has(c) }, setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s) }; };
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, document: { body: node(), createElement: node, getElementById: () => null } });
 const { createTour } = await import('../viewer/tour.js'), { TOURS, selectStops } = await import('../viewer/labels-math.js');
 const { SPOTS, stopView, UPRIGHT_SPOTS } = await import('../viewer/tour-view.js');
@@ -51,9 +51,18 @@ test('a tour begins and ends in the place on screen, and a change of place stops
 test('a press on Next flies to the stop at once and one time, also where its ground is not in, in the shape that the screen has now', async () => {
   const places = json('places').places, flown = [], { app } = stand({ places }); app.camera.aspect = 1.6; app.flyTo = async (pose, o) => { flown.push([pose, o]); return true; };
   const tour = createTour(app); tour.start(); await turns(); assert.equal(flown.length, 1);
-  app.camera.aspect = 0.46; for (let i = 0; i < 5; i++) tour.next(); await turns();
-  assert.equal(flown.length, 6); const [pose, how] = flown.at(-1); assert.deepEqual([how.duration, how.land], [3.2, false]);
+  app.camera.aspect = 0.46; for (let i = 0; i < 4; i++) tour.next(); await turns();
+  assert.equal(flown.length, 5); const [pose, how] = flown.at(-1); assert.deepEqual([how.duration, how.land], [3.2, false]);
   assert.deepEqual(pose.target.toArray(), UPRIGHT_SPOTS['Memorial Auditorium'].at, 'a phone that was turned'); tour.stop();
+});
+
+test('the card names a stop when the camera is there, and has only the count on the way', async () => {
+  const { app } = stand({ places: json('places').places }), landed = []; let card; app.out.add = (id, root) => { card = root; }; app.flyTo = () => new Promise(done => landed.push(done));
+  const text = part => card.querySelector(`.tour-${part}`).textContent, tour = createTour(app); tour.start(); await turns(3);
+  assert.deepEqual([text('count'), text('name') ?? '', card.classList.contains('on-its-way')], ['1 of 15', '', true]);
+  landed.at(-1)(true); await turns(3); assert.deepEqual([text('name'), card.classList.contains('on-its-way')], [TOURS.montclair[0], false]);
+  tour.next(); await turns(3); assert.deepEqual([text('count'), card.classList.contains('on-its-way')], ['2 of 15', true]);
+  landed.at(-1)(true); await turns(3); assert.equal(text('name'), TOURS.montclair[1]); tour.stop();
 });
 
 test('the camera goes on round a stop until the ground of the next one is there, 12 s at most', async t => {

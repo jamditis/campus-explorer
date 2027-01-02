@@ -10,10 +10,10 @@ export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, intersection:
  */
 export const TOURS = {
   montclair: [
-    'Red Hawk Deck', 'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
+    'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
     'Life Hall', 'Memorial Auditorium', 'Schmitt Hall', 'Dickson Hall', 'Feliciano School of Business',
     'Student Center', 'University Hall', 'Center for Environmental and Life Sciences', 'Blanton Hall',
-    'Montclair State University Ice Arena', 'NJ Transit Deck',
+    'Montclair State University Ice Arena', 'Yogi Berra Stadium', 'NJ Transit Deck',
   ],
   bloomfield: [
     'Bloomfield station', 'Six Points', 'Bloomfield Municipal Building', 'Westminster Arts Center', 'Seibert Hall', 'Sacred Heart Church',
