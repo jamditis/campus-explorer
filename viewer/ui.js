@@ -47,7 +47,7 @@ export function createUI(app) {
   // ---- what each control of the menu does, by its id in controls.js ----
   const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
   const figure = () => (app.state.view === 'first' ? FIGURES[0] : app.walker), showFigure = () => { for (const id of FIGURES) menu.set(id, id === figure()); };
-  /** Walk as one of the figures, or see with one's own eyes. */
+  /** Walk or fly as one of the figures, or see with one's own eyes. */
   function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } if (app.state.mode === 'orbit') app.setMode('walk'); }
   /** The trip to a place; to where its walks begin for one who is there. */
   const travel = id => { if (app.travelling) return; if ((app.away ?? 'montclair') !== id) (id === 'bloomfield' ? app.toBloomfield() : app.toMontclair()); else if (app.state.mode === 'walk') app.player.respawn(); else app.walkIn(); };
@@ -55,7 +55,7 @@ export function createUI(app) {
   const menu = createMenu(app, {
     orbit: () => (app.state.mode === 'orbit' ? app.overview() : app.setMode('orbit')), fly: () => app.setMode('fly'), walk: () => app.setMode('walk'),
     ...Object.fromEntries(FIGURES.map(id => [id, () => be(id)])),
-    figure: () => { if (app.state.mode === 'walk') be(FIGURES[(FIGURES.indexOf(figure()) + 1) % FIGURES.length]); else toast('The characters are for walking'); },
+    figure: () => { if (app.state.mode !== 'orbit') be(FIGURES[(FIGURES.indexOf(figure()) + 1) % FIGURES.length]); else toast('The characters walk and fly'); },
     montclair: () => travel('montclair'), bloomfield: () => travel('bloomfield'),
     weather: () => sky.setOpen(true),
     locate: () => app.follow.toggle(),
