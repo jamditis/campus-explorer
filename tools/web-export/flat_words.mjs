@@ -2,7 +2,7 @@
 // show its shape from one sheet, a picture of distances to the letters' edges (glyphs.mjs). The distance stands in the alpha of the picture, and a cut at a
 // half shows the letter, so a page that knows nothing of it draws the words too. A letter lies just before its board. Colours
 // are on the points, so the words of a tile are one mesh, and one more for those that shine at night (viewer/lamp-math.js). Letters
-// that stand free, and those that a building's own module marks (raised.mjs), stay raised. The levels for the distance are made before, from the raised letters.
+// that stand free or far before their board, and those that a building's own module marks (raised.mjs), stay raised. The levels for the distance are made before, from the raised letters.
 //   node flat_words.mjs sheet SITE       writes the sheet of both places to SITE/models/main/words.webp, and words.json for the two calls below
 //   node flat_words.mjs town|campus SITE
 //   node flat_words.mjs done SITE        after share_tex.mjs: both places find the sheet, and the two files of `sheet` go
@@ -13,7 +13,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { basename, join } from 'node:path';
 import sharp from 'sharp';
 import { litSurface } from '../../viewer/lamp-math.js';
-import { fit } from './boards.mjs';
+import { fit, look } from './boards.mjs';
 import { CAP, distances, finder, front, isBar, packed, shapesOf, shows, SPREAD } from './glyphs.mjs';
 import { contentName, parseGlb, buildGlb, rewriteGlb } from './tex.mjs';
 import { raisedWords } from './raised.mjs';
@@ -23,13 +23,19 @@ const [what, site] = process.argv.slice(2); if (!['sheet', 'town', 'campus', 'do
 const MAIN = join(site, 'models/main'), TOWN = join(site, 'models/bloomfield'), SHEET = join(MAIN, 'words.webp'), TABLE = join(MAIN, 'words.json');
 const SOLID = 16; // pixels: the side of the full cell that plain bars show
 const BEFORE = 0.012; // metres: how far before its board a letter lies
+const STANDS = 0.1; // metres: a letter that stands further before its board keeps its shape, flat it would be seen in another place
 const keep = raisedWords(new URL('../../blender/scripted/', import.meta.url));
 const files = dir => readdirSync(dir).filter(f => (dir === TOWN ? /^bloomfield_(near_)?-?\d+_-?\d+\.glb$/ : /(^|_)t_-?\d+_-?\d+\.glb$/).test(f) && !f.startsWith('leaves_')).sort().map(f => join(dir, f));
 
-/** The letters of a file that lie on a board, as their fronts: [{ mat, n, tris, depth, s0, s1, z0, z1, front }, ...]. */
+/** The letters of a file that lie on a board, as their fronts: [{ mat, n, tris, depth, s0, s1, z0, z1, front }, ...]. Each lies before what is right behind it, which can be a panel on the board. */
 function lettersOf(tris) {
-  return fit(tris, () => false).all.filter(r => r.on > 0.5 && !keep.has(r.mat))
-    .flatMap(r => r.word.map(l => ({ mat: r.mat, n: r.n, tris: l.tris, ...front(l.tris, r.n) })).filter(l => l.front).map(l => ({ ...l, depth: Math.min(l.d, r.near + BEFORE) })));
+  const out = [];
+  for (const r of fit(tris, () => false).all) if (r.on > 0.5 && !keep.has(r.mat)) for (const { tris: own } of r.word) {
+    const l = front(own, r.n); if (!l) continue;
+    const behind = l.front.map(t => look(r.view, (t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3, l.d).d).filter(d => d !== null), near = Math.max(...behind, r.near);
+    if (l.d - near < STANDS) out.push({ mat: r.mat, n: r.n, tris: own, ...l, depth: Math.min(l.d, near + BEFORE) });
+  }
+  return out;
 }
 async function read(path) { const doc = await io.read(path); if (!hasWords(doc)) return null; const { tris } = triangles(doc); return { doc, tris, letters: lettersOf(tris) }; }
 

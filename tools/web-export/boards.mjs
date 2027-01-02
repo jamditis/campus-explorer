@@ -79,7 +79,7 @@ function seen(tris, points, n) {
   return out;
 }
 /** What is first behind (s, z) from the depth `front` on, and the material of a thing close before it: { d, mat, over }. */
-function look(view, s, z, front) {
+export function look(view, s, z, front) {
   let d = null, mat = '', over = null;
   for (const o of view) {
     const { a, b, c, area } = o, u = ((s - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (z - a[1])) / area, v = ((b[0] - a[0]) * (z - a[1]) - (s - a[0]) * (b[1] - a[1])) / area;
@@ -176,7 +176,9 @@ export function fit(tris, wanted) {
       boards.push([r, ...mine.flat()]); for (const b of mine) boards.splice(boards.indexOf(b), 1);
     }
     const gone = new Set(); // corners that have moved with a block
-    for (const block of boards.map(b => b.map(r => Object.assign(r, { n: b[0].n }, boxOf(r.word.flatMap(l => l.points), b[0].n)))).flatMap(blocks)) {
+    // one direction for a board, and all that was measured of its words again in it: this far from the origin a hair of a turn is centimetres
+    const turned = (r, n) => { if (dot(r.n, n) < 1) { const word = r.word.map(l => ({ ...l, n, ...boxOf(l.points, n) })), on = stand(word, rest); Object.assign(r, { word, ...on, s0: on.box.s0, s1: on.box.s1, z0: on.box.z0, z1: on.box.z1 }); } return r; };
+    for (const block of boards.map(b => b.map(r => turned(r, b[0].n))).flatMap(blocks)) {
       if (!block.some(r => r.word.length > 2 && wanted(r))) continue;
       // with them goes what lies between them and is no letter by itself: the dot of an i, a full stop
       const own = new Set(block.flatMap(r => r.word.flatMap(l => l.points))), n = block[0].n, around = boxOf([...own], n), near = 0.25 * Math.max(...block.map(r => r.high));

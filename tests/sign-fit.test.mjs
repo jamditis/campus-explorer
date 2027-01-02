@@ -53,3 +53,9 @@ test('a letter faces the way it is thinnest, also where its sides are larger tha
   const l = letter([...slab(0, 0.01, 0, 0.06, 0.02), ...slab(0.03, 0.04, 0, 0.06, 0.02), ...slab(0.01, 0.03, 0.025, 0.035, 0.02)]);
   assert.deepEqual(l.n.map(Math.abs), [0, 0, 1]);
 });
+test('words of one board whose letters face a hair apart keep their true distance to it, also far from the origin', () => {
+  const X = 1000, turned = (tris, at, by) => tris.map(({ mat, t }) => ({ mat, t: t.map(([x, y, z]) => [x, y, z + (x - at) * by]) }));
+  const tris = [...quad('SW_board', X - 1, X + 7, 0, 2, 0), ...word(X, 1), ...turned(word(X + 5, 1), X + 5.3, 0.0004)];
+  const { all } = fit(tris, no); assert.equal(all.length, 2);
+  for (const r of all) for (const l of r.word) for (const p of l.points) assert.ok(Math.abs(p[0] * r.n[0] + p[2] * r.n[2] - r.near - 0.02) < 0.003, `${p} is ${p[0] * r.n[0] + p[2] * r.n[2] - r.near} before its board`);
+});
