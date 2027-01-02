@@ -23,7 +23,7 @@ export const QUIET_MS = 4000;
  * Fetch `url` and read the whole body. `onBytes(n)` is called for each chunk. Rejects with an AbortError when
  * `signal` aborts, and with a plain Error on an HTTP error or after `stall` ms with no data.
  */
-export async function fetchBytes(url, { signal = null, onBytes = () => {}, stall = STALL_MS, fetch: get = globalThis.fetch } = {}) {
+export async function fetchBytes(url, { signal = null, onBytes = () => {}, onPart = null, stall = STALL_MS, fetch: get = globalThis.fetch } = {}) {
   const ctl = new AbortController();
   let timer = 0, stalled = false;
   const arm = () => { clearTimeout(timer); timer = setTimeout(() => { stalled = true; ctl.abort(); }, stall); };
@@ -39,7 +39,7 @@ export async function fetchBytes(url, { signal = null, onBytes = () => {}, stall
       arm();
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value); onBytes(value.byteLength);
+      chunks.push(value); onPart?.(value); onBytes(value.byteLength);
     }
     const all = new Uint8Array(chunks.reduce((n, c) => n + c.byteLength, 0)); let at = 0; // a Blob would do it too, but by way of another process
     for (const c of chunks) { all.set(c, at); at += c.byteLength; }
