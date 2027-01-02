@@ -1135,6 +1135,23 @@ class House:
             self.face([*low, *f[::-1]], "trim")
         self.face([(x, y, z - 0.1) for x, y, z in (c, g, h, e)], "trim")
 
+    def carried(self, p, plan, s):
+        """A dormer's plan without what would hang in the air: at each end it stops at the roof `p`
+        it stands on, unless another roof as high goes on there."""
+        k, out = 2 if s in "ew" else 0, list(plan)
+        bounds = (p.y0, p.y1) if s in "ew" else (p.x0, p.x1)
+        for i, end, way in ((k, bounds[0], -1), (k + 1, bounds[1], 1)):
+            if (out[i] - end) * way < 0.15:
+                continue
+            at = [(plan[0] + plan[1]) / 2, (plan[2] + plan[3]) / 2]
+            at[k // 2] = out[i] - 0.05 * way
+            under = [q.z(*at) for q in self.parts
+                     if q.x0 <= at[0] <= q.x1 and q.y0 <= at[1] <= q.y1]  # fmt: skip
+            at[k // 2] = end
+            if max(under, default=-9) < p.z(*at) - 0.5:
+                out[i] = end - 0.1 * way
+        return out
+
     def dormer(self, d, spec=None):
         """A dormer: [x0, x1, y0, y1, the side it looks to, its top]; `spec`: what a look says of
         its roof ('gable', 'pointed', 'round', 'hip', 'shed', 'eyebrow'), its windows (how many)
@@ -1147,6 +1164,8 @@ class House:
         if not p:
             return
         along = s in "ew"  # its own ridge runs along x
+        x0, x1, y0, y1 = self.carried(p, (x0, x1, y0, y1), s)
+        d = [x0, x1, y0, y1, s, top]
         wide = (y1 - y0) if along else (x1 - x0)
         if roof == "eyebrow":
             self.eyebrow(p, d)
