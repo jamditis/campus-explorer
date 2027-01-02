@@ -39,6 +39,11 @@ class Trunks(unittest.TestCase):
         self.assertEqual(trunks.off(m, p), (0, 1))
         self.assertEqual([t[:2] for t in p.d["trees"]], [[1, 6]])
 
+    def test_a_town_can_lose_its_last_tree(self):
+        m, p = self.town((-15, 5, 9, 3, 0))
+        self.assertEqual(trunks.off(m, p), (0, 1))
+        self.assertEqual((trunks.stand(m, p), p.d["trees"]), (0, []))
+
     def test_a_trunk_stands_on_the_ground_as_drawn(self):
         far = (60, 5, 9, 3, 0)  # no ground is drawn there
         m, p = self.town((6, 5, 9, 3, 0), far)
