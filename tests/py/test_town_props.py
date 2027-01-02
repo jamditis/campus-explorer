@@ -182,11 +182,11 @@ class Places(unittest.TestCase):
 
     def test_a_sign_whose_very_spot_was_seen_stands_there_and_a_name_sign_has_its_streets(self):
         s = self.streets()
-        s.look.CORNERS = [("at", 70, 7, 0), ("names", 40, 7, 90, "Main Street", "Oak")]
+        s.look.CORNERS = [("at", 70, 7, 0), ("names", 40, 7, 90, None, "Oak")]
         s.corner_signs()
         self.assertEqual([r[:3] for r in self.x.rows], [["sign_stop", 70, 7],
                                                         ["sign_street_name", 40, 7]])  # fmt: skip
-        self.assertEqual(self.x.says, {1: {"own": "Main Street", "cross": "Oak"}})
+        self.assertEqual(self.x.says, {1: {"cross": "Oak"}})
 
     def test_a_curb_sign_says_what_the_cars_do_and_stands_clear_of_a_pole(self):
         for share, kind in ((0.5, "sign_parking"), (0, "sign_no_parking")):

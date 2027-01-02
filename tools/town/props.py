@@ -431,7 +431,8 @@ class Streets:
         """The signs that stand at the corners as somebody saw them (`look.CORNERS`: which, the
         middle of the corner, the way the driver looks), each with the street's name beside it. At
         a row that begins with "at" the STOP sign stands at that very spot, with no name; one that
-        begins with "names" is a name sign there, with the driver's street and the one across."""
+        begins with "names" is a name sign there, with the driver's street and the one across (None:
+        that blade is blank)."""
         n, stand = 0, []
         for which, x, y, heading, *streets in self.look.CORNERS:
             u = math.sin(math.radians(heading)), math.cos(math.radians(heading))
@@ -439,9 +440,8 @@ class Streets:
             if which == "names":
                 if self.x.put("sign_street_name", x, y, face, 0.3):
                     n += 1
-                    self.x.says[len(self.x.rows) - 1] = dict(
-                        zip(("own", "cross"), streets, strict=True)
-                    )
+                    both = zip(("own", "cross"), streets, strict=True)
+                    self.x.says[len(self.x.rows) - 1] = {k: v for k, v in both if v}
                 else:
                     self.lost.append(("street name", x, y, heading, 1))
                 continue
