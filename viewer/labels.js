@@ -17,7 +17,7 @@ const CONFIRM_MS = 4000;    // wait between confirming lookups for a place that 
 const CONFIRMS = 3;         // hits needed before a place stops being asked
 const HIGHLIGHT_MS = 6000;
 const ROOM_ABOVE = 2.1;      // room numbers: metres above their floor, about a door head
-const BLOCKERS = '#top, #panel, .follow'; // fixed interface cards that cover the view (.follow holds the route and navigation cards)
+const BLOCKERS = '#top, #menu:not([hidden]), #menu-call, .out'; // what stands over the view (.out holds the directions); the shut menu keeps its box
 
 /**
  * Create the place labels.
@@ -77,8 +77,8 @@ export function createLabels(app) {
 
   // One layout read for all labels, here and never per frame (they start hidden but laid out).
   // While the layer is switched off nothing has a size, so this runs again when it is switched on.
-  // Screen boxes of the header and panel, so labels do not hide half under them. Read on resize,
-  // clicks (the panel opens and closes) and mode changes, never per frame.
+  // Screen boxes of the search, the menu and what is out, so labels do not hide half under them. Read on resize,
+  // clicks (the menu opens and closes) and mode changes, never per frame.
   function readBlocked() {
     blocked = [];
     for (const el of document.querySelectorAll(BLOCKERS)) {
@@ -262,7 +262,7 @@ export function createLabels(app) {
     }),
   ];
   if (app.places?.length) build();
-  // after the click's or key's handlers have opened or closed the panel (Escape closes the route picker)
+  // after the click's or key's handlers have opened or closed the menu
   const onClick = () => setTimeout(readBlocked, 50);
   addEventListener('click', onClick, true);
   addEventListener('keyup', onClick, true);

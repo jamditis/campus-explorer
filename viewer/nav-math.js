@@ -173,11 +173,10 @@ export function markerAt(nx, ny, behind, w, h, { left = 28, right = 28, top = 12
   return { x: side < 0 ? left : w - right, y: clampY(behind ? h * 0.45 : y), side };
 }
 
-/** Rounded distance for the HUD: 5 m steps under 100 m, 10 m steps under 1 km, then km. */
+/** Metres as a visitor reads a way: feet in steps of 10, of 50 from 500 on, and miles from 1000 feet on. */
 export function roundDistance(m) {
-  if (m < 100) return `${Math.max(5, Math.round(m / 5) * 5)} m`;
-  if (m < 1000) return `${Math.round(m / 10) * 10} m`;
-  return `${(m / 1000).toFixed(1)} km`;
+  const ft = m / 0.3048, step = ft < 500 ? 10 : 50, round = Math.max(10, Math.round(ft / step) * step);
+  return round < 1000 ? `${round} ft` : `${(m / 1609.344).toFixed(1)} mi`;
 }
 
 /**

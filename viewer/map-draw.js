@@ -1,6 +1,7 @@
 // The small map drawn from lines (viewer/map-campus.json, map-bloomfield.json): streets, footprints, water, tracks and signs
 // on a round map that turns with the view. What is too small to read at a scale is left out there, not shrunk. Canvas 2D
 // only, no three. hud.js loads it when the map first shows.
+import { roundDistance } from './nav-math.js';
 import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
 
 const UNIT = 4, CELL = 240; // steps in a metre in the files; metres of a square of lines that are drawn or skipped together
@@ -136,7 +137,7 @@ export function createSmallMap(data) {
       if (!held.take([e.u - edge, e.v - edge, e.u + edge, e.v + edge])) return;
       if (e.out) pointer(ctx, e, 9 * px, C); badge(ctx, 'train', e.u, e.v, 8.5 * px, C);
       const u = e.u + (e.u > W / 2 ? -33 : 33) * px, box = [u - 20 * px, e.v - 7 * px, u + 20 * px, e.v + 7 * px];
-      if (e.out && inRound(box, view, 2 * px) && held.take(box)) text(ctx, o.d > 950 ? `${(o.d / 1000).toFixed(1)} km` : `${Math.round(o.d / 10) * 10} m`, u, e.v, 10, C, px, 700);
+      if (e.out && inRound(box, view, 2 * px) && held.take(box)) text(ctx, roundDistance(o.d), u, e.v, 10, C, px, 700);
     });
     // the building a walker is at: its name on it, in place of its picture
     const named = hall && words(ctx, shortName(hall), view.to(hall.x, hall.z), C, px, held, view);
