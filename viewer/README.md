@@ -38,7 +38,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/clocks.js` | The clocks on the towers: hands (`CLOCK_*` nodes from the build) that show the time of the campus |
 | `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
 | `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |
-| `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
+| `viewer/input.js` | Keyboard, mouse (held by the page after a click, or a drag while it is free), touch sticks, gamepad |
 | `viewer/clock.js`, `viewer/weather-now.js` | The campus as it is now: the clock's sun, and the weather from the National Weather Service's newest report (api.weather.gov, one of the two other hosts the viewer may ask; the other is the trains' relay); `?live=0` turns both off, for checks and stills |
 | `viewer/weather.js` | The weather: seven kinds, eased from one to the next, what the ground keeps of it, when to draw (`app.weather`) |
 | `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
