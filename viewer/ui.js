@@ -428,13 +428,13 @@ export function createUI(app) {
     const load = (name, id, get, factory, then = () => {}) => bring(get, { failed: () => { menu.button(id).disabled = true; } })
       .then(m => { tools[name] = m[factory](app); menu.button(id).disabled = false; then(); app.invalidate(); })
       .catch(e => { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; });
-    load('hud', 'map', n => (n ? import(`./hud.js?${n}`) : import('./hud.js')), 'createHud', () => menu.set('map', tools.hud.map));
-    load('labels', 'names', n => (n ? import(`./labels.js?${n}`) : import('./labels.js')), 'createLabels', () => {
+    load('hud', 'map', n => (n ? import(`${import.meta.resolve('./hud.js')}?${n}`) : import('./hud.js')), 'createHud', () => menu.set('map', tools.hud.map));
+    load('labels', 'names', n => (n ? import(`${import.meta.resolve('./labels.js')}?${n}`) : import('./labels.js')), 'createLabels', () => {
       if (wantLabels !== undefined && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
       wantLabels = undefined; menu.set('names', tools.labels.visible);
     });
-    load('tour', 'tour', n => (n ? import(`./tour.js?${n}`) : import('./tour.js')), 'createTour', () => opensOn('tour', () => tools.tour.start()));
-    load('cinema', 'film', n => (n ? import(`./cinema.js?${n}`) : import('./cinema.js')), 'createCinema', filmReady);
+    load('tour', 'tour', n => (n ? import(`${import.meta.resolve('./tour.js')}?${n}`) : import('./tour.js')), 'createTour', () => opensOn('tour', () => tools.tour.start()));
+    load('cinema', 'film', n => (n ? import(`${import.meta.resolve('./cinema.js')}?${n}`) : import('./cinema.js')), 'createCinema', filmReady);
   }
   /** ?film=<programme> (viewer/film-shots.js) opens on the film and ?tour on the tour of the place in the link, once the tool is in and the cover has
    * lifted. The address loses it, so a reload or a link shared later opens the view. */

@@ -7,7 +7,7 @@ function helper() {
   /** Whether the worker runs: it says so itself, once its modules are in. Nothing is sent before, so nothing is lost with one that never starts. */
   const start = () => up ??= new Promise(resolve => {
     try {
-      worker = new Worker(new URL('./aside-worker.js', import.meta.url), { type: 'module' });
+      worker = new Worker(import.meta.resolve('./aside-worker.js'), { type: 'module' });
       worker.onerror = e => { e.preventDefault?.(); resolve(false); for (const w of waits.values()) w.no(new Error('the worker stopped')); waits.clear(); up = Promise.resolve(false); };
       worker.onmessage = ({ data: { ready, id, out, error, image } }) => {
         if (ready) { resolve(true); return; }
