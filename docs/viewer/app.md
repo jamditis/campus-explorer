@@ -17,7 +17,7 @@ app = {
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
-                     //   place to stand, or null, stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
+                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   interiors,         // the volumes with the light and the sound of an interior: of `rooms`, and of the small rooms that stand
@@ -42,7 +42,7 @@ app = {
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
   land,              // m, the usual height of the ground of the place shown: where its fog lies, and the guess where nothing tells a height
   names,             // { places, rooms } of the campus, also while another place is shown
-  goToView(view), openView(view), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first
+  goToView(view), openView(view, { opens }), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first; `opens`: the link that opens the page, whose trip to a town runs under the loading cover, with no film
   goToFound(place, { map, walk }), // to what the search found, in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
   overview(), topView(),
@@ -81,6 +81,7 @@ app = {
 | `places` | none | `app.places` is ready. |
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
 | `bytes` | none | A chunk of a detail level or of the light town came in (not counted in `progress`). |
+| `town:bytes` | `{ share }` | Part of a trip to a town: how much of what it waits for has come, 0 to 1. |
 | `scene:ready` | none | The first batch is in (the ground; for a shared view also the squares round it) and the view is interactive. |
 | `tile` | `{ tile }` | One tile was added to the scene. Its objects stand still (`viewer/still.js`): three.js does not bring their matrices up again. A module that moves one writes its `matrix` and calls its `updateMatrixWorld(true)`, as `doors.js` (through `world.refit`) and `clocks.js` do. The same holds for the squares of Bloomfield (`viewer/away.js`), the street kit and the far trees. `tests/still.test.mjs` has the list of all that moves. |
 | `level` | `{ square, level }` | A file of a square's detail levels was added, or its download failed. |
