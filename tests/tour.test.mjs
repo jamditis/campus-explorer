@@ -96,5 +96,7 @@ test('a stop is seen from its street, nearer and lower when it is small, and ove
   const middle = arc.position.clone().sub(arc.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), 14 * Math.PI / 180).add(arc.target), sight = new THREE.Ray(middle, arc.target.clone().sub(middle).normalize()), at = new THREE.Vector3(); sight.closestPointToPoint(slim.c, at);
   assert.ok(Math.hypot((at.x - slim.c.x) / 3.5, (at.y - slim.c.y) / 7, (at.z - slim.c.z) / 3.5) > 1, 'no tree before the place in the middle of the turn');
   assert.ok(distanceFor(30, 20, 1.6) > distanceFor(11, 9, 1.6) && distanceFor(20, 45, 1.6) > distanceFor(20, 10, 1.6) && distanceFor(20, 10, 0.46) > distanceFor(20, 10, 1.6), 'by size, height and the shape of the screen');
-  assert.equal(await frameStop({ world: { isReady: () => false }, landing: { bring: async () => {} }, route: {} }, place), null, 'its ground is not in');
+  const asked = [], away = { world: { isReady: () => false, prioritize: (x, z) => asked.push([x, z]) }, landing: { bring: async () => {} }, route: {} };
+  assert.equal(await frameStop(away, place), null, 'its ground is not in');
+  assert.ok(asked.length === 2 && asked.some(([x, z]) => x === place.x && z === place.z) && asked.some(([x, z]) => Math.hypot(x - place.x, z - place.z) > place.r), 'it asks for the ground under the place and before it');
 });

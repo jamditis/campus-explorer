@@ -113,7 +113,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `trains.js`, `train-model.js`, `train-paint.js`, `town-trains.js` | NJ Transit's trains by the schedule, in both places (`?trainclock=`, `?train=now`) |
 | `service.js`, `live-trains.js` | Which trains stop on a date; how late they are |
 | `ride.js`, `ride-film.js`, `ride-story.js` | The hidden ride: boarding, the film of a trip, the lines at its end |
-| `ride-loop.js`, `ride-host.js`, `ride-worker.js`, `ride-run.js` | The train over the loading screen, drawn in a worker |
+| `ride-loop.js`, `ride-start.js`, `ride-host.js`, `ride-worker.js`, `ride-run.js` | The train over the loading screen, drawn in a worker |
 
 ## Film, tour, sound and things to find
 
