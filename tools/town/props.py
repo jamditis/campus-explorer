@@ -923,20 +923,18 @@ class Streets:
                     continue
                 if any(math.dist(q, r) < 4.5 for r in lamps):  # no lamp in a crown
                     continue
-                name, high, crown = pick(kinds, "tree", c.street["name"])
-                k = 0.85 + 0.3 * dice("size", *q)
-                self.x.put("grate_tree", *q, t, 0.6)
-                self.p.d["trees"].append(
-                    [
-                        round(q[0], 1),
-                        round(q[1], 1),
-                        round(high * k, 1),
-                        round(crown * k, 1),
-                        self.p.d["kinds"].index(name),
-                    ]
-                )
-                n += 1
+                n += self.tree(c, s, kinds)
         return n
+
+    def tree(self, c, s, kinds):
+        """A young tree in its grate, `s` metres along a curb."""
+        q, t = c.at(s, 0.95)
+        name, high, crown = pick(kinds, "tree", c.street["name"])
+        k = 0.85 + 0.3 * dice("size", *q)
+        self.x.put("grate_tree", *q, t, 0.6)
+        size = round(q[0], 1), round(q[1], 1), round(high * k, 1), round(crown * k, 1)
+        self.p.d["trees"].append([*size, self.p.d["kinds"].index(name)])
+        return 1
 
 
 def species(d, mix, seed="kind"):

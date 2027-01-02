@@ -162,7 +162,7 @@ node tools/web-export/oneplane.mjs models/bloomfield --gap 0.004     # two colou
 node tools/web-export/town_clash.mjs models/bloomfield               # trees in houses, props in each other, street signs without names, copies
 ```
 
-`town_pack.mjs` moves the smaller of two such faces 6 mm forward, 30 mm on a flat roof (`settle.mjs`).
+`town_pack.mjs` moves the smaller of two such faces 8 mm forward, 30 mm on a flat roof (`settle.mjs`). The ground stays where it is, or a slit would open beside the piece that moved: what lies under it goes back.
 
 ## A building with a room
 
