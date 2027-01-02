@@ -265,7 +265,7 @@ app.standBefore = async place => {
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
-  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
@@ -424,7 +424,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = landing.spot(spot.x, spot.z, y ?? null); } });
+    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
     if (ok === false) { app.toast('Nothing to stand on there'); await app.player.respawn(); }
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
@@ -484,7 +484,7 @@ app.on('scene:start', async ({ manifest, base }) => {
   try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
   app.rooms = await app.roomsReady;
   app.roomPlaces = roomPlaces(app.rooms);
-  app.look.setInteriors(app.rooms.volumes);
+  app.look.setInteriors(app.interiors = app.rooms.volumes);
   app.emit('places');
 });
 app.on('scene:ready', () => {
