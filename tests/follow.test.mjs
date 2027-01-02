@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck,
+  DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck, otherPlace, AREAS,
   GEOID_N, navd88, pickLevel, HOLD,
   orientHeading,
 } from '../viewer/follow-math.js';
@@ -128,6 +129,13 @@ test('campus check grows the box by a margin', () => {
   assert.equal(campusCheck(240, 0, box).on, true);
   const off = campusCheck(1250, 0, box);
   assert.equal(off.on, false); near(off.distance, 1000, 1e-9, 'distance');
+});
+
+test('a visitor is offered the place where they are, when it is not the one that shows', () => {
+  const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8')), { limit, spawn } = json('bloomfield'), home = AREAS.campus;
+  assert.deepEqual(AREAS.bloomfield, { x0: limit.x0, x1: limit.x1, z0: limit.z0, z1: limit.z1 });
+  assert.deepEqual(json('places').places.filter(p => p.x < home.x0 || p.x > home.x1 || p.z < home.z0 || p.z > home.z1).map(p => p.name), [], 'a place of the campus outside its area');
+  assert.deepEqual([otherPlace(spawn.x, spawn.z, null), otherPlace(spawn.x, spawn.z, 'bloomfield'), otherPlace(0, 0, 'bloomfield'), otherPlace(0, 0, null), otherPlace(0, 3000, null)], ['bloomfield', null, 'campus', null, null]);
 });
 
 // NGS geoid API, GEOID18 at 40.8625 N, 74.198 W: geoid height -32.324 m; NAVD88 = ellipsoid height - N.

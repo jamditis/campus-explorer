@@ -45,7 +45,7 @@ The edges of the graph meet in side steps and hard corners. `asWalked` in `route
 
 "Go to a place" works the same way in Bloomfield, on the paths of the town (`app.away` names the files: `paths-bloomfield.json`, `paths-blocked-bloomfield.json`). The picker looks through the names, shops, corners and addresses of the town alone. A trip between the two places ends the route.
 The doors of the town are guesses, so a route ends on the walk before the place, and the walker turns to face the building (`frontsOf` in `route-math.js`). A house, a shop or a corner (`foot` in `viewer/search.json`) has the walk on its side of the street. A place whose guessed doors lie at a drive or in a parking lot has the nearest walk. A path that ends at a building is left 8 m before its end. A mapped entrance is the end itself. The ribbon is laid again each time a square of the town comes in.
-"Use my location" does not work there yet, so its button is hidden.
+With "Use my location" on, the route begins at the visitor's own position and is made again when they leave it, as on the campus.
 
 ### Navigation HUD
 

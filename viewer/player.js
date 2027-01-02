@@ -239,23 +239,23 @@ export function createPlayer(app) {
   /** A part of a town that left the page does not come back: the visitor is told why they stay. */
   function sayMissing() { app.toast(globalThis.navigator?.onLine === false ? 'You are offline, and that place is not on this device.' : 'That place did not load. Try again.'); }
   /** What a walk at (x, z) needs of a town is in the page; `look`: also for a place to stand near there. False, and the visitor is told, when it does not come: then nobody goes there. */
-  async function bringHere(x, z, look = false) {
-    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M); if (!ok) sayMissing(); return ok;
+  async function bringHere(x, z, look = false, quiet = false) {
+    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M); if (!ok && !quiet) sayMissing(); return ok;
   }
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.
    * `y` picks a storey: the surface at or just below that height. `outside()`: asked once the tile there is in, for only then
    * is there a roof to see: another place { x, z } to stand at instead, on its ground, or null.
-   * `raised`: where all the ground is higher than `y`, the town's open land.
+   * `raised`: where all the ground is higher than `y`, the town's open land. `quiet`: no message when the place does not load.
    * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it or the place does not load: the visitor stays.
    */
-  async function teleport(x, z, y = null, { outside = null, raised = false } = {}) {
+  async function teleport(x, z, y = null, { outside = null, raised = false, quiet = false } = {}) {
     const my = ++seq; busy = true;
     const cancelled = () => my !== seq || app.state.mode !== 'walk';
     /** The tile at (x, z) in and its collision built: false when the walk was cancelled meanwhile. */
     const ready = async () => {
       going.set(x, y ?? 0, z);
-      if (app.away) { status('Loading…'); const ok = await bringHere(x, z, !!outside && !raised); if (cancelled()) return false; if (!ok) { status(''); return false; } }
+      if (app.away) { status('Loading…'); const ok = await bringHere(x, z, !!outside && !raised, quiet); if (cancelled()) return false; if (!ok) { status(''); return false; } }
       if (!world.isLoaded(x, z)) {
         status('Loading…'); world.prioritize(x, z);
         while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }

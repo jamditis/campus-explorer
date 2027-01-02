@@ -334,12 +334,12 @@ app.goToView = async ({ mode, position, target }) => {
   return true;
 };
 let opens = 0;
-/** The view of a link, in its own place: the visitor goes there first. A trip under way ends before, and of several links the last counts. */
-app.openView = async view => {
-  const my = ++opens; while (app.travelling) await trip.catch(() => {});
+/** The view of a link, in its own place: the visitor goes there first. A trip under way ends before, and of several links the last counts. `opens`: the link that opens the page; behind another trip, which lifts the loading cover, it is a link like any other. */
+app.openView = async (view, { opens: page = false } = {}) => {
+  const my = ++opens, under = page && !app.travelling; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
   if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
-  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand }); else await app.toMontclair(undefined, stand, stand && at); }
+  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand, opens: under }); else await app.toMontclair(undefined, stand, stand && at); }
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {

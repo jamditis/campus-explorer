@@ -77,11 +77,10 @@ test('both opening screens name the university under its crest, whose file stays
 /** Run the page's second script, which stands after the card, on a page with or without the card in its first paint. */
 function card({ start = true, dark = false } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
-  const names = new Set(start ? ['poster', 'start'] : []), window = {}, asked = [], dataset = dark ? { dark: '' } : {};
+  const names = new Set(start ? ['poster', 'start'] : []), window = {}, dataset = dark ? { dark: '' } : {};
   const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; } }) });
-  new Function('document', 'window', 'Image', 'getComputedStyle', src)({ documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window,
-    class { constructor() { asked.push(this); } }, () => ({ getPropertyValue: () => ' url("viewer/poster-winter-tall.webp")' }));
-  return { at, window, names, dataset, still: asked[0] };
+  new Function('document', 'window', src)({ documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window);
+  return { at, window, names, dataset };
 }
 test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
   for (const way of ['walk', 'bloomfield', 'find']) {
@@ -95,14 +94,6 @@ test('after sunset the card offers the day from the first paint, and an early ta
   assert.equal(card().at['welcome-day'].hidden, true);
   const { at, window, dataset } = card({ dark: true }); assert.equal(at['welcome-day'].hidden, false); at['welcome-day'].onclick();
   assert.equal(window.campusDay, true); assert.equal('dark' in dataset, false); assert.equal(at['welcome-day'].hidden, true); assert.equal(at.welcome.hidden, false, 'the card stays'); assert.equal(at.focused, 'welcome-walk');
-});
-test('the two small pictures wait for the large still, and come also when it fails', () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  for (const [id, place] of [['walk', 'montclair'], ['bloomfield', 'bloomfield']]) assert.deepEqual(css.match(new RegExp(`.*place-${place}\\.webp`, 'g')), [`html.still #welcome-${id}::before{background-image:url(viewer/place-${place}.webp`]);
-  for (const end of ['onload', 'onerror']) {
-    const { still, names } = card(); assert.equal(still.src, 'viewer/poster-winter-tall.webp'); assert.equal(names.has('still'), false);
-    still[end](); assert.equal(names.has('still'), true);
-  }
 });
 test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then', () => {
   for (let day = 1; day <= 365; day++) {
@@ -128,4 +119,23 @@ test('every page a tool opens holds the campus still in time, so no check depend
   const opens = files.flatMap(f => [...readFileSync(new URL(f, tools), 'utf8').matchAll(/\bpage\.goto\(.*/g)].map(m => [f, m[0]]));
   assert.ok(opens.length >= 7, `${opens.length} found`); for (const [f, line] of opens) assert.match(line, /\bstill\(/, `${f}: ${line}`);
   assert.equal(still('http://x/?a=1#v=1'), 'http://x/?a=1&live=0&shaders=1#v=1'); assert.equal(still('http://x/?live=1'), 'http://x/?live=1&shaders=1');
+});
+test('the page asks for the still that its style sheet shows, by season and by shape, and then for the pictures of the card, before the style sheet and the scripts', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const [wide, tall] = css.split('@media (orientation:portrait){');
+  const shown = (part, trees) => new RegExp(trees === 'summer' ? '(?:^|[\\s}])#load\\{[^}]*?--still:url\\(([^)]+)\\)' : `data-trees=${trees}\\] #load\\{--still:url\\(([^)]+)\\)`).exec(part)[1];
+  for (const [month, trees] of [[6, 'summer'], [9, 'autumn'], [0, 'winter']]) for (const portrait of [false, true]) {
+    const ask = (hour, seen) => {
+      const links = [], names = new Set(), t = Date.UTC(2026, month, 20, hour), D = class extends Date { static now() { return t; } };
+      const doc = { documentElement: { dataset: {}, classList: { add: c => names.add(c), contains: c => names.has(c) } }, createElement: () => ({}), head: { append: l => links.push(l) } };
+      new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(doc, { hash: '', search: '' }, q => ({ matches: portrait && /portrait/.test(q) }), {}, D, { getItem: () => seen });
+      for (const { rel, as, fetchPriority } of links) assert.deepEqual([rel, as, fetchPriority], ['preload', 'image', 'high']);
+      return links.map(l => l.href);
+    };
+    const still = `./${shown(portrait ? tall : wide, trees)}`, places = ['montclair', 'bloomfield'].map(k => `./viewer/place-${k}.webp`);
+    for (const p of places) assert.ok(css.includes(`url(${p.slice(2)})`), p);
+    assert.deepEqual(ask(17, '1'), [still, ...places], 'by day: the still, then the two pictures of the card');
+    assert.deepEqual(ask(4, null), [still, ...places], 'a first visit after dark has the card too'); assert.deepEqual(ask(4, '1'), [still], 'a later one has not');
+  }
+  assert.ok(page.indexOf("rel: 'preload'") < page.indexOf('rel="stylesheet"'), 'a script under the style sheet waits for it');
 });
