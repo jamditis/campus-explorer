@@ -2,7 +2,7 @@
 // The script, its pictures and its local servers stay here. `remote.sh --free` says which desktop has a free place. There `shots.mjs --lend` takes the place
 // and starts Playwright's own server on that machine's loopback, which opens a Windows Chrome on the graphics card when this end connects. One ssh session carries the tool there and the
 // line to the browser back; the browser reaches this machine's loopback through the same line (exposeNetwork). When the script here ends, however it ends, the
-// session's input closes, the browser there stops and its place is free.
+// session's input closes, the browser there stops and its place is free. SHOTS_LEND=HOST names the desktop and waits there for a place.
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
@@ -29,7 +29,7 @@ wait $run; code=$?; kill $line 2> /dev/null; exit $code; }
 
 /** A browser of `chromium` (Playwright `version`) on a desktop with a free place, or null when none has one or it does not come: the caller then starts one here. */
 export async function farBrowser({ chromium, version, who, minutes = Number(process.env.SHOTS_LEND_MINUTES) || 60, say = text => console.error(text) }) {
-  const { stdout } = await promisify(execFile)('bash', [join(HERE, 'remote.sh'), '--free'], { timeout: 30000 }).catch(() => ({ stdout: '' }));
+  const { stdout } = process.env.SHOTS_LEND ? { stdout: process.env.SHOTS_LEND } : await promisify(execFile)('bash', [join(HERE, 'remote.sh'), '--free'], { timeout: 30000 }).catch(() => ({ stdout: '' }));
   const host = stdout.trim(); if (!host || host === 'here' || host === 'halo') return null;
   const [near, port] = [await freePort(), 20000 + Math.floor(Math.random() * 20000)];
   const ssh = spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'ExitOnForwardFailure=yes', '-o', 'ServerAliveInterval=15', '-L', `127.0.0.1:${near}:127.0.0.1:${port}`, host, 'wsl.exe -u root -- bash -s'], { stdio: ['pipe', 'pipe', 'pipe'], detached: true });
@@ -42,7 +42,7 @@ export async function farBrowser({ chromium, version, who, minutes = Number(proc
       // "waiting" there and nothing after it: another run took the place in between
       new Promise((done, no) => createInterface({ input: ssh.stdout }).on('line', l => {
         l = l.trim(); clearTimeout(taken); const m = /^LEND (.*)$/.exec(l);
-        if (m) done(JSON.parse(m[1])); else if (/^waiting for one of/.test(l)) taken = setTimeout(() => no(new Error('its places are taken')), 8000); else last.push(l);
+        if (m) done(JSON.parse(m[1])); else if (/^waiting for one of/.test(l)) taken = setTimeout(() => no(new Error('its places are taken')), process.env.SHOTS_LEND ? 85000 : 8000); else last.push(l);
       })),
       gone.then(code => { throw new Error(`the run there ended (${code}): ${last.slice(-2).join(' ')}`); }),
       new Promise((_, no) => { timer = setTimeout(() => no(new Error('no browser in 90 s')), 90000); })]);
