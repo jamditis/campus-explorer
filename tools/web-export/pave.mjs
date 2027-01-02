@@ -412,24 +412,27 @@ export function settle(X, Y, Z, tops, r = REACH, low = lowered(X, Y, Z, tops, r)
  * position, each weighted by its area. Returns per primitive a Map from vertex to its normal [x, y, z]; the other
  * vertices keep theirs. */
 export function normals(prims) {
-  const key = (P, i) => `${P[3 * i]},${P[3 * i + 1]},${P[3 * i + 2]}`;
-  const sums = new Map();
-  for (const { P, moved } of prims) for (let i = 0; i < P.length / 3; i++) if (moved[i]) sums.set(key(P, i), [0, 0, 0]);
-  for (const { P, tris } of prims) for (let t = 0; t < tris.length; t += 3) {
-    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]].map(i => 3 * i);
-    const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
-    // the cross product's length is twice the triangle's area
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    for (const k of new Set([tris[t], tris[t + 1], tris[t + 2]].map(i => key(P, i)))) {
-      const s = sums.get(k);
-      if (s) for (let q = 0; q < 3; q++) s[q] += n[q];
+  // the number of each vertex's position, from 0, where one of them moved; else -1
+  const at = new Map(), key = (P, i) => `${P[3 * i]},${P[3 * i + 1]},${P[3 * i + 2]}`;
+  for (const { P, moved } of prims) for (let i = 0; i < P.length / 3; i++) if (moved[i]) { const k = key(P, i); if (!at.has(k)) at.set(k, at.size); }
+  const sums = new Float64Array(3 * at.size), ids = prims.map(({ P }) => Int32Array.from({ length: P.length / 3 }, (_, i) => at.get(key(P, i)) ?? -1));
+  prims.forEach(({ P, tris }, q) => {
+    const id = ids[q];
+    for (let t = 0; t < tris.length; t += 3) {
+      const i = id[tris[t]], j = id[tris[t + 1]], k = id[tris[t + 2]]; if (i < 0 && j < 0 && k < 0) continue;
+      const a = 3 * tris[t], b = 3 * tris[t + 1], c = 3 * tris[t + 2];
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      // the cross product's length is twice the triangle's area
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      const add = s => { if (s >= 0) { sums[3 * s] += x; sums[3 * s + 1] += y; sums[3 * s + 2] += z; } };
+      add(i); if (j !== i) add(j); if (k !== i && k !== j) add(k);
     }
-  }
-  return prims.map(({ P }) => {
+  });
+  return ids.map(id => {
     const out = new Map();
-    for (let i = 0; i < P.length / 3; i++) {
-      const s = sums.get(key(P, i)), l = s && Math.hypot(...s);
-      if (l) out.set(i, s.map(x => x / l));
+    for (let i = 0; i < id.length; i++) {
+      const s = 3 * id[i], l = s >= 0 && Math.hypot(sums[s], sums[s + 1], sums[s + 2]);
+      if (l) out.set(i, [sums[s] / l, sums[s + 1] / l, sums[s + 2] / l]);
     }
     return out;
   });
@@ -447,13 +450,13 @@ export function refine(P, tris, want, lmin = LMIN, rounds = ROUNDS) {
   // a triangle that was not wanted and not split stays so: only the pieces of split ones are asked again
   let fresh = new Uint8Array(tris.length / 3).fill(1);
   for (let round = 0; round < rounds; round++) {
-    const mids = new Map();
-    const key = (i, j) => (i < j ? `${i},${j}` : `${j},${i}`);
+    const mids = new Map(), ends = new Uint8Array(P.X.length); // ends: the corners of the edges that get a vertex
+    const key = (i, j) => (i < j ? i * 2 ** 26 + j : j * 2 ** 26 + i);
     for (let t = 0; t < tris.length; t += 3) {
       const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
       if (!fresh[t / 3] || !want(pt(a), pt(b), pt(c))) continue;
       for (const [i, j] of [[a, b], [b, c], [c, a]]) {
-        if (Math.hypot(P.X[i] - P.X[j], P.Y[i] - P.Y[j], P.Z[i] - P.Z[j]) > lmin) mids.set(key(i, j), [i, j]);
+        if (Math.hypot(P.X[i] - P.X[j], P.Y[i] - P.Y[j], P.Z[i] - P.Z[j]) > lmin) { mids.set(key(i, j), [i, j]); ends[i] = ends[j] = 1; }
       }
     }
     if (!mids.size) break;
@@ -467,6 +470,7 @@ export function refine(P, tris, want, lmin = LMIN, rounds = ROUNDS) {
     const out = [], again = [];
     for (let t = 0; t < tris.length; t += 3) {
       let [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
+      if (ends[a] + ends[b] + ends[c] < 2) { out.push(a, b, c); again.push(0); continue; }
       const m = (i, j) => mids.get(key(i, j));
       const split = [m(a, b), m(b, c), m(c, a)].filter(x => x !== undefined).length;
       // turn the corners so the split edges come first: ab (one), ab and bc (two)

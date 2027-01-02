@@ -246,9 +246,12 @@ const cutAt = (p, n) => {
   return -Math.max(least - 0.02, 0.01);
 };
 for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p, len] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, half: len / 2, cut: strip ? cutAt(p, n) : 0, top: p[2] - high * (1 - kept(...p)), z: p[2] });
-// the 2 m squares with such a cap in them or beside them: far from all of them nothing is at a curb
-const capped = new Set(), two = (x, y) => cellId(Math.floor(x / 2), Math.floor(y / 2));
-for (const row of caps.rows.values()) for (const l of row.values()) for (const [x, y] of l) for (const dx of [-2, 0, 2]) for (const dy of [-2, 0, 2]) capped.add(two(x + dx, y + dy));
+// the caps within WIDE of each 2 m square, in the order in which a Near tells them: most ground lies in no such square
+const WIDE = 1.2, squares = new Map(), two = (x, y) => cellId(Math.floor(x / 2), Math.floor(y / 2));
+for (const [, row] of [...caps.rows].sort((a, b) => a[0] - b[0])) for (const [, l] of [...row].sort((a, b) => a[0] - b[0])) for (const e of l) {
+  const [x0, x1, y0, y1] = [e[0] - WIDE, e[0] + WIDE, e[1] - WIDE, e[1] + WIDE].map(v => Math.floor(v / 2));
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) { const k = cellId(i, j), own = squares.get(k); if (own) own.push(e); else squares.set(k, [e]); }
+}
 let up = 0, metres = 0;
 for (const [p, len, n, front, back, strip] of sides) {
   const rise = Math.max(0, front + (p[2] - front) * kept(...p) - LIP - back);
@@ -278,18 +281,25 @@ function inset(x, y, z) {
 // where (x, y) lies at the nearest curb, or the nearest beside a road: { out: metres toward the road from its road edge, along: metres
 // from the sample beside it, covered: not past the curb's end, n, top, strip, front: metres toward the road from the cut }
 function beside(x, y, z, r = 0.6, road = false) {
-  let best = r, at = null;
-  if (!capped.has(two(x, y))) return at;
-  caps.each(x, y, r, (d, [a, b, c]) => {
-    if (d >= best || Math.abs(z - c.z) >= 0.5 || !(c.strip || !road)) return;
-    best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip, n: c.n };
-    at.front = at.out - c.cut;
-    // beside the piece of curb that the sample stands for, or, at a bend, beside the curb that goes on: not past the curb's end
-    const s = c.cut / 2 - at.out;
-    at.covered = at.along < c.half + 0.001 || at.along < 0.2 && tops.all(x + c.n[0] * s, y + c.n[1] * s).some(([h]) => Math.abs(h - c.z) < 0.1);
-  });
+  const e = cap(x, y, z, r, road); if (!e) return null;
+  const [a, b, c] = e, at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip, n: c.n };
+  at.front = at.out - c.cut;
+  // beside the piece of curb that the sample stands for, or, at a bend, beside the curb that goes on: not past the curb's end
+  const s = c.cut / 2 - at.out;
+  at.covered = at.along < c.half + 0.001 || at.along < 0.2 && tops.all(x + c.n[0] * s, y + c.n[1] * s).some(([h]) => Math.abs(h - c.z) < 0.1);
   return at;
 }
+// the nearest sample of a curb less than r (up to WIDE) away, and how far before its road curb's cut a point lies (undefined: no curb near)
+function cap(x, y, z, r, road) {
+  const l = squares.get(two(x, y)); let best = r, at = null; if (!l) return at;
+  for (let k = 0; k < l.length; k++) {
+    const e = l[k], u = e[0] - x, v = e[1] - y; if (u * u + v * v > best * best * 1.000001) continue; // a little over, for the exact length is slower to take
+    const d = Math.hypot(u, v), c = e[2]; if (d >= best || Math.abs(z - c.z) >= 0.5 || !(c.strip || !road)) continue;
+    best = d; at = e;
+  }
+  return at;
+}
+const frontOf = (x, y, z) => { const e = cap(x, y, z, WIDE, true); return e ? (x - e[0]) * e[2].n[0] + (y - e[1]) * e[2].n[1] - e[2].cut : undefined; };
 const FRONT = 0.01;
 // ground before the cut under a road's curb, which stays with the road
 const before = (x, y, z) => { const c = beside(x, y, z, 0.6, true); return c !== null && c.covered && c.front > FRONT; };
@@ -426,7 +436,7 @@ function strips(doc, q, w) {
     return !at.includes(null) && at.some(c => c.front > -0.1) && at.some(c => c.n[0] * at[0].n[0] + c.n[1] * at[0].n[1] < 0.85);
   }, 0.08);
   const P = pointsOf(w, q.prim), ix = Array.from(q.prim.getIndices().getArray()), size = P.length;
-  const front = P.map(p => beside(...p, 1.2, true)?.front ?? null);
+  const front = P.map(p => frontOf(p[0], p[1], p[2]) ?? null);
   if (!front.some(o => o > FRONT)) return low;
   const added = [], twin = new Map(), tris = [];
   const make = (key, weights) => {
@@ -440,9 +450,9 @@ function strips(doc, q, w) {
   };
   // where the edge from corner g to corner h, which lie on two sides of the cut, crosses it
   const cross = (g, h) => {
-    let lo = 0, hi = 1;
+    const [x, y, z] = P[g], [x1, y1, z1] = P[h]; let lo = 0, hi = 1;
     for (let k = 0; k < 12; k++) {
-      const u = (lo + hi) / 2, v = beside(...P[g].map((p, m) => p + (P[h][m] - p) * u), 1.2, true)?.front;
+      const u = (lo + hi) / 2, v = frontOf(x + (x1 - x) * u, y + (y1 - y) * u, z + (z1 - z) * u);
       if (v === undefined) return front[g] / (front[g] - front[h]);
       if (v >= 0 === front[g] >= 0) lo = u; else hi = u;
     }
