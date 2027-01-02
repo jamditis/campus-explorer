@@ -459,7 +459,7 @@ export function createCinema(app) {
     const own = place.programmes[id].date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.weekday(), c.minute * 60, place.rail);
     // its train is an ordinary weekday's: on a day it does not run the caption names no train
-    if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.time / 60) ? place.rail.says(clockText(rail.time / 60)) : place.rail.line;
+    if (rail) rail.caption = app.trains.timetable(c.date)?.[place.rail.dir].includes(rail.time / 60) ? place.rail.says(clockText(rail.time / 60)) : place.rail.line;
     const rows = planPlay({ place, id, places: app.places, volumes: place.rooms ? app.rooms.volumes : [], rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: first ? before.focus : null, rail, seen: last ? [...seen, last] : seen });
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }

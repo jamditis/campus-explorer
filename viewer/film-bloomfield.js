@@ -56,6 +56,6 @@ const PUBLIC = /\b(church|library|school|arts center|gymnasium|borough hall|coll
 
 export const BLOOMFIELD = {
   shots: SHOTS, programmes: PROGRAMMES, middle: { x: 45, z: 7110, r: 200, share: 1 / 3 },
-  rail: { stop: 'bloomfield', says: time => `The ${time} toward Montclair`, line: 'The Montclair-Boonton Line' },
+  rail: { stop: 'bloomfield', dir: 'west', says: time => `The ${time} toward Montclair`, line: 'The Montclair-Boonton Line' },
   about: ({ kind, name }) => kind === 'landmark' || PUBLIC.test(name),
 };

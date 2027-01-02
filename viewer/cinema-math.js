@@ -199,15 +199,15 @@ function rayToRing(ring, x, z, dx, dz) {
 // ---- a play ----
 
 /**
- * The train of the film: of the trains away from New York that stand at the `stop` of a place (film-shots.js `rail`) 10 minutes or more before
+ * The train of the film: of the trains that go `dir` and stand at the `stop` of a place (film-shots.js `rail`) 10 minutes or more before
  * `sunset` (seconds after midnight), the one nearest to 45 minutes before it, when the sun is low but still lights the
  * level ground; or null. `through`: only one that goes on past the last station. `at`: when it arrives; `time`: its listed second; `light`: the moment
  * when it arrives, but no later than 14.2 minutes before sunset, after which the sun is too low for its shadows.
  */
-export function railFor(runs, sunset, { stop, through = false }) {
+export function railFor(runs, sunset, { stop, dir, through = false }) {
   let at = null, time = null;
   for (const r of runs ?? []) {
-    if (r.dir !== 'west' || through && !r.through) continue;
+    if (r.dir !== dir || through && !r.through) continue;
     const comes = r.stops.find(s => s.name === stop)?.from ?? Infinity, off = t => Math.abs(sunset - 2700 - t);
     if (comes <= sunset - 600 && (at === null || off(comes) < off(at))) { at = comes; time = r.time; }
   }

@@ -225,11 +225,11 @@ export const PROGRAMMES = {
  * What the film is made of in one place; the planner (film-plan.js) and the player (cinema.js) read all that differs between two places from such a record.
  *   shots, programmes   as above. A name of a shot is never used twice, nor again for another: the device remembers what a visitor has seen by it
  *   middle   the part of the place where most of the well known buildings stand: at most `share` of a film looks at it
- *   rail     the train of the film: the `stop` that its shots count from, whether it must be a `through` train, and what the caption says of it, with its time and on a day when it does not run
+ *   rail     the train of the film: the `stop` that its shots count from, the way it goes (`dir`: 'west' is away from New York), whether it must be a `through` train, and what the caption says of it, with its time and on a day when it does not run
  *   about    whether a shot may be made about a place of the map (cinema-math.js subjects); all, if left out
  *   rooms    whether shots may be made in the rooms of viewer/rooms.json
  */
 export const MONTCLAIR = {
   shots: SHOTS, programmes: PROGRAMMES, middle: { x: -90, z: 10, r: 200, share: 1 / 3 },
-  rail: { stop: 'msu', through: true, says: time => `The ${time} from New York`, line: 'The Montclair-Boonton Line' }, rooms: true,
+  rail: { stop: 'msu', dir: 'west', through: true, says: time => `The ${time} from New York`, line: 'The Montclair-Boonton Line' }, rooms: true,
 };
