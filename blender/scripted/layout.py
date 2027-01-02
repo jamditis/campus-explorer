@@ -491,7 +491,11 @@ def check_surface(s):
 
 
 # patterns of paving that need a word (viewer/pavers-math.js draws them); without one, running bond
-BONDS = {"pavers": ("herringbone", "octagon"), "brick_pavers": ("herringbone",)}
+BONDS = {
+    "pavers": ("herringbone", "octagon"),
+    "brick_pavers": ("herringbone",),
+    "concrete_worn": ("aggregate",),  # a finish: the small stones show
+}
 
 # kinds that show the colour of their plan. The viewer gives lawns and water theirs by place, and
 # asphalt and turf carry the tone of the paint sheets
