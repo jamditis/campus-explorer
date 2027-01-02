@@ -42,13 +42,12 @@ app = {
   hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
   land,              // m, the usual height of the ground of the place shown: where its fog lies, and the guess where nothing tells a height
-  names,             // { places, rooms } of the campus, also while another place is shown
   goToView(view), openView(view, { opens }), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first; `opens`: the link that opens the page, whose trip to a town runs under the loading cover, with no film
   goToFound(place, { map, walk }), // to what the search found, in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
   overview(), topView(),
   isIdle(),          // true when the camera has been still for a moment
-  view,              // who drives the view (viewer/view-owner.js): .owner is null (the user), 'tour', 'measure', 'film', 'follow' or 'ride';
+  view,              // who drives the view (viewer/view-owner.js): .owner is null (the user), 'tour', 'film', 'follow' or 'ride';
                      //   .define(name, { stop, mode, userDriven }), .take(name), .release(name). See "View owner"
   focus(out),        // point of interest: orbit target, or the camera position in fly and walk
   heading(),         // camera bearing, degrees clockwise from true north
@@ -122,15 +121,15 @@ While `app.covered` is set (the loading overlay is up, `viewer/ui.js`, or the fi
 ## View owner
 
 One module at a time drives the view (`viewer/view-owner.js`, wired in `app.js` as `app.view`): the user (null),
-the guided tour, measure, the film or follow me. A module that moves the camera or the walker by itself, or holds the
+the guided tour, the film or follow me. A module that moves the camera or the walker by itself, or holds the
 view in one mode, registers with `app.view.define(name, { stop, mode, userDriven })`, takes the view when it starts
 (`take`) and releases it when it ends (`release`). Taking the view stops the owner before it and cancels any eased
 move and its landing. Input on the view (pointer, wheel, touch: `app.view.input`) stops any move and landing and
 gives the view to the user. `app.flyTo` and `app.cancelFly` report who asked for each move: a move the owner did not
-ask for (search, a label, the map, a share link, the overview) gives the view to the user. Measure and follow me,
-which the user works in (`userDriven`: clicking measure's points, dragging to look while following), keep the view
+ask for (search, a label, the map, a share link, the overview) gives the view to the user. Follow me,
+which the user works in (`userDriven`: dragging to look while following), keeps the view
 through the user's input and moves; a move to a place still ends follow me, because it switches to orbit. `app.setMode` reports each switch: an owner that runs in another mode
-(tour, measure and film in orbit; follow me in walk) gives the view to the user. What an old owner does while it
+(tour and film in orbit; follow me in walk) gives the view to the user. What an old owner does while it
 stops (its own release, a mode switch back) does not take the view from the new one. No module stops another by
 name; walking directions are not an owner. The flow and the table of who ends how are in
 docs/STATE-MACHINES.md "View owner".
@@ -144,4 +143,4 @@ One stylesheet. Colours and sizes come from the custom properties at the top of 
 A control shows its name, a readout its value. No sentence beside it says how it works, where it comes from or how exact it is: a control that needs one is the wrong control. The menu's controls, their words and their keys are the rows of `viewer/controls.js`. A tooltip is the name and the key, a message (`app.toast`) says what happened. Sources, estimates and privacy stand once, short, in the info box (`#info`, its Notes). `tests/words.test.mjs` holds the lengths.
 
 - **How to move** shows once on a device, at the first walk or flight (`HINT` in `viewer/ui.js`); all controls are in the Controls dialog.
-- **Load full campus** stands under Settings and help with the megabytes to download (`detailWords`, `downloadOf`, `viewer/near-math.js`), on phones and computers; while they come it shows the share, and it goes when all is in.
+- **Load full campus** stands under About in the menu with the megabytes to download (`detailWords`, `downloadOf`, `viewer/near-math.js`), on phones and computers; while they come it shows the share, and it goes when all is in.
