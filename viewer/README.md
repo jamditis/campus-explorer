@@ -19,6 +19,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/near-math.js` | Which tiles are in memory in full, on phones and computers: a ring round the visitor (on a computer as wide as the screen needs) and the way ahead, what the film shows next, under a cap in bytes (`tools/viewer-test/nearcount.mjs` counts what the caps come to on a built site) |
 | `viewer/upload.js` | Sends a new tile to the graphics chip in steps, before it joins the scene, so that no frame sends it all |
 | `viewer/wet-ground.js` (pure, tested) | When the shaders that know water and snow on the ground are built, and how the ground turns wet then |
+| `viewer/early-math.js` (pure, tested) | Reads the list of meshes at the head of a tile's file while the rest still comes, so that the tile's shaders are asked for early |
 | `viewer/first-draw.js`, `viewer/first-draw-math.js` (pure, tested) | Draws each kind of thing once into one pixel under the loading cover, so that the first picture does not wait for the driver |
 | `viewer/parts.js`, `viewer/slots.js` | One draw for many parts: the plain solid meshes of all tiles lie in shared buffers, one set for each kind of material, and one draw shows what the camera sees of each; `slots.js` (pure, tested) hands out the room in a buffer |
 | `viewer/words.js` | The words on signs, campus and Bloomfield: two triangles a letter, with all letter shapes on one sheet of distances to their edges, so the edges are sharp close up and even far away |
