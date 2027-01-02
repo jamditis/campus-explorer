@@ -16,7 +16,7 @@ function stand({ away = null, places, world = {} }) {
   const on = {}, log = [];
   const app = { away, places, camera: new THREE.PerspectiveCamera(50), controls: { target: new THREE.Vector3() }, state: { mode: 'orbit' }, view: { take() {}, release() {}, define() {} },
     on: (k, f) => { (on[k] ??= []).push(f); return () => {}; }, emit() {}, out: { add() {}, show() {} }, toast() {}, cancelFly() {}, overview() { log.push('overview'); }, toMontclair() { log.push('trip'); }, toBloomfield() { log.push('trip'); },
-    world: { prioritize() {}, foresee: (views = []) => log.push(views), ...world }, flyTo: async () => true,
+    world: { prioritize() {}, isReady: () => false, foresee: (views = []) => log.push(views), ...world }, landing: { bring: async () => {} }, route: { graph: null }, flyTo: async () => true,
     placePose: (p, from) => { log.push([p.name, from]); return { target: new THREE.Vector3(p.x, 0, p.z), position: new THREE.Vector3(p.x, 60, p.z + 100) }; } };
   return { app, log, fire: (k, e) => on[k]?.forEach(f => f(e)) };
 }
@@ -28,20 +28,19 @@ test('the tour brings the stop it flies to and the one after it, from where it w
   assert.deepEqual(seen()[0].map(v => [v.later, Math.round(v.target[0]), v.fov]), [[0, 0, 50], [0, 0, 50], [1, 500, 50], [1, 500, 50]]);
   const [a, b] = seen()[0].map(v => new THREE.Vector3(...v.position)); assert.deepEqual(a.toArray(), [0, 60, 100]); assert.ok(Math.abs(Math.atan2(b.x, b.z) - 28 * Math.PI / 180) < 0.01 && Math.abs(b.y - 60) < 1e-9, 'where it stands after 7 s');
   tour.next(); tour.next(); assert.deepEqual(seen().at(-1).map(v => Math.round(v.target[0])), [1000, 1000], 'the last stop'); tour.stop(); assert.deepEqual(seen().at(-1), []);
-  assert.ok(log.filter(l => typeof l[0] === 'string' && l !== 'overview').every(([, from]) => from === 'southwest'), 'the campus is seen from the south-west');
+  assert.ok(log.filter(l => typeof l[0] === 'string' && l !== 'overview').every(([, from]) => from === 'southwest'), 'without its ground a stop of the campus is seen from the south-west');
 });
 
 test('every stop of each tour is a place of that tour’s own town or campus', () => {
   for (const [id, places] of [['montclair', json('places').places], ['bloomfield', json('bloomfield').places]]) {
-    const { names } = TOURS[id]; assert.ok(names.length >= 8 && new Set(names).size === names.length, id);
+    const { names, except = [] } = TOURS[id]; assert.ok(except.every(n => names.includes(n)), `${id}: a stop it does not have`); assert.ok(names.length >= 8 && new Set(names).size === names.length, id);
     assert.deepEqual(selectStops(places, names).map(p => p.name), names, id);
   }
 });
 
 test('a tour begins and ends in the place on screen, and a change of place stops it', async () => {
   for (const [away, id, file] of [[null, 'montclair', 'places'], ['bloomfield', 'bloomfield', 'bloomfield']]) {
-    const { app, log, fire } = stand({ away, places: json(file).places, world: { isReady: () => false } }), names = TOURS[id].names;
-    app.landing = { bring: async () => {} }; app.route = { graph: null };
+    const { app, log, fire } = stand({ away, places: json(file).places }), names = TOURS[id].names;
     const tour = createTour(app); tour.start(); await turns();
     for (let i = 0; i < names.length; i++) { assert.ok(tour.running && tour.index === i, `${id}: stop ${i + 1}`); tour.next(); await turns(3); }
     assert.ok(!tour.running && log.includes('overview') && !log.includes('trip'), `${id}: it ends over the same place`);

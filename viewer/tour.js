@@ -62,18 +62,19 @@ export function createTour(app) {
     app.emit('tour', { running, index, count: stops.length, place: running ? stops[index] : null });
   }
 
+  const tour = () => TOURS[app.away ?? 'montclair'], plain = place => !!tour().except?.includes(place.name);
   /** From the south-west, or a place on a street from its street; `land` puts it on the real ground once the tiles there are in (app.js). */
   const guess = place => app.placePose(place, place.foot ? 'heading' : 'southwest');
   /** The view of a stop of a framed tour, or null while its ground is not in: then the next call works it out. */
   async function look(place) {
-    const mine = views; if (!mine || !place) return null;
+    const mine = views; if (!mine || !place || plain(place)) return null;
     if (!mine.has(place)) mine.set(place, import('./tour-view.js').then(m => m.frameStop(app, place, SWEEP)).catch(e => { console.warn('tour:', e); return null; }));
     const view = await mine.get(place); if (!view) mine.delete(place);
     return view;
   }
 
   /** The view of a place as the tour shows it, for pictures (tools/viewer-test/shots.mjs `stop`). */
-  const viewOf = async (place, framed = TOURS[app.away ?? 'montclair'].framed) => (framed && await (await import('./tour-view.js')).frameStop(app, place, SWEEP)) || guess(place);
+  const viewOf = async (place, framed = tour().framed && !plain(place)) => (framed && await (await import('./tour-view.js')).frameStop(app, place, SWEEP)) || guess(place);
 
   /** What the camera looks at while it circles a place seen in this pose, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
   function viewsAt({ position, target }, later) {
@@ -106,7 +107,7 @@ export function createTour(app) {
       let view = null; if (views) { view = await look(place); if (my !== token) return; if (view) ahead(view, next && guess(next)); }
       let arrived = await app.flyTo(view ?? guess(place), { duration: FLY_SECONDS, by: 'tour', land: !view });
       if (my !== token) return;
-      if (arrived && views && !view) { // its ground came during the flight
+      if (arrived && views && !view && !plain(place)) { // its ground came during the flight
         view = await look(place); if (my !== token) return;
         if (view) { arrived = await app.flyTo(view, { duration: TURN_SECONDS, by: 'tour' }); if (my !== token) return; }
       }
@@ -123,7 +124,7 @@ export function createTour(app) {
   /** Start the tour of the place on screen from its first stop: it takes the view (stopping whatever drove it) and needs orbit. */
   function start() {
     if (app.travelling) return;
-    const { names, framed } = TOURS[app.away ?? 'montclair'];
+    const { names, framed } = tour();
     stops = selectStops(app.places, names); views = framed ? new Map() : null;
     if (!stops.length) { app.toast('The tour is still loading'); return; }
     app.view.take('tour');
