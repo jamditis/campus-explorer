@@ -40,8 +40,8 @@ WORDS = {  # building: [(text, s, z, height, colour, before the wall, face)]
         ("PHARMACY", 0.9, 2.92, 0.28, "#d8dcd2", 0.2, SERIF),
     ],
     "786603422": [
-        ("BLOOMFIELD", 0.235, 3.48, 0.27, "#b8487a", 0.15, SERIF),
-        ("SMOKE & CONVENIENCE", 0.235, 3.2, 0.17, "#2b3566", 0.15, None),
+        ("BLOOMFIELD", 0.235, 3.73, 0.24, "#b8487a", 0.15, SERIF),
+        ("SMOKE & CONVENIENCE", 0.235, 3.47, 0.17, "#2b3566", 0.15, None),
         ("BOOST", 0.75, 3.78, 0.3, WHITE, 0.98, None),
         ("MOBILE", 0.75, 3.4, 0.22, WHITE, 0.98, None),
     ],

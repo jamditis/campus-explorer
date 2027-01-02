@@ -250,7 +250,7 @@ def clock(w, s, z, r=0.5):
                               "XI")):  # fmt: skip
         t = math.radians(30 * h)
         at = s + 0.78 * r * math.sin(t), z + 0.78 * r * math.cos(t) - 0.05
-        write(w, text, 0.1, *at, "iron", 0.135, 0.7)
+        write(w, text, 0.1, *at, "iron", 0.135, 0.7, free=True)
     x, y, up = w.at(s, z, 0.14)
     centre = [round(x, 4), round(y - 7040.0, 4), round(up, 4)]
     axis = [round(w.n[0], 5), round(w.n[1], 5), 0]
