@@ -506,6 +506,8 @@ export function createWorld(app, prepare, release = () => {}) {
     cam.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     return b => f.intersectsBox(_viewBox.set(_lo.set(b[0], b[1], b[2]), _hi.set(b[3], b[4], b[5])));
   }
+  /** The same for a camera that stands still: it is asked again and again about the same boxes. */
+  const kept = (sees, known = new WeakMap()) => b => { let s = known.get(b); if (s === undefined) known.set(b, s = sees(b)); return s; };
   /** What is to be in memory now and what is to go (chooseTiles), or null when every tile stays. */
   function choose() {
     if (!near) return null;
@@ -520,7 +522,7 @@ export function createWorld(app, prepare, release = () => {}) {
   function foresee(list = [], { only = false } = {}) {
     if (!near && !guest) return;
     const all = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
-      return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
+      return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : kept(seesFrom(cam)) }; });
     if (guest) { townViews = all.filter(v => !v.around).sort((a, b) => a.later - b.later); guest.squares?.inTurn(townViews.flatMap(lackingIn)); return; }
     views = all; narrow = only; levels.pump(); ask(token, true);
   }

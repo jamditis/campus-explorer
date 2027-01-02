@@ -19,6 +19,7 @@ import { montclairClock, clockText } from './finds-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
 const AGAIN_WAIT_MS = 2000;     // the same for what a shot will show, once one of the shots before it has waited in vain
+const READY_WAIT_MS = 300;      // the same for one that was got ready while the last one played: a level of each square stands, and the finer tiles come as it starts
 const LEAD_MS = 12000;          // longest time that the user's own view goes on before the first shot
 const LEAD_TURN = 0.6, LEAD_IN_S = 3; // degrees a second that it turns meanwhile, and how long it takes to begin
 const FADE_MS = 1400;           // the dissolve from one shot into the next
@@ -379,7 +380,7 @@ export function createCinema(app) {
       for (const c of tries) {
         // the camera goes to the shot behind the frozen frame: a phone keeps the tiles near the orbit target, and those asked for below
         c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate(); expect(c, next);
-        const missing = await tilesOf(c, my); if (my !== token) return null;
+        const missing = await tilesOf(c, my, c === made); if (my !== token) return null;
         if (c.fly && !await brings()) { skip(c, 'nobody to fly'); continue; } if (my !== token) return null;
         // the candidates on an interior's storey all stand in one building: without its tile none of them can play
         if (missing) { skip(c, 'tiles not in'); if (s.kind === 'inside') break; continue; }
@@ -436,8 +437,10 @@ export function createCinema(app) {
   async function make(s, c, over) {
     const comes = async q => { // what it will show is in, and the tiles that its checks need
       q.base ??= floor(); let from = quarter(); expect(c, q);
-      while (!over()) {
-        if ((app.world.paused || app.world.foreseen(1)) && (q.kind === 'keys' || spotsOf(q).every(([x, z]) => app.world.isLoaded(x, z)))) return;
+      const spots = spotsOf(q);
+      while (!over()) { // what it is about comes whatever else is in memory: the rest, where it has no room beside the shot that plays, comes as it starts
+        for (const [x, z] of spots) app.world.prioritize(x, z);
+        if ((app.world.paused || app.world.foreseen(1)) && spots.every(([x, z]) => app.world.isLoaded(x, z))) return;
         await sleep(250); if (!over() && quarter() !== from) { from = quarter(); expect(c, q); } // what has been shown gives its room to what comes
       }
     };
@@ -457,19 +460,19 @@ export function createCinema(app) {
     return null;
   }
 
-  /** Waits for the tiles a shot needs (LOAD_WAIT_MS at most). True when it cannot do without one that is not there. */
-  async function tilesOf(c, my) {
+  /** Waits for the tiles a shot needs (LOAD_WAIT_MS at most; `made`: it was got ready, and for the rest it waits READY_WAIT_MS). True when it cannot do without one that is not there. */
+  async function tilesOf(c, my, made) {
     // all that the shot will show is to be in before it starts (world.foresee). Where nothing is foreseen, with every tile asked for, the big views, which
     // look over the whole campus, wait for all that is asked for. But once a film, and not while data saver holds the rest back: they show without it too
     const { world } = app, big = c.far || !(c.subject || c.kind === 'keys'), ahead = !world.whole, waits = (ahead || big && !gaveUp) && !world.paused;
-    const all = () => !waits || (ahead ? world.foreseen() : app.state.complete), soon = performance.now() + (gaveUp ? AGAIN_WAIT_MS : LOAD_WAIT_MS);
+    const all = () => !waits || (ahead ? world.foreseen() : app.state.complete), soon = performance.now() + (made ? READY_WAIT_MS : gaveUp ? AGAIN_WAIT_MS : LOAD_WAIT_MS);
     const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z)), stands = () => app.world.paused || !!app.away || app.world.viewState().ready; // in a town plain ground stands where a square is still to come
     for (;;) {
       for (const [x, z] of spots) app.world.prioritize(x, z);
       app.world.updateLevels(); // the campus as this shot sees it
       const now = performance.now(), is = all();
-      if (now >= until || loaded() && stands() && (is || now >= soon)) { if (waits) gaveUp = !is; break; }
-      await sleep(250); if (my !== token) return true;
+      if (now >= until || loaded() && stands() && (is || now >= soon)) { if (waits && !made) gaveUp = !is; break; }
+      await sleep(made ? 100 : 250); if (my !== token) return true;
     }
     // isLoaded also counts a tile that failed 3 times in a row: its building is missing, so a shot of one place goes too.
     // Every tile over a spot counts (the source models overlap: Sprague Library is in sw_t_-1_0 and t_-1_0)
