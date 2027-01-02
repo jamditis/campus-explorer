@@ -64,7 +64,7 @@ export function createUI(app) {
     // tour and film take the view when they start (app.view), which stops the other
     tour: () => startStop(tools.tour), film: () => startStop(tools.cinema),
     link: share, overview: () => app.overview(), top: () => app.topView(),
-    help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
+    help: () => { const d = $('help-dialog'); if (d.open) d.close(); else { d.showModal(); d.scrollTop = 0; } }, // the focus goes to Close, at the foot
     find: () => { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); },
     fullscreen: () => fullscreen(), info: () => setInfo(info.hidden),
   }, c => { if (!c.stays) setMenu(false); });
