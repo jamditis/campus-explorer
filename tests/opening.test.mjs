@@ -106,14 +106,14 @@ test('a tap on the card before the scripts are in shows the loading bar, and is 
   for (const way of ['walk', 'bloomfield']) {
     const { at, window, names, dataset } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
-    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(dataset.chosen, way); assert.ok(names.has('start'), 'the crest keeps its place'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
+    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.ok(names.has('start'), 'the crest keeps its place'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
   }
   assert.equal(card({ start: false }).at.welcome.hidden, true);
 });
 test('the search of the page stands on the card, and works there before the scripts are in', () => {
   const { at, window, names } = card(); assert.equal(at.welcome.holds, 'the search'); assert.equal(at.search.placeholder, 'Find a building');
-  at.search.onclick(); assert.ok(names.has('load.finding')); assert.equal(window.campusAsked, undefined, 'no train starts'); assert.equal(at.welcome.hidden, false);
-  at.search.onkeydown({ key: 'Enter' }); assert.equal(window.campusHasty, true); at.search.oninput(); assert.equal(window.campusHasty, false, 'for the words as they were');
+  at.search.onclick(); assert.ok(names.has('load.finding')); assert.equal(window.campusAsked, undefined, 'a click starts no trip'); assert.equal(at.welcome.hidden, false);
+  at.search.onkeydown({ key: 'Enter' }); assert.equal(window.campusHasty, true); at.search.oninput(); assert.equal(window.campusHasty, false, 'for the words as they were'); assert.equal(window.campusAsked, undefined, 'nor by typing');
   at['welcome-back'].onclick(); assert.ok(!names.has('load.finding'));
   assert.equal(card({ start: false }).at.welcome.holds, undefined);
 });

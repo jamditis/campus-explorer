@@ -13,19 +13,6 @@ export const STOPS = {
   heights: { name: 'Montclair Heights', x: -443.8, y: 115.13, z: 293, face: { x: -440, z: 260 } },
 };
 /**
- * Which way a visitor at (x, z) looks who steps out of a train there: [dx, dz], one metre long, square to the nearest track of
- * `routes` (trains-math.js parseTracks) and away from it. Null where no track is within `reach` metres.
- */
-export function outOfTrain(routes, x, z, reach = 8) {
-  let best = null, least = reach;
-  for (const { points: p } of Object.values(routes)) for (let i = 0; i + 5 < p.length; i += 3) {
-    const dx = p[i + 3] - p[i], dz = p[i + 5] - p[i + 2], l = Math.hypot(dx, dz); if (!l) continue;
-    const t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 2]) * dz) / (l * l))), d = Math.hypot(x - p[i] - t * dx, z - p[i + 2] - t * dz);
-    if (d < least) { const side = Math.sign((x - p[i]) * -dz + (z - p[i + 2]) * dx) || 1; least = d; best = [side * -dz / l, side * dx / l]; }
-  }
-  return best;
-}
-/**
  * The train standing at a stop whose cars hold a walker at (x, z), or null.
  * `carsOf(train)` returns [{ x, z }, ...] for that train's cars.
  */

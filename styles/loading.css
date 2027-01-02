@@ -14,21 +14,11 @@ html[data-trees=winter] #load{--still:url(../viewer/poster-winter-wide.webp)}
 #load::before{content:"";position:absolute;inset:-24px;background:var(--still) center/cover no-repeat,var(--tiny) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);filter:blur(5px) brightness(.5)}
 html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 #load.lift{opacity:0;visibility:hidden;pointer-events:none}
-/* the crest and the name keep their place from the first paint to the train: the bar and the two places (#welcome) take turns in the room under them */
+/* the crest and the name keep their place from the first paint to the view: the bar and the two places (#welcome) take turns in the room under them */
 .load-run,#welcome{grid-column:1;justify-self:stretch}
 .load-run{display:grid;gap:14px;justify-items:center}
 #load:has(#welcome:not([hidden])) .load-run{display:none}
 html.start .load-body{width:min(440px,calc(100vw - 2*var(--gap)));opacity:1;animation:none;align-self:start;margin:max(calc(24px + env(safe-area-inset-top)),calc(44dvh - 250px)) 0 0}
-canvas.ride{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;pointer-events:none}
-canvas.ride.on{opacity:1}
-#load.lift canvas.ride.on{transition:none}
-/* over the train: where it goes, in the letters of the trip's film (.ride-fact) */
-#load:has(canvas.ride)::after{content:"Next stop: Montclair";position:absolute;inset:auto 0 calc(9vh + env(safe-area-inset-bottom));text-align:center;font-size:22px;font-weight:600;text-shadow:0 1px 3px #000,0 0 14px #000;pointer-events:none;opacity:0;transition:opacity .45s ease}
-html[data-chosen=bloomfield] #load::after{content:"Next stop: Bloomfield"}
-#load[data-stop]:has(canvas.ride)::after{content:"Next stop: " attr(data-stop);padding:0 16px;text-wrap:balance}
-#load:has(canvas.ride.on):not(.open)::after{opacity:1}
-/* the train's doors open on the place itself, which the page draws behind this screen */
-#load.open{background:none}#load.open::before,#load.open>:not(.ride){display:none}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease calc(1s - var(--load-ran,0ms)) forwards}
 /* the crest, the title, the bar and the words come only when loading takes longer than a moment: a quick reload shows the

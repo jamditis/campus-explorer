@@ -42,7 +42,7 @@ test('the workers of the viewer, and all that they load, can have such names', t
   for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(root, f))); }
   writeFileSync(join(dir, 'style.css'), ''); const before = startModules(dir), names = giveNames(dir);
   const seen = new Set(), walk = f => { if (seen.has(f)) return; seen.add(f); assert.match(f, /\.[0-9a-f]{12}\.js$/, f); for (const n of importsOf(readFileSync(join(dir, f), 'utf8'))) { assert.ok(n.startsWith('.'), `${f} imports ${n}`); walk(join(dirname(f), n)); } };
-  for (const w of ['viewer/aside-worker.js', 'viewer/ride-worker.js']) walk(names[w]); assert.ok(seen.size > 15);
+  walk(names['viewer/aside-worker.js']); assert.ok(seen.size > 1);
   for (const f of before) assert.ok(names[f], f);
 });
 test('only the data files of the page get another address', () => { for (const u of ['./models/main/manifest.json', './viewer/facts.json', './textures/a.webp']) assert.equal(ofRelease(u), u, 'without a page'); });

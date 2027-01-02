@@ -46,7 +46,7 @@ try {
   page.dataset.trees = trees; if (sun < 0) page.dataset.dark = '';
   // the page was loaded again (`again` below): what was chosen stays chosen
   let on = null; try { on = JSON.parse(sessionStorage.getItem('campus-reload')); sessionStorage.removeItem('campus-reload'); } catch { /* storage is off */ }
-  if (on) { page.classList.add('again'); page.style.setProperty('--load-ran', `${on.ran}ms`); if (on.way) window.campusAsked = page.dataset.chosen = on.way; if (on.goal) window.campusGoal = on.goal; if (on.day) { window.campusDay = true; delete page.dataset.dark; } }
+  if (on) { page.classList.add('again'); page.style.setProperty('--load-ran', `${on.ran}ms`); if (on.way) window.campusAsked = on.way; if (on.goal) window.campusGoal = on.goal; if (on.day) { window.campusDay = true; delete page.dataset.dark; } }
   if (!location.hash.slice(1) && !still) page.classList.add('start');
   // asked for here, in the order of the first paint and before the style sheet and the scripts: as backgrounds alone they came behind 150 scripts
   const shape = matchMedia('(orientation:portrait)').matches ? 'tall' : 'wide', shown = [`poster-${trees}-${shape}`];
@@ -146,7 +146,7 @@ try {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
     for (const way of ['walk', 'bloomfield']) $(`welcome-${way}`).onclick = () => {
-      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus(); window.dispatchEvent?.(new Event('campus-choice'));
+      if ($('welcome').hidden) return; window.campusAsked = way; $('welcome').hidden = true; $('load-text').focus();
     };
     // the search of the page stands on the card until a place is chosen; what is typed before the scripts are in stays typed (viewer/ui.js)
     const box = $('search'); box.dataset.words = box.placeholder; box.placeholder = 'Find a building'; $('welcome').append(box.parentNode);
@@ -178,7 +178,7 @@ try {
     if (slow) $('error-title').textContent = 'Couldn’t open the campus';
     if (came && window.__campus) { calm(); return; }
     if (!$('error').hidden && $('error-text').textContent !== SLOW) return; // the viewer has said itself why it does not run (viewer/startup-error.js)
-    shut(); window.campusRide?.end(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
+    shut(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
     error('Couldn’t open the campus', navigator.onLine ? 'Part of the page did not load.' : 'You are offline. The campus opens when you are online again.');
     window.addEventListener('online', again, { once: true });
   };
@@ -226,7 +226,6 @@ try {
     </ul>
   </details>
 </section>
-<script type="module" src="./viewer/ride-start.js"></script>
 <script type="module" src="./app.js" onload="campusScripts(true)" onerror="campusScripts(false)"></script>
 </body>
 </html>

@@ -28,4 +28,4 @@
   .welcome-places button{height:min(156px,32dvh)}
   #welcome{grid-template-columns:1fr 1fr;width:min(560px,calc(100vw - 2*var(--gap)))}.welcome-places,#welcome p,#welcome .search{grid-column:1/3}
 }
-@media (prefers-reduced-motion:reduce){canvas.ride{transition:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
+@media (prefers-reduced-motion:reduce){.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
