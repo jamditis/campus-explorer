@@ -41,11 +41,21 @@ MATERIALS = {
     "pole": ("metal", "sprague_canopy_column", "#a9aba8", 0.55, 0.2),
     # the panes, and what hangs on the walls and stands on the roof
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
-    "lamp_glass": ("glass", "lamp_lens", "#e9e3d2", 0.3, 0),
+    "lamp_glass": ("glass", "lamp_downlight", "#e9e3d2", 0.3, 0),
     "blue_glass": ("glass", "sprague_blue_light", "#2f62d8", 0.3, 0),
     "white": ("metal", "sprague_white", "#e6e5e0", 0.5, 0),
     "dark": ("metal", "sprague_dark", "#1f1f20", 0.8, 0),
     "sign_red": ("metal", "sprague_red_sign", "#a3242b", 0.5, 0),
+    "cafe_sign": (
+        "plastic",
+        "sprague_lit_cafe_sign",
+        "#f0303a",
+        0.6,
+        0,
+        1,
+        0.35,
+    ),  # shines by day too
+    "cafe_sides": ("plastic", "sprague_cafe_sign_sides", "#5e0d12", 0.95, 0),
     "unit": ("metal", "sprague_roof_unit", "#b9bab0", 0.6, 0.2),
     "duct": ("metal", "sprague_duct", "#c3c6c7", 0.45, 0.4),
 }
