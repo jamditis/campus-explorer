@@ -1069,6 +1069,8 @@ export function createWorld(app, prepare, release = () => {}) {
     /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
     useGuest({ level = null, squares = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; },
     addGuest(root) { collect(root); },
+    /** Counts up each time that something to walk into or to stand on came or went. */
+    get changes() { return changes; },
     clearGuest() {
       solids = campusSolids ?? solids; campusSolids = guest = null; changes++;
     },
