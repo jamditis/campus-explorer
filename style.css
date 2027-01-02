@@ -291,7 +291,8 @@ body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;poin
 #credit a{color:inherit}
 /* on a phone over the button of the menu; sideways that button is at the right */
 @media (max-width:700px),(max-height:520px){#credit{right:auto;left:50%;transform:translateX(-50%)}}
-@media (max-width:639px),(max-width:700px) and (min-height:521px){#credit{bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 70px)}}
+/* over the button of the menu, and left of the buttons to jump, rise and sink */
+@media (max-width:639px),(max-width:700px) and (min-height:521px){#credit{left:max(12px,env(safe-area-inset-left));transform:none;bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 70px)}}
 #info{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px);width:min(340px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - 96px - env(safe-area-inset-bottom));overflow:auto;padding:10px 14px 12px;font-size:12px;line-height:1.45;z-index:20;background:linear-gradient(var(--card),var(--card)),#fff}
 .info-head{display:flex;align-items:center;gap:8px}
 .info-head h2{flex:1;margin:0;font-size:14px}
@@ -481,11 +482,16 @@ body.shoot>:not(#viewer){display:none!important}
 @media (max-width:700px),(max-height:520px){
   /* the tour caption needs the full width: the compass and readouts step aside while it is up */
   body:has(.tour-card:not([hidden])) .hud{display:none}
-  /* the small map at the top left, under what comes out there: the lower left is the thumb's that walks, and the credit stands over the button of the menu */
+  /* the small map at the top, under what comes out there: the lower left is the thumb's that walks, and the credit stands over the button of the menu */
   .hud{top:calc(var(--out-end,12px) + 8px);bottom:auto}.hud-map .hud-map-close{--up:-.7071}
-  body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
   body:has(#sky:not([hidden])) .hud{visibility:hidden}
 }
+@media (max-width:700px) and (min-height:521px){
+  body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
+  body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
+}
+/* a low screen has its cards on the left: the map goes to the other side */
+@media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}}
 
 /* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
    and the place name fades in and out in the lower left */
