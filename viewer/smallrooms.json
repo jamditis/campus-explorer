@@ -1522,6 +1522,40 @@
    "sha256": "e0f4ac5b08e5cc718d995c86075e53f181c5e86a84add97a02a8ef067d122fbb"
   },
   {
+   "id": "montclair_studio_cameras",
+   "place": "montclair",
+   "door": [
+    36.07,
+    139.89,
+    -33.53
+   ],
+   "ring": [
+    [
+     30.87,
+     -29.56
+    ],
+    [
+     46.6,
+     -25.69
+    ],
+    [
+     49.04,
+     -35.59
+    ],
+    [
+     33.31,
+     -39.46
+    ]
+   ],
+   "y0": 139.84,
+   "y1": 142.26,
+   "ceiling": 142.21,
+   "open": true,
+   "file": "studio_cameras.glb",
+   "bytes": 15588,
+   "sha256": "5f4309e680ad60ce5f034d0e54a50ffd323f4a05de15600ad02ee072beb8ad8e"
+  },
+  {
    "id": "bloomfield_talbott_bench",
    "place": "bloomfield",
    "door": [
