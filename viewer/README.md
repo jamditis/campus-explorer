@@ -38,7 +38,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/clocks.js` | The clocks on the towers: hands (`CLOCK_*` nodes from the build) that show the time of the campus |
 | `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
 | `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |
-| `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
+| `viewer/input.js` | Keyboard, mouse (held by the page after a click, or a drag while it is free), touch sticks, gamepad |
 | `viewer/clock.js`, `viewer/weather-now.js` | The campus as it is now: the clock's sun, and the weather from the National Weather Service's newest report (api.weather.gov, one of the two other hosts the viewer may ask; the other is the trains' relay); `?live=0` turns both off, for checks and stills |
 | `viewer/weather.js` | The weather: seven kinds, eased from one to the next, what the ground keeps of it, when to draw (`app.weather`) |
 | `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
@@ -64,7 +64,8 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
 | `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-story.js`, `ending-*.webp`, `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change and the one after, arrival); `viewer/nav-marker.js` is the marker over the end of the way |
-| `viewer/landing.js` | Where a walk from a view above begins: on the ground on the way to the entrance, in both places, never on a roof |
+| `viewer/landing.js` | Where a walker is put down, one rule for the map, the search, follow me, links and a change of mode: open ground as it is, a building without rooms from the walk before it |
+| `viewer/landing-math.js` | The pure part of it: spots on the walks near a building, whether a spot is shut in, the way to look |
 | `viewer/finder.js`, `find.js` (pure), `search.json` | The one search of both places: names, rooms, addresses, streets, corners, shops; it runs in the page, nothing typed leaves it. `search.json` comes from `tools/places/build_search.py` (NJOGIS address points, OpenStreetMap), loaded with the first search |
 | `viewer/ui.js` | Panel, search, shortcuts, share link |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |

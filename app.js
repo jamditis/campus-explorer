@@ -263,10 +263,10 @@ app.standBefore = async place => {
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
-  if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
-app.settle = () => app.player.settle(at => landing.spot(at.x, at.z, null));
+app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
@@ -399,7 +399,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   if (mode === 'walk' && app.away && from !== 'walk') { // in a town what the visitor will stand on has to be in the page first: else the view stays as it is
     met = !at && from === 'orbit' && !landing.here(controls.target) ? await app.world.pickSure(...middle()) : null; if (met === false && ask === app.modeAsk) { app.player.sayMissing(); return; }
     const to = at ?? met?.point ?? (from === 'orbit' ? controls.target : camera.position);
-    if (ask !== app.modeAsk || !await app.player.bringHere(to.x, to.z, !at) || ask !== app.modeAsk) return;
+    if (ask !== app.modeAsk || !await app.player.bringHere(to.x, to.z, true) || ask !== app.modeAsk) return;
   }
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
@@ -427,7 +427,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: () => (at ? null : aside = landing.spot(spot.x, spot.z, y)) });
+    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = landing.spot(spot.x, spot.z, y ?? null); } });
     if (ok === false) await app.player.respawn();
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
@@ -676,7 +676,7 @@ app.props = createProps(app);
 const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });
 app.follow = createFollow(app);
 app.route = createRoute(app);
-const landing = createLanding(app);
+const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus

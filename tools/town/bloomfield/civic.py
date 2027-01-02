@@ -168,7 +168,7 @@ def dial(w, height, name, r=0.86, place="hall"):
     for h in range(1, 13):
         t = math.radians(30 * h)
         at = mid + 0.76 * r * math.sin(t), height + 0.76 * r * math.cos(t) - 0.1 * r
-        letters.write(w, str(h), 0.2 * r, *at, "pale", 0.035, bold=False)
+        letters.write(w, str(h), 0.2 * r, *at, "pale", 0.035, free=True, bold=False)
     x, y, up = w.at(mid, height, 0.04)
     centre = [round(x, 4), round(y - 7040.0, 4), round(up, 4)]
     axis = [round(w.n[0], 5), round(w.n[1], 5), 0]

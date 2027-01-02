@@ -4,7 +4,6 @@
 import * as THREE from 'three';
 import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } from './geo.js';
 import { metresPerPixel, niceScale, formatScale, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
-import { standY, outsideRoof, isDeck } from './rooms-math.js';
 
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -213,11 +212,7 @@ export function createHud(app) {
       app.world.prioritize?.(x, z);
       app.flyTo({ position: next.clone().add(off), target: next }, { duration, land: true }); // land: keeps the camera above the ground there
     } else if (mode === 'walk') {
-      // the same floor inside a building; a building with no inside to stand in: the open ground nearest outside it,
-      // facing it, never its roof (#584); a parking deck's top level stands
-      const y = standY(app.rooms.volumes, x, z, app.player.position), at = app.player.position;
-      const outside = () => outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz), { deck: isDeck(app.world.topAt(x, z)) });
-      app.player.teleport(x, z, y, { outside }).then(ok => { if (ok && (at.x !== x || at.z !== z)) app.player.faceToward(x, z); });
+      app.landing.go(x, z); // on the same floor inside a building, before a building with no inside (viewer/landing.js)
     } else {
       camera.position.x = x; camera.position.z = z; app.invalidate();
     }
