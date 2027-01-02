@@ -7,7 +7,7 @@ import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
 export const SPEED = 21, VIEW_S = 5, ARRIVE_S = 2.2; // m/s, and seconds
-const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.25], OPEN = [1.1, 1.85], WALK = [1.4, 2.4]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
+const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.25], OPEN = [1.1, 1.85], WALK = [1.3, 2.2]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
 const SEA = -0.9; // the ground beside the railway, under the top of the rails
