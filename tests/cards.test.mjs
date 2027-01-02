@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { creditOf, sparkAt, sparkScale, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
+import { creditOf, SPARK_LOW, sparkAt, sparkScale, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 import { joinedStyles } from '../tools/web-export/join_styles.mjs';
 import { fileURLToPath } from 'node:url';
@@ -110,6 +110,6 @@ test('beside a train, "Pick up" has its own place and its own key', () => {
 });
 
 test('the spark over a card comes and goes softly and has one size on the screen with every lens', () => {
-  assert.equal(sparkAt(null), 0); assert.equal(sparkAt(0), 0); assert.ok(Math.abs(sparkAt(0.5) - 1) < 1e-9 && sparkAt(0.1) < 0.4 && sparkAt(1) < 1e-9);
+  assert.equal(sparkAt(null), SPARK_LOW); assert.equal(sparkAt(0), SPARK_LOW); assert.ok(SPARK_LOW > 0.3 && Math.abs(sparkAt(0.5) - 1) < 1e-9 && sparkAt(0.1) < 0.7 && Math.abs(sparkAt(1) - SPARK_LOW) < 1e-9); // never gone while the card is in sight
   for (const fov of [30, 50, 68]) { const wide = sparkScale(30, 844, fov) / (2 * Math.tan(fov * Math.PI / 360)) * 844; assert.ok(Math.abs(wide - 30) < 1e-9); } // the share of the view's height, as the sprite's program draws it
 });

@@ -72,6 +72,8 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/props.js`, `props-math.js` (pure), `kit.json`, `models/kit/` | The street kit: lamps, benches, signs, parked cars, poles, bushes, drawn as instances where a square's `propList` says; made by `tools/kit/` |
 | `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
 | `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-story.js`, `ending-*.webp`, `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
+| `viewer/ride-loop.js` | The train ride while a place loads at the start: a small scene of its own (train, one strip of land that repeats, the car's inside at the doors) that needs no campus tiles and runs in a worker. Checked by `tests/ride-loop.test.mjs` |
+| `viewer/ride-host.js`, `ride-worker.js`, `ride-run.js` | What plays that ride over the loading screen: the canvas and its messages on the page, the worker that draws on it, and its clock with the count of late pictures |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change and the one after, arrival); `viewer/nav-marker.js` is the marker over the end of the way |
 | `viewer/landing.js` | Where a walker is put down, one rule for the map, the search, follow me, links and a change of mode: open ground as it is, a building without rooms from the walk before it |
 | `viewer/landing-math.js` | The pure part of it: spots on the walks near a building, whether a spot is shut in, the way to look |
@@ -89,6 +91,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/glass-look.js` | The look of window glass: panes with a lit room, a shop or a garage drawn in them, church windows, and real glass where rooms stand behind it, with the light in those rooms |
 | `viewer/ground-look.js` | The look of the ground and of every surface with a picture: land, woods and streets (`canopy`), pictures and wear (`texturize`), painted markings (`setPaint`); `look.js` dresses materials with it |
 | `viewer/surfaces.js` | Pure. The kinds of surface, one row each: picture, tone, roughness, weather and wear, and which material is of which kind |
+| `viewer/terrazzo-math.js` | Pure. Draws the picture of the polished floors inside the college: a grey ground full of small long chips |
 | `viewer/mix-math.js` | Shader text. The picture of the asphalt without a visible repeat, and the road paint on it that wears (`mix` in `viewer/surfaces.js`) |
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
@@ -130,7 +133,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
 | `viewer/map-campus.json`, `viewer/map-bloomfield.json` | The small map's lines of each place: streets, walks, tracks, water, green and building outlines, built by `tools/places/build_map.py` from OpenStreetMap and Bloomfield's plan |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
-| `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
+| `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The stills behind the loading screen: six of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
 | `viewer/place-*.webp` | The two small pictures of the start card, one for each campus, shot from `tools/viewer-test/poses/places.json` |
 | `viewer/walker-*.webp` | The round pictures of the Walk as buttons, drawn from the models by `tools/walker/portraits.mjs` |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
