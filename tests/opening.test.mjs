@@ -95,7 +95,7 @@ test('both opening screens name the university under its crest, whose file stays
 function card({ start = true, dark = false, online = true } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
   const names = new Set(start ? ['poster', 'start'] : []), heard = {}, window = { addEventListener: (type, run) => { heard[type] = run; } }, dataset = dark ? { dark: '' } : {};
-  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true }, error: { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { add: c => names.add(`${id}.${c}`) } }) });
+  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true }, error: { hidden: true }, 'load-text': { textContent: 'Preparing campus…', focus() { at.focused = 'load-text'; } } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { add: c => names.add(`${id}.${c}`) } }) });
   const web = { now: 0, tick: null, file: null, kept: null, reloads: 0 }, body = { children: ['load', 'canvas', 'error'].map(id => Object.assign(at[id], { id })) };
   new Function('document', 'window', 'performance', 'PerformanceObserver', 'setInterval', 'clearInterval', 'navigator', 'location', 'sessionStorage', src)({ body, documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window,
     { now: () => web.now }, class { constructor(run) { web.file = run; } observe() {} disconnect() { web.file = null; } }, run => { web.tick = run; }, () => { web.tick = null; }, { onLine: online }, { reload() { web.reloads++; } }, { setItem: (key, value) => { web.kept = [key, JSON.parse(value)]; } });
@@ -140,9 +140,11 @@ test('scripts that run say nothing, and a reason that the viewer gave itself sta
   }
 });
 test('scripts that only hang: the words after 15 s without a file, a way on after 30 s, and both go when the viewer runs', () => {
-  const { at, window, web } = card({ start: false }); web.to(14); assert.equal(at['load-text'].textContent, undefined); web.file(); // a file came in
-  web.to(28); assert.equal(at['load-text'].textContent, undefined); web.to(30); assert.equal(at['load-text'].textContent, 'Slow connection…'); assert.equal(at.error.hidden, true);
-  web.to(45); assert.equal(at.error.hidden, false); assert.equal(at['error-title'].textContent, 'Slow connection'); window.__campus = {}; window.campusScripts(true); assert.equal(at.error.hidden, true);
+  const { at, window, web } = card({ start: false }); web.to(14); assert.equal(at['load-text'].textContent, 'Preparing campus…'); web.file(); // a file came in
+  web.to(28); assert.equal(at['load-text'].textContent, 'Preparing campus…'); web.to(30); assert.equal(at['load-text'].textContent, 'Slow connection…'); assert.equal(at.error.hidden, true);
+  web.to(45); assert.equal(at.error.hidden, false); assert.equal(at['error-title'].textContent, 'Slow connection'); assert.equal(at.focused, 'retry'); assert.ok(at.canvas.inert && !at.load.inert, 'no hidden control takes the focus');
+  web.file(); assert.equal(at.error.hidden, true, 'files come again'); assert.equal(at.focused, 'load-text'); assert.equal(at['load-text'].textContent, 'Preparing campus…');
+  web.to(61); assert.equal(at['load-text'].textContent, 'Slow connection…'); web.to(76); assert.equal(at.error.hidden, false); window.__campus = {}; window.campusScripts(true); assert.equal(at.error.hidden, true);
   const first = card(); first.web.to(60); assert.equal(first.at.error.hidden, true, 'the start card is up: nobody waits yet'); first.at['welcome-walk'].onclick(); first.web.to(61); assert.equal(first.at.error.hidden, false);
 });
 test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then', () => {
