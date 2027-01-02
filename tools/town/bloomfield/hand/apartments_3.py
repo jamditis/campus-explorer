@@ -176,7 +176,7 @@ def young(m, p):
             p.d["trees"].append([round(x, 1), round(y, 1), (5.6, 6.2)[k % 2], 1.4, kind])
             square = ((-half, -half), (half, -half), (half, half), (-half, half))
             ring = [(x + u[0] * a - u[1] * b, y + u[1] * a + u[0] * b) for a, b in square]
-            m.poly([(*q, p.top(*q) + 0.015) for q in treebeds.up(ring)], treebeds.SOIL)
+            m.poly([(*q, p.drawn(*q) + 0.015) for q in treebeds.up(ring)], treebeds.SOIL)
 
 
 def build(m, p):

@@ -65,6 +65,16 @@ export const UNDERFOOT = 45; // metres round a walker in which the ground and th
 export function underfoot(tile, x, z) {
   return !tile.box || contains(tile, x, z) || boxAway(tile.box, x, z) <= UNDERFOOT;
 }
+/**
+ * Whether the first picture of a walker at (x, z) who looks toward `face` can show `tile`: some of its box lies within `half` (radians)
+ * to either side of that line, or within 30 m of the walker, who can turn round at once. Without a box or a face it counts as shown.
+ */
+export function inFront(tile, { x, z, face }, half) {
+  const b = tile.box; if (!b || !face || half > 1.4 || boxAway(b, x, z) <= 30) return true;
+  const way = Math.atan2(face.z - z, face.x - x), off = (px, pz) => { const a = Math.atan2(pz - z, px - x) - way; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
+  for (let i = 0; i <= 8; i++) { const u = b[0] + (b[2] - b[0]) * i / 8, v = b[1] + (b[3] - b[1]) * i / 8; if (Math.min(off(u, b[1]), off(u, b[3]), off(b[0], v), off(b[2], v)) <= half) return true; }
+  return false;
+}
 /** Metres over the ground from (x, z) to a box [x0, z0, x1, z1]; 0 inside it. */
 export const boxAway = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
 

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot, inFront } from './schedule.js';
 import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, createMaterialShare, shareMaterials } from './texshare.js';
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
@@ -124,6 +124,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
+  let landings = new Set(), beside = new Set(); // landings: told of each file that is here. beside: squares of the walk's start that lie outside its first picture: nobody waits for them while the cover is on
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -166,7 +167,7 @@ export function createWorld(app, prepare, release = () => {}) {
     freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); free(horizon.clear()); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
-    floorWanted = viewing = hurried = false; bringStart = wake = null; opening = []; levels.stop(); land.stop();
+    floorWanted = viewing = hurried = false; landings.clear(); beside.clear(); bringStart = wake = null; opening = []; levels.stop(); land.stop();
     tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; gaps.clear(); campusHeld = farWanted = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -246,7 +247,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
   async function toChip(root, wanted, { alone = false } = {}) { // alone: none of its meshes is a part
     if (!alone) parts.plan(root);
-    if (late() && !asked.find(t => nameOf(t.file) === root.name)) await firstPicture(); // somebody waits for a tile that was asked for by name
+    if (late() && !asked.find(t => !beside.has(t) && nameOf(t.file) === root.name)) await firstPicture(); // somebody waits for a tile that was asked for by name
     await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
     await upload.send(root, texturesOf(root), wanted);
   }
@@ -270,7 +271,8 @@ export function createWorld(app, prepare, release = () => {}) {
     try {
       const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
       if (had) { root = await had; come(tile.bytes); } else {
-        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add });
+        const came = await tile.came; tile.came = null; if (came) come(came.byteLength);
+        const buf = came ?? await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add }); for (const land of landings) land(tile);
         if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
         root = await unpack(buf, tile.file, nameOf(tile.file), my);
       }
@@ -289,7 +291,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (!wanted()) throw GONE;
       // solid and in view in one go: nobody walks into what does not show
       if (far && far !== root) collect(far, tile); collect(root, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
-      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); stood = true; tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); stood = true; tile.root = root; tile.state = 'ready'; tile.fails = 0; beside.delete(tile); // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
@@ -306,7 +308,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (root && !stood) { unfile(tile); for (const o of new Set([root, far ?? root])) free(o); release(root); tile.plain = null; }
       if (my !== token || e === GONE || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
-      tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
+      tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1; beside.delete(tile);
       tile.retryAt = performance.now() + retryWait(tile.fails);
       console.error(e);
       trimFloor(); // the town counts as in once its last tile has settled
@@ -430,7 +432,7 @@ export function createWorld(app, prepare, release = () => {}) {
     ...place, take: (f, wanted) => takeLevel(f, `lv_${nameOf(f.file)}`, f.square, wanted, root => {
       return { root, letGo: f.base ? null : lendShapes(root, f.square.files.at(-1)), holds: contentsOf(root, f.file, texturesOf(root), pictureKey, pictureSizes, f.base ? 2 : 1) };
     }),
-    allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear) may come later
+    allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || beside.has(t) || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear, beside) may come later: a level in place of what stands there would take it away again
     stays: () => { if (!near) return () => true; const r = ring(), at = points(r); return s => { const n = nearness({ square: s }, at, r); return n.far <= r || n.later < Infinity; }; },
     may: () => !away() && !hurried && (flowing || viewing),
     // the opening view from above is still covered, or someone waits for tiles by name: the levels out of view take none of the line
@@ -677,16 +679,19 @@ export function createWorld(app, prepare, release = () => {}) {
     const first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream || !begin });
     // but the opening view from above draws none of the walk's squares in full: there the ground opens the scene, the levels
     // in view come next, and then those squares, or ahead of the levels for a visitor who asks to walk (startIn)
-    const walk = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !walk.includes(t));
+    const start0 = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !start0.includes(t));
+    // whoever walks in sees what stands before them: the rest of those squares comes over the line beside the last steps, and into the scene once the cover is off
+    const half = Math.atan(Math.tan((begin?.lens ?? 60) * Math.PI / 360) * camera.aspect) + 0.17, walk = start0.filter(t => inFront(t, begin, half)); beside = new Set(start0.filter(t => !walk.includes(t)));
     // the heights of the start, which the floor, the frustum of a view and the flight limit go by, are known before its tiles are in
-    for (const { box } of new Set(walk.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
+    for (const { box } of new Set(start0.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
     const weigh = list => list.reduce((s, t) => s + t.bytes, 0) + sharedBytes(list, texSizes); progress.first = weigh(ground);
-    const bring = async list => {
+    const bring = async (list, fetched = () => {}) => { // fetched: once the files of all of them are here
+      const wait = new Set(list); landings.add(t => { if (wait.delete(t) && !wait.size) fetched(); });
       for (const t of list) asked.add(t, performance.now()); // the view waits for them, wherever it looks
       await Promise.all(list.map(t => loadTile(t, my)));
       if (my === token) for (const t of list) asked.delete(t);
     };
-    let walked = null; bringStart = () => (walked ??= (progress.first = weigh(first), bring(walk)).then(() => { if (my === token) bringStart = null; }));
+    let walked = null; bringStart = () => (walked ??= (progress.first = weigh([...ground, ...walk]), bring(walk, () => { for (const t of beside) if (t.state === 'queued') t.came ??= fetchBytes(base + t.file, { signal: abort.signal }).catch(() => { t.came = null; return null; }); })).then(() => { if (my === token) bringStart = null; }));
     app.emit('scene:start', { manifest: man, focus: at, base }); warmFloor();
     // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
     // the town gets the campus with the way back
@@ -1012,7 +1017,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Whether every tile over (x, z) is ready, or has failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on. */
   /** Whether every tile over (x, z) is in, not only settled after failing. */
   const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
-  const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS || app.covered && beside.has(t));
   /** Ask by name for all that a walker meets within `r` metres of (x, z), in a town: a promise of true when its walls and ground are in the page, of false when they cannot come, of null when the visitor leaves the town (town-squares.js bring). On the campus a walk waits for its tile (isLoaded). */
   const bringRound = async (x, z, r = 0, more = false, repeat = false) => guest?.squares?.bring(x, z, r, { offline: () => globalThis.navigator?.onLine === false, more, repeat }) ?? true;
   function prioritize(x, z) {

@@ -123,15 +123,15 @@ export function createBloomfield(app, { away }) {
    * Everything that the visitor sees on arrival, loaded while the campus is still shown: `ready` settles when it can be entered, `roots` holds the dressed
    * squares, `came` the root of each of their entries in the list, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
    */
-  function prepare({ begin }) {
+  function prepare({ begin, opens = false }) { // opens: the page opens in the town, and the train over its cover has a worker of its own: no film waits for the page's thread
     const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], came: new Map() }; const compiled = new Set(), sent = []; // the kinds of materials whose shaders this trip has built; they go with the town
-    const inTurn = behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
+    const inTurn = opens ? inOrder(sharing(soon, () => RUSH_MS)) : behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
       const data = know(how); app.bringSmallRooms(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && offSquare(meta.ground, f, spot.x, spot.z) === 0; // where the visitor will stand; any other that fails comes later (follow)
-      const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, hidden: () => app.covered, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
+      const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, hidden: () => app.covered, pause: async () => { await (opens ? soon() : pause()); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
       const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
       const grove = bringWoods(how, alone);
       const left = (f, e, root = null) => { if (needed(f) || stop.signal.aborted) throw e; console.warn(e); if (root) { load.roots.splice(load.roots.indexOf(root), 1); away.drop(root); } };
@@ -168,7 +168,7 @@ export function createBloomfield(app, { away }) {
     busy = true; const my = ++trip, from = back = viewNow();
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
     if (!opens) film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
-    const load = prepare({ begin }), { roots } = load;
+    const load = prepare({ begin, opens }), { roots } = load;
     try {
       const went = opens ? await load.ready.then(() => true) : await film.play({ ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }

@@ -356,7 +356,7 @@ export function createPlayer(app) {
         world.prioritize(x, z);
         while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }
       }
-      await world.warm(x, z, 45); return !cancelled();
+      await world.warm(x, z, app.covered ? 15 : 45); return !cancelled(); // under the cover only what the first steps need: buildAhead (world.js) keeps ahead of them
     };
     try {
       if (!await ready()) return null;
