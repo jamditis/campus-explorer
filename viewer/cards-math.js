@@ -7,6 +7,16 @@ export const KEY = 'campus-cards';
 export const FOUND_AT = 1.8, FACING = 0.6;
 /** Metres from a walker's eye within which a card that lies in sight is noticed (a spark over it, and the character's head turns to it), within which it is heard, and within which light runs over it in place of the spark. */
 export const NOTICED_AT = 12, HEARD_AT = 5, GLINT_AT = 3;
+/** Metres over a card, so that a line to it meets one that lies flat. */
+export const RAISED = 0.06;
+/**
+ * The line that says whether a walker sees the card at `at` from `eye` (both { x, y, z }): { from, dir, far }. It runs from the card to the eye, because to a walker
+ * a bench is one solid box up to the top of its back, and a ray that begins in a box leaves it freely.
+ */
+export function sightLine(at, eye) {
+  const from = { x: at.x, y: at.y + RAISED, z: at.z }, d = [eye.x - from.x, eye.y - from.y, eye.z - from.z], far = Math.hypot(...d) || 1;
+  return { from, dir: { x: d[0] / far, y: d[1] / far, z: d[2] / far }, far };
+}
 /** A glint lasts `GLINT` seconds, once in `EVERY`. */
 export const GLINT = 1.8, EVERY = 6;
 /** The spark's width on the screen at any distance, in CSS pixels: a card 12 m away is 6 high on a phone. And its strength with reduced motion, when it stands still. */

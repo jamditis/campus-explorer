@@ -8,7 +8,7 @@ import { cardShape, createHeld } from './card-held.js';
 import { createCardStack } from './card-stack.js';
 import { createCardType } from './card-type.js';
 import { createCardView } from './card-view.js';
-import { dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, NOTICED_AT, parseCards, readRecord, SPARK_CALM, SPARK_PX, sparkAt, sparkScale, walkedOn, withCard, wordsOf } from './cards-math.js';
+import { RAISED, sightLine, dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, NOTICED_AT, parseCards, readRecord, SPARK_CALM, SPARK_PX, sparkAt, sparkScale, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
 import { createAsker } from './pace.js';
 
@@ -19,14 +19,14 @@ const TAP = 0.15; // metres beside a card's middle that a click may be
 const GONE_AT = 1; // metres that the eye has moved, not on foot, when a card in the hand is put away: a film or a flight has begun
 const GLINT_FPS = 15; // pictures a second for a glint in a still view
 const LOOK_M = 0.25, LOOK_S = 0.5; // a card's line of sight is asked for again after the eye has moved this far, or this long after
-const RAISED = 0.06, NEARER = 0.25; // metres: the sight goes to just over a card that lies flat; the spark stands this much before it, clear of what it lies on
+const NEARER = 0.25; // metres: the spark stands this much before the card, clear of what it lies on
 const PILE = 0.5; // share of a card's picture in the pile
 
 export async function createCards(app) {
   const sets = parseCards(await (await fetch('./viewer/cards.json')).json()), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet }
   let record = load(), t = 0, hum = null, near = null, way = null; // the card that the walker can pick up; how they walk since one is in the hand
-  let lit = null, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null, clear: false }, _to = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
+  let lit = null, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null, clear: false }, _to = new THREE.Vector3(), _from = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   grab.innerHTML = '<kbd aria-hidden="true">E</kbd><span>Pick up</span>'; grab.setAttribute('aria-keyshortcuts', 'E'); document.body.append(grab);
   const pictures = new Map(); // a card's picture, once it was asked for
@@ -100,8 +100,8 @@ export async function createCards(app) {
       if (best) {
         const now = performance.now() / 1000;
         if (sight.entry !== best || now - sight.at > LOOK_S || sight.eye.distanceTo(_eye) > LOOK_M) {
-          _to.copy(best.at).setY(best.at.y + RAISED).sub(_eye); const far = _to.length();
-          Object.assign(sight, { entry: best, at: now, clear: !app.world.raycast(_eye, _to.divideScalar(far), far - 0.15) }); sight.eye.copy(_eye);
+          const { from, dir, far } = sightLine(best.at, _eye);
+          Object.assign(sight, { entry: best, at: now, clear: !app.world.raycast(_from.copy(from), _to.copy(dir), far) }); sight.eye.copy(_eye);
         }
         if (sight.clear) noticed = best;
       }
