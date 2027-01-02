@@ -230,7 +230,10 @@ say "detail levels: $built squares built, $cached from the cache, $(du -sh "$S/l
 # 4d. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1
-# 4d2. points that the cuts of the ground left twice, alike to the last bit, become one (one_point.mjs); no triangle changes
+# 4d2. the joints of the concrete walks: each point of a walk gets the way along it (walk_ways.mjs); the levels above
+# have no use for it, for no joint shows at their distance
+node walk_ways.mjs "$S" "$OUT/viewer/paths.json"
+# 4d3. points that the cuts of the ground left twice, alike to the last bit, become one (one_point.mjs); no triangle changes
 node one_point.mjs "$S" "$S/lite"
 # 4e. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)

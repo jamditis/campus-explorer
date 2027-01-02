@@ -7,7 +7,7 @@
 // The parts: level_tiles.mjs (reading), level_look.mjs (which kind of surface, which colour), level_geom.mjs (welding,
 // cutting), level_simplify.mjs (fewer triangles), level_panes.mjs (windows), level_plants.mjs (shrubs), level_sheets.mjs (markings), level_check.mjs
 // (the check that stops the build). site.sh runs it when the tiles are final and before their images and geometry are
-// shared: it needs them inside. No level holds rooms, parked trains, trunks that only stop the walker, stains, or the
+// shared: it needs them inside. No level holds rooms, parked trains, stains, or the
 // trees, which the viewer grows; each level carries the tree list of every tile (scene extras `treeLists`, as trees_out.mjs
 // wrote it, about 2 KB), since a first view takes the level that it needs and no other. A tile with a tower clock is in no level: the viewer keeps it
 // whole (extras `whole`, 0.1 MB in all), so the hands always turn, and the wall behind a dial keeps its place in every level.
