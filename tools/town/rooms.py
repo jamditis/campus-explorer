@@ -8,6 +8,8 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
   door     the door's middle at the floor, in the plan's frame
   ring     the corners of the room's inside, in the plan's frame
   floor, ceiling   heights over the sea
+  edge     optional: metres from `ring` to the faces of the walls, which have the light of a room;
+           0.2 when it is not given (viewer/rooms-math.js EDGE)
   card     optional: where a card lies in it, as a frame (shaped.Shaped) with x across the card, y
            up it and z out of it
   pictures optional: what hangs on its wall, each (frame, wide, high, name): x of the frame across
@@ -62,6 +64,8 @@ def facts(module, room, where):
     }
     if room.get("open"):
         out["open"] = True
+    if "edge" in room:
+        out["edge"] = room["edge"]
 
     def stand(q):
         x, y, z = q.at(0, 0, 0)
