@@ -90,6 +90,12 @@ STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.
 # the township's name for it (bloomfieldtwpnj.com/DocumentCenter/View/965)
 CROSSINGS = [("Six Points", -21.0, -355.0)]
 PARKS = [("Bloomfield Town Green", 49.0, 30.0), ("The Glen", -482.3, 346.2)]  # as on the map
+# one outline on the map holds the town hall and the police headquarters (cityhall.py), and the
+# pool has none for its name. The town's name for the first is on bloomfieldtwpnj.com/m/faq, the
+# second's stands on its front. With the radius of each.
+HALLS = [("Bloomfield Town Hall", "building", 157.8, -549.5, 21.0),
+         ("Bloomfield Police Headquarters", "building", 201.2, -535.2, 18.0),
+         ("Glen Ridge Community Pool", "sports", -388.0, 87.0, 20.0)]  # fmt: skip
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
 # the streets' own levels (grades.py)
@@ -281,6 +287,7 @@ def place(p, rail_z):
             ORIGIN,
             [(*s, round(p.z(*s[1:]), 1)) for s in CROSSINGS],
             [(*s, round(p.z(*s[1:]), 1)) for s in PARKS],
+            [(*s[:4], round(p.z(*s[2:4]), 1), s[4]) for s in HALLS],
         ),
         "ground": plain(p, x0, z0),
         "routes": rails.routes(p.d["rails"], rail_z, ORIGIN),
