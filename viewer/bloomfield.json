@@ -128,6 +128,10 @@
    "floor": 40.9,
    "r": 60,
    "use": "park",
+   "foot": {
+    "x": 45,
+    "z": 7110
+   },
    "tags": {
     "alt_name": "park"
    }

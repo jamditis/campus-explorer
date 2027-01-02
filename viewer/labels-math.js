@@ -16,8 +16,8 @@ export const TOURS = {
     'Montclair State University Ice Arena', 'NJ Transit Deck',
   ] },
   bloomfield: { framed: true, names: [
-    'Bloomfield station', 'Six Points', 'Westminster Arts Center', 'Talbott Hall', 'Sacred Heart Church', 'Bloomfield Public Library',
-    'Bloomfield Town Green', 'Park United Methodist Church', 'Bloomfield Presbyterian Church', 'Bloomfield High School',
+    'Bloomfield station', 'Six Points', 'Bloomfield Municipal Building', 'Westminster Arts Center', 'Seibert Hall', 'Sacred Heart Church',
+    'Bloomfield Public Library', 'Bloomfield Town Green', 'Bloomfield Presbyterian Church', 'Bloomfield High School',
   ] },
 };
 

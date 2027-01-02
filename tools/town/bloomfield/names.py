@@ -36,6 +36,7 @@ FOOT = {
     "1202455691": (144.7, -517.0),  # cityhall.py
     "786595801": (115.0, -179.0),  # quad.py: the stone front to the lawn
     "Bloomfield station": (-191.8, -419.2),  # station.py
+    "Bloomfield Town Green": (45.0, -70.0),  # its narrow end, toward the middle of the town
 }
 # When it was built, as the page named with it says.
 BUILT = {

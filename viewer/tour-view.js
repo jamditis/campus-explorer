@@ -7,6 +7,7 @@ import { BASE_FOV } from './shot-math.js';
 const DEG = Math.PI / 180;
 const SOUTHWEST = 225; // for a place without a side, and as the campus's tour looks
 const RISES = [16, 22, 29, 37], TURNS = [0, 20, -20, 40, -40]; // degrees: over the middle of the place, and off its side
+const WALL_M = 3; // metres over the ground: a building, no step or car
 const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
 
 /** The side a place shows to its street, degrees from north: to `foot`, the point of the street before it, or to where its mapped entrances lie. Null when nothing says so. */
@@ -40,12 +41,17 @@ function treeAt(trees, p, dir) {
  * It is worked out in pieces, so that the page goes on.
  */
 export async function frameStop(app, place, sweep = 0) {
-  const { world, limit } = app, { x, z, r = 20 } = place;
+  const { world, limit } = app, { r = 20, foot } = place; let { x, z } = place; // x, z: what the camera turns round
   await app.landing.bring(); // the paths, for the entrances
   const side = sideOf(place, app.route.graph) ?? SOUTHWEST, at = (bearing, m) => ({ x: x + Math.sin(bearing * DEG) * m, z: z - Math.cos(bearing * DEG) * m });
   const before = at(side, r + 40);
   if (!world.isReady(x, z) || !world.isReady(before.x, before.z)) return null;
   await world.warm(x, z, r + 10); await world.warm(before.x, before.z, 60);
+  let face = r * 0.9; // from there to the front
+  if (foot && place.floor !== undefined) { // a long church has its middle far behind its front: from the street to the first wall, and a little in
+    const deep = Math.hypot(foot.x - x, foot.z - z); let m = deep; while (m > 0 && !(world.topAt(at(side, m).x, at(side, m).z)?.y > place.floor + WALL_M)) m--;
+    if (m > 0) { face = Math.min(m, r * 0.5); ({ x, z } = at(side, m - face)); }
+  }
   const step = Math.max(1.5, r / 6); let top = -Infinity, low = place.floor ?? Infinity;
   for (let dx = -r; dx <= r; dx += step) for (let dz = -r; dz <= r; dz += step) {
     if (Math.hypot(dx, dz) > r) continue;
@@ -58,7 +64,7 @@ export async function frameStop(app, place, sweep = 0) {
   const from = (bearing, rise) => { const flat = at(bearing, far * Math.cos(rise * DEG)); return new THREE.Vector3(flat.x, target.y + far * Math.sin(rise * DEG), flat.z); };
   /** The share of the place's front that something hides from `p`. */
   const hidden = (p, bearing) => {
-    let n = 0; eye.copy(p); const near = at(bearing, r * 0.9), ax = Math.cos(bearing * DEG), az = Math.sin(bearing * DEG);
+    let n = 0; eye.copy(p); const near = at(bearing, face + 0.5), ax = Math.cos(bearing * DEG), az = Math.sin(bearing * DEG);
     for (const across of [-0.6, 0, 0.6]) for (const up of [0.2, 0.5, 0.85]) {
       to.set(near.x + ax * r * across, low + Math.max(2, high * up), near.z + az * r * across); const m = to.distanceTo(eye) - 2; dir.copy(to).sub(eye).normalize();
       if (world.raycast(eye, dir, m) || treeAt(trees, eye, dir) < m) n++;
