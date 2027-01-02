@@ -190,11 +190,11 @@ export function createUI(app) {
     if (chose) applyView(start0, { pose: false });
     else if (start0?.place) { jump(app.overviewPose()); applyView(start0, { opens: true }); opens = !!app.travelling; } // what it shows when the town does not come
     else if (!applyView(start0)) jump(app.arrivalPose());
-    app.hold.run(loadTools);
+    if (opens) there.then(loadTools); else app.hold.run(loadTools); // in Bloomfield the pictures of the ground come at once, and the labels and the small map after the doors
     waiting = true; viewAt = -Infinity; // the overlay lifts on a drawn frame of that view once its tiles are in
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
-    // walker stands, and in Bloomfield until the train's doors have opened; any other view needs it now
-    if (asked === 'walk') walkNow(); else if (opens) there.then(app.hold.open); else app.hold.open();
+    // walker stands; any other view needs it now
+    if (asked === 'walk') walkNow(); else app.hold.open();
   });
   app.on('scene:complete', () => { if (app.world.whole) offerRest(null); });
   let rests = null; // what is left to load of the campus (detailWords); in the town it is what data saver holds back
