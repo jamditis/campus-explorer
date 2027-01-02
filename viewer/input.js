@@ -364,6 +364,7 @@ export function createInput(canvas, overlay, options = {}) {
   });
 
   on(canvas, 'pointermove', (e) => {
+    if (e.pointerId === stick?.id || lookTouches.has(e.pointerId)) setKind('touch'); // a finger that stayed down through a key steers again
     if (stick && e.pointerId === stick.id) {
       const pull = stickLeash(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS, stick.run); stick.x += pull.dx; stick.y += pull.dy;
       const s = stickFromTouch(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS);
