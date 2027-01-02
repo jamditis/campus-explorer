@@ -491,6 +491,7 @@ body.shoot>:not(#viewer){display:none!important}
   body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
   body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
 }
+@media (max-height:520px) and (max-width:639px){body:has(.nav:not([hidden]),.route-card:not([hidden])) .hud{display:none}} /* no room for both */
 /* a low screen has its cards on the left: the map goes to the other side */
 @media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}
   /* what a walker can do here stands beside the directions, and the compass waits while the bar for sun and weather is under them */
