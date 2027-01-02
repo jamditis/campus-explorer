@@ -20,7 +20,7 @@ const store = new Map(); Object.defineProperty(globalThis, 'localStorage', { val
 const { createCinema } = await import('../viewer/cinema.js');
 
 const FOV = { orbit: 50, fly: 60, walk: 68 }, NEAR = { orbit: 0.5, fly: 0.3, walk: 0.1 }, square = [[0, 0], [60, 0], [60, 60], [0, 60]];
-const RUNS = [{ dir: 'west', through: true, stops: [{ name: 'msu', from: 18 * 3600 }] }];
+const RUNS = [{ dir: 'west', through: true, time: 18 * 3600, stops: [{ name: 'msu', from: 18 * 3600 }] }];
 /** A campus: flat ground at 130 m, one building without a view inside it, everything loaded. `mode`, `date`: the user's own. */
 function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], profile = 'full', open = false, live = false, draw = 1 } = {}) {
   now = 0; timers = []; page = new Map(); body.names.clear(); reseed(draw);
@@ -32,7 +32,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
     rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
     weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
       set(name, { by }) { this.name = this.ground = name; this.by = by; }, keep() { const { name, by, ground } = this; return () => Object.assign(this, { name, by, ground }); } },
-    trains: { plan: RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
+    trains: { weekday: () => RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
     on(k, f) { (on.get(k) ?? on.set(k, new Set()).get(k)).add(f); }, off(k, f) { on.get(k)?.delete(f); }, emit(k, d) { for (const f of [...on.get(k) ?? []]) f(d); }, invalidate() {}, refreshView() {}, treesNear: () => [],
     focus: () => ({ x: 10, z: 20 }), setTime(d, { preset = false, live = false } = {}) { a.time = { date: d, preset, live }; }, resetTime() { a.setTime(new Date('2026-10-05T19:00:00Z'), { preset: true }); },
     putTime(t) { if (t.live) a.setTime(new Date('2026-12-23T17:00:00Z'), { live: true }); else if (t.preset) a.resetTime(); else a.setTime(t.date); },

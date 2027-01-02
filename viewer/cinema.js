@@ -1,5 +1,5 @@
-// Film: an idle screensaver. A slow camera plays films that film-plan.js draws anew each time from the library
-// (film-shots.js) and from the campus data: the first shot near the visitor, then the whole campus. Each row of a plan is
+// Film: an idle screensaver. A slow camera plays films that film-plan.js draws anew each time from the library of the
+// place shown (PLACES) and from its map: the first shot near the visitor, then the whole place. Each row of a plan is
 // one shot with its own lens, light and weather, some with a train, some with the floodlights of a field on. It starts from the Film button (N) or by
 // itself after IDLE_SECONDS with no input; any input stops it and gives back the view, the mode, the time, the weather
 // and the trains. A shot made while the film runs is checked against the built collision before it shows and skipped
@@ -13,7 +13,7 @@ import { squareDistance } from './schedule.js';
 import { inRing, ringGap } from './rooms-math.js';
 import { planPlay, nextProgramme } from './film-plan.js';
 import { railFor, lightInstant, poseAt, pathOf, spotsOf, viewsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
-import { PROGRAMMES } from './film-shots.js';
+import { MONTCLAIR } from './film-shots.js';
 import { lensFor } from './shot-math.js';
 import { montclairClock, clockText } from './finds-math.js';
 
@@ -26,6 +26,9 @@ const STILL_PX = 2560;          // the still's width at most: on a large screen 
 const PLAY_LIMIT_MS = 20 * 60000; // after this the film stops and waits for input before it starts again by itself
 const MOVE_GRACE_MS = 2000;     // pointer moves this soon after the start do not stop it (the hand leaving the button)
 const MOVE_PX = 12;             // a pointer move stops it only past this many pixels
+
+/** What the film is made of in each other place (film-shots.js says how). Its file comes when a film starts there. */
+const PLACES = { bloomfield: () => import('./film-bloomfield.js').then(m => m.BLOOMFIELD) };
 
 const STORE = 'campus-film', SEEN = 200, PLAYED = 16; // how much of what played is remembered
 /** What played on this device before: { seen, played }, names only. */
@@ -55,8 +58,8 @@ export function createCinema(app) {
     try { localStorage.setItem(STORE, JSON.stringify({ seen, played })); } catch { /* private mode */ }
   }
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
-  for (const e of ['tile', 'level', 'scene:complete']) app.on(e, () => { came++; });
-  let sun = null, gaveUp = false, moveFrom = null, polar = controls.maxPolarAngle, graph, wanted = null;
+  for (const e of ['tile', 'level', 'scene:complete', 'ground']) app.on(e, () => { came++; });
+  let sun = null, gaveUp = false, moveFrom = null, polar = controls.maxPolarAngle, graph = null, wanted = null, place = MONTCLAIR;
 
   const root = document.createElement('div');
   root.className = 'cine'; root.hidden = true;
@@ -404,7 +407,7 @@ export function createCinema(app) {
     // look over the whole campus, wait for all that is asked for. But once a film, and not while data saver holds the rest back: they show without it too
     const { world } = app, big = c.far || !(c.subject || c.kind === 'keys'), ahead = !world.whole, waits = (ahead || big && !gaveUp) && !world.paused;
     const all = () => !waits || (ahead ? world.foreseen() : app.state.complete), soon = performance.now() + (gaveUp ? AGAIN_WAIT_MS : LOAD_WAIT_MS);
-    const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z)), stands = () => app.world.paused || app.world.viewState().ready;
+    const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z)), stands = () => app.world.paused || !!app.away || app.world.viewState().ready; // in a town plain ground stands where a square is still to come
     for (;;) {
       for (const [x, z] of spots) app.world.prioritize(x, z);
       app.world.updateLevels(); // the campus as this shot sees it
@@ -453,22 +456,22 @@ export function createCinema(app) {
 
   /** A film of programme `id` on its own day, or on the day shown, and that day's sun: { rows, sun }. */
   function plan(id, last, first) { // `last`: the shot that plays while this is planned; `first`: the film that begins near the visitor
-    const own = PROGRAMMES[id].date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
-    const c = montclairClock(t.sunset), rail = railFor(app.trains?.plan, c.minute * 60);
+    const own = place.programmes[id].date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
+    const c = montclairClock(t.sunset), rail = railFor(app.trains?.weekday(), c.minute * 60, place.rail);
     // its train is an ordinary weekday's: on a day it does not run the caption names no train
-    if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.at / 60) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
-    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: first ? before.focus : null, rail, seen: last ? [...seen, last] : seen });
+    if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.time / 60) ? place.rail.says(clockText(rail.time / 60)) : place.rail.line;
+    const rows = planPlay({ place, id, places: app.places, volumes: place.rooms ? app.rooms.volumes : [], rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: first ? before.focus : null, rail, seen: last ? [...seen, last] : seen });
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }
 
   async function run(my) {
     const date = montclairClock(before.time.date).date;
-    graph ??= await app.route?.loadGraph?.() ?? null;
+    graph = await app.route?.loadGraph?.() ?? null;
     // the trains load last (app.js): a film in the page's first seconds waits a little, or it plays without its own
     for (let i = 0; i < 20 && app.trains === undefined && my === token; i++) await sleep(100);
     if (my !== token) return;
     const choose = (lead, last) => { // the first programme of each film follows the user's weather
-      const id = wanted ?? nextProgramme(played, { weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
+      const id = wanted ?? nextProgramme(played, { programmes: place.programmes, weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
       wanted = null; played.push(id); keep();
       return plan(id, last, lead);
     };
@@ -480,7 +483,7 @@ export function createCinema(app) {
         if (s) { shown++; await hold(s, my); }
         if (my !== token) return;
       }
-      if (!shown) { app.toast('The film could not load the campus'); stop({ rest: true }); return; }
+      if (!shown) { app.toast('The film could not load'); stop({ rest: true }); return; }
       if (performance.now() - startedAt > PLAY_LIMIT_MS) { stop({ rest: true }); return; }
     }
   }
@@ -498,10 +501,9 @@ export function createCinema(app) {
     apply(poseAt(shot, t, calm)); // the loop redraws because the camera moved
   }
 
-  /** Start. `programme`: a name in film-shots.js PROGRAMMES to begin with (?film=); without it they take turns. */
+  /** Start. `programme`: one of the place's programmes to begin with (?film=); without it they take turns. In another place only a link starts the film, so far. */
   async function start({ programme = null } = {}) {
-    if (phase !== 'off' || app.away) return;
-    wanted = Object.hasOwn(PROGRAMMES, programme ?? '') ? programme : null;
+    if (phase !== 'off' || app.away && (programme === null || !PLACES[app.away])) return;
     const my = ++asked;
     phase = 'starting';
     // the film takes the view (app.view): the tour, measure or follow me stops, and so does a move or landing under way
@@ -509,7 +511,9 @@ export function createCinema(app) {
     // a walk still finding its ground has no place to come back to yet (player.position is stale until it lands);
     // input, a move another module asks for or a mode change while waiting cancels the start (stop)
     while (app.state.mode === 'walk' && app.player.busy) { await sleep(200); if (my !== asked) return; }
+    try { place = app.away ? await PLACES[app.away]() : MONTCLAIR; } catch (e) { console.warn(e); if (my === asked) { stop(); app.toast('The film could not load'); } return; }
     if (my !== asked) return;
+    wanted = Object.hasOwn(place.programmes, programme ?? '') ? programme : null;
     if (!app.state.ready) { stop(); app.toast('The campus is still loading'); return; }
     const focus = app.focus();
     before = {

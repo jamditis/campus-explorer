@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
-import { planPlay, nextProgramme, trainShots, newness, placeOf, hourOf, hoursOf, lightIn, showsIn, HOURS, NEAR_YOU, MIDDLE } from '../viewer/film-plan.js';
-import { SHOTS, PROGRAMMES } from '../viewer/film-shots.js';
+import { planPlay, nextProgramme, trainShots, newness, placeOf, hourOf, hoursOf, lightIn, showsIn, HOURS, NEAR_YOU } from '../viewer/film-plan.js';
+import { SHOTS, PROGRAMMES, MONTCLAIR } from '../viewer/film-shots.js';
 import { poseAt } from '../viewer/cinema-math.js';
 import { parsePaths } from '../viewer/route-math.js';
 import { parseRooms } from '../viewer/rooms-math.js';
@@ -64,7 +64,7 @@ test('the first shot is near the visitor, the others are all over the campus', (
 test('it does not stay in one place: neighbours differ in place and in kind, and a third of a film at most looks at the middle of the campus', () => {
   let same = 0, close = 0, pairs = 0;
   for (const { id, rows } of films(40, {}, 9)) {
-    const free = rows.filter(r => r.train === null && r.shot.kind !== 'inside'), middle = free.filter(r => gap(spotOf(r), MIDDLE) < MIDDLE.r).length;
+    const free = rows.filter(r => r.train === null && r.shot.kind !== 'inside'), middle = free.filter(r => gap(spotOf(r), MONTCLAIR.middle) < MONTCLAIR.middle.r).length;
     assert.ok(middle <= Math.ceil(rows.length * 0.5), `${id}: ${middle} of ${rows.length} in the middle`);
     for (let i = 1; i < rows.length; i++) { const [a, b] = [rows[i - 1], rows[i]]; if (a.train !== null || b.train !== null || b.join === 'match') continue; pairs++; same += a.shot.theme === b.shot.theme; close += gap(spotOf(a), spotOf(b)) < 150; }
     assert.ok(rows.filter(r => r.shot.theme === 'inside').length <= 1, `${id}: one interior at most`);

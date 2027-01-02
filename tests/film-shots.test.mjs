@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Euler, Vector3 } from '../vendor/three.module.js';
 import { campusTiles } from './campus-tiles.mjs';
-import { SHOTS, PROGRAMMES } from '../viewer/film-shots.js';
+import { SHOTS, PROGRAMMES, MONTCLAIR } from '../viewer/film-shots.js';
 import { HOURS, hoursOf, lightIn } from '../viewer/film-plan.js';
 import { shotPose } from '../viewer/shot-math.js';
 import { lightInstant, railFor } from '../viewer/cinema-math.js';
@@ -107,7 +107,7 @@ test('on every day of the year the sun of a row that stands still is high enough
   const height = ms => sunPosition(new Date(ms), CAMPUS.lat, CAMPUS.lon).elevation;
   for (let day = 0; day < 500; day++) { // to the middle of May 2027: some programmes play on a day of their own
     const noon = new Date(Date.UTC(2026, 0, 1 + day, 17)), t = sunTimes(noon, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +t.sunrise, sunset: +t.sunset };
-    const rail = railFor(plan, montclairClock(t.sunset).minute * 60);
+    const rail = railFor(plan, montclairClock(t.sunset).minute * 60, MONTCLAIR.rail);
     assert.ok(rail, `a train on day ${day}`);
     for (const [id, p] of Object.entries(PROGRAMMES)) {
       if (p.date && p.date !== noon.toISOString().slice(0, 10)) continue;
@@ -125,7 +125,7 @@ test('on every day of the year the sun of a row that stands still is high enough
 
 test('the train is in each of its shots from the first seconds, whichever train of the year it is', () => {
   const plan = planDay(json('service.json').timetables[0], parseTracks(json('tracks.json'))), { routes } = parseTracks(json('tracks.json'));
-  const trains = new Set(); for (let set = 16.4; set < 20.6; set += 0.05) trains.add(railFor(plan, set * 3600).at);
+  const trains = new Set(); for (let set = 16.4; set < 20.6; set += 0.05) trains.add(railFor(plan, set * 3600, MONTCLAIR.rail).at);
   assert.ok(trains.size > 3);
   const loco = consist().cars[0];
   for (const at of trains) for (const id of ['line', 'approach']) {

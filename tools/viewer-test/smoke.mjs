@@ -478,8 +478,8 @@ try {
     assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*Train to New York tomorrow 4:40 AM\s/);
     // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
     await app(async () => {
-      const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
-      trains.film(railFor(trains.plan, 19 * 3600).at + 5, { held: true });
+      const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js'), { MONTCLAIR } = await import('./viewer/film-shots.js');
+      trains.film(railFor(trains.plan, 19 * 3600, MONTCLAIR.rail).at + 5, { held: true });
     });
     await comes(page, 60, 'the film holds no train at the station', () => window.__campus.app.trains.now.some(t => t.dir === 'west' && t.at === 'msu' && t.doors?.open === 1));
     await app(() => window.__campus.app.trains.film(null));

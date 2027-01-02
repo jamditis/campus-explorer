@@ -1,8 +1,8 @@
 // The film's plan: which shots play, in which order, light and weather. No two films are alike: each is drawn anew from the
-// library (film-shots.js SHOTS), by what fits the hour and the weather, what this visitor has not seen yet, and what is unlike
-// the shot before it. It begins near the place where the visitor is and goes over the whole campus from there. Some shots are
-// made from the campus data instead (cinema-math.js). A new shot needs one entry in SHOTS and nothing here. Pure.
-import { SHOTS, PROGRAMMES } from './film-shots.js';
+// library of the place shown (film-shots.js MONTCLAIR, film-bloomfield.js), by what fits the hour and the weather, what this visitor has not seen yet, and what is unlike
+// the shot before it. It begins near the place where the visitor is and goes over the whole place from there. Some shots are
+// made from the map's data instead (cinema-math.js). A new shot needs one entry in SHOTS and nothing here. Pure.
+import { MONTCLAIR } from './film-shots.js';
 import { shotPose } from './shot-math.js';
 import { inRing } from './rooms-math.js';
 import { subjects, moveFor, walksFor, insideFor } from './cinema-math.js';
@@ -27,15 +27,12 @@ export const showsIn = (s, weather) => (s.air ?? (s.theme === 'skyline' ? CLEAR 
 export const NEAR_YOU = 300;
 /** Two shots one after the other look at places at least so far apart, where there is a choice. */
 export const APART = 200;
-/** The middle of the campus, where most of the well known buildings stand: at most a third of a film looks at it. */
-export const MIDDLE = { x: -90, z: 10, r: 200, share: 1 / 3 };
 const FEW = { inside: 1, skyline: 3 }, MOST = 4; // shots of one theme in a film
 const NARROW = 20; // degrees: a phone keeps the detail near the camera only, so it leaves out what such a lens brings near from afar
 
 /** The place a shot is about, { x, z }: what the camera looks at halfway. */
 export function placeOf(s) { const [x, , z] = shotPose(s, s.seconds / 2).target; return { x, z }; }
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const inMiddle = p => gap(p, MIDDLE) < MIDDLE.r;
 
 /** One of `list` at random, each as likely as its weight. */
 function draw(list, weight, rng) {
@@ -47,10 +44,10 @@ function draw(list, weight, rng) {
 /**
  * The next programme: one that suits the weather that is on (`now`) when the film starts (`lead`), else any that the viewer has the weather for, never
  * the last one again, those shown longest ago more often. `played`: the programmes this visitor has seen, the last one last. `preset` false: the user
- * chose a day, in `month`, so a season's programme keeps to its months.
+ * chose a day, in `month`, so a season's programme keeps to its months. `programmes`: those of the place.
  */
-export function nextProgramme(played, { weathers = [], now = null, month = 9, preset = true, lead = false } = {}, rng = Math.random) {
-  const all = Object.entries(PROGRAMMES).filter(([, p]) => p.needs.every(w => weathers.includes(w))), inSeason = p => !p.months || p.months.includes(month);
+export function nextProgramme(played, { programmes = MONTCLAIR.programmes, weathers = [], now = null, month = 9, preset = true, lead = false } = {}, rng = Math.random) {
+  const all = Object.entries(programmes).filter(([, p]) => p.needs.every(w => weathers.includes(w))), inSeason = p => !p.months || p.months.includes(month);
   let fits = all.filter(([, p]) => preset && !lead || inSeason(p)); if (!fits.length) fits = all;
   const own = lead ? fits.filter(([, p]) => p.needs.includes(now)) : []; if (own.length) fits = own;
   if (fits.length > 1) fits = fits.filter(([id]) => id !== played.at(-1));
@@ -58,11 +55,11 @@ export function nextProgramme(played, { weathers = [], now = null, month = 9, pr
 }
 
 /** The train's shots of one film: two or three of them, each beginning after the one before it has ended, one that shows it on the move first. */
-export function trainShots(seen = [], rng = Math.random, fits = () => true) {
-  const ids = Object.keys(SHOTS).filter(id => SHOTS[id].light === 'train' && fits(id)).sort((a, b) => SHOTS[a].train - SHOTS[b].train), chains = [];
+export function trainShots(seen = [], rng = Math.random, fits = () => true, { shots } = MONTCLAIR) {
+  const ids = Object.keys(shots).filter(id => shots[id].light === 'train' && fits(id)).sort((a, b) => shots[a].train - shots[b].train), chains = [];
   const grow = (chain, from) => {
     if (chain.length > 1) chains.push(chain);
-    if (chain.length < 3) for (let i = from; i < ids.length; i++) { const last = SHOTS[chain.at(-1)]; if (!last || SHOTS[ids[i]].train >= last.train + last.seconds) grow([...chain, ids[i]], i + 1); }
+    if (chain.length < 3) for (let i = from; i < ids.length; i++) { const last = shots[chain.at(-1)]; if (!last || shots[ids[i]].train >= last.train + last.seconds) grow([...chain, ids[i]], i + 1); }
   };
   grow([], 0);
   // the chain with the most that is new; its shots seen long ago count as nearly new
@@ -77,12 +74,13 @@ export function newness(seen, id) {
 
 /**
  * One film: its rows, [{ shot, light, train, weather, after, turn, join }]. `light` as in film-shots.js; `train`: seconds after midnight of the train's day at
- * the shot's start, or null; `weather`: one or two names. `focus`: [x, z] where the visitor is: the first shot is one of the places near it, made from the
+ * the shot's start, or null; `weather`: one or two names. `place`: what the film is made of there (film-shots.js MONTCLAIR). `focus`: [x, z] where the visitor is: the first shot is one of the places near it, made from the
  * campus data where the library has none. `seen`: the library's shots this visitor has seen, in order. `rail`: railFor's answer with a `caption`; without it
  * no train comes. `lite`: a phone. `graph`, `rooms`, `volumes`, `places`: what the made shots come from.
  */
-export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [] } = {}) {
-  const rows = [], used = new Set(), themes = new Map(), names = new Set(), pool = subjects(places), you = focus && { x: focus[0], z: focus[1] };
+export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [] } = {}) {
+  const { shots: SHOTS, middle: MIDDLE } = place, inMiddle = p => gap(p, MIDDLE) < MIDDLE.r;
+  const rows = [], used = new Set(), themes = new Map(), names = new Set(), pool = subjects(places).filter(place.about ?? (() => true)), you = focus && { x: focus[0], z: focus[1] };
   let last = null, lastTheme = null, middle = 0;
   const add = (shot, light, act, more = {}) => {
     const at = shot.kind === 'keys' ? placeOf(shot) : { x: shot.cx ?? shot.subject.x, z: shot.cz ?? shot.subject.z };
@@ -115,7 +113,7 @@ export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roo
     if (s.then && fits(s.then, act)) { used.add(s.then); const t = keys(s.then); add(t, lightIn(t, act.hour), act, { join: 'match' }); }
     return true;
   };
-  /** A shot made for a place that the film has not shown: anywhere on the campus, or the nearest to `at`. */
+  /** A shot made for a place that the film has not shown: anywhere on the map, or the nearest to `at`. */
   const made = (act, at = null) => {
     if (!['morning', 'day', 'gold'].includes(act.hour) && !at) return false;
     const free = pool.filter(p => !names.has(p.name) && (at || !last || gap(p, last) >= APART) && (at || middle < MIDDLE.share * (rows.length + 1) || !inMiddle(p)));
@@ -134,12 +132,12 @@ export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roo
     add({ ...lists[0][0], theme: 'inside', alternates: lists[0].slice(1), fallbacks: lists.slice(1) }, HOURS[act.hour], act); return true;
   };
   const train = act => {
-    for (const name of trainShots(seen, rng, n => (!lite || SHOTS[n].fov >= NARROW) && showsIn(SHOTS[n], [].concat(act.weather ?? 'clear').at(-1)))) {
+    for (const name of trainShots(seen, rng, n => (!lite || SHOTS[n].fov >= NARROW) && showsIn(SHOTS[n], [].concat(act.weather ?? 'clear').at(-1)), place)) {
       const s = keys(name); used.add(name);
       add(s.caption === 'train' ? { ...s, caption: rail.caption } : s, rail.light, act, { train: rail.at + s.train });
     }
   };
-  for (const plan of PROGRAMMES[id].acts) {
+  for (const plan of place.programmes[id].acts) {
     const act = { ...plan }, from = rows.length;
     if (!rows.length && you) { // near the visitor first
       const near = Object.keys(SHOTS).filter(n => fits(n, act) && !SHOTS[n].far && gap(placeOf(SHOTS[n]), you) <= NEAR_YOU);
