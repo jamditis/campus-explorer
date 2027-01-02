@@ -1,18 +1,75 @@
-// What the tour asks of the campus as it goes (viewer/tour.js), on a page and an app of stand-ins.
+// The guided tour (viewer/tour.js) and where it looks from (viewer/tour-view.js), on a page and an app of stand-ins.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { THREE } from './world-rig.mjs';
 
 const node = () => { const kids = new Map(); return { setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s) }; };
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, document: { body: node(), createElement: node, getElementById: () => null } });
-const { createTour } = await import('../viewer/tour.js'), { TOUR_NAMES } = await import('../viewer/labels-math.js');
+const { createTour } = await import('../viewer/tour.js'), { TOURS, selectStops } = await import('../viewer/labels-math.js');
+const { distanceFor, frameStop, sideOf } = await import('../viewer/tour-view.js');
+const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8'));
+const turns = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise(r => setTimeout(r)); };
 
-test('the tour brings the stop it flies to and the one after it, from where it will look at them while it circles, and nothing once it ends', async () => {
-  const seen = [], on = {}, places = TOUR_NAMES.slice(0, 3).map((name, i) => ({ name, kind: 'building', x: i * 500, z: 0, r: 30 }));
-  const app = { camera: new THREE.PerspectiveCamera(50), controls: { target: new THREE.Vector3() }, places, state: { mode: 'orbit' }, view: { take() {}, release() {}, define() {} }, on: (k, f) => { on[k] = f; return () => {}; }, emit() {}, out: { add() {}, show() {} }, toast() {}, cancelFly() {}, overview() {},
-    world: { prioritize() {}, foresee: (views = []) => seen.push(views) }, placePose: p => ({ target: new THREE.Vector3(p.x, 0, p.z), position: new THREE.Vector3(p.x, 60, p.z + 100) }), flyTo: async () => true };
-  const tour = createTour(app); tour.start(); assert.equal(seen.length, 1);
-  assert.deepEqual(seen[0].map(v => [v.later, Math.round(v.target[0]), v.fov]), [[0, 0, 50], [0, 0, 50], [1, 500, 50], [1, 500, 50]]);
-  const [a, b] = seen[0].map(v => new THREE.Vector3(...v.position)); assert.deepEqual(a.toArray(), [0, 60, 100]); assert.ok(Math.abs(Math.atan2(b.x, b.z) - 28 * Math.PI / 180) < 0.01 && Math.abs(b.y - 60) < 1e-9, 'where it stands after 7 s');
-  tour.next(); tour.next(); assert.deepEqual(seen.at(-1).map(v => Math.round(v.target[0])), [1000, 1000], 'the last stop'); tour.stop(); assert.deepEqual(seen.at(-1), []);
+/** An app whose moves arrive at once. `log`: what the tour asks of it, in order. */
+function stand({ away = null, places, world = {} }) {
+  const on = {}, log = [];
+  const app = { away, places, camera: new THREE.PerspectiveCamera(50), controls: { target: new THREE.Vector3() }, state: { mode: 'orbit' }, view: { take() {}, release() {}, define() {} },
+    on: (k, f) => { (on[k] ??= []).push(f); return () => {}; }, emit() {}, out: { add() {}, show() {} }, toast() {}, cancelFly() {}, overview() { log.push('overview'); }, toMontclair() { log.push('trip'); }, toBloomfield() { log.push('trip'); },
+    world: { prioritize() {}, foresee: (views = []) => log.push(views), ...world }, flyTo: async () => true,
+    placePose: (p, from) => { log.push([p.name, from]); return { target: new THREE.Vector3(p.x, 0, p.z), position: new THREE.Vector3(p.x, 60, p.z + 100) }; } };
+  return { app, log, fire: (k, e) => on[k]?.forEach(f => f(e)) };
+}
+
+test('the tour brings the stop it flies to and the one after it, from where it will look at them while it circles, and nothing once it ends', () => {
+  const places = TOURS.montclair.names.slice(0, 3).map((name, i) => ({ name, kind: 'building', x: i * 500, z: 0, r: 30 }));
+  const { app, log } = stand({ places }), seen = () => log.filter(l => Array.isArray(l) && typeof l[0] !== 'string');
+  const tour = createTour(app); tour.start(); assert.equal(seen().length, 1);
+  assert.deepEqual(seen()[0].map(v => [v.later, Math.round(v.target[0]), v.fov]), [[0, 0, 50], [0, 0, 50], [1, 500, 50], [1, 500, 50]]);
+  const [a, b] = seen()[0].map(v => new THREE.Vector3(...v.position)); assert.deepEqual(a.toArray(), [0, 60, 100]); assert.ok(Math.abs(Math.atan2(b.x, b.z) - 28 * Math.PI / 180) < 0.01 && Math.abs(b.y - 60) < 1e-9, 'where it stands after 7 s');
+  tour.next(); tour.next(); assert.deepEqual(seen().at(-1).map(v => Math.round(v.target[0])), [1000, 1000], 'the last stop'); tour.stop(); assert.deepEqual(seen().at(-1), []);
+  assert.ok(log.filter(l => typeof l[0] === 'string' && l !== 'overview').every(([, from]) => from === 'southwest'), 'the campus is seen from the south-west');
+});
+
+test('every stop of each tour is a place of that tour’s own town or campus', () => {
+  for (const [id, places] of [['montclair', json('places').places], ['bloomfield', json('bloomfield').places]]) {
+    const { names } = TOURS[id]; assert.ok(names.length >= 8 && new Set(names).size === names.length, id);
+    assert.deepEqual(selectStops(places, names).map(p => p.name), names, id);
+  }
+});
+
+test('a tour begins and ends in the place on screen, and a change of place stops it', async () => {
+  for (const [away, id, file] of [[null, 'montclair', 'places'], ['bloomfield', 'bloomfield', 'bloomfield']]) {
+    const { app, log, fire } = stand({ away, places: json(file).places, world: { isReady: () => false } }), names = TOURS[id].names;
+    app.landing = { bring: async () => {} }; app.route = { graph: null };
+    const tour = createTour(app); tour.start(); await turns();
+    for (let i = 0; i < names.length; i++) { assert.ok(tour.running && tour.index === i, `${id}: stop ${i + 1}`); tour.next(); await turns(3); }
+    assert.ok(!tour.running && log.includes('overview') && !log.includes('trip'), `${id}: it ends over the same place`);
+    tour.start(); await turns(3); assert.ok(tour.running); fire('away', { place: away ? null : 'bloomfield' }); assert.ok(!tour.running, `${id}: it goes on in the other place`);
+    app.travelling = true; tour.start(); assert.ok(!tour.running, `${id}: it starts on a trip`);
+  }
+});
+
+test('the side of a place is toward its street, else where its mapped entrances are', () => {
+  const at = { x: 100, z: 50, osm: 'way/1' };
+  assert.equal(Math.round(sideOf({ ...at, foot: { x: 130, z: 50 } })), 90); assert.equal(Math.round(sideOf({ ...at, foot: { x: 100, z: 90 } })), 180);
+  const graph = mapped => ({ x: [100], z: [10], adj: [[]], edges: [], entrances: new Map([['way/1', [{ osm: 'way/1', node: 0, mapped }]]]) });
+  assert.equal(Math.round(sideOf(at, graph(true)) % 360), 0); assert.equal(sideOf(at, graph(false)), null, 'a guess at a door is no side'); assert.equal(sideOf(at), null);
+});
+
+test('a stop is seen from its street, nearer and lower when it is small, and over or past what stands in the way', async () => {
+  const world = boxes => {
+    const all = boxes.map(b => new THREE.Box3(new THREE.Vector3(b[0], 0, b[1]), new THREE.Vector3(b[2], b[4], b[3]))), ray = new THREE.Ray(), hit = new THREE.Vector3();
+    return { isReady: () => true, warm: async () => {}, groundsAt: () => [0], topAt: (x, z) => ({ y: Math.max(0, ...all.filter(b => x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z).map(b => b.max.y)) }),
+      raycast(o, d, far) { ray.set(o, d); const near = Math.min(...all.map(b => (ray.intersectBox(b, hit) ? hit.distanceTo(o) : Infinity))); return near < far ? { distance: near } : null; } };
+  };
+  const house = [-10, -10, 10, 10, 9], place = { x: 0, z: 0, r: 11, floor: 0, foot: { x: 0, z: 16 } };
+  const shot = (boxes, { trees = [], p = place, sweep = 0 } = {}) => frameStop({ world: world(boxes), camera: new THREE.PerspectiveCamera(50, 1.6), landing: { bring: async () => {} }, route: { graph: null }, treesNear: () => trees }, p, sweep);
+  const free = await shot([house]); assert.ok(Math.abs(free.position.x) < 0.01 && free.position.z > 20, 'from the south, where its street is');
+  assert.ok(free.target.y > 2 && free.target.y < 9 && free.position.y < 16, 'at its walls, from low down');
+  const walled = await shot([house, [-60, 18, 60, 20, 12]]); assert.ok(walled.position.y > free.position.y + 3, 'over a wall');
+  const tree = { c: new THREE.Vector3(0, 6, 20), s: new THREE.Vector3(6, 6, 4) }, past = await shot([house], { trees: [tree] }); assert.ok(past.position.distanceTo(free.position) > 3, 'past a tree');
+  const two = await shot([house], { sweep: 28 }); assert.ok(Math.abs(Math.atan2(two.position.x - two.target.x, two.position.z - two.target.z) * 180 / Math.PI + 14) < 0.1, 'the circle has the front in its middle');
+  assert.ok(distanceFor(30, 20, 1.6) > distanceFor(11, 9, 1.6) && distanceFor(20, 45, 1.6) > distanceFor(20, 10, 1.6) && distanceFor(20, 10, 0.46) > distanceFor(20, 10, 1.6), 'by size, height and the shape of the screen');
+  assert.equal(await frameStop({ world: { isReady: () => false }, landing: { bring: async () => {} }, route: {} }, place), null, 'its ground is not in');
 });
