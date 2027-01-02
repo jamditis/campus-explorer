@@ -7,7 +7,7 @@ import { limitVelocity } from './flight-math.js';
 import { createUnstick, createWays } from './unstick-math.js';
 import { roundTrunks, trunkAt, waysRound } from './trunks-math.js';
 import { closedDoor, closedStops } from './rooms-math.js';
-import { clamp, createReach, ease, half, solidity } from './avatar-math.js';
+import { BEYOND, LATER, clamp, createDrift, createReach, createRoom, ease, half, solidity } from './avatar-math.js';
 import { createWings } from './wings-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
@@ -48,6 +48,8 @@ export function createPlayer(app) {
   const TRUNK = 0.6, grove = { x: Infinity, z: 0, t: 0, list: [], stems: [] }, BODY = { radius: RADIUS, height: HEIGHT }; // m from a trunk's middle that the camera keeps
   const BACK = 3.6, SHOULDER = 0.45; let back = BACK; const trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
   const reach = createReach(); let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
+  // the tops under the lens: a grid of looks over the picture, some of them each frame, from the camera and then from a little further out
+  const ACROSS = 6, DOWN_ROWS = 4, LOOKS = 6, LEAD = 0.4, room = createRoom(), drift = createDrift(), lens = new THREE.Vector3(), from = new THREE.Vector3(), beam = new THREE.Vector3(), seen = [0, 0]; let roomy = 1, nth = 0, met = 0, later = 1, laterIn = 0, soons = [], calmFor = 0, lastPitch = 0;
   const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0, pitchWas = 0, hover = 0, tilt = 0; // s that the camera looks ahead, and how often
 
   function basis() {
@@ -284,14 +286,41 @@ export function createPlayer(app) {
       const turned = k ? (yaw - yawWas) / dt : 0, goes = Math.hypot(vel.x, vel.z); yawWas = yaw; soonIn -= dt;
       if (!k || goes < 0.3) soon = 1; else if (soonIn <= 0) { soonIn = SOON_EVERY; soon = ahead(head, goes, clamp(turned, -4, 4) * SOON); }
       open = reach(clear, k ? dt : 0, soon);
-      camera.position.copy(head).lerp(seat, open); camera.lookAt(_b.copy(camera.position).add(look));
+      if (!k) { roomy = room(share => filled(head, share), 0, 0); seen.fill(nth = met = calmFor = 0); later = 1; soons.length = 0; } else roomy = watch(head, dt, goes, turned);
+      camera.position.copy(head).lerp(seat, drift(Math.min(open, roomy), k ? dt : 0)); camera.lookAt(_b.copy(camera.position).add(look));
       figure?.step(dt, { at: _next.set(position.x, eyeY - EYE, position.z), yaw, grounded, glide: wings.on ? { heading: wings.heading, turning: wings.turning, over: under } : null });
       if (figure) figure.solid = solidity(camera.position.distanceTo(head));
     }
   }
-  /** The share of the way back that is free in `SOON` seconds, if the walker goes on and turns on (`by`, rad) as now. */
-  function ahead(head, goes, by) {
-    let t = SOON; const from = _next.copy(head), to = _want.copy(seat).sub(head).applyAxisAngle(camera.up, by);
+  /** Whether the look `n` of the grid, from `share` of the way back, meets the top of something beside the walker, far nearer than the walker: a parked car, a hedge, a low roof or wall. */
+  function overTop(head, share, n) {
+    lens.copy(head).lerp(seat, share); lens.x += vel.x * LEAD; lens.z += vel.z * LEAD; const reach = 0.75 * lens.distanceTo(head), half = Math.tan(camera.fov * Math.PI / 360);
+    from.crossVectors(right, look); // up in the picture
+    beam.copy(look).addScaledVector(right, ((n % ACROSS + 0.5) / ACROSS * 2 - 1) * half * camera.aspect).addScaledVector(from, ((Math.floor(n / ACROSS) + 0.5) / DOWN_ROWS * 2 - 1) * half).normalize();
+    if (beam.y > -0.1) return 0; // it meets no top from above
+    const hit = world.raycast(lens, beam, reach, { builtOnly: true }); if (!hit || hit.normal.y < 0.5) return 0;
+    const high = hit.point.y - position.y; if (high < 0.6) return 0;
+    // the steps or the slope that the walker comes down rise behind them too, but never as steeply as this
+    return hit.object?.name === 'prop_solids' || high > 0.75 * Math.hypot(hit.point.x - head.x, hit.point.z - head.z) ? 1 : 0;
+  }
+  const ALL = ACROSS * DOWN_ROWS, filled = (head, share) => { let n = 0; for (let i = 0; i < ALL; i++) n += overTop(head, share, i); return n / ALL; };
+  /** The share of the way back that the tops under the lens leave, as the walker goes: `LOOKS` rays a frame, none once all stands still. */
+  function watch(head, dt, goes, turned) {
+    calmFor = goes < 0.05 && Math.abs(turned) < 0.01 && lastPitch === pitch ? calmFor + dt : 0; lastPitch = pitch;
+    if (calmFor > 1) return roomy;
+    laterIn -= dt; if (goes < 0.3) { later = 1; soons.length = 0; } else if (laterIn <= 0) { // what it saw ahead holds until the walker has passed it
+      laterIn = 2 * SOON_EVERY; soons.push(ahead(head, goes, 0, LATER)); if (soons.length * laterIn > LATER + 0.2) soons.shift(); later = Math.min(...soons);
+    }
+    for (let i = 0; i < LOOKS; i++) {
+      const beyond = nth >= ALL; met += overTop(head, beyond ? Math.min(1, roomy + BEYOND) : Math.min(open, roomy), nth % ALL); nth++;
+      if (nth % ALL === 0) { seen[beyond ? 1 : 0] = met / ALL; met = 0; if (beyond || roomy === 1) { if (!beyond) seen[1] = seen[0]; nth = 0; } }
+    }
+    const next = room(seen[0], seen[1], dt, later); if (next !== roomy) calmFor = 0;
+    return next;
+  }
+  /** The share of the way back that is free in `t` seconds, if the walker goes on and turns on (`by`, rad) as now. */
+  function ahead(head, goes, by, t = SOON) {
+    const from = _next.copy(head), to = _want.copy(seat).sub(head).applyAxisAngle(camera.up, by);
     const hit = world.raycast(head, _o.set(vel.x / goes, 0, vel.z / goes), goes * t + RADIUS, { builtOnly: true }); if (hit) t = Math.max(0, hit.distance - RADIUS) / goes;
     from.x += vel.x * t; from.z += vel.z * t;
     return way(from, rest.copy(from).add(to));
