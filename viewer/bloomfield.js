@@ -54,18 +54,19 @@ export function createBloomfield(app, { away }) {
   const fine = new Map(); let asked = 0, looked = 0; // square's file: { root } once it is in, { wait } after a download that failed; asked: how many are on their way
   app.townFine = { get loading() { return asked > 0; } };
   app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && now - looked > 250) { looked = now; if (!busy) { closeUp(now); lendFar(); atEdge(); } more?.(); } }); // a trip, too, can wait for a square
-  let asking = false, lastAsk = '';
+  let asking = false, lastAsk = '', missed = false; // missed: the device did not keep all that it was asked for
   /**
    * On a phone the squares far from the visitor lend their points: they are drawn as before, and no ray meets them. Only those whose file this device keeps (offline.js), so that they are back
-   * at once, also without a network. While a walker waits for another place, the ground they stand on stays too. What was never drawn is in memory once, and stays. The device is asked again when there are more or fewer of them, or the visitor is at another place.
+   * at once, also without a network. While a walker waits for another place, the ground they stand on stays too. What was never drawn is in memory once, and stays. The device is asked again when there are more or fewer of them, or the visitor is at another place, and each ten seconds while it does not keep them all: on a first visit the worker stores the files after the town is in, and the cache sends no event.
    */
   function lendFar() {
     if (!town || asking || app.world.profile !== 'lite') return;
-    const { x, z } = app.focus(_eye), far = () => town.idle(app.focus(_eye), ...(app.state.mode === 'walk' ? [app.player.position] : [])).filter(f => stood.get(f).loan?.drawn), all = far(), ask = `${all.length} ${Math.round(x / 20)} ${Math.round(z / 20)}`; if (!all.length || ask === lastAsk) return;
+    const { x, z } = app.focus(_eye), far = () => town.idle(app.focus(_eye), ...(app.state.mode === 'walk' ? [app.player.position] : [])).filter(f => stood.get(f).loan?.drawn), all = far(), ask = `${all.length} ${Math.round(x / 20)} ${Math.round(z / 20)} ${missed ? Math.floor(performance.now() / 10000) : ''}`; if (!all.length || ask === lastAsk) return;
     lastAsk = ask; asking = true; const here = town;
     keptFiles().then(kept => {
       if (town !== here || busy) return;
-      for (const f of far()) if (kept.has(new URL(urlOf(f), document.baseURI).href)) { const { root, loan } = stood.get(f); town.lend(f); app.world.lendGuest(root); loan.lend(); }
+      const has = f => kept.has(new URL(urlOf(f), document.baseURI).href); missed = !all.every(has);
+      for (const f of far()) if (has(f)) { const { root, loan } = stood.get(f); town.lend(f); app.world.lendGuest(root); loan.lend(); }
     }).catch(e => console.warn(e)).finally(() => { asking = false; });
   }
   let edge = false; // the walker stands at it, and was told

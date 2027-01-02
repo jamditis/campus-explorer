@@ -264,7 +264,8 @@ export function createUI(app) {
   $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(app.player.flySpeed); };
   app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(speed); });
   // double-click in orbit mode: centre the orbit on that spot
-  let taps = 0; canvas.addEventListener('dblclick', async e => {
+  let taps = 0; const over = () => { taps++; }; app.on('fly', over); for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, over, { passive: true }); // a newer touch or move of the view: the tap that still waits for its ground is void
+  canvas.addEventListener('dblclick', async e => {
     if (app.state.mode !== 'orbit') return;
     const my = ++taps, hit = await app.world.pickSure(e.clientX, e.clientY); if (my !== taps || app.state.mode !== 'orbit') return; // the last tap counts
     if (hit === false) app.player.sayMissing(); if (!hit) return;
