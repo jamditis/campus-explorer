@@ -2,7 +2,7 @@
 // surface with their wear (`texturize`), and the painted markings (`setPaint`). look.js dresses each material with these.
 import * as THREE from 'three';
 import { fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain, ASPHALT, SHEET } from './tone.js';
-import { loadInto } from './bitmap.js';
+import { loadInto, wearSent } from './bitmap.js';
 import { FAR as TREES_END } from '../trees.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_CLOSE, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, NOISE_Q } from './farview-math.js';
 import { aside } from './aside.js';
@@ -23,14 +23,14 @@ import { streetDepth } from './street-math.js';
 // The one lawn colour of the open ground, every untextured lawn and the skirt. Inside the land map the land shader (canopy 'terrain')
 // gives each its tone by position; Bloomfield lies outside it and keeps this one
 export const LAWN = new THREE.Color(...LAWN_TONE);
-/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, origin)` (viewer/pictures.js). */
+/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, picture, origin)` puts it on (viewer/bitmap.js wearSent). */
 function drawn(name, normals, done) {
   const { w: width, h: height } = PICTURES[name], rgba = normals ? [128, 128, 251, 255] : [160, 160, 160, 175], t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
   const make = async () => ({ data: await aside(normals ? 'normals' : 'picture', { name }), width, height, close() { this.data = null; this.width = this.height = 0; } });
   t.colorSpace = normals ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
-  make().then(picture => { t.dispose(); t.source = new THREE.Source(picture); t.needsUpdate = true; done(t, { make, rgba }); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
+  make().then(picture => done(t, picture, { make, rgba }), e => console.warn('picture not drawn', name, e));
   return t;
 }
 // the clay of the roofs (viewer/roof-math.js lays the tiles): no tile has quite its neighbour's tone. Measured in the
@@ -59,8 +59,8 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = async t => { await pictures?.toChip?.(t); renderer.initTexture(t); onChange(true); }; // in the line of the tiles, where there is one (world.js)
-  const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba })).then(arrive); };
-  const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
+  const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba, renderer })).then(() => onChange(true)); };
+  const made = async (t, picture, origin) => { await wearSent(t, picture, origin, { renderer, pictures }); onChange(true); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
   // only the kinds of a walk's first view load (`first` in viewer/surfaces.js).
@@ -171,7 +171,7 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.format = format; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    return loadInto(t, file, { first: true, pictures, rgba: map === 'landMap' ? undefined : NONE }).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; arrive(t); } }, e => {
+    return loadInto(t, file, { first: true, pictures, rgba: map === 'landMap' ? undefined : NONE, renderer }).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(true); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;

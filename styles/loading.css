@@ -41,7 +41,7 @@ html[data-chosen=bloomfield] #load::after{content:"Next stop: Bloomfield"}
    so that they come together. Not after a reload for a new version (`again`): there they are in view already */
 html:not(.again) .load-mark:not(.in){opacity:0}
 .load-body>*{transition:opacity .3s}
-html:not(.start,.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*{opacity:0}
+html:not(.start,.again) #load:not(.failed) .load-mark:not(.in)~*{opacity:0} /* no `:has(...)>*`: a browser puts what all such rules reach in one list, and a `*` in it is the whole page, again for each thing that comes */
 .load-mark img{display:block;width:100%;height:100%;border-radius:inherit}
 /* the glow pulses by opacity (compositor only), not by animating the shadow */
 .load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;

@@ -200,7 +200,7 @@ export function createHud(app) {
 
   function drawMap() {
     // hidden (under the welcome card): keep the request for when it shows
-    if (!out() || !screen.width || !view.clientWidth) { drawDue = true; return; }
+    const size = out() && screen.width ? view.clientWidth : 0; if (!size) { drawDue = true; return; } // read once, before anything here changes the page: after that it is a layout of all of it
     drawDue = false; lastDraw = performance.now();
     const place = app.away ?? 'campus', map = mapOf(place), dark = night();
     root.dataset.light = dark ? 'night' : 'day'; north.hidden = !map;
@@ -209,10 +209,10 @@ export function createHud(app) {
     if (mode !== 'walk') at = null;
     else if (!at || at.map !== map || at.places !== places || Math.hypot(at.x - x, at.z - z) > AT_M) at = { map, places, x, z, street: map.streetAt(x, z), hall: map.hallAt(places, x, z) };
     shownMap = map.draw(sctx, {
-      night: dark, mode, at: [x, z], away: eyeAway(), heading: (app.heading() - CONV) * Math.PI / 180, still: calm.matches, px: screen.width / view.clientWidth,
+      night: dark, mode, at: [x, z], away: eyeAway(), heading: (app.heading() - CONV) * Math.PI / 180, still: calm.matches, px: screen.width / size,
       places, way: app.nav?.ahead, street: at?.street, hall: at?.hall, patch: patch && { ...patch, glow: glowAt(lastDraw / 1000 - patchCame, calm.matches) },
     });
-    const r = view.clientWidth / 2, d = r - NORTH_PX; north.style.transform = `translate(${(r + Math.sin(shownMap.turn) * d).toFixed(1)}px,${(r - Math.cos(shownMap.turn) * d).toFixed(1)}px)`;
+    const r = size / 2, d = r - NORTH_PX; north.style.transform = `translate(${(r + Math.sin(shownMap.turn) * d).toFixed(1)}px,${(r - Math.cos(shownMap.turn) * d).toFixed(1)}px)`;
     clearTimeout(breath); if (patch && !calm.matches && breathes(lastDraw / 1000 - patchCame)) breath = setTimeout(drawMap, BREATH_MS); // the map alone: a still view needs no new picture for it
   }
   // ---- the warm patch, and the map that rises for it ----

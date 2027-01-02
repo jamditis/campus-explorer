@@ -4,6 +4,18 @@
 import { Source } from 'three';
 import { fetchBytes } from './fetching.js';
 
+/**
+ * Show `image` in `texture` when the graphics chip has it. A texture that is worn already would be sent by the next picture, which waits for it, 50 ms for one of 2048 x 2048 on a phone:
+ * so another texture takes it there, when its turn in the line comes (`pictures.toChip`), and the two share what is on the chip, as three.js does for two textures of one source. `origin`: as for pictures.js lend.
+ */
+export async function wearSent(texture, image, origin, { renderer, pictures }) {
+  const ahead = texture.clone(), source = ahead.source = new Source(image); ahead.needsUpdate = true;
+  await pictures?.toChip?.(ahead); renderer.initTexture(ahead);
+  texture.dispose(); texture.source = source; texture.version++; // not needsUpdate: that would send the source again
+  renderer.initTexture(texture); ahead.dispose();
+  await pictures?.lend(new Map([[texture, origin]])); texture.onUpdate?.(texture); // it is there, so its picture can go
+}
+
 async function behindTiles(url) {
   const res = await fetch(url, { priority: 'low' }); // what the browser gives an <img>
   if (!res.ok) throw Object.assign(new Error(`${url}: ${res.status}`), { status: res.status });
@@ -18,8 +30,9 @@ async function behindTiles(url) {
  * after 30 s with no data, so the caller has to try again; `signal` stops it. Every other image goes behind the tiles.
  * `pictures` (viewer/pictures.js) lets the image go once the GPU has it, and brings it back after a lost context: until
  * then the texture shows `rgba`. Without it the texture keeps its image.
+ * `renderer`: the picture goes to the chip first, in the line of the tiles (wearSent).
  */
-export async function loadInto(texture, url, { first = false, signal = null, pictures = null, rgba } = {}) {
+export async function loadInto(texture, url, { first = false, signal = null, pictures = null, rgba, renderer = null } = {}) {
   const flip = texture.flipY, blob = first ? new Blob([await fetchBytes(url, { signal })], { type: 'image/webp' }) : await behindTiles(url);
   let image = null;
   try {
@@ -29,6 +42,7 @@ export async function loadInto(texture, url, { first = false, signal = null, pic
     const src = URL.createObjectURL(blob); image = new Image(); image.src = src;
     try { await image.decode(); } finally { URL.revokeObjectURL(src); }
   }
+  if (renderer) { await wearSent(texture, image, { url, flip, rgba }, { renderer, pictures }); return texture; }
   // the GPU texture of a stand-in has fixed storage of its size: dispose frees it (looked up by the old source), and the
   // next draw makes a new one of the file's size
   texture.dispose(); texture.source = new Source(image); texture.needsUpdate = true;

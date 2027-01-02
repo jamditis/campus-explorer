@@ -61,8 +61,14 @@ test('the first paint has the campus: every still is also in the style sheet, un
 test('the crest, the bar and the words wait a moment in their own room, and a failure shows them at once', () => {
   const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(css, /\.load-body\{[^}]*opacity:0;animation:load-body [^}]*forwards\}/); assert.match(css, /#load\.failed \.load-body\{opacity:1;animation:none\}/);
-  assert.match(css, /html:not\(\.start,\.again\) #load:not\(\.failed\) \.load-body:has\(\.load-mark:not\(\.in\)\)>\*\{opacity:0\}/, 'all of them come with the crest');
+  assert.match(css, /html:not\(\.start,\.again\) #load:not\(\.failed\) \.load-mark:not\(\.in\)~\*\{opacity:0\}/, 'all of them come with the crest');
   assert.match(css, /html:not\(\.again\) \.load-mark:not\(\.in\)\{opacity:0\}/); assert.match(page, /class="load-mark"><img [^>]*onload="this\.parentNode\.classList\.add\('in'\)"/);
+});
+test('no style rule goes from :has() to any element or to a bare span, div or button', () => {
+  // a browser keeps one list of what all :has() rules reach: one of these makes it the whole page, and its styles are worked out again for each label that comes
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))).replace(/\/\*[\s\S]*?\*\//g, ''), wide = [];
+  for (const [, rule] of css.matchAll(/([^{}]+)\{/g)) if (/:has\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[^,]*[\s>+~](?:\*|span|div|button)(?![\w.#[:-])/.test(rule)) wide.push(rule.trim());
+  assert.deepEqual(wide, []);
 });
 /** Run the page's first script after a reload for a new version that left `kept` (viewer/offline.js). */
 function goesOn(kept, now = Date.UTC(2027, 0, 2, 17)) {

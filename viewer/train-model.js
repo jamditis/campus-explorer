@@ -28,8 +28,8 @@ export const LEAVES = [-1, 1].map(way => ({ z: way * DOOR.z, way }));
 export function buildTrainModel(THREE) { const { track, parts } = trainParts(THREE); return { track, ...Object.fromEntries(Object.entries(parts).map(([k, make]) => [k, make()])) }; }
 /** The same in pieces: `parts`, a function for each that makes it. */
 export function trainParts(THREE) {
-  const _c = new THREE.Color(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _n = new THREE.Vector3();
-  const PLAIN = uvAt('plain', 0.5, 0.5);
+  const _u = new THREE.Vector3(), _w = new THREE.Vector3(), _n = new THREE.Vector3();
+  const PLAIN = uvAt('plain', 0.5, 0.5), colours = new Map(); // colours: each by its words
 
   /** How bright a window is at a height, 0.45 to 1: lamps in the ceiling of each deck, seats below. */
   const lamplight = y => 0.45 + 0.55 * Math.min(1, Math.max(0, y < 2.2 ? (y - K.lower[0]) / 0.6 : (y - 3) / 0.8));
@@ -41,8 +41,8 @@ export function trainParts(THREE) {
   function sheet() {
     const pos = [], nor = [], col = [], fin = [], uv = [];
     const put = (points, colour, f, t) => {
-      _c.set(colour);
-      points.forEach((p, i) => { pos.push(...p); nor.push(_n.x, _n.y, _n.z); col.push(_c.r, _c.g, _c.b); fin.push(f[0] * lamplight(p[1]), f[1], f[2], f[3] ?? 0); uv.push(...(t ? t[i] : PLAIN)); });
+      if (!colours.has(colour)) colours.set(colour, new THREE.Color(colour)); const { r, g, b } = colours.get(colour); // to read the words of a colour for each face took most of the time
+      for (let i = 0; i < points.length; i++) { const p = points[i], [u, v] = t ? t[i] : PLAIN; pos.push(p[0], p[1], p[2]); nor.push(_n.x, _n.y, _n.z); col.push(r, g, b); fin.push(f[0] && f[0] * lamplight(p[1]), f[1], f[2], f[3] ?? 0); uv.push(u, v); }
     };
     const quad = (a, b, c, d, colour, f = [0, 0, 0], t = null) => { // counter-clockwise seen from outside
       _u.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]); _w.set(d[0] - b[0], d[1] - b[1], d[2] - b[2]);

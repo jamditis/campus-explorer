@@ -1,6 +1,6 @@
 /* the sensor log's button under "Following you" (viewer/sensorlog.js, only with ?sensors=1) */
 .follow-chip{flex-wrap:wrap}.follow-chip .follow-save{display:block;width:100%;height:auto;min-height:44px;padding:0 0 6px;text-align:left;font-size:13px}
 /* the visitor is in the other place: the button that goes there */
-.follow-chip:has(.follow-go:not([hidden])){width:100%;padding:0 8px 8px;border-radius:20px;row-gap:0}.follow-chip:has(.follow-go:not([hidden]))>span{flex:1}
+.follow-chip:has(.follow-go:not([hidden])){width:100%;padding:0 8px 8px;border-radius:20px;row-gap:0}.follow-chip:has(.follow-go:not([hidden]))>[aria-live]{flex:1}
 .follow-chip .follow-go{width:100%;height:44px;border-radius:999px;background:#fff;color:#1f6fd6;font-weight:650}.follow-chip .follow-go:hover{background:#fff;color:#174f9a}
 .follow-save-note{display:block;font-weight:400;font-size:11px;opacity:.8}
