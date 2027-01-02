@@ -4,8 +4,7 @@
 // made from the map's data instead (cinema-math.js). A new shot needs one entry in SHOTS and nothing here. Pure.
 import { MONTCLAIR } from './film-shots.js';
 import { shotPose } from './shot-math.js';
-import { inRing } from './rooms-math.js';
-import { subjects, moveFor, walksFor, insideFor } from './cinema-math.js';
+import { subjects, moveFor, walksFor } from './cinema-math.js';
 
 /** The hours of a film and the light of each for a shot that brings none of its own: minutes from sunrise or sunset. */
 export const HOURS = { dawn: ['rise', 14], morning: ['rise', 130], day: ['set', -200], gold: ['set', -62], dusk: ['set', 18], night: ['set', 54] };
@@ -76,9 +75,9 @@ export function newness(seen, id) {
  * One film: its rows, [{ shot, light, train, weather, after, turn, join }]. `light` as in film-shots.js; `train`: seconds after midnight of the train's day at
  * the shot's start, or null; `weather`: one or two names. `place`: what the film is made of there (film-shots.js MONTCLAIR). `focus`: [x, z] where the visitor is: the first shot is one of the places near it, made from the
  * campus data where the library has none. `seen`: the library's shots this visitor has seen, in order. `rail`: railFor's answer with a `caption`; without it
- * no train comes. `lite`: a phone. `wings`: the visitor is on open wings, and the first shot shows them so, where the place has one (`fly`) that suits the hour and the weather. `graph`, `rooms`, `volumes`, `places`: what the made shots come from.
+ * no train comes. `lite`: a phone. `wings`: the visitor is on open wings, and the first shot shows them so, where the place has one (`fly`) that suits the hour and the weather. `graph`, `places`: what the made shots come from.
  */
-export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [], wings = false } = {}) {
+export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [], wings = false } = {}) {
   const { shots: SHOTS, middle: MIDDLE } = place, inMiddle = p => gap(p, MIDDLE) < MIDDLE.r;
   const rows = [], used = new Set(), themes = new Map(), names = new Set(), pool = subjects(places).filter(place.about ?? (() => true)), you = focus && { x: focus[0], z: focus[1] };
   let last = null, lastTheme = null, middle = 0;
@@ -123,14 +122,6 @@ export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volum
     add(walks.length ? { ...walks[0], alternates: [...walks.slice(1), moveFor(p, rng)] } : moveFor(p, rng), HOURS[act.hour], act);
     return true;
   };
-  const inside = act => {
-    const main = v => volumes.find(o => o.building === v.building) === v; // a building's later volumes are its back rooms (`part_of`)
-    const shown = v => rows.some(({ shot: s }) => { if (s.kind !== 'keys') return false; const [x, , z] = shotPose(s, 0).position; return inRing(v.ring, x, z); });
-    const lists = volumes.filter(v => main(v) && !shown(v)).flatMap(v => v.levels.map(l => insideFor(v, l, roomList.filter(r => r.building === v.building && r.floor === l.floor))))
-      .filter(c => c.length).map(c => [rng(), c]).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
-    if (!lists.length) return false;
-    add({ ...lists[0][0], theme: 'inside', alternates: lists[0].slice(1), fallbacks: lists.slice(1) }, HOURS[act.hour], act); return true;
-  };
   const train = act => {
     let named = false; // the first of them says which train it is
     for (const name of trainShots(seen, rng, n => (!lite || SHOTS[n].fov >= NARROW) && showsIn(SHOTS[n], [].concat(act.weather ?? 'clear').at(-1)), place)) {
@@ -150,7 +141,6 @@ export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volum
     const trainAt = act.train && rail ? 1 + Math.floor(rng() * Math.max(1, act.shots - 1)) : -1, madeAt = act.shots > 2 ? 1 + Math.floor(rng() * (act.shots - 1)) : -1;
     for (let n = 0; n < act.shots; n++) {
       if (n === trainAt) train(act);
-      if (n === madeAt && !(themes.get('inside') ?? 0) && rng() < 0.25 && inside(act)) continue;
       if (n === madeAt && made(act)) continue;
       if (!library(act)) made(act);
     }

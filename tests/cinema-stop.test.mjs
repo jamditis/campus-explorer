@@ -82,11 +82,11 @@ test('a stop at any moment gives everything back, and nothing that still ran cha
   for (const user of users) for (const programme of ['evening', 'front', 'fog', 'winter']) for (let n = ++k; n < 1100; n += 131) seen[await stopped(user, programme, n)]++;
   assert.ok(seen.joining > 8 && seen.playing > 60, JSON.stringify(seen));
 });
-test('a stop while the film looks for an interior: its answer comes too late and moves nothing', async () => {
+test('a stop while the film checks a shot that it makes: its answer comes too late and moves nothing', async () => {
   // the view went back to the film's last frame, and its lens stayed, up to 12 s after the user had stopped it
-  const ahead = a => { const { rows, row } = a.cinema; return rows[rows.indexOf(row) + 1]?.shot.kind === 'inside'; }; // the shot before the interior plays on, slower and slower, while one is looked for
-  let draw = 0; for (let n = 1; n < 60 && !draw; n++) { const a = campus({ draw: n }); a.cinema.start({ programme: 'evening' }); await a.micro(); if (a.cinema.rows.some((r, i) => i && r.shot.kind === 'inside')) draw = n; a.cinema.stop(); }
-  assert.ok(draw, 'no film of these goes inside');
+  const ahead = a => { const { rows, row } = a.cinema; return rows[rows.indexOf(row) + 1]?.shot.kind === 'arc'; }; // the shot before it plays on meanwhile
+  let draw = 0; for (let n = 1; n < 60 && !draw; n++) { const a = campus({ draw: n }); a.cinema.start({ programme: 'evening' }); await a.micro(); if (a.cinema.rows.some((r, i) => i && r.shot.kind === 'arc')) draw = n; a.cinema.stop(); }
+  assert.ok(draw, 'no film of these makes a shot');
   for (let n = 0; n < 12; n++) {
     let left = n;
     await stopped({ ...users[0], draw }, 'evening', a => a.cinema.phase === 'playing' && a.world.warmed > 0 && ahead(a) && left-- === 0);
