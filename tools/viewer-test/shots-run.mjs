@@ -156,14 +156,15 @@ async function timeBuilds(browser, job) {
     for (let attempt = 1, left = poses; left.length; attempt++) {
       const open = [];
       try {
-        for (const build of job.builds) open.push(Object.assign(await openGroup(browser, job, build, build.groups[n], Date.now()), { build }));
+        for (const build of job.builds) open.push(Object.assign(await openGroup(browser, job, build, build.groups[n], Date.now()).catch(e => { throw Object.assign(e, { build }); }), { build }));
         for (const pose of [...left]) {
           const time = timeOf(pose);
           for (const { page, build } of open) { await step(`${build.label} ${pose.name}: settling the view to time it`); await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs }); }
           await timePose(open, job, pose);
           left = left.slice(1); attempt = 1; // the next pose has a relaunch of its own
         }
-      } catch (e) { // a renderer that died gets one fresh pair of pages, as in shootBuild
+      } catch (e) { // a renderer that died gets one fresh pair of pages, as in shootBuild; `problems`: of a page that did not open
+        if (e.problems?.length) await send({ problems: e.problems.map(p => `${e.build?.label || 'page'}: ${p}`), fatal: e.build?.fatal });
         if (attempt > 1 || !(e.crashed || /Target crashed/.test(e.message) || open.some(g => g.crashed))) throw e;
         relaunches++; await log(`renderer relaunch ${relaunches}: timing ${left[0].name}: ${CRASH_HINT}; timing it again on fresh pages`);
       } finally {
