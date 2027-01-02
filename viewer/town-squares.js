@@ -13,7 +13,9 @@ export function createSquares(list, covers, now = () => performance.now()) {
   const over = (x, z) => list.filter(s => !s.wide && covers(s, x, z)).map(s => all.get(s)), ready = s => s.state === 'ready';
   return {
     isReady: (x, z) => over(x, z).every(ready), isLoaded: (x, z) => over(x, z).every(s => ready(s) || s.fails >= SETTLE_FAILS),
-    prioritize(x, z) { const out = over(x, z).filter(s => !ready(s)); if (!out.length) return; asks++; for (const s of out) s.asked = asks; wake(); },
+    prioritize(x, z) { this.inTurn([[x, z]]); },
+    /** The same for many spots [x, z], the first of them first. They are all asked for before the first line takes one, so the last ones do not fill the lines. */
+    inTurn(spots) { let any = false; for (const [x, z] of [...spots].reverse()) { const out = over(x, z).filter(s => !ready(s)); if (!out.length) continue; any = true; asks++; for (const s of out) s.asked = asks; } if (any) wake(); },
     /** `f` runs at each ask by name. */
     onAsk(f) { wake = f; },
     /** The next square to bring for a visitor at `eye`, which is 'loading' from now on: first one that someone waits for, the last ask before the others, then the nearest within `reach` metres. Null when none is due. */
