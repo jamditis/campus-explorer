@@ -12,7 +12,7 @@ const FAST_WALK = 8; // m/s, faster than a run: a place this far away cannot be 
 export async function createFinds(app) {
   const json = await bring(() => fetchJson('./viewer/finds.json')), finds = parseFinds(json);
   const moments = createMoments(app);
-  createArt(app, json.art);
+  const art = createArt(app, json.art);
   let here = null, nextAt = 0, endMoment = () => {};
 
   function check() {
@@ -36,5 +36,5 @@ export async function createFinds(app) {
   app.on('cinema', ({ running }) => { if (running && here) leave(); });
   check(); // a walk that began while this module loaded (a shared walk link) may already stand at a place
 
-  return { get finds() { return finds; }, get here() { return here?.id ?? null; } };
+  return { art, get finds() { return finds; }, get here() { return here?.id ?? null; } };
 }

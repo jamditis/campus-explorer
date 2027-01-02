@@ -164,7 +164,8 @@ test('the start card has two small pictures and no other', () => {
 });
 test('every page a tool opens holds the campus still in time, so no check depends on the hour or asks for the weather, and tells of a shader that fails', () => {
   const tools = new URL('../tools/', import.meta.url), files = readdirSync(tools, { recursive: true }).filter(f => f.endsWith('.mjs') && !f.includes('node_modules'));
-  const opens = files.flatMap(f => [...readFileSync(new URL(f, tools), 'utf8').matchAll(/\bpage\.goto\(.*/g)].map(m => [f, m[0]]));
+  // phonestart.mjs measures the live start as a visitor has it: `live=0` has no start card, and `shaders=1` makes the page wait for the graphics chip. It sets its own hour
+  const opens = files.filter(f => f !== 'viewer-test/phonestart.mjs').flatMap(f => [...readFileSync(new URL(f, tools), 'utf8').matchAll(/\bpage\.goto\(.*/g)].map(m => [f, m[0]]));
   assert.ok(opens.length >= 7, `${opens.length} found`); for (const [f, line] of opens) assert.match(line, /\bstill\(/, `${f}: ${line}`);
   assert.equal(still('http://x/?a=1#v=1'), 'http://x/?a=1&live=0&shaders=1#v=1'); assert.equal(still('http://x/?live=1'), 'http://x/?live=1&shaders=1');
 });
