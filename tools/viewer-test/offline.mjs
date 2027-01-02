@@ -85,8 +85,9 @@ const cacheState = page => page.evaluate(async () => {
   const names = await caches.keys(), state = {};
   for (const n of names) {
     const c = await caches.open(n), keys = await c.keys();
-    let bytes = 0; for (const k of keys) bytes += Number((await c.match(k))?.headers.get('x-bytes')) || 0;
-    state[n] = { files: keys.length, bytes };
+    let bytes = 0, campus = 0; // campus: what counts against the page's budget
+    for (const k of keys) { const b = Number((await c.match(k))?.headers.get('x-bytes')) || 0; bytes += b; if (k.url.includes('/models/main/')) campus += b; }
+    state[n] = { files: keys.length, bytes, campus };
   }
   return state;
 });
@@ -121,7 +122,7 @@ try {
   const shell = JSON.parse(swSource.match(/^const SHELL = (.*);$/m)[1]);
   assert.equal(visit[`shell-${build}`]?.files, Object.keys(shell).length, 'the whole shell is stored');
   assert.ok(visit.models?.files > 0, 'model files are stored');
-  assert.ok(visit.models.bytes <= MODEL_BUDGET.lite, 'the lite budget holds');
+  assert.ok(visit.models.campus <= MODEL_BUDGET.lite, 'the lite budget holds');
 
   await context.setOffline(true);
   await page.reload();
@@ -142,24 +143,24 @@ try {
     if (JSON.stringify(now) === JSON.stringify(before)) break;
     before = now;
   }
-  const target = Math.floor(visit.models.bytes / 2);
+  const target = Math.floor(visit.models.campus / 2);
   await page.evaluate(b => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes: b }), target);
-  await poll(async () => (await cacheState(page)).models.bytes <= target, 60);
+  await poll(async () => (await cacheState(page)).models.campus <= target, 60);
   const after = await cacheState(page);
-  assert.ok(after.models.bytes <= target, `models ${after.models.bytes} bytes over the ${target} budget`);
+  assert.ok(after.models.campus <= target, `models ${after.models.campus} bytes over the ${target} budget`);
   const kept = new Set(await page.evaluate(async () => (await (await caches.open('models')).keys()).map(r => r.url)));
-  const order = Object.entries(before).sort((a, b) => a[1][1] - b[1][1]).map(([u]) => u);
+  const order = Object.entries(before).filter(([u]) => u.includes('/models/main/')).sort((a, b) => a[1][1] - b[1][1]).map(([u]) => u);
   const dropped = order.filter(u => !kept.has(u)), keptOrdered = order.filter(u => kept.has(u));
   if (dropped.length && keptOrdered.length) assert.ok(before[dropped.at(-1)][1] <= before[keptOrdered[0]][1], 'a newer file was dropped before an older one');
-  say(`budget ${target}: ${after.models.files} files, ${after.models.bytes} bytes kept, ${dropped.length} oldest dropped`);
+  say(`budget ${target}: ${after.models.files} files, ${after.models.campus} bytes of the campus kept, ${dropped.length} oldest dropped`);
   await page.evaluate(bytes => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes }), MODEL_BUDGET.lite);
 
   // 4. the manifest: a server error gives the stored copy; a changed one (a new export) drops the stored model files
   // whose names stay across exports, and keeps the content-hash ones
   const fetchManifest = () => page.evaluate(() => fetch('./models/main/manifest.json', { cache: 'no-cache' }).then(r => r.status));
   const storedKinds = () => page.evaluate(async () => {
-    const keys = (await (await caches.open('models')).keys()).map(r => new URL(r.url).pathname);
-    const hashed = keys.filter(k => /\/models\/main\/(tex|geo)\//.test(k)).length;
+    const keys = (await (await caches.open('models')).keys()).map(r => r.url);
+    const hashed = keys.filter(k => /\/models\/main\/(tex|geo)\/|\?v=/.test(k)).length;
     return { hashed, named: keys.length - hashed };
   });
   edit.manifestStatus = 503;

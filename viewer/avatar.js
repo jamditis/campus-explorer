@@ -38,8 +38,13 @@ export function createAvatar(app, group) {
     g.setIndex(new THREE.BufferAttribute(index, 1)); g.setDrawRange(0, whole); few.removeFromParent(); few.material.dispose();
     mesh.onBeforeShadow = () => g.setDrawRange(whole, less); mesh.onAfterShadow = () => g.setDrawRange(0, whole);
   }
+  let coming = null; // { id, done }: the body on its way, so that a second ask for it loads nothing
   /** The character `id` (avatar-math.js) in place of the one that is there, which stays until the new one is in. */
-  async function wear(id) {
+  function wear(id) {
+    if (coming?.id === id) return coming.done;
+    const done = bring(id).finally(() => { if (coming?.done === done) coming = null; }); coming = { id, done }; return done;
+  }
+  async function bring(id) {
     const my = ++asked; if (body?.id === id) return;
     const got = await fetch(`./models/walkers/${id}.glb`); if (!got.ok) throw new Error(`walkers/${id}.glb: ${got.status}`);
     const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (my !== asked) return;

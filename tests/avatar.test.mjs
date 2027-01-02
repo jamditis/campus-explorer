@@ -78,7 +78,9 @@ test('the camera comes in fast but never at a stroke, goes out gently, and a bod
 test('a file that fails leaves the one that is there, and the next try puts the new one in its place', async () => {
   const { avatar, group } = await stand(), meshes = () => { const l = []; group.traverse(o => { if (o.isMesh) l.push(o); }); return l; }, was = meshes()[0], real = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false, status: 503 }); await assert.rejects(avatar.wear('screech'), /503/); globalThis.fetch = real; assert.deepEqual(meshes(), [was]);
-  await avatar.wear('screech'); assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
+  let asks = 0; globalThis.fetch = (...a) => { asks++; return real(...a); };
+  await Promise.all([avatar.wear('screech'), avatar.wear('screech')]); globalThis.fetch = real; assert.equal(asks, 1, 'the press and the change of the view ask for the same one');
+  assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
 });
 
 test("Screech's foot stands still too, with no knees, and on a stair they stand between their feet", async () => {

@@ -91,3 +91,8 @@ test('shut in, and the way to look', () => {
   const wall = glance(on(t => (Math.tan(t) * 3 < -4 ? 40 : 3 / Math.cos(t)))); assert.ok(wall.front && wall.turn === 0.8 && wall.clear < 5, JSON.stringify(wall));
   assert.equal(Math.abs(glance(on(t => 3 / Math.cos(t)), 3.3).turn), 0.5); assert.ok(!glance(t => [4, 4, Math.abs(t) > 0.3 ? 20 : 4]).turn, 'the edge of a house with the street beside it is no longer its front');
 });
+
+test('a spot on the map with nothing to stand on is told', async () => {
+  const { landing, app } = start(), told = []; app.toast = text => told.push(text); app.player.teleport = async () => false;
+  assert.equal(await landing.go(5, 5), false); assert.deepEqual(told, ['Nothing to stand on there']);
+});

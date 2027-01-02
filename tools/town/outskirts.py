@@ -1,5 +1,5 @@
 """The city round downtown (far.py's plan) as faces: ground, main streets, parks and river in one
-net, and plain bodies for the buildings, the taller ones with a dark band for each row of windows.
+net, and plain bodies for the buildings, whose walls get their windows from the viewer.
 Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no building its own."""
 
 import math
@@ -21,6 +21,8 @@ MATS = {
     "green": ("grass", "far_green", "#5f7a43"),
     "town": ("", "far_town", "#7d786f"),
 }
+# the viewer draws the windows of these walls in their shader (viewer/house-windows.js)
+WALL, HALL = ("farwall", "house_far"), 1500  # m2: a low building over this has no rows of windows
 WALLS = ["#8a5f50", "#7d5548", "#93705a", "#a08a74", "#a39d90", "#8e8a82", "#b0a893", "#6f5a50"]
 ROOFS = ["#6d6b68", "#58585a", "#7f7c76", "#4c4d50"]
 BLEND, SINK = 160.0, 0.35
@@ -246,24 +248,11 @@ def homes(m, ring, foot, eaves, wall, roof):
     m.poly([(*b, eaves), (*c, eaves), e], wall)
 
 
-def panes(m, ring, z, eaves):
-    """The windows of a house beside the plan, two rows of them, of the town's glass: some of
-    them have light at night."""
-    floors = max(1, min(round((eaves - z) / 2.9), int((eaves - z) / 2.45)))  # the top row fits
-    high = (eaves - z) / floors
-    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
-        d = math.hypot(bx - ax, by - ay)
-        n = int(d / 3.2)
-        if not n:
-            continue
-        ux, uy = (bx - ax) / d, (by - ay) / d
-        for k in range(floors):
-            for j in range(n):
-                s = d * (j + 0.5) / n
-                a, b = ((ax + ux * q + uy * 0.05, ay + uy * q - ux * 0.05)
-                        for q in (s - 0.45, s + 0.45))  # fmt: skip
-                lo, hi = z + high * k + 1.0, z + high * k + 2.4
-                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("glass", "window", "#2b3640"))
+def wall_of(area, tall, tone):
+    """The material of a building's walls: with windows from the viewer, or plain for a hall of
+    work or of goods and for a shed."""
+    plain = area > HALL and tall < 9 or tall < 2.5
+    return (*(("", "wall_far") if plain else WALL), tone)
 
 
 def garden(rows, blocked, land, inner):
@@ -328,24 +317,16 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         n += 1
         foot = min(land.z(*q) for q in ring) - 0.5
         top = land.z(c.x, c.y) + tall
-        wall = ("", "wall_far", walls[(i * 7 + i // 5) % len(walls)])
-        roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
         close = core.distance(Point(c)) < own.get("near", 0)  # one sees them from the town's edge
-        if close:
-            pale = own["pale"]
-            wall = ("", "wall_far", pale[(i * 7 + i // 5) % len(pale)])
+        tones = own["pale"] if close else walls
+        wall = wall_of(poly.area, tall, tones[(i * 7 + i // 5) % len(tones)])
+        roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
         if own and len(ring) == 4 and poly.area < 420:
             homes(m, ring, foot, top - 1.5, wall, roof)
-            if close:
-                panes(m, ring, land.z(c.x, c.y), top - 1.5)
             near.append((c.x, c.y))
             continue
         m.prism(ring, foot, top, wall, False, False)
         m.poly([(*q, top) for q in ring], roof)
-        if tall > 13:
-            bands(m, ring, land.z(c.x, c.y), tall)
-        elif close:  # a shop or a workshop beside a street that one can walk
-            panes(m, ring, land.z(c.x, c.y), top)
     m.cell = old
     shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
     shut += [o.footprint(23) for o in more]
@@ -353,18 +334,3 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
     trees = garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
     return n, trees, [row for o in more for row in o.shrubs(land.z)]
 
-
-def bands(m, ring, z, tall):
-    """The rows of windows of a tall far building: one dark strip for each floor and wall."""
-    floors = round(tall / 3.6)
-    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
-        d = math.hypot(bx - ax, by - ay)
-        if d < 8:
-            continue
-        ux, uy = (bx - ax) / d, (by - ay) / d
-        nx, ny = uy * 0.2, -ux * 0.2
-        a, b = (ax + ux * 1.5 + nx, ay + uy * 1.5 + ny), (bx - ux * 1.5 + nx, by - uy * 1.5 + ny)
-        for k in range(floors):
-            low = z + tall * (k + 0.32) / floors
-            high = low + tall * 0.38 / floors
-            m.poly([(*a, low), (*b, low), (*b, high), (*a, high)], ("", "trim_far", "#4b5157"))
