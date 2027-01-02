@@ -12,6 +12,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). `square` (metres): the side of the squares of the map that get a file each. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls. `gone`: `{id: what is there}`, outlines where somebody saw no building. `sheds`: `{id: [x, y, width, depth, degrees, eaves, rise, kind]}`, small buildings that the scan has no roof for, measured on the aerial; `kind` a roof of `roofs.py` |
 | `plan.json` | Written by `plan.py` from the evidence |
+| `grades.json` | Written by `grades.py` from the scan (optional): the levels of the streets, every four metres at five places across |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional). A body of it that a module of `hand/` covers stays out |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
 | `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
@@ -40,6 +41,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `dips.py` | Where the curb goes down: before drives and at crossings; the plates and covers on the drawn ground; the joints of the walks |
 | `treebeds.py` | Trees that the survey has in the paving: to the lawn beside it, or into a bed of soil at the curb with 1.2 m left to walk |
 | `ages.py` | Lists the buildings whose newest picture is of a year or before, for a check against newer ones |
+| `grades.py` | The level of each street and its walks, measured on the scan's bare ground (needs the evidence folder). The plan's net of ten metres is too coarse for a street beside a bank. `Plan.z` takes the street's level on its paving and the net's away from it |
 | `brook.py` | A brook between its walls, measured on the scan (`python tools/town/brook.py PLACE EV` prints the runs for the place's `water.json`), its footbridges (`footbridges`: the map's path over the water; the form is a guess), and swimming pools |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |

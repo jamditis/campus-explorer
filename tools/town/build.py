@@ -29,6 +29,7 @@ import driveways
 import facade
 import fronts
 import frontwalks
+import grades
 import houses
 import letters
 import looks
@@ -86,6 +87,7 @@ class Plan:
         if hasattr(own, "streetscape"):
             paving.apart(data["white"])
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
+        self.grades = None  # and the streets' own levels
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
         self.homes = []  # (id, the front wall's ends, its door) of each house (buildings)
@@ -97,15 +99,24 @@ class Plan:
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
 
+        if rows := getattr(own, "GRADES", None):
+            paved = unary_union([self.shape(k) for k in ("road", "white", "yellow", "pave")])
+            self.grades = grades.Grades(rows, paved, self.coarse, data["box"])
+
     def z(self, x, y):
+        z = self.coarse(x, y)
+        z = self.grades(x, y, z) if self.grades else z
+        return self.level(x, y, z) if self.level else z
+
+    def coarse(self, x, y):
+        """The height in the plan's net."""
         g, s = self.d["ground"], self.d["step"]
         u = min(max((x - self.x0) / s, 0), len(g[0]) - 1.001)
         v = min(max((y - self.y0) / s, 0), len(g) - 1.001)
         i, j = int(u), int(v)
         a, b = u - i, v - j
         low = g[j][i] * (1 - a) + g[j][i + 1] * a
-        z = low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
-        return self.level(x, y, z) if self.level else z
+        return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
 
     def top(self, x, y):
         """The height of the walks and lawns: `z`, and lower where the kerb goes down."""
