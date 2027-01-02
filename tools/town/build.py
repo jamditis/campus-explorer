@@ -228,6 +228,10 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
     the rest; `square`: the side of the squares that get a file each; `laid`: {(kind, colour): the
     walks to doors that are of it}, where a look says so."""
     paving.fill(d, p.window.difference(unary_union([*d.values(), holes, hidden])))
+    if p.gates:  # what the fill laid as lawn right before a way in for cars
+        hard = unary_union([d[k] for k in ("road", "pave", "yard", "lot")])
+        sills = strips.sills(p.gates, hard, d["lawn"])
+        d["yard"], d["lawn"] = d["yard"] | sills, d["lawn"].difference(sills)
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
