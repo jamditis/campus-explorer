@@ -1,9 +1,11 @@
-"""The land round a place that the campus's own far land leaves open, as a net of heights.
+"""The land that the campus's own far land leaves open, as a net of heights.
 
 The model's far land (models/main/context.glb, BD_farfield_3DEP_ortho) was made for the eye on the
-campus: it ends 1.4 km west and 3.3 km north of it, and has a hole where the campus stands. From a
-place south of the campus that is a hole in the ground and an edge in the sky. This net lies under
-it and goes on to 29 km: 300 m wide near the place and the campus, 2 km wide far out.
+ground of the campus: it ends 1.4 km west and 3.3 km north of it, and has a hole where the campus
+stands. From the air that is an edge in the sky, and from a place south of the campus a hole in the
+ground too. This net lies under it and goes on so far that the haze has hidden all land before the
+net ends (29 km, viewer/haze-math.js HAZE_END), from wherever a visitor flies over either place:
+300 m wide near both places, 600 m over the hills round Paterson, 2 km wide far out.
 
 usage: python tools/town/horizon.py OUT.json HEIGHTS.tif        (fetches HEIGHTS.tif once)
 
@@ -20,21 +22,27 @@ from pathlib import Path
 DEM = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
 E0, N0, FT = 575880.0, 738340.0, 3937 / 1200  # the campus's frame in the state's (plan.py)
 DROP = 6.83e-8  # m per m2
-FINE, WIDE = 300, 2000  # metres between two heights
-X = (-26400, -9000, 2400, 28400)  # metres east: from, where the fine part begins and ends, to
-Z = (-19100, -3300, 11100, 35100)  # metres south
+FINE, HILLS, WIDE = 300, 600, 2000  # metres between two heights
+# metres east and south: where the net begins, then up to where with which step. Lines lie at 1950 m
+# on each side, where the campus's own 4 km of ground end (viewer/horizon-math.js SKIRT)
+X = (-32000, (-9000, WIDE), (-1950, FINE), (1950, FINE), (5550, HILLS), (32000, WIDE))
+Z = (-32000, (-12900, WIDE), (-6000, HILLS), (-1950, FINE), (1950, FINE), (11100, FINE),
+     (39000, WIDE))  # fmt: skip
 
 
-def axis(a, b, c, d):
-    n = round((b - a) / WIDE), round((d - c) / WIDE)
-    first = [round(a + (b - a) * i / n[0]) for i in range(n[0])]
-    last = [round(c + (d - c) * (i + 1) / n[1]) for i in range(n[1])]
-    return first + list(range(b, c + 1, FINE)) + last
+def axis(start, *spans):
+    """The lines of the net: each span has steps of one length, as near to the one it asks for as
+    whole steps come."""
+    out = [start]
+    for end, step in spans:
+        a, n = out[-1], max(1, round((end - out[-1]) / step))
+        out += [round(a + (end - a) * (i + 1) / n) for i in range(n)]
+    return out
 
 
 def fetch(path):
     """The heights of the whole box as one picture of numbers, FINE metres to a point."""
-    w, h = round((X[3] - X[0]) / FINE), round((Z[3] - Z[0]) / FINE)
+    w, h = round((X[-1][0] - X[0]) / FINE), round((Z[-1][0] - Z[0]) / FINE)
     west, north = E0 + X[0] * FT, N0 - Z[0] * FT
     box = (west, north - h * FINE * FT, west + w * FINE * FT, north)
     ask = {"bbox": ",".join(f"{v:.1f}" for v in box), "bboxSR": 6527, "imageSR": 6527,
@@ -78,8 +86,8 @@ def main(out, cache):
     if not cache.exists():
         fetch(cache)
     y = net(xs, zs, samples([(x, z) for z in zs for x in xs], cache))
-    about = ("The land round Bloomfield that the far land of the campus leaves open, heights in "
-             "whole metres, rows from the north (tools/town/horizon.py)")  # fmt: skip
+    about = ("The land that the far land of the campus leaves open, heights in whole metres, "
+             "rows from the north (tools/town/horizon.py)")  # fmt: skip
     data = {"about": about, "source": "USGS 3DEP, public domain", "xs": xs, "zs": zs, "y": y}
     Path(out).write_text(json.dumps(data, separators=(",", ":")) + "\n")
 

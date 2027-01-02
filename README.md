@@ -58,7 +58,6 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **The campus as it is now.** It opens at the time and in the weather it is in Montclair: after dark with the lamps and windows lit, in rain when it rains. The weather is the National Weather Service's newest report from the airport in Caldwell, 4 miles away.
 - **Real sunlight.** Pick a date and time: the sun sits where it really is over the campus. After dark every lamp lights its walk and the windows are lit room by room.
 - **Weather to choose.** Clear, cloudy, overcast, rain, storm, snow or fog, each easing into the next: puddles on the lots, snow on the roofs, fog in the valley, a rainbow when rain clears under a low sun.
-- **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The values are taken on the model.
 - **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input) in eight programmes: a clear evening, a rain front, fog that lifts, a day in spring, summer and autumn, a night, and a snowy January day, at the real sunset or sunrise. Long lenses set the campus before Manhattan, a train comes in, the lamps come on; between them flyovers and walks that differ each time. Any input stops it and gives the view back.
 - **Clocks.** The clocks on University Hall's tower and on the tower of the NJ Transit deck show the time of the campus: the real one, or the one you pick.

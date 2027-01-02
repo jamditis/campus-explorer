@@ -1,6 +1,7 @@
 // The small map drawn from lines (viewer/map-campus.json, map-bloomfield.json): streets, footprints, water, tracks and signs
 // on a round map that turns with the view. What is too small to read at a scale is left out there, not shrunk. Canvas 2D
 // only, no three. hud.js loads it when the map first shows.
+import { NORTH_PX } from './hud-math.js';
 import { roundDistance } from './nav-math.js';
 import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
 
@@ -125,7 +126,7 @@ export function createSmallMap(data) {
     const foot = street ? footLine(ctx, shortStreet(street), W, H, oy + (still ? 0 : 18 * px), px) : null;
     if (foot) held.take([W / 2 - foot.half, foot.y - 8 * px, W / 2 + foot.half, foot.y + 8 * px]);
     { // north, on the rim
-      const c = W / 2, d = c - 9 * px, u = c + Math.sin(view.turn) * d, v = c - Math.cos(view.turn) * d;
+      const c = W / 2, d = c - NORTH_PX * px, u = c + Math.sin(view.turn) * d, v = c - Math.cos(view.turn) * d;
       held.take([u - 8 * px, v - 8 * px, u + 8 * px, v + 8 * px]); ctx.beginPath(); ctx.arc(u, v, 7.5 * px, 0, 7); ctx.fillStyle = C.halo; ctx.fill(); text(ctx, 'N', u, v + 0.5 * px, 10, C, px, 800);
     }
     const list = places.map(p => ({ p, icon: iconOf(p), d: Math.hypot(p.x - at[0], p.z - at[1]), uv: view.to(p.x, p.z) }));

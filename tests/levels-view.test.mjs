@@ -126,6 +126,13 @@ test('for a visitor who asks to walk first, the squares of the start come before
     await world.startIn(); assert.ok(world.levels.in > 0); // later it holds nothing up
   } finally { c.close(); }
 });
+test('once the squares of the start are in, the full tiles ahead of the walker come beside the levels, which are not waited for', async () => {
+  const c = await opening(), g = gate(u => u.includes('levels/')), { app, world, asked } = c; let there = false; app.on('scene:start', () => world.startIn().then(() => { there = true; }));
+  try {
+    await until(() => there && asked.includes('t_1_0.glb')); assert.equal(world.levels.in, 0);
+    g.open(); await until(() => world.viewState().ready && settled(world)); assert.equal(new Set(asked).size, asked.length);
+  } finally { c.close(); }
+});
 test('while a view is held up, or someone waits for tiles by name, the levels out of view leave them the line', async () => {
   const c = await opening(), { app, world, asked } = c, view = gate(u => /1_s_1\.glb/.test(u)), named = gate(u => /\/t_9_/.test(u)); app.covered = true;
   const far = () => asked.filter(f => f.startsWith('levels/') && +f.match(/_(\d+)\.glb/)[1] > 3).length; // 300 m up the view ends in the third square
