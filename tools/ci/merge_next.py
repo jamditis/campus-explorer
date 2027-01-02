@@ -11,7 +11,7 @@ commit that the check names (joinedBaseChecks in internal/njpbs/merge_base.go of
 
 wait: a push, another base, a hold or a label taken off; the label goes. start: the label came;
 looks whether the change can merge, and joins it with main. finish: the tests ended (RESULTS: their
-results, as JSON). tested: on main, the run that built and tested this very commit.
+results, as JSON). tested: on main, the run that built and tested the files of this commit.
 
 The events give PR, ACTION and LABEL; GH_TOKEN is the token of the job (.github/workflows/next.yml,
 pages.yml).
@@ -25,6 +25,7 @@ import sys
 import time
 
 CHECK, MARK, HOLD = "viewer-smoke", "next", "hold:merge"
+WORKFLOW = ".github/workflows/next.yml"
 DOCS = re.compile(r"(docs|notes)/.*\.md|README\.md")
 
 
@@ -55,9 +56,22 @@ def review_of(statuses):
     return bool(last) and all(state == "success" for state in last.values())
 
 
-def site_name(head, main):
-    """The artifact with the site of `head` joined with `main`."""
-    return f"site-{head}-{main}"
+def site_name(head, tree):
+    """The artifact with the site of the files `tree`, which the tests of `head` built."""
+    return f"site-{head}-{tree}"
+
+
+def not_ours(kept, run, head, repo):
+    """Why the site of this artifact is not one that passed the tests of `head`, or None."""
+    faults = {
+        "it is gone": kept["expired"],
+        "it has no digest": not kept.get("digest"),
+        "it is of another head": not kept["workflow_run"]["head_sha"] == run["head_sha"] == head,
+        "another workflow made it": run["path"] != WORKFLOW or run["event"] != "pull_request",
+        "it came from another repository": (run["head_repository"] or {}).get("full_name") != repo,
+        "its tests did not pass": run["conclusion"] != "success",
+    }
+    return next((why for why, fault in faults.items() if fault), None)
 
 
 def labels_of(pr):
@@ -143,19 +157,16 @@ class Next:
             self.refuse({**pr, "labels": []}, "It waits for its turn")
 
     def join(self, number, tip):
-        """The commit that joins the pull request with main. GitHub makes it when somebody
-        asks for the pull request; `mergeable` is null until then."""
+        """The commit that joins the pull request with main, and its tree. GitHub makes it when
+        somebody asks for the pull request; `mergeable` is null until then."""
         for _ in range(30):
             pr = self.gh.call(f"pulls/{number}")
             if pr["mergeable"] is False:
                 return None
             if pr["mergeable"] and pr["merge_commit_sha"]:
-                parents = [
-                    p["sha"]
-                    for p in self.gh.call(f"git/commits/{pr['merge_commit_sha']}")["parents"]
-                ]
-                if parents == [tip, pr["head"]["sha"]]:
-                    return pr["merge_commit_sha"]
+                made = self.gh.call(f"git/commits/{pr['merge_commit_sha']}")
+                if [p["sha"] for p in made["parents"]] == [tip, pr["head"]["sha"]]:
+                    return pr["merge_commit_sha"], made["tree"]["sha"]
             self.sleep(2)
         raise TimeoutError("GitHub gave no join of this pull request with main")
 
@@ -165,12 +176,13 @@ class Next:
         head = pr["head"]["sha"]
         why = refusal(pr, review_of(self.gh.call(f"commits/{head}/statuses?per_page=100")))
         tip = self.main_tip()
-        join = None if why else self.join(number, tip)
-        if not join:
+        made = None if why else self.join(number, tip)
+        if not made:
             self.refuse(pr, why or "It does not join with main without a conflict")
             return None
         self.write(head, "The tests run", status="in_progress", main=tip)
-        return {"join": join, "main": tip, "head": head, "site": site_name(head, tip)}
+        join, tree = made
+        return {"join": join, "main": tip, "head": head, "site": site_name(head, tree)}
 
     def finish(self, number, head, main, results):
         pr = self.gh.call(f"pulls/{number}")
@@ -189,16 +201,21 @@ class Next:
             self.write(head, "Every test passed", conclusion="success", main=main)
 
     def tested(self, commit):
-        """The run that kept the site of this commit of main, or None: a pull request joined with
-        the main before it is the same files, when nothing else came in between."""
+        """The run that kept the site of this commit of main, or None: the tests of the pull
+        request that became this commit built the same tree."""
+        why = "no pull request became this commit"
         for pr in self.gh.call(f"commits/{commit}/pulls"):
             if pr["merge_commit_sha"] != commit:
                 continue
-            before = self.gh.call(f"git/commits/{commit}")["parents"][0]["sha"]
-            name = site_name(pr["head"]["sha"], before)
+            head = pr["head"]["sha"]
+            name = site_name(head, self.gh.call(f"git/commits/{commit}")["tree"]["sha"])
+            why = f"no artifact {name}"
             for kept in self.gh.call(f"actions/artifacts?name={name}&per_page=100")["artifacts"]:
-                if not kept["expired"] and kept["workflow_run"]["head_sha"] == pr["head"]["sha"]:
-                    return {"run": kept["workflow_run"]["id"], "site": name}
+                run = self.gh.call(f"actions/runs/{kept['workflow_run']['id']}")
+                why = not_ours(kept, run, head, self.gh.repo)
+                if not why:
+                    return {"run": run["id"], "site": name}
+        print(f"The site is built here: {why}")
         return None
 
 

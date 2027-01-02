@@ -235,7 +235,7 @@ Things that cost time before:
 - The checks on GitHub have numpy and Pillow only: a test that needs scipy or shapely must skip without them.
 - The kernel stops browsers when the memory is full: one browser at a time on 16 GB.
 - After the first draw nothing may read a tile's `texture.image` or set `needsUpdate` on it.
-- GitHub keeps the built site of a pull request that passed its tests for three days (artifact `site-<head>-<main>` of the `next` workflow): faster than building it.
+- GitHub keeps the built site of a pull request that passed its tests for three days (artifact `site-<head>-<tree>` of the `next` workflow): faster than building it.
 
 ## Known small faults
 

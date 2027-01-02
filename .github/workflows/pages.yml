@@ -1,7 +1,7 @@
 name: site
-# Publishes each commit of main at Cloudflare (redhawk.world). The site that the pull request's tests kept (next.yml) goes out as it is when
-# main had not moved since; else it is built here from the committed files (tools/web-export/site.sh: detail levels, shared images and
-# geometry, tree lists, manifest).
+# Publishes each commit of main at Cloudflare (redhawk.world). When the pull request's tests (next.yml) passed on the same files, the site
+# that they kept goes out as it is (tools/ci/merge_next.py tested); else it is built here from the committed files (tools/web-export/site.sh:
+# detail levels, shared images and geometry, tree lists, manifest).
 
 on:
   push:

@@ -9,13 +9,23 @@ sys.path.insert(0, str(ROOT / "tools" / "ci"))
 
 import merge_next as mn  # noqa: E402
 
-HEAD, TIP, LATER, JOIN = "a" * 40, "b" * 40, "c" * 40, "d" * 40
+HEAD, TIP, LATER, JOIN, TREE = (c * 40 for c in "abcde")
+REPO = "someone/campus"
 GREEN = {name: {"result": "success"} for name in ("mark", "quick", "site")}
 
 KEPT = {
-    "name": f"site-{HEAD}-{TIP}",
+    "name": f"site-{HEAD}-{TREE}",
     "expired": False,
+    "digest": "sha256:1",
     "workflow_run": {"id": 5, "head_sha": HEAD},
+}
+RUN = {
+    "id": 5,
+    "head_sha": HEAD,
+    "path": ".github/workflows/next.yml",
+    "event": "pull_request",
+    "head_repository": {"full_name": REPO},
+    "conclusion": "success",
 }
 
 
@@ -38,7 +48,7 @@ class GitHub:
 
     def __init__(self, *pulls, tip=TIP, reviews=(("cross-review/claude", "success"),)):
         self.pulls, self.tip, self.reviews = {p["number"]: p for p in pulls}, tip, reviews
-        self.checks, self.kept = [], []
+        self.checks, self.kept, self.run, self.tree, self.repo = [], [], RUN, TREE, REPO
         self.changes = {HEAD: ["app.js", "README.md"]}
         self.parents = lambda: [self.tip, HEAD]
 
@@ -65,11 +75,13 @@ class GitHub:
         elif part[:2] == ["git", "ref"]:
             return {"object": {"sha": self.tip}}
         elif part[:2] == ["git", "commits"]:
-            return {"parents": [{"sha": s} for s in self.parents()]}
+            return {"parents": [{"sha": s} for s in self.parents()], "tree": {"sha": self.tree}}
         elif part[0] == "commits" and part[-1] == "pulls":
             return list(self.pulls.values())
         elif part[:2] == ["actions", "artifacts"]:
             return {"artifacts": [k for k in self.kept if f"name={k['name']}&" in path]}
+        elif part[:3] == ["actions", "runs", "5"]:
+            return self.run
         else:
             raise AssertionError(path)
         return None
@@ -107,7 +119,7 @@ class Turn(unittest.TestCase):
         gh = GitHub(pull())
         self.assertEqual(
             work(gh).start(1),
-            {"join": JOIN, "main": TIP, "head": HEAD, "site": f"site-{HEAD}-{TIP}"},
+            {"join": JOIN, "main": TIP, "head": HEAD, "site": f"site-{HEAD}-{TREE}"},
         )
         self.assertEqual(gh.last["status"], "in_progress")
         self.assertIn(HEAD, gh.last["output"]["summary"])
@@ -179,23 +191,36 @@ class Result(unittest.TestCase):
 
 
 class Tested(unittest.TestCase):
-    """The site of a merged change is the one that its tests kept, when main had not moved."""
+    """A merged change goes out as the site that its tests kept, if they built the same files."""
 
-    def found(self, **more):
-        merged = pull(state="closed", merge_commit_sha=LATER)
-        gh = GitHub(merged)
-        gh.parents = lambda: [TIP]
-        gh.kept = [{**KEPT, **more}]
+    def found(self, kept=None, run=None, **more):
+        gh = GitHub(pull(state="closed", merge_commit_sha=LATER))
+        gh.kept, gh.run = [{**KEPT, **(kept or {})}], {**RUN, **(run or {})}
+        for name, value in more.items():
+            setattr(gh, name, value)
         return work(gh).tested(LATER)
 
     def test_the_same_files(self):
-        self.assertEqual(self.found(), {"run": 5, "site": f"site-{HEAD}-{TIP}"})
+        self.assertEqual(self.found(), {"run": 5, "site": f"site-{HEAD}-{TREE}"})
 
     def test_what_does_not_count(self):
-        self.assertIsNone(self.found(name=f"site-{HEAD}-{JOIN}"), "main moved in between")
-        self.assertIsNone(self.found(expired=True), "it is gone")
-        other = {"id": 5, "head_sha": JOIN}
-        self.assertIsNone(self.found(workflow_run=other), "another change kept it")
+        self.assertIsNone(self.found(tree=JOIN), "main moved in between, so the files differ")
+        for kept in (
+            {"expired": True},
+            {"digest": None},
+            {"workflow_run": {"id": 5, "head_sha": JOIN}},
+        ):
+            self.assertIsNone(self.found(kept=kept), kept)
+        for run in (
+            {"conclusion": "failure"},
+            {"conclusion": None},
+            {"event": "workflow_dispatch"},
+            {"path": ".github/workflows/other.yml"},
+            {"head_sha": JOIN},
+            {"head_repository": {"full_name": "other/campus"}},
+            {"head_repository": None},
+        ):
+            self.assertIsNone(self.found(run=run), run)
         gh = GitHub(pull(state="closed"))
         self.assertIsNone(work(gh).tested(LATER), "no pull request made this commit")
 
