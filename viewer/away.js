@@ -8,7 +8,7 @@ import { stillGroup, freeze } from './still.js';
 import { createMaterialShare, freeMaterials, shareMaterials } from './texshare.js';
 
 // what stays in the scene while the campus is hidden (three's Sky says isSky, its type is 'Mesh'); the trees (trees.js) show those of the place that is shown
-const KEEP = o => o.isLight || o.isSky || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|grass_tufts|lamp_glow)/.test(o.name || '');
+const KEEP = o => o.isLight || o.isSky || /^(horizon|night_sky|avatar|wx_|tree_impostors|grown_|far_trees|grass_tufts|lamp_glow)/.test(o.name || '');
 const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
@@ -26,11 +26,11 @@ export function createAway(app, { trees, props }) {
   }
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for the button of the place and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land; `squares`: which of it is in (town-squares.js). */
-  async function enter({ id, bounds, land, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, stand = null }, list) {
+  async function enter({ id, bounds, usual, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, land = null, net = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, land: app.land };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
-    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares });
-    app.away = id; app.land = land; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
+    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares, land, net });
+    app.away = id; app.land = usual; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
