@@ -215,13 +215,19 @@ html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 /* a visit by day with no shared view: the still as it is; the overlay cross-fades into the live view, which is the same picture */
 html.poster #load{transition:opacity 1s ease,visibility 0s 1s}
 html.poster #load::before{inset:0;filter:none}
+/* the picture that was chosen on the start card stands behind the bar */
+html[data-chosen=walk] #load::before{background-image:url(viewer/place-montclair.webp)}
+html[data-chosen=bloomfield] #load::before{background-image:url(viewer/place-bloomfield.webp)}
 /* the start card over the still, sharp or blurred, and a small progress line at the top. A choice on the card ends this look (viewer/ui.js) */
 html.start #load{place-items:start center}
 html.start :is(.load-mark,.load-title){display:none}
 html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.start #load-text{font-size:12px}
 html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
+html.start #load:not(.failed):has(~#welcome:not([hidden])) .load-body{visibility:hidden} /* nothing loads for the visitor until they choose */
 html.start #welcome{z-index:60;animation-delay:calc(.25s - var(--load-ran,0ms))}
+html.start:has(#welcome:not([hidden])) #menu-call{z-index:60} /* it closes the card from the first paint */
+html.start #load:has(~#welcome:not([hidden])) .load-credit{top:calc(10px + env(safe-area-inset-top));bottom:auto} /* not behind that button */
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease calc(1s - var(--load-ran,0ms)) forwards}
@@ -294,7 +300,8 @@ body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;poin
 #credit a{color:inherit}
 /* on a phone over the button of the menu; sideways that button is at the right */
 @media (max-width:700px),(max-height:520px){#credit{right:auto;left:50%;transform:translateX(-50%)}}
-@media (max-width:639px),(max-width:700px) and (min-height:521px){#credit{bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 62px)}}
+/* over the button of the menu, and left of the buttons to jump, rise and sink */
+@media (max-width:639px),(max-width:700px) and (min-height:521px){#credit{left:max(12px,env(safe-area-inset-left));transform:none;bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 70px)}}
 #info{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px);width:min(340px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - 96px - env(safe-area-inset-bottom));overflow:auto;padding:10px 14px 12px;font-size:12px;line-height:1.45;z-index:20;background:linear-gradient(var(--card),var(--card)),#fff}
 .info-head{display:flex;align-items:center;gap:8px}
 .info-head h2{flex:1;margin:0;font-size:14px}
@@ -339,7 +346,7 @@ body.tapped :is(#card-view,#card-stack) button:focus-visible{outline:0}
 @media (max-height:520px) and (orientation:landscape){
   #card-view{grid-template-columns:auto auto;place-content:center;gap:24px;padding:0}
   .card-place{height:calc(100dvh - 24px)}.card-tools{position:static;translate:none;align-self:center}
-  .ticket .ticket-stamp{align-self:center;width:auto;height:auto;margin:0;border:0;transform:none}.ticket-stub>span{font-size:.75rem}#card-near{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .ticket .ticket-stamp{align-self:center;width:auto;height:auto;margin:0;border:0;transform:none}.ticket-stub>span{font-size:.75rem}#card-near{bottom:calc(36px + env(safe-area-inset-bottom))} /* over the credit */
 }
 #info details{margin-top:8px}
 #info summary{cursor:pointer;font-weight:600}
@@ -376,7 +383,7 @@ body.shoot>:not(#viewer){display:none!important}
 @media (prefers-reduced-motion:no-preference){.touch-btn{transition:background-color .1s}}
 
 /* ==== viewer/hud.js ==== */
-/* HUD from viewer/hud.js: scale bar and the small round map at the bottom left, the compass where things come out (.out); the position readout sits in the info panel. */
+/* HUD from viewer/hud.js: scale bar and the small round map at the bottom left (on a phone at the top left), the compass where things come out (.out); the position readout sits in the info panel. */
 .hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .hud[hidden],.hud [hidden]{display:none}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -416,7 +423,7 @@ body.shoot>:not(#viewer){display:none!important}
 @media (max-width:599px),(max-height:520px){
   .hud{flex-direction:column;align-items:flex-start;gap:6px}
   .hud-left{gap:6px}
-  .hud-map{--size:min(130px,50vw - 48px)} /* beside the button of the menu */
+  .hud-map{--size:130px}
   .hud-elev{display:block}
   .hud-elev::before{content:none}
 }
@@ -484,6 +491,19 @@ body.shoot>:not(#viewer){display:none!important}
 @media (max-width:700px),(max-height:520px){
   /* the tour caption needs the full width: the compass and readouts step aside while it is up */
   body:has(.tour-card:not([hidden])) .hud{display:none}
+  /* the small map at the top, under what comes out there: the lower left is the thumb's that walks, and the credit stands over the button of the menu */
+  .hud{top:calc(var(--out-end,12px) + 8px);bottom:auto}.hud-map .hud-map-close{--up:-.7071}
+  body:has(#sky:not([hidden])) :is(.hud,.nav-marker){visibility:hidden}
+}
+@media (max-width:700px) and (min-height:521px){
+  body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
+  body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
+}
+/* a low screen has its cards on the left: the map goes to the other side */
+@media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}
+  /* what a walker can do here stands beside the directions, and the compass waits while the bar for sun and weather is under them */
+  body:has(.nav:not([hidden]),.route-card:not([hidden])) :is(.ride-board,#ride-near,#card-near){left:calc(50% + 139px);max-width:calc(100vw - 490px)}
+  body:has(#sky:not([hidden])):has(.nav:not([hidden]),.route-card:not([hidden])) .hud-compass{display:none}
 }
 
 /* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
@@ -607,7 +627,6 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
    thumbs, the prompts beside a card or a train and the sticks ---- */
 @media (max-width:899px) and (min-height:521px),(max-width:639px){
   #sky{left:0;right:0;margin-inline:auto;width:min(560px,100vw - 16px)}
-  body[data-mode=orbit]:has(.hud-map:not([hidden])) #sky{bottom:max(var(--out-rise,80px),calc(178px + env(safe-area-inset-bottom)))}
   .sky-drawer{height:auto}.sky-drawer [role=group]{grid-template-columns:repeat(4,1fr)}
   #sky-season:not([hidden]){display:grid}.sky-exact input{flex:1}
   .sky-row button{padding:0 8px;gap:5px}

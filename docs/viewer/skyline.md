@@ -142,7 +142,8 @@ slabs, chimneys, the Meadowlands with its stadium and its mall. `models/main/pla
   show when the crowns are bare, and from the air all do (`pastCrowns`). The ground under them glows a little where the land cover
   map has it built up (`FAR_GLOW`, `farGlow` in `farview-math.js`, in the far ground's own shader), and in the town round the
   campus along its streets (`STREET_GLOW`, from the street map). Strengths UNVERIFIED, set by eye beside a night photograph
-  from the campus.
+  from the campus. The light of the street lamps falls on the lowest floors of a wall and not on a roof (one steeper than about
+  45 degrees counts as a wall). On the buildings close by it is weak and low (`skOut`), as the walls of the town beside them have none.
 
 **The far ground's tone.** The far ground has the
 square's tone where they meet and its own from 8 km on (`FAR_RIM`, `farTone`). Almost edge on, one sees less of a plain's ground
