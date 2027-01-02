@@ -693,8 +693,8 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** Whoever stands at the start can run off at once: what lies ahead of them comes beside the levels of the view. */
   function runOff() { if (viewing && !bringStart) { flowing = true; pump(token); } }
-  /** When the loading cover is off the view. Until then the last steps to the walk have the processor alone: levels and farther tiles wait. */
-  const uncovered = () => new Promise(done => { if (!app.covered) { done(); return; } const off = app.on('cover', on => { if (!on) { off(); done(); } }); });
+  /** When the loading cover is off the view, or a walk is given up for a view that needs more. Until then the last steps to the walk have the processor alone: levels and farther tiles wait. */
+  const uncovered = () => new Promise(done => { if (!app.covered) { done(); return; } const offs = [app.on('cover', on => { if (!on) end(); }), app.on('mode', ({ mode }) => { if (mode !== 'walk') end(); })], end = () => { for (const off of offs) off(); done(); }; });
   /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
   async function startIn() {
     if (!bringStart) return;
