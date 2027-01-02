@@ -39,6 +39,7 @@ world.foreseen()                 // -> true when what those views need, but for 
 world.groundFor({ position, target, fov }) // -> a function: whether something stands in all that this camera sees; it asks for the last detail level where nothing does
 world.rest(on)                   // -> while on, nothing of the campus starts to load but what is asked for by name: another place has the line
 world.early(x, z)                // -> a promise: the tiles over (x, z) are fetched and unpacked while another place is shown, for the way back; fails when one does not come
+world.bringHorizon()             // while another place is shown and its own land is in: the files of the far country that both share (viewer/horizon.js) come, if they are missing
 world.stow()                     // on a phone, while another place is shown: what only the campus shows leaves the graphics chip, in steps
 world.unstow(inTurn)             // -> a promise: all of it is there again; inTurn(job) does one piece of the work when its turn comes
 world.near                       // { ring, cap, held, waiting, cut }, or null when every tile stays: metres round the visitor within which the tiles are in full, the most and what
