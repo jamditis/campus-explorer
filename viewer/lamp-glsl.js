@@ -3,11 +3,11 @@
 // UNVERIFIED looks, set by calculation and by eye.
 
 import { LAMP_SHADE } from './footing-glsl.js';
-import { LAMPS_LIT } from './extras.js';
+import { LIT } from './extras.js';
 
 const PARS = n => `#ifdef STANDARD
 #define WET_LAMPS ${n}
-#if ${LAMPS_LIT}
+#if ${LIT}
 uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
 uniform vec3 lampRgb;
 uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground: the lamps in the lower half, the shop windows (shine-math.js) in the upper
@@ -20,7 +20,7 @@ uniform vec4 wetLamps[ 2 * WET_LAMPS ]; // the lights that wet ground mirrors, t
 const WET_SHOP = '3.0'; // how much more of a shop's light wet ground mirrors than its map holds, which is set for dry stone
 const BACK = '0.25'; // the share of the lamps' light that pavement and lawn throw back
 const LIGHT = `
-#if defined( STANDARD ) && defined( RE_Direct ) && ${LAMPS_LIT}
+#if defined( STANDARD ) && defined( RE_Direct ) && ${LIT}
 #ifndef LAMP_FACE // the way a face looks without its relief: a drawn surface (look.js) names it. Leaves and crowns bend their normal on purpose, and keep it
 #define LAMP_FACE geometryNormal
 #endif
