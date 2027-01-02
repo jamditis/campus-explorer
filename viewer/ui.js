@@ -112,15 +112,21 @@ export function createUI(app) {
     app.covered = on; app.emit('cover', on);
     for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
-  function uncover() { if (app.covered) { cover(false); if (boarded) ride?.brake(); app.invalidate(); } } // the train brakes while the first picture is drawn
+  function uncover() { if (app.covered) { cover(false); if (ride?.playing) ride.brake(); app.invalidate(); } } // the train brakes while the first picture is drawn
   // the train (ride-host.js) runs over the loading screen from the choice until the view can be used
-  let ride = null, boarded = false, landed; const there = new Promise(r => { landed = r; }); // boarded: the train is in view; there: the first view has nothing over it
-  async function board() { if (ride && await ride.ready && app.covered) { boarded = true; ride.play(); } }
+  let ride = null, landed; const there = new Promise(r => { landed = r; }); // there: the first view has nothing over it
+  async function board() { if (ride && await ride.ready && app.covered) ride?.play(); }
   function leave() { ride?.end(); ride = null; }
+  /** A train in the light of the place: one that was made for the night, or for another sky, goes while nobody sees it. */
+  function suit() {
+    if (ride?.playing || ride && ride.dark === app.sun.elevation < 0 && Math.abs(ride.cloud - app.weather.state.s.cover) < 0.2) return;
+    leave(); ride = createRide(app, { box: load });
+  }
+  app.on('weather', () => { if (ride && decide) suit(); });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    const clear = boarded && !ride?.calm; if (boarded) { // clear: the train has left nothing over the view
-      load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = false; }
+    const clear = ride?.playing && !ride.calm; if (ride?.playing) { // clear: the train has left nothing over the view
+      load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); }
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
@@ -207,7 +213,7 @@ export function createUI(app) {
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load({ place }); } });
   app.on('scene:error', ({ error }) => {
-    clearInterval(stallTimer); leave(); boarded = false; load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
+    clearInterval(stallTimer); leave(); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   const missed = () => toast('Part of the map did not load. Trying again…');
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) missed(); }); app.on('town:missed', missed);
   $('retry').onclick = () => app.load({ place });
@@ -232,7 +238,7 @@ export function createUI(app) {
     const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Time and weather: ${line}`); sky.classList.toggle('night', app.sun.elevation < 0);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
-  $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); if (ride) { leave(); ride = createRide(app, { box: load }); } $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
+  $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); if (ride) suit(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
@@ -549,7 +555,9 @@ export function createUI(app) {
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       if (start0?.place) app.expectBloomfield();
-      if (start) { ride = createRide(app, { box: load }); if (asked) board(); } // the train gets ready while the visitor chooses
+      if (start) { // the train gets ready while the visitor chooses. It can run already (ride-start.js)
+        ride = window.campusRide ?? null; suit(); if (asked) board();
+      }
       if (decide) ride.ready.then(() => bringAhead(app, { chosen: () => !decide })); // then what both places need
       app.load({ view: start0?.place ? null : start0, place });
     },

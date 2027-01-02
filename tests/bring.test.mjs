@@ -55,7 +55,7 @@ const OWN = {
   'viewer/treecards.js url': 'due, in trees.js', 'trees.js ./viewer/growntrees.js': 'bring, in scenery.js', 'viewer/weather-now.js REPORTS': 'every 10 minutes',
   'viewer/world.js base': 'the queue of the tiles; the manifest: the Retry button',
   'viewer/weather.js ./precip.js': 'the next rain or snow', 'viewer/weather.js ./weather-sound.js': 'the next rain', 'viewer/pictures.js url': 'its own rounds',
-  'viewer/ride-host.js ./ride-loop.js': 'without the train the loading screen stays',
+  'viewer/ride-host.js ./ride-loop.js': 'without the train the loading screen stays', 'viewer/ride-host.js three': 'the same',
 };
 test('every download of the viewer is asked for again after a failure', () => {
   const root = new URL('../', import.meta.url), files = ['app.js', 'look.js', 'trees.js', ...readdirSync(new URL('viewer/', root)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)], seen = new Set(), bare = [];

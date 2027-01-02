@@ -1,6 +1,5 @@
 // The train that a visitor sees while a place loads (ride-loop.js), from the page's side: a canvas over the loading screen that a
 // worker draws on, so that the page's own work does not stop it. Where the browser has no such canvas the page draws it itself.
-import * as THREE from 'three';
 import { createRun } from './ride-run.js';
 
 const STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the pictures of the page in a row that come in time before the doors open on it, and how long that is waited for at most
@@ -13,10 +12,11 @@ export const steady = app => new Promise(done => {
   requestAnimationFrame(look);
 });
 
+/** `app`: for the light of its sun and sky; null while it is not in yet: then the light is that of the loading screen. */
 export function createRide(app, { box }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = document.createElement('canvas');
   canvas.className = 'ride'; canvas.setAttribute('aria-hidden', 'true'); box.append(canvas);
-  const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app.sun.elevation < 0, trees: document.documentElement.dataset.trees ?? 'summer', cloud: app.weather?.state.s.cover ?? 0 };
+  const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app ? app.sun.elevation < 0 : 'dark' in document.documentElement.dataset, trees: document.documentElement.dataset.trees ?? 'summer', cloud: app?.weather?.state.s.cover ?? 0 };
   const waits = new Map(), answer = type => new Promise(done => { waits.set(type, done); }); // type of an answer -> who waits for it
   let send = null, run = null, over = false, lost = false; // lost: the worker had a fault, and nobody waits for it
   const fault = () => { lost = true; for (const go of waits.values()) go(null); };
@@ -30,20 +30,21 @@ export function createRide(app, { box }) {
       worker.postMessage({ type: 'start', canvas: own, light, calm, ...size() }, [own]);
     });
   }
-  async function onPage() { const { createRideLoop } = await import('./ride-loop.js'); run = createRun(await createRideLoop({ THREE, canvas, light, calm, ...size() })); }
+  async function onPage() { const [THREE, { createRideLoop }] = await Promise.all([import('three'), import('./ride-loop.js')]); run = createRun(await createRideLoop({ THREE, canvas, light, calm, ...size() })); }
   /** Resolves to true when it can play, to false when it cannot: then the loading screen stays. */
-  const ready = (canvas.transferControlToOffscreen && typeof Worker === 'function' ? inWorker() : onPage()).then(() => true, e => { console.warn('the train does not play:', e); return false; });
+  let stop; const ended = new Promise(r => { stop = () => r(false); });
+  const ready = Promise.race([ended, (canvas.transferControlToOffscreen && typeof Worker === 'function' ? inWorker() : onPage()).then(() => true, e => { console.warn('the train does not play:', e); return false; })]);
   const resize = () => { const s = size(); send?.('resize', s); run?.resize(s); };
   ready.then(ok => { if (ok && !over) { resize(); addEventListener('resize', resize); } });
   return {
-    ready, calm,
+    ready, calm, dark: light.dark, cloud: light.cloud, playing: false,
     /** The train comes over the loading screen. */
-    play() { if (over) return; send?.('play'); run?.play(); canvas.classList.add('on'); },
+    play() { if (over || this.playing) return; this.playing = true; send?.('play'); run?.play(); canvas.classList.add('on'); },
     /** It brakes, with plain light in its windows, until arrive(). */
     brake() { send?.('brake'); run?.brake(); },
     /** It brakes and its doors open on what lies behind the canvas. */
     async arrive() { if (lost) return; if (send) { const open = answer('arrived'); send('arrive'); await open; } else await run?.arrive(); },
     async stats() { if (run || !send || lost) return run?.stats() ?? null; const s = answer('stats'); send('stats'); return s; },
-    end() { if (over) return; over = true; removeEventListener('resize', resize); send?.('end'); run?.end(); canvas.remove(); },
+    end() { if (over) return; over = true; stop(); removeEventListener('resize', resize); send?.('end'); run?.end(); canvas.remove(); },
   };
 }
