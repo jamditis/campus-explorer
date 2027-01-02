@@ -36,7 +36,9 @@ from shapely.geometry import Polygon
 HERE = Path(__file__).parent
 DROP = 6.83e-8  # metres for each metre of distance squared: the earth's curve less refraction
 NEAR = 10_000.0  # metres: nearer buildings are in the context model (farcut.mjs, FAR_M)
-GROUND = (-1414.0, 23336.0, -17910.0, 3330.0)  # west, east, south, north: the far ground's ends
+GROUND = (-1414.0, 23336.0, -17910.0, 3330.0)  # west, east, south, north: the
+# far ground's ends when the towers were chosen. It reaches 10 km west and north since
+# tools/farview/build_west.py: put that here with the next build of the towers
 ALOFT = 0.0025  # radians: a wider gap between that end and a building's foot shows from the campus
 LOW = 30.0  # metres over the ground: a lower building shows from nowhere
 TOLERANCE = 1.0  # metres: a corner that moves the outline by less goes

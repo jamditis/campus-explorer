@@ -40,7 +40,7 @@ python3 tools/skyline/check.py DATA                      # the 60 highest known 
   that the map draws as the outline of their whole block.
 - **What is in it.** Buildings of 30 m or more that show over the ridges from one of eight places on and over the campus
   (`order.py` draws every face from each), and only the faces that turn to it. So the towers are hollow from behind:
-  see "Flight limit". The model's far ground ends 23.3 km east, 17.9 km south and 3.3 km north of the campus and the city
+  see "Flight limit". The model's far ground ends 23.3 km east, 17.9 km south and 10 km north of the campus (3.3 km when the towers were chosen) and the city
   goes on: what would hang in the air past that end as seen from the campus is left out (`shows`), and the viewer fades
   the rest as the eye rises and a gap opens under it (`grounded`), so from high up the city keeps to its ground.
 - **The sky comes after the solids.** Its box lies at the far end of the depth buffer and writes no depth, and `look.js`

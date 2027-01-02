@@ -269,7 +269,7 @@ of the model's origin.
   curb beside the driveway.
 - Train station: brown smears on the platform (-7, 1200), lawn under it (-6, 1206), a beige block (5, 1190).
 - Pinholes in the phones' far ground (-245 to -230, 918 to 925); a dark flat pointed shape by a house about (-400, 330).
-- The far land ends 6.5 km away in the north-east and 20 to 29 km elsewhere: from above the horizon steps down there.
+- The far land ends 10 km away in the west and north and 18 to 29 km elsewhere: from above the horizon steps down there.
 
 **Buildings**
 - Dining hall: open square in the north wall near (-119, -243); the corner near (-100, -268) stands over the asphalt; no parapet in the south-west.

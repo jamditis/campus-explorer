@@ -164,17 +164,19 @@ test('a tower past the end of the model\'s ground stands on the horizon from the
   for (const high of [130, 600, 2400]) assert.ok(grounded(...empire, high) === 1 && aloft(...empire, high) === 0, 'ground under it');
   assert.ok(whole(...brooklyn, 165) && whole(...brooklyn, 1200) && gone(...brooklyn, 2600), 'Downtown Brooklyn, 1 km past it');
   assert.ok(whole(...narrows, 165) && gone(...narrows, 600), 'the Verrazzano-Narrows Bridge, 11 km past it');
-  assert.ok(gone(...orange, 130), 'to the south-west the ground ends 5 km away');
+  assert.ok(whole(...orange, 165) && gone(...orange, 600), 'Orange to the south-west, 5 km past it');
   for (let high = 100; high < 2400; high += 10) { const step = grounded(...narrows, high) - grounded(...narrows, high + 10); assert.ok(step >= 0 && step < 0.12); }
 });
 
 test('the end of the ground is where the model\'s far ground ends', () => {
   const file = readFileSync(new URL('../models/main/context.glb', import.meta.url));
   const gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)));
-  const node = gltf.nodes.find(n => n.name === 'BD_farfield_3DEP_ortho'), [prim] = gltf.meshes[node.mesh].primitives;
-  const { min, max } = gltf.accessors[prim.attributes.POSITION];
-  const at = (v, k) => node.translation[k] + node.scale[k] * v[k] / 32767; // the frame of the file: x, up, south
-  near(-at(min, 0), GROUND.west, 1); near(at(max, 0), GROUND.east, 1); near(at(max, 2), GROUND.south, 1); near(-at(min, 2), GROUND.north, 1);
+  const part = name => { const node = gltf.nodes.find(n => n.name === name); return { node, ...gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION] }; };
+  const old = part('BD_farfield_3DEP_ortho'), west = part('BD_farfield_west_3DEP');
+  const at = (v, k) => old.node.translation[k] + old.node.scale[k] * v[k] / 32767; // the frame of the file: x, up, south
+  near(at(old.max, 0), GROUND.east, 1); near(at(old.max, 2), GROUND.south, 1);
+  near(-west.min[0], GROUND.west, 1); near(-west.min[2], GROUND.north, 1);
+  near(west.max[0], at(old.max, 0), 1); near(west.max[2], at(old.max, 2), 1); // and it meets the old ground at both its far corners
 });
 
 test('the red lights pulse in a night view that is not turned away from the city', async () => {
