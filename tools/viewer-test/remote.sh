@@ -47,12 +47,12 @@ mkfifo "$pack/in"
 setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" 'wsl.exe -u root -- bash -s' < "$pack/in" > "$pack/back" & session=$!
 exec 3> "$pack/in"; cat "$pack/run.sh" >&3
 code=0; wait "$session" || code=$?
-[ ! -s "$pack/back" ] || tr -d '\r' < "$pack/back" | base64 -d | tar -xz -C "$out" --strip-components=1
+[ ! -s "$pack/back" ] || tr -d '\r' < "$pack/back" | base64 -d | { mkdir "$pack/now" && tar -xz -C "$pack/now" --strip-components=1 && cp -R "$pack/now/." "$out/"; }
 # 69 (slot.mjs BUSY) or 143 (stopped there): somebody uses that machine. What is finished stays; the poses that are not go to this machine's own card, each with both of its
 # builds, since two cards never draw one pair. Frame times do not move: they compare only on one machine.
 if [[ $code = 69 || $code = 143 ]] && [ -n "$card" ] && ! grep -q '"frametime"' "$poses"; then
-  node - "$poses" "$out" "$pack/rest.json" <<'REST'
-const fs = require('fs'), [, , poses, out, rest] = process.argv, file = `${out}/progress.json`;
+  node - "$poses" "$pack/now" "$pack/rest.json" <<'REST'
+const fs = require('fs'), [, , poses, now, rest] = process.argv, file = `${now}/progress.json`; // of this run: OUTDIR may hold an older one
 const done = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).done ?? {} : {}, all = JSON.parse(fs.readFileSync(poses, 'utf8'));
 fs.writeFileSync(rest, JSON.stringify(all.filter(p => !done[`compare/${p.name}`] && !done[`shot/${p.name}`])));
 REST

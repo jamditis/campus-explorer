@@ -79,8 +79,9 @@ export function next(line, slots) {
 /** Whether a run draws its number now. A worker has one timed run in line at a time: the next one draws when that is over, so it goes to the end of the line. */
 export const draws = (line, { alone, who }) => !alone || !line.some(t => t.alone && t.who === who);
 
-const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : t.endless ? 'endless' : 'pictures'}.${t.state}.${t.who}`;
-const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', endless: kind === 'endless', state, who: who.join('.'), name }; };
+// the kinds: 'alone', 'turns' (pictures that end their turn) and 'pictures', which copies of this tool from before the turns write as well: those never end their turn
+const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : t.endless ? 'pictures' : 'turns'}.${t.state}.${t.who}`;
+const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', endless: kind === 'pictures', state, who: who.join('.'), name }; };
 // ---- the record ----
 /** Where the record of a lock folder is. That of the machine outlives a restart. */
 export const recordOf = (dir = LOCK) => (dir === COMMON ? '/var/tmp/campus-shots.jsonl' : join(dir, 'record.jsonl'));

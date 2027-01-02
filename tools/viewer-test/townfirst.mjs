@@ -12,7 +12,7 @@ if (builds.length < 2 || times.size < builds.length || !(rounds > 0) || builds.s
 
 /** Seconds from the wish to go to the town until it is shown, or null when it did not open. */
 async function once(url) {
-  const { browser, page, problems } = await open(`${url}/?lite=1&welcome=0`, { width: 390, height: 844, touch: true, minutes: 1 });
+  const { browser, page, problems } = await open(`${url}/?lite=1&welcome=0`, { width: 390, height: 844, touch: true, minutes: 1, gpu: null }); // in software on every machine, so that its times compare
   try {
     await page.waitForFunction(() => window.__campus?.ready, null, { polling: 250, timeout: 45000 });
     const from = Date.now(); await page.evaluate(() => { window.__campus.app.toBloomfield(); });

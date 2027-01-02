@@ -220,3 +220,8 @@ test('slotForBrowser: the browsers of one process share one slot, and it is free
   assert.ok(existsSync(process.env.SHOTS_SLOT), 'what this process starts works in its place'); one(); one(); assert.equal(await now(other, t), 'waits');
   two(); (await other)(); assert.equal(process.env.SHOTS_SLOT, undefined); assert.ok(allFree(dir));
 });
+
+test('a ticket says whether its run ends its turn: one that does not has the name that older copies of the tool give to pictures', { skip: none }, async t => {
+  const dir = folder(t), name = async options => { const back = await takeSlot({ dir, slots: 1, who: 'a', ...options }), [file] = readdirSync(join(dir, 'line')); back(); return file.split('.')[1]; };
+  assert.deepEqual([await name({}), await name({ endless: true }), await name({ alone: true })], ['turns', 'pictures', 'alone']);
+});

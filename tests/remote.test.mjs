@@ -65,6 +65,15 @@ echo > "${'$'}{0%/bin/node}/ran"; mkdir -p "$3"; echo there > "$3/a.compare.png"
   }
 });
 
+test('remote.sh: a run that does not start there draws every pose here, whatever an earlier run left in the folder', async t => {
+  const m = await machine(t, `[ "$1" != - ] || exec ${process.execPath} "$@"
+if [ -e "${'$'}{0%/bin/node}/ran" ]; then mkdir -p "$3"; cat "$2" > "${'$'}{0%/bin/node}/rest"; echo new > "$3/a.png"; exit 0; fi
+echo > "${'$'}{0%/bin/node}/ran"; exit 69`);
+  mkdirSync(join(m.dir, 'out')); writeFileSync(join(m.dir, 'out/progress.json'), '{"done":{"shot/a":{}}}'); writeFileSync(join(m.dir, 'out/a.png'), 'old');
+  const run = spawn('bash', [TOOL, '--on', 'there', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+  assert.equal(await end(run), 0); assert.equal(m.read('rest'), '[{"name":"a"}]'); assert.equal(m.read('out/a.png'), 'new');
+});
+
 test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {
   const { again, shot } = await import('../tools/viewer-test/lib.mjs'), t = (pose, build) => ({ pose, build }), kept = [t('hill', 'before'), t('hill', 'after'), t('road', 'before')], all = [...kept, t('road', 'after'), t('lake', 'before')];
   const done = { 'before/hill': 1, 'after/hill': 1, 'compare/hill': 1, 'before/road': 1, 'after/road': 1, 'compare/road': 1, 'before/lake': 1, 'before/plain': 1 };
