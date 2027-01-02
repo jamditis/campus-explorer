@@ -138,7 +138,6 @@ export function createInput(canvas, overlay, options = {}) {
   let locked = false;
   let asking = false; // a request for the mouse that the browser has not answered
   let wanted = false; // a click asked for the mouse and was refused: the next moves ask again
-  let touchSeen = false;
   let savedTouchAction = null;
 
   const keys = new Set();
@@ -171,6 +170,7 @@ export function createInput(canvas, overlay, options = {}) {
   function setKind(next) {
     if (kind === next) return;
     kind = next;
+    refreshTouchUi();
     emitChange();
   }
 
@@ -204,7 +204,7 @@ export function createInput(canvas, overlay, options = {}) {
   host.appendChild(buttonsEl);
 
   function refreshTouchUi() {
-    const show = enabled && touchSeen;
+    const show = enabled && kind === 'touch';
     buttonsEl.hidden = !show;
     upBtn.hidden = mode !== 'fly';
     downBtn.hidden = mode !== 'fly';
@@ -231,7 +231,6 @@ export function createInput(canvas, overlay, options = {}) {
     const down = (e) => {
       if (!enabled) return;
       e.preventDefault();
-      touchSeen = true;
       if (e.pointerType === 'touch') setKind('touch');
       pressed.add(e.pointerId);
       try { btn.setPointerCapture(e.pointerId); } catch { /* not capturable; release still arrives */ }
@@ -328,6 +327,7 @@ export function createInput(canvas, overlay, options = {}) {
   on(doc, 'pointerlockerror', () => { asking = false; });
   on(doc, 'mousemove', (e) => {
     if (!enabled || !locked) return;
+    if (e.movementX || e.movementY) setKind('keyboard');
     lookX += e.movementX * mouseSensitivity;
     lookY -= e.movementY * mouseSensitivity;
   });
@@ -342,12 +342,8 @@ export function createInput(canvas, overlay, options = {}) {
   // --- pointer events: mouse drag fallback and touch ---
   on(canvas, 'pointerdown', (e) => {
     if (e.pointerType === 'touch') {
-      if (!touchSeen) {
-        touchSeen = true;
-        refreshTouchUi();
-      }
+      setKind('touch'); // also from above: the walk that comes has its buttons
       if (!enabled) return;
-      setKind('touch');
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch { /* still get moves while over the canvas */ }
       const rect = canvas.getBoundingClientRect();
@@ -361,6 +357,7 @@ export function createInput(canvas, overlay, options = {}) {
       }
       return;
     }
+    if (e.pointerType === 'mouse') setKind('keyboard');
     if (!enabled || e.pointerType !== 'mouse' || e.button !== 0 || locked) return;
     mouseDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* moves still arrive over the canvas */ }
