@@ -9,7 +9,7 @@ import { doorFrom, wantsOpen, stepOpen, leafMove, DOOR_PASS } from './doors-math
 /** @param app the shared app object (docs/VIEWER.md) */
 export function createDoors(app) {
   const doors = new Map(); // id -> { leaves: [{ o, door (its own hinge or travel), root, base (world), parentInv }], at, s }
-  const freed = new Set(); // ids of another place's doors with a room behind them now (smallrooms.js): the others there stay shut
+  let changes = 0; const freed = new Set(); // ids of another place's doors with a room behind them now (smallrooms.js): the others there stay shut
   const _m = new THREE.Matrix4(), _box = new THREE.Box3(), _look = new THREE.Vector3();
 
   function add(root, { shut = false } = {}) {
@@ -68,7 +68,9 @@ export function createDoors(app) {
     /** The leaves of a root that is no tile, a square of another place (away.js); `shut`: its doors open only once they are freed. */
     add,
     /** Let the shut door `id` open for a walker (`on`), or keep it shut again. */
-    free(id, on) { if (on) freed.add(id); else freed.delete(id); },
+    free(id, on) { changes++; if (on) freed.add(id); else freed.delete(id); },
+    /** Counts up each time that a door was let open or kept shut. */
+    get changes() { return changes; },
     get count() { return doors.size; },
     /** Forget the leaves of a tile that was dropped from memory (world.js release, with the root itself). */
     forget: remove,

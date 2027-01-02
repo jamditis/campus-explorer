@@ -16,7 +16,7 @@ const WAYS_MS = 2; // of a frame for the look for a way out of a pocket
 // eye's way up a step (m): the rest moves the picture less than anyone can see, and each of its frames would be drawn.
 const FLY_END = 0.05, WALK_END = 0.01, EYE_END = 2e-4;
 const WALL_S = 0.25; // seconds between two looks for a wall behind a walker who stands: a tile with one may have come in
-const DOWN = new THREE.Vector3(0, -1, 0);
+const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export function createPlayer(app) {
@@ -28,7 +28,7 @@ export function createPlayer(app) {
   const going = new THREE.Vector3(); // where a teleport in progress is heading
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const unstick = createUnstick(); let clock = 0, ways = null; // nobody is held by the model (unstick-math.js); `ways`: the look for a way out that is under way
-  const pockets = []; // the looks that found none, until the next teleport
+  let asOf = -1; const pockets = []; // the looks that found none, until the next teleport
 
   const avatar = new THREE.Group(); avatar.name = 'avatar'; avatar.visible = false; avatar.userData.noShelter = true;
   let figure = null; // who stands there in third person (avatar.js), once app.js has loaded it
@@ -132,6 +132,7 @@ export function createPlayer(app) {
   }
   /** A little more of the look whether the ground here leads anywhere. From a pocket the walker goes to the last spot outside it, else to open ground near by, else to the start. */
   function lookForWays() {
+    const now = world.changes + (app.doors?.changes ?? 0); if (now !== asOf) { asOf = now; ways = null; pockets.length = 0; } // a way can have come or gone: the look begins again
     ways ??= createWays(position, stepFrom);
     const end = performance.now() + WAYS_MS, out = ways.look(() => performance.now() >= end); if (out === null) return;
     const here = ways; ways = null; unstick.settled(); if (out || !here.holds(position.x, position.y, position.z)) return;
@@ -142,7 +143,8 @@ export function createPlayer(app) {
   function goesOn(x, g, z) {
     if (!app.away && closedDoor(app.roomsLoaded ?? app.rooms, x, z)) return false;
     const on = world.raycast(_o.set(x, g + 0.5, z), DOWN, 1)?.object; if (on && TRACK.test(`${on.name} ${[].concat(on.material)[0]?.name}`)) return false;
-    return !(world.groundsAt(x, z)[0] > g + 2) || !!app.landing?.passes(x, g, z);
+    if (!(world.groundsAt(x, z)[0] > g + 0.3)) return true;
+    const over = world.raycast(_o.set(x, g + 0.1, z), UP, 60); return over?.normal.y < 0 && over.distance > HEIGHT && !!app.landing?.passes(x, g, z); // the underside of a roof; a wall has none over who stands in it
   }
   /** Ground with room for the body within 12 m, the nearest first, the level of the feet before others; `held`: not there. */
   function openNear(held) {

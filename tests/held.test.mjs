@@ -53,7 +53,8 @@ const ground = { name: 'Paving', at: [0, -0.5, 0], size: [40, 1, 40] };
 test('who is put into a closed pen by a link comes out on open ground, pushing still or to and fro', async () => {
   for (const side of [1, 2.4, 4]) {
     const { player, put, close } = await walker(glb({ parts: [ground, ...pen(side, 3)] }), [0, 0.1, 0]), out = p => Math.max(Math.abs(p.x), Math.abs(p.z)) > side / 2 + 0.2;
-    try { const t = wander(player, 20, out); assert.ok(t !== null, `held in a pen of ${side} m`); assert.ok(t < 10, `${t} s`); assert.ok(put.length > 0); assert.ok(Math.abs(player.position.y) < 0.05); } finally { close(); }
+    try { const t = wander(player, 20, out); assert.ok(t !== null, `held in a pen of ${side} m`); assert.ok(t < 10, `${t} s`); assert.ok(put.length > 0);
+      for (const { x, z } of put) assert.ok(Math.min(Math.abs(x), Math.abs(z)) > side / 2 + 0.5 || Math.max(Math.abs(x), Math.abs(z)) > side * 1.5 + 1, `put into a wall of the pen: ${x}, ${z}`); assert.ok(Math.abs(player.position.y) < 0.05); } finally { close(); }
   }
 });
 
@@ -85,5 +86,18 @@ test('nobody is put out into a closed building, onto the track, or under a roof 
     const { app, player, put, close } = await walker(glb({ parts: [ground, lane, { ...hall, size: [20, 20, 20], at: [0, 14, -12.5] }, ...pen(1, 3)] }), [0, 0.1, 0]);
     app.rooms = { closed: [{ ring: [[1, -20], [20, -20], [20, 20], [1, 20]], door: [1, 0, 0] }] }; app.landing = { passes: () => passes }; // and a closed building to the east
     try { wander(player, 20, () => put.length > 0); assert.equal(put.length, 1); const [{ x, z }] = put; assert.ok(x > -2 && x < 1, `${x}, ${z}`); if (!passes) assert.ok(z > 0, `${x}, ${z}`); } finally { close(); }
+  }
+});
+
+test('a door that is let open during the look for a way out counts', async () => {
+  const [door, ...three] = pen(2.4, 3), real = performance.now; let all = Infinity;
+  for (const late of [false, true]) { // first the whole look; then the door is let open when nearly all of it is done
+    const { app, player, put, close } = await walker(glb({ parts: [ground, ...three, { ...door, name: 'DOOR_hall_1' }] }), [0, 0.1, 0]); let free = false, asks = 0, changes = 0, clock = 0;
+    app.doors = { opens: mesh => { if (mesh.name.startsWith('DOOR_')) asks++; return free && mesh.name.startsWith('DOOR_'); }, get changes() { return changes; } };
+    try {
+      performance.now = () => (clock += 10); // every step of the look takes a frame of its own
+      for (let i = 0; i < 6000 && !put.length; i++) { if (i % 24 === 0) player.yaw = (i % 48 ? 1 : -1) * Math.PI / 2; player.step(1 / 60, { ...REST, moveZ: 1 }); if (late && !free && asks >= all - 1) { free = true; changes++; } }
+      if (late) { assert.ok(free); assert.equal(put.length, 0); } else { assert.equal(put.length, 1); all = asks; }
+    } finally { performance.now = real; close(); }
   }
 });
