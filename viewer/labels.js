@@ -222,13 +222,14 @@ export function createLabels(app) {
     }
   }
 
-  function setVisible(on) {
+  /** `keep`: the visitor's own choice, for the next visit too; what a link asks for is not. */
+  function setVisible(on, { keep = true } = {}) {
     on = !!on;
     if (on === visible) return;
     visible = on; layer.hidden = !on;
     measure();
     if (!on) for (const l of labels) hide(l);
-    try { localStorage.setItem(STORE, on ? 'on' : 'off'); } catch { /* private mode */ }
+    if (keep) try { localStorage.setItem(STORE, on ? 'on' : 'off'); } catch { /* private mode */ }
     dirty = true;
     app.emit('labels', { on });
   }

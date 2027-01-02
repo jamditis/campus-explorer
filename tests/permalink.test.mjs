@@ -18,10 +18,10 @@ test('encodes in fixed order with 0.1 m rounding', () => {
   );
 });
 
-test('omits time when null and labels when off', () => {
+test('omits time when null, and says that labels are off', () => {
   assert.equal(
     encodeView({ ...view, time: null, labels: false }),
-    'v=1&m=orbit&c=181.9,350.8,410.6&t=-45.0,120.0,60.0',
+    'v=1&m=orbit&c=181.9,350.8,410.6&t=-45.0,120.0,60.0&l=0',
   );
 });
 
@@ -106,10 +106,10 @@ test('rejects impossible dates and times', () => {
   assert.equal(decodeView('d=1900-02-29T12:00'), null);
 });
 
-test('absent d and l give null time and labels off', () => {
+test('an absent d gives null time, and an absent l leaves the labels as the visitor has them', () => {
   const v = decodeView('m=orbit');
   assert.equal(v.time, null);
-  assert.equal(v.labels, false);
+  assert.equal(v.labels, undefined); assert.equal(decodeView('p=bloomfield').labels, undefined); assert.equal(decodeView('l=0').labels, false);
 });
 
 test('ignores unknown keys and decodes known fields of a later version', () => {
