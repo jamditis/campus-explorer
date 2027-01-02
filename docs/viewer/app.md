@@ -85,6 +85,7 @@ app = {
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
 | `bytes` | none | A chunk of a detail level or of the light town came in (not counted in `progress`). |
 | `town:bytes` | `{ share }` | Part of a trip to a town: how much of what it waits for has come, 0 to 1. |
+| `town:missed` | | A square of a town that has never stood did not come. Said once, until one comes. |
 | `town:complete` | | All squares of a town are in, or given up, and none is on its way. |
 | `campus:start` | `{ base }` | The first file of the campus is asked for: after the choice on the start card, or with the way back from a visit that began in Bloomfield. |
 | `scene:ready` | none | The first batch is in (the ground; for a shared view also the squares round it) and the view is interactive. |

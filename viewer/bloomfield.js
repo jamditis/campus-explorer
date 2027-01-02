@@ -28,6 +28,7 @@ const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles
 export function createBloomfield(app, { away }) {
   const film = createRideFilm(app);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(parser => wordsIn(parser, () => app.invalidate()));
+  let whole = false, quiet = false; // whole: a visitor with data saver on has asked for all of the town, for this visit; quiet: they know that a square did not come, until one does
   let meta = null, line = null, trip = 0, busy = false, back = null, halt = null, more = null, town = null; // town: its squares (town-squares.js) while it is shown; more: fills the lines of the squares that are still to come; trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
   const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16)), soon = () => new Promise(r => setTimeout(r));
@@ -190,13 +191,13 @@ export function createBloomfield(app, { away }) {
     /** Dressed, and its shaders built before it joins the scene: a picture that has to build one stands still for a second or two on some drivers. */
     const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, hidden: () => app.covered, pause: () => turn(() => {}) }); await app.world.sendGuest(root, () => my === trip); };
     more = bringSquares(squares, {
-      lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
-      load: f => fetchBytes(urlOf(f)), unpack, dress: ready, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) { app.world.bringHorizon(); app.emit('town:complete'); } return plant(); }, // the device has kept more files meanwhile
+      lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver && !whole ? ROUND : Infinity),
+      load: f => fetchBytes(urlOf(f)), unpack, dress: ready, drop: away.drop, points, missed() { if (!quiet) app.emit('town:missed', {}); quiet = true; }, add: (root, f) => { quiet = false; lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) { app.world.bringHorizon(); app.emit('town:complete'); } return plant(); }, // the device has kept more files meanwhile
     });
     squares.onAsk(more);
   }
   const apart = inOrder(sharing(() => app.world.turn())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
-  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { trip++; more = town = null; lastAsk = ''; stood.clear(); [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
+  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { trip++; more = town = null; whole = quiet = false; lastAsk = ''; stood.clear(); [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
   async function leave(stop, stand = null, at = null) {
     if (busy || app.away !== 'bloomfield') return;
@@ -222,5 +223,12 @@ export function createBloomfield(app, { away }) {
     if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
     app.invalidate();
   }
+  /** What data saver holds back of the town, for the button in About: { whole, left, share }, bytes and a share of them; null when nothing is. */
+  function rest() {
+    if (!town || !app.saver || town.settled) return null;
+    const sum = list => list.reduce((n, f) => n + f.bytes, 0), left = sum(town.left);
+    return { whole, left, share: 1 - left / sum([meta.far, ...meta.squares]) };
+  }
+  app.townRest = rest; app.loadTown = () => { whole = true; more?.(); };
   return { go, leave, know, get busy() { return busy; } };
 }

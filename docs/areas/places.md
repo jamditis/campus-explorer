@@ -40,7 +40,7 @@ stateDiagram-v2
   feed --> gone: night, the camera farther away, or the way back to Montclair
 ```
 
-In `ball`, 185 more birds come out of the nearest crowns. `openSky` puts the ball before the visitor, about 21 m off, where the fewest crowns hide it. A bird watcher in Bloomfield counted 15 starlings in 1903 and 200 the next March, on a farm (`facts.json` `starlings-fifteen`); that they feed on the Green is UNVERIFIED. They are drawn 1.7 times their real size, or nobody sees them across the lawn. With reduced motion they stand on another part of the lawn at once, without the flight.
+In `ball`, 185 more birds come out of the nearest crowns. `openSky` puts the ball before the visitor, 21 m off in the open; before a tree it hangs nearer and is smaller, so that the leaves do not hide it. A bird watcher in Bloomfield counted 15 starlings in 1903 and 200 the next March, on a farm (`facts.json` `starlings-fifteen`); that they feed on the Green is UNVERIFIED. They are drawn 1.7 times their real size, or nobody sees them across the lawn. With reduced motion they stand on another part of the lawn at once, without the flight.
 
 ## Arrival in Bloomfield
 

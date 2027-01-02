@@ -25,7 +25,7 @@ export function createAway(app, { trees, props }) {
     await turn(() => shareMaterials(root, materials));
   }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for the button of the place and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land, and `usual` the one of most of it; `land`: its rectangle in the far country (horizon.js); `squares`: which of it is in (town-squares.js). */
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `arrival`: its start, for who arrives, the button of the place and a walk from above; without one `spawn`) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands there, or where `stand` puts them; `level(x, z)`: the height of its land, and `usual` the one of most of it; `land`: its rectangle in the far country (horizon.js); `squares`: which of it is in (town-squares.js). */
   async function enter({ id, bounds, usual, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, land = null, stand = null, modelDate = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, land: app.land, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
@@ -35,7 +35,7 @@ export function createAway(app, { trees, props }) {
     placed?.(); show();
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
     app.limit = { ...limit, y1: ceilingOver(bounds.min[1], Math.max(bounds.max[0] - bounds.min[0], bounds.max[2] - bounds.min[2])) }; app.home = { x: arrival.x, y: arrival.y, z: arrival.z }; // is in from the first moment; the start can still be on its way
-    app.spawn = () => ({ ...spawn, face: spawn.lookAt });
+    app.spawn = () => ({ ...arrival, face: arrival.lookAt });
     name(places, []);
     app.emit('ground', { fresh: true }); // the map is of this place now
     equip();

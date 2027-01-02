@@ -57,8 +57,9 @@ async function index(data, turn) {
   for (const line of data.walks) { await turn(); add('walk', points(line)); }
   for (const line of data.rail) { await turn(); add('rail', points(line)); }
   for (const [own, area, line] of data.buildings) { await turn(); const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
+  const food = data.food.map(([x, z]) => ({ icon: 'food', p: { x, z, r: 0 } })); // shops have no place of their own in the list, only in the search
   const ground = new Path2D(); for (const ring of data.ground) trace(ground, points(ring), true);
-  return { cells: [...cells.values()], ground, streets, halls, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
+  return { cells: [...cells.values()], ground, streets, halls, food, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
 }
 
 const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], [/^Irvin D\. /, ''], [/^Montclair State University /, ''], [/ & Learning Center$/, ''], [/^Harry A\. /, ''], [/ School of Business$/, ' School'], [/^Bloomfield (?=Presb|Public|Fire|College G)/, ''], [/ Athletic Center$/, ' Center'], [/^Student Recreation Center$/, 'Recreation Center'], [/^College of Communication and Media$/, 'CCOM']];
@@ -142,7 +143,7 @@ export async function createSmallMap(data, turn = async () => {}) {
       const c = W / 2, d = c - NORTH_PX * px, u = c + Math.sin(view.turn) * d, v = c - Math.cos(view.turn) * d;
       held.take([u - 8 * px, v - 8 * px, u + 8 * px, v + 8 * px]); ctx.beginPath(); ctx.arc(u, v, 7.5 * px, 0, 7); ctx.fillStyle = C.halo; ctx.fill(); text(ctx, 'N', u, v + 0.5 * px, 10, C, px, 800);
     }
-    const list = places.map(p => ({ p, icon: iconOf(p), d: Math.hypot(p.x - at[0], p.z - at[1]), uv: view.to(p.x, p.z) }));
+    const list = [...places.map(p => ({ p, icon: iconOf(p) })), ...D.food].map(({ p, icon }) => ({ p, icon, d: Math.hypot(p.x - at[0], p.z - at[1]), uv: view.to(p.x, p.z) }));
 
     // the nearest station, at the rim with an arrow and its distance when it lies outside
     list.filter(o => o.icon === 'train').sort((a, b) => a.d - b.d).forEach((o, i) => {
