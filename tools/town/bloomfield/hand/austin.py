@@ -119,7 +119,7 @@ def house23(m, ground):
     w = boards(f, (FRONT, M), (FRONT, S), [(1.42, 0.85, 41.4, 43.45, 0.42, (2, 2)),
                                           (3.2, 0.85, 41.4, 43.45, 0.42, (2, 2))],
                [(2.2, 1.65, 45.05, 46.6, True)])  # fmt: skip
-    signs.plate(w, 4.08, 42.45, ("23 AUSTIN", "PLACE"), 0.8, 0.46, 0.06)
+    signs.plate(w, 4.0, 42.45, ("23 AUSTIN", "PLACE"), 0.62, 0.4, 0.052)
     w = boards(f, (INNER, N), (INNER, M), [(1.2, 0.95, 41.75, 43.55, False), DOORWAY],
                [(1.9, 0.95, 45.05, 46.6, False)])  # fmt: skip
     door(w, DOORWAY)
