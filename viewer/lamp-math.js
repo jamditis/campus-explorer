@@ -73,16 +73,20 @@ export function lampKind(name, object = '') {
 // (redhawkdeck/materials.py, route46/materials.py: names with `deck_lit`, `station_lit`): how bright each shows, in shares of its own colour. The tubes and signs are the light
 // itself; walls, slabs and ceilings show the light that falls on them. UNVERIFIED looks, set by eye.
 const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_lit_/i, 0.45],
-  [/station_lit_board|burger_(golden_arch|sign_red|lit_letters)|sprague_lit_cafe_sign/i, 1.1], [/station_lit_/i, 0.6]]; // the lit signs of the places on US 46 and of the cafe at Sprague Library, and what stands under the station's lit roof
+  [/station_lit_board|burger_(golden_arch|sign_red|lit_letters)/i, 1.1], [/station_lit_/i, 0.6], // the lit signs of the places on US 46, and what stands under the station's lit roof
+  [/sprague_lit_cafe_sign/i, 0.1]]; // over what it has all day (alwaysLit)
 
 /** How bright a surface with this material shows at night by the building's own lamps; 0: no such surface. */
 export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?? 0;
 
 /**
  * How bright a ceiling under an open roof shows by day, in shares of its own colour: the sunlit ground round and under it lights
- * it from below, and no light of the scene does. The cafe's letters are lit by day too. Set by eye beside photographs of a white one at 10:45 in December (UNVERIFIED).
+ * it from below, and no light of the scene does. Set by eye beside photographs of a white one at 10:45 in December (UNVERIFIED).
  */
-export const groundLit = name => (/station_lit_ceiling/i.test(name ?? '') ? 0.34 : /sprague_lit_cafe_sign/i.test(name ?? '') ? 0.8 : 0);
+export const groundLit = name => (/station_lit_ceiling/i.test(name ?? '') ? 0.34 : 0);
+
+/** How bright a sign that is on all day shines by day and by night, in shares of its own colour; more turns red to pink. UNVERIFIED, set by eye. */
+export const alwaysLit = name => (/sprague_lit_cafe_sign/i.test(name ?? '') ? 0.5 : 0);
 
 /**
  * The separate bodies of a mesh: the export joins the glass of all the lamps of a tile into one mesh, and each lamp's
