@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import './world-rig.mjs'; // where 'three' is
 
 const made = {}, told = []; let can = true;
-const host = { steady: async () => { told.push('steady'); }, createRide: () => ({ ready: Promise.resolve(can), play() { told.push('play'); }, async arrive() { told.push('arrive'); }, async stats() { return { over50: 0 }; }, end() { told.push('end'); } }) };
+const host = { steady: async () => { told.push('steady'); }, createRide: () => ({ ready: can === null ? new Promise(() => {}) : Promise.resolve(can), play() { told.push('play'); }, async arrive() { told.push('arrive'); }, async stats() { return { over50: 0 }; }, end() { told.push('end'); } }) };
 function node() {
   const classes = new Set(), on = {};
   return { classes, on, hidden: false, style: {}, classList: { add: (...c) => c.forEach(k => classes.add(k)), remove: (...c) => c.forEach(k => classes.delete(k)) }, append() {}, setAttribute() {}, addEventListener(name, f) { on[name] = f; }, getContext: () => ({ drawImage() {} }) };
@@ -53,4 +53,8 @@ test('where the train cannot play the last picture of the view stays until the p
 
 test('under the loading cover of the page no second train plays', async t => {
   const c = trip(t, { covered: true }); c.start(); await c.run(5000); assert.equal(c.seen.went, null); await c.ready(); await c.run(50); assert.equal(c.seen.went, true); c.film.hold(); const over = c.film.end(); await c.run(1000); await over; assert.deepEqual(told, []); assert.ok(c.app.covered);
+});
+
+test('a train that does not get ready holds no trip up', async t => {
+  const c = trip(t, { plays: null }); await c.ready(); c.start(); await c.run(2500); assert.equal(c.seen.went, null); await c.run(1000); assert.equal(c.seen.went, true); c.film.hold(); const over = c.film.end(); await c.run(1000); await over; assert.deepEqual(told, ['end']); assert.ok(!c.app.covered);
 });

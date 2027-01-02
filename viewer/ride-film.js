@@ -6,6 +6,7 @@ import { createStory } from './ride-story.js';
 
 const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
 const STILL_PX = 1600; // the picture on top is at most so wide
+const READY_MS = 3000; // ms: how long the train may take to get ready; then the trip goes on without it
 const RIDE_MS = 4000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
 
 export function createRideFilm(app, { createRide, steady } = host) {
@@ -54,7 +55,7 @@ export function createRideFilm(app, { createRide, steady } = host) {
       await Promise.race([steady(app).then(() => { if (ride && app.ownTrain) app.ownTrain.brakes = true; return ride.arrive(); }), skipped]);
       skip = null; show(skipBtn, false);
     }
-    app.ownTrain = null; if (from) app.tripRide = await ride.stats();
+    app.ownTrain = null; if (from) app.tripRide = await Promise.race([ride.stats(), sleep(500)]); // a worker that stopped gives none
     track.classList.remove('on'); still.classList.remove('on', 'drift'); if (from || held) await sleep(FADE);
     ride?.end(); ride = null; from = 0; held = open = false; story.clear(); root.hidden = true; document.body.classList.remove('riding');
   }
@@ -74,12 +75,12 @@ export function createRideFilm(app, { createRide, steady } = host) {
     skip = () => { over = true; nudge?.(); }; cancel = () => { went = false; nudge?.(); };
     app.view.take('ride'); // the idle film ends here: its cover goes, and the controls are the visitor's again
     app.say(`Going to ${name}.`);
-    const { enabled } = controls, timers = []; controls.enabled = false; raise();
+    const timers = []; controls.enabled = false; raise();
     const later = (ms, f) => timers.push(setTimeout(() => { if (!done && !ended) f(); }, ms));
     try {
       later(BACK_MS, () => show(backBtn, true));
       let aboard; ride ??= createRide(app, { box: track }); ride.ready.then(ok => { aboard = ok; nudge?.(); });
-      while (went && !over && aboard === undefined) await woken();
+      for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
       if (went && !over && aboard) {
         ride.play(); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run);
         show(skipBtn, done); await sleep(FADE); app.covered = true; // the train hides the view from here on
@@ -90,7 +91,7 @@ export function createRideFilm(app, { createRide, steady } = host) {
       open = went && done && !over;
     } finally {
       ended = true; timers.forEach(clearTimeout); hold(); skip = cancel = nudge = null;
-      app.view.release('ride'); controls.enabled = enabled;
+      app.view.release('ride'); controls.enabled = app.state.mode === 'orbit';
     }
     return went;
   }
