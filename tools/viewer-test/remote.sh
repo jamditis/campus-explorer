@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Times or shoots sites that this machine serves on another machine's graphics card, with one command (README.md, "On another machine's graphics card").
-#   bash tools/viewer-test/remote.sh --on HOST POSES.json OUTDIR http://127.0.0.1:PORT/ [BEFORE_URL] [options of shots.mjs]
+#   bash tools/viewer-test/remote.sh --on HOST POSES.json OUTDIR http://127.0.0.1:PORT/ [BEFORE_URL] [options of shots.mjs, not --resume, --compare or --base]
 # HOST: a name that ssh knows, with WSL, Windows Chrome and a graphics card (or SHOTS_HOST in the environment).
 # One ssh session does it all: it keeps WSL open, carries the sites through a tunnel between the loopbacks, takes the tool there and brings the output folder back.
 # The run takes a browser slot there (slot.mjs); one with a `frametime` pose has the machine alone. Nothing stays there but Playwright (shots.mjs --gpu).
@@ -9,6 +9,8 @@ host=${SHOTS_HOST:-}; if [ "${1:-}" = --on ]; then host=${2:-}; shift 2 || true;
 [ $# -ge 3 ] && [ -n "$host" ] || { sed -n '2,4p' "$0" >&2; exit 2; }
 poses=$1 out=$2 after=$3; shift 3
 before=; case ${1:-} in http*) before=$1; shift;; esac
+# nothing stays there to carry on, and there is no checkout there to take a build from
+for o in "$@"; do case $o in --resume|--compare|--base) echo "remote.sh does not take $o: each run is a whole one, and the build before is a second URL" >&2; exit 2;; esac; done
 case " $* " in *' --stall '*) ;; *) set -- "$@" --stall 3;; esac # a graphics card needs seconds for a step, and others wait
 here=$(cd "$(dirname "$0")" && pwd)
 who=${SHOTS_WORKER:-$(pwd | sed -nE 's|.*-workers/([^/]+).*|\1|p')}; who=${who:-$(hostname)} # slot.mjs shares the slots out by worker
