@@ -9,6 +9,7 @@ import math
 import sys
 from pathlib import Path
 
+import armnames
 import avenuesigns
 import broadstreet
 import furniture
@@ -60,6 +61,8 @@ LIT = ("John F. Kennedy",)  # lamps of their own, no poles
 # the heads and the masts of the signals, [(x, y, reach, kind)], the first that fits
 SIGNALS = [
     (-165, -515, 30, "signal_mast_black"),
+    (-371, 283, 30, "signal_mast_black"),  # dark green in truth
+    (-545, 458, 30, "signal_mast_black"),  # the same
     (350, -480, 40, "signal_mast_black"),
     (0, -110, 30, "signal_mast_grey"),  # Liberty Street
     (17, -169, 40, "signal_mast_grey"),  # Franklin Street, at the round tower
@@ -129,6 +132,11 @@ OWN_SIGNS = ("Park Avenue",)  # streets whose small signs are placed by hand
 
 
 # the signs of the drivers who come to a corner, as seen in the street (props.py corner_signs)
+def name_sign(at):
+    """Bloomfield's brown name signs; the green ones of 2018 in Glen Ridge (armnames.LINE)."""
+    return "sign_street_name_green" if armnames.in_glen_ridge(at) else "sign_street_name"
+
+
 CORNERS = json.loads((Path(__file__).parent / "signs.json").read_text())["corners"]
 # flashing lights seen there: the middle of the crossing, the way to which it shows red (degrees
 # clockwise from north), the form, the corners with a mast (the ways to them from the middle)
@@ -410,7 +418,8 @@ def build(m, p, streets):
         if math.dist(foot, streetpark.MAST[0]) < 3:
             continue
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
-        x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
+        if x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4):
+            armnames.hang(m, p, foot, to)
     x.put("lamp_cobra", 27.2, -138.3, math.radians(190), 0.5)  # beside the way past the column
     for name, rule in (
         ("green", lambda: green(x)),
