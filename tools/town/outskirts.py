@@ -6,10 +6,11 @@ import math
 import zlib
 
 import mesh as mesh_math
+import shapely
+import woods
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
-from shapely.prepared import prep
 from shapes import faces_of
 
 MATS = {
@@ -255,26 +256,38 @@ def wall_of(area, tall, tone):
     return (*(("", "wall_far") if plain else WALL), tone)
 
 
-def garden(rows, blocked, land, inner):
-    """Trees between the houses of the far streets, by the numbers of the houses: how many stand
-    there is what the scan shows in the town itself, where each stands is UNVERIFIED."""
-    out, shut = [], prep(blocked)
-    for i, (x, y) in enumerate(rows):
-        for k in range(3):
-            h = zlib.crc32(f"{i}/{k}/{x:.0f}".encode())
-            turn, off = h % 628 / 100, 9 + h // 700 % 11
-            q = (x + math.cos(turn) * off, y + math.sin(turn) * off)
-            if shut.contains(Point(q)) or inner.contains(Point(q)):
-                continue
-            tall = 9 + h // 9000 % 11
-            out.append([round(q[0], 1), round(q[1], 1), tall, round(1.6 + 0.2 * tall, 1), h % 4,
-                        round(land.z(*q), 2)])  # fmt: skip
-    return out
+def onward(line, beyond=240.0, back=64.0):
+    """A track and the straight way on past both its ends, where the viewer draws it too
+    (trains.js, `track_beyond_the_modelled_rails_UNVERIFIED`; rails.py PAST)."""
+    line = LineString(line)
+    ends = []
+    for end, inner in ((0, back), (line.length, line.length - back)):
+        a, b = line.interpolate(max(0, inner)), line.interpolate(end)
+        k = beyond / max(1e-6, a.distance(b))
+        ends.append((b.x + (b.x - a.x) * k, b.y + (b.y - a.y) * k))
+    return LineString([ends[0], *line.coords, ends[1]])
+
+
+def planted(rows, blocked, land, core, reach):
+    """The trees of woods.py on the land as it is drawn: those close to the town as rows of the
+    viewer's own list ([x, y, height, radius, kind, ground]), the others as (x, y, ground, radius,
+    height)."""
+    rows = woods.stand(rows, blocked, core, reach)
+    close = shapely.distance(core, shapely.points(rows[:, :2])) < woods.NEAR
+    near, far = [], []
+    for (x, y, r, h), own in zip(rows.tolist(), close, strict=True):
+        z = round(land.z(x, y), 2)
+        if own:
+            kind = zlib.crc32(f"{x:.1f}/{y:.1f}".encode()) % 4
+            near.append([round(x, 1), round(y, 1), h, round(r * woods.FILL, 1), kind, z])
+        else:
+            far.append((x, y, z - woods.SINK, r, h))
+    return near, far
 
 
 def build(m, p, far, lay, drawn=None, rim=None, town=()):
-    """Returns the number of buildings, the trees: [x, y, height, radius, kind, ground], and the
-    kit's things out there (props.py `listed`).
+    """Returns the number of buildings, the trees close to the town: [x, y, height, radius, kind,
+    ground], the kit's things out there (props.py `listed`), and the other trees (`planted`).
     `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
     the town's ground along its edge, for the land to meet. `town`: its roadway and its yellow
     lines, which the streets that leave it go on from."""
@@ -304,9 +317,9 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
     for o in more:
         o.build(m, land.z, shapes["road"])
-    rail = unary_union([LineString(r).buffer(12) for r in p.d["rails"]]
+    rail = unary_union([onward(r).buffer(12) for r in p.d["rails"]]
                        + [o.footprint() for o in more])  # fmt: skip
-    n, near = 0, []
+    n = 0
     for i, (ring, tall) in enumerate(far["buildings"]):
         poly = Polygon(ring)
         c = poly.centroid
@@ -323,14 +336,17 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
         if own and len(ring) == 4 and poly.area < 420:
             homes(m, ring, foot, top - 1.5, wall, roof)
-            near.append((c.x, c.y))
             continue
         m.prism(ring, foot, top, wall, False, False)
         m.poly([(*q, top) for q in ring], roof)
     m.cell = old
-    shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
+    shut = [Polygon(r).buffer(1) for r, _ in far["buildings"]]
     shut += [o.footprint(23) for o in more]
+    if drawn is not None:
+        shut.append(drawn.buffer(1))
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
-    trees = garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
-    return n, trees, [row for o in more for row in o.shrubs(land.z)]
-
+    trees, wood = [], []
+    if far.get("woods") is not None:
+        trees, wood = planted(far["woods"], blocked, land, core, reach)
+    trees += [t for o in more for t in o.trees(land.z)]
+    return n, trees, [row for o in more for row in o.shrubs(land.z)], wood

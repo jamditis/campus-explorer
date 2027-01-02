@@ -39,7 +39,7 @@ test('the relief of drawn stones: flat faces, edges that lean both ways alike, n
 
 test('no surface takes its relief from how a picture changes from one pixel to the next', () => {
   // near the camera that gave each pixel of a rail or a stone a light of its own, and joints torn edges
-  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  const look = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8');
   assert.doesNotMatch(look, /dFd[xy]\(\s*tpH/);
   for (const name of Object.keys(DRAWN)) assert.equal(PICTURES[name].normals(PICTURES[name].pixels).length, PICTURES[name].w * PICTURES[name].h * 4, `${name} has a normal map of its own heights`);
 });

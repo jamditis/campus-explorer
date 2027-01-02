@@ -54,6 +54,7 @@ import strips
 import treebeds
 import trunks
 import verges
+import woods
 from cuttings import deck_heights
 from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
@@ -929,6 +930,8 @@ def main(folder, out, window=None):
                             "tools/town/square.py")  # fmt: skip
         return
     far = read(folder, "far")
+    if far:
+        far["woods"] = woods.read(folder)
     # the river and the parks lie where the map has them
     wide = mesh_math.Mesh(1500.0, where["name"], where["mark"])
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
@@ -936,10 +939,10 @@ def main(folder, out, window=None):
         stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
         rim = seam.Rim(m, p.d["box"], p.z) if far else None
         town = p.laid["road"], d["yellow"]
-        made, wild, things = (
-            outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [], [])
+        made, wild, things, wood = (
+            outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [], [], [])
         )
-    print(made, "far buildings,", len(wild), "far trees,", wide.triangles())
+    print(made, "far buildings,", len(wild), "+", len(wood), "far trees,", wide.triangles())
     print("all", m.triangles())
     split = seam.cracks(rim, wide) if far else []
     for long, high, a, b in split:
@@ -967,6 +970,8 @@ def main(folder, out, window=None):
         extras = {"treeList": far_trees}
         extras |= {"propList": props.listed(things, where["origin"])} if things else {}
         mesh_math.write_glb(shifted, path, extras, about)
+        if wood:
+            (Path(out) / "woods.bin").write_bytes(woods.raw(wood, where["origin"]))
     (Path(out) / "place.json").write_text(json.dumps(here))
     finish(free, astray, turned, split, past, new, hang)
 

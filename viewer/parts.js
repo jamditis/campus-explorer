@@ -270,7 +270,7 @@ export function createParts(renderer, scene) {
       const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.stand));
       return { traverse(f) { root.traverse(o => { if (!o.userData.part) f(o); }); for (const o of stand) f(o); }, traverseVisible() {} };
     },
-    /** Other materials for some meshes under `root` (look.js claim): each goes to the pages of its new kind, or stands for itself again. */
+    /** Other materials for some meshes under `root` (glass-look.js claim): each goes to the pages of its new kind, or stands for itself again. */
     again(root) {
       const own = byRoot.get(root); if (!own) return; const back = [];
       for (const o of [...own]) { const { part } = o.userData; if (canBePart(o) && kindOf(o) === part.k) continue; if (part.page) back.push(o); take(o); own.delete(o); }

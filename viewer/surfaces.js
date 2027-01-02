@@ -1,4 +1,4 @@
-// The kinds of surface, one row each: all that the ground and wall shader (look.js `texturize`) knows of a kind. Pure.
+// The kinds of surface, one row each: all that the ground and wall shader (ground-look.js `texturize`) knows of a kind. Pure.
 // A new kind is one row here, and a line in NAMES when its materials do not come with a category of that name.
 //
 // picture  the picture's name: textures/<name>.webp, or with `drawn` one that viewer/aside-jobs.js draws and that has its own size

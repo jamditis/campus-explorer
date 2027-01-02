@@ -91,8 +91,8 @@ test('an instanced pane is one window by itself in a detail level: no hall and n
   const all = Array.from({ length: 300 }, (_, i) => alone(i * 1.7, i % 9, -i)); assert.ok(all.every(([a, b]) => a <= 255 && b >> 6 === KIND.home)); assert.ok(new Set(all.map(r => r[0])).size > 100);
 });
 test('a wide window under a round arch is the hall of a church, not a shop', () => {
-  const round = (x, wide, foot, head, z = 7262) => { const r = wide / 2, top = Array.from({ length: 9 }, (_, i) => [x + r + r * Math.cos(i * Math.PI / 8), head - r + r * Math.sin(i * Math.PI / 8)]), ring = [[x, foot], [x + wide, foot], ...top]; return ring.slice(2).flatMap((c, i) => [ring[0], ring[i + 1], c]).flatMap(([a, b]) => [a, b, z]); };
-  const [church, shop] = roomLightsOf([{ xyz: new Float32Array(round(0, 2, 1, 5)), index: null }, { xyz: new Float32Array(pane(20, 1, 3, 3, 7262)), index: null }]); assert.equal(church[1] >> 6, KIND.hall); assert.ok((church[1] & 63) < 32); assert.equal(shop[1] >> 6, KIND.shop);
+  const round = (x, wide, foot, head, z = 7110) => { const r = wide / 2, top = Array.from({ length: 9 }, (_, i) => [x + r + r * Math.cos(i * Math.PI / 8), head - r + r * Math.sin(i * Math.PI / 8)]), ring = [[x, foot], [x + wide, foot], ...top]; return ring.slice(2).flatMap((c, i) => [ring[0], ring[i + 1], c]).flatMap(([a, b]) => [a, b, z]); };
+  const [church, shop] = roomLightsOf([{ xyz: new Float32Array(round(0, 2, 1, 5)), index: null }, { xyz: new Float32Array(pane(20, 1, 3, 3, 7110)), index: null }]); assert.equal(church[1] >> 6, KIND.hall); assert.ok((church[1] & 63) < 32); assert.equal(shop[1] >> 6, KIND.shop);
   const [hx, hz] = USES.home[0], inHall = round(hx, 2, 1, 5, hz); assert.equal(roomLights(new Float32Array(inHall), null)[1] >> 6, KIND.home, 'none in a residence hall');
   const night = church[0] / 255; assert.ok(night < litShare(20) && night > litShare(2), 'lit in the evening and dark after midnight');
 });
@@ -100,7 +100,9 @@ test('what a building of the campus is for sets its light: students are in, lect
   for (const [use, list] of Object.entries(USES)) for (const [x, z] of list) assert.equal(useAt(x, z), use, `${use} ${x} ${z}`);
   const halls = JSON.parse(readFileSync(new URL('../viewer/places.json', import.meta.url), 'utf8')).places.filter(p => p.tags?.building === 'dormitory');
   assert.ok(halls.length > 10); for (const p of halls) assert.equal(useAt(p.x, p.z), 'home', `${p.name} is a residence hall on the map: no room may be drawn behind its glass, so it belongs in USES`);
-  assert.equal(useAt(16, 7262), null, 'nothing in Bloomfield has one');
+  const plan = JSON.parse(readFileSync(new URL('../tools/town/bloomfield/plan.json', import.meta.url), 'utf8')).buildings; // its z runs north from 7040
+  for (const id of ['786595789', '1288467568', '786603378', '786595799', '786595802', '1288467573', '1288467571']) for (const [ring] of plan.find(b => String(b.id) === id).body) for (const [x, y] of ring) assert.equal(useAt(x, 7040 - y), 'home', `a corner of residence hall ${id} in Bloomfield at ${x}, ${7040 - y}`);
+  assert.equal(useAt(-82, 7309), null, 'a shop in Bloomfield has none');
   const lit = ([x, z], share) => { const a = lights(Array.from({ length: 400 }, (_, i) => pane(x - 12 + (i % 20) * 1.35, Math.floor(i / 20) * 4, 0.9, 1.4, z))); return a.filter(p => p.on < share * 255).length / a.length; };
   const evening = litShare(20), home = lit(USES.home[0], evening), teach = lit(USES.teach[3], evening), deck = lit(USES.deck[0], litShare(4));
   assert.ok(home > 0.78 && home < 0.92, `${home}`); assert.ok(teach > 0.14 && teach < 0.3, `${teach}`); assert.equal(deck, 1);

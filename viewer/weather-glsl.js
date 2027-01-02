@@ -10,9 +10,9 @@ const DEEP = MAP.deep.toFixed(1); // metres from the height map's top to its bot
 
 /** wxGround { wet, white, 1 / environmentIntensity, bare }: shared by reference with every Standard material and with the tree cards' depth. */
 export const GROUND = { value: { x: 0, y: 0, z: 1 / 0.34, w: 0 } };
-/** season-math.js woodsOn: the crowns that are painted on the land, the far ground's (look.js canopy), the rows before New York (skyline-glsl.js) and the model's own far crowns (trees.js crownLook), all in one season. look.js setWoods fills it. */
+/** season-math.js woodsOn: the crowns that are painted on the land, the far ground's (ground-look.js canopy), the rows before New York (skyline-glsl.js) and the model's own far crowns (trees.js crownLook), all in one season. look.js setWoods fills it. */
 export const WOODS = { value: woodsOn(null) };
-/** season-math.js lawnOn: the factor on the colour of every lawn and of the open land beyond (look.js canopy), in the same season. */
+/** season-math.js lawnOn: the factor on the colour of every lawn and of the open land beyond (ground-look.js canopy), in the same season. */
 export const LAWN = { value: lawnOn(null) };
 /** A wood without its leaves from above (linear albedo): twigs, and between them the litter on its floor. UNVERIFIED, by eye beside the photographs of 10 December 2020 and the bare trees before it. */
 export const BARE_WOOD = [0.135, 0.108, 0.082];

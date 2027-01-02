@@ -28,7 +28,7 @@ test('a slim walk has joints across it alone, a broad one along it too', () => {
 test('the shader has the same measures, and a walk, a kerb and plain concrete are one kind of draw', () => {
   assert.ok(PAVE_GLSL.includes(String(HALF)) && PAVE_GLSL.includes(String(1 - KEEP)) && PAVE_VERTEX.main.includes('_way > 0.999 ? 0.0') && NO_WAY > 0.999 && NONE / 65535 === NO_WAY);
   assert.ok(PAVE_VERTEX.head.includes(PAVE_POINT.way) && PAVE_VERTEX.head.includes(PAVE_POINT.kind), 'parts.js finds both and puts its table there');
-  assert.match(readFileSync(new URL('../look.js', import.meta.url), 'utf8'), /pave \? '_pave' : ''/);
+  assert.match(readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8'), /pave \? '_pave' : ''/);
   const without = ({ kind, pave, ...row }) => row; for (const kind of ['squares', 'slabs', 'kerb']) assert.deepEqual(without(SURFACES[kind]), without(concrete), kind);
 });
 
@@ -88,6 +88,14 @@ test('where a walk forks the slab between the arms has no joint, and broad pavin
   assert.deepEqual(say(fork.wayAt(10, 1)), { turn: 0, broad: false }); assert.deepEqual(say(fork.wayAt(20, 12)), { turn: 90, broad: false }); assert.equal(fork.wayAt(20, 1), NONE, 'the slab where they meet'); assert.equal(fork.wayAt(20, 1.8), NONE);
   const round = Array.from({ length: 24 }, (_, i) => [i, i + 1].flatMap(k => [30 + 8 * Math.cos(k * Math.PI / 12), 8 * Math.sin(k * Math.PI / 12)])).map(([a, b, c, d]) => [30, 0, a, b, c, d]), plaza = createWalks([...boxes([0, -1, 24, 1]), ...round], [[0, 0, 30, 0], [30, 0, 30, -7], [30, 0, 35, 5]]);
   const on = [[27, 0], [30, -5], [33, 4], [30, 6]].map(p => plaza.wayAt(...p)); assert.equal(new Set(on).size, 1); assert.ok(say(on[0]).broad); assert.equal(say(plaza.wayAt(10, 0)).broad, false);
+});
+
+test('a walk ends at a whole joint before broad paving, and what lies between is broad over its whole breadth', () => {
+  const round = Array.from({ length: 24 }, (_, i) => [i, i + 1].flatMap(k => [30 + 8 * Math.cos(k * Math.PI / 12), 8 * Math.sin(k * Math.PI / 12)])).map(([a, b, c, d]) => [30, 0, a, b, c, d]);
+  const walks = createWalks([...boxes([0, -1, 24, 1]), ...round], [[0, 0, 30, 0], [30, 0, 30, -7], [30, 0, 35, 5]]), rows = [-0.8, -0.4, 0, 0.4, 0.8];
+  const first = rows.map(z => { let x = 15; while (!say(walks.wayAt(x, z)).broad) x += 0.01; return x; }), joint = Math.round(first[0] / slabs.slab[0]) * slabs.slab[0];
+  for (const x of first) assert.ok(x - joint > 0 && x - joint < 0.05, `${x} past the joint at ${joint}`);
+  for (const z of rows) for (let x = joint + 0.1; x < 30; x += 0.25) assert.ok(say(walks.wayAt(x, z)).broad, `${x}, ${z}`);
 });
 
 test('a round plate, as round a medallion, has no joints', () => {

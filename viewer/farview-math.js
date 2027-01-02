@@ -152,7 +152,7 @@ export function noiseQuantile(u) {
  * Share of a ground pixel drawn as tree crown, 0 to 1. `cover` is the map's canopy share, `n` the crown noise
  * there and `detail` how much of that noise a pixel can still show (0 far, 1 near). Near, crowns are where the
  * noise is above its (1 - cover) quantile, so the covered area matches the map; far, the pixel takes the cover
- * share itself. Mirrors the canopy chunk in look.js.
+ * share itself. Mirrors the canopy chunk in ground-look.js.
  */
 export function crownShare(cover, n, detail) {
   if (cover <= 0) return 0;
@@ -160,3 +160,12 @@ export function crownShare(cover, n, detail) {
   const s = 0.05, x = Math.min(1, Math.max(0, (n - noiseQuantile(1 - cover) + s) / (2 * s))); // a soft rim
   return x * x * (3 - 2 * x) * detail + cover * (1 - detail);
 }
+
+/**
+ * The share of a wood's crowns that an eye sees: from straight above the map's `cover`, and the flatter the look, the more they close before the ground
+ * between them (a line of sight crosses a crown layer about as high as a crown is wide, so the gaps left are (1 - cover) to the number of crowns on its way).
+ * `flat`: metres along the ground for each metre down, counted up to FAR_CLOSE.most. `glow`: how little of the lean away from the sun (FAR_LEAN) crowns
+ * take, for leaves let the sun through, and `sun`: how far they lean toward it instead, so a low sun behind them still lights them. The numbers are UNVERIFIED: set by eye beside the trees that are drawn.
+ */
+export const FAR_CLOSE = { most: 4, glow: 0.8, sun: 0.25 };
+export const crownsSeen = (cover, flat) => 1 - (1 - cover) ** (1 + Math.min(FAR_CLOSE.most, Math.max(0, flat)));

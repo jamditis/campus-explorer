@@ -104,5 +104,8 @@ test('the far trees have trunks too, where their pictures stand, and none while 
     assert.deepEqual(trees.trunksNear(0, 0, 50), []); trees.addFar(Float32Array.from([...Array(40)].flatMap((_, i) => [i * 20, 3, -30, 5, 18]))); for (let i = 0; i < 400 && !scene.getObjectByName('far_trees'); i++) await new Promise(r => setTimeout(r, 5));
     const near = trees.trunksNear(200, -30, 30); assert.equal(near.length, 3); for (const [i, t] of near.entries()) { assert.ok(Math.hypot(t.x - (180 + i * 20), t.z + 30) < 2); assert.ok(t.r >= THIN && t.r < 1 && t.low === 2); }
     trees.visit([]); assert.deepEqual(trees.trunksNear(200, -30, 30), []);
+    const shown = () => scene.children.filter(o => o.name === 'far_trees_cells' && o.visible).length; assert.equal(shown(), 0);
+    trees.addFar(Float32Array.from([200, 3, -30, 5, 18]), 'guest'); assert.equal(trees.trunksNear(200, -30, 30).length, 1); assert.equal(shown(), 1); // the other place has woods of its own
+    trees.leave(); assert.equal(trees.trunksNear(200, -30, 30).length, 3); assert.equal(shown(), 1);
   } finally { globalThis.fetch = files; }
 });

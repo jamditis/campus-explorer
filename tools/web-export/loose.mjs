@@ -1,4 +1,4 @@
-// Pure. What of the old terrain hangs loose over the ground (loose_ground.mjs). The old terrain of the campus (one LiDAR
+// Pure. What of the old terrain hangs loose over the ground, and the scraps of the first model's ground between newer areas (loose_ground.mjs). The old terrain of the campus (one LiDAR
 // mesh of the whole site) is cut wherever newer ground took its place, and a few pieces are left in the air at the cuts.
 import { upness } from './pave.mjs';
 
@@ -50,4 +50,24 @@ export function overhangs(a, b, c, ground) {
     hangs ||= z - Math.max(...other) > UNDER;
   }
   return hangs;
+}
+
+export const FIRST = /^(n_)?t_-?\d+_-?\d+\.glb$/; // the tiles of the first model, which newer areas replaced nearly whole
+const SCRAP = 0.5, SLIM = 0.15; // square metres of a scrap, and its metres across
+
+/**
+ * The scraps of the first model's ground: what is left where the outlines of two newer areas do not quite meet. `tris`: all its triangles,
+ * of every tile, three corners each (model frame). Corners within a centimetre are one, so a piece that a tile's edge cuts stays whole.
+ * @returns {boolean[]} for each triangle, whether it belongs to a loose piece that is small and slim
+ */
+export function scraps(tris) {
+  const ids = new Map(), up = [], find = a => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; };
+  const id = p => { const k = p.map(v => Math.round(v * 100)).join(); if (!ids.has(k)) { ids.set(k, up.length); up.push(up.length); } return ids.get(k); };
+  const root = tris.map(t => { const [a, b, c] = t.map(id); up[find(a)] = find(b); up[find(b)] = find(c); return a; }), pieces = new Map();
+  tris.forEach(([a, b, c], i) => {
+    const r = find(root[i]), u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]), area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+    if (!pieces.has(r)) pieces.set(r, { area: 0, box: [Infinity, Infinity, -Infinity, -Infinity] }); const o = pieces.get(r); o.area += area;
+    for (const [x, y] of [a, b, c]) o.box = [Math.min(o.box[0], x), Math.min(o.box[1], y), Math.max(o.box[2], x), Math.max(o.box[3], y)];
+  });
+  return root.map(r => { const { area, box: [x0, y0, x1, y1] } = pieces.get(find(r)); return area < SCRAP && area < SLIM * Math.hypot(x1 - x0, y1 - y0); });
 }
