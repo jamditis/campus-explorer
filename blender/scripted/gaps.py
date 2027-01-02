@@ -17,6 +17,9 @@ CUT = -0.01  # metres past the neighbour's outline the cut goes: just short of i
 UNDER = 0.03  # metres past it that this area's ground reaches under the neighbour's
 SINK = 0.012  # metres it goes down on the way, so that the neighbour's surface lies on top
 SHORT = 0.04  # metres: paving that ends this near to its own outline was meant to reach it
+PAINT = 1.5  # metres: a painted line that ends this near to the outline may go on behind it
+BESIDE = 0.2  # metres aside that the neighbour's line may lie to be the same line
+ALONG = 0.95  # cosine: the lines run the same way
 PAST = 0.02  # metres past the outline that it goes then: the triangulation ends at the outline
 
 
@@ -79,6 +82,68 @@ def to_outline(rings, outline):
             moved.append(p)
         out.append(moved)
     return out
+
+
+def _leaves(outline, p, q):
+    """Metres from `p`, an end inside the outline, on the way from `q` to the outline, if PAINT
+    or less."""
+    far = math.dist(p, q)
+    if far < 1e-6 or not geom.inside(outline, *p):
+        return None
+    u, v, best = (p[0] - q[0]) / far, (p[1] - q[1]) / far, None
+    for i, (ax, ay) in enumerate(outline):
+        bx, by = outline[(i + 1) % len(outline)]
+        dx, dy = bx - ax, by - ay
+        det = dx * v - dy * u
+        if abs(det) < 1e-9:
+            continue
+        t = ((dx * (ay - p[1])) - dy * (ax - p[0])) / det
+        s = (u * (ay - p[1]) - v * (ax - p[0])) / det
+        if 0 <= t <= PAINT and 0 <= s <= 1 and (best is None or t < best):
+            best = t
+    return None if best is None else (best, u, v)
+
+
+def lines_meet(marks, outline, others):
+    """An area's painted lines, each run up to the area's outline where a line of the same colour
+    among `others`, the marks of its neighbours, goes on behind it. Each plan ends its lines where
+    its author stopped, and a joint had up to 1.3 m of road without paint."""
+    flat = [(p[0], p[1]) for p in outline]
+    there = [m for m in others if len(m.get("line") or ()) > 1]
+    out = []
+    for m in marks:
+        line = [tuple(p[:2]) for p in m.get("line") or ()]
+        if len(line) < 2:
+            out.append(m)
+            continue
+        for _ in (0, 1):  # the first end, then the other one
+            line.reverse()
+            go = _leaves(flat, line[-1], line[-2])
+            if go is None:
+                continue
+            t, u, v = go
+            x, y = line[-1]
+            at = (x + u * t, y + v * t)
+            if any(o["colour"] == m["colour"] and _goes_on(o["line"], at, u, v) for o in there):
+                line.append((x + u * (t + PAST), y + v * (t + PAST)))
+        out.append(dict(m, line=line))
+    return out
+
+
+def _goes_on(line, at, u, v):
+    """Whether `line` runs through `at`, or ends up to PAINT short of it, along (`u`, `v`)."""
+    ends = [q[:2] for q in line]
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(ends, ends[1:], strict=False)):
+        long = math.dist((ax, ay), (bx, by))
+        if long < 1e-6:
+            continue
+        dx, dy = (bx - ax) / long, (by - ay) / long
+        t = (at[0] - ax) * dx + (at[1] - ay) * dy
+        first, last = -PAINT if i == 0 else 0, long + (PAINT if i == len(ends) - 2 else 0)
+        aside = abs((at[0] - ax) * dy - (at[1] - ay) * dx)
+        if first <= t <= last and aside <= BESIDE and abs(dx * u + dy * v) >= ALONG:
+            return True
+    return False
 
 
 def _spare(ring, there, kept):
