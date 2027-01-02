@@ -8,7 +8,7 @@ import { startOffline, ASK_MS, INSTALL_MS } from '../viewer/offline.js';
 const flush = async (n = 5) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
 
 /** A page that a stored worker serves, with a clock of its own. */
-function page({ controlled = true, waiting = null } = {}) {
+function page({ controlled = true, waiting = null, covered = true } = {}) {
   const timers = [], events = {}, posted = [];
   const reg = { waiting, installing: null, asked: 0, update() { this.asked++; return new Promise((ok, no) => { reg.answer = ok; reg.fail = no; }); } };
   const p = { reg, posted, reloads: 0, started: false, waits: timers };
@@ -17,18 +17,19 @@ function page({ controlled = true, waiting = null } = {}) {
     controller: controlled ? {} : null, getRegistration: async () => reg, ready: new Promise(() => {}),
     addEventListener: (name, fn) => { events[name] = fn; },
   } });
-  put('document', { readyState: 'complete' });
+  put('document', { readyState: 'complete', querySelector: () => ({ getAnimations: () => [{ currentTime: 2650.4 }] }) }); put('window', { campusAsked: 'walk' });
+  put('sessionStorage', { setItem: (k, v) => { p.kept = [k, JSON.parse(v)]; } });
   put('location', { reload() { p.reloads++; } });
   put('setTimeout', (fn, ms) => { timers.push([ms, fn]); return timers.length; });
   p.pass = ms => { for (const t of timers.splice(0).sort((a, b) => a[0] - b[0])) if (t[0] <= ms) t[1](); else timers.push(t); };
   p.worker = () => { const w = { state: 'installing', heard: [], addEventListener(_, fn) { this.heard.push(fn); }, postMessage: m => posted.push(m), to(s) { this.state = s; for (const fn of this.heard) fn(); } }; return w; };
   p.take = () => events.controllerchange?.();
-  startOffline({ on: () => () => {}, world: { profile: 'lite' } }, new URLSearchParams()).then(() => { p.started = true; });
+  startOffline({ covered, on: () => () => {}, world: { profile: 'lite' } }, new URLSearchParams()).then(() => { p.started = true; });
   return p;
 }
 
 const real = globalThis.setTimeout;
-const kept = fn => async () => { const was = ['navigator', 'document', 'location', 'setTimeout'].map(n => [n, Object.getOwnPropertyDescriptor(globalThis, n)]); try { await fn(); } finally { for (const [n, d] of was) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; assert.equal(globalThis.setTimeout, real); } };
+const kept = fn => async () => { const was = ['navigator', 'document', 'window', 'sessionStorage', 'location', 'setTimeout'].map(n => [n, Object.getOwnPropertyDescriptor(globalThis, n)]); try { await fn(); } finally { for (const [n, d] of was) if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; assert.equal(globalThis.setTimeout, real); } };
 
 describe('a start with a stored version', () => {
   it('asks for a new version, waits until it is stored, and has it take over before the campus loads', kept(async () => {
@@ -39,6 +40,10 @@ describe('a start with a stored version', () => {
     p.reg.installing = null; p.reg.waiting = w; w.to('installed'); await flush();
     assert.deepEqual(p.posted, [{ type: 'activate' }]);
     p.take(); assert.equal(p.reloads, 1);
+    assert.deepEqual(p.kept, ['campus-reload', { ran: 2650, way: 'walk' }], 'the loading screen goes on after the reload');
+  }));
+  it('starts anew when the switch comes after the campus is in view', kept(async () => {
+    const p = page({ waiting: { postMessage() {} }, covered: false }); await flush(); p.take(); assert.equal(p.reloads, 1); assert.equal(p.kept, undefined);
   }));
   it('starts at once when the stored version is the newest', kept(async () => {
     const p = page(); await flush(); p.reg.answer(); await flush();

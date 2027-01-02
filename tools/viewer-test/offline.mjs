@@ -3,8 +3,8 @@
 //   2. after one visit (lite profile), a reload with the network off shows the campus;
 //   3. a smaller model budget drops the least recently used model files;
 //   4. a server error gives the stored manifest; a changed manifest drops the stored named model files;
-//   5. the first start after a deploy of the shell has the new version, with one reload before the campus loads; only
-//      the changed files are downloaded;
+//   5. the first start after a deploy of the shell has the new version, with one reload before the campus loads, over which the
+//      loading screen goes on; only the changed files are downloaded;
 //   6. a kill-switch deploy (KILL = true) removes the worker and every cache, and a start that registers it again too;
 //   7. ?sw=0 removes them on this device.
 //   node tools/viewer-test/offline.mjs
@@ -187,6 +187,14 @@ try {
   assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell runs the old page');
   asked.length = 0;
   let starts = 0; page.on('domcontentloaded', () => { starts++; });
+  // the title, the bar and the words of the loading screen come into view once, over the reload too
+  const seen = []; await context.exposeBinding('__words', (_, on) => { seen.push(on); });
+  await page.addInitScript(() => {
+    let was = null; const look = () => {
+      const body = document.querySelector('.load-body'); if (body) { const on = +getComputedStyle(body).opacity > 0.05 && document.getElementById('load').checkVisibility({ visibilityProperty: true }); if (on !== was) window.__words(was = on); }
+      requestAnimationFrame(look);
+    }; requestAnimationFrame(look);
+  });
   // the install icon Chrome downloads just after load must not start the old worker while Chrome stops it to switch
   const icon = page.waitForResponse(r => r.url().endsWith('/favicon.svg'), { timeout: 120e3 });
   await page.reload();
@@ -194,6 +202,7 @@ try {
   await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, UPDATE_MINUTES);
   await until(page, () => window.__campus?.ready, null, 10);
   assert.equal(starts, 2, 'one start of the old version, one reload into the new');
+  const came = seen.filter((on, i) => on && !seen[i - 1]).length; assert.ok(came <= 1, `the words of the loading screen came ${came} times: ${seen}`);
   assert.deepEqual([...new Set(asked.filter(p => p === '/sw.js' || shell[p.slice(1)]))].sort(), ['/favicon.svg', '/index.html', '/sw.js'].filter(p => asked.includes(p)), 'the update downloads only what changed');
   assert.ok(asked.includes('/index.html'), 'the changed file comes from the server');
   const names = await caches(page);
