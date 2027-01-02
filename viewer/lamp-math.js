@@ -80,9 +80,9 @@ export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?
 
 /**
  * How bright a ceiling under an open roof shows by day, in shares of its own colour: the sunlit ground round and under it lights
- * it from below, and no light of the scene does. The cafe's lit letters shine by day as much. Set by eye beside photographs of a white one at 10:45 in December (UNVERIFIED).
+ * it from below, and no light of the scene does. The cafe's letters are lit by day too. Set by eye beside photographs of a white one at 10:45 in December (UNVERIFIED).
  */
-export const groundLit = name => (/station_lit_ceiling|sprague_lit_cafe_sign/i.test(name ?? '') ? 0.34 : 0);
+export const groundLit = name => (/station_lit_ceiling/i.test(name ?? '') ? 0.34 : /sprague_lit_cafe_sign/i.test(name ?? '') ? 0.8 : 0);
 
 /**
  * The separate bodies of a mesh: the export joins the glass of all the lamps of a tile into one mesh, and each lamp's
