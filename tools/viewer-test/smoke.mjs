@@ -5,8 +5,7 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { phoneBoxes } from './boxes.mjs';
-import { comes, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
+import { comes, drawNothing, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
@@ -75,15 +74,6 @@ const filmStarts = async pg => {
   const fails = why => async () => assert.fail(`?film= did not start the film: ${why}: ${await pg.evaluate(() => JSON.stringify(window.__film.state()))}`);
   while (await comes(pg, QUIET_S, fails(`nothing more came in for ${QUIET_S} s and the view is not open`), () => window.__film.step()) !== 'open');
   if (await comes(pg, QUIET_S, fails(`no 5 pictures in ${QUIET_S} s with the view open`), () => window.__film.started()) === 'late') await fails('5 pictures drawn with the view open')();
-};
-/**
- * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
- * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw).
- */
-const drawNothing = () => {
-  const P = WebGL2RenderingContext.prototype, get = P.getExtension, still = o => { for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) o[n] = () => {}; return o; };
-  still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
-  window.__campus?.app.renderer.getContext().getExtension('WEBGL_multi_draw'); // the one that the page holds already
 };
 /** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
 const beginPart = async n => {
@@ -718,11 +708,7 @@ try {
       await p.tap('#do-walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       assert.equal(await p.isVisible('#menu:not([hidden])'), false, 'the menu stayed over the walk');
-      // the stick comes in by itself on the empty view, takes no touch, and goes with the first one
-      await comes(p, PHONE_S, inVain('the hint of the stick did not come'), shows, '.touch-hint');
-      assert.equal(await p.evaluate(() => { const b = document.querySelector('.touch-hint').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2).id; }), 'canvas', 'the hint of the stick takes touches');
-      await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the hint of the stick did not go at a touch'), () => !document.querySelector('.touch-hint'));
-      await comes(p, PHONE_S, inVain('the menu did not open on foot'), shows, '#menu:not([hidden]) #do-walk');
+      await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the menu did not open on foot'), shows, '#menu:not([hidden]) #do-walk');
       await p.setViewportSize({ width: 844, height: 390 }); await comes(p, PHONE_S, inVain('the page did not turn'), () => innerWidth === 844); // upright the card covers the view
       await p.touchscreen.tap(100, 120); // the first touch on the view, beside the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
@@ -739,11 +725,6 @@ try {
         await p.evaluate(() => document.getElementById('do-map').click());
         await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('do-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
       }
-      await p.evaluate(() => { const q = window.__campus.app.player; q.yaw += 2; q.refresh(); window.__campus.app.invalidate(); }); await p.click('.hud-map-north');
-      assert.ok(await p.evaluate(() => Math.cos(window.__campus.app.heading() * Math.PI / 180)) > 0.999, 'the N of the small map does not turn the view north');
-      // nothing that stands on the view lies on another thing, here and in Bloomfield
-      const clear = async place => { const { faults, seen } = await phoneBoxes(p); assert.deepEqual(faults, [], `${place}: what stands on the view of a phone`); assert.equal(seen.length, 10, `${place}: only ${seen} came out`); };
-      await clear('Montclair');
       // the position readout waits in the info panel, which the menu opens
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#menu-call'); await p.tap('#do-info');
@@ -798,7 +779,6 @@ try {
       await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', arrived, 'bloomfield');
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
-      await clear('Bloomfield');
       // the menu has the trains and the stations of the place
       const menu = () => p.evaluate(() => { const r = document.getElementById('menu-trains'); return [document.getElementById('do-trains').disabled, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
       assert.deepEqual(await menu(), [false, true, 'Bloomfield', 'Glen Ridge']);

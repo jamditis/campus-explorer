@@ -230,8 +230,8 @@ const before = (p, o) => (old(p) !== old(o) ? old(o) : sinks(p) !== sinks(o) ? s
 const DECK = /deck/i;
 const hides = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old(o)) && !(sinks(p) && !sinks(o) && !old(o)) && h < z + UNDER && (h > z + FLUSH_WITH || (h > z - FLUSH_WITH && before(p, o)));
 const flickers = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old(o)) && h > z - FLUSH_WITH && h < z + (old(o) ? FLUSH_WITH : LAYER) && before(p, o);
-/** How much of triangle a, b, c other paving takes as `test` says: 0 none, 1 some, 2 all. */
-const share = (o, a, b, c, test) => {
+/** How much of triangle a, b, c other paving takes as `test` says: 0 none, 1 some, 2 all. `whole`: only whether all of it, so 1 or 0 for less. */
+const share = (o, a, b, c, test, whole = false) => {
   const n = Math.max(1, Math.ceil(Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / SPACING));
   const hair = Math.min(0.02, 0.015 / (n * SPACING));
   let some = false, all = true;
@@ -239,7 +239,7 @@ const share = (o, a, b, c, test) => {
     // a centimetre at most inside the triangle, so a point on its edge asks for the paving over it, not beside it
     const w = [u, v, n - u - v].map(q => q / n * (1 - hair) + hair / 3), [x, y, z] = [0, 1, 2].map(k => w[0] * a[k] + w[1] * b[k] + w[2] * c[k]);
     if (paving.all(x, y).some(test(o, z))) some = true; else all = false;
-    if (some && !all) return 1;
+    if (!all && (some || whole)) return some ? 1 : 0;
   }
   return all ? 2 : 0;
 };
@@ -296,7 +296,7 @@ for (const f of files) {
       for (let t = 0; t < tris.length; t += 3) {
         const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
         const T = [P3(a), P3(b), P3(c)];
-        if (owner && meetsRoute(...T) && ((upness(...T) >= FLAT && share(owner, ...T, hides) === 2) || (owner.osm && tucked(...T)))) twice++;
+        if (owner && meetsRoute(...T) && ((upness(...T) >= FLAT && share(owner, ...T, hides, true) === 2) || (owner.osm && tucked(...T)))) twice++;
         else keep.push(a, b, c);
       }
       if (keep.length < tris.length) { tris = keep; touched = true; }

@@ -239,7 +239,7 @@ export function createUI(app) {
     const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`); sky.classList.toggle('night', app.sun.elevation < 0);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
-  $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
+  $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
@@ -249,7 +249,7 @@ export function createUI(app) {
   const toSearch = () => { if (narrow.matches) setMenu(true); box.focus(); box.select(); };
   function enter(way) {
     endWelcome();
-    if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true }); } // from here the bar is what the visitor sees
+    if (app.covered) { asked = window.campusAsked = way; dropStart(); $('load-text').focus({ preventScroll: true }); } // from here the bar is what the visitor sees
     if (way === 'bloomfield') app.toBloomfield();
     else if (way === 'walk') { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
     else if (!app.covered) toSearch(); // else as the overlay lifts
