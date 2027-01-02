@@ -201,6 +201,8 @@ html.start #welcome{z-index:60}
 .welcome-places button>span{position:relative;flex:1;padding:36px 12px 10px;font-size:17px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 34px,rgba(0,0,0,.74))} /* behind the words dark enough for 4.5:1 over a white picture */
 .welcome-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:9px;font-size:15px;text-align:left}
 .welcome-row svg{flex:none}
+#welcome-search .search{display:block}
+#welcome-search #search-results{position:static;max-height:32dvh;overflow:auto}
 #welcome-close{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none}
 #welcome-close:hover{background:#eef0f1}
 #load:not(.lift,[hidden])~#welcome #welcome-close{visibility:hidden} /* the still does not answer yet */

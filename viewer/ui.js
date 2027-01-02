@@ -66,13 +66,13 @@ export function createUI(app) {
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
-    const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
+    waiting = false; asked = null; clearInterval(stallTimer);
     // a returning visitor: the card was the way in while the campus loaded. It stays for one who has pressed on it or whose focus is in it
     if (start && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) endWelcome();
     if (greet) { const from = greet; greet = null; showWelcome(from); }
     // the focus was nowhere yet, or on the loading words or a credit link: it goes to the card, so that Tab leads into it, or to the view
     const at = document.activeElement;
-    if (find) toSearch(); else if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true, focusVisible: viaKeys && welcome.hidden });
+    if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true, focusVisible: viaKeys && welcome.hidden });
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
@@ -140,7 +140,8 @@ export function createUI(app) {
     waiting = true; viewAt = -Infinity; // the overlay lifts on a drawn frame of that view once its tiles are in
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
     // walker stands; any other view needs it now
-    if (asked === 'walk') walkNow(); else app.hold.open();
+    if (goal) goToResult();
+    else if (asked === 'walk') walkNow(); else app.hold.open();
   });
   app.on('scene:complete', () => { if (app.world.whole) $('load-rest').hidden = true; });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
@@ -184,7 +185,7 @@ export function createUI(app) {
   function endWelcome() {
     greet = null; // a choice made while the overlay was still up: the card never shows
     if (welcome.hidden) return;
-    const had = welcome.contains(document.activeElement);
+    const had = welcome.contains(document.activeElement); putSearchBack();
     welcome.hidden = true;
     keepWelcome();
     if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
@@ -206,14 +207,25 @@ export function createUI(app) {
     app.world.startIn().then(() => app.walkIn({ glide: false })).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
   }
   const toSearch = () => { box.focus(); box.select(); };
+  let goal = null;
+  function goToResult() {
+    const { place, map } = goal; goal = null;
+    opens = true;
+    app.goToFound(place, { map, walk: true }).finally(() => { opens = false; uncover(); app.hold.open(); });
+  }
+  function putSearchBack() {
+    const field = $('search');
+    if (!$('welcome-search').contains(field)) return;
+    $('top').insertBefore(field.parentNode, $('mode-slot')); field.placeholder = 'Find an address or place';
+  }
   function enter(way) {
     endWelcome();
     if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true, focusVisible: false }); } // from here the bar is what the visitor sees
     if (way === 'bloomfield') app.toBloomfield();
     else if (way === 'walk') { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
-    else if (!app.covered) toSearch(); // else as the overlay lifts
+    else if (way === 'result' && app.state.ready) goToResult();
   }
-  for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
+  for (const way of ['walk', 'bloomfield']) $(`welcome-${way}`).onclick = () => enter(way);
   $('welcome-close').onclick = endWelcome; // the settle goes on into the arrival view
   // the two campuses: one switch, which shows where the visitor is
   for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
@@ -221,13 +233,13 @@ export function createUI(app) {
   app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
   function dropStart() {
     if (!start) return;
-    poster = start = false; document.documentElement.classList.remove('poster', 'start');
+    putSearchBack(); poster = start = false; document.documentElement.classList.remove('poster', 'start');
     welcome.hidden = true; // the page showed it early; this visit gets no welcome
     cover(app.covered);
   }
   if (asked) keepWelcome();
   canvas.addEventListener('pointerdown', endWelcome);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden && !app.covered && !waiting) { endWelcome(); e.stopPropagation(); } }, { capture: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && e.target !== $('search') && !welcome.hidden && !app.covered && !waiting) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
   app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
   $('search').addEventListener('focus', endWelcome);
@@ -294,13 +306,13 @@ export function createUI(app) {
     results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
+      const kind = document.createElement('small'), town = !welcome.hidden ? (map ? 'Bloomfield' : 'Montclair') : place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
       other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind); if (place.kind !== 'campus') li.append(other);
+      li.append(name, kind); if (welcome.hidden && place.kind !== 'campus') li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -313,6 +325,12 @@ export function createUI(app) {
   function choose(i, other = false) {
     const r = results[i]; if (!r) return;
     closeResults(); box.value = r.place.name; box.blur();
+    if (!welcome.hidden) {
+      if (r.place === BLOOMFIELD) enter('bloomfield');
+      else if (r.place === MONTCLAIR) enter('walk');
+      else { goal = r; enter('result'); }
+      return;
+    }
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
     const walk = (app.state.mode === 'walk') !== other;
@@ -337,6 +355,12 @@ export function createUI(app) {
   box.onfocus = () => { finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
+  if (!welcome.hidden) {
+    $('welcome-search').append(box.parentNode); box.placeholder = 'Find a building';
+    if (document.activeElement === box || box.value) box.onfocus();
+  }
+  app.on('places', () => { if (!welcome.hidden && box.value) box.oninput(); });
+
   function currentView() {
     const p = app.time.live ? null : zonedParts(app.time.date), time = p && `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
     const target = app.state.mode === 'orbit' ? controls.target : camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(20).add(camera.position);
