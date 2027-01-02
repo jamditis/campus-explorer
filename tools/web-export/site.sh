@@ -105,6 +105,8 @@ ground_steps() {
   node road_gaps.mjs "$S" | grep '^road gaps: '
   # 2c4. what the old terrain left hanging in the air goes: threads, sheets that stand free, the old edge's apron
   node loose_ground.mjs "$S" | grep '^loose ground: '
+  # 2c5. the coarse far ground goes under the finer patches of terrain that the tiles lay over it
+  node skirt_under.mjs "$S" | grep '^far ground '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
