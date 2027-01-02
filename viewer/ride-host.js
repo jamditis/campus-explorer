@@ -50,9 +50,9 @@ function build(app, { box }) {
       if (over || !stands || lost) { this.end(); return; }
       this.playing = false; removeEventListener('resize', resize); send?.('rest'); run?.rest(); canvas.classList.remove('on'); canvas.remove(); if (spare !== this) spare?.end(); spare = this;
     },
-    /** Comes again in `box`; false when it is not the train for the light there is now. */
+    /** Comes again in `box`; false when it is not the train for the light and the motion that are asked for now. */
     again(app, box) {
-      if (over || lost || light.dark !== isDark(app)) return false;
+      if (over || lost || light.dark !== isDark(app) || calm !== matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
       box.append(canvas); resize(); addEventListener('resize', resize); this.relight(app?.weather?.state.s.cover ?? 0); return true;
     },
     end() { if (over) return; over = true; stop(); removeEventListener('resize', resize); send?.('end'); run?.end(); canvas.remove(); },
