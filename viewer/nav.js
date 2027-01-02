@@ -42,21 +42,19 @@ function chevronTexture() {
   return t;
 }
 
+/** What a walker may want to know of the route, for the banner: ' · Stairs'. */
+const notesOf = ({ route: r, place, stepFree }) => [r.steps ? 'Stairs' : r.steep && 'Steep', stepFree && 'Step-free', r.buildingOnly && `As far as ${place.building}`].filter(Boolean).map(s => ` · ${s}`).join('');
+
 export function createNav(app) {
   const { scene, world, player, camera } = app;
   const box = document.createElement('div'); box.className = 'way';
   const hud = document.createElement('div'); hud.className = 'nav';
   hud.innerHTML = `<span class="nav-sign"><svg class="nav-arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 40 L24 31 L8 40 Z"/></svg></span>
-    <div class="nav-text"><span class="nav-step"></span><span class="nav-then"></span><span class="nav-left"></span></div><button type="button" class="nav-more" aria-label="Route details" aria-expanded="false">⋯</button>
+    <div class="nav-text"><span class="nav-step"></span><span class="nav-then"></span><span class="nav-left"></span></div>
     <button type="button" class="nav-end" aria-label="End directions" title="End directions">×</button><i class="nav-bar"></i>`;
   box.append(hud, app.route.card); app.out.add('way', box);
   const arrow = hud.querySelector('.nav-arrow'), stepEl = hud.querySelector('.nav-step'), thenEl = hud.querySelector('.nav-then'), leftEl = hud.querySelector('.nav-left');
-  // the banner is the route: the route card (destination, notes, Clear route) opens from a tap on it, or from its
-  // details button (keyboard)
-  const more = hud.querySelector('.nav-more');
-  function showCard(on) { box.classList.toggle('route-open-card', on); more.setAttribute('aria-expanded', String(on)); }
-  hud.onclick = () => showCard(!box.classList.contains('route-open-card'));
-  hud.querySelector('.nav-end').onclick = e => { e.stopPropagation(); app.route.clear(); };
+  hud.querySelector('.nav-end').onclick = () => app.route.clear();
   const bar = hud.querySelector('.nav-bar'), marker = createMarker(app);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -123,12 +121,11 @@ export function createNav(app) {
   }
 
   app.on('route', r => {
-    if (!r?.again) showCard(false);
     clearTimeout(doneTimer);
     if (!r) { nav = null; hud.hidden = true; app.out.show('way', !app.route.card.hidden); marker.hide(); build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
-    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal };
+    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal, notes: notesOf(r) };
     arrived = false; offSince = 0; angle = null; if (!r.again) told = null; hud.hidden = false; app.out.show('way', true); hud.classList.remove('arrived');
     // a new walk begins with the way ahead in view; with Follow me the phone's compass holds the view
     const ahead = pointAt(line, Math.min(8, line.length));
@@ -263,7 +260,7 @@ export function createNav(app) {
     put(stepEl, round ? 'Turn around' : next.inM < 8 ? step : `${roundDistance(next.inM)} · ${step}`);
     if (!sameStep(told, { text: step, s: next.s })) { told = { text: step, s: next.s }; app.say(`${step}, in ${roundDistance(next.inM)}.`); } // each step once, not each metre
     put(thenEl, then ? `Then ${then.text[0].toLowerCase()}${then.text.slice(1)}` : '');
-    put(leftEl, `${roundDistance(left)} · ${walkMinutes(left)} min · ${nav.place.name}`);
+    put(leftEl, `${roundDistance(left)} · ${walkMinutes(left)} min${nav.notes} · ${nav.place.name}`);
     bar.style.transform = `scaleX(${(nav.line.length ? nav.s / nav.line.length : 1).toFixed(3)})`;
   }
   /** Arrived: the ribbon and the marker go, and the card a little later, unless another route was asked for. */

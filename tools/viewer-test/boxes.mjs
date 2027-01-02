@@ -1,6 +1,6 @@
 // What stands on the view of a phone, all of it out at once: no box may cross another or leave the screen. gate.mjs calls it in both places.
 const SIZES = [[390, 844], [844, 390]]; // upright and sideways
-const BOXES = ['#menu-call', '#credit', '#sky', '#card-near', '.touch-btn', '.hud-map', '.hud-map-close', '.hud-compass', '.nav', '.route-card'];
+const BOXES = ['#menu-call', '#credit', '#sky', '#card-near', '.touch-btn', '.hud-map', '.hud-map-close', '.hud-compass', '.nav'];
 
 /** In the page: the faults of what is out now, with "Pick up" and the credit shown for as long as it measures. */
 async function crossings(boxes) {
@@ -31,9 +31,8 @@ export async function phoneBoxes(p) {
     const at = `${width} by ${height}`; await look(`${at}, the map`);
     await p.evaluate(() => { const { app } = window.__campus; app.walkTo(app.places.find(x => x.kind === 'building')); });
     await p.waitForFunction(() => window.__campus.app.route.current && document.querySelector('.nav:not([hidden])')); await look(`${at}, directions`);
-    await click('.nav'); await look(`${at}, the route card`);
-    await click('#do-weather'); await look(`${at}, the route card with sun and weather`);
-    await click('#sky-close'); await click('.nav'); await click('.route-clear');
+    await click('#do-weather'); await look(`${at}, directions with sun and weather`);
+    await click('#sky-close'); await click('.nav-end');
   }
   await p.evaluate(map => { const { app } = window.__campus; app.tools.hud.setMap(map); app.out.show('compass', false); }, map); await p.setViewportSize(back);
   return { faults, seen: [...seen].sort() };

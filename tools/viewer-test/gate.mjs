@@ -47,7 +47,7 @@ async function visit(name, { from, to, lite, size, card = null }) {
     const touch = async () => page.touchscreen.tap(...await app(() => { for (let y = 300; y < 600; y += 20) if (document.elementFromPoint(300, y).id === 'canvas') return [300, y]; })); // on the view, beside a name
     const clear = place => step(`nothing that stands on the view in ${place} lies on another thing`, async () => {
       await touch(); await wait('a touch does not bring the touch controls', shows, '.touch-jump');
-      const { faults, seen } = await phoneBoxes(page); assert.deepEqual(faults, []); assert.equal(seen.length, 10, `only ${seen} came out`);
+      const { faults, seen } = await phoneBoxes(page); assert.deepEqual(faults, []); assert.equal(seen.length, 9, `only ${seen} came out`);
     });
     if (size.touch) await step('the stick shows itself to a walker who waits, and goes at a touch', async () => {
       await walks(); await wait('the hint of the stick does not come', shows, '.touch-hint');
