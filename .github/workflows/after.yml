@@ -1,0 +1,77 @@
+name: after the release
+# The long browser run (tools/viewer-test/smoke.mjs) and the checks of the committed models, on what was just published. It blocks nothing.
+# A newer release ends it and begins its own.
+
+on:
+  workflow_run:
+    workflows: [site]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: after-release
+  cancel-in-progress: true
+
+jobs:
+  models:
+    name: models
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Node tools of the export
+        run: npm ci --prefix tools/web-export
+      - uses: ./.github/actions/site
+      - name: Pack the site for the browser parts
+        run: tar -cf site.tar _site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: smoke-site
+          path: site.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: No tree grows through a building
+        run: node tools/web-export/tree_walls.mjs
+      - name: Bloomfield has no trees in houses, props in each other or blank street signs
+        if: '!cancelled()'
+        run: node tools/web-export/town_clash.mjs --limit 10
+      - name: Bloomfield has no faces that lie in one plane and flicker
+        if: '!cancelled()'
+        run: node tools/web-export/oneplane.mjs --limit 60
+
+  part:
+    # software rendering makes the steps slow one after the other, so eight parts run at the same time, each with its own page
+    name: browser part ${{ matrix.part }}
+    needs: models
+    if: '!cancelled() && needs.models.result != ''skipped'''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: smoke-site
+      - name: Unpack the site
+        run: tar -xf site.tar && rm site.tar
+      - name: Playwright library (the runner's own Chrome, no browser download)
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Smoke test
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}

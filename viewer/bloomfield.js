@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, beginWith, campusReady, eyeFrom, inLines, inOrder, levelOf, offSquare, plainGround, sharing, unpacking } from './bloomfield-math.js';
+import { FINE, beginWith, campusReady, eyeFrom, heightsOf, inLines, inOrder, levelOf, offSquare, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
@@ -20,6 +20,7 @@ import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
 const HOME_MS = 5, RUSH_MS = 50; // ms of work between two pictures for the campus on its way back: while the film plays, and behind the still picture at its end
+const REACH = 1800; // m from the town to the end of its own far country (tools/town/far.py)
 const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles of the campus
 
 /** `away`: another place in the campus's scene (away.js). */
@@ -159,7 +160,8 @@ export function createBloomfield(app, { away }) {
         for (const square of squares.left) if (!square.wide) lay(square, lawn);
         app.trains?.visit(line); follow(squares, my);
       };
-      await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
+      const { low, usual } = heightsOf(meta.ground), { min, max } = meta.bounds;
+      await away.enter({ id: 'bloomfield', ...meta, bounds: { min: [min[0], low, min[2]], max }, usual, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, land: { x0: min[0], z0: min[2], x1: max[0], z1: max[2], reach: REACH }, placed, stand }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
@@ -175,7 +177,7 @@ export function createBloomfield(app, { away }) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; plant(); }, // the device has kept more files meanwhile
+      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) app.world.bringHorizon(); return plant(); }, // the device has kept more files meanwhile
     });
     squares.onAsk(more);
   }

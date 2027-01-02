@@ -59,6 +59,8 @@ export function createSquares(list, off, now = () => performance.now()) {
     idle: (...eyes) => [...all].filter(([q, s]) => ready(s) && !(want && s.want === want) && !q.wide && eyes.every(eye => off(q, eye.x, eye.z) > LET)).map(([q]) => q),
     /** The graphics context is lost, and with it what only the chip had: the squares that are out, and those that are not `whole(square)` in the page, have to come again. Returns them. */
     fell(whole = () => true) { const gone = [...all].filter(([q, s]) => s.stands && !(ready(s) && whole(q))); for (const [, s] of gone) Object.assign(s, { state: s.state === 'loading' ? 'loading' : 'queued', stands: false, due: -Infinity }); return gone.map(([q]) => q); },
+    /** Whether each square stands, or has failed so often that nobody waits for it any more. */
+    get settled() { return [...all.values()].every(s => s.stands || s.fails >= SETTLE_FAILS); },
     get left() { return [...all].filter(([, s]) => !s.stands).map(([square]) => square); },
   };
 }

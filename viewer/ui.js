@@ -4,16 +4,17 @@
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { kindOf } from './labels-math.js';
 import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
 import { createSkyBar, fmtTime } from './sky-bar.js';
 import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
+import { bring } from './fetching.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner', intersection: 'Intersection' };
 const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
@@ -31,6 +32,12 @@ export function createUI(app) {
   }
   app.on('toast', ({ text, hold, ends }) => { if (!ends || $('toast').textContent === ends) toast(text, hold ? 0 : undefined); });
   app.on('say', ({ text }) => { $('say').textContent = ''; requestAnimationFrame(() => { $('say').textContent = text; }); });
+  // a film hides the controls and with them the focus: say that it plays, and give the focus back after it
+  let beforeFilm = null;
+  app.on('cinema', ({ running }) => {
+    app.say(running ? 'The film plays. Any key stops it.' : 'The film has stopped.');
+    if (running) beforeFilm = document.activeElement; else { if (document.activeElement === document.body) beforeFilm?.focus({ preventScroll: true, focusVisible: false }); beforeFilm = null; }
+  });
 
   // ---- what each control of the menu does, by its id in controls.js ----
   const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
@@ -75,11 +82,12 @@ export function createUI(app) {
   addEventListener('change', e => { if (!viaKeys && e.target.matches('select')) toView(); });
   addEventListener('close', () => { if (!viaKeys && holds('')) toView(); }, true); // a dialog gives the focus back to the button that opened it
   document.addEventListener('keydown', e => { if (moves(e) && !e.defaultPrevented && holds(e.code.startsWith('Key') ? ', input[type=range]' : '')) { byKeys(false); toView(); } });
-  // poster: a visit by day with no shared view opens on a still of the opening view with the welcome over it (index.html
-  // sets the class). A choice on the card while the campus loads ends it: the still goes behind the loading bar, and `asked`
-  // ('walk', 'bloomfield' or 'find') comes as soon as the campus is there
-  // start: the card is there from the first paint, with the poster and on a first visit at any hour
+  // poster: a visit by day with no shared view opens on a still of the opening view (index.html sets the class)
+  // start: the card is over it from the first paint, and on a first visit at any hour. Its choice, `asked` ('walk', 'bloomfield', 'find' or
+  // 'close'), starts the loading and holds until the overlay lifts
   let asked = window.campusAsked ?? null, [poster, start] = ['poster', 'start'].map(c => document.documentElement.classList.contains(c));
+  // place: the choice on the card. Until it is made only what both places need is loaded (world.js load)
+  let decide = null; const place = start0?.place ? 'bloomfield' : start && !asked ? new Promise(r => { decide = r; }) : asked;
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false, opens = false; // opens: the link that opens the page leads to a town, which loads under the overlay
   // what the first view still waits for, reckoned ten times a second at the most: frames and bytes come far oftener, and it goes over every square
@@ -90,7 +98,7 @@ export function createUI(app) {
     clearInterval(stallTimer);
     stallTimer = setInterval(() => {
       const quiet = performance.now() - lastBytesAt;
-      if (quiet < STALL_MS) return;
+      if (quiet < STALL_MS || decide) return;
       // once the first tiles are in there is a campus to show: the rest keeps loading into it
       if (waiting && !opens) uncover();
       else loadText('Slow connection…');
@@ -99,17 +107,12 @@ export function createUI(app) {
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
     app.covered = on;
-    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', start ? 'welcome' : ''].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
+    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', ...(start && !$('welcome').hidden ? ['welcome', 'menu-call'] : [])].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    // a returning visitor: the card was the way in while the campus loaded. It stays for one who has pressed on it or whose focus is in it
-    if (start && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) endWelcome();
-    if (greet) { const from = greet; greet = null; showWelcome(from); }
-    // the focus was nowhere yet, or on the loading words or a credit link: it goes to the card, so that Tab leads into it, or to the view
-    const at = document.activeElement;
-    if (find) toSearch(); else if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true });
+    if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
@@ -120,7 +123,7 @@ export function createUI(app) {
     $('load-bar').value = f;
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading… ${Math.round(f * 100)}%` : 'Almost there…');
   }
-  function showView() { if (waiting && !opens) { const v = viewNow(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
+  function showView() { if (waiting && !opens && asked !== 'walk') { const v = viewNow(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the ground is in, and for a shared view the squares round it
   // (the first batch, scene:ready), and the trees have their pictures: then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
@@ -132,9 +135,11 @@ export function createUI(app) {
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
-  app.on('frame', () => { if (waiting && !opens && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  // a walker who has no ground yet, or whose walk has not begun, has no view: the camera is still where the view from above or the start left it
+  const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
+  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
   app.on('travel', () => { opens = false; });
-  app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(0.25 + 0.75 * share); });
+  app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
@@ -142,14 +147,16 @@ export function createUI(app) {
   app.on('level', ({ square, level }) => { if (square.files[level - 1].root) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
     if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
-    if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
+    const first = p.first ? Math.min(1, p.loaded / p.first) : 0;
+    if (!opens && (!app.state.ready || waiting && asked === 'walk')) showLoad(asked === 'walk' ? first : first / 4); // a walk waits for the first batch alone
+    if (!app.state.ready) return;
     showView();
     const { profile, whole, paused, fuller } = app.world, rest = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: downloadOf(p.total - p.loaded + fuller), done: p.tiles >= p.count });
     offerRest(!!rest); if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
   });
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk' || installed() && !start0) app.world.startIn(); // the walk's squares ahead of the view from above
-    if (asked === 'bloomfield') app.toBloomfield(); // tapped before this script was in
+    if (asked === 'bloomfield') toTown(); // tapped before this script was in
     clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
@@ -161,8 +168,7 @@ export function createUI(app) {
     // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then My location) keeps it;
     // the start view's pose and mode would switch modes and stop what they started; its time and labels still apply
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
-    // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn); a first visit
-    // in the browser gets the welcome
+    // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn)
     // the page guessed a visit with no view; a link the page could not tell apart, or a choice made, ends it
     if (chose || start0 || installed()) { dropStart(); asked = null; }
     if (chose) applyView(start0, { pose: false });
@@ -170,7 +176,6 @@ export function createUI(app) {
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.world.startIn().then(() => app.walkIn()); }
       else if (poster || asked) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
-      else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
       else jump(app.overviewPose());
     }
     app.hold.run(loadTools);
@@ -195,7 +200,7 @@ export function createUI(app) {
   app.on('scene:error', ({ error }) => {
     clearInterval(stallTimer); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the map did not load. Trying again…'); });
-  $('retry').onclick = () => app.load();
+  $('retry').onclick = () => app.load({ place });
   $('load-rest').onclick = () => {
     if (app.world.profile === 'full' || !app.world.paused) app.world.loadAll();
     app.world.resume(); // data saver held the rest back
@@ -204,31 +209,10 @@ export function createUI(app) {
   // through flyTo, so a camera move in progress is cancelled and cannot overwrite the pose on the next frame
   function jump(pose) { app.flyTo(pose, { duration: 0 }); }
 
-  // ---- welcome: a first visit with no shared link opens a little high and wide, settles slowly into the arrival view
-  // under one card: the two campuses, each by its picture, and the search. Any choice, its close button, Esc or a touch on
-  // the view ends it, and it does not come back. While the campus loads only a choice ends it: the still does not answer. ----
-  const WELCOME = 'campus-welcome', welcome = $('welcome');
-  let greet = null; // the start of the settle while the card waits for the loading overlay to lift
-  let pressed = false; welcome.addEventListener('pointerdown', () => { pressed = true; }, { once: true });
-  function welcomeDue() { try { return localStorage.getItem(WELCOME) !== '1'; } catch { return false; } }
-  function settleFrom({ position, target }) {
-    const off = position.clone().sub(target).multiplyScalar(1.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.22);
-    return { position: target.clone().add(off), target: target.clone() };
-  }
-  function showWelcome(from) {
-    if (welcome.hidden) { welcome.hidden = false; showCall(); $('welcome-walk').focus({ preventScroll: true }); } // else it is there from the first paint
-    // a slow settle (reduced motion: there at once, camera.js), unless something else has moved the view meanwhile
-    if (camera.position.distanceTo(from.position) < 1) app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 });
-  }
-  function keepWelcome() { try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ } }
-  function endWelcome() {
-    greet = null; // a choice made while the overlay was still up: the card never shows
-    if (welcome.hidden) return;
-    const had = welcome.contains(document.activeElement);
-    welcome.hidden = true; showCall();
-    keepWelcome();
-    if (had) toView();
-  }
+  // ---- welcome: a visit with no shared link opens on a still under one card: the two campuses, each by its picture, and the search.
+  // Nothing of either place loads until the visitor chooses; the button under the card and Esc choose the campus from above. ----
+  const welcome = $('welcome');
+  function keepWelcome() { try { localStorage.setItem('campus-welcome', '1'); } catch { /* private mode */ } }
   // the start card gives the time and the weather of now, and after dark offers the day; the menu's line gives those that the view shows
   function tellSky() {
     const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null, what = r ? `${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : live ? '' : app.weather.name;
@@ -238,37 +222,35 @@ export function createUI(app) {
     const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
-  $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
+  $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
     // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
-    app.world.startIn().then(() => app.walkIn({ glide: false })).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
+    app.world.startIn().then(() => app.walkIn({ glide: false })).then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
   }
+  /** Bloomfield chosen on the card: the page opens there, without the train. */
+  function toTown() { opens = true; app.toBloomfield({ opens }); }
   const toSearch = () => { if (narrow.matches) setMenu(true); box.focus(); box.select(); };
+  /** A choice on the card: `walk`, `bloomfield`, `find` or `close`. From here the loading bar is what the visitor sees. */
   function enter(way) {
-    endWelcome();
-    if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true }); } // from here the bar is what the visitor sees
-    if (way === 'bloomfield') app.toBloomfield();
-    else if (way === 'walk') { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
-    else if (!app.covered) toSearch(); // else as the overlay lifts
+    asked = window.campusAsked = document.documentElement.dataset.chosen = way; decide?.(way); decide = null; lastBytesAt = performance.now(); keepWelcome(); showLoad(0);
+    if (way === 'close') { welcome.hidden = true; showCall(); cover(app.covered); } else dropStart(); // from above the still and the live view are the same picture
+    $('load-text').focus({ preventScroll: true });
+    if (way === 'bloomfield') toTown(); else if (way === 'walk') app.world.startIn(); // the walk begins at scene:ready
   }
   for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
   for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
   const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); menu.button(id).title = here ? 'Walk from the start' : ''; if (here) $('menu-name').textContent = words; } };
   showPlace(app.away); app.on('away', ({ place }) => showPlace(place));
   function dropStart() {
-    if (!start) return;
+    if (!start && !poster) return;
     poster = start = false; document.documentElement.classList.remove('poster', 'start');
-    welcome.hidden = true; showCall(); // the page showed it early; this visit gets no welcome
+    welcome.hidden = true; showCall();
     cover(app.covered);
   }
-  if (asked) keepWelcome();
-  canvas.addEventListener('pointerdown', endWelcome);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden && !app.covered && !waiting) { endWelcome(); e.stopPropagation(); } }, { capture: true });
-  app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
-  app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
-  $('search').addEventListener('focus', endWelcome);
+  if (asked) keepWelcome(); else if (start && document.activeElement === document.body) welcome.focus({ preventScroll: true }); // Tab leads into the card
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { enter('close'); e.stopPropagation(); } }, { capture: true });
 
   // ---- modes ----
   app.on('walker', showFigure);
@@ -323,7 +305,7 @@ export function createUI(app) {
     results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
+      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
@@ -413,7 +395,8 @@ export function createUI(app) {
     if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels, { keep: false }); wantLabels = undefined; }
     else wantLabels = v.labels;
   }
-  addEventListener('hashchange', () => { clearTimeout(hashTimer); held = location.hash; applyView(decodeView(location.hash)); });
+  // a link put in the address while the start card waits: the page opens anew, at that link
+  addEventListener('hashchange', () => { if (decide) { location.reload(); return; } clearTimeout(hashTimer); held = location.hash; applyView(decodeView(location.hash)); });
   async function share() {
     writeHash({ shared: true });
     try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }
@@ -421,34 +404,37 @@ export function createUI(app) {
   }
 
   // ---- tools ----
-  async function loadTools() {
+  function loadTools() {
     if (tools.loading) return; tools.loading = true;
-    const load = async (name, id, module, factory) => {
-      try { tools[name] = (await module)[factory](app); }
-      catch (e) { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; }
-    };
-    await Promise.all([
-      load('hud', 'map', import('./hud.js'), 'createHud'), load('labels', 'names', import('./labels.js'), 'createLabels'), load('tour', 'tour', import('./tour.js'), 'createTour'),
-      load('measure', 'measure', import('./measure.js'), 'createMeasure'),
-      load('cinema', 'film', import('./cinema.js'), 'createCinema'),
-    ]);
-    menu.set('names', tools.labels?.visible); menu.set('map', tools.hud?.map);
-    if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
-    wantLabels = undefined;
+    // a tool whose code does not come has a button that is off until it is there; the others do not wait for it
+    const load = (name, id, get, factory, then = () => {}) => bring(get, { failed: () => { menu.button(id).disabled = true; } })
+      .then(m => { tools[name] = m[factory](app); menu.button(id).disabled = false; then(); app.invalidate(); })
+      .catch(e => { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; });
+    load('hud', 'map', n => (n ? import(`./hud.js?${n}`) : import('./hud.js')), 'createHud', () => menu.set('map', tools.hud.map));
+    load('labels', 'names', n => (n ? import(`./labels.js?${n}`) : import('./labels.js')), 'createLabels', () => {
+      if (wantLabels !== undefined && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
+      wantLabels = undefined; menu.set('names', tools.labels.visible);
+    });
+    load('tour', 'tour', n => (n ? import(`./tour.js?${n}`) : import('./tour.js')), 'createTour', () => opensOn('tour', () => tools.tour.start()));
+    load('measure', 'measure', n => (n ? import(`./measure.js?${n}`) : import('./measure.js')), 'createMeasure');
+    load('cinema', 'film', n => (n ? import(`./cinema.js?${n}`) : import('./cinema.js')), 'createCinema', filmReady);
+  }
+  /** ?film=<programme> (viewer/film-shots.js) opens on the film and ?tour on the tour of the place in the link, once the tool is in and the cover has
+   * lifted. The address loses it, so a reload or a link shared later opens the view. */
+  function opensOn(name, start) {
+    const url = new URL(location.href), value = url.searchParams.get(name); if (value === null) return;
+    url.searchParams.delete(name); history.replaceState(null, '', url);
+    const off = app.on('drawn', () => { if (!waiting && !app.travelling) { off(); start(value); } }); app.invalidate();
+  }
+  function filmReady() {
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
-    tools.cinema?.watchIdle(() => ({
+    tools.cinema.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden,
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: !card.hidden, lowBattery: app.batteryLow,
       away: !!app.away,
     }));
-    // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
-    // reload or a link shared later opens the view
-    const url = new URL(location.href), film = url.searchParams.get('film');
-    if (film !== null && tools.cinema) {
-      url.searchParams.delete('film'); history.replaceState(null, '', url);
-      const off = app.on('drawn', () => { if (!waiting) { off(); tools.cinema.start({ programme: film }); } }); app.invalidate();
-    }
+    opensOn('film', programme => tools.cinema.start({ programme }));
   }
 
   // ---- the card: the button at the bottom calls it, and a press beside it, Esc, a swipe down or the same button sends it away ----
@@ -473,7 +459,7 @@ export function createUI(app) {
     else if (had) (viaKeys ? call : canvas).focus({ preventScroll: true, focusVisible: viaKeys });
     showCall();
   }
-  call.onclick = () => { if (!welcome.hidden) endWelcome(); else if (sky.open) sky.setOpen(false); else setMenu(card.hidden); };
+  call.onclick = () => { if (!welcome.hidden) enter('close'); else if (sky.open) sky.setOpen(false); else setMenu(card.hidden); };
   $('menu-back').onclick = () => { const from = card.dataset.page; setPage(null); if (viaKeys) menu.button(from).focus(); };
   $('cards-open').addEventListener('click', () => setMenu(false)); $('trains-watch').addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
   app.on('sky', showCall);
@@ -549,7 +535,7 @@ export function createUI(app) {
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       if (start0?.place) app.expectBloomfield();
-      app.load({ view: start0?.place ? null : start0 });
+      app.load({ view: start0?.place ? null : start0, place });
     },
   };
 }

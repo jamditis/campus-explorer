@@ -45,16 +45,17 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
 | `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder from recordings; each loaded with the first weather that needs it |
 | `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room, what the room is, and which rooms are lit |
-| `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
+| `viewer/camera.js`, `viewer/tour.js`, `viewer/tour-view.js`, `viewer/view-owner.js` | Eased camera moves; guided tour of each place; where it looks at a stop from; the one owner of the view (tour, measure, film, follow me) |
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, the frame of the small map with its arrow and clicks; place labels |
 | `viewer/map-draw.js`, `viewer/map-math.js` (pure, tested) | The small round map, drawn from lines and turned with the view; its colours by day and night, its scale, turn and rim. Loaded when the map first shows |
 | `viewer/measure.js` | Measuring tool |
-| `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
+| `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-bloomfield.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots for each place as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
 | `viewer/sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js`, `sound-math.js` | Sound behind the speaker button: every sound as loud as it is in the world beside the others (one table, `sound-levels.js`); beds by season, hour and place, played in random passages so nothing repeats; single calls in real trees, the running trains and Cole Hall's bell on the hour; doors, walls that dull the outside. Real recordings only, but for Screech's jump call (`viewer/sound/`, `CREDITS.md`), cut by `tools/sound/cut.py` |
 | `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Places that answer a walker: a moment made for four of them (practice at the music school, field lights and crowd, rink, hawk), Secret Totem and the painted rocks; no notes, nothing kept on the device; loaded after the campus |
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the schedule of the day and Montclair's clock, with "Watch" in the menu; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |
 | `viewer/service.js` (pure), `service.json`, `live-trains.js` | Which trains stop at the station on each date, from NJ Transit's open schedule by `tools/places/build_trains.py` (run it again for a new schedule; it writes `bloomfield-trains.json` too), and how late they are, from the relay in `tools/live-trains` once its address is set |
 | `viewer/away.js` | Another place in the campus's scene (Bloomfield): the campus hidden and held, the other place's ground, trees, lamps, clocks and limits, and the way back |
+| `viewer/horizon.js`, `horizon-math.js` (pure), `horizon.json` | The far country that Montclair and Bloomfield share: the land out to 29 km, the plain before New York and the city's towers, in a group that neither place hides; the land of the town is left out of it. The JSON file is a net of heights for the land past the far land's edge (`tools/town/horizon.py`) |
 | `viewer/far-lists.js` | Lighter triangle lists for what is far away in Bloomfield: a mesh is drawn with the lightest list whose error is under a pixel (`tools/web-export/town_levels.mjs` makes them) |
 | `viewer/loan.js` | The points of a town square leave the page of a phone while the graphics chip has them, and come back from the same file |
 | `viewer/town-squares.js` | Pure: which squares of Bloomfield are in, which comes next, and the lines that bring them, with their waits after a failure |
@@ -83,7 +84,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
-| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |
+| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from; and whether a mesh is big enough on the screen to be drawn |
 | `viewer/farview-math.js` | Pure. Where the far view's maps lie in the viewer frame, how a cover share becomes crowns, and the far ground's colours |
 | `viewer/house-windows.js` | Lays the grid of windows (`house-math.js`) on a mesh of bare walls, for the wall's shader: the campus's far houses and the land past Bloomfield |
 | `viewer/crest.svg` | The university's crest: the icon file of montclair.edu, unchanged (README.md "Licence"). Never redrawn or recoloured |
@@ -107,7 +108,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/cinema-math.js` | Pure. The film's shots made from the campus data, poses, the train, idle gate, restore |
 | `viewer/shot-math.js` | Pure. A planned camera move: splines walked by length, eased speed, lenses; the teaser uses it too |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, `shot`, `house`, ...) | Pure logic, unit tested in `tests/` |
-| `viewer/fetching.js`, `hold.js` | Downloads of tiles (stall limit, retries); what waits until the first view is done on the lite profile |
+| `viewer/fetching.js`, `hold.js` | Downloads (stall limit, retries; `bring` for what nobody asks for twice); what waits until the first view is done on the lite profile |
 | `viewer/fit.js`, `bitmap.js`, `canvas-texture.js`, `compile.js` | Texture size limits for phones; images decoded before their first draw; small textures drawn on a canvas; shader compiles that always settle |
 | `viewer/sky.js`, `stars.json` | The night sky: bright stars and the moon where they are |
 | `viewer/startup-profile.js`, `startup-error.js` | Picks the startup profile without identifying the device; the error when the renderer cannot start |

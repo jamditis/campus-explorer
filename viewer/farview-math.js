@@ -51,6 +51,14 @@ export function farSun(el, off, lean = FAR_LEAN) {
   return Math.max(0, (Math.sin(el * r) + lean * Math.cos(el * r) * Math.cos(off * r)) / l);
 }
 /**
+ * The far ground goes on to where the haze hides it, past the edge of both maps (10 km west and north). There it takes what the
+ * map has at its edge, out of focus: from 1 km before the edge (`reach`, metres past it) the picture grows softer by so many
+ * levels (`blur`, each halves it), up to cells of 4 km. What is built and what is wooded so far out is UNVERIFIED.
+ */
+export const FAR_PAST = { reach: [-1000, 2000], blur: { built: 5, woods: 6 } };
+/** How far (0 to 1) a point lies past the edge of a map: `u`, `v` its place in it, `wide`, `high` the map's metres. Mirrors look.js caPast. */
+export const farPast = (u, v, wide, high) => sstep(...FAR_PAST.reach, Math.max(Math.max(-u, u - 1) * wide, Math.max(-v, v - 1) * high));
+/**
  * After dark the lamps of streets, yards and car parks light the ground between them: `tone`, the light (linear) a wholly
  * built-up cell gives off with the lamps on. Single lamps are points in plain.glb. It begins past the skirt, which has
  * the streets' own (STREET_GLOW), over `reach` metres. UNVERIFIED: set by eye beside the night photograph of 2019-11-13.

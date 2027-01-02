@@ -1,5 +1,5 @@
-// The film's own shots and the programmes that show them: plain data. Pure. cinema-math.js plans a play from it, cinema.js
-// plays it. The poses are chosen from renders of the model (UNVERIFIED as views a person could have there).
+// The film's own shots in Montclair and the programmes that show them: plain data. Pure. film-plan.js plans a play from it, cinema.js
+// plays it. Bloomfield's are in film-bloomfield.js. The poses are chosen from renders of the model (UNVERIFIED as views a person could have there).
 //
 // A new shot is one entry in SHOTS: the planner (film-plan.js) draws it from then on. `node --test tests/film-shots.test.mjs`
 // says whether it moves calmly and has what it needs; tools/viewer-test/poses/film.json lists it for the pictures.
@@ -23,6 +23,8 @@
 //              plan (from above), walk
 //   hours      other hours of a film it may play in than the hour of its own `light` (film-plan.js HOURS)
 //   air        the only weathers it shows its subject in (a skyline: clear air, if nothing is given)
+//   phone      true: a phone shows it too, though its lens is long (film-plan.js NARROW): pictures of its light version were looked at
+//   dry        true: not when it has just rained or snowed; the mist that stays over the low ground hides what the shot needs
 //   then       the shot that follows it without a cut
 //   floods     the floodlights of the stadiums are on
 export const SHOTS = {
@@ -219,4 +221,17 @@ export const PROGRAMMES = {
   winter: { needs: ['overcast', 'snow'], date: '2027-01-12', months: [12, 1, 2, 3], acts: [
     { hour: 'dawn', shots: 2, after: 'snow' }, { hour: 'day', shots: 3, weather: ['overcast', 'snow'], after: 'snow' }, { hour: 'gold', shots: 4, weather: 'snow', train: true },
     { hour: 'dusk', shots: 3, weather: 'snow' }, { hour: 'night', shots: 3, after: 'snow' }] },
+};
+
+/**
+ * What the film is made of in one place; the planner (film-plan.js) and the player (cinema.js) read all that differs between two places from such a record.
+ *   shots, programmes   as above. A name of a shot is never used twice, nor again for another: the device remembers what a visitor has seen by it
+ *   middle   the part of the place where most of the well known buildings stand: at most `share` of a film looks at it
+ *   rail     the train of the film: the `stop` that its shots count from, the way it goes (`dir`: 'west' is away from New York), whether it must be a `through` train, and what the caption says of it, with its time and on a day when it does not run
+ *   about    whether a shot may be made about a place of the map (cinema-math.js subjects); all, if left out
+ *   rooms    whether shots may be made in the rooms of viewer/rooms.json
+ */
+export const MONTCLAIR = {
+  shots: SHOTS, programmes: PROGRAMMES, middle: { x: -90, z: 10, r: 200, share: 1 / 3 },
+  rail: { stop: 'msu', dir: 'west', through: true, says: time => `The ${time} from New York`, line: 'The Montclair-Boonton Line' }, rooms: true,
 };

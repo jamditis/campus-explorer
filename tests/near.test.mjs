@@ -45,6 +45,13 @@ test('tiles load by the metres that brought them here: from the eye or from the 
   const at = t => order.indexOf(tiles[t]); assert.ok(at(1) < at(6), 'beside the eye before what is two squares past the place ahead'); assert.ok(at(3) < at(1)); assert.ok(at(5) < at(1), 'as near each: ahead first');
 });
 
+test('for a walker the files whose own meshes lie ahead come first, in the order of the way, and then the rest of the square', () => {
+  const file = (name, box, more = {}) => ({ file: name, center: [0, 0], box, ...more }), behind = file('behind.glb', [-60, -70, 60, -50]), next = file('next.glb', [-60, 90, 60, 120]), then = file('then.glb', [-60, 125, 60, 160]), leaves = file('leaves.glb', [-60, 90, 60, 120], { late: true }), plain = { file: 'plain.glb', center: [0, 0] };
+  const tiles = [leaves, then, plain, behind, next], rank = new Map(tiles.map(t => [t, t.late ? 0.5 : 0])), names = walker => loadOrder(tiles, rank, { x: 0, z: 85 }, { x: 0, z: 1 }, walker).map(t => t.file);
+  assert.deepEqual(names({ x: 0, z: 50 }).slice(0, 2), ['next.glb', 'then.glb']); assert.equal(names({ x: 0, z: 50 }).at(-1), 'leaves.glb');
+  assert.deepEqual(names(null).slice(0, 2), ['then.glb', 'plain.glb'], 'in flight and from above the squares say it');
+});
+
 test('the tiles of a square come and go together, by its nearest cell, wherever each of them lies', () => {
   const square = plot(0, 0), [a, b, c] = ['a.glb', 'b.glb', 'leaves.glb'].map((file, i) => tile(i, 0, { file, square, late: i === 2 })), at = x => ({ x, z: 0 });
   assert.equal(choose([a, b, c], at(-190)).want.size, 3); assert.equal(choose([a, b, c], at(-210)).want.size, 0); assert.deepEqual(files(choose([a, b, c], at(-210), { here: [b] }).want), ['b.glb'], 'past the ring nothing new comes');
@@ -402,4 +409,37 @@ test('an exact pick of a square whose tile never comes gives what stands there',
       const ground = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 1)); ground.updateMatrixWorld(); world.useGuest({ squares: { isReady: () => ready, isLoaded: () => true, prioritize() {} } }); world.addSolid(ground); assert.equal(Boolean(await world.pickExact(100, 50)), ready);
     }
   } finally { console.error = was; c.close(); }
+});
+
+// ---- the choice on the start card (world.load `place`) ----
+const ring = () => { const s = street(6); s.files['skirt.glb'] = file; s.tiles.push({ file: 'skirt.glb', center: null }); return s; };
+const glbs = asked => asked.filter(f => f.endsWith('.glb'));
+
+test('nothing of the campus is asked for until the visitor chooses it', async () => {
+  let choose; const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: new Promise(r => { choose = r; }), wait: false }), { app, world, asked } = c, said = []; for (const e of ['campus:start', 'scene:ready']) app.on(e, () => said.push(e));
+  try {
+    await until(() => world.tiles.length); await rest(50); assert.deepEqual(glbs(asked), []); assert.deepEqual(said, []); let bar = null; app.on('progress', p => { bar = { ...p }; }); world.startIn(); choose('walk');
+    await until(() => inNow(world).startsWith('0 1') && said.length === 2); assert.deepEqual(said, ['campus:start', 'scene:ready']); assert.ok(world.tiles.find(t => t.file === 'skirt.glb').root);
+    assert.ok(bar.loaded > 0 && bar.loaded <= bar.first, 'the bar of a walk ends with the squares round its start, not with the ground');
+  } finally { c.close(); }
+});
+test('a visit that begins in the town gets the campus with the way back, its ground too', async () => {
+  const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: 'bloomfield', wait: false }), { app, world, asked } = c, said = []; for (const e of ['campus:start', 'scene:ready']) app.on(e, () => said.push(e));
+  try {
+    await until(() => said.length); world.rest(true); world.holdCampus(true); world.useGuest(); world.rest(false); await rest(100);
+    assert.deepEqual(said, ['scene:ready']); assert.deepEqual(glbs(asked), []);
+    await world.early(2 * S, 0); assert.deepEqual(said, ['scene:ready', 'campus:start']); assert.deepEqual(glbs(asked).sort(), ['skirt.glb', 't_2_0.glb']); assert.equal(inNow(world), '', 'it waits beside the town');
+    app.camera.position.x = 2 * S; world.clearGuest(); world.holdCampus(false); world.prioritize(2 * S, 0); await until(() => world.isReady(2 * S, 0) && world.tiles.find(t => t.file === 'skirt.glb').root);
+    await go(c, 2.5 * S); await until(() => world.tiles[3].root && outlined(world)); assert.equal(said.length, 2); assert.equal(glbs(asked).filter(f => f === 'skirt.glb').length, 1);
+  } finally { c.close(); }
+});
+test('with data saver the first batch of the campus comes when the town does not, and no more', async () => {
+  for (const whole of [false, true]) {
+    const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: 'bloomfield', stream: false, whole }), { world } = c;
+    try { await until(() => world.paused); world.rest(false); await until(() => world.tiles.find(t => t.file === 'skirt.glb').root && world.isLoaded(0, 0)); await rest(100); assert.ok(!world.tiles[5].root); } finally { c.close(); }
+  }
+});
+test('the campus comes at once when the town does not', async () => {
+  const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: 'bloomfield', wait: false }), { app, world } = c; let ready = false; app.on('scene:ready', () => { ready = true; });
+  try { await until(() => ready); world.rest(false); await until(() => inNow(world).startsWith('0 1') && world.tiles.find(t => t.file === 'skirt.glb').root && outlined(world)); } finally { c.close(); }
 });

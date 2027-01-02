@@ -165,12 +165,12 @@ export function easeAngle(from, to, dt, rate = 12) {
  * `behind`: it lies behind the camera. In view the marker stands on the point; else at the nearest side, `left` or `right`
  * pixels in, kept between `top` and `bottom` so that it stands under no card or button. { x, y, side: 0, -1 (left) or 1 (right) }.
  */
-export function markerAt(nx, ny, behind, w, h, { left = 28, right = 28, top = 120, bottom = 180 } = {}) {
-  const clampY = y => Math.min(Math.max(y, Math.min(top, h / 2)), Math.max(h - bottom, h / 2));
+export function markerAt(nx, ny, behind, w, h, { left = 28, right = 28, top = 120, bottom = 180, topLeft = top, topRight = top } = {}) {
+  const low = Math.max(h - bottom, h / 2), clampY = (y, t = top) => Math.min(Math.max(y, Math.min(t, low)), low);
   const x = (nx + 1) / 2 * w, y = (1 - ny) / 2 * h;
   if (!behind && x >= left && x <= w - right) return { x, y: clampY(y), side: 0 };
   const side = (behind ? -nx : nx) < 0 ? -1 : 1;
-  return { x: side < 0 ? left : w - right, y: clampY(behind ? h * 0.45 : y), side };
+  return { x: side < 0 ? left : w - right, y: clampY(behind ? h * 0.45 : y, side < 0 ? topLeft : topRight), side };
 }
 
 /** Metres as a visitor reads a way: feet in steps of 10, of 50 from 500 on, and miles from 1000 feet on. */
