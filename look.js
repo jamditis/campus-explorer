@@ -1171,9 +1171,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const bare = []; root.traverse(o => { if (o.isMesh && o.material.userData?.cat === 'farwall' && !o.geometry.attributes.pane) bare.push(o); });
     for (const o of bare) await turn(() => layWindows(o)); // a mesh a turn: wear finds the grids of windows laid
     await turn(() => wear(root, level));
-    const roofs = await turn(() => roofsOf(root).filter(o => !o.isInstancedMesh || laySlopes(o)).map(o => [o, pointsOf(o)])), sloped = roofs.length ? await aside('slopes', { meshes: roofs.map(([, p]) => p) }) : [];
+    const roofs = await turn(() => roofsOf(root).filter(o => !o.isInstancedMesh || laySlopes(o)).map(o => [o, pointsOf(o)])), panes = await turn(() => panesOf(root));
+    const [sloped, made] = await Promise.all([ // both at once: a square waits for the worker one time
+      roofs.length ? aside('slopes', { meshes: roofs.map(([, p]) => p) }) : [],
+      panes.length ? aside('rooms', { meshes: panes.map(({ at, index, open, town }) => ({ at, index, open, town })) }) : { lights: [], shine: [] }]);
     for (const [i, [o]] of roofs.entries()) await turn(() => laySlopes(o, sloped[i]));
-    const panes = await turn(() => panesOf(root)), made = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open, town }) => ({ at, index, open, town })) }) : { lights: [], shine: [] };
     await turn(() => layRooms(panes, made, !level && root)); await turn(() => enlist(root, level));
     const lit = await turn(() => (here ? lampsIn(root, !level) : lampsIn(root, true, false))), glass = lit.found.filter(f => f.at);
     const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : [];
