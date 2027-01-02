@@ -717,9 +717,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
   let lights = [], lampXyz = [], mapped = [], mirrored = []; // what the real lights can go to, the places alone, what the map is painted from, and what wet ground can mirror
   const shops = new Map(); let shopShare = 0, shopsLit = []; // tile root -> the lamps behind its shops' glass (shine-math.js); the share of the rooms that are lit, in steps; the lamps of the shops that are open
-  /** What the map is painted from: the lamps, and the shops that are open. It holds one colour: a blue phone keeps its glow alone. */
+  /** What the map is painted from: the lamps, and the shops that are open. It holds one colour: a blue phone and a neon tube keep their glow alone. */
   function mapLights() {
-    mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); lampDirty = true;
+    mapped = lights.filter(l => !l.kind.tint).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); lampDirty = true;
     shopsLit = [...shops.values()].flat().filter(l => shines(l, shopShare));
   }
   function showLamps() {

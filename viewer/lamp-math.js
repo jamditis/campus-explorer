@@ -45,7 +45,7 @@ export function onePerPost(xyz, r = 0.6) {
 // lamps. UNVERIFIED looks, set by eye.
 const POST = { id: 'post', size: 2.5, rgb: [1, 1, 1], light: 1, h: 4 };
 const KINDS = [
-  [/lamp_blue/i, { id: 'blue', size: 1.8, rgb: [0.25, 0.5, 1.6], light: 0.35, h: 2.8 }], // emergency phone
+  [/lamp_blue/i, { id: 'blue', size: 1.8, rgb: [0.25, 0.5, 1.6], light: 0.35, h: 2.8, tint: true }], // emergency phone
   [/lamp_bulb/i, { id: 'bulb', size: 0.55, rgb: [1, 0.9, 0.75], light: 0.06, h: 3.6, strung: true }], // festoon lights: one bulb of a string
   [/lamp_slot/i, { id: 'slot', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.25, h: 0.9 }], // bollard
   [/lamp_uplight/i, { id: 'uplight', size: 0.7, rgb: [1, 0.92, 0.78], light: 0.15, h: 1.2 }], // let into a floor before a wall
@@ -59,6 +59,10 @@ const KINDS = [
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_wall/i, { id: 'wall', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.3, h: 3 }], // a small lamp at a building: the same glass as in the streets, told by its size (lampsOf)
   [/lamp_globe|globeglass_opal/i, POST],
+  // the neon of the Red Hawk Diner round its eave: a soft glow all along each tube, and its colour in a wet road. `tint`: the map of the
+  // light on the ground holds one colour, so they light none there
+  [/diner_blue_tube/i, { id: 'neonblue', size: 1.7, rgb: [0.02, 0.07, 0.5], light: 0.5, h: 3.4, tint: true, tube: true }],
+  [/diner_red_tube/i, { id: 'neonred', size: 1.3, rgb: [0.34, 0.03, 0.055], light: 0.4, h: 3.1, tint: true, tube: true }],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
 ];
 export const LAMP_POST = POST;
@@ -66,6 +70,7 @@ const MAST_LOW = 8.5; // metres over its foot at which a mast's light stands in 
 const SMALL = 0.42; // metres: a street lamp's glass is longer (0.45 m and more), most lamps on a wall, in a porch or a soffit are not
 const SMALL_GLOBE = 0.41; // metres: the globes of the campus's posts are 0.51 m high, its wall lanterns 0.23 to 0.40 m
 const POLES = /^prop_|Montclair_Heights/; // on poles all the same: the street kit's lamps are marks of no size (`prop_lens`, props.js), and two at the station have a short lens
+const TUBE_STEP = 0.5; // metres from glow to glow along a neon tube
 const LONG = 3; // metres: longer glass is a pane or a strip, not a lamp
 const WALL = KINDS.find(([, k]) => k.id === 'wall')[1];
 
@@ -80,6 +85,7 @@ export function lampKind(name, object = '') {
 // itself; walls, slabs and ceilings show the light that falls on them. UNVERIFIED looks, set by eye.
 const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_lit_/i, 0.45],
   [/station_lit_board|burger_(golden_arch|sign_red|lit_letters)/i, 1.1], [/station_lit_/i, 0.6], // the lit signs of the places on US 46, and what stands under the station's lit roof
+  [/diner_blue_tube/i, 3.5], [/diner_(red|orange)_tube/i, 1.6], [/diner_word_blue/i, 1.6], [/diner_sign_(cream|white)/i, 0.3], [/diner_(sign_(pink|sky)|hawk_)/i, 0.7], [/diner_sign_yellow/i, 0.35], // the diner's neon and sign; the sign's yellow is also on two bollards
   [/sprague_lit_cafe_sign|_interior_f6f7fb/i, 0.1]]; // over what it has all day (alwaysLit)
 
 /** How bright a surface with this material shows at night by the building's own lamps; 0: no such surface. */
@@ -145,6 +151,17 @@ export function clusters(xyz, r) {
   return out;
 }
 
+/** Points along the long edges of a thin tube's triangles, about `step` metres apart. */
+export function along(xyz, index, step) {
+  const out = [], n = index ? index.length : xyz.length / 3;
+  for (let t = 0; t + 2 < n; t += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => { const i = 3 * (index ? index[t + k] : t + k); return [xyz[i], xyz[i + 1], xyz[i + 2]]; });
+    const [d, p, q] = [[a, b], [b, c], [c, a]].map(([p, q]) => [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), p, q]).reduce((m, e) => e[0] > m[0] ? e : m);
+    for (let i = 0, k = Math.ceil(d / step); i < k; i++) { const f = (i + 0.5) / k; out.push(...p.map((v, j) => v + (q[j] - v) * f)); }
+  }
+  return clusters(out, step * 0.6).map(c => c.at);
+}
+
 /** Where the head of an instanced lamp post is in its own space, from its box: near its top. The site build and the viewer take the same place. */
 export const postHead = (lo, hi) => [(lo[0] + hi[0]) / 2, hi[1] - (hi[1] - lo[1]) * 0.08, (lo[2] + hi[2]) / 2];
 
@@ -203,9 +220,14 @@ export function beaconsUp(elevation, { near, fog }) {
  *   bulb, and the lights they throw on the ground
  */
 export function lampsOf(meshes) {
-  const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(); // kind -> its bulbs, its masts' lamps
+  const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(), tubes = []; // kind -> its bulbs, its masts' lamps; the lights of neon tubes
   for (const { name, glass, xyz, index = null, own = null } of meshes) { // own: its bodies, when they are known
     const kind = (xyz || own) && lampKind(glass, name); if (!kind) continue;
+    if (kind.tube) { // it shines along all its length, and a wet road shows a piece of it each few metres
+      const on = xyz ? along(xyz, index, TUBE_STEP) : []; for (const at of on) glows.push({ at, kind });
+      for (const { at } of clusters(on.flat(), 2)) tubes.push({ at, kind, k: kind.light });
+      continue;
+    }
     const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), least = kind === POST ? SMALL_GLOBE : SMALL, street = (kind === POST || /^(lens|roof)$/.test(kind.id)) && !POLES.test(name) ? found.filter(b => b.size >= least) : found, heads = street.flatMap(b => b.at);
     const each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
     const small = street === found ? [] : apart(onePerPost(found.filter(b => b.size < least && !street.some(({ at }) => Math.hypot(at[0] - b.at[0], at[2] - b.at[2]) < 0.6)).flatMap(b => b.at))); // none that is a part of a bigger one
@@ -215,7 +237,7 @@ export function lampsOf(meshes) {
     for (let i = 0; i < small.length; i += 3) glows.push({ at: small.slice(i, i + 3), kind: WALL });
   }
   const own = onePerPost(posts); for (let i = 0; i < own.length; i += 3) glows.push({ at: own.slice(i, i + 3), kind: POST });
-  const lights = glows.filter(l => !l.kind.strung && !l.kind.field && l.kind.light).map(l => ({ ...l, k: l.kind.light }));
+  const lights = glows.filter(l => !l.kind.strung && !l.kind.tube && !l.kind.field && l.kind.light).map(l => ({ ...l, k: l.kind.light }));
   for (const [kind, bulbs] of strung) for (const c of clusters(bulbs, 1.6)) lights.push({ at: c.at, kind, k: Math.min(1, kind.light * c.n) });
   // a mast's lamps are one light. The lamp map holds the light of what hangs up to 9 m over the ground (lamp-glsl.js): it
   // stands that low there, with the reach of its real height
@@ -223,7 +245,7 @@ export function lampsOf(meshes) {
     const tops = onePerPost(heads, 6), n = tops.length / 3, share = Math.min(7, kind.light * heads.length / 3 / n);
     for (let i = 0; i < tops.length; i += 3) lights.push({ at: [tops[i], tops[i + 1] - kind.h + MAST_LOW, tops[i + 2]], kind, k: share });
   }
-  return { glows, lights };
+  return { glows, lights: lights.concat(tubes) };
 }
 
 /** What lampsOf found as plain numbers by kind, to a centimetre, for the manifest; unpackLamps turns them back. */
