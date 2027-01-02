@@ -231,19 +231,25 @@ export class TopIndex {
 
   /** The triangles, by number and each once, that can lie over a point of triangle a, b, c and whose label `of` takes, with a height between `low` and `high`. */
   beside(a, b, c, of, low, high) {
-    const { min, max, floor } = Math, x0 = min(a[0], b[0], c[0]), x1 = max(a[0], b[0], c[0]), y0 = min(a[1], b[1], c[1]), y1 = max(a[1], b[1], c[1]), W = CELL / PARTS, out = [];
+    const { min, max, floor } = Math, x0 = min(a[0], b[0], c[0]), x1 = max(a[0], b[0], c[0]), y0 = min(a[1], b[1], c[1]), y1 = max(a[1], b[1], c[1]), out = [];
     if (this.asked?.length < this.t.length || !this.asked) { this.asked = new Int32Array(this.t.length); this.turn = 0; }
-    const turn = ++this.turn;
+    const turn = ++this.turn, B = this.boxes(), fine = CELL / PARTS, W = (x1 - x0) * (y1 - y0) > CELL * fine ? CELL : fine; // a large triangle asks whole cells: in the parts it would meet the same ones up to 64 times
     for (let u = floor(x0 / W); u <= floor(x1 / W); u++) for (let v = floor(y0 / W); v <= floor(y1 / W); v++) {
-      const l = this.over((u + 0.5) * W, (v + 0.5) * W);
+      let l; if (W === CELL) { l = (this.plan ??= new Plan(this.cells)).at(u, v) ?? NONE; this.from = 0; this.to = l.length; } else l = this.over((u + 0.5) * W, (v + 0.5) * W);
       for (let k = this.from, to = this.to; k < to; k++) {
         const i = l[k]; if (this.asked[i] === turn) continue;
-        this.asked[i] = turn; if (!of(this.label[i])) continue;
-        const [p, q, r] = this.t[i];
-        if (max(p[2], q[2], r[2]) >= low && min(p[2], q[2], r[2]) <= high && max(p[0], q[0], r[0]) >= x0 && min(p[0], q[0], r[0]) <= x1 && max(p[1], q[1], r[1]) >= y0 && min(p[1], q[1], r[1]) <= y1) out.push(i);
+        this.asked[i] = turn; const e = 6 * i;
+        if (B[e] <= x1 && B[e + 1] >= x0 && B[e + 2] <= y1 && B[e + 3] >= y0 && B[e + 4] <= high && B[e + 5] >= low && of(this.label[i])) out.push(i);
       }
     }
     return out;
+  }
+  /** Six numbers a triangle, for beside(): the least and the most of its x, of its y and of its height. */
+  boxes() {
+    const from = this.boxed ?? 0, n = this.t.length, { min, max } = Math; if (from === n) return this.b ?? NONE;
+    if (!(this.b?.length >= 6 * n)) { const b = new Float64Array(6 * Math.max(n, 2 * from)); if (this.b) b.set(this.b); this.b = b; }
+    for (let i = from; i < n; i++) { const [p, q, r] = this.t[i]; for (let k = 0; k < 3; k++) { this.b[6 * i + 2 * k] = min(p[k], q[k], r[k]); this.b[6 * i + 2 * k + 1] = max(p[k], q[k], r[k]); } }
+    this.boxed = n; return this.b;
   }
   /** The height of triangle `i` at plan point (x, y), null beside it. */
   height(i, x, y) {

@@ -143,13 +143,21 @@ const nearCurb = t => small(t) && byCurb(t);
 const paves = name => p => kind(name, p.getMaterial()?.getName() ?? '', p.getMaterial()?.getExtras()?.cat ?? '') === 'paving';
 // a platform, a deck or a terrace is a thing and stays: the ground under its top, where pave_ground.mjs put it, may not rise through it
 const decks = new TopIndex(0.9);
-const ground = new TopIndex(), roads = [], held = new Near(2), open = new Near(2), sills = [];
-for (const f of beside8) for (const { node, mesh, prim, what, road, mat, name } of prims(await io.read(`${dir}/${f}`))) {
+const ground = new TopIndex(), roads = [], held = new Near(2), open = new Near(2), sills = [], others = []; // others: [name, triangles] of what may hold small things
+/** Whether the box of a mesh part meets the cells of `g` (sumCells). */
+const partIn = (g, w, pos) => {
+  const [lo, hi] = [pos.getMinNormalized([]), pos.getMaxNormalized([])], at = [0, 1, 2, 3, 4, 5, 6, 7].map(k => toModel(w, [k & 1 ? hi[0] : lo[0], k & 2 ? hi[1] : lo[1], k & 4 ? hi[2] : lo[2]])), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
+  return holds(g, at8(Math.min(...xs)), at8(Math.max(...xs)), at8(Math.min(...ys)), at8(Math.max(...ys)));
+};
+for (const f of beside8) for (const [i, { node, mesh, prim, what, road, mat, name }] of [...prims(await io.read(`${dir}/${f}`))].entries()) {
+  if (what === 'plant' || what === 'curb' || what === 'cover' || !partIn(sums, node.getWorldMatrix(), prim.getAttribute('POSITION'))) continue;
+  const P = pointsOf(node.getWorldMatrix(), prim), all = trisOf(P, prim.getIndices().getArray());
+  if (!ROADS && what === 'other' && !FENCE.test(`${name} ${mat}`) && all.some(nearCurb)) others.push([`${f} ${i}`, all]);
   const stair = what === 'other' && STAIR.test(`${name} ${mat}`);
-  if (what === 'other' && DOOR.test(mat)) for (const p of pointsOf(node.getWorldMatrix(), prim)) if (where.has(cell(p[0], p[1]))) sills.push(p);
+  if (what === 'other' && DOOR.test(mat)) for (const p of P) if (where.has(cell(p[0], p[1]))) sills.push(p);
   const deck = what === 'other' && BUILT.test(name) && mesh.listPrimitives().some(paves(name)); // with the line painted on it
   if (what !== 'paving' && what !== 'soft' && !stair && !deck) continue;
-  const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()).filter(deck ? byCurb : nearCurb); // a platform has faces over 60 m long
+  const T = all.filter(deck ? byCurb : nearCurb); // a platform has faces over 60 m long
   if (stair) for (const t of T) { if (upness(...t) > 0.8) for (const p of t) held.add(...p); }
   if (deck) for (const t of T) decks.add(...t);
   if (!stair && !deck) for (const t of T) ground.add(...t, road ? 'road' : what);
@@ -338,12 +346,7 @@ const lies = part => {
 };
 const things = new Things(), lifted = new Map();
 if (!ROADS) {
-  for (const f of beside8) for (const [i, { node, prim, what, name, mat }] of [...prims(await io.read(`${dir}/${f}`))].entries()) {
-    if (what !== 'other' || FENCE.test(`${name} ${mat}`)) continue;
-    const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray());
-    if (!T.some(nearCurb)) continue;
-    for (const [k, part] of parts(T).entries()) if (part.some(nearCurb) && !lies(part)) { if (long(boxOf(part))) things.build(part.filter(nearCurb)); else things.add(`${f} ${i} ${k}`, part); }
-  }
+  for (const [id, T] of others.splice(0)) for (const [k, part] of parts(T).entries()) if (part.some(nearCurb) && !lies(part)) { if (long(boxOf(part))) things.build(part.filter(nearCurb)); else things.add(`${id} ${k}`, part); }
   for (const { ids, foot: [x, y, z], fixed } of things.groups()) {
     const g = fixed ? null : near(x, y, z, 1.5, 0.12), d = g && g[1] !== 'road' ? rise(x, y, g[0]) : 0;
     if (d > 0.002) { n.thing++; for (const id of ids) lifted.set(id, d); }
@@ -485,12 +488,7 @@ const loose = a => { const n = a.getCount(), out = new Float32Array(3 * n), p = 
 // with --roads only what lies at a sheet's rim moves: most tiles have nothing there and stay unread
 const atRims = new Set(); for (const row of rims.rows.values()) for (const l of row.values()) for (const [x, y] of l) for (const dx of [-JOIN.ease, JOIN.ease]) for (const dy of [-JOIN.ease, JOIN.ease]) atRims.add(cell(x + dx, y + dy));
 const rimSums = sumCells(atRims);
-const rimIn = ([x0, y0, x1, y1]) => holds(rimSums, at8(x0), at8(x1), at8(y0), at8(y1));
-const byRim = (w, pos) => {
-  const [lo, hi] = [pos.getMinNormalized([]), pos.getMaxNormalized([])], at = [0, 1, 2, 3, 4, 5, 6, 7].map(k => toModel(w, [k & 1 ? hi[0] : lo[0], k & 2 ? hi[1] : lo[1], k & 4 ? hi[2] : lo[2]])), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
-  return rimIn([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
-};
-for (const f of ROADS ? having(dir, todo, (_, box) => rimIn(box)) : todo) {
+for (const f of ROADS ? having(dir, todo, (_, [x0, y0, x1, y1]) => holds(rimSums, at8(x0), at8(x1), at8(y0), at8(y1))) : todo) {
   known.clear(); seen.clear(); // what one tile asked first may not count in another
   const doc = await io.read(`${dir}/${f}`), meshes = new Map();
   let changed = !ROADS && copies(doc);
@@ -498,7 +496,7 @@ for (const f of ROADS ? having(dir, todo, (_, box) => rimIn(box)) : todo) {
     // the walk, lawn, curb and paint beside a road that comes up go with it
     if (!ROADS && q.road || ROADS && (q.what === 'plant' || q.what === 'cover')) continue;
     const w = q.node.getWorldMatrix();
-    if (ROADS && !byRim(w, q.prim.getAttribute('POSITION'))) continue;
+    if (ROADS && !partIn(rimSums, w, q.prim.getAttribute('POSITION'))) continue;
     if (!ROADS && (q.what === 'paving' || q.what === 'soft')) { q.prim = finer(doc, q, w, bends); q.low = strips(doc, q, w); }
     if (ROADS && (q.what === 'paving' || q.what === 'soft')) q.prim = finer(doc, q, w, bender(meet(q)));
     if (q.what === 'curb' && stray.size) {
