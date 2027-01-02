@@ -97,6 +97,7 @@ app = {
 | `place` | `{ place }` | The view is going to a place. |
 | `room` | `{ id, root, card }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). `card`: where its card lies, if it has one. |
 | `card` | `{ id }` | A walker picked up a card (`viewer/cards.js`). |
+| `patch` | `{ patch }` | The warm patch that the small map shows now (`viewer/card-patch.js`): `{ id, x, z, r }`, or null. |
 | `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
