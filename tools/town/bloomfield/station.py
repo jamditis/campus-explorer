@@ -56,7 +56,7 @@ SLABS = [("plaster", f"platform_concrete_{c[1:]}", c) for c in ("#a8a195", "#b0a
 OLD = ("plaster", "platform_concrete_old", "#817b70")
 WORN = ("concrete", "station_terrace", "#837e73")
 STONES = ("gravel", "station_stones", "#b5b1a8")
-CREEPER = ("", "BF_shrub_mass_creeper", "#7a2f27")
+CREEPER = [("leaf", "flower_47602f", "#47602f"), ("leaf", "flower_7a4a2c", "#7a4a2c")]
 YELLOW = ("", "platform_edge", "#d2a92c")
 GLASS = ("glass", "window", "#2b3640")
 MATS = looks.mats("concrete", "#8a8276", "#968e82", "#968e82", "#3b4a40") | {
@@ -623,6 +623,7 @@ def shelter(f):
                  (s - 0.4 * k, a, za)]  # fmt: skip
             up = [(x, y, z + 0.3) for x, y, z in q]
             f.face(TRIM, *(up if k > 0 else up[::-1]))
+            f.face(WALL, *(q[::-1] if k > 0 else q))
             for i in (0, 2):
                 e = [q[i], q[i + 1], up[i + 1], up[i]]
                 f.face(WALL, *(e if k > 0 else e[::-1]))
@@ -633,10 +634,15 @@ def shelter(f):
         s = s0 + 0.6 + (s1 - s0 - 1.2) * i / 30
         for a, za, b, zb in ((v0 - 0.3, low - 0.15, ridge, high), (ridge, high, v1, low)):
             f.bar((s, a, za + 0.02), (s, b, zb + 0.02), 0.025, SHEET)
-    for i in range(9):  # red creeper on the north gable
-        v, r = v0 + 0.7 + 0.72 * i, 0.75 + 0.25 * math.sin(i * 2.3)
-        z = 43.0 + 1.6 * math.sin(math.pi * (i + 0.5) / 9)
-        garden.bush(f.m, f.xy(s0 - 0.15, v), z - 1.6, r, 2.6 * r, CREEPER)
+    w = f.wall((s0, v1), (s0, v0), MATS)
+    for i in range(800):  # creeper on the north gable, leaf by leaf, densest at its foot
+        a, t = (i * 0.6180339) % 1, ((i * 0.7548777) % 1) ** 1.5
+        top = 2.4 + 2.6 * math.sin(math.pi * a) + 0.7 * math.sin(a * 23)
+        s, z, r, turn = 0.15 + a * (w.len - 0.3), foot + 0.3 + top * t, 0.12 + 0.07 * (i % 3), i * 1.3
+        f.m.poly([w.at(s + r * math.cos(turn + j * math.pi / 2),
+                       z + r * math.sin(turn + j * math.pi / 2),
+                       0.03 + 0.05 * (i * 3 % 5) / 5 + 0.03 * (j % 2)) for j in range(4)],
+                 CREEPER[i % 11 == 0])  # fmt: skip
     west, east = f.wall((s0, v0), (s1, v0), MATS), f.wall((s1, v1), (s0, v1), MATS)
     west.flat(0, west.len, foot, low, "wall")
     west.slab(0, west.len, 42.1, 42.3, 0.08, "trim")
