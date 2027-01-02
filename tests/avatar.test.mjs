@@ -16,7 +16,7 @@ globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b
 /** `ground(x, z)`: its height there. */
 async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 }; let footing = null;
-  const app = { player: {}, invalidate() { seen.draws++; }, look: { arrive: async () => {}, invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { player: {}, invalidate() { seen.draws++; }, look: { lightMover() {}, roomOf() {}, arrive: async () => {}, invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
@@ -152,4 +152,16 @@ test('the head of each character turns to a card that the walker has noticed, as
 test('each file of a character is asked for under the address of its content, so that no stored older one meets this code', () => {
   for (const f of readdirSync(file('models/walkers/')).filter(f => f.endsWith('.glb')))
     assert.equal(walkerFile(f.slice(0, -4)), `./models/walkers/${f}?v=${createHash('sha256').update(readFileSync(file(`models/walkers/${f}`))).digest('hex').slice(0, 12)}`);
+});
+
+test('the figure takes the light of a room over half a second at the door, keeps it, and rests in it', async () => {
+  const { app } = await stand(), seen = []; let here = null;
+  app.look.roomOf = (at, want) => { if (at.z > 1) want.set(1, 0, 0.4, 0.5); else want.x = 0; }; app.look.lightMover = (sh, v) => { here = v.value; };
+  const group = new THREE.Group(), avatar = createAvatar(app, group); await avatar.wear('hawk'); let mesh; group.traverse(o => { if (o.isMesh) mesh = o; });
+  mesh.material.onBeforeCompile({ uniforms: {}, vertexShader: '', fragmentShader: '' }, null); assert.ok(here, 'its shader asks for it');
+  const at = new THREE.Vector3(), step = dz => { at.z += dz; const moved = avatar.step(1 / 60, { at, yaw: 0, grounded: true }); seen.push(here.x); return moved; };
+  avatar.step(0, { at, yaw: 0, grounded: true }); while (at.z < 1) step(1.4 / 60); assert.ok(here.x < 0.1); for (let i = 0; i < 30; i++) step(1.4 / 60); assert.ok(here.x > 0.85);
+  assert.ok(seen.every((v, i) => !i || v - seen[i - 1] < 0.1), 'no jump'); assert.ok(Math.abs(here.y) < 1e-9 && here.w === 0.5, 'the shares of that room from the first step');
+  for (let i = 0; i < 300 && step(0); i++); assert.deepEqual(here.toArray(), [1, 0, 0.4, 0.5]); assert.equal(step(0), false);
+  at.z = 0; for (let i = 0; i < 300 && step(0); i++); assert.equal(here.x, 0);
 });

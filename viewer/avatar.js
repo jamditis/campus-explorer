@@ -19,6 +19,7 @@ const REST = 1e-3; // what is left of a movement that no one sees
 
 /** `group`: where the character stands in the scene (player.js). `walks` false: one that only flies through a shot of the film (flier.js), so the ground is not lit for it. */
 export function createAvatar(app, group, { walks = true } = {}) {
+  const here = { value: new THREE.Vector4(0, 1, 1, 1) }, room = new THREE.Vector4(0, 1, 1, 1), _light = new THREE.Vector4(); // the light of the room it is in (glass-look.js lightMover), now and where it goes to
   const fade = { value: 1 }, inner = new THREE.Group(); inner.rotation.order = 'YXZ'; group.add(inner);
   let body = null, asked = 0; // body: { id, root, mixer, clips, strides, bone, laid, own: what only Screech does }
   let soar = 0, flare = 0, flap = 0, bank = 0; // on open wings: how far they are open, how far they brake, the time of their clip, the lean into a curve (rad)
@@ -30,7 +31,7 @@ export function createAvatar(app, group, { walks = true } = {}) {
   function thins(material) {
     const base = material.onBeforeCompile; material.customProgramCacheKey = () => 'walker';
     material.onBeforeCompile = (sh, r) => {
-      base.call(material, sh, r); sh.uniforms.wkFade = fade; sh.fragmentShader = `#define WALKER\n${sh.fragmentShader}`; // it throws no such shadow on itself
+      base.call(material, sh, r); app.look.lightMover(sh, here); sh.uniforms.wkFade = fade; sh.fragmentShader = `#define WALKER\n${sh.fragmentShader}`; // it throws no such shadow on itself
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float wkFade;')
         .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (wkFade < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= wkFade) discard;');
     };
@@ -99,6 +100,7 @@ export function createAvatar(app, group, { walks = true } = {}) {
     const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2, sinks = at.y < last.y; last.copy(at); floor = grounded || jump ? at.y : Math.min(floor, at.y); group.position.copy(at).add(aside);
     if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = soar = flare = bank = 0; landing = beat = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
     const speed = jump || sprung ? 0 : gone / dt;
+    app.look.roomOf(_v.copy(at).setY(at.y + MIDDLE), room); if (jump || _light.subVectors(here.value, room).length() < 0.005) here.value.copy(room); else { if (here.value.x === 0) here.value.set(0, room.y, room.z, room.w); here.value.lerp(room, ease(5, dt)); still = false; }
     if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) {
       again -= dt; if (!body || again > 0) return false;
       again = AGAIN; if (beside(at).distanceTo(aside) < REST) { _room.copy(aside); return false; } // a door beside it opened, or a wall came in
@@ -122,7 +124,7 @@ export function createAvatar(app, group, { walks = true } = {}) {
     landing = Math.min(1, landing + dt / (pace > 1 ? 0.45 : 0.85));
     gaze += (gazeOf(yaw) - gaze) * ease(6, dt);
     if (body) { if (jump || at.distanceTo(looked) > 0.08 || (speed === 0 && !at.equals(looked))) beside(looked.copy(at)); aside.lerp(_room, jump ? 1 : ease(9, dt)); if (aside.distanceTo(_room) < REST) aside.copy(_room); group.position.copy(at).add(aside); pose(dt, grounded, speed, yaw, !!glide); app.look.invalidateShadows(); }
-    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && soar === 0 && flare === 0 && bank === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || (feet.settled && aside.equals(_room))) && !body?.own?.busy;
+    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && soar === 0 && flare === 0 && bank === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && here.value.equals(room) && (!body || (feet.settled && aside.equals(_room))) && !body?.own?.busy;
     if (!still) app.invalidate(); else body?.own?.rest();
     return !still;
   }

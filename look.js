@@ -1099,7 +1099,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     });
   }
   // window glass, and the rooms that were modelled behind it (viewer/glass-look.js)
-  const { LIT, glassInterior, churchGlass, decorated, claim, setInteriors, giUniforms, volumes } = createGlass({ CITY, DULL, parts, items: () => items, changed() { cull(true); shadowDirty = true; onChange(); } });
+  const { LIT, glassInterior, churchGlass, decorated, claim, setInteriors, lightMover, roomOf, giUniforms, volumes } = createGlass({ CITY, DULL, parts, items: () => items, changed() { cull(true); shadowDirty = true; onChange(); } });
   // lamp heads often reuse a building's clear window glass, which the window treatment turns near-black:
   // give lamp meshes their own frosted (opal) globe with a faint warm glow instead
   const LAMP_RE = /lamp|acorn|lantern|bollard_light|light_pole|streetlight/i;
@@ -1273,7 +1273,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); shops.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    setWalker,
+    setWalker, lightMover, roomOf,
     applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)

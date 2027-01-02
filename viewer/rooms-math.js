@@ -208,6 +208,15 @@ export function roughDaylight(depth, deep, fall) {
   return deep + (1 - deep) * Math.exp(-Math.max(depth, 0) / fall);
 }
 
+/**
+ * The light of the rooms at a thing that moves, such as the walker's figure: `in` 1 in a room and 0 outside, `rough` 1 in a rough interior, `depth` metres in from its
+ * outline. One answer for the whole thing, in its middle, and right up to the outline: it stands at doors and close to walls.
+ */
+export function roomLightAt(volumes, { x, y, z }) {
+  const v = volumes.find(v => y >= v.y0 - 0.3 && y <= Math.min(v.y1, v.ceiling + 0.5) && inRing(v.ring, x, z));
+  return v ? { in: 1, rough: v.rough ? 1 : 0, depth: edgeGap(v.ring, x, z) } : { in: 0, rough: 0, depth: 0 };
+}
+
 /** Back faces this near (metres) outside the outline still belong to the shell (a wall's outer face on it). */
 export const SHELL_GRACE = 0.5;
 

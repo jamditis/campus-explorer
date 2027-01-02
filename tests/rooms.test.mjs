@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, roomSky, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, roomLightAt, roomSky, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -343,4 +343,10 @@ test('isDeck: a parking deck level or ramp, not a roof', () => {
   assert.equal(isDeck({ name: 'JQ_Deck_ramp_E', mat: 'JZ_NJT_deck_top_wearing_surface' }), true);
   assert.equal(isDeck({ name: 'TZ_Cole_north_addition_UNVERIFIED_1', mat: 'S03_Cole_addition_roof_tile_clay_UNVERIFIED' }), false);
   assert.equal(isDeck(null), false);
+});
+
+test('a figure is in a room right up to its outline, on its floors and under its roof, and nowhere else', () => {
+  const v = { ring: [[0, 0], [10, 0], [10, 10], [0, 10]], y0: 100, y1: 110, ceiling: 104, edge: 0.4, rough: true }, at = (x, y, z) => roomLightAt([v], { x, y, z });
+  assert.deepEqual(at(5, 101, 5), { in: 1, rough: 1, depth: 5 }); assert.equal(at(0.1, 101, 5).in, 1); assert.equal(at(-0.1, 101, 5).in, 0); assert.equal(at(5, 99, 5).in, 0);
+  assert.equal(at(5, 105, 5).in, 0, 'on its roof'); assert.equal(roomLightAt([], { x: 0, y: 0, z: 0 }).in, 0);
 });

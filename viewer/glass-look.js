@@ -2,7 +2,7 @@
 // where rooms stand behind it, with the light in those rooms (`setInteriors`, `claim`). look.js dresses each material with these.
 import * as THREE from 'three';
 import { isClearGlass, isDarkGlass } from './cat.js';
-import { inVolume, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './rooms-math.js';
+import { inVolume, packVolumes, roomLightAt, roughDaylight, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './rooms-math.js';
 import { INWARD } from './window-math.js';
 
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
@@ -388,6 +388,27 @@ ${PANE_SHOP}
     m.customProgramCacheKey = () => key + (unit ? '_inU' : '_in');
     m.needsUpdate = true;
   }
+  /**
+   * The same light for a thing that goes in and out of rooms (the walker's figure). `sh`: its shader; `here`: { value: Vector4 }, how far it is in a room (0 to 1), the share of
+   * the sun, of the sky and of the electric light there (roomLightAt and `roomOf`): one answer for the whole thing, so nothing is asked for each pixel.
+   */
+  function lightMover(sh, here) {
+    sh.uniforms.inHere = here; sh.uniforms.inLight = giUniforms.inLight;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 inHere; uniform vec3 inLight;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          if (inHere.x > 0.0) {
+            const vec3 inLum = vec3(0.2126, 0.7152, 0.0722); float inUp = inverseTransformDirection(normal, viewMatrix).y;
+            vec3 inOwn = max(material.diffuseColor, vec3(1e-3)), inSky = reflectedLight.indirectDiffuse / inOwn * inHere.z;
+            inSky = mix(vec3(dot(inSky, inLum)), inSky, ${ROOM_BLUE.toFixed(2)}) + inLight * inHere.w * (inUp < 0.0 ? mix(0.8, 1.0, -inUp) : mix(0.8, 0.55, inUp));
+            reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, inOwn * inSky, inHere.x);
+            reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, mix(vec3(dot(reflectedLight.indirectSpecular, inLum)), reflectedLight.indirectSpecular, ${ROOM_BLUE.toFixed(2)}), inHere.x);
+            float inSun = mix(1.0, inHere.y, inHere.x); reflectedLight.directDiffuse *= inSun; reflectedLight.directSpecular *= inSun;
+          }`);
+  }
+  /** Sets `want` (Vector4, see lightMover) for a thing with its middle at `at`. Outside the shares stay as they are, so that the light fades at the door and does not jump. */
+  function roomOf(at, want) {
+    const r = roomLightAt(interiors, at); if (!r.in) { want.x = 0; return want; }
+    return r.rough ? want.set(1, 0, roughDaylight(r.depth, IN_DAY, IN_FALL), IN_LAMP) : want.set(1, 1, 1, 1);
+  }
   function litFor(m, unit = false) {
     if (!m?.isMeshStandardMaterial || m.userData.gi || m.userData.glass || m.userData.cat === 'glass' || m.userData.inLit || m.userData.leaf) return m;
     const k = unit ? units : lits;
@@ -440,5 +461,5 @@ ${PANE_SHOP}
     });
   }
 
-  return { LIT, glassInterior, churchGlass, decorated, claim, setInteriors, giUniforms, volumes: () => interiors };
+  return { LIT, glassInterior, churchGlass, decorated, claim, setInteriors, lightMover, roomOf, giUniforms, volumes: () => interiors };
 }

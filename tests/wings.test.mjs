@@ -13,7 +13,7 @@ const REST = { moveX: 0, moveZ: 0, rise: 0, lookX: 0, lookY: 0, zoom: 0, run: fa
 /** A walker on `ground(x, z)` (null: the model ends) who looks along -z, with a wall whose near face is at z = `wall`. */
 async function start({ ground = () => 0, wall = -Infinity, who = 'hawk', view = 'third', body = false } = {}) {
   const heard = [], app = { camera: new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), scene: new THREE.Scene(), state: { mode: 'walk', view }, walker: who, bounds: new THREE.Box3(new THREE.Vector3(-5000, -900, -5000), new THREE.Vector3(5000, 50, 5000)),
-    look: { invalidateShadows() {}, setWalker() {}, arrive: async () => {} }, emit(type, e) { heard.push([type, e]); }, invalidate() {}, on() {}, rooms: null,
+    look: { lightMover() {}, roomOf() {}, invalidateShadows() {}, setWalker() {}, arrive: async () => {} }, emit(type, e) { heard.push([type, e]); }, invalidate() {}, on() {}, rooms: null,
     world: { isLoaded: () => true, prioritize() {}, warm: async () => {}, groundAt: ground,
       pushOut(a, b, r, out) { const in_ = wall + r - a.z; if (!(in_ > 0)) return false; out.z += in_; return true; },
       raycast(o, d, far, opts) { if (d.y > -0.9) return null; const y = ground(o.x, o.z); if (y === null || o.y - y > far || o.y < y) return null; return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
