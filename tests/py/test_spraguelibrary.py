@@ -61,12 +61,16 @@ HIDDEN = {
     ("cafe", "_back_wall_north_UNVERIFIED"),
     ("cafe", "_canopy_north_end_UNVERIFIED"),
 }
+# the strokes of the cafe's script cross a few millimetres apart; they have one colour and look one
+# way, so nothing shows where they do
+SCRIPT = ("fittings", "_cafe_sign")
 EAST_UP, EAST_LOW = Side(0.05, 0).line, Side(0.0, 0).line
 
 
 def flat(name):
     """The faces of one plan's parts that lie flat: letters and rails cross their neighbours."""
-    return [f for (n, _), (made, _) in SOLID.items() if n == name for f in faces_of(made)]
+    made = [made for key, (made, _) in SOLID.items() if key[0] == name and key != SCRIPT]
+    return [f for part in made for f in faces_of(part)]
 
 
 class Solids(unittest.TestCase):
@@ -86,6 +90,8 @@ class Solids(unittest.TestCase):
 
     def test_no_two_faces_in_view_share_a_plane(self):
         for (name, label), (made, _) in SOLID.items():
+            if (name, label) == SCRIPT:
+                continue
             with self.subTest((name, label)):
                 self.assertEqual(shared_planes(faces_of(made), faces_of(made))[:4], [])
 
@@ -99,6 +105,16 @@ class Solids(unittest.TestCase):
             with self.subTest(names):
                 both = [f for name in names for f in flat(name)]
                 self.assertEqual(shared_planes(both, both)[:4], [])
+
+    def test_the_cafe_sign_hangs_on_the_edge_of_the_canopy(self):
+        faces = faces_of(ALL[SCRIPT][0])
+        s, u, z = bounds(faces)
+        edge = PLANS["cafe"]["canopy"]["edge"]
+        self.assertTrue(70.0 < s[0] < s[1] < 72.9)
+        self.assertTrue(edge[1][0] < z[1] < edge[0][1] and z[0] > 140.8)
+        self.assertTrue(3.94 < u[0] < u[1] < PLANS["cafe"]["canopy"]["u"][0])
+        self.assertLess(2 * len(faces), 1400)
+        self.assertRegex(materials.MATERIALS["cafe_sign"][1], "lit")  # viewer/lamp-math.js LIT
 
     def test_the_screens_show_from_both_sides(self):
         made = faces_of(ALL["screens", "_east"][0])

@@ -108,7 +108,7 @@ following the camera; a still view is not redrawn.
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is
-  lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others.
+  lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others. The red script over the door of Café Diem (`sprague_lit_cafe_sign`) is lit the same way, for photographs show it shining.
   The ceiling over the pumps (`station_lit_ceiling…`) shows pale by day too (`groundLit`): in the world the sunlit ground lights it from below.
 - **Floodlights** of the sports fields are lamps too (`field` in `viewer/lamp-math.js`), but off (`look.setFloods`): the film turns
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of

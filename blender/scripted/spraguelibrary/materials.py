@@ -46,6 +46,7 @@ MATERIALS = {
     "white": ("metal", "sprague_white", "#e6e5e0", 0.5, 0),
     "dark": ("metal", "sprague_dark", "#1f1f20", 0.8, 0),
     "sign_red": ("metal", "sprague_red_sign", "#a3242b", 0.5, 0),
+    "cafe_sign": ("plastic", "sprague_lit_cafe_sign", "#e0242c", 0.45, 0),  # shines at night
     "unit": ("metal", "sprague_roof_unit", "#b9bab0", 0.6, 0.2),
     "duct": ("metal", "sprague_duct", "#c3c6c7", 0.45, 0.4),
 }

@@ -160,6 +160,7 @@ test('litSurface: a deck\'s tubes outshine what they light, and no other surface
   assert.ok(tube > sign && sign > wall && wall > 0, `${tube} ${sign} ${wall}`);
   for (const name of ['SW_concrete_red_hawk_deck_wall', 'SW_glass_lamp_globe', 'SW_plaster_station_grey_siding', undefined]) assert.equal(litSurface(name), 0);
   assert.ok(litSurface('SW_plastic_station_lit_board_white') > litSurface('SW_metal_station_lit_white') && litSurface('SW_metal_station_lit_white') > 0, 'the signs on US 46 outshine what the pump roof lights');
+  assert.ok(litSurface('SW_plastic_sprague_lit_cafe_sign') > 1 && !litSurface('SW_metal_sprague_red_sign'), 'the letters over the cafe shine, the red phone beside it does not');
   assert.ok(litSurface('SW_plastic_burger_golden_arch') > 1); assert.equal(lampKind('SW_plastic_lamp_canopy_lens', 'SW_Route46_Station_canopy_canopy_lamp').id, 'canopy');
   assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
 });

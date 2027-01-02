@@ -12,26 +12,7 @@ from .cafe import falls
 from .letters import word
 from .plain import Front
 from .roof import tube
-
-# The words on the canopy as strokes of a pen, on a field where a small letter is 0.5 high.
-SCRIPT = [
-    [(0.62, 0.82), (0.5, 1.0), (0.3, 0.98), (0.12, 0.7), (0.08, 0.35), (0.2, 0.06), (0.42, 0.02),
-     (0.62, 0.2)],
-    [(1.08, 0.42), (0.95, 0.5), (0.8, 0.4), (0.74, 0.18), (0.84, 0.02), (1.0, 0.1), (1.08, 0.42),
-     (1.1, 0.1), (1.24, 0.06)],
-    [(1.24, 0.06), (1.42, 0.5), (1.56, 0.92), (1.46, 1.0), (1.38, 0.8), (1.36, -0.1), (1.3, -0.4),
-     (1.22, -0.3), (1.42, 0.02), (1.6, 0.14)],
-    [(1.6, 0.14), (1.86, 0.34), (1.82, 0.5), (1.68, 0.44), (1.64, 0.2), (1.78, 0.02), (2.0, 0.14)],
-    [(1.86, 0.62), (2.04, 0.8)],
-    [(2.84, 0.98), (2.7, 0.5), (2.62, 0.04), (3.0, 0.02), (3.36, 0.3), (3.4, 0.7), (3.12, 0.98),
-     (2.62, 0.96), (2.44, 0.78)],
-    [(3.68, 0.48), (3.62, 0.12), (3.74, 0.02), (3.86, 0.14)],
-    [(3.74, 0.68), (3.78, 0.74)],
-    [(3.86, 0.14), (4.16, 0.34), (4.12, 0.5), (3.98, 0.44), (3.94, 0.2), (4.08, 0.02),
-     (4.32, 0.14)],
-    [(4.4, 0.48), (4.36, 0.04), (4.4, 0.3), (4.58, 0.5), (4.66, 0.4), (4.62, 0.04), (4.68, 0.3),
-     (4.84, 0.5), (4.94, 0.4), (4.9, 0.1), (5.0, 0.04), (5.14, 0.16)],
-]  # fmt: skip
+from .script import plates
 
 
 def names(plan):
@@ -61,15 +42,11 @@ def front_name(plan):
 
 
 def canopy_name(plan):
-    """The script as round bars, for its strokes cross one another."""
-    v, out = plan["canopy_sign"], []
+    """The cafe's name in script, half on the canopy's edge and half under it: its front and back,
+    and its sides, which are shaded as one curve along each stroke."""
+    v = plan["canopy_sign"]
     line, k = Front("east", v["face"]).side.line, v["size"]
-    for stroke in SCRIPT:
-        spots = [(v["s"] + 1.25 * k * x, v["z"] + 0.12 + k * y) for x, y in stroke]
-        for (a, z), (b, y) in zip(spots, spots[1:], strict=False):
-            foot, head = (*line.at(a, -v["out"]), z), (*line.at(b, -v["out"]), y)
-            out.append(("sign_red", v["pen"], foot, head))
-    return out
+    return plates(line, lambda x, y: (v["s"] + k * x, v["z"] + k * y), v["pen"], v["out"])
 
 
 def on_the_walls(plan):
@@ -151,10 +128,11 @@ def parts(plan):
             ("unit", v["radius"], p, q) for p, q in zip(v["pole"], v["pole"][1:], strict=False)
         ]
     lamps, d = lights(plan), plan["downpipe"]
+    name, sides = canopy_name(plan)
     rods.append(("unit", d["radius"], *((*d["at"], z) for z in d["z"])))
     return [
         ("_name", [("white", names(plan)), ("dark", front_name(plan))], []),
-        ("_cafe_sign", [], canopy_name(plan)),
+        ("_cafe_sign", [("cafe_sign", name), ("round cafe_sign", sides)], []),
         ("_wall_things", walls, rods),
         (
             "_soffit_lights",
