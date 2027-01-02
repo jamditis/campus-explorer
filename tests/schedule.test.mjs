@@ -255,6 +255,6 @@ test('the first step waits for the tiles of its own square and for what comes ne
 
 test('the first picture of a walk shows what stands before the walker, not what stands beside or behind', () => {
   const at = { x: 0, z: 0, face: { x: -10, z: 0 } }, box = (...b) => inFront({ box: b }, at, 0.5);
-  assert.ok(box(-60, -5, -40, 5)); assert.ok(box(-60, -80, -40, 0)); assert.ok(!box(-10, -80, 10, -30)); assert.ok(!box(30, -5, 60, 5)); assert.ok(box(5, -5, 60, 5)); // within 8 m
-  assert.ok(box(-30, -30, 30, 30)); assert.ok(inFront({}, at, 0.5)); assert.ok(inFront({ box: [30, -5, 60, 5] }, { x: 0, z: 0 }, 0.5)); assert.ok(inFront({ box: [30, -5, 60, 5] }, at, 1.5));
+  assert.ok(box(-60, -5, -40, 5)); assert.ok(box(-60, -80, -40, 0)); assert.ok(!box(-10, -80, 10, -40)); assert.ok(!box(40, -5, 60, 5)); assert.ok(box(25, -5, 60, 5)); // within 30 m
+  assert.ok(box(-30, -30, 30, 30)); assert.ok(inFront({}, at, 0.5)); assert.ok(inFront({ box: [40, -5, 60, 5] }, { x: 0, z: 0 }, 0.5)); assert.ok(inFront({ box: [40, -5, 60, 5] }, at, 1.5));
 });

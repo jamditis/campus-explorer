@@ -67,10 +67,10 @@ export function underfoot(tile, x, z) {
 }
 /**
  * Whether the first picture of a walker at (x, z) who looks toward `face` can show `tile`: some of its box lies within `half` (radians)
- * to either side of that line, or within 8 m of the walker. Without a box or a face it counts as shown.
+ * to either side of that line, or within 30 m of the walker, who can turn round at once. Without a box or a face it counts as shown.
  */
 export function inFront(tile, { x, z, face }, half) {
-  const b = tile.box; if (!b || !face || half > 1.4 || boxAway(b, x, z) <= 8) return true;
+  const b = tile.box; if (!b || !face || half > 1.4 || boxAway(b, x, z) <= 30) return true;
   const way = Math.atan2(face.z - z, face.x - x), off = (px, pz) => { const a = Math.atan2(pz - z, px - x) - way; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
   for (let i = 0; i <= 8; i++) { const u = b[0] + (b[2] - b[0]) * i / 8, v = b[1] + (b[3] - b[1]) * i / 8; if (Math.min(off(u, b[1]), off(u, b[3]), off(b[0], v), off(b[2], v)) <= half) return true; }
   return false;
