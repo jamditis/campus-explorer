@@ -588,7 +588,8 @@ def main(argv: list[str] | None = None) -> int:
     places = (
         town.places if town else json.loads((repo / "viewer" / "places.json").read_text())["places"]
     )
-    buildings = [p for p in places if p["kind"] == "building"]
+    # (a part of a building that has no outline of its own is reached like an open place)
+    buildings = [p for p in places if p["kind"] == "building" and "osm" in p]
     bp.complete_relations(
         fetcher,
         data,
@@ -685,6 +686,7 @@ def main(argv: list[str] | None = None) -> int:
             grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
         flags = 2 if grade is not None and grade > STEEP_PCT else 0
         flags = 1 if w.get("steps") else flags
+        flags |= 4 if w.get("street") else 0
         flags |= MEASURED if w.get("bridge") or "grade" in w else 0
         ids = [ends[0], *range(len(nodes) - len(pts) + 2, len(nodes)), ends[1]]
         for a, b in zip(ids, ids[1:], strict=False):
