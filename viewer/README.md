@@ -66,7 +66,8 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/landing.js` | Where a walker is put down, one rule for the map, the search, follow me, links and a change of mode: open ground as it is, a building without rooms from the walk before it |
 | `viewer/landing-math.js` | The pure part of it: spots on the walks near a building, whether a spot is shut in, the way to look |
 | `viewer/finder.js`, `find.js` (pure), `search.json` | The one search of both places: names, rooms, addresses, streets, corners, shops; it runs in the page, nothing typed leaves it. `search.json` comes from `tools/places/build_search.py` (NJOGIS address points, OpenStreetMap), loaded with the first search |
-| `viewer/ui.js` | Panel, search, shortcuts, share link |
+| `viewer/controls.js`, `viewer/menu.js` | The menu and the keys: one list with a row for each control (pure), and the code that draws it. A new control is a row and its function in `ui.js` |
+| `viewer/ui.js` | What the controls do, the search box, the start card, share link, loading display |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
 | `index.html`, `style.css` | The static page (canvas, panel, import map) and all styles (one file) |

@@ -114,7 +114,7 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
     if (open === !bar.hidden) return;
     const had = bar.contains(document.activeElement);
     if (!open) settle();
-    bar.hidden = !open; $('sky-open').setAttribute('aria-expanded', open); draw(null);
+    bar.hidden = !open; app.emit('sky', { open }); draw(null);
     watcher?.destroy(); watcher = null;
     if (!open) { sizes.disconnect(); if (had) home(); return; }
     show(); watch(); place(); opened(bar);
