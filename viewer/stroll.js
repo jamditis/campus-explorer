@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { FAR_M, offLine, strollStep } from './stroll-math.js';
 
-const CARD_PX = 44, SPECKS_M = 2.2; // how near a card, or the specks that rise over it (MOTE_HIGH in cards-math.js), a finger lands that means it
+const CARD_PX = 72, SPECKS_M = 2.2; // how near a card, or the specks that rise over it (MOTE_HIGH in cards-math.js), a finger lands that means it
 const SLIP_PX = 12; // a finger that moved farther turned the view or the stick
 const CARD_M = 1.2; // where the walker stops before it: within its reach (FOUND_AT in cards-math.js)
 
@@ -24,7 +24,8 @@ export function createStroll(app, busy) {
     if (my !== seq || !(card || hit)) return;
     const { x, z } = card ?? hit.point, far = Math.hypot(x - at.x, z - at.z), k = Math.min(1, FAR_M / far);
     to = { x: at.x + (x - at.x) * k, z: at.z + (z - at.z) * k, near: card ? CARD_M : hit.normal.y > 0.5 ? 0.3 : 0.9, face: !!card, tilt: card ? Math.atan2(card.y - at.y - EYE, CARD_M) : null }; way = { looks: calm.matches };
-    const named = hit && NAMES.find(([part]) => part.test(hit.object?.name)); if (named) app.toast(named[1]);
+    const named = hit && NAMES.find(([part]) => part.test(hit.object?.name)); const hall = hit && !named && Math.abs(hit.normal.y) < 0.5 && app.hallAt?.(hit.point.x, hit.point.z);
+    if (named) app.toast(named[1]); else if (hall) app.toast(hall.opened ? `${hall.name}, opened in ${hall.opened.year}` : hall.name);
     dot(e); app.invalidate();
   });
   /** The card the walker has noticed (`player.notice`), when the finger is on it. */

@@ -200,7 +200,7 @@ export function createInput(canvas, overlay, options = {}) {
   }
   const upBtn = makeButton('m6 14.5 6-6 6 6', 'Fly up', 'touch-up');
   const downBtn = makeButton('m6 9.5 6 6 6-6', 'Fly down', 'touch-down');
-  const jumpBtn = makeButton('M12 19V7M7 11.5l5-5 5 5M6 21h12', 'Jump', 'touch-jump');
+  const jumpBtn = makeButton('M12 2.6a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 1 1 0-3.4M6 3.5l6 5.7 6-5.7M12 9.2V13M8.5 19 7.6 15.3 12 13l4 2.2-2.6 3.2M6 22h12', 'Jump', 'touch-jump');
 
   host.appendChild(stickEl);
   host.appendChild(buttonsEl);
