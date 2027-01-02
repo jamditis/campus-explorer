@@ -22,6 +22,13 @@ async function askForNew(reg) {
   if (next) await within(new Promise(done => next.addEventListener('statechange', () => { if (next.state !== 'installing') done(); })), INSTALL_MS);
 }
 
+/** For the page after the reload: how long the loading screen has run and what was chosen on it, so that it goes on there (the first script of index.html). */
+function carryOn(app) {
+  if (!app.covered) return; // the campus is in view: the page starts anew
+  const ran = document.querySelector('.load-body')?.getAnimations?.()[0]?.currentTime ?? 0;
+  try { sessionStorage.setItem('campus-reload', JSON.stringify({ ran: Math.round(ran), way: window.campusAsked, day: window.campusDay })); } catch { /* storage is off: the words come a second time */ }
+}
+
 /** Resolves when the campus may start loading: at once, or after a new version took over (then the page reloads). */
 export async function startOffline(app, params) {
   const sw = navigator.serviceWorker;
@@ -61,7 +68,7 @@ export async function startOffline(app, params) {
   if (!r.waiting) await askForNew(r);
   if (!r.waiting) return;
   await new Promise(done => {
-    sw.addEventListener('controllerchange', () => location.reload(), { once: true });
+    sw.addEventListener('controllerchange', () => { carryOn(app); location.reload(); }, { once: true });
     r.waiting.postMessage({ type: 'activate' });
     const wait = () => setTimeout(done, TAKEOVER_MS);
     if (document.readyState === 'complete') wait(); else addEventListener('load', wait, { once: true });
