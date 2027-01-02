@@ -2,7 +2,7 @@
 
 ## Moving to a place
 
-Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the small map keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground).
+Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the small map keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the usual height of the land there (`app.land`: 95 m on the campus, the median of `ground` in `viewer/bloomfield.json` in the town; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground).
 That guess is often wrong: far from the view the collision is not built and the tiles may not be in, so without the landing step a camera framed on the floor fallback could end under a hill or a roof. On arrival the landing step waits for the tiles under the target and the camera, builds their collision, and applies `landPose` (`viewer/pose-math.js`): a target off the ground moves to the highest surface there and the camera moves with it; a camera less than `CLEARANCE` (3 m) above the highest surface under it is lifted. The landing is the last step of the move: user input on the view, a new move or a mode change stops it, and `flyTo` resolves after it. Permalinks, the overview and the top view are poses, not places: they are not landed.
 
 ## Small map
@@ -39,7 +39,7 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the pag
 - **Trunks:** a tree's trunk stops the walker, who slides round it (`trunks-math.js`). It is a circle where the trunk is drawn at 1 m over its foot, from the
   tree's record: its place, kind, age, height, width and turn. So it holds for the grown trees, the cards, the far trees from the laser scan and the
   trees of a town, in any season. A stem of less than 10 cm across does not stop anybody, nor does a shrub. The list holds the trunks within 10 m and is
-  made anew after 3 m or 4 s. Two trunks with less than the walker's width between them are a wall. Follow me passes trunks, as it passes walls.
+  made anew after 3 m, after 4 s and when trees come or go. Two trunks with less than the walker's width between them are a wall. Follow me passes trunks, as it passes walls.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
   The map exists on Medium and High alone, knows no lamp, and under a grey sky it is too coarse for a body. So every Standard material also works out
   what the body keeps off it (`footing-glsl.js`, joined into three's chunks; `footing-math.js`), from a trunk and two legs as capsules and two soles, whose places

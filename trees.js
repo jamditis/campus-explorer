@@ -5,7 +5,6 @@
 // While another place is shown (viewer/away.js) its trees stand instead of all of those (visit).
 // When the season (viewer/season-math.js) or a snow (viewer/weather.js setBare) has taken the leaves, what sheds stands bare, in the same three versions.
 // Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH. Bed plants have levels of their own (viewer/plants.js).
-import { retryWait } from './viewer/fetching.js';
 import * as THREE from 'three';
 import { aside } from './viewer/aside.js';
 import { CHART } from './viewer/tree-chart-math.js';
@@ -17,6 +16,7 @@ import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
+import { due } from './viewer/fetching.js';
 import { trunkOf } from './viewer/trunks-math.js';
 import { stillGroup } from './viewer/still.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
@@ -78,7 +78,7 @@ export function createTrees(app, onChange = () => {}) {
   const LISTS_MS = 200; let fresh = 0; // the timer for the lists that came and are not laid out yet (addLists)
   let list = [], shrubs = [], last = 0, eye = null, pick = 0; // the trees that stand on the campus now; eye: where the camera was at the last pick
   let guest = null; // the trees of another place while that is shown (visit); null: the campus is
-  const standing = () => guest ?? list;
+  const standing = () => guest ?? list; let came = 0;
   let order = [], stale = true, sorted = null; // the trees as their cards lie, front to back; something in the cards is new (another tree, place, picture or colour); where the eye was when they were laid so
   let quality = 'medium', lite = false;
   // the lighter versions of the bed plants are made in idle time, at least one a call: a busy page gives idle callbacks no time left once their timeout passes
@@ -134,7 +134,7 @@ export function createTrees(app, onChange = () => {}) {
     if (l) sun.value.subVectors(l.getWorldPosition(sp1), l.target.getWorldPosition(sp2)).normalize();
   }
   // { meta, maps, mat, depth } once the pictures are in; they come with the tiles, for the first view shows them. Until then no tree is
-  // drawn; a failed load is tried again when a tile or a tree list arrives. `winter`: the materials that can lose their leaves,
+  // drawn; a failed load is tried again when a tile or a tree list arrives, and after a while (fetching.js). `winter`: the materials that can lose their leaves,
   // once the picture of the trees without them is in (`bareIn`): with the first view when the season has taken leaves, else before the first snow
   let cards = null, winter = null, coming = null, dressed = false;
   const bareIn = async () => { const bare = await loadBare(app.pictures), { meta, maps } = await loadCards(app.pictures); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
@@ -147,11 +147,11 @@ export function createTrees(app, onChange = () => {}) {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
       const look = dressed && winter ? winter : cards; wear(look); if (app.covered) ahead(look, a.maps); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
       if (farPending) addFar(farPending); update(true); onChange(true); return cards;
-    }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); throw e; });
+    }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); cardFails++; if (!again) { again = true; due(e, cardFails).then(() => { again = false; cardsIn().catch(() => {}); }); } throw e; });
   }
   /** While the first view is still covered its largest pictures and slowest shaders, those of the trees, go to the graphics chip: the first draw would stand still for them. */
   function ahead(look, maps) { warm(look); for (const t of Object.values(maps)) app.renderer.initTexture(t); }
-  let failedCards = false;
+  let failedCards = false, cardFails = 0, again = false; // again: the next try has its time, for when no tile comes any more
   const ensureCards = () => { failedCards = false; cardsIn().catch(() => {}); };
   /** All cards in one look: the summer's, or the one that can lose its leaves. */
   function wear({ mat, depth }) {
@@ -192,7 +192,7 @@ export function createTrees(app, onChange = () => {}) {
     const now = new Set(list), go = was.filter(t => !now.has(t));
     for (const t of list) if (!t.beside) { t.beside = crownOf(t); come.push(t); }
     crowd.put(come, go); for (const t of go) t.beside = null;
-    if (come.length || go.length) { stale = true; chart(LISTS_MS); grown?.renew(); for (const l of [come, go]) for (const t of l) app.look.throwsLater?.(t.ball.center, t.ball.radius); }
+    if (come.length || go.length) { came++; stale = true; chart(LISTS_MS); grown?.renew(); for (const l of [come, go]) for (const t of l) app.look.throwsLater?.(t.ball.center, t.ball.radius); }
   }
   let charting = 0, charts = 0;
   /** The ground learns where the trees stand that are drawn now (viewer/tree-chart-math.js), counted beside the page `after` so many ms: trees that come close together share one count. */
@@ -247,7 +247,7 @@ export function createTrees(app, onChange = () => {}) {
   function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
-  function turn() { stale = true; chart(); if (far) far.visible = !guest; ensureCards(); update(true); }
+  function turn() { came++; stale = true; chart(); if (far) far.visible = !guest; ensureCards(); update(true); }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
   // A shrub leaf-card batch and its thinned stand-in: one card in SHRUB_THIN, each grown by sqrt(SHRUB_THIN).
@@ -322,10 +322,10 @@ export function createTrees(app, onChange = () => {}) {
     }
     wearSeason(S);
   }
-  /** The picture of the trees without leaves did not come: one more try for the day it was asked for, after the wait of a tile that failed once (fetching.js), unless another day comes first. */
+  /** The picture of the trees without leaves did not come: one more try for the day it was asked for, when it is due (fetching.js), unless another day comes first. For a picture that is not there no time is set, so nothing waits for that try. */
   function missed(e) {
     console.warn('trees without leaves:', e); const S = given; if (!S || S === tried) return;
-    tried = S; waits++; setTimeout(() => { waits--; if (S === given && S !== wanted) setSeason(S); }, retryWait(1));
+    const soon = e?.status === 404 ? 0 : 1; tried = S; waits += soon; due(e, 1).then(() => { waits -= soon; if (S === given && S !== wanted) setSeason(S); });
   }
   /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
   function wearSeason(S) {
@@ -409,7 +409,7 @@ export function createTrees(app, onChange = () => {}) {
       mesh.userData.stands = { green, crowd: Float32Array.from(ids, i => beside[i].crowd), at: Float32Array.from(ids.flatMap(i => [a[i * 5], a[i * 5 + 2]])) };
       mesh.computeBoundingSphere(); far.add(mesh);
     }
-    dressFar(); far.visible = !guest; scene.add(far); farAt = Array.from({ length: n5 }, (_, i) => [a[i * 5], a[i * 5 + 2], a[i * 5 + 3] * CROWN_FILL]); chart(LISTS_MS);
+    came++; dressFar(); far.visible = !guest; scene.add(far); farAt = Array.from({ length: n5 }, (_, i) => [a[i * 5], a[i * 5 + 2], a[i * 5 + 3] * CROWN_FILL]); chart(LISTS_MS);
   }
   /** The town's trees on the day `S`, where they stand. */
   function dressFar(S = season) {
@@ -444,7 +444,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => standing().filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear, trunksNear,
+    prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear, trunksNear, /** Counts up when trees come or go. */ get changes() { return came; },
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The trees stand as they will: they wear the day that was asked for last, no second try for it is to come, and none near the eye still grows or goes over between card and meshes. Pictures and measurements wait for it. */
