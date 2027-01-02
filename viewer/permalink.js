@@ -74,7 +74,7 @@ export function encodeView(view) {
   if (isVector(v.position)) parts.push(`c=${formatVector(v.position)}`);
   if (isVector(v.target)) parts.push(`t=${formatVector(v.target)}`);
   if (isTime(v.time)) parts.push(`d=${v.time}`);
-  if (v.labels === true) parts.push('l=1');
+  if (typeof v.labels === 'boolean') parts.push(`l=${v.labels ? 1 : 0}`);
   if (WEATHER.includes(v.weather)) parts.push(`w=${v.weather}`);
   if (v.summer === true) parts.push('s=1');
   return parts.join('&');
@@ -83,10 +83,10 @@ export function encodeView(view) {
 /**
  * Decode a URL hash (with or without '#') into a view. Never throws.
  * Unusable fields come back undefined so the caller keeps its default. An absent 'd' means
- * time null and an absent 'l' means labels false, matching what encodeView leaves out.
+ * time null, and an absent 'l' leaves the labels as the visitor has them.
  * Coordinates are three.js viewer metres, each within +-20000.
  * @param {string} hash
- * @returns {{place?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean, summer?: boolean} | null}
+ * @returns {{place?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, summer?: boolean} | null}
  *   null when no field was usable.
  */
 export function decodeView(hash) {
@@ -108,7 +108,6 @@ export function decodeView(hash) {
     position: undefined,
     target: undefined,
     time: null,
-    labels: false,
   };
 
   const place = get('p');
