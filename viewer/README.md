@@ -28,6 +28,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/blocks.js` | The ground paint of a phone in the format of its graphics chip (ETC2): which devices take it, the file, and the texture that shows it |
 | `viewer/scenery.js`, `trees.js` | Which tree stands where and what draws of it (grown mesh near, card far), land cover, grass tufts near the camera. The cards' pictures (`viewer/treecards*`) are baked by `tools/treebake/bake.mjs` |
 | `viewer/growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaf-math.js`, `leaves.js` | The campus's trees, grown in a worker after the first view: each species' wood, its leaves or needles, their light and sway, and the same trees bare in snow (docs/VIEWER.md "Trees and shrubs") |
+| `viewer/fallen-leaves.js` | The single leaves on the ground under the nearest trees in fall: one sheet for each tree on the ground that it stands on, all in one mesh, loaded on the first day that has some |
 | `viewer/trunks-math.js` | The trunks that stop a walker: a circle for each tree from its record, and the ways round it |
 | `viewer/trees-find.js`, `treecards.js`, `treelod-math.js` | The trees out of a tile's file as records (place, kind, height, width); their cards with the light on them; where mesh and card change over |
 | `viewer/season-math.js` | Pure. The trees, the woods beyond and the lawns by the day that is shown; `?season=0` and a link give summer |
