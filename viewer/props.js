@@ -32,6 +32,7 @@ export function copies(geometry, material, tinted = false) {
 
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
+  let arrive; const there = new Promise(done => arrive = done); // the kit is built, by whichever load brought it
   const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
   const held = new WeakMap(); // a square's root -> its props; a root that is dropped goes
   const without = new WeakSet(); let loads = 0; // the squares that were dressed before the kit was there; how often a visit asked for it
@@ -70,7 +71,7 @@ export function createProps(app) {
         const pot = POTS[name.slice(0, -2)]; if (pot && o.material.name === 'kit_paint') { const bare = `${name.slice(0, -2)}_bare${name.slice(-2)}`; pools.set(bare, [poolOf(new THREE.Mesh(emptyPot(o.geometry, pot), o.material), bare)]); }
         if (SIGNAL.test(name) && name.endsWith('_0') && o.material.name === 'kit_paint') lenses[name.slice(0, -2)] = litIn(o.geometry);
       });
-      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; await bringOr(writing, got => { words = got; eye = null; update(); app.invalidate(); });
+      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; arrive(); await bringOr(writing, got => { words = got; eye = null; update(); app.invalidate(); });
     })().catch(e => { asked = null; console.warn('street props:', e); });
   }
   /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */
@@ -170,8 +171,7 @@ export function createProps(app) {
   }
   /** The campus's list, once: drawn after its shaders are made, and solid for whoever walks the campus. */
   async function campus(list) {
-    await load();
-    if (!kinds) await new Promise(done => { const off = app.on('kit', () => { off(); done(); }); }); // it did not come: load asks again
+    await load(); await there; // not there yet: load asks again, or the next visit of a town does
     await compile({ pause: () => new Promise(requestAnimationFrame) });
     const root = Object.assign(new THREE.Group(), { name: 'campus_props', userData: { propList: list } });
     dress(root); home = root;

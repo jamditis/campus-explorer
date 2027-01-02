@@ -32,8 +32,7 @@ FULL, ACCESSIBLE = (
     0.45,
     0.12,
 )  # the share of stalls with a car (UNVERIFIED: a choice, near a town's lots)
-SPOTS = [(a, b) for a in (-2.0, 0.0, 2.0) for b in (-0.85, 0.0, 0.85)]  # along and across a stall
-MIDDLE = SPOTS.index((0.0, 0.0))
+MIDDLE = 4  # of the nine spots under a car
 PAVED = ("asphalt", "roof_deck")
 LEAVES = ("leaf", "Leaf")  # a crown hangs over a stall
 
@@ -68,14 +67,20 @@ def stalls(lots):
                     yield x, z, heading + math.pi / 2 + turn, row, lot
 
 
-def outline(x, z, t):
+def size(solid):
+    """Half the length and half the width of a car, from its box in the kit."""
+    return max(-solid[0], solid[2]), max(-solid[1], solid[3])
+
+
+def spots(long, wide):
+    """Nine points under a car, along and across."""
+    return [(a, b) for a in (0.3 - long, 0.0, long - 0.3) for b in (0.1 - wide, 0.0, wide - 0.1)]
+
+
+def outline(x, z, t, long, wide):
     c, s = math.cos(t), math.sin(t)
-    return Polygon(
-        [
-            (x + c * a - s * b, z + s * a + c * b)
-            for a, b in ((2.4, 0.95), (2.4, -0.95), (-2.4, -0.95), (-2.4, 0.95))
-        ]
-    )
+    corners = ((long, wide), (long, -wide), (-long, -wide), (-long, wide))
+    return Polygon([(x + c * a - s * b, z + s * a + c * b) for a, b in corners])
 
 
 def paths():
@@ -136,17 +141,17 @@ def probe(points):
     return json.loads(done.stdout)
 
 
-def seat(hits):
+def seat(spots, hits):
     """The plane of the paving under a stall, as (height at its middle, rise along, rise across),
     or None: too little paving, or something stands where the car would."""
     heights = [ground(h) for h in hits]
-    paved = [(a, b, y) for (a, b), y in zip(SPOTS, heights, strict=True) if y is not None]
+    paved = [(a, b, y) for (a, b), y in zip(spots, heights, strict=True) if y is not None]
     if heights[MIDDLE] is None or len(paved) < 6:
         return None
     mid = heights[MIDDLE]
     if any(abs(y - mid) > 0.5 for *_, y in paved):  # a wall's top, a ramp's edge
         return None
-    for (a, _), hit in zip(SPOTS, hits, strict=True):
+    for (a, _), hit in zip(spots, hits, strict=True):
         floor = mid + 0.1 * a  # a lot is no steeper than this
         if any(
             floor + 0.35 < y < floor + 2.0 and not any(k in n for k in LEAVES + PAVED)
@@ -176,13 +181,19 @@ class Ground:
 def main():
     listing = json.loads((Path(__file__).parent / "campus_props.json").read_text())
     every, masts = list(stalls(listing["lots"])), listing["masts"]
+    # which car would stand in each stall, so that the ground is looked at under the whole of it
+    keys = [(round(x, 1), round(z, 1)) for x, z, *_ in every]
+    cars = [props.pick(props.CARS, "car", *key) for key in keys]
+    kit = props.kinds()
+    sizes = [size(kit[kind]["solid"]) for kind in cars]
+    under_car = [spots(*s) for s in sizes]
     points = [
         [
             round(x + math.cos(t) * a - math.sin(t) * b, 3),
             round(z + math.sin(t) * a + math.cos(t) * b, 3),
         ]
-        for x, z, t, *_ in every
-        for a, b in SPOTS
+        for (x, z, t, *_), nine in zip(every, under_car, strict=True)
+        for a, b in nine
     ]
     lines = paths()
     tree = STRtree(lines)
@@ -199,21 +210,22 @@ def main():
     lost = {"no paving or not free": 0, "on a walk or before a door": 0}
     parked = {}
     for n, (x, z, t, row, lot) in enumerate(every):
-        plane = seat(hits[n * len(SPOTS) : (n + 1) * len(SPOTS)])
+        plane = seat(under_car[n], hits[n * 9 : (n + 1) * 9])
         if plane is None:
             lost["no paving or not free"] += 1
             continue
         # a deck's roof lies over the walks of the ground
-        if not lot.get("deck") and len(near.query(outline(x, z, t), predicate="intersects")):
+        box = outline(x, z, t, *sizes[n])
+        if not lot.get("deck") and len(near.query(box, predicate="intersects")):
             lost["on a walk or before a door"] += 1
             continue
-        key = (round(x, 1), round(z, 1))
+        key = keys[n]
         if props.dice("stall", *key) >= (ACCESSIBLE if row.get("accessible") else FULL):
             continue
         under.plane = (x, z, t, *plane)
         nose = math.pi if props.dice("nose", *key) < 0.4 else 0.0
         askew = (props.dice("askew", *key) - 0.5) * 0.05
-        if put.car(x, -z, -t + nose + askew, *key):
+        if put.car(x, -z, -t + nose + askew, *key, kind=cars[n]):
             parked[lot["name"]] = parked.get(lot["name"], 0) + 1
 
     def stand(x, z, hit):
@@ -247,8 +259,7 @@ def main():
     OUT.write_text(
         json.dumps({"about": about, "plain": True, **listed}, separators=(",", ":")) + "\n"
     )
-    cars = len(put.rows) - len(masts) - 3 * stood
-    print(f"{len(every)} stalls; {lost}; {cars} cars, {len(masts)} signal masts")
+    print(f"{len(every)} stalls; {lost}; {sum(parked.values())} cars, {len(masts)} signal masts")
     print(f"{stood} of {len(racks)} mapped bicycle racks stand")
     print(", ".join(f"{k} {v}" for k, v in sorted(parked.items())))
 
