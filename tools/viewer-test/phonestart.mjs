@@ -20,6 +20,7 @@ function watch({ shift, LONG }) {
     if (e.tagName === 'IMG' && !(e.complete && e.naturalWidth)) return false;
     const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
     if (!b.width || !b.height || !e.checkVisibility({ visibilityProperty: true })) return false;
+    const over = e.closest('#load')?.querySelector('canvas.ride'); if (over && +getComputedStyle(over).opacity > 0.7) return false; // the train over the loading screen lets a touch through, so elementFromPoint does not find it
     let seen = 1; for (let p = e; p; p = p.parentElement) seen *= +getComputedStyle(p).opacity;
     if (seen < 0.3) return false;
     const top = document.elementFromPoint(x, y); return !!top && (e.contains(top) || top.contains(e));
