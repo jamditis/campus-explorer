@@ -595,6 +595,8 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
 .ride-end{position:absolute;right:calc(2px + env(safe-area-inset-right,0px));bottom:calc(max(4.5vh,30px) + env(safe-area-inset-bottom,0px));transform:translateY(50%);z-index:2}
 .ride-veil{position:absolute;inset:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:-webkit-backdrop-filter 1.5s linear,backdrop-filter 1.5s linear}
 .ride-veil.on{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ride-film.play .ride-late{animation:ride-late 0s 2s backwards}
+@keyframes ride-late{from{visibility:hidden}}
 .ride-still.drift{animation:ride-drift 40s ease-out forwards}
 @keyframes ride-drift{to{transform:scale(1.08)}}
 /* past the last shot (viewer/ride-story.js): a picture in one slow move that goes there and back, and one line at a time */

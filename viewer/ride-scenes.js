@@ -34,14 +34,6 @@ export const HOME = goes('bloomfield', 'outBloomfield', [
   { t: 17, seconds: 9, fov: [42, 42], ride: [[-130, 22, 4], [-112, 18, 4]], follow: [[20, 2], [40, 2]] },
 ]);
 
-// The last seconds before a scheduled stop, then a moment at rest. The camera stays outside the train.
-const arrival = (stop, route, pos, look) => ({ stop, route, arriving: true, t: -8, seconds: 9, near: 0.3, fov: [44, 40], pos: [pos, pos], look: [look, look] });
-export const ARRIVAL = {
-  bloomfield: arrival('bloomfield', 'inBloomfield', [-196, 51, 7571], [-212, 44, 7514]),
-  heights: arrival('heights', 'outMain', [-423, 131, 234], [-449, 117, 304]),
-  msu: arrival('msu', 'outMain', [-5, 132, -1154], [-20, 110, -1090]),
-};
-
 /** The train of a shot: the first of the day's plan (trains-math.js planDay) that stops there on its track with no other train near its time. */
 export function sceneRun(plan, { stop, route }) {
   const fits = plan.filter(r => r.route === route && r.stops.some(s => s.name === stop));
@@ -50,8 +42,7 @@ export function sceneRun(plan, { stop, route }) {
 }
 /** The second of the service day at which a shot begins. */
 export function sceneAt(plan, shot) {
-  const stop = sceneRun(plan, shot).stops.find(s => s.name === shot.stop);
-  return (shot.arriving ? stop.from : stop.to) + shot.t;
+  return sceneRun(plan, shot).stops.find(s => s.name === shot.stop).to + shot.t;
 }
 /** The camera `t` seconds into a shot: { position, target, fov, near }. `rail(m)`: the point of the rails m metres ahead of the train's middle. */
 export function scenePose(shot, t, rail) {

@@ -356,7 +356,7 @@ export function createUI(app) {
 
   // ---- share link and permalink ----
   if (!welcome.hidden) {
-    $('welcome-search').append(box.parentNode); box.placeholder = 'Find a building';
+    if (!$('welcome-search').contains(box)) $('welcome-search').append(box.parentNode); box.placeholder = 'Find a building';
     if (document.activeElement === box || box.value) box.onfocus();
   }
   app.on('places', () => { if (!welcome.hidden && box.value) box.oninput(); });
