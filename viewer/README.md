@@ -6,6 +6,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | File | What it does |
 |---|---|
 | `app.js` | Entry. Renderer, the shared `app` object, frame loop (draws on demand), modes, sun |
+| `viewer/areas.js` | The parts that come after the campus (finds, small rooms, cards, trains, ride): one row each, and each starts by itself (tested) |
 | `viewer/events.js` | The events of the page (`app.on`, `app.emit`); a listener that fails stops no other one (pure, tested) |
 | `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
@@ -47,12 +48,12 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
 | `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder from recordings; each loaded with the first weather that needs it |
 | `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room, what the room is, and which rooms are lit |
-| `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, film, ride, follow me) |
+| `viewer/camera.js`, `viewer/tour.js`, `viewer/tour-view.js`, `viewer/view-owner.js` | Eased camera moves; guided tour of each place; where it looks at a stop from; the one owner of the view (tour, film, ride, follow me) |
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, the frame of the small map with its arrow and clicks; place labels |
 | `viewer/map-draw.js`, `viewer/map-math.js` (pure, tested) | The small round map, drawn from lines and turned with the view; its colours by day and night, its scale, turn and rim. Loaded when the map first shows |
 | `viewer/card-patch.js`, `viewer/patch-math.js` (pure, tested) | The warm patch on the small map near a card that still lies outdoors: which card, where its patch lies, how it breathes |
 | `viewer/stick-hint.js`, `viewer/stick-hint-math.js` | The hint of the move stick on a phone, and when it comes |
-| `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
+| `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-bloomfield.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots for each place as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
 | `viewer/sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js`, `sound-math.js` | Sound behind the speaker button: every sound as loud as it is in the world beside the others (one table, `sound-levels.js`); beds by season, hour and place, played in random passages so nothing repeats; single calls in real trees, the running trains and Cole Hall's bell on the hour; doors, walls that dull the outside. Real recordings only, but for Screech's jump call (`viewer/sound/`, `CREDITS.md`), cut by `tools/sound/cut.py` |
 | `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Places that answer a walker: a moment made for four of them (practice at the music school, field lights and crowd, rink, hawk), Secret Totem and the painted rocks; no notes, nothing kept on the device; loaded after the campus |
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the schedule of the day and Montclair's clock, with "Watch" in the menu; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |
@@ -77,7 +78,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/ui.js` | What the controls do, the search box, the start card, share link, loading display |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
-| `index.html`, `style.css` | The static page (canvas, menu, import map) and all styles (one file) |
+| `index.html`, `style.css`, `styles/` | The static page (canvas, menu, import map) and its styles: one sheet per area, in the order of `style.css` |
 | `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |

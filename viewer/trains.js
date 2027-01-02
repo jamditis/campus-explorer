@@ -56,7 +56,7 @@ export async function createTrains(app, params, late) {
 
   // ---- each day's trains, and what the relay says of them ----
   // a line: its timetables (the form of service.json), its stations (as STATIONS), how a day's plan is made, and plans: service day -> { plan, of (what `live` was then), news (text), lead: trains ahead of their new times }
-  const home = { service, stations: STATIONS, plan: (tt, news, had) => planDay(tt, tracks, news, had), plans: new Map() };
+  const home = { service, stations: STATIONS, weekday: plan, plan: (tt, news, had) => planDay(tt, tracks, news, had), plans: new Map() };
   let line = home; // the one that runs: the campus's, or that of the place the visitor is in (`visit`)
   let answer = null, live = null; // the relay's last answer, and what of it still holds
   function dayPlan(date) {
@@ -74,10 +74,12 @@ export async function createTrains(app, params, late) {
   /** What the relay answered (its form: service.js readLive), or null for the schedule alone. It holds for 10 minutes. */
   function setLive(json) { answer = json; live = readLive(json, Date.now()); sleepUntil = 0; tell(); }
   let sleepUntil = 0;
+  /** The trains of an ordinary weekday on the line that runs. */
+  const weekday = () => (line.weekday ??= line.plan(line.service.timetables[0], {}));
   // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at.
   // The menu's line keeps the real clock
   let filmAt = null;
-  function film(second, { held = false, plan: day = plan } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held, plan: day }; sleepUntil = 0; }
+  function film(second, { held = false, plan: day = weekday() } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held, plan: day }; sleepUntil = 0; }
   const filmSecond = now => filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000);
 
   // ---- the meshes ----
@@ -321,16 +323,16 @@ export async function createTrains(app, params, late) {
   offer();
 
   return {
-    clock, watch, plan, tracks, setLive, visit, warm,
+    clock, watch, plan, tracks, setLive, visit, warm, weekday,
     /** The words for the next train at a stop of the line that runs (service.js trainRow), for a walker on its platform. */
     next: stop => trainRow(line.service, clock(), live, stop),
     /** The stations of the line that runs, as STATIONS. */
     get stations() { return line.stations; },
-    /** The timetable of a date ('2026-12-22'), null when no train stops here on it. */
-    timetable: date => timetableOf(service, date),
+    /** The timetable of a date ('2026-12-22') on the line that runs, null when no train stops here on it. */
+    timetable: date => timetableOf(line.service, date),
     /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
     setClock,
-    /** The film's trains: those of `second` (after midnight, an ordinary weekday) and on, or held there, of the campus's line or of a `plan`; null gives the clock back. */
+    /** The film's trains: those of `second` (after midnight, an ordinary weekday) and on, or held there, of the line that runs or of a `plan`; null gives the clock back. */
     film,
     /** The trains on the line now, as trains-math.js trainsOn gives them. */
     get now() { return list; },
