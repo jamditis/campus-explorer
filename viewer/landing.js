@@ -1,6 +1,7 @@
 // Where a walker stands who is put down somewhere: by a press on the small map, by a search, by a view from above, by a link, by
 // follow me. One rule (`spot`) for all: open ground is taken as it is; a building without rooms leads to the public walk before
-// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance.
+// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose: before its front door, where one is
+// known; else, on the campus, the way to its entrance.
 import * as THREE from 'three';
 import { goalsFor, approach } from './route-math.js';
 import { FAN, glance, SEE_M, shutIn, shutInSteps, WALKS_M, walksNear } from './landing-math.js';
@@ -19,6 +20,10 @@ const WAIT_MS = 4000; // a fetch that hangs gives no sign of it; 51 KB need abou
 const EYE = 1.65, LOW_M = 5; // metres: the eye over the ground; an awning or a porch no higher than this over it hides the view
 const PIECE_MS = 10; // milliseconds of searching between two chances for a picture: a yard without a way out takes 0.3 s on a desktop
 const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
+const DOOR_M = [9, 7, 11, 6, 13], DOOR_TURNS = [0, 0.35, -0.35]; // metres before a known door, and radians to a side of the way it faces (20 degrees)
+const BACK_M = [18, 15, 12, 9, 7], BACK_TURNS = [0, 0.3, -0.3, 0.6, -0.6]; // metres from a door that somebody who comes by train sees first, and radians to a side
+const NEAR_DOOR_M = 12; // nearer than this a walk's end (route-math.js approach) shows the door and little of the building; so does one in an arcade or under a roof, however far
+const CLEAR_M = 4; // metres: no wall nearer than this between a visitor and the door
 
 /** What the search `steps` (a generator) finds, in pieces of PIECE_MS: the page draws and hears the visitor between them. */
 async function inPieces(steps) {
@@ -130,6 +135,19 @@ export function createLanding(app) {
     }
     return null;
   }
+  /** Before a building's known door (an entrance with `out` in the town's paths): the spot `from`, where one is set by hand; else a few metres out on the side it faces, on paving where there is a spot. Looking at the door. */
+  function* doorway(place) {
+    const known = graph()?.entrances.get(place.osm)?.find(e => e.out); if (!known) return null;
+    const [x, z] = known.door, [ox, oz] = known.out, below = storey(place.floor); let other = null;
+    if (known.from) return { x: known.from[0], z: known.from[1], face: { x, z } }; // trees are no walls to `seen`, so a person chose it
+    for (const m of DOOR_M) for (const turn of DOOR_TURNS) {
+      yield; const c = Math.cos(turn), s = Math.sin(turn), px = x + (ox * c - oz * s) * m, pz = z + (ox * s + oz * c) * m;
+      if (!seen(px, pz, x, z, { below }) || ray(px, world.groundsAt(px, pz)[0] + EYE, pz, x - px, z - pz, m) < Math.min(CLEAR_M, m)) continue;
+      const to = { x: px, z: pz, face: { x, z } };
+      if (PAVED.test(world.topAt(px, pz)?.mat)) return to; other ??= to;
+    }
+    return other;
+  }
   /**
    * Where to stand for a walk that would begin at (x, z) under height `y` (null: under the sky): a promise of { x, z, face }, or null: right there. Ask when
    * the tiles there are in (player.js teleport, `outside`). `pressed`: a spot on the map or of a phone, not the place that was chosen before and may lie there.
@@ -137,7 +155,9 @@ export function createLanding(app) {
   const spot = (x, z, y = null, how = {}) => inPieces(search(x, z, y, how));
   function* search(x, z, y, { pressed = false } = {}) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
-    let look = null; const wanted = pressed ? null : here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
+    let look = null; const wanted = pressed ? null : here({ x, z });
+    if (wanted?.kind === 'building' && graph()) { const to = yield* doorway(wanted); if (to) return to; }
+    if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });
     if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
@@ -157,11 +177,23 @@ export function createLanding(app) {
     if (ok && to?.face) player.faceToward(to.face.x, to.face.z);
     return ok;
   }
+  /** Some steps back from `to`, a spot at a door (`face`) where only the door is in the picture: out in the open, with the door in sight and its building round it. `to` itself where there is neither. */
+  function* backFrom(to, place) {
+    const { x, z } = to.face, out = Math.atan2(to.x - x, to.z - z); let other = null;
+    for (const m of BACK_M) for (const turn of BACK_TURNS) {
+      yield; const px = x + Math.sin(out + turn) * m, pz = z + Math.cos(out + turn) * m; if (!seen(px, pz, x, z)) continue;
+      if (ray(px, world.groundsAt(px, pz)[0] + EYE, pz, x - px, z - pz, m) < m - 3) continue;
+      if (PAVED.test(world.topAt(px, pz)?.mat)) return { x: px, z: pz, face: { x, z } }; other ??= { x: px, z: pz, face: { x, z } };
+    }
+    return other ?? (yield* front(place.x, place.z)) ?? to; // a door in an arcade or a passage: a walk from which the front is in view
+  }
+  /** Where a visitor stands who comes off the train for the place at (x, z): as `spot`, and before a building far enough from its door to see it. */
+  const arrival = async (x, z) => { const to = await spot(x, z); return !app.away && to?.face && here({ x, z })?.kind === 'building' && (Math.hypot(to.face.x - to.x, to.face.z - to.z) < NEAR_DOOR_M || !seen(to.x, to.z, to.face.x, to.face.z)?.shows) ? inPieces(backFrom(to, { x, z })) : to; };
   /** Where follow me stands for a fix at (x, z): right there, or before the building there, on the side taken before (`prev.side`) while the other is not much nearer (keepAim). */
   async function aim(x, z, prev = null) {
     const next = await spot(x, z, null, { pressed: true }); if (!next) return { x, z };
     const kept = prev?.side === undefined ? null : await inPieces(front(x, z, { toward: prev.side })), at = keepAim(kept, next, x, z);
     return { ...at, side: Math.atan2(at.x - x, z - at.z) };
   }
-  return { here, spot, stands, go, aim, bring };
+  return { here, spot, arrival, stands, go, aim, bring };
 }

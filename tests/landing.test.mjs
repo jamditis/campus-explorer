@@ -31,10 +31,10 @@ const world = {
   },
 };
 const PATHS = { nodes: [-60, 0, 60, 0, -60, 6, 60, 6, -40, 31.5, 40, 31.5], edges: [[0, 1, 4, 0], [2, 3, 0, 0], [4, 5, 1, 0]], entrances: [] }; // the street, its walk, and steps in the slit
-function start({ volumes = [], small = [], paths = PATHS } = {}) {
-  const went = [], app = { world, camera: { position: { x: 0, y: 40, z: 60 } }, on: () => () => {}, away: null, rooms: { volumes }, smallRooms: { rooms: small }, route: { graph: paths && parsePaths(paths), loadGraph: async () => {} } };
+function start({ volumes = [], small = [], paths = PATHS, away = null } = {}) {
+  const heard = {}, went = [], app = { world, camera: { position: { x: 0, y: 40, z: 60 } }, on: (event, hear) => { heard[event] = hear; return () => {}; }, away, rooms: { volumes }, smallRooms: { rooms: small }, route: { graph: paths && parsePaths(paths), loadGraph: async () => {} } };
   app.player = { position: { x: 0, y: 0, z: 0 }, async teleport(x, z, y, { outside }) { const to = await outside() ?? { x, z }; went.push([to.x, to.z, y]); return true; }, faceToward: (x, z) => went.at(-1).push([x, z]) };
-  return { landing: createLanding(app), app, went };
+  return { landing: createLanding(app), app, went, choose: place => heard.place({ place }) };
 }
 const clear = (p, far = 20) => { const dx = p.face.x - p.x, dz = p.face.z - p.z, l = Math.hypot(dx, dz); return world.raycast({ x: p.x, y: 1.65, z: p.z }, { x: dx / l, y: 0, z: dz / l }, far)?.distance ?? far; };
 
@@ -90,4 +90,17 @@ test('shut in, and the way to look', () => {
   // a front 3 m away that ends after 4 m to the left: along it to the right, though past its end there is more to see; a narrow one: as little aside as will do
   const wall = glance(on(t => (Math.tan(t) * 3 < -4 ? 40 : 3 / Math.cos(t)))); assert.ok(wall.front && wall.turn === 0.8 && wall.clear < 5, JSON.stringify(wall));
   assert.equal(Math.abs(glance(on(t => 3 / Math.cos(t)), 3.3).turn), 0.5); assert.ok(!glance(t => [4, 4, Math.abs(t) > 0.3 ? 20 : 4]).turn, 'the edge of a house with the street beside it is no longer its front');
+});
+test('a chosen building of a town with a known door: 9 m before the door, looking at it', async () => {
+  // the door is in the south face of the east house, which faces the street
+  const place = { osm: 'way/1', kind: 'building', x: 23, z: 20, floor: 0 };
+  const paths = { ...PATHS, entrances: [{ osm: 'way/1', node: 2, mapped: true, door: [20, 10], out: [0, -1] }] };
+  const { landing, choose } = start({ paths, away: 'bloomfield' }); choose(place);
+  const p = await landing.spot(23, 20); assert.deepEqual([p.x, p.z, p.face], [20, 1, { x: 20, z: 10 }]);
+  // a spot set by hand, where a tree would hide the door from straight ahead, is taken as it is
+  const hand = start({ paths: { ...PATHS, entrances: [{ ...paths.entrances[0], from: [22, 3] }] }, away: 'bloomfield' }); hand.choose(place);
+  const h = await hand.landing.spot(23, 20); assert.deepEqual([h.x, h.z, h.face], [22, 3, { x: 20, z: 10 }]);
+  // without the door the same place is reached by the walk before it, as before
+  const other = start({ away: 'bloomfield' }); other.choose(place);
+  const q = await other.landing.spot(23, 20); assert.ok(q && q.z !== 1, `${q?.x} ${q?.z}`);
 });

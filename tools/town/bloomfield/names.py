@@ -14,7 +14,10 @@ SPELLED = {
 }
 NAMED = {  # buildings whose name stands on the map's point or grounds, not on their outline
     "1231077357": "Bloomfield High School",
-    "1238387531": "Union Baptist Church",
+    "1238387564": "Union Baptist Church",
+    "1126027208": "Bloomfield Civic Center",
+    "1075610646": "Children's Library",
+    "786603408": "Bloomfield Post Office",
     "1238417689": "Sacred Heart Church",
 }
 

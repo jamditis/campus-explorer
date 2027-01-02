@@ -77,6 +77,7 @@ WALK_JOIN_M = 2.0  # a known walk's end lies this close to a path point
 DOOR_REACH_M = (
     15.0  # how far a known door (known_doors.json) may be from the path point its routes end at
 )
+TOWN_DOOR_REACH_M = 40.0  # a town's doors stand farther back: its lawns and yards have few paths
 SAMPLE_BATCH = 400
 # Fenced sites no route may cross, read from the scripted plans (file, fence name): a construction
 # site's fence stands across paths OpenStreetMap still maps, and the viewer collides with it.
@@ -552,6 +553,28 @@ def regrade(nodes, edges, n, heights: Heights) -> None:
         e[2:] = [flags, -1 if grade is None else round(grade)]
 
 
+def door_entrance(osm: str, node: int, door: dict) -> dict:
+    """The entrance at a known door. Where the list also says which way the door faces (`out`),
+    the door goes with it, and the viewer can stand a visitor before it (viewer/landing.js).
+    `from` is the spot to stand on, for a door that a tree hides from the usual ones."""
+    entrance = {"osm": osm, "node": node, "mapped": True}
+    if "out" in door:
+        entrance |= {"door": [door["x"], door["z"]], "out": door["out"]}
+        if "from" in door:
+            entrance["from"] = door["from"]
+    return entrance
+
+
+def mark_front(entrances: list[dict], nodes: list, door: dict) -> None:
+    """A door listed only so that a visitor can be stood before it (`front_only`): it goes onto
+    the entrance of its building that lies nearest, and no route changes."""
+    own = [e for e in entrances if e["osm"] == door["osm"]]
+    if own:
+        at = (door["x"], door["z"])
+        near = min(own, key=lambda e: math.dist(nodes[e["node"]], at))
+        near.update(door_entrance(door["osm"], near["node"], door), mapped=near["mapped"])
+
+
 def main(argv: list[str] | None = None) -> int:
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -689,22 +712,26 @@ def main(argv: list[str] | None = None) -> int:
         n for n, t in data.node_tags.items() if ("entrance" in t or "door" in t) and n in index
     }
     known: dict[str, list] = {}
-    doors_list = json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]
-    for d in [] if town else doors_list:
-        known.setdefault(d["osm"], []).append((d["x"], d["z"]))
+    # (the campus's list, or a town's own: known_doors_<place>.json)
+    name = f"known_doors_{args.place}.json" if town else "known_doors.json"
+    listed = json.loads((repo / "tools" / "places" / name).read_text())["doors"]
+    for d in listed:
+        if not d.get("front_only"):
+            known.setdefault(d["osm"], []).append(d)
     # (a parking deck is no building in places.json: only its known doors count)
     decks = [p for p in places if p.get("osm") in known and p not in buildings]
     for b in sorted(buildings + decks, key=lambda p: p["osm"]):
         # a door the model has (known_doors.json): routes end at the path point nearest it,
         # each door found and split in turn, so a later door sees the edges the earlier ones split
-        doors = []
-        for p in known.get(b["osm"], []):
-            at = nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, DOOR_REACH_M), DOOR_REACH_M)
+        doors, reach = [], TOWN_DOOR_REACH_M if town else DOOR_REACH_M
+        for d in known.get(b["osm"], []):
+            p = (d["x"], d["z"])
+            at = nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, reach), reach)
             if at:
-                doors.append(split_edge(nodes, out_edges, *at))
-                regrade(nodes, out_edges, doors[-1], heights)
+                doors.append((split_edge(nodes, out_edges, *at), d))
+                regrade(nodes, out_edges, doors[-1][0], heights)
         # beside the usual entrances, where routes the door cannot take (step-free) still end
-        entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
+        entrances += [door_entrance(b["osm"], n, d) for n, d in doors]
         ring = outline(data, b["osm"]) if b not in decks else None
         if ring is None:
             continue
@@ -738,6 +765,10 @@ def main(argv: list[str] | None = None) -> int:
                 ends.append(split_edge(nodes, out_edges, *at))
         for i in ends:
             entrances.append({"osm": b["osm"], "node": i, "mapped": False})
+
+    for d in listed:
+        if d.get("front_only"):
+            mark_front(entrances, nodes, d)
 
     fetched = sorted(fetcher.fetched_dates)
     flat = [round(v, 1) for p in nodes for v in p]

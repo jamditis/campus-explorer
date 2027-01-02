@@ -13,7 +13,11 @@
       "name": "Alexander Kasser Theater: the glass doors in the porch",
       "x": -191.0,
       "z": 42.2,
-      "source": "the model (blender/scripted/kassertheater/glassbay.py), after photographs"
+      "source": "the model (blender/scripted/kassertheater/glassbay.py), after photographs",
+      "out": [
+        0.687,
+        -0.727
+      ]
     },
     {
       "osm": "way/312849085",
@@ -104,7 +108,15 @@
       "name": "Calcia Hall: the middle doors toward the quad",
       "x": -76.6,
       "z": -187.6,
-      "source": "the model (blender/scripted/calciahall/walls.json), after photographs"
+      "source": "the model (blender/scripted/calciahall/walls.json), after photographs",
+      "out": [
+        0.995,
+        0.098
+      ],
+      "from": [
+        -67.6,
+        -186.7
+      ]
     },
     {
       "osm": "way/313024770",
@@ -125,14 +137,26 @@
       "name": "Finley Hall: the entrance",
       "x": -21.7,
       "z": -111.0,
-      "source": "the model (blender/scripted/finleyhall/walls.json), after photographs"
+      "source": "the model (blender/scripted/finleyhall/walls.json), after photographs",
+      "out": [
+        0.4,
+        -0.917
+      ],
+      "from": [
+        -17.0,
+        -112.8
+      ]
     },
     {
       "osm": "way/1188721159",
       "name": "College of Communication and Media: the doors under the entrance gable",
       "x": -18.2,
       "z": -13.4,
-      "source": "the model (blender/scripted/ccom/front.json), after photographs"
+      "source": "the model (blender/scripted/ccom/front.json), after photographs",
+      "out": [
+        -0.999,
+        -0.052
+      ]
     },
     {
       "osm": "way/312847981",
@@ -174,7 +198,11 @@
       "name": "Freeman Hall: the entrance",
       "x": -103.6,
       "z": 217.6,
-      "source": "the model (blender/scripted/freemanhall/), after photographs"
+      "source": "the model (blender/scripted/freemanhall/), after photographs",
+      "out": [
+        -0.751,
+        -0.66
+      ]
     },
     {
       "osm": "way/312845860",
@@ -188,7 +216,11 @@
       "name": "Harry A. Sprague Library: the entrance",
       "x": -57.9,
       "z": -35.5,
-      "source": "the model (blender/scripted/spraguelibrary/), after photographs"
+      "source": "the model (blender/scripted/spraguelibrary/), after photographs",
+      "out": [
+        0.981,
+        0.196
+      ]
     },
     {
       "osm": "way/313021863",
@@ -202,7 +234,11 @@
       "name": "Schmitt Hall: the entrance",
       "x": 10.0,
       "z": -140.8,
-      "source": "the model (blender/scripted/schmitthall/), after photographs"
+      "source": "the model (blender/scripted/schmitthall/), after photographs",
+      "out": [
+        0.914,
+        0.406
+      ]
     },
     {
       "osm": "way/313026395",
@@ -230,14 +266,23 @@
       "name": "Health Drop-In Center: the door",
       "x": 58.7,
       "z": -285.3,
-      "source": "the model (blender/scripted/dropincenter/), after photographs"
+      "source": "the model (blender/scripted/dropincenter/), after photographs",
+      "out": [
+        0.924,
+        0.383
+      ]
     },
     {
       "osm": "way/313026743",
       "name": "Student Center: the front doors",
       "x": -9.4,
       "z": -292.9,
-      "source": "the model (blender/scripted/studentcenter/), after photographs"
+      "source": "the model (blender/scripted/studentcenter/), after photographs",
+      "out": [
+        -0.612,
+        0.791
+      ],
+      "front_only": true
     },
     {
       "osm": "way/313026743",
@@ -279,7 +324,11 @@
       "name": "Blanton Hall: the glass doors at the back of the porch",
       "x": 146.8,
       "z": -438.4,
-      "source": "the model (blender/scripted/blantonhall/), after photographs"
+      "source": "the model (blender/scripted/blantonhall/), after photographs",
+      "out": [
+        -0.707,
+        -0.707
+      ]
     },
     {
       "osm": "way/313029108",
@@ -307,7 +356,15 @@
       "name": "Stone Hall: the entrance",
       "x": 144.7,
       "z": -257.4,
-      "source": "the model (blender/scripted/stonehall/), after photographs"
+      "source": "the model (blender/scripted/stonehall/), after photographs",
+      "out": [
+        -0.852,
+        0.524
+      ],
+      "from": [
+        137.0,
+        -252.7
+      ]
     },
     {
       "osm": "way/313028565",
@@ -321,7 +378,11 @@
       "name": "Bohn Hall: the entrance under the tower",
       "x": 208.6,
       "z": -386.7,
-      "source": "the model (blender/scripted/bohnhall/), after photographs"
+      "source": "the model (blender/scripted/bohnhall/), after photographs",
+      "out": [
+        -0.939,
+        -0.343
+      ]
     },
     {
       "osm": "way/232853538",
@@ -335,7 +396,11 @@
       "name": "Williams Hall: the court door",
       "x": -181.1,
       "z": -1085.5,
-      "source": "the model (blender/scripted/villagehalls/), after photographs"
+      "source": "the model (blender/scripted/villagehalls/), after photographs",
+      "out": [
+        -0.706,
+        -0.708
+      ]
     },
     {
       "osm": "way/313032032",
@@ -384,7 +449,11 @@
       "name": "Abbott and Costello Center: the pool side",
       "x": -145.9,
       "z": -1152.7,
-      "source": "the model (blender/scripted/villagehalls/), after photographs"
+      "source": "the model (blender/scripted/villagehalls/), after photographs",
+      "out": [
+        -0.831,
+        -0.556
+      ]
     },
     {
       "osm": "way/313031583",
@@ -405,7 +474,11 @@
       "name": "Ice Arena: the front doors",
       "x": -113.67,
       "z": -615.6,
-      "source": "the model (blender/scripted/icearena/), after photographs"
+      "source": "the model (blender/scripted/icearena/), after photographs",
+      "out": [
+        -0.414,
+        0.91
+      ]
     },
     {
       "osm": "way/313029984",
@@ -433,7 +506,11 @@
       "name": "Yogi Berra Museum: the public entrance",
       "x": 204.84,
       "z": -911.27,
-      "source": "the model (blender/scripted/yogimuseum/), after photographs"
+      "source": "the model (blender/scripted/yogimuseum/), after photographs",
+      "out": [
+        0.471,
+        0.882
+      ]
     },
     {
       "osm": "way/265888018",
@@ -475,21 +552,33 @@
       "name": "Bond House, front",
       "x": -182.67,
       "z": 423.31,
-      "source": "the model (blender/scripted/), after a photograph of 1978"
+      "source": "the model (blender/scripted/), after a photograph of 1978",
+      "out": [
+        0.956,
+        0.294
+      ]
     },
     {
       "osm": "way/232846651",
       "name": "Center for Autism and Early Childhood Mental Health, front",
       "x": -175.55,
       "z": 311.37,
-      "source": "the model (blender/scripted/), after a photograph of 2016 that shows its ramp"
+      "source": "the model (blender/scripted/), after a photograph of 2016 that shows its ramp",
+      "out": [
+        -0.316,
+        0.949
+      ]
     },
     {
       "osm": "way/232846649",
       "name": "Coder House, back wing by the ramp",
       "x": -157.94,
       "z": 331.85,
-      "source": "the model (blender/scripted/), UNVERIFIED: after the ramp in the laser scan"
+      "source": "the model (blender/scripted/), UNVERIFIED: after the ramp in the laser scan",
+      "out": [
+        -0.378,
+        0.926
+      ]
     },
     {
       "osm": "way/313027434",
@@ -510,7 +599,11 @@
       "name": "Center for Clinical Services, entrance",
       "x": -115.08,
       "z": -1418.27,
-      "source": "the model (blender/scripted/), after a photograph of 2019"
+      "source": "the model (blender/scripted/), after a photograph of 2019",
+      "out": [
+        -0.707,
+        0.707
+      ]
     },
     {
       "osm": "way/232846896",
@@ -524,21 +617,33 @@
       "name": "Maintenance Building, north doors",
       "x": -374.4,
       "z": 49.19,
-      "source": "the model (blender/scripted/), UNVERIFIED"
+      "source": "the model (blender/scripted/), UNVERIFIED",
+      "out": [
+        0.196,
+        -0.981
+      ]
     },
     {
       "osm": "way/233913117",
       "name": "Vehicle Maintenance, front door",
       "x": -164.72,
       "z": -1372.84,
-      "source": "the model (blender/scripted/), after a drone photograph of 2016"
+      "source": "the model (blender/scripted/), after a drone photograph of 2016",
+      "out": [
+        0.981,
+        0.195
+      ]
     },
     {
       "osm": "way/313026393",
       "name": "Center for Environmental and Life Sciences: the west entrance under the round arch",
       "x": 80.3,
       "z": -192.8,
-      "source": "the model (blender/scripted/celsexterior/), after photographs"
+      "source": "the model (blender/scripted/celsexterior/), after photographs",
+      "out": [
+        -0.893,
+        -0.451
+      ]
     },
     {
       "osm": "way/313026393",
@@ -559,7 +664,11 @@
       "name": "Center for Computing and Information Science: the north doors",
       "x": 33.6,
       "z": -239.56,
-      "source": "the model (blender/scripted/ccisexterior/), after photographs"
+      "source": "the model (blender/scripted/ccisexterior/), after photographs",
+      "out": [
+        0.383,
+        -0.924
+      ]
     },
     {
       "osm": "way/313024779",
@@ -622,7 +731,315 @@
       "name": "Red Bulls Field House: the east doors",
       "x": -264.9,
       "z": -164.1,
-      "source": "the model (blender/scripted/redbulls/), after photographs"
+      "source": "the model (blender/scripted/redbulls/), after photographs",
+      "out": [
+        0.981,
+        0.196
+      ]
+    },
+    {
+      "osm": "way/232846660",
+      "name": "38 Normal Avenue: the front",
+      "x": -358.2,
+      "z": 265.5,
+      "out": [
+        0.239,
+        -0.971
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/1590798467",
+      "name": "Alumni House: the front",
+      "x": -326,
+      "z": 272.1,
+      "out": [
+        0.241,
+        -0.97
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/313031568",
+      "name": "Ben Samuels Children's Center: the front",
+      "x": -167.5,
+      "z": -814.2,
+      "out": [
+        -0.953,
+        -0.302
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/232850536",
+      "name": "Cogeneration Plant: the front",
+      "x": -303.8,
+      "z": 59.2,
+      "out": [
+        0.227,
+        -0.974
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance",
+      "from": [
+        -303.8,
+        40.9
+      ]
+    },
+    {
+      "osm": "way/1133337008",
+      "name": "Dante's: the front",
+      "x": 527.3,
+      "z": -934.7,
+      "out": [
+        -0.207,
+        -0.978
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance",
+      "from": [
+        509.4,
+        -933.7
+      ]
+    },
+    {
+      "osm": "way/468614955",
+      "name": "Delta: the front",
+      "x": 499.9,
+      "z": -936.7,
+      "out": [
+        0.925,
+        0.381
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/692422614",
+      "name": "Exxon: the front",
+      "x": 239.9,
+      "z": -1345.9,
+      "out": [
+        0.332,
+        -0.943
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/233324745",
+      "name": "Field House: the front",
+      "x": 89.4,
+      "z": -761.6,
+      "out": [
+        -0.398,
+        0.917
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/1133016298",
+      "name": "Fuel Pumps: the front",
+      "x": 504.2,
+      "z": -926.5,
+      "out": [
+        0.925,
+        0.381
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/1133060035",
+      "name": "Garret Village Building C: the front",
+      "x": 452.4,
+      "z": -1062.8,
+      "out": [
+        -0.722,
+        -0.692
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/274639156",
+      "name": "Great Notch Yard House: the front",
+      "x": -82,
+      "z": -1499.9,
+      "out": [
+        0.694,
+        -0.72
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/233913252",
+      "name": "Greenhouse: the front",
+      "x": -173.6,
+      "z": -710.9,
+      "out": [
+        0.962,
+        0.272
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/1098974142",
+      "name": "Hamilton House Museum: the front",
+      "x": 533.5,
+      "z": -876.8,
+      "out": [
+        0.517,
+        -0.856
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/313030893",
+      "name": "Hawk Crossings - Buteo: the front",
+      "x": -239.6,
+      "z": -854.9,
+      "out": [
+        0.99,
+        0.138
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/313032843",
+      "name": "Machuga Heights: the front",
+      "x": 234.7,
+      "z": -798.2,
+      "out": [
+        -0.813,
+        -0.582
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/277909140",
+      "name": "McDonald's: the front",
+      "x": 205.2,
+      "z": -1387.1,
+      "out": [
+        0.299,
+        -0.954
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/232853403",
+      "name": "Montclair District Energy Plant: the front",
+      "x": -38,
+      "z": -460.1,
+      "out": [
+        0.402,
+        0.916
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/313431637",
+      "name": "Overlook Corporate Center: the front",
+      "x": 90.9,
+      "z": -1256.9,
+      "out": [
+        -0.991,
+        -0.131
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance",
+      "from": [
+        65.4,
+        -1255.2
+      ]
+    },
+    {
+      "osm": "way/232846644",
+      "name": "President's House: the front",
+      "x": -145.7,
+      "z": 369.8,
+      "out": [
+        -0.423,
+        0.906
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance",
+      "from": [
+        -167.1,
+        375.6
+      ]
+    },
+    {
+      "osm": "way/313028560",
+      "name": "Red Hawk Diner: the front",
+      "x": -41.4,
+      "z": -376.3,
+      "out": [
+        -1,
+        0
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/233913195",
+      "name": "TV Tower: the front",
+      "x": -276.5,
+      "z": -550.1,
+      "out": [
+        -0.948,
+        -0.319
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/785130901",
+      "name": "University Facilities: the front",
+      "x": -220.9,
+      "z": -1541,
+      "out": [
+        -0.693,
+        0.721
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/1549169315",
+      "name": "Valley Animal Hospital: the front",
+      "x": 255,
+      "z": -201,
+      "out": [
+        0.4,
+        -0.917
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
+    },
+    {
+      "osm": "way/1549169316",
+      "name": "Valley Regency: the front",
+      "x": 273.7,
+      "z": -299.7,
+      "out": [
+        -0.919,
+        -0.394
+      ],
+      "front_only": true,
+      "source": "the model: a wall picked by eye in a picture (Jan. 2, 2027); UNVERIFIED as the entrance"
     }
   ]
 }
