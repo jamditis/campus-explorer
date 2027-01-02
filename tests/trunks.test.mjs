@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { trunkOf, trunkAt, roundTrunks, waysRound, THIN } from '../viewer/trunks-math.js';
 import { readFileSync } from 'node:fs';
 import { THREE, campus, glb, plain } from './world-rig.mjs';
+import { parseRooms } from '../viewer/rooms-math.js';
 import { TILE_SIZE } from '../viewer/schedule.js';
 import { HABIT, EVERGREENS, AGES, habitOf, grow, whole } from '../viewer/tree-grow-math.js';
 
@@ -40,7 +41,7 @@ async function among(file, at, own = null) {
   const { app, world, close } = await campus({ files: { [name]: typeof file === 'string' ? plain(readFileSync(new URL(file, import.meta.url))) : file }, tiles: [{ file: name, center: at }], at: { x: at[0], z: at[1] }, prepare: root => trees.push(...takeTrees(root)) });
   const stems = own ?? trees.map(t => trunkOf({ ...t, base: { x: t.base[0], y: t.base[1], z: t.base[2] } })).filter(Boolean); app.trunksNear = (x, z, r) => stems.filter(t => Math.abs(t.x - x) <= r && Math.abs(t.z - z) <= r);
   Object.assign(app, { state: { mode: 'walk', view: 'first' }, rooms: null, home: { x: at[0], z: at[1] } }); app.on('player:unstuck', p => put.push(p)); const player = app.player = createPlayer(app);
-  return { player, world, trees, stems, put, close };
+  return { app, player, world, trees, stems, put, close };
 }
 const inOne = (stems, { x, y, z }, slack) => trunkAt(stems, x, y, z, BODY, slack);
 for (const [place, file, at] of [['the campus', '../models/main/sw_quadsmcmb_t_-2_-1.glb', [-200, 100]], ['the town', '../models/bloomfield/bloomfield_-2_-3.glb', [-250, 7500]]]) test(`in ${place} a walker who goes straight at a tree, walking or running, is stopped and slides round it`, async () => {
@@ -70,6 +71,12 @@ test('nobody is held: two trunks that are too near, a trunk at a wall, and a pla
     const { player, stems, close } = await among(glb({ parts: [paving, wall] }), [0, 0], [trunk(0, 0, 0.5), trunk(0.9, 0), trunk(0, -1.3)]);
     try { await player.teleport(x, z, 0); player.step(1 / 60, REST); const { position: p } = player; assert.equal(inOne(stems, p, 1e-3), null, `from ${x}, ${z}: ${p.toArray()}`); assert.ok(Math.hypot(p.x - x, p.z - z) < 3 && p.z > -1.21 && Math.abs(p.y) < 0.05, `${p.toArray()}`); } finally { close(); }
   }
+});
+
+test('who leaves a trunk beside a closed building does not get into it', async () => {
+  const { app, player, stems, close } = await among(glb({ parts: [paving] }), [0, 0], [trunk(0, 0, 0.5)]);
+  try { app.rooms = parseRooms({ closed: [{ id: 'c', building: 'Shut Hall', ring: [[0.3, -8], [20, -8], [20, 8], [0.3, 8]], door: [-3, 0, 0] }] }); await player.teleport(0.1, 0, 0); player.step(1 / 60, REST);
+    const { position: p } = player; assert.equal(inOne(stems, p, 1e-3), null); assert.ok(p.x < 0.01, `${p.toArray()}`); } finally { close(); }
 });
 
 test('the far trees have trunks too, where their pictures stand, and none while another place is shown', async () => {
