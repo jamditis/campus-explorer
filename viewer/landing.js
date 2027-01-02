@@ -17,7 +17,7 @@ const STEP_M = 2, FAR_M = 60, BEARINGS = 24;
 const LOOKED = 90; // spots on the walks that are looked at before the nearest open ground is taken
 const WAIT_MS = 4000; // a fetch that hangs gives no sign of it; 51 KB need about 1 s on a line of 400 kbit/s
 const EYE = 1.65, LOW_M = 5; // metres: the eye over the ground; an awning or a porch no higher than this over it hides the view
-const PIECE_MS = 6; // milliseconds of searching between two chances for a picture: a yard without a way out takes 0.3 s on a desktop
+const PIECE_MS = 10; // milliseconds of searching between two chances for a picture: a yard without a way out takes 0.3 s on a desktop
 const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
 
 /** What the search `steps` (a generator) finds, in pieces of PIECE_MS: the page draws and hears the visitor between them. */

@@ -17,7 +17,7 @@ app = {
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
-                     //   place to stand, or null (both promises: the search is done in pieces of 6 ms), stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
+                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   interiors,         // the volumes with the light and the sound of an interior: of `rooms`, and of the small rooms that stand
