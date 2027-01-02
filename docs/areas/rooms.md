@@ -11,6 +11,7 @@
 - **A building with more than one volume** (a plan with `part_of`, see "Site build"): the light, the glass and the walker's floor go by volume; room labels take the camera's floor from the levels of all its volumes together, and show when the camera is inside any of them; a room is found, and routed to, under the building's name; the film goes only into its first volume (`planPlay`, `viewer/cinema-math.js`).
 
 - **Ceilings:** a room of `fitout` can have a row of the kind `ceiling` (`blender/scripted/room_fittings.py`): tiles of 2 by 4 feet with light panels, vents, sprinklers, loudspeakers and smoke detectors. A row without places gets those of `layout`, by the size of the room. `bond` staggers the tiles and `lines` are lines of light from wall to wall, as in the lounge on floor 2 of the college. Flat parts have only the face that looks down. The colour `#f6f7fb` is for light panels only.
+- **Seats:** a chair of `fitout` stands on four legs (`side_chair` in `office.py`) or, with `star`, on five arms. A `sofa` has a cushion for each sitter.
 - **Floors:** a slab of the kind `terrazzo` has the picture that `viewer/terrazzo-math.js` draws (a row of `viewer/surfaces.js`): grey chips, polished, without a shown repeat or a joint. `tiles` in a `fitout` is a floor of dark tiles over a rectangle, as before the restrooms of the college. A floor's `skirting` and `door_paint` are the colours of its base and of its shut and wooden doors.
 
 ## Small rooms
