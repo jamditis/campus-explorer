@@ -84,8 +84,9 @@ export const WEAR_GLSL = `${NOISE_GLSL}
           float wrCrack(vec2 v, float w, float px, float share) {
             float x = v.x + 1.6 * w, i = floor(x / 7.0); vec2 at = vec2(i, floor(v.y / 9.0 + wrDice(vec2(i, 5.0))));
             float d = abs(x - (i + 0.2 + 0.6 * wrDice(vec2(i, 2.0))) * 7.0), y = abs(fract(v.y / 9.0 + wrDice(vec2(i, 5.0))) - 0.5);
-            return step(wrDice(at), share) * (1.0 - smoothstep(0.02, 0.02 + max(px, 0.015), d)) * (1.0 - smoothstep(0.34, 0.44, y)) * min(1.0, 0.07 / px);
+            return step(wrDice(at), share) * (1.0 - smoothstep(0.008, 0.008 + max(px, 0.008), d)) * (1.0 - smoothstep(0.34, 0.44, y)) * min(1.0, 0.03 / px);
           }
+          float wrPaint = 0.0; // road paint at this pixel, on a surface with its own sheet: no crack is drawn over it
           vec2 wrGround(vec2 p, float px, vec4 wear) {
             p = vec2(0.9945 * p.x + 0.1045 * p.y, 0.9945 * p.y - 0.1045 * p.x); // along the main streets: most walks run so
             float n = wrNoise(p / 11.0), near = 1.0 - smoothstep(0.5, 1.2, px);
@@ -98,7 +99,7 @@ export const WEAR_GLSL = `${NOISE_GLSL}
               k.x *= 1.0 + mix(0.20, -0.34, fresh) * inside; k.y += 0.10 * fresh * inside; tar *= 1.0 - inside;
               tar = max(tar, 0.8 * near * (1.0 - smoothstep(0.025, 0.025 + max(px, 0.02), abs(s))) * min(1.0, 0.1 / px));
             }
-            k.x *= 1.0 - 0.5 * tar; k.y -= 0.10 * tar;
+            tar *= 1.0 - wrPaint; k.x *= 1.0 - 0.5 * tar; k.y -= 0.10 * tar;
             if (wear.w > 0.0) {
               vec2 o = p / 2.6, j = floor(o); float away = 2.6 * length(o - j - 0.3 - 0.4 * vec2(wrDice(j + 51.0), wrDice(j + 67.0)));
               float oil = near * step(wrDice(j + 79.0), wear.w) * (1.0 - smoothstep(0.05, 0.2 + 0.3 * wrDice(j + 83.0), away));

@@ -1251,7 +1251,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             }
             ${worn && !flat ? `if (${worn.phone ? 'true' : 'tpMacro > 0.5'}) {
               vec2 rx = dFdx(vTpPos.xz), ry = dFdy(vTpPos.xz);
-              float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec2 k = ${worn.call};
+              float px = sqrt(max(dot(rx, rx), dot(ry, ry)));${painted && mix ? ' wrPaint = paint;' : ''} vec2 k = ${worn.call};
               diffuseColor.rgb *= k.x; tpWear = k.y;
             }` : ''}
             ${layered ? `
