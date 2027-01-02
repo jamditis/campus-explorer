@@ -34,7 +34,7 @@ export function gone(ms, from = Infinity) {
 }
 
 /** The ride `ms` after a train began to stand at a real place with open doors: [0 to 1 of the plain light, how clear it is, the doors, how far out the eye is], and the metres gone. */
-export function leaves(ms) {
+export function departure(ms) {
   const t = ms / 1000, left = ([a, b]) => 1 - smooth(a, b, t), u = Math.min(1, Math.max(0, (t - PULL[0]) / PULL[1]));
   return { bright: left(DIM), clear: left(HIDE), open: left(SHUT), walk: left(BACK_IN), metres: u < 1 ? SPEED * PULL[1] * (u * u * u - u * u * u * u / 2) : SPEED * (t - LAG) };
 }
@@ -378,7 +378,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   function draw(ms) {
     const step = Math.max(0, ms - last) / 2000; last = ms; if (grey !== grown) cloudy(grey + Math.min(step, Math.max(-step, grown - grey))); // from clear to overcast in 2 s
     if (calm) { if (stale) { stale = false; picture(0, 3, 30); } return; }
-    if (leaving && ms < LEAVE_S * 1000) { const { metres, ...how } = leaves(ms); picture(INSIDE, ms / 1000, metres, how); return; }
+    if (leaving && ms < LEAVE_S * 1000) { const { metres, ...how } = departure(ms); picture(INSIDE, ms / 1000, metres, how); return; }
     if (leaving) ms -= LAG * 1000;
     if (!stop) { picture(...viewAt(leaving ? ms - (LEAVE_S - LAG) * 1000 : ms), gone(ms)); return; }
     const t = (ms - stop.from) / 1000, late = stop.go === null ? Infinity : Math.max(0, (stop.go - stop.from) / 1000 - CLEAR[0]), seen = Math.max(0, t - late); // late: how long the plain light stood in the windows
