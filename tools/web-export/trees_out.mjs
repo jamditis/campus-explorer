@@ -3,7 +3,7 @@
 // wide it is and its kind, and threw the meshes away, a third of all tile bytes. The viewer's own code finds the trees here
 // (viewer/trees-find.js takeTrees), so each one is the same as before. The trunk of a plain tree (a mesh of its own) stays
 // as a bare solid named Bark_tree, for the walker meets it. Shrubs and hedges stay.
-//   node trees_out.mjs TILE.glb   (rewrites it; a second run changes nothing)
+//   node trees_out.mjs TILE.glb...   (rewrites them; a second run changes nothing)
 // site.sh runs it before the detail levels, whose last one carries the lists of its square (levels.mjs), and before the
 // images and the geometry are shared: it needs them inside.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -65,14 +65,12 @@ async function find(file) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const file = process.argv[2]; if (!file) { console.error('usage: node trees_out.mjs TILE.glb'); process.exit(64); }
+  const files = process.argv.slice(2); if (!files.length) { console.error('usage: node trees_out.mjs TILE.glb...'); process.exit(64); }
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-  const has = f => parseGlb(readFileSync(f)).json.scenes[0].extras?.treeList, was = readFileSync(file).length, name = basename(file);
-  if (!has(file)) {
-    const full = await find(file);
-    if (full.trees.length) {
-      const now = await rewrite(io, file, full, treeRows(full.trees));
-      console.log(`trees out: ${name}: ${full.trees.length} trees, ${(was / 1e6).toFixed(2)} -> ${(now / 1e6).toFixed(2)} MB`);
-    }
+  for (const file of files) {
+    const bytes = readFileSync(file); if (parseGlb(bytes).json.scenes[0].extras?.treeList) continue;
+    const full = await find(file); if (!full.trees.length) continue;
+    const now = await rewrite(io, file, full, treeRows(full.trees));
+    console.log(`trees out: ${basename(file)}: ${full.trees.length} trees, ${(bytes.length / 1e6).toFixed(2)} -> ${(now / 1e6).toFixed(2)} MB`);
   }
 }
