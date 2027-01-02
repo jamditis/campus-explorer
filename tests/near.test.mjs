@@ -279,7 +279,7 @@ test('the panel offers the whole campus, says how far it is, and nothing once it
   const words = more => { const w = detailWords({ lite: false, whole: false, paused: false, share: 0.254, left: '90 MB', done: false, ...more }); return w && [w.text, w.busy]; };
   assert.deepEqual(words(), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ whole: true }), ['Loading full campus · 25%', true]);
   for (const over of [{ whole: true, done: true }, { done: true }, { lite: true, whole: true, done: true }]) assert.equal(words(over), null); assert.deepEqual(words({ paused: true }), ['Load full campus · 90 MB', false]);
-  for (const done of [false, true]) assert.deepEqual(words({ lite: true, done }), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ lite: true, paused: true }), ['Load more detail', false]);
+  for (const done of [false, true]) assert.deepEqual(words({ lite: true, done }), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ lite: true, paused: true }), ['Load more detail', false]); assert.deepEqual(words({ paused: true, what: 'town' }), ['Load full town · 90 MB', false]);
 });
 
 // ---- the same on a computer (the full profile). 50 degrees over 800 pixels: a square is drawn in full nearer than 206 m
