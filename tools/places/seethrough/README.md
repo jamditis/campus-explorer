@@ -12,4 +12,4 @@ The list holds many sights that are meant: open doorways, porches, arcades and f
 
 `report.py` leaves out sights in Bloomfield up to 2 m above the ground, except round the stations, because `tools/town/gaps.py` looks there.
 
-This folder is on a branch for sharing and is not linted. Do not merge it as it is. `bloomfield-jan-02.md` is the list of the walk of January 2: 9,541 spots, the live page of that morning.
+This folder is on a branch for sharing and is not linted. Do not merge it as it is. `walk-jan-02.md` is the list of the walk of January 2, both places: 9,541 spots in Bloomfield and 5,650 on the campus, on the live page of that morning. The ids begin with b or m for the place.
