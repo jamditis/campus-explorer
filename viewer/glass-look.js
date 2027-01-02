@@ -32,7 +32,7 @@ export function createGlass({ CITY, parts, items, changed }) {
           float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : ${town ? '3.0' : '0.0'}, giD = fract(giBits);${town ? ' float giTrade = 0.0; if (abs(giK - 1.0) < 0.5) { giTrade = floor(giD * 4.0); giD = fract(giD * 4.0); } // what the shop sells (window-math.js TRADES)' : ''}
           bool giHome = giK < 0.5, giShop = ${town ? 'abs(giK - 1.0) < 0.5' : 'false'}, giWide = ${town ? 'false' : 'giK > 0.5'}, giNave = ${town ? 'giOwn && giK > 2.5 && giD < 0.5' : 'false'}; // the hall of a church (window-math.js NAVE)
           float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
-          float giPale = giHome ? ${town ? 'mix(PALE, 0.62, giCity)' : 'giD > 0.499 ? mix(PALE, 0.62, giCity) : 0.8 * PALE'} : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
+          float giPale = giHome ? ${town ? 'mix(PALE, 0.62, giCity)' : 'giD > 0.499 ? mix(PALE, 0.62, giCity) : 0.8 * PALE'} : giK < 2.5 && !giShop && !giWide ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
           vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
           if (giQ < 1.0) { if (${town ? '!giHome || giQ < 0.5' : 'true'}) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
           vGiTone = vec4(giShop ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
