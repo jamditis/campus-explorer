@@ -11,7 +11,7 @@ import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
-import { bring, fetchBytes, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
+import { bring, fetchBytes, fetchEither, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
@@ -84,7 +84,7 @@ export function createWorld(app, prepare, release = () => {}) {
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
-    scene.add(floor); trimFloor();
+    scene.add(floor); trimFloor(); app.look?.arrive([floor]);
   }
   /** Level quads, one per rectangle [x0, z0, x1, z1], facing up. */
   function floorGeometry(rects) {
@@ -440,7 +440,7 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   async function loadTown(file, my) {
     try {
-      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
+      const g = await loader.parseAsync(await fetchEither(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
       if (my !== token) return;
       for (const part of [...g.scene.children]) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);

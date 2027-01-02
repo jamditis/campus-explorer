@@ -1,5 +1,6 @@
 // Pure geometry of the curbs for level_curbs.mjs and curb_check.mjs: what is a curb's top, its two long edges and its ends,
 // and the ground beside them. Model frame: x east, y north, z up, metres. No dependencies but pave.mjs; unit-tested.
+import { Places } from './cells.mjs';
 import { DEPTH, FLUSH, upness } from './pave.mjs';
 
 // the scripted builds' curbs (blender/scripted/ground.py `curbs`), by their material: --join merges one material of an area
@@ -9,13 +10,13 @@ export const CURB = /(^|_)curb_(concrete|stone)$/;
 export const COVER = /^SW_metal_cover_[0-9a-f]{6}$/;
 export const WIDTH = 0.15; // of a curb (ground.py CURB_W)
 
-const key = p => `${Math.round(p[0] * 500)},${Math.round(p[1] * 500)},${Math.round(p[2] * 500)}`;
+const place = (id, p) => id.id(Math.round(p[0] * 500), Math.round(p[1] * 500), Math.round(p[2] * 500));
 
 /** The connected parts of a triangle list, as lists of triangles ([a, b, c] of points); corners within 2 mm are one. */
 export function parts(tris) {
-  const id = new Map(), up = [];
+  const id = new Places(tris.length), up = [];
   const find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
-  const at = p => { const k = key(p); let i = id.get(k); if (i === undefined) { i = up.length; up.push(i); id.set(k, i); } return i; };
+  const at = p => { const i = place(id, p); if (i === up.length) up.push(i); return i; };
   const first = tris.map(([a, b, c]) => { const i = at(a), j = at(b), k = at(c); up[find(j)] = find(i); up[find(k)] = find(i); return i; });
   const out = new Map();
   tris.forEach((t, n) => { const r = find(first[n]), l = out.get(r); if (l) l.push(t); else out.set(r, [t]); });
@@ -25,13 +26,13 @@ export function parts(tris) {
 /** The rim of a curb's top: the edges that one near-level triangle uses, as { a, b, n }: `n` the unit vector in plan that
  * points away from the top. */
 export function rim(tris) {
-  const edges = new Map();
+  const edges = new Map(), id = new Places();
   for (const t of tris) {
     if (upness(...t) < 0.8) continue;
     const s = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]);
     if (Math.abs(s) < 1e-7) continue;
     for (let i = 0; i < 3; i++) {
-      const a = t[i], b = t[(i + 1) % 3], c = t[(i + 2) % 3], ka = key(a), kb = key(b), k = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+      const a = t[i], b = t[(i + 1) % 3], c = t[(i + 2) % 3], ka = place(id, a), kb = place(id, b), k = ka < kb ? ka * 2 ** 26 + kb : kb * 2 ** 26 + ka;
       if (ka === kb) continue;
       if (edges.has(k)) edges.set(k, null); else edges.set(k, { a, b, c });
     }
@@ -84,14 +85,14 @@ export class Near {
   }
   /** Calls `tell(distance, [x, y, value])` for what lies within r of (x, y). */
   each(x, y, r, tell) {
-    const c = this.cell, i1 = Math.floor((x + r) / c), j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
+    const c = this.cell, rr = r * r * 1.000001, i1 = Math.floor((x + r) / c), j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
     for (let i = Math.floor((x - r) / c); i <= i1; i++) {
       const row = this.rows.get(i); if (!row) continue;
       for (let j = j0; j <= j1; j++) {
         const l = row.get(j); if (!l) continue;
         for (let k = 0; k < l.length; k++) {
           const e = l[k], u = e[0] - x, v = e[1] - y;
-          if (u > r || u < -r || v > r || v < -r) continue;
+          if (u * u + v * v > rr) continue; // a little over r, for the exact length is slower to take
           const d = Math.hypot(u, v);
           if (d <= r) tell(d, e);
         }

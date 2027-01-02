@@ -19,7 +19,7 @@ function place(t) {
   for (const f of ['tool_files.mjs', 'package-lock.json']) copyFileSync(join(tools, f), join(dir, f));
   return { top, dir };
 }
-const run = (dir, script) => spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', join(dir, 'tool_files.mjs'), script], { encoding: 'utf8', maxBuffer: 1e8 });
+const run = (dir, ...script) => spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', join(dir, 'tool_files.mjs'), ...script], { encoding: 'utf8', maxBuffer: 1e8 });
 /** What tool_files.mjs says of step.mjs in a folder of its own, with some files changed. */
 function read(t, change = {}) {
   const { dir } = place(t);
@@ -51,7 +51,7 @@ test('tool files: a file that cannot be followed stops the build', { skip }, t =
 test('tool files: the detail levels are made again for a rule that they use, and for no other change of the viewer', { skip }, t => {
   const { top, dir } = place(t), copy = (from, want) => { mkdirSync(join(top, from), { recursive: true }); for (const f of readdirSync(join(root, from))) if (want.test(f)) copyFileSync(join(root, from, f), join(top, from, f)); };
   copy('tools/web-export', /\.(mjs|json)$/); copy('viewer', /\.js$/); copy('vendor', /\.module\.js$/); copy('tests', /^three-hook\.mjs$/);
-  const key = () => { const r = run(dir, 'levels.mjs'); assert.equal(r.status, 0, r.stderr); return r.stdout; }, whole = key();
+  const LAMPS = '--apart=../../viewer/lamp-math.js:lampKind,litSurface', key = () => { const r = run(dir, LAMPS, 'levels.mjs'); assert.equal(r.status, 0, r.stderr); return r.stdout; }, whole = key();
   const change = (file, from, to) => {
     const at = join(top, file), text = readFileSync(at, 'utf8'), now = text.replace(from, to); assert.notEqual(now, text, `${file} has ${from}`);
     writeFileSync(at, now); const k = key(); writeFileSync(at, text); return k === whole;
@@ -62,5 +62,7 @@ test('tool files: the detail levels are made again for a rule that they use, and
   assert.equal(change('viewer/window-math.js', /$/, '\nexport const unused = 1;\n'), true);
   assert.equal(change('tools/web-export/level_geom.mjs', /$/, '\n// a comment\n'), true);
   assert.equal(change('vendor/three.module.js', /$/, '\n'), false, 'a library counts whole');
+  assert.equal(change('viewer/lamp-math.js', 'const LIT = [', 'const LIT = [[/a_new_sign/i, 1], '), true, 'the rules for lamps are in the key of each square, by what they say of it');
+  assert.equal(run(dir, LAMPS.replace(',litSurface', ''), 'levels.mjs').status, 1, 'no other rule of that file may be used');
   assert.equal(key(), whole);
 });
