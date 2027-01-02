@@ -89,6 +89,9 @@ CROSSINGS = [("Six Points", -21.0, -355.0)]
 PARKS = [("Bloomfield Town Green", 49.0, 30.0), ("The Glen", -482.3, 346.2)]  # as on the map
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
+# the streets' own levels (grades.py)
+GRADES = json.loads(Path(__file__).with_name("grades.json").read_text())["streets"]
+
 # Toney's Brook between its walls, from the scan of 2023, and the pools of the map
 WATER = json.loads(Path(__file__).with_name("water.json").read_text())
 
