@@ -92,6 +92,13 @@ export function createPlayer(app) {
   }
   /** Whether a closed building's outline is in the way from (x, z) to (tx, tz). */
   const shut = (x, z, tx, tz) => !app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, x, z, tx, tz, RADIUS);
+  /** Whether a ray's hit is a railway's bed, a tie or a rail. */
+  const onTrack = hit => !!hit && TRACK.test(`${hit.object.name} ${[].concat(hit.object.material)[0]?.name}`);
+  /** Whether a step to ground at `hit` leaves a platform for the line beside it: down onto a track, from the feet or a jump off the ground there. */
+  function offPlatform(hit) {
+    const from = grounded ? position.y : level, down = from - hit.point.y;
+    return down > 0.1 && down < 1 && position.y < from + 1.5 && onTrack(hit) && !onTrack(world.raycast(_o.set(position.x, from + STEP, position.z), DOWN, STEP + 0.1));
+  }
   /** One step of a walker. `through`: what the body passes, as in world.pushOut. */
   function tryStep(dx, dz, through = null) {
     _next.set(position.x + dx, position.y, position.z + dz);
@@ -108,6 +115,7 @@ export function createPlayer(app) {
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
     if (!hit) return !grounded && !wings.used && (position.copy(_next), true); // never walk or glide off the model; a fall keeps drifting
     under = _next.y - hit.point.y;
+    if (offPlatform(hit)) return false; // nobody gets down onto the line
     if (grounded) {
       const g = hit.point.y;
       const steep = hit.normal.y < 0.45;
@@ -168,7 +176,7 @@ export function createPlayer(app) {
   /** Whether (x, z) at height `g` is a place for a walker to go on from: not in a closed building, not on the track, and under something only where a public way passes (landing.js). */
   function goesOn(x, g, z) {
     if (!app.away && closedDoor(app.roomsLoaded ?? app.rooms, x, z)) return false;
-    const on = world.raycast(_o.set(x, g + 0.5, z), DOWN, 1)?.object; if (on && TRACK.test(`${on.name} ${[].concat(on.material)[0]?.name}`)) return false;
+    if (onTrack(world.raycast(_o.set(x, g + 0.5, z), DOWN, 1))) return false;
     if (!(world.groundsAt(x, z)[0] > g + 0.3)) return true;
     const over = world.raycast(_o.set(x, g + 0.1, z), UP, 60); return over?.normal.y < 0 && over.distance > HEIGHT && !!app.landing?.passes(x, g, z); // the underside of a roof; a wall has none over who stands in it
   }

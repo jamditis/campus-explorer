@@ -110,7 +110,7 @@ export function changeWords(kind, from, to) {
  * { building, short, floor, door (the plan draws a way into the room), cut, entrance, length (metres inside),
  *   events: [{ index (of the point where it happens), text, kind: 'enter' | STAIR | LIFT, to (index) }] }.
  */
-export function roomRoute(g, indoor, from, room, { stepFree = false, inside = null } = {}) {
+export function roomRoute(g, indoor, from, room, { stepFree = false, inside = null, bar = null } = {}) {
   const b = indoor.get(room.building);
   const target = b?.rooms.get(room.number);
   if (!b || !target) return { missing: true };
@@ -144,7 +144,7 @@ export function roomRoute(g, indoor, from, room, { stepFree = false, inside = nu
     const s = snap(g, o.e.x, o.e.z, { stepFree, reach: ENTRANCE_REACH });
     if (s) goals.push({ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: true, extra: s.distance + o.p.cost, option: o });
   }
-  const r = goals.length && outdoorRoute(g, from, room, { stepFree, goals });
+  const r = goals.length && outdoorRoute(g, from, room, { stepFree, goals, bar });
   if (!r) return null;
   const { e, p } = r.goal.option;
   const gap = Math.hypot(e.x - r.points.at(-1)[0], e.z - r.points.at(-1)[1]);

@@ -66,7 +66,7 @@ const cost = edge => edge.length * (edge.flags & STREET ? STREET_COST : 1);
  * The nearest points on usable edges to (x, z), nearest first, at most `limit`, within `reach` metres:
  * [{ edge, t, x, z, distance }]. `t` runs from the edge's a (0) to b (1).
  */
-export function snaps(g, x, z, { stepFree = false, reach = SNAP_M, limit = 6 } = {}) {
+export function snaps(g, x, z, { stepFree = false, reach = SNAP_M, limit = 6, bar = null } = {}) {
   const out = [];
   g.edges.forEach((e, i) => {
     if (!usable(e, stepFree)) return;
@@ -74,9 +74,33 @@ export function snaps(g, x, z, { stepFree = false, reach = SNAP_M, limit = 6 } =
     const len2 = dx * dx + dz * dz;
     const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
     const px = ax + t * dx, pz = az + t * dz, d = Math.hypot(x - px, z - pz);
-    if (d <= reach) out.push({ edge: i, t, x: px, z: pz, distance: d });
+    if (d <= reach && !bar?.(px, pz)) out.push({ edge: i, t, x: px, z: pz, distance: d });
   });
   return out.sort((p, q) => p.distance - q.distance).slice(0, limit);
+}
+
+/**
+ * A test for snaps' `bar`: whether the straight way from the feet (x, y, z) to (tx, tz) crosses a railway at their level.
+ * `routes`: the parsed tracks (trains-math.js; points flat [x, y, z, ...], y the top of the rails). Null with no track near.
+ */
+export function tracksBar(routes, x, y, z, reach = SNAP_M) {
+  const near = [];
+  for (const { points: p } of Object.values(routes ?? {})) for (let i = 3; i < p.length; i += 3) {
+    if (Math.abs(p[i + 1] - y) > 2.5) continue; // a bridge, or a track below: no way to walk into it
+    if (Math.min(p[i - 3], p[i]) > x + reach || Math.max(p[i - 3], p[i]) < x - reach || Math.min(p[i - 1], p[i + 2]) > z + reach || Math.max(p[i - 1], p[i + 2]) < z - reach) continue;
+    near.push([p[i - 3], p[i - 1], p[i], p[i + 2]]);
+  }
+  if (!near.length) return null;
+  const side = (ax, az, bx, bz, cx, cz) => (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+  return (tx, tz) => near.some(([ax, az, bx, bz]) => side(x, z, tx, tz, ax, az) * side(x, z, tx, tz, bx, bz) < 0 && side(ax, az, bx, bz, x, z) * side(ax, az, bx, bz, tx, tz) < 0);
+}
+
+/** Whether the way from `from` to its start on a path, a long one, runs down a whole flight of stairs. */
+function downStairs(g, from, start) {
+  const dx = start.x - from.x, dz = start.z - from.z, len2 = dx * dx + dz * dz;
+  if (len2 < 15 * 15) return false;
+  const on = i => { const t = Math.max(0, Math.min(1, ((g.x[i] - from.x) * dx + (g.z[i] - from.z) * dz) / len2)); return Math.hypot(g.x[i] - from.x - t * dx, g.z[i] - from.z - t * dz) < 1.5; };
+  return g.edges.some(e => e.flags & STEPS && on(e.a) && on(e.b));
 }
 
 /** The nearest point of a walk (no roadway) to (x, z), or null past `reach` metres. */
@@ -187,18 +211,21 @@ function heap() {
  * `goals`: where the route may end instead of the place's own (goalsFor); a goal's `extra` (metres) is
  * added to the cost of ending there, so the search weighs what lies beyond it (indoor-math.js: the walk
  * from an entrance to a room).
+ * `bar` (tracksBar): a path on the other side of a railway is a start only when none on this side leads there.
  */
-export function route(g, from, place, { stepFree = false, goals: given = null } = {}) {
+export function route(g, from, place, { stepFree = false, goals: given = null, bar = null } = {}) {
   // from each start, nearest first: the place's mapped entrances, and when the request cannot reach one from
   // there, any of its entrances, so a farther start is not taken for the door when a nearer one reaches the others
   const first = given ?? goalsFor(g, place, { stepFree });
   const all = given ? first : goalsFor(g, place, { stepFree, any: true });
   const tiers = (all.length > first.length ? [first, all] : [first]).filter(t => t.length);
   if (!tiers.length) return null;
-  for (const start of snaps(g, from.x, from.z, { stepFree })) {
+  const near = snaps(g, from.x, from.z, { stepFree, bar });
+  if (bar) near.push(...snaps(g, from.x, from.z, { stepFree }).filter(s => bar(s.x, s.z)));
+  for (const start of near) {
     for (const goals of tiers) {
       const r = search(g, start, goals, stepFree);
-      if (r) return r;
+      if (r) return stepFree && downStairs(g, from, start) ? { ...r, steps: true } : r;
     }
   }
   return null;

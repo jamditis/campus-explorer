@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseIndex } from '../viewer/find.js';
-import { parsePaths, snap, route, approach, goalsFor, frontsOf, walkMinutes, asWalked, STEPS, STEEP, STREET, CROSSING } from '../viewer/route-math.js';
+import { parsePaths, snap, route, tracksBar, approach, goalsFor, frontsOf, walkMinutes, asWalked, STEPS, STEEP, STREET, CROSSING } from '../viewer/route-math.js';
 import { walkedLine } from '../viewer/walk-line.js';
 import { polyline, turns } from '../viewer/nav-math.js';
 
@@ -299,4 +299,26 @@ test('the room of the campus comes from the walk on the model, one number for ea
 test('a place whose guessed door lies at a parking aisle has the nearest walk as its end', () => {
   const g = parsePaths({ nodes: [0, 0, 60, 0, 30, 0, 30, 25, 50, 25], edges: [[0, 2, 0, 0], [2, 1, 0, 0], [2, 3, STREET, 0], [3, 4, STREET, 0]], entrances: [{ osm: 'way/1', node: 4, mapped: false }] });
   const [end] = frontsOf(g, { osm: 'way/1', x: 50, z: 30, r: 5 }); near(end.x, 50, 1e-9, 'before it'); near(end.z, 0, 1e-9, 'on the walk');
+});
+
+test('a walker on a station platform starts on the paths of their side of the tracks', () => {
+  // paths along both sides of a track at x = 0, joined by a crossing at z = 100; stairs lead down on the west side
+  const g = parsePaths({
+    nodes: [10, -20, 10, 100, -18, 100, -18, 24, -12, 14.4],
+    edges: [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0], [3, 4, STEPS, 0]],
+    entrances: [{ osm: 'way/1', node: 0, mapped: true }],
+  });
+  const tracks = { main: { points: [0, 42, -50, 0, 42, 150] } }, place = { osm: 'way/1', name: 'Hall', x: 20, z: -20, r: 5 }, from = { x: -3, z: 0 };
+  const over = route(g, from, place); // without the tracks, the nearest path is the one across them
+  assert.deepEqual(over.points[0], [10, 0]);
+  const bar = tracksBar(tracks, from.x, 42.2, from.z), kept = route(g, from, place, { bar });
+  assert.ok(kept.points[0][0] < 0, 'starts on the west side');
+  assert.equal(kept.steps, true, 'down the stairs');
+  const free = route(g, from, place, { stepFree: true, bar });
+  assert.ok(free.points[0][0] < 0);
+  assert.equal(free.steps, true, 'step-free says so when the way to the first path runs down the stairs');
+  assert.equal(tracksBar(tracks, from.x, 38, from.z), null, 'from the street under the bridge there is nothing to keep off');
+  // with no path on this side that leads there, the other side's is better than no way
+  const one = parsePaths({ nodes: [10, -20, 10, 100], edges: [[0, 1, 0, 0]], entrances: [{ osm: 'way/1', node: 0, mapped: true }] });
+  assert.deepEqual(route(one, from, place, { bar }).points[0], [10, 0]);
 });

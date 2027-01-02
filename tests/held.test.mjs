@@ -119,3 +119,19 @@ test('a square of the town that leaves the page during the look for a way out be
     } finally { performance.now = real; close(); }
   }
 });
+
+test('who walks or jumps at the edge of Bloomfield station’s platform stays on it', async () => {
+  const file = plain(readFileSync(new URL('../models/bloomfield/bloomfield_-2_-4.glb', import.meta.url)));
+  for (const view of ['first', 'third']) {
+    const { player, put, close, stand } = await walker(file, [-200, 42.4, 7555], view);
+    try {
+      for (const jump of [false, true]) for (const run of [false, true]) {
+        await stand(-200, 42.4, 7555); player.yaw = -Math.PI / 2; // toward the tracks
+        for (let i = 0; i < 300; i++) player.step(1 / 60, { ...REST, moveZ: 1, run, jump: jump && i % 60 === 30 });
+        const { x, y } = player.position, which = `${jump ? 'jumping' : 'walking'}, ${run ? 'running' : 'slowly'}, ${view} person`;
+        assert.ok(y > 42.2, `${which}: down on the line at ${x.toFixed(2)}, ${y.toFixed(2)}`); assert.ok(x > -200.01, `${which}: went nowhere (${x})`);
+      }
+      assert.equal(put.length, 0, 'never moved by the page');
+    } finally { close(); }
+  }
+});

@@ -166,7 +166,7 @@ export function createBloomfield(app, { away }) {
   async function go({ at: begin = null, stand = null, opens = false } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip, from = back = viewNow();
-    app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
+    app.follow?.stop?.(); document.exitPointerLock?.();
     if (!opens) film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
     const load = prepare({ begin, opens }), { roots } = load;
     try {
