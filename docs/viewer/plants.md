@@ -64,8 +64,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   in a worker (`asideLong`, `viewer/aside.js`), those of the trees nearest the eye first; where a browser starts none, in idle time on the page, 6 ms at a time (`SLICE_MS`: more where a frame takes long). A form that has grown comes in over its cards, at the
   same place and size and in the same light.
 - **The change-over.** A tree that crosses the distance of the table goes over in 0.4 s (`SWAP_S`, `viewer/treelod-math.js`): meshes and card
-  share its pixels by one screen dither (`treeDither`, `viewer/treecards.js`), and no other tree is half changed, so a picture from a place where the eye rests
-  shows none that is. It is by time and not by a band of distances: on a phone, 40 m from a building, a band always has some
+  share its pixels by one screen dither (`treeDither`, `viewer/treecards.js`), each tree by itself, so several can be half changed at once; where the eye rests, none is. It is by time and not by a band of distances: on a phone, 40 m from a building, a band always has some
   trees in it, and one sees the pattern of the dither in their crowns. A tree goes over 1.5 to 8 m past the distance and back as far before it (`swapTo`), so an eye that sways on the spot
   changes nothing. The pick of what draws says where each tree goes; `trees.tick()` moves the shares on every frame. A tree that comes into
   view, and all trees after a jump to another place, are what they are to be at once. Between the near version and the middle one there is nothing to

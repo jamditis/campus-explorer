@@ -411,20 +411,22 @@ try {
       const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
       await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
-      // an address of the town, typed on the campus by a walker (the way back ends on the platform): there, before the house, and no request carries what was typed
+      // an address of the town, typed on the campus by a walker (the way back ends on foot): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
       await p.click('#search-results li'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
       await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
-      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
-        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
+      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it, or on a narrow walk along the front of the first house on the line to it
+        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3(), { ringGap } = await import('./viewer/rooms-math.js');
+        const houses = (await (await fetch('./viewer/map-bloomfield.json')).json()).buildings.map(([, , [x, z, ...steps]]) => { const ring = [[x / 4, z / 4]]; for (let i = 0; i < steps.length; i += 2) ring.push([(x += steps[i]) / 4, (z += steps[i + 1]) / 4]); return ring; }); // as viewer/map-draw.js reads them
+        const front = (p, to) => { const hit = way => a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), way, 25, { glass: true }), wall = hit(to)?.point, seen = hit(look)?.point; return !!wall && !!seen && houses.some(r => ringGap(r, wall.x, wall.z) < 1.5 && ringGap(r, seen.x, seen.z) < 1.5); };
         const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
         for (const ask of asks) {
           const [{ place, map }] = a.finder.find(ask).results; await a.goToFound(place, { map, walk: true });
           const p = a.player.position, to = new THREE.Vector3(place.x - p.x, 0, place.z - p.z), far = to.length(), wall = a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), to.normalize(), far)?.distance ?? far;
           a.camera.getWorldDirection(look).setY(0).normalize();
-          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || look.dot(to) < 0.9) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
+          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || (look.dot(to) < 0.9 && !front(p, to))) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
         }
         return asks.length > 90 ? out : ['too few addresses'];
       });
@@ -698,7 +700,7 @@ try {
         });
         return { hands: seen.length, at: [...new Set(seen)].sort() };
       }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
-      // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, and with a train from there to the other stop: the town's own trees stand there, then the campus's again, and nothing of the town stays
+      // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, with a train from there to the stop that was chosen, and with the switch there and back: the town's own trees stand there, then the campus's again, and nothing of the town stays
       await comes(p, PHONE_S, 'phone profile: the ride did not load after the trains', () => !!window.__campus.ride);
       await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
       const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
@@ -720,11 +722,15 @@ try {
       // the menu has the trains and the stations of the place
       const menu = () => p.evaluate(() => { const r = document.getElementById('trains-row'); return [getComputedStyle(r).display, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
       assert.deepEqual(await menu(), ['block', true, 'Bloomfield', 'Glen Ridge']);
-      await boards('2026-12-22T10:01:30', '#ride-near [data-stop=heights]'); // train 1074
+      await boards('2026-12-22T10:01:30', '#ride-near [data-stop=msu]'); // train 1074
       await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', `() => !window.__campus.app.away && ${film}`);
       assert.deepEqual(await menu(), ['block', true, 'Campus', 'Montclair Heights']);
-      const back = await stands('heights'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `Montclair Heights: ${JSON.stringify(back)}`);
+      const back = await stands('msu'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `the chosen stop: ${JSON.stringify(back)}`);
       assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
+      // the panel's switch there and back: who chose no stop gets off at Montclair Heights. Here, because this page has every tile in its list (`?tiles=` leaves the platform out)
+      const goes = async (to, away) => { await p.evaluate(id => document.getElementById(id).click(), `campus-${to}`); await comes(p, PHONE_S, `phone profile: the switch does not lead to ${to}`, `() => (window.__campus.app.away ?? null) === ${JSON.stringify(away)} && !window.__campus.app.travelling && ${film}`); };
+      await goes('bloomfield', 'bloomfield'); await goes('montclair', null);
+      const end = await stands('heights'); assert.ok(end.mode === 'walk' && end.off < 0.5 && !end.town, `the way back ends at Montclair Heights: ${JSON.stringify(end)}`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });

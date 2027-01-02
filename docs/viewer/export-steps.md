@@ -38,19 +38,17 @@ The export applies five steps to the published files (`build_web.sh`, after supe
   4 km; quantized, they collapse.
 - `far_thin.py`: a far tree (`far_trees.bin`) whose crown is under 4 px wide (68 degrees, 1080 px) grows to that
   width, and only the share (old radius / new radius)^2 of them stays, chosen by a hash of the position: the same
-  covered area, fewer crowns (37,571 to 34,812). Fog leaves 56 % even at the skirt's corners, so none is dropped
-  for fog. A second run changes nothing.
+  covered area, fewer crowns (37,571 to 34,812). A second run changes nothing.
 
 The site build (`site.sh`) adds the far-field steps that depend on the skirt or need these files as they will be served:
 
 - `skirt_lite.mjs`: the lite profile's far ground, `lite/skirt.glb`. The skirt's five primitives joined into one mesh
   (the viewer drapes one land-cover material over all of them), welded at 2 cm, simplified within 0.1 m with its
   edges free (the dense ring along the campus edge thins; an edge moves less than the 0.25 m the campus ground
-  overlaps it), then within 0.5 m with its edges locked, so it meets the campus ground and the far 3DEP ground at
+  overlaps it), then within `ERR_M` with its edges locked, so it meets the campus ground and the far 3DEP ground at
   2 km where the full skirt does. 606,266 to 53,229 triangles, 2.72 MB to 225 kB. The phone gets the same hills,
   roads and land cover as the desktop for one more draw.
-- `town_lite.mjs`: the town's ground for a phone's opening view, `lite/town.glb` (manifest `town`). The ground, roads and
-  towers of `context.glb`, `n_context.glb` and `sw_context.glb`, simplified within 2 m (8 m for the ground past the town, 0.3 m
+- `town_lite.mjs`: the town's ground for a phone's opening view, `lite/town.glb` (manifest `town`). The ground, roads and masts of `context.glb`, `n_context.glb` and `sw_context.glb`, simplified within 2 m (8 m for the ground past the town, 0.3 m
   for the campus paths), and the campus lawns as a 4 m height grid 0.6 m under the real ground: 791,023 to 15,486 triangles,
   122 kB. It stands in for those three tiles (about 5 MB) until each is in.
 - `paint_lite.mjs`: every lot-marking sheet at 5 cm a pixel for the lite profile, half the published size. 33.7 to 8.4
@@ -66,13 +64,12 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   most from the campus. `tools/skyline/plain.py` marks them (the lowest bit of their number), so the step only reads the mark.
 - `lakes.mjs`: the town's lakes, before all these steps. See "The town's lakes".
 - `ground_far.mjs`: the town (next section) on the ground the viewer draws, and nothing of it twice. Every campus tile's triangles
-  are painted by kind into a 2 m grid (`tile_mask.mjs`), and `far_clear.mjs` asks it: a house goes when a fifth of its plan lies on a
-  tile's building, a third on a road, pitch or water, or half on the ground of a scripted area; a tree goes when its trunk stands on
+  are painted by kind into a 2 m grid (`tile_mask.mjs`), and `far_clear.mjs` asks it: a house goes when enough of its plan lies on a tile's building, road,
+  pitch or water, or on the ground of a scripted area (`TAKES_HOUSE`); a tree goes when its trunk stands on
   any of these or on a path, or when a tile's own tree stands in its crown. So a house or tree that a new area builds leaves the
-  town by itself at the next site build. What stays is moved: each house (with its wings) so that its foot is 0.3 m under the lowest
-  ground below its corners, each headstone the same, each tree 0.5 m under the ground, the ground being the lower of the full and
-  the light one, so both profiles stand them on it. The build prints what went and why.
-- `farlite.mjs`: the far trees at 8 bytes each in place of 20 (`packFar`, `viewer/trees-math.js`: places to 4 cm), and the lite
+  town by itself at the next site build. What stays is moved: each house (with its wings) so that its foot is just under the lowest ground below its corners, and each tree a little under the ground, the ground being the lower of the
+  full and the light one, so both profiles stand them on it. A headstone is low, so it has a rule of its own (`footOn`, `far_clear.mjs`). The build prints what went and why.
+- `farlite.mjs`: the far trees at 8 bytes each in place of 20 (`packFar`, `viewer/trees-math.js`), and the lite
   profile's share, `lite/far_trees.bin`: one in two up to 520 m from the campus's middle line, wider by 1.35, one in five
   beyond, wider by 1.95, so the same ground is covered. 33,822 trees in 264 kB, 8,327 of them in 65 kB for a phone.
 - `land_split.mjs`: the land in pieces. A mesh is left out of a frame as one, and the big meshes of `context.glb`, `n_context.glb`,

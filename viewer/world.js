@@ -259,7 +259,7 @@ export function createWorld(app, prepare, release = () => {}) {
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
       app.emit('tile', { tile }); app.emit('progress', progress); app.invalidate(true); // lazy: see app.invalidate
     } catch (e) {
-      if (root && root !== tile.root) { free(root); tile.plain = null; }
+      if (root && root !== tile.root) { free(root); release(root); tile.plain = null; }
       if (my !== token || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
       tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
@@ -727,12 +727,13 @@ export function createWorld(app, prepare, release = () => {}) {
    * First solid surface along a ray, in world space.
    * `builtOnly` skips meshes whose BVH is not built yet (never stalls; may miss).
    * `bigOnly` keeps to wide surfaces (ground, paving, roofs) and ignores small objects.
+   * `glass`: a pane stops the ray too (else it goes through).
    */
-  function raycast(origin, dir, far = Infinity, { builtOnly = false, bigOnly = false } = {}) {
+  function raycast(origin, dir, far = Infinity, { builtOnly = false, bigOnly = false, glass = false } = {}) {
     ray.set(origin, dir); ray.near = 0;
     /** Whether the ray enters the box of `c` within `far`; `c.enter`: how far on. */
     const enters = c => {
-      if (c.glass || (builtOnly && !built(c)) || (bigOnly && !c.big) || c.of.userData.doorOpen) return false;
+      if (c.glass && !glass || (builtOnly && !built(c)) || (bigOnly && !c.big) || c.of.userData.doorOpen) return false;
       c.enter = 0;
       if (!c.box.containsPoint(origin)) {
         if (!ray.ray.intersectBox(c.box, _p)) return false;

@@ -248,7 +248,7 @@ def house(m, p, known):
         "shade": looks.paint("#cfccc3"),
         "lamp": ("glass", "window_lamp", "#d9d3bd"),
         "iron": looks.paint("#1f2123", "metal"),
-        "blue": looks.paint("#1f3f8f", "metal"),
+        "blue": looks.paint("#3a3d42", "metal"),
         "red": looks.paint("#b5282c", "metal"),
         "shutter": looks.paint(SHUT, "wood"),
     }
@@ -265,9 +265,6 @@ def house(m, p, known):
     side(w, g, row, top, foot)
     crown(w, g, 0.3)
     write(w, "BANK OF AMERICA", 0.26, 4.2, g + 3.02, "blue", 0.05)
-    for k in range(3):  # its mark, a flag in stripes
-        w.slab(6.45 + 0.09 * k, 6.95 + 0.09 * k, g + 3.0 + 0.11 * k, g + 3.07 + 0.11 * k, 0.05,
-               "red" if k != 1 else "blue")  # fmt: skip
     w = wall((WIDE, STEP), (WING, STEP))
     side(w, g, [], top, foot)
     crown(w, g)
