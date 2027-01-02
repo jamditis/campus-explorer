@@ -228,9 +228,18 @@ def column(at, plan, parts=16):
     return sides, [high, low[::-1]]
 
 
+def blind(plan):
+    """A dark sheet behind the south pane beside the entrance: the viewer shows glass within a metre
+    of a room with furniture as clear, and nothing is built behind this pane."""
+    g, wall = plan["glass"], plan["canopy"]["u"][1]
+    s, u = g["s"][0], (g["end_posts"][1], wall - 0.05)
+    sheet = ((s + 0.09, s + 0.11), u, (g["z"][0] + 0.1, g["z"][1] - 0.05), "dark")
+    return list(shell([sheet]).items())
+
+
 def parts(plan):
     """[(label, [(material key, faces), ...], rods), ...]"""
-    out = split(cafe(plan), plan["zones"], "_glass")
+    out = split(cafe(plan), plan["zones"], "_glass", blind(plan))
     out.append(("_canopy", list(shell(canopy(plan)).items()), []))
     out.append(("_soffit", [*soffit(plan).items(), ("panel", well(plan))], []))
     out.append(("_canopy_north_end_UNVERIFIED", [("canopy", north_end(plan))], []))
