@@ -2,7 +2,7 @@
 @media (max-width:700px),(max-height:520px){
   /* the tour caption needs the full width: the compass and readouts step aside while it is up */
   body:has(.tour-card:not([hidden])) .hud{display:none}
-  /* the small map at the top, under what comes out there: the lower left is the thumb's that walks, and the credit stands over the button of the menu */
+  /* the small map at the top, under what comes out there: the lower left is the thumb's that walks, and the credit stands over the map */
   .hud{top:calc(var(--out-end,12px) + 8px);bottom:auto}.hud-map .hud-map-close{--up:-.7071}
   body:has(#sky:not([hidden])) :is(.hud,.nav-marker){visibility:hidden}
 }

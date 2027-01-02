@@ -13,7 +13,7 @@ export function createOut() {
   // messages stand under what is out at the top, the bar for sun and weather over what is out at the bottom
   const say = (name, px) => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
   const sizes = new ResizeObserver(() => { say('--out-end', boxes.top.getBoundingClientRect().bottom); say('--out-rise', innerHeight - boxes.bottom.getBoundingClientRect().top); });
-  sizes.observe(boxes.top); sizes.observe(boxes.bottom);
+  for (const box of [boxes.top, boxes.bottom]) sizes.observe(box, { box: 'border-box' }); // with the room for the credit (style.css)
 
   function lay(place) {
     const now = standing(place, on), rows = [...boxes[place].children], before = new Map(rows.filter(el => !el.hidden).map(el => [el, el.offsetTop]));
