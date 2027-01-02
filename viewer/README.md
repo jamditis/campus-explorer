@@ -104,7 +104,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/cinema-math.js` | Pure. The film's shots made from the campus data, poses, the train, idle gate, restore |
 | `viewer/shot-math.js` | Pure. A planned camera move: splines walked by length, eased speed, lenses; the teaser uses it too |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, `shot`, `house`, ...) | Pure logic, unit tested in `tests/` |
-| `viewer/fetching.js`, `hold.js` | Downloads of tiles (stall limit, retries); what waits until the first view is done on the lite profile |
+| `viewer/fetching.js`, `hold.js` | Downloads (stall limit, retries; `bring` for what nobody asks for twice); what waits until the first view is done on the lite profile |
 | `viewer/fit.js`, `bitmap.js`, `canvas-texture.js`, `compile.js` | Texture size limits for phones; images decoded before their first draw; small textures drawn on a canvas; shader compiles that always settle |
 | `viewer/sky.js`, `stars.json` | The night sky: bright stars and the moon where they are |
 | `viewer/startup-profile.js`, `startup-error.js` | Picks the startup profile without identifying the device; the error when the renderer cannot start |

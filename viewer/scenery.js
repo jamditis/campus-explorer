@@ -13,6 +13,7 @@ import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
 import { houseCells } from './house-math.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
+import { bring, bringOr, fetchBytes } from './fetching.js';
 
 const REFRESH_MS = 250;            // levels, grass and the ground under the eye while the camera moves
 const JUMP = 100;                  // m between two looks down: another place, not the way there
@@ -193,15 +194,14 @@ export function createScenery(app) {
     if (farWant === want) return;
     farWant = want;
     if (!file) { farIn = true; return; }
-    const load = () => fetch(base + file).then(r => r.arrayBuffer())
-      .then(b => { if (farWant === want) { trees.addFar(farRows(b)); farIn = true; app.invalidate(); } })
-      .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
+    const wanted = () => farWant === want, settled = () => { if (wanted()) { farIn = true; app.invalidate(); } };
+    const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) trees.addFar(farRows(b)); }, { wanted }).then(settled);
     if (lite) app.hold.run(load); else load();
   }
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
-  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e))); });
+  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => bring(() => trees.grow())); });
   app.on('scene:complete', () => {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });

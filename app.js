@@ -28,6 +28,7 @@ import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
+import { bring, bringOr, fetchJson } from './viewer/fetching.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
@@ -168,6 +169,7 @@ app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** The trunks near (x, z) that stop a walker (trees.js trunksNear). */
 app.trunksNear = (x, z, r) => scenery.trees.trunksNear(x, z, r);
+Object.defineProperty(app, 'treesChanges', { get: () => scenery.trees.changes }); // counts up when trees come or go
 let lens = null; // the film's own lens, degrees; null: the mode's
 /**
  * A lens (degrees) and near plane (m) of the film's own, at once; null gives the mode's back, with `ease` over about half
@@ -443,13 +445,13 @@ app.setView = view => {
 };
 
 // ---- who walks in third person (viewer/avatar.js): loaded with the first walk, and kept as this device's choice ----
-let figure = null; // a promise of the module's character
+let figure = null, figureFails = 0; // a promise of the module's character
 app.walker = walkerOf((() => { try { return localStorage.getItem('campus-walker'); } catch { return null; } })());
 /** Walk as `id` from now on; without one, bring the character that is chosen. */
 app.wear = async id => {
   if (id) { app.walker = walkerOf(id); try { localStorage.setItem('campus-walker', app.walker); } catch { /* private mode */ } app.emit('walker', { id: app.walker }); }
   // a file that fails is asked for again with the next walk or choice, by the same avatar: the body that is there stays its own
-  figure ??= import('./viewer/avatar.js').then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; throw e; });
+  figure ??= (figureFails ? import(`./viewer/avatar.js?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
   try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
 };
 app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
@@ -484,14 +486,17 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.look.setPaint((manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
   // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
-  app.roomsReady = (async () => {
-    try { return params.get('interiors') === '0' ? parseRooms(null) : parseRooms(await (await fetch('./viewer/rooms.json')).json()); } catch { return parseRooms(null); }
-  })().then(r => (app.roomsLoaded = r)); // for closedDoor before places.json lets app.rooms be set
-  try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
-  app.rooms = await app.roomsReady;
-  app.roomPlaces = roomPlaces(app.rooms);
-  app.look.setInteriors(app.interiors = app.rooms.volumes);
-  app.emit('places');
+  // the page goes on without a list that does not come, and takes it when it is there
+  const wanted = () => app.manifest === manifest, none = parseRooms(null); let rooms = none, places = [], begun = false;
+  const show = () => {
+    if (!begun) return; const was = app.rooms.volumes; app.rooms = rooms;
+    app.look.setInteriors(app.interiors = [...rooms.volumes, ...(app.interiors ?? []).filter(v => !was.includes(v))]); // the small rooms that stand keep theirs
+    elsewhere.nameCampus(places.filter(p => app.world.tileAt(p.x, p.z)), roomPlaces(rooms));
+  };
+  app.roomsReady = (params.get('interiors') === '0' ? Promise.resolve() : bringOr(async () => parseRooms(await fetchJson('./viewer/rooms.json')), got => { rooms = app.roomsLoaded = got; show(); }, { wanted }))
+    .then(() => { if (wanted()) app.roomsLoaded = rooms; }); // for closedDoor before places.json lets app.rooms be set
+  await bringOr(async () => (await fetchJson('./viewer/places.json')).places, got => { places = got; show(); }, { wanted });
+  await app.roomsReady; if (wanted()) { begun = true; show(); }
 });
 app.on('scene:ready', () => {
   app.state.ready = true; setLimit();
@@ -684,12 +689,12 @@ const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
-const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
+const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => bring(n => (n ? import(`./viewer/finds.js?${n}`) : import('./viewer/finds.js'))).then(m => m.createFinds(app)).then(f => { app.finds = f; }).catch(e => console.warn(e))); });
 // cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; }).catch(e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
-let town = null;
-const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));
+let town = null, townFails = 0;
+const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
 /** Someone is about to go there: its code and the list of its files come (50 KB), no models. */
 app.expectBloomfield = () => { const asked = townCode(); asked.then(t => t.know().catch(() => {}), () => { town = null; }); }; // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
@@ -705,11 +710,12 @@ function travel(go) {
   app.travelling = true; trip = go().finally(() => { app.travelling = false; app.emit('travel'); }); return trip;
 }
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
-const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
-  app.trains = t; app.trainsLost = !t; app.emit('trains:there'); // Bloomfield can be on the screen before them
+const trainsLate = () => { if (!app.trains) app.trainsLost = true; }; // nothing waits for them; they can still come
+const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => bring(n => (n ? import(`./viewer/trains.js?${n}`) : import('./viewer/trains.js')), { failed: trainsLate }).then(m => m.createTrains(app, params, trainsLate)).then(t => {
+  app.trains = t; app.trainsLost = false; app.emit('trains:there'); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
-}, e => { app.trainsLost = true; console.warn(e); })); });
+  return bring(n => (n ? import(`./viewer/ride.js?${n}`) : import('./viewer/ride.js'))).then(m => m.createRide(app)).then(r => { app.ride = r; });
+}).catch(e => { trainsLate(); console.warn(e); })); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();

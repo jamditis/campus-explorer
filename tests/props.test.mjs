@@ -90,6 +90,20 @@ test('the kit leaves no lamp of its own behind: the lamps of the campus are as m
   all.visit(null); assert.equal(lit.at(-1).length, 0);
 });
 
+test('a kit that fails once holds nothing up and comes by itself: squares dressed before it get their props then', async t => {
+  const { Group, Mesh } = await import('three'), { createProps } = await import('../viewer/props.js'), on = new EventTarget(), was = ['fetch', 'addEventListener', 'removeEventListener', 'createImageBitmap', 'document'].map(k => [k, globalThis[k]]), { warn } = console;
+  t.after(() => { console.warn = warn; for (const [k, v] of was) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }); console.warn = () => {};
+  globalThis.addEventListener = (...a) => on.addEventListener(...a); globalThis.removeEventListener = (...a) => on.removeEventListener(...a);
+  globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} }); globalThis.document = Object.assign(new EventTarget(), { createElement: () => ({ getContext: () => ({ drawImage() {} }) }) });
+  let asked = 0; globalThis.fetch = async url => { if (/kit\.json/.test(url) && !asked++) throw new TypeError('lost'); return new Response(read(String(url).replace(/^\.\//, '').replace(/\?.*/, ''))); };
+  let told; const came = new Promise(go => { told = go; }), app = { on() {}, emit: told, invalidate() {}, world: {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { signals: { mesh: new Mesh(), set() {} }, decorateApart: async () => {}, forget() {} } };
+  const all = createProps(app), root = new Group(); root.userData.propList = { kinds: ['bench'], rows: [0, 10, 40, 7000, 0, 1, -1, 0, 0] };
+  await all.load(); all.dress(root); all.visit([root]); assert.equal(all.count, 0); assert.equal(all.missed(root), null, 'not yet');
+  on.dispatchEvent(new Event('online')); assert.equal(await came, 'kit'); assert.equal(asked, 2);
+  const own = all.missed(root); all.dress(own); all.visit([root, own]); assert.equal(all.count, 1); assert.ok(own.getObjectByName('prop_solids')); assert.equal(all.missed(root), null, 'once');
+  await all.load(); assert.equal(asked, 2, 'the next visit has it');
+});
+
 test('a walker\'s view of Bloomfield aims at the town, its heights counted from the ground', () => {
   for (const p of JSON.parse(read('tools/viewer-test/poses/bloomfield.json'))) if (p.mode === 'walk' && p.ground) assert.ok(p.camera[1] < 30 && p.target[1] < 30, `${p.name} looks at ${p.target[1]} m over the ground`);
 });

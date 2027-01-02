@@ -37,6 +37,7 @@ export function createAway(app, { trees, props }) {
     app.spawn = () => ({ ...spawn, face: spawn.lookAt });
     name(places, []);
     app.emit('ground', { fresh: true }); // the map is of this place now
+    equip();
     if (stand) { await stand(); return; }
     const { x, y, z, lookAt } = arrival; // the floor by its height: from above, a platform's roof is the ground
     await app.setMode('walk', { at: { x, y, z } });
@@ -44,6 +45,8 @@ export function createAway(app, { trees, props }) {
     app.player.pitch = Math.atan2(lookAt.y - y - 1.65, Math.hypot(lookAt.x - x, lookAt.z - z));
     app.player.refresh();
   }
+  /** What they know of the campus: at once, or when the visitor is back there. */
+  function nameCampus(places, rooms) { if (saved) Object.assign(saved, { places, rooms }); else name(places, rooms); }
   /** What the labels and the search know. */
   function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
   function take(root) {
@@ -54,7 +57,15 @@ export function createAway(app, { trees, props }) {
   function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
   /** One more root of the place that is shown; its trees, lamps and props stand with the next `plant()`, which several roots can share. */
   function add(root) { take(root); bare.push(root); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
-  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
+  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); equip(); }
+  /** The street kit came after squares that are shown: its props come in beside them. */
+  async function equip() {
+    const late = roots.map(root => [root, props.missed(root)]).filter(([, own]) => own); if (!late.length) return;
+    await props.ready();
+    for (const [root, own] of late) { await dress(own); if (roots.includes(root)) add(own); else dispose(own); }
+    plant();
+  }
+  app.on('kit', equip);
 
   /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
   function trim(root) { note(root); root.updateMatrixWorld(true); app.look.decorate(root); shareMaterials(root, materials); ground.add(root); freeze(root); roots.push(root); }
@@ -99,5 +110,5 @@ export function createAway(app, { trees, props }) {
     freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it
     root.removeFromParent();
   }
-  return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  return { props, dress, enter, add, plant, trim, leave, land, nameCampus, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

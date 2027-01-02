@@ -5,7 +5,7 @@
 // Only ImageBitmaps: a browser whose loader makes <img> elements keeps them, as it did.
 import { resolveUri } from './texshare.js';
 import { fitImage } from './fit.js';
-import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
+import { due, fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { blocksIn, wear } from './blocks.js';
 
 const PARALLEL = 4; // pictures that come back at once
@@ -78,6 +78,10 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       }
     }
   }
+  /** One that did not come back after a lost context: the page goes on with its stand-in and asks for it again when that is due. */
+  async function later(t) {
+    for (let fails = SETTLE_FAILS; sent.has(t); fails++) { await due(null, fails); if (sent.delete(t)) await back(t); }
+  }
 
   return {
     /** From now on the pictures of these files come as blocks: a map from the file of each to the other one. */
@@ -126,7 +130,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
     async restore() {
       const list = [...sent]; sent.clear();
       for (const t of from.keys()) if (!gone(t.image)) watch(t);
-      await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) await back(t); }));
+      await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) if (!await back(t)) later(t); }));
     },
     /**
      * Read the packed file of each of `textures`, one file after the other and each once, and keep it in the page (encoded, a picture is few bytes). Gives those that can now leave
