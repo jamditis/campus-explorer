@@ -11,7 +11,7 @@ import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
 import { STOPS } from './ride-math.js';
-import { ALONG, HOME, SCENES } from './ride-scenes.js';
+import { ALONG, ARRIVAL, HOME, SCENES } from './ride-scenes.js';
 import { createSmallRooms } from './smallrooms.js';
 import { bringSquares, createSquares, ROUND } from './town-squares.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
@@ -133,7 +133,7 @@ export function createBloomfield(app, { away }) {
         for (const square of squares.left) if (!square.wide) lay(square, lawn);
         app.trains?.visit(line); follow(squares, my);
       };
-      await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
+      await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand, beforeLanding: opens || stand ? null : () => film.arrive(ARRIVAL.bloomfield, 'Bloomfield', () => line.plan(line.service.timetables[0], {})) }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
@@ -171,7 +171,11 @@ export function createBloomfield(app, { away }) {
       film.hold(); if (!went) { await stay(); return; }
       rush = true; // the film is over, or the visitor has skipped it: what is left comes at once
       try { await Promise.all([ready, campus]); } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await stay(); return; }
-      film.hold(); home(stop); await (stop ? away.land(stop) : stand());
+      film.hold(); home(stop);
+      if (stop) {
+        await film.arrive(stop === STOPS.msu ? ARRIVAL.msu : ARRIVAL.heights, 'Montclair');
+        await away.land(stop);
+      } else await stand();
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
   }

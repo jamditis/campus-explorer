@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALONG, HOME, SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
+import { ALONG, ARRIVAL, HOME, SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
 import { lensFor } from '../viewer/shot-math.js';
 import { planTown } from '../viewer/town-trains.js';
 import { STOPS } from '../viewer/ride-math.js';
@@ -93,6 +93,24 @@ test('the shots that go with the train have it in front of them all the way, on 
       const way = q.map((v, k) => v - p[k]), d = Math.hypot(...way), u = way.map(v => v / d);
       if (last) assert.ok(Math.acos(Math.min(1, u[0] * last[0] + u[1] * last[1] + u[2] * last[2])) * 180 / Math.PI < 1.6, `${what}: it whips round`);
       last = u;
+    }
+  }
+});
+
+test('the train approaches each destination on its rails and stops in view', () => {
+  const town = parseTracks(read('bloomfield')), day = planTown(read('bloomfield-trains').timetables[0], town);
+  for (const shot of Object.values(ARRIVAL)) {
+    const local = shot.stop === 'bloomfield', timetable = local ? day : plan, route = (local ? town : tracks).routes[shot.route];
+    const run = sceneRun(timetable, shot), start = sceneAt(timetable, shot);
+    let distance = Infinity;
+    for (let t = 0; t <= shot.seconds; t += 0.5) {
+      const [train] = trainsOn([run], start + t), camera = scenePose(shot, t);
+      const left = Math.abs(train.s - run.stops.find(stop => stop.name === shot.stop).s);
+      assert.ok(left <= distance, shot.stop); distance = left;
+      for (const aspect of [0.46, 1.6]) {
+        assert.ok(cars.some(car => inPicture(camera, carPose(route, train.s, car, {}), car.length, aspect)), shot.stop);
+      }
+      if (t === shot.seconds) assert.equal(train.at, shot.stop);
     }
   }
 });
