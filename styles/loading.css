@@ -22,6 +22,10 @@ html.start .load-body{width:min(440px,calc(100vw - 2*var(--gap)));opacity:1;anim
 canvas.ride{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;pointer-events:none}
 canvas.ride.on{opacity:1}
 #load.lift canvas.ride.on{transition:none}
+/* over the train: where it goes, in the letters of the trip's film (.ride-fact) */
+#load:has(canvas.ride)::after{content:"Next stop: Montclair";position:absolute;inset:auto 0 calc(9vh + env(safe-area-inset-bottom));text-align:center;font-size:22px;font-weight:600;text-shadow:0 1px 3px #000,0 0 14px #000;pointer-events:none;opacity:0;transition:opacity .45s ease}
+html[data-chosen=bloomfield] #load::after{content:"Next stop: Bloomfield"}
+#load:has(canvas.ride.on):not(.open)::after{opacity:1}
 /* the train's doors open on the place itself, which the page draws behind this screen */
 #load.open{background:none}#load.open::before,#load.open>:not(.ride){display:none}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
