@@ -40,7 +40,7 @@ export function moteAt(i, t) {
 const text = v => typeof v === 'string' && v !== '';
 
 const link = v => /^https:\/\//.test(v.url);
-const good = c => ['id', 'room', 'number', 'place', 'year', 'title', 'what', 'of', 'text'].every(k => text(c?.[k])) && ['file', 'alt', 'title'].every(k => text(c.picture?.[k])) && ['author', 'license', 'changes'].every(k => c.picture[k] === undefined || text(c.picture[k])) && link(c.picture)
+const good = c => ['id', 'room', 'number', 'place', 'year', 'title', 'what', 'of', 'text'].every(k => text(c?.[k])) && ['file', 'alt', 'title'].every(k => text(c.picture?.[k])) && ['author', 'license'].every(k => c.picture[k] === undefined || text(c.picture[k])) && link(c.picture)
   && Array.isArray(c.facts) && c.facts.every(f => text(f?.[0]) && text(f[1])) && Array.isArray(c.sources) && c.sources.length > 0 && c.sources.every(s => text(s?.name) && link(s));
 
 /** The sets of cards.json, each with its cards, and each card with its kind as { name, icon }. A broken card, a second one of the same id and a set without cards are left out. */
@@ -77,7 +77,7 @@ export function finds(at, eye, look, front = null) {
   return !(front && x * front.x + y * front.y + z * front.z >= 0) && d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
 }
 /** What follows the title of a picture in its record. A picture without `author` or `license` has none to name. */
-export const creditOf = ({ author, license, changes }) => `${author ? ` by ${author}` : ''}.${[license && `${license}.`, changes].filter(Boolean).map(s => ` ${s}`).join('')}`;
+export const creditOf = ({ author, license }) => `${author ? ` by ${author}` : ''}.${license ? ` ${license}.` : ''}`;
 /** What a screen reader says of a card: its front, then its back. */
 export const wordsOf = c => [`${c.title}.`, c.what, ...c.facts.map(([label, value]) => `${label}: ${value}.`), c.text].join(' ');
 /** How large a card's name is, in its text size: a short one fills the line, a long one goes on two or three. */

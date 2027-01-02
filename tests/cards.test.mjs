@@ -82,7 +82,7 @@ test("each card of the list lies in a room that has a place for it", () => {
 });
 
 test('a picture names its author and its license; one alone has none to name', () => {
-  assert.equal(creditOf({ author: 'W', license: 'L', changes: 'C.' }), ' by W. L. C.'); assert.equal(creditOf({ author: 'W', license: 'L' }), ' by W. L.'); assert.equal(creditOf({ changes: 'C.' }), '. C.');
+  assert.equal(creditOf({ author: 'W', license: 'L' }), ' by W. L.'); assert.equal(creditOf({}), '.');
   assert.deepEqual(read('viewer/cards.json').cards.filter(c => !c.picture.author || !c.picture.license).map(c => c.id), ['joe-amditis'], 'README.md lists the exceptions');
 });
 
@@ -91,7 +91,7 @@ test('the type has every letter that the cards use, and the files are those of t
   for (const f of [text, display]) { const b = bytes(`fonts/${f.file}`); assert.equal(b.length, f.bytes); assert.equal(sha(b), f.sha256, f.file); }
   const lacks = (font, s) => [...s].filter(c => !font.letters.includes(c)).join('');
   for (const c of json.cards) {
-    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, p.title, p.author ?? '', p.license ?? '', p.changes ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
+    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, p.title, p.author ?? '', p.license ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
     assert.equal(lacks(text, words.join('')), '', c.id); assert.equal(lacks(display, c.title), '', c.id);
     const b = bytes(`cards/${p.file}`); assert.equal(sha(b), p.sha256, p.file); assert.ok(b.length < 200e3, `${p.file} ${b.length}`);
     for (const chunk of ['EXIF', 'XMP ', 'ICCP']) assert.ok(!b.subarray(0, 4096).includes(chunk) && !b.subarray(-4096).includes(chunk), `${p.file} holds ${chunk}`);
