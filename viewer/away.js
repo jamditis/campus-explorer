@@ -24,7 +24,7 @@ export function createAway(app, { trees, props }) {
     await turn(() => shareMaterials(root, materials));
   }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for Back to start and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land; `squares`: which of it is in (town-squares.js). */
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for the button of the place and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land; `squares`: which of it is in (town-squares.js). */
   async function enter({ id, bounds, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });

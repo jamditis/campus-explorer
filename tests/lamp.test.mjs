@@ -162,6 +162,15 @@ test('lampsUp: the lamps are on at sunset at full strength, and off by day', () 
   assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
 });
 
+test('lampsOf: the small glass of a lamp at a building is no street lamp, and a small part of a street lamp is no lamp of its own', () => {
+  const bar = (x, size) => ({ at: [x, 104, 0], size }), lens = own => lampsOf([{ name: 'SW_Hall_entrance', glass: 'SW_glass_lamp_lens', own }]);
+  const { glows, lights } = lens([bar(0, 0.6), bar(0.3, 0.2), bar(10, 0.27)]);
+  assert.deepEqual(glows.map(g => [g.kind.id, g.at[0]]), [['lens', 0], ['wall', 10]]);
+  assert.ok(lights.length === 2 && lights[1].k < 0.5 && lights[1].kind.h < 4 && glows[1].kind.size < 1);
+  for (const [name, size] of [['prop_lens', 0.2], ['SW_Montclair_Heights_lamps', 0.36]]) assert.equal(lampsOf([{ name, glass: 'lamp_lens', own: [bar(0, size)] }]).glows[0].kind.id, 'lens', `${name}: on a pole`);
+  assert.deepEqual(unpackLamps(packLamps({ glows, lights })), { glows, lights });
+});
+
 test('a small light in a soffit is no street lamp: it lights little and glows small', () => {
   const small = lampKind('SW_glass_lamp_downlight', 'SW_Sprague_Library_fittings_soffit_lights');
   assert.ok(small.strung && small.size < 0.5 && small.light <= 0.1 && small.light > 0);

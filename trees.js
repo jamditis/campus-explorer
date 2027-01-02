@@ -20,7 +20,7 @@ import { stillGroup } from './viewer/still.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
 
-const FAR = 2600; // no tree of the campus is drawn past this, m
+export const FAR = 2600; // no tree of the campus is drawn past this, m
 // a land-cover tree's card is sized so its crown is this many times its LiDAR crown's width, so a wood closes from the
 // air, and never taller than its LiDAR height (UNVERIFIED, by eye)
 const CROWN_FILL = 1.3;

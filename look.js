@@ -10,7 +10,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain, ASPHALT, SHEET } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
-import { crownLook } from './trees.js';
+import { crownLook, FAR as TREES_END } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
 import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
@@ -1039,7 +1039,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float caDist = length(vCaPos - cameraPosition);
           float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
           ${land ? `vec2 caPx = fwidth(vCaPos.xz), caTrees = treeOn * texture2D(treeMap, (vCaPos.xz - treeBox.xy) / treeBox.zw).rg; // nothing at its rim
-          caNear *= 1.0 - caTrees.g; // where the trees are drawn, none is painted` : ''}
+          caNear *= 1.0 - caTrees.g * (1.0 - smoothstep(${(0.8 * TREES_END).toFixed(1)}, ${TREES_END.toFixed(1)}, caDist)); // where the trees are drawn, none is painted; past their end they are painted again` : ''}
           ${land ? `
           {
             // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), brought to the lawns of the

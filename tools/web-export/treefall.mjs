@@ -1,4 +1,5 @@
-// Pure. How far the foot of a tree in the tile lists (viewer/trees-math.js treeRows) comes down when it hangs over the ground; trees_ground.mjs finds the ground.
+// Pure. How far the foot of a tree in the tile lists (viewer/trees-math.js treeRows) comes down when it hangs over the ground, and where a tree
+// goes that stands on a street, a lot, a curb or in water; trees_ground.mjs finds the ground.
 import { ROW } from '../../viewer/trees-math.js';
 import { ageOf, feetOf, habitOf } from '../../viewer/tree-grow-math.js';
 
@@ -43,6 +44,51 @@ export function rooted({ kinds, rows }, falls) {
     const o = i * ROW; out[o + 9] = mm(out[o + 9] - fall); for (const k of [11, 13]) out[o + k] = mm(out[o + k] + fall); // the foot; the height and the trunk's
     out[o + 12] = Math.max(out[o + 12], out[o + 11] / 2); // the ball that culls it
   });
+  return { kinds, rows: out };
+}
+
+/** Ground on which no tree stands, by how the name of its material begins: streets, lots and drives, curbs, water. */
+export const NO_TREE = /^SW_(asphalt|concrete_curb|water)/;
+/** Ground that a tree from there is moved to. */
+export const SOIL = /^(SW_(lawn|mulch)|Ground_ortho_grass)/;
+/** Metres that a tree is moved at the most, and between two places that are tried. */
+export const ASIDE = 6, STEP = 0.5;
+/** Metres that a tree that is moved keeps from every other trunk. */
+export const APART = 2;
+/** Metres over and under the foot within which the ground beside a tree is looked for. */
+const BESIDE = 3;
+
+/** The highest of `hits` ({ y, mat }: each surface at a point) up to `over` metres over a foot at height `foot`; undefined for none. */
+export const groundOf = (foot, hits, over = OVER) => hits.reduce((best, h) => (h.y <= foot + over && !(best?.y >= h.y) ? h : best), undefined);
+
+/** The places round [x, z] where soil is looked for: [x, z, i, j] of a grid, one step wider than a tree is moved. */
+export function aroundOf(x, z) {
+  const n = ASIDE / STEP + 1, out = [];
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) out.push([x + i * STEP, z + j * STEP, i, j]);
+  return out;
+}
+/**
+ * How far a tree with its foot at height `foot` goes to stand on soil, [dx, dy, dz], null when there is none within ASIDE. `at(i, j)`: the surfaces at
+ * a place of aroundOf's grid; `free(dx, dz)`: no other trunk is near. The four places beside it are soil too, so the trunk keeps off walks and curbs,
+ * and the lowest of them carries the foot. Soil under anything else, a floor, a roof or a bridge, does not count.
+ */
+export function asideOf(foot, at, free = () => true) {
+  const soil = (i, j) => { const hits = at(i, j), g = hits.some(h => h.y > foot + BESIDE) ? undefined : groundOf(foot, hits, BESIDE); return g && g.y > foot - BESIDE && SOIL.test(g.mat) ? g.y : NaN; };
+  const near = aroundOf(0, 0).map(([x, z, i, j]) => ({ x, z, i, j, d: Math.hypot(x, z) })).filter(p => p.d && p.d <= ASIDE).sort((a, b) => a.d - b.d);
+  for (const { x, z, i, j } of near) {
+    const low = Math.min(soil(i, j), soil(i - 1, j), soil(i + 1, j), soil(i, j - 1), soil(i, j + 1)); // NaN when one of them is no soil
+    if (!Number.isNaN(low) && free(x, z)) return [x, low - SUNK - foot, z];
+  }
+  return null;
+}
+/** The list with tree i moved by moves[i], [dx, dy, dz], left where it is (undefined) or taken out (null). A new list. */
+export function placed({ kinds, rows }, moves) {
+  const mm = v => Math.round(v * 1e3) / 1e3, out = [];
+  for (let i = 0; i * ROW < rows.length; i++) {
+    const row = rows.slice(i * ROW, i * ROW + ROW), m = moves[i]; if (m === null) continue;
+    if (m) for (let k = 0; k < 3; k++) { row[2 + k] = mm(row[2 + k] + m[k]); row[8 + k] = mm(row[8 + k] + m[k]); } // the crown's middle and the foot
+    out.push(...row);
+  }
   return { kinds, rows: out };
 }
 

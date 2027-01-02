@@ -10,7 +10,7 @@ const REST_MS = 500; // an eye that climbs through the fog rests after this long
 
 /**
  * @param app the shared app object; `trees` (trees.js) and `sky` (viewer/sky.js) follow the snow and the cloud.
- * `names`: the weathers the panel offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get
+ * `names`: the weathers the bar offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get
  * how often they failed, because a browser may remember a module that did not load for as long as the page lives.
  */
 export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `./precip.js?${failed}` : './precip.js'), sound = failed => import(failed ? `./weather-sound.js?${failed}` : './weather-sound.js') } = {}) {
