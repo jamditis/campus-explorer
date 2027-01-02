@@ -1,9 +1,8 @@
 """Houses of Spruce Street: the kit's houses from their looks (looks/2_0.json), with what a look
 cannot say, as it was seen in the street in 2025: the clipped tip of a front gable and the white
 lattice under its porch (TIP), clipped balls (BALLS), bushes at the left (BUSHES), a flower bed
-and cone evergreens (CONES), shutters beside the windows of a gable (LEAVES), glazed porches
-without any (GLAZED), a picket fence with all its bars and a drive (FENCE). UNVERIFIED: the sizes,
-the number and the places of all of it."""
+and cone evergreens (CONES), glazed porches without shutters (GLAZED), a picket fence with all its
+bars and a drive (FENCE). UNVERIFIED: the sizes, the number and the places of all of it."""
 
 import math
 from contextlib import contextmanager
@@ -22,8 +21,7 @@ from shapely.geometry import Point, Polygon
 TIP, CONES, BUSHES, BALLS = "1289150685", "1289150686", "1289150690", "1289150692"
 FENCE = "1289150687"
 GLAZED = {"1289150683", "1289150684"}
-LEAVES = {"1289150684": 0, "1289150688": 2}  # which of the parts has the gable
-IDS = {TIP, CONES, BUSHES, BALLS, FENCE} | GLAZED | set(LEAVES)
+IDS = {TIP, CONES, BUSHES, BALLS, FENCE} | GLAZED
 DRIVE = (-6.5, 17.0, 10.85, 13.1)  # in its house's frame: along the north side
 KNEE = 0.7  # the clip begins at this share of the way from the eaves to the ridge
 DARK, GREEN = looks.paint("#3a3935"), looks.paint("#43583a", "grass")
@@ -63,16 +61,6 @@ class Home(houses.House):
             if spec and spec.get("kind") == "enclosed":
                 self.mats = {k: v for k, v in self.mats.items() if k != "shutter"}
             yield
-
-
-def leaves(h, part):
-    """Shutters beside the window in the middle of a front gable, which the kit lays on the wall."""
-    p, (_, _, more) = h.solids[part], h.look["windows"]["front"]["attic"][0]
-    a, b = p.side(h.head)
-    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
-    z, half = h.low + min(p.z(*a), p.z(*b)) + more["sill"], more["w"] / 2 + 0.12
-    for s in (w.len / 2 - half - 0.42, w.len / 2 + half):
-        w.slab(s, s + 0.42, z - 0.05, z + more["h"] + 0.05, 0.05, "shutter")
 
 
 def before(h, at, out):
@@ -147,8 +135,6 @@ def build(m, p):
         with m.inferred():
             if b["id"] == TIP:
                 lattice(h)
-            if b["id"] in LEAVES:
-                leaves(h, LEAVES[b["id"]])
             h.fine = 2  # the bars of the fence show from the walk
             for q in fences:
                 fore.fence(h, q, h.head)

@@ -20,6 +20,33 @@ export function walkable({ ny, name = '', cat = '' }) {
 }
 
 /**
+ * What was built and is no land, by the exporter's names: the scripted builds except their ground (the foot of a wall sunk into
+ * the land is walkable from above), the far houses and the solid boxes of the props. Every other name counts as land.
+ */
+export const BUILT = /^(SW_(?!ground_)|far_houses|prop_solids)/;
+/**
+ * In a town only what is named here is land (tools/town/bloomfield's names): it has no ground under its buildings, so a roof
+ * or a wall taken for land would lift the view onto it. Where nothing named here lies, the town's net of heights tells.
+ */
+export const TOWN_LAND = /^BF_(city_lawn|SW_asphalt|drive_|walk_|sidewalk|far_(lawn|road|green)|herringbone_|lot_|bed_|paving_|paver_|slab_|track_ballast|freeway_|setts_|platform_(asphalt|concrete)|kerb|lane_|court_|yard_turf|lawn_|abutment_grass|forecourt_)/;
+/** Metres a point can be under a sheet of land and still count as over it: a second sheet can lie just below. */
+export const SUNK = 1;
+/** Two sheets of land closer than this have no room between them: one ground. A deck or a bridge stands higher. */
+export const LAYER = 3;
+
+/**
+ * The land under a point at height `y`, from the heights of the land sheets over one spot, highest first. The highest
+ * sheet that the point is over (SUNK under it still counts), else the lowest; sheets that lie close over that
+ * one are the same ground. null where there is no land.
+ */
+export function landIn(heights, y) {
+  let i = heights.findIndex(h => h <= y + SUNK);
+  if (i < 0) i = heights.length - 1;
+  while (i > 0 && heights[i - 1] - heights[i] < LAYER) i--;
+  return heights[i] ?? null;
+}
+
+/**
  * Height of the first walkable surface straight down from `top`, or null. `cast(top)` returns the first
  * surface below that height as { y, ny, name, cat } or null. Surfaces that are not walkable are passed
  * through: the next cast starts just under them. At most `tries` casts.

@@ -229,11 +229,17 @@ def skylight(h, q):
     t = lo + (hi - lo) * q.get("at", 0.5)
     p, sign = h.owner(s, t, 1), h.sign(s)
     edge, way, run = h.face_of(p, s), 1 if s in "sw" else -1, q.get("up", 1.8)
-    slope = (p.climb(run + 0.1) - p.climb(run)) / 0.1
+    flat = lambda e, r: (sign * e, edge + way * r) if s in "sn" else (edge + way * r, sign * e)  # noqa: E731
+    (x, y), d = flat(t, run + 0.05), 0.02  # the plane of the roof there, also over a gable's side
+    base, dx, dy = p.z(x, y), p.z(x + d, y) - p.z(x - d, y), p.z(x, y + d) - p.z(x, y - d)
+    dx, dy = dx / (2 * d), dy / (2 * d)
+    slope = way * (dy if s in "sn" else dx)
     far, half = run + q.get("high", 1.1) / math.hypot(1, slope), q.get("wide", 0.75) / 2
-    spot = lambda e, r, z: (*((sign * e, edge + way * r) if s in "sn"  # noqa: E731
-                              else (edge + way * r, sign * e)), p.low + p.climb(run)
-                            + slope * (r - run) + z)  # fmt: skip
+
+    def spot(e, r, z):
+        u, v = flat(e, r)
+        return u, v, base + dx * (u - x) + dy * (v - y) + z
+
     ring = [(t - half, run), (t + half, run), (t + half, far), (t - half, far)]
     top = [spot(e, r, 0.1) for e, r in ring]
     facing(h, top, h.mats["frame"], (0, 0), 1)
@@ -258,7 +264,7 @@ def stack(q, name, on, low, levels, top, detail):
     w, s = spot
     c, wall = w.at(s, 0, -q.get("back", 3.0))[:2], material(*q.get("wall", ("brick", "#7f4a3c")))
     half, z = (q.get("wide", 0.9) / 2, q.get("deep", 0.6) / 2), top + q.get("high", 1.5)
-    w.m.box(c, w.u, half, top - 0.6, z, wall)
+    w.m.box(c, w.u, half, top - 1.6, z, wall)  # the roof lies under the parapet
     if detail < 2 or half[0] > 1:  # a stair box has no courses and no pots
         return
     n = q.get("pots", 0)
@@ -282,6 +288,4 @@ def flue(q, name, on, low, levels, top, detail):
     foot, head = low + q.get("from", 0.6), low + q["to"] if "to" in q else top + 1.4
     w.m.box(c, w.u, (half, half), foot, head, mat, bottom=True)
     w.m.box(c, w.u, (half + 0.06, half + 0.06), head, head + 0.1, mat, bottom=True)
-    w.slab(
-        s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim"
-    )  # its elbow
+    w.slab(s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim")  # its elbow

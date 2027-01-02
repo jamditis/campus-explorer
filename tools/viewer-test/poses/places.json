@@ -1,0 +1,4 @@
+[
+ {"name": "place-montclair", "note": "University Hall from the quad", "mode": "walk", "ground": [-132, -195], "camera": [-132, 1.65, -195], "target": [-137, 15, -267], "time": "2026-12-22T13:00:00-05:00", "quality": "high", "params": {"season": "1"}},
+ {"name": "place-bloomfield", "note": "the tower at Six Points, from the south", "mode": "walk", "ground": [-24, 7390], "camera": [-24, 1.65, 7390], "target": [-20, 16, 7350], "time": "2026-12-22T14:20:00-05:00", "quality": "high", "params": {"season": "1"}, "away": "bloomfield"}
+]

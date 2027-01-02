@@ -11,6 +11,7 @@ from pathlib import Path
 
 import build as kit
 import fronts
+import houseparts
 import looks
 import sides
 from facade import Wall
@@ -19,6 +20,7 @@ from shapely.geometry.polygon import orient
 
 COURT, GRILL = "786603390", "1084096935"
 IDS = (COURT, GRILL)
+SEEN = []  # the walls of the court house with their windows, for the paint on one of them
 GREEN, IRON = looks.paint("#4b5d38", "grass"), looks.paint("#26282a", "metal")
 
 
@@ -40,6 +42,7 @@ def instead(module, name, more):
 
 def corners(w, a, b, c, d, arch, kind, *_):
     """A stone at each corner of a window."""
+    SEEN.append((w, (a, b, c, d)))
     if kind in sides.DOORS:
         return
     for s0, s1 in ((a - 0.3, a), (b, b + 0.3)):
@@ -92,7 +95,22 @@ def stand(w, p, s, out, half, high, mat, foot=0.0):
     w.m.box(c, (e[0] - c[0], e[1] - c[1]), half, z + foot - (0.2 if not foot else 0), z + high, mat)
 
 
+def painted(b):
+    """The pale paint on the front half of the wall to the east (seen in the street, 2026)."""
+    pale, east = looks.paint("#e6d9d1"), max(w.at(0, 0)[0] for w, _ in SEEN)
+    for w in {(w.at(0, 0), w.at(w.len, 0)): w for w, _ in SEEN}.values():
+        (x0, y0), (x1, y1) = w.at(0, 0)[:2], w.at(w.len, 0)[:2]
+        if w.len < 8 or max(x0, x1) < east - 1.5 or abs(y1 - y0) < 3 * abs(x1 - x0) or y1 < y0:
+            continue
+        w.mats = w.mats | {"pale": pale}
+        holes = {q for v, q in SEEN if v.at(0, 0)[:2] == (x0, y0)}
+        holes = [(a - 0.32, b1 + 0.32, c - 0.16, d + 0.34) for a, b1, c, d in holes]
+        houseparts.coat(w, 0.0, w.len / 2, b["low"] + 1.6, b["body"][0][1] - 1.1, holes, "pale")
+    SEEN.clear()
+
+
 def court(m, p, ring, b, known, mats):
+    painted(b)
     back = wall(m, ring, mats, 272.4, -106.1)
     for k in range(8):  # up to the door over the half basement
         back.slab(back.len / 2 - 1.3, back.len / 2 + 1.3, b["low"] - 0.3, b["low"] + 1.5 - 0.19 * k,
@@ -110,7 +128,7 @@ def court(m, p, ring, b, known, mats):
 
 def grill(m, p, ring, b, known, mats):
     tile = looks.paint("#b0603c")
-    for (x, y), free in (((-108.9, -106.4), (0.33, 0.67)), ((-95.9, -98.6), (2, 2))):
+    for (x, y), free in (((-108.9, -106.4), (2, 2)), ((-95.9, -98.6), (2, 2))):
         w = wall(m, ring, mats, x, y)
         n = round((w.len - 2.4) / 1.5)
         for k in range(n + 1):

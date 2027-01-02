@@ -93,3 +93,10 @@ def build(m, p):
         w = Wall(m, home.xy(*a), home.xy(*b), home.mats)
         z = home.low + home.base
         w.slab(0, w.len, z - 0.22, z, 0.06, "sill")
+        if s == "w":  # six small windows of the basement in a light band
+            w.slab(0, w.len, z - 1.05, z - 0.95, 0.05, "sill")
+            for k in range(6):
+                at = w.len * (0.09 + 0.86 * k / 5)
+                if abs(at / w.len - 0.62) > 0.08:  # the stair stands before the door
+                    w.slab(at - 0.52, at + 0.52, z - 0.98, z - 0.22, 0.04, "sill")
+                    w.flat(at - 0.4, at + 0.4, z - 0.9, z - 0.3, "glass", 0.045)

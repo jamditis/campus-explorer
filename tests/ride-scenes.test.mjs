@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ALONG, HOME, SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
+import { lensFor } from '../viewer/shot-math.js';
 import { planTown } from '../viewer/town-trains.js';
 import { STOPS } from '../viewer/ride-math.js';
 import { parseTracks, planDay, trainsOn, consist, carPose, pointAt } from '../viewer/trains-math.js';
@@ -31,10 +32,30 @@ test('each stop has a train that leaves on the track that its scene names', () =
   });
 });
 
-test('the train stands at first and is away at the end', () => {
+/** Whether any part of a car is in a picture `aspect` wide for one high, seen with `cam` (the wider of the two lenses of lensFor). */
+function inPicture(cam, c, length, aspect) {
+  const to = v => v.map(x => x / Math.hypot(...v)), fwd = to(cam.target.map((v, i) => v - cam.position[i])), wide = Math.atan(Math.tan(lensFor(cam.fov, aspect) * Math.PI / 360) * aspect);
+  for (let m = -length / 2; m <= length / 2; m += 1) {
+    const x = c.x + Math.sin(c.yaw) * m - cam.position[0], z = c.z + Math.cos(c.yaw) * m - cam.position[2];
+    if (x * fwd[0] + z * fwd[2] > 0 && Math.acos((x * fwd[0] + z * fwd[2]) / Math.hypot(x, z) / Math.hypot(fwd[0], fwd[2])) < wide) return true;
+  }
+  return false;
+}
+
+test('the first shot begins with the train rolling past, and ends when it has left the picture', () => {
   each((shots, name) => {
-    const first = look(shots[0], 0), start = look(shots.at(-1), 0), end = look(shots.at(-1), shots.at(-1).seconds), far = f => Math.max(...f.cars.map(c => away(c, f.cam.position)));
-    assert.equal(first.train.speed, 0, name); assert.ok(end.train.speed > 8, `${name}: ${end.train.speed} m/s`);
+    for (const [aspect, shot] of [[16 / 9, shots[0]], [390 / 844, { ...shots[0], ...shots[0].tall }]]) {
+      const seen = t => { const f = look(shot, t); return { ...f, in: f.cars.some((c, i) => inPicture(f.cam, c, cars[i].length, aspect)) }; }, first = seen(0), end = seen(shot.seconds);
+      assert.ok(first.in && first.train.speed > 5, `${name}: ${first.train.speed} m/s at first`); assert.equal(end.in, false, `${name}: the train is still there at ${aspect.toFixed(2)}`);
+      assert.ok(seen(shot.seconds - 2.5).in, `${name}: the picture is empty for long`);
+    }
+  });
+});
+
+test('the last shot of a station has the train going off into the distance', () => {
+  each((shots, name) => {
+    const last = shots.at(-1), start = look(last, 0), end = look(last, last.seconds), far = f => Math.max(...f.cars.map(c => away(c, f.cam.position)));
+    assert.ok(last.t >= shots[0].t + shots[0].seconds, `${name}: it goes back in time`); assert.ok(end.train.speed > 8, `${name}: ${end.train.speed} m/s`);
     assert.ok(far(end) > far(start) + 40, `${name}: it goes off into the distance`);
   });
 });
@@ -63,7 +84,7 @@ test('the camera of a scene is never in the train, looks at it, and moves gently
 
 test('the shots that go with the train have it in front of them all the way, on the campus and in Bloomfield, and move without a jerk', () => {
   const town = parseTracks(read('bloomfield')), day = planTown(read('bloomfield-trains').timetables[0], town);
-  for (const [name, shots, routes, trains] of [['campus', ALONG.campus, tracks.routes, plan], ['town', [...HOME, ...ALONG.town], town.routes, day]]) for (const [i, s] of shots.entries()) {
+  for (const [name, shots, routes, trains] of [['campus', ALONG.campus, tracks.routes, plan], ['town', [...HOME, ...ALONG.town], town.routes, day]]) for (const [i, s] of [...shots, ...shots.filter(s => s.tall).map(s => ({ ...s, ...s.tall }))].entries()) {
     let last = null;
     for (let t = 0; t <= s.seconds; t += 0.1) {
       const on = trainsOn(trains, sceneAt(trains, s) + t), what = `${name} ${i} at ${t.toFixed(1)} s`; assert.equal(on.length, 1, `${what}: ${on.length} trains`);

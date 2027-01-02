@@ -10,7 +10,7 @@ import math
 import forms
 import letters
 import looks
-from cuttings import deck_heights
+from cuttings import deck_heights, lowered
 from frame import Frame, between
 from openings import Face, arch, pane, plate, slope
 from shapely.geometry import LineString, Polygon, box
@@ -21,7 +21,6 @@ from streetlines import areas, cut, rings
 _K = math.hypot(0.605, 0.796)
 ORIGIN, TURN = (-590.0, 415.0), (0.605 / _K, -0.796 / _K)
 OWN = {"s-590_430", "s-569_410", "s-574_375"}  # the scan's roofs of stairs, ramps and platforms
-MIDDLE = [(-300, -1.9), (0, -1.9), (35, -3.0), (300, -3.2)]  # between the two tracks
 BACK = -10.4
 WEST, EAST = (-52.0, 60.0), (-57.0, 60.0)
 RISE = 0.45  # the platform over the bed
@@ -126,7 +125,7 @@ def platform(way):
     """The outline of a platform (s, v), 3.5 m from the middle of the tracks to its edge."""
     s0, s1 = WEST if way < 0 else EAST
     at = [s0 + (s1 - s0) * i / 16 for i in range(17)]
-    edge = [(s, between(MIDDLE, s) + 3.5 * way) for s in at]
+    edge = [(s, middle(s) + 3.5 * way) for s in at]
     if way > 0:
         return Polygon([*edge, (s1, 5.5), (s0, 5.5)]).buffer(0)
     # beside the house the cutting is wider, up to the wall under it
@@ -134,6 +133,13 @@ def platform(way):
     wall = [f.back(*h.xy(*q)) for q in ((8.6, 6.3), (4.0, 6.1), (4.0, 5.62), (-6.9, 5.62))]
     ring = [*edge, (s1, BACK), (-4.0, BACK), *wall, (-25.0, -14.6), (-30.0, BACK), (s0, BACK)]
     return Polygon(ring).buffer(0)
+
+
+def trackbed():
+    """The bed from platform to platform, a little under both their edges."""
+    s0, s1 = EAST[0], WEST[1]
+    at = [s0 + (s1 - s0) * i / 16 for i in range(17)]
+    return Polygon([(s, middle(s) - 3.7) for s in at] + [(s, middle(s) + 3.7) for s in at[::-1]])
 
 
 def well():
@@ -146,7 +152,8 @@ def raised():
     """Where a platform is the ground; under the bridge the street is."""
     f, bridge = frame(), street()
     bed = box(EAST[0], -5.4, WEST[1], 5.4)  # and the strip between it and the track
-    out = unary_union([q.difference(bridge) for q in (platform(-1), platform(1), bed)] + [well()])
+    parts = (platform(-1), platform(1), bed, trackbed())
+    out = unary_union([q.difference(bridge) for q in parts] + [well()])
     return unary_union([Polygon([f.xy(*q) for q in g.exterior.coords]).buffer(0)
                         for g in getattr(out, "geoms", [out])])  # fmt: skip
 
@@ -176,7 +183,8 @@ def mend(d):
     ends = ((side(v, east), v) for v, east in ((-10.9, 0), (-10.9, 1), (5.9, 1), (5.9, 0)))
     bed = d["decks"]["rail"]
     whole = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in bed["area"]]
-                        + [Polygon([f.xy(*q) for q in ends])])  # fmt: skip
+                        + [Polygon([f.xy(*q) for q in ring])
+                           for ring in (ends, trackbed().exterior.coords)])  # fmt: skip
     bed["area"] = [rings(g) for g in areas(whole)]
 
 
@@ -201,15 +209,11 @@ def plant(p):
     return n
 
 
-def track(x, y):
-    """The map's tracks lie up to 2.5 m beside the scan's at the platforms."""
-    f = frame()
-    s, v = f.back(x, y)
-    k = max(0.0, 1 - max(0.0, abs(s - 3) - 66) / 60)
-    if k == 0 or abs(v) > 9:
-        return x, y
-    mid = between(MIDDLE, s)
-    return f.xy(s, v + k * (mid + (2.0 if v > 0 else -2.0) - v))
+def middle(s):
+    """Between the two tracks, from the scan: 1.9 m before the frame's line in the south and 3.0 m
+    in the north, with one soft bend between them."""
+    t = min(1.0, max(0.0, (s + 15) / 65))
+    return -1.9 - 1.15 * t * t * (3 - 2 * t)
 
 
 def level(x, y, z):
@@ -227,10 +231,15 @@ def level(x, y, z):
     return max(z, 58.3 - 0.047 * max(0.0, v) - 1.3 * away) if v > -30 else z
 
 
+def floors(f, p):
+    """The height of the platforms at a place along the tracks."""
+    bed = deck_heights(lowered(p.d["decks"]["rail"]["z"])[0])
+    return lambda s, v: bed(*f.xy(s, middle(s))) + RISE
+
+
 def build(m, p):
     f, h = frame(m), askew(m)
-    bed = deck_heights(p.d["decks"]["rail"]["z"])
-    floor = lambda s, v: bed(*f.xy(s, between(MIDDLE, s))) + RISE  # noqa: E731
+    floor = floors(f, p)
     platforms(f, p, floor)
     bridge(f)
     house(h)
@@ -273,7 +282,7 @@ def platforms(f, p, floor):
         shape = platform(way)
         if way < 0:
             shape = shape.difference(turned((9.0, 13.0, 2.0, 9.0)).buffer(-0.01))
-        inner = [(s, between(MIDDLE, s) + 4.15 * way) for s in range(90, -91, -10)]
+        inner = [(s, middle(s) + 4.15 * way) for s in range(90, -91, -10)]
         far = -30 if way < 0 else 30
         line = shape.difference(Polygon([(-90, far), (90, far), *inner]).buffer(0))
         for s0 in range(-60, 75, 7):  # a square of the map takes what lies in it
@@ -284,7 +293,7 @@ def platforms(f, p, floor):
         ring = list(whole.exterior.coords)
         if not whole.exterior.is_ccw:
             ring.reverse()
-        track_ = lambda q, way=way: abs(q[1] - between(MIDDLE, q[0]) - 3.5 * way) < 0.3  # noqa: E731
+        track_ = lambda q, way=way: abs(q[1] - middle(q[0]) - 3.5 * way) < 0.3  # noqa: E731
         for a, b in zip(ring, ring[1:], strict=False):
             n = max(1, math.ceil(math.dist(a, b) / 5))
             at = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
@@ -344,7 +353,7 @@ def before_house(f, floor):
     for way in (-1, 1):
         for s in range(-57, 60, 9):
             q = [(s, 2.0), (s + 9, 2.0), (s + 9, 3.52), (s, 3.52)]
-            q = [(a, between(MIDDLE, a) + v * way, floor(a, 0) - RISE - 0.04) for a, v in q]
+            q = [(a, middle(a) + v * way, floor(a, 0) - RISE - 0.04) for a, v in q]
             f.face(BALLAST, *(q if way > 0 else q[::-1]))
 
 
@@ -928,9 +937,7 @@ def between_tracks(f, floor):
     foot = lambda s, v: floor(s, 0) - RISE  # noqa: E731
     at = [-74, -54, -27, 0, 31, 62]
     for a, b in zip(at, at[1:], strict=False):
-        rail(
-            f, (a, between(MIDDLE, a)), (b, between(MIDDLE, b)), foot, FENCE, 1.4, 2.45, 0.16, 0.24
-        )
+        rail(f, (a, middle(a)), (b, middle(b)), foot, FENCE, 1.4, 2.45, 0.16, 0.24)
 
 
 def flight(f, along, a, b, side_, za, zb, mat=PAVED, thick=0.45):
@@ -1247,7 +1254,7 @@ def ties(f, p):
     the other station only)."""
     z = deck_heights(p.d["decks"]["rail"]["z"])
     for line in p.d["rails"]:
-        way = LineString([track(*q) for q in LineString(line).segmentize(5.0).coords])
+        way = LineString(line)
         for i in range(int(way.length / 0.61)):
             a, b = way.interpolate(i * 0.61), way.interpolate(i * 0.61 + 0.3)
             s, v = f.back(a.x, a.y)

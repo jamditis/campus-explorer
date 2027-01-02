@@ -45,8 +45,7 @@ test('nothing goes to the GPU while the same plants draw', () => {
   const o = plant(xs), sent = [], plants = createPlants(THREE, fn => fn(), (a, n) => sent.push([a, n])), left = { intersectsSphere: s => s.center.x - s.radius < 80 };
   plants.add([o]); plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(sent.map(([, n]) => n), [1, 2, 1]); sent.length = 0;
   plants.update(new THREE.Vector3(1, 0, 0), everywhere); assert.equal(sent.length, 0);
-  plants.update(new THREE.Vector3(), left); assert.deepEqual(sent.map(([, n]) => n), [1], 'one version changed'); assert.deepEqual(drawn(o), [1, 1, 0]); sent.length = 0;
-  plants.showAll(); assert.deepEqual(sent.map(([, n]) => n), [5]); plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(drawn(o), [1, 2, 1]);
+  plants.update(new THREE.Vector3(), left); assert.deepEqual(sent.map(([, n]) => n), [1], 'one version changed'); assert.deepEqual(drawn(o), [1, 1, 0]);
 });
 
 test('until the lighter versions are made every plant in view draws whole', () => {
@@ -54,15 +53,6 @@ test('until the lighter versions are made every plant in view draws whole', () =
   plants.add([o]); plants.update(new THREE.Vector3(), everywhere);
   assert.deepEqual(drawn(o), [4]);
   work.forEach(fn => fn()); plants.update(new THREE.Vector3(), everywhere);
-  assert.deepEqual(drawn(o), [1, 2, 1]);
-});
-
-test('another camera gets every plant whole, and the next pick undoes it', () => {
-  const o = plant(xs), plants = createPlants(THREE);
-  plants.add([o]); plants.update(new THREE.Vector3(), everywhere); plants.showAll();
-  assert.deepEqual(drawn(o), [5, 0, 0]);
-  assert.deepEqual(Array.from({ length: 5 }, (_, i) => o.instanceMatrix.array[i * 16 + 12]), xs);
-  plants.update(new THREE.Vector3(), everywhere);
   assert.deepEqual(drawn(o), [1, 2, 1]);
 });
 

@@ -67,6 +67,10 @@ and of the far houses:
   camouflage. From afar the map is as it was. `LAND_LIFT` brings the map to the photographs: a sunlit lawn is about a
   seventh as light as the white walls beside it, near and far. The map's water has a lift of its own (`WATER_LIFT`, UNVERIFIED,
   set by eye).
+  Bloomfield lies outside the map: its lawns are `LAWN_TONE`, the map's open land as it is drawn near the camera. Near the camera soft patches some
+  8 m wide lie on them, lush to sun-dried, and on medium and high clover and thin places a metre or two wide
+  (`wrLawn`, `viewer/wear-math.js`; UNVERIFIED, set by eye). They come from noise by position, read no picture and are gone by 600 m.
+  The canopy map is read only past 150 m, where its crowns show, or while leaves lie on the ground.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -95,7 +99,7 @@ and of the far houses:
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
 - It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
-  the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`SPEC` in `look.js`: grass
+  the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`spec` in `viewer/surfaces.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn
   and no cream glare on paving. The far 3DEP ground keeps the lawn's share, applied once; water keeps all of its. No extra
   draw: one texture lookup for the canopy, one for the land cover (`farcover.webp` on the far 3DEP ground,

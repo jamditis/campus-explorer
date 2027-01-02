@@ -29,8 +29,8 @@ export function beaconGlow({ scene, map, dress }) {
   };
   material.customProgramCacheKey = () => 'beacons';
   const points = new THREE.Points(new THREE.BufferGeometry(), material); points.name = 'beacon_glow'; points.visible = false; scene.add(points);
-  let count = 0, strength = 0, shown = true, moving = [];
-  const _v = new THREE.Vector3(), see = () => { points.visible = shown && count > 0 && strength > 0.02; };
+  let count = 0, strength = 0, moving = [];
+  const _v = new THREE.Vector3(), see = () => { points.visible = count > 0 && strength > 0.02; };
   return {
     /** Every lamp there is: [x, y, z] each. */
     set(places) {
@@ -43,8 +43,6 @@ export function beaconGlow({ scene, map, dress }) {
     light(k) { strength = material.opacity = k; see(); },
     /** The light of the flashing ones, 0 to 1. True when that changed. */
     beat(v) { if (v === beat.value) return false; beat.value = v; return true; },
-    /** Hide them for a picture (the minimap) and show them again. */
-    show(on) { shown = on; see(); },
     get on() { return count > 0 && strength > 0.02; },
     get now() { return beat.value; },
     /** True when a flashing one is on the screen or its glow reaches in (it may stand behind a building). */
@@ -52,17 +50,12 @@ export function beaconGlow({ scene, map, dress }) {
   };
 }
 
-const REST_S = 120, REST_LITE_S = 45; // a still view with nobody at it needs no frames: as the clouds (weather-math.js drawRate)
-
 /** The clock of the flashing lamps. @param app the shared app object (docs/VIEWER.md) */
 export function createBeacons(app) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'); let owed = false;
-  /** Steady: reduced motion, a low battery, a still whose weather is held, or nobody there. */
-  const rests = () => calm.matches || app.batteryLow
-    || (app.sinceInput() > (app.world.profile === 'lite' ? REST_LITE_S : REST_S) && app.view.owner !== 'film' && app.view.owner !== 'tour');
+  let owed = false;
   app.on('frame', ({ time }) => {
     const lamps = app.look.beacons; if (!lamps.on) { owed = false; return; }
-    const t = rests() ? null : app.weather.clock(time);
+    const t = app.rests() ? null : app.weather.clock(time); // steady at rest, and in a still whose weather is held
     if (lamps.beat(t === null ? 1 : flashAt(t))) owed = true;
     if (owed && (!lamps.inView(app.camera) || app.redraw())) owed = false; // out of view: the move that brings them back draws them
   });

@@ -1370,6 +1370,23 @@
    "windows.left",
    "windows.right",
    "windows.back"
+  ],
+  "fences": [
+   {
+    "kind": "chain",
+    "side": "front",
+    "out": 5.0,
+    "high": 2.0,
+    "from": 0,
+    "to": 1.0,
+    "color": "#9ea3a6",
+    "gaps": [
+     [
+      0.6,
+      3.0
+     ]
+    ]
+   }
   ]
  },
  "s-213_-69": {
@@ -1490,7 +1507,8 @@
   ],
   "unverified": [
    "windows"
-  ]
+  ],
+  "base_high": -0.05
  },
  "s-300_-48": {
   "dormers": [],
@@ -1541,7 +1559,7 @@
     "steps": false,
     "colors": {
      "roof": "#85888a",
-     "trim": "#a9683c"
+     "trim": "#f0f0ec"
     },
     "at": 0.34
    }
@@ -1703,7 +1721,8 @@
   "unverified": [
    "windows.left",
    "windows.back"
-  ]
+  ],
+  "base_high": 0.12
  },
  "s-279_-25": {
   "dormers": [],
@@ -2180,7 +2199,8 @@
       "concrete",
       "#4b4f53"
      ]
-    }
+    },
+    "flight": 1.4
    },
    {
     "kind": "enclosed",
@@ -2202,7 +2222,8 @@
    "windows.left",
    "windows.right",
    "windows.back"
-  ]
+  ],
+  "rail": "#26282a"
  },
  "s-287_-11": {
   "src": [
@@ -2306,9 +2327,9 @@
     "1": [
      [
       0.27,
-      "triple",
+      "flanked",
       {
-       "w": 2.3,
+       "w": 2.4,
        "shutters": false
       }
      ],
@@ -2316,7 +2337,8 @@
       0.72,
       "door",
       {
-       "light": 0.9
+       "light": 0.9,
+       "sides": true
       }
      ]
     ],
@@ -2347,7 +2369,8 @@
       "boards",
       "#a58d76"
      ]
-    }
+    },
+    "flight": 1.5
    }
   ],
   "frame": "#f3efe2",
@@ -2495,14 +2518,14 @@
     "frame": "#1f2123"
    },
    {
-    "from": 0.4,
-    "to": 0.585,
+    "from": 0.385,
+    "to": 0.6,
     "doors": [
      0.5
     ],
     "sill": 0.2,
     "head": 3.4,
-    "pane": 2.4,
+    "pane": 2.0,
     "frame": "#1f2123"
    }
   ],
@@ -2534,10 +2557,17 @@
       }
      ],
      [
-      0.49,
+      0.445,
       "pair",
       {
-       "w": 2.2
+       "w": 1.9
+      }
+     ],
+     [
+      0.535,
+      "pair",
+      {
+       "w": 1.9
       }
      ],
      [
@@ -2958,15 +2988,15 @@
    ],
    "right": [
     "brick",
-    "#8f5140"
+    "#a8714f"
    ],
    "left": [
     "brick",
-    "#8f5140"
+    "#a8714f"
    ],
    "back": [
     "brick",
-    "#8f5140"
+    "#a8714f"
    ]
   },
   "frame": "#eeece4",
@@ -3010,7 +3040,7 @@
   "trim": "#232426",
   "frame": "#8a3436",
   "door": "#8c3033",
-  "garage": "#b3b6b6",
+  "garage": "#9a9d9e",
   "roof": "#aeb2b3",
   "heads": "none",
   "sill": "#7a3a3a",
@@ -3043,11 +3073,13 @@
       }
      ],
      [
-      0.52,
+      0.47,
       "garage",
       {
-       "w": 3.0,
-       "h": 3.1
+       "w": 1.5,
+       "h": 2.6,
+       "panels": 0,
+       "surround": "#8a3436"
       }
      ],
      [
@@ -3369,7 +3401,7 @@
   "front": "ne",
   "wall": [
    "brick",
-   "#c3c6c6"
+   "#a9adae"
   ],
   "trim": "#f1f1ed",
   "frame": "#7c2a2c",
@@ -3513,7 +3545,7 @@
   "front": "sw",
   "wall": [
    "siding",
-   "#e9eadd"
+   "#eee6c8"
   ],
   "trim": "#eff0ec",
   "door": "#dfe0d8",
@@ -3528,7 +3560,7 @@
    [
     12.6,
     5.6,
-    8.6
+    7.9
    ],
    [
     7.8,
@@ -3600,6 +3632,10 @@
      "base": [
       "concrete",
       "#9a9c9a"
+     ],
+     "steps": [
+      "boards",
+      "#6b4a38"
      ]
     }
    },
@@ -3678,11 +3714,19 @@
     "attic": [
      [
       0.25,
-      "small"
+      "small",
+      {
+       "h": 0.6,
+       "sill": 0.35
+      }
      ],
      [
       0.8,
-      "small"
+      "small",
+      {
+       "h": 0.6,
+       "sill": 0.3
+      }
      ]
     ]
    },
@@ -3753,7 +3797,7 @@
   "base_high": 1.1,
   "base": [
    "siding",
-   "#e9eadd"
+   "#eee6c8"
   ],
   "storeys": 2,
   "returns": true,
@@ -3945,7 +3989,7 @@
    [
     9,
     3.6,
-    10.6
+    9.4
    ]
   ],
   "returns": true,
@@ -4041,6 +4085,10 @@
    "windows.right",
    "windows.back",
    "base"
+  ],
+  "chimney": [
+   "stucco",
+   "#c9c8c3"
   ]
  },
  "1126027206": {
@@ -4086,7 +4134,7 @@
    "#e3e5e2"
   ],
   "trim": "#efeee9",
-  "roof": "#94897b",
+  "roof": "#5a5650",
   "panes": [
    1,
    1,
@@ -4323,6 +4371,7 @@
   "src": [
    "seen in the street, view of 2018",
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": -0.02
  }
 }

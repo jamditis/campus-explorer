@@ -2,7 +2,7 @@
 
 Model metres: x east, y north, z up (NAVD88). The file is y up, with z = -y, as every tile of the
 viewer. A material is (category, name, colour): the category (`cat` in the extras) tells the
-viewer which texture to draw (look.js CATS), so the file holds no pictures and no texture
+viewer which texture to draw (viewer/surfaces.js), so the file holds no pictures and no texture
 coordinates. Materials whose name starts with a kind of SHARED are one material in the file, with
 the colour on the points: a city of a hundred wall colours is then a few draws for each cell. The
 street is one of them: its lines and crossings are paint in the asphalt itself (AGENTS.md rule 7).
@@ -233,6 +233,61 @@ def triangles(pts, n):
         out.append((i, j, k))
         left.pop(at)
     return [*out, tuple(left)]
+
+
+def gather(m, least=6.0):
+    """Puts the parts of a kind of wall, trim or roof with less than `least` square metres in a
+    square in that square's painted stone, when its box holds them: one draw less, in their own
+    colour. Returns how many draws that saves."""
+    groups, boxes = {}, {}
+    for key, (_, _, idx) in m.parts.items():
+        cat, kind = key[0][0], key[0][1].split("_")[0]
+        if idx and cat not in ("", "grass", "leaf") and kind in ("wall", "trim", "roof"):
+            groups.setdefault((cat, kind, *key[1:]), []).append(key)
+    for group, keys in groups.items():
+        points = [p for key in keys for p in m.parts[key][0]]
+        boxes[group] = [(min(v), max(v)) for v in zip(*points, strict=True)]
+    saved = 0
+    for group, keys in groups.items():
+        home = ("concrete", "trim", *group[2:])
+        if group == home or home not in groups:
+            continue
+        if any(
+            a < c - 1 or b > d + 1
+            for (a, b), (c, d) in zip(boxes[group], boxes[home], strict=False)
+        ):
+            continue
+        if any(key in m.ways for key in keys) or surface(m, keys, least) >= least:
+            continue
+        for key in keys:
+            pos, nrm, idx = m.parts.pop(key)
+            colour = key[0][2]
+            to = m.parts.setdefault(
+                (("concrete", f"trim_{colour[1:]}", colour), *key[1:]), ([], [], [])
+            )
+            idx = [len(to[0]) + k for k in idx]
+            for row, more in zip(to, (pos, nrm, idx), strict=True):
+                row.extend(more)
+        saved += 1
+    return saved
+
+
+def surface(m, keys, enough):
+    """The square metres of some parts; the count ends at `enough`."""
+    area = 0.0
+    for key in keys:
+        pos, _, idx = m.parts[key]
+        for k in range(0, len(idx), 3):
+            a, b, c = (pos[q] for q in idx[k : k + 3])
+            u, v = (
+                [q - r for q, r in zip(b, a, strict=True)],
+                [q - r for q, r in zip(c, a, strict=True)],
+            )
+            area += math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2],
+                               u[0] * v[1] - u[1] * v[0]) / 2  # fmt: skip
+            if area >= enough:
+                return area
+    return area
 
 
 def write_glb(mesh, path, scene_extras=None, about=""):

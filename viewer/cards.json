@@ -1,0 +1,770 @@
+{
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
+ "sets": [
+  {
+   "id": "story",
+   "sign": "M12 1.5a10.5 10.5 0 1 0 .1 0ZM5.5 14.6H8.7L14.7 8.1H18.5V10.1H15.6L9.6 16.6H5.5Z"
+  }
+ ],
+ "kinds": [
+  {
+   "id": "waterway",
+   "name": "Waterway",
+   "icon": "M2 7.5c2.5-2.5 4.5-2.5 6.7-.5s4.2 2 6.6 0 4.4-2 6.7.5v2.7c-2.5-2.3-4.3-2.2-6.5-.3-2.7 2.2-4.7 2.2-7 0C6.3 8 4.5 7.900 2 10.2ZM2 14.5c2.5-2.5 4.5-2.5 6.7-.5s4.2 2 6.6 0 4.4-2 6.7.5v2.7c-2.5-2.3-4.3-2.2-6.5-.3-2.7 2.2-4.7 2.2-7 0-2.2-1.900-4-2-6.5.3Z"
+  },
+  {
+   "id": "park",
+   "name": "Park",
+   "icon": "M12 2 5 11h3l-4 6h6.5v5h3v-5H20l-4-6h3Z"
+  },
+  {
+   "id": "station",
+   "name": "Station",
+   "icon": "M6 3h12v12a3 3 0 0 1-3 3l2 3h-2.5l-2-3h-1l-2 3H7l2-3a3 3 0 0 1-3-3ZM8 6v5h8V6Z"
+  },
+  {
+   "id": "road",
+   "name": "Road",
+   "icon": "M7 2h3L8 22H3Zm7 0h3l4 20h-5ZM11 4h2v4h-2zm0 6h2v4h-2zm0 6h2v4h-2z"
+  },
+  {
+   "id": "bridge",
+   "name": "Bridge",
+   "icon": "M2 5h20v4h-2v11h-3v-5a5 5 0 0 0-10 0v5H4V9H2Z"
+  },
+  {
+   "id": "highway",
+   "name": "Highway",
+   "icon": "M7 2h3L8 22H3Zm7 0h3l4 20h-5ZM11 4h2v4h-2zm0 6h2v4h-2zm0 6h2v4h-2z"
+  },
+  {
+   "id": "candy",
+   "name": "Candy",
+   "icon": "M8 8h8v8H8ZM2 7l5 3v4l-5 3ZM22 7l-5 3v4l5 3Z"
+  },
+  {
+   "id": "fire",
+   "name": "Fire company",
+   "icon": "M12 2c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3-6 0 2 1 3 2 3 1-3 0-6 2-10Z"
+  },
+  {
+   "id": "house",
+   "name": "House",
+   "icon": "M12 2 2 11h3v10h5v-6h4v6h5V11h3Z"
+  },
+  {
+   "id": "baseball",
+   "name": "Baseball",
+   "icon": "M12 2a10 10 0 1 0 .1 0ZM6 5c3.5 4 3.5 10 0 14l1.5 1c4-5 4-11 0-16Zm12 0-1.5-1c-4 5-4 11 0 16l1.5-1c-3.5-4-3.5-10 0-14Z"
+  },
+  {
+   "id": "news",
+   "name": "News",
+   "icon": "M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V20h3v2H8v-2h3v-3.1A7 7 0 0 1 5 10Z"
+  },
+  {
+   "id": "nurse",
+   "name": "Nurse",
+   "icon": "M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"
+  }
+ ],
+ "cards": [
+  {
+   "id": "canal-boats-uphill",
+   "set": "story",
+   "room": "bloomfield_parkhouse",
+   "number": "1",
+   "place": "Bloomfield",
+   "year": "1831–1924",
+   "title": "Morris Canal",
+   "what": "Boats carried coal across New Jersey. In Bloomfield, they rode up a hill on rails.",
+   "kind": "waterway",
+   "of": "New Jersey",
+   "picture": {
+    "file": "morris-canal.webp",
+    "sha256": "96d81dddde1b21a0c527231270bbdefdda71da1c0254c1e7eba20d17bdc2f348",
+    "alt": "A long red boat full of coal rides up a grassy hill on rails. It sits in a big wooden cart. One worker stands on the boat and one beside the rails. A stone house stands behind them.",
+    "title": "A 3D model of the boat and the hill",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
+    "changes": "We made it after drawings from 1883. We chose the colors."
+   },
+   "facts": [
+    [
+     "Open",
+     "1831 to 1924"
+    ],
+    [
+     "Carried",
+     "Mostly coal"
+    ],
+    [
+     "The hill",
+     "54 feet high"
+    ],
+    [
+     "Today",
+     "John F. Kennedy Drive"
+    ]
+   ],
+   "text": "Workers dug the canal by hand. Most came from Ireland. Families ran most boats. Two mules pulled each boat. At the hill in Bloomfield, the boat floated onto a big cart on rails. A worker let water rush in to turn a big wheel. The wheel wound up a strong rope. The rope pulled the boat up the hill.",
+   "sources": [
+    {
+     "name": "Library of Congress",
+     "url": "https://www.loc.gov/item/nj0903/"
+    },
+    {
+     "name": "Scientific American, 1883",
+     "url": "https://www.catskillarchive.com/rrextra/abnjmc.Html"
+    },
+    {
+     "name": "ASME",
+     "url": "https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who%20We%20Are/Engineering%20History/Landmarks/38-Morris-Canal-Reaction-Turbine.pdf"
+    },
+    {
+     "name": "Canal Society of New Jersey",
+     "url": "https://canalsocietynj.org/canal-history/morris-canal"
+    },
+    {
+     "name": "The Observer, 2012",
+     "url": "https://www.theobserver.com/2012/04/04/historical-morris-canal-showcases-bloomfield%E2%80%99s-rich-history/"
+    }
+   ]
+  },
+  {
+   "id": "the-green",
+   "set": "story",
+   "room": "bloomfield_green_bench",
+   "number": "2",
+   "place": "Bloomfield",
+   "year": "1775",
+   "title": "The Green",
+   "what": "People play and rest on this grass. Soldiers trained here during the American Revolution.",
+   "kind": "park",
+   "of": "Bloomfield",
+   "picture": {
+    "file": "the-green.webp",
+    "sha256": "0d864eda6584b19a345858eddb1f2e0b7d2c1f9954c010a105e215cb7f6745ef",
+    "alt": "A path crosses the grass to a brick church with a tall white tower.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "Soldiers trained here",
+     "From about 1775"
+    ],
+    [
+     "Land sold",
+     "1797"
+    ],
+    [
+     "Church begun",
+     "1797"
+    ]
+   ],
+   "text": "The soldiers here were militia: local people, not a full-time army. They drilled and held parades on this ground. Later, the land sold for 200 dollars and stayed open. A church went up at the north end the same year. It still stands there today.",
+   "sources": [
+    {
+     "name": "Township",
+     "url": "https://bloomfieldtwpnj.com/340/History-of-Bloomfield"
+    },
+    {
+     "name": "National Register",
+     "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001757_text"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bloomfield_Green_Historic_District"
+    }
+   ]
+  },
+  {
+   "id": "bloomfield-station",
+   "set": "story",
+   "room": "bloomfield_station_bench",
+   "number": "3",
+   "place": "Bloomfield",
+   "year": "1912",
+   "title": "Bloomfield station",
+   "what": "Trains stop high above the street here. Before 1912, they crossed the street on the ground.",
+   "kind": "station",
+   "of": "New Jersey",
+   "picture": {
+    "file": "bloomfield-station.webp",
+    "sha256": "20a46ca818030d7a81379d69fddc7e79651e21d2bde146f32c451693e00a8512",
+    "alt": "A train waits beside a long platform with a roof.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "Deal signed",
+     "1910"
+    ],
+    [
+     "Tracks lifted",
+     "1912"
+    ],
+    [
+     "Electric trains",
+     "Since 1930"
+    ]
+   ],
+   "text": "Trains once crossed Washington Street and Glenwood Avenue at street level. Local people asked for years to end those crossings. The town and the Lackawanna Railroad agreed, and crews lifted the tracks above the streets. The railroad also built a new station of concrete. Trains still stop here.",
+   "sources": [
+    {
+     "name": "Town book, 1912",
+     "url": "https://archive.org/stream/bloomfieldoldne00fols/bloomfieldoldne00fols_djvu.txt"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bloomfield_station"
+    },
+    {
+     "name": "National Register",
+     "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000496_text"
+    },
+    {
+     "name": "SubwayNut",
+     "url": "https://subwaynut.com/njt/montclair_boonton/bloomfield/index.php"
+    }
+   ]
+  },
+  {
+   "id": "bloomfield-avenue",
+   "set": "story",
+   "room": "bloomfield_avenue_bench",
+   "number": "5",
+   "place": "Bloomfield",
+   "year": "1806",
+   "title": "Bloomfield Avenue",
+   "what": "You may ride on this street every day. It started as a road where drivers paid a fee.",
+   "kind": "road",
+   "of": "Essex County",
+   "picture": {
+    "file": "bloomfield-avenue.webp",
+    "sha256": "5c894d76ac89bb94f3bf4ea552cf0810e326971437e3c6e4d6fe3b8550a9c395",
+    "alt": "A wide street crossing with shops and a tall brick tower.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "State said yes",
+     "1806"
+    ],
+    [
+     "Old road name",
+     "Newark and Pompton Turnpike"
+    ],
+    [
+     "County bought it",
+     "1870"
+    ]
+   ],
+   "text": "A private company built this road. Wagons carried people and goods on it. Taverns, blacksmiths and wagon makers opened beside it, and Bloomfield became a busy center of trade. Later, Essex County bought the road, made it wider and smoother, and gave it the name Bloomfield Avenue.",
+   "sources": [
+    {
+     "name": "Township",
+     "url": "https://bloomfieldtwpnj.com/340/History-of-Bloomfield"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Newark-Pompton_Turnpike"
+    },
+    {
+     "name": "County history, 1884",
+     "url": "https://archive.org/stream/historyofessexhu02shaw_0/historyofessexhu02shaw_0_djvu.txt"
+    }
+   ]
+  },
+  {
+   "id": "broad-street-bridge",
+   "set": "story",
+   "room": "bloomfield_broad_shelter",
+   "number": "4",
+   "place": "Bloomfield",
+   "year": "1872",
+   "title": "Broad Street bridge",
+   "what": "Trains first crossed Broad Street on a bridge here in 1872.",
+   "kind": "bridge",
+   "of": "Bloomfield",
+   "picture": {
+    "file": "broad-street-bridge.webp",
+    "sha256": "a796e0cfb95eae34e2157f5217ee9afae7bb5f35fbae7b437de233278d0fac38",
+    "alt": "A railroad bridge over a wide street.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "Train line",
+     "New York and Greenwood Lake"
+    ],
+    [
+     "Bell from",
+     "Old First Church"
+    ],
+    [
+     "Painting names",
+     "\"Stay Strong\" and \"Look, Don't Become a Cloud\""
+    ]
+   ],
+   "text": "Bloomfield did not want to pay for this railroad. An old town book also tells of a fight over the bridge. A church bell called neighbors to the spot, and the county sheriff sent the crowd away. Today a railroad bridge still crosses here, with a large painting on each side.",
+   "sources": [
+    {
+     "name": "Town book, 1912",
+     "url": "https://archive.org/stream/bloomfieldoldne00fols/bloomfieldoldne00fols_djvu.txt"
+    },
+    {
+     "name": "Township",
+     "url": "https://bloomfieldtwpnj.com/340/History-of-Bloomfield"
+    },
+    {
+     "name": "Patch",
+     "url": "https://patch.com/new-jersey/bloomfield/new-mural-brightens-train-trestle-bloomfield-photos"
+    }
+   ]
+  },
+  {
+   "id": "garden-state-parkway",
+   "set": "story",
+   "room": "bloomfield_seibert_bench",
+   "number": "6",
+   "place": "Bloomfield",
+   "year": "1950s",
+   "title": "Garden State Parkway",
+   "what": "This highway crosses land where Bloomfield families lived. Crews moved or tore down many houses for it.",
+   "kind": "highway",
+   "of": "New Jersey",
+   "picture": {
+    "file": "garden-state-parkway.webp",
+    "sha256": "cb706f0e2e84a684b7dd183c4da1e87e3dd52d6125d4857e902968ec1fe2d6a2",
+    "alt": "A wide highway between rows of trees and houses.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "Route shown",
+     "1948"
+    ],
+    [
+     "Road built",
+     "Early 1950s"
+    ],
+    [
+     "Train station gone",
+     "1952"
+    ]
+   ],
+   "text": "Many families worried when the state showed the route, and some protested. The road still came. The town's historical society says crews moved or tore down hundreds of houses. Families on Walnut Street lost their homes, and the neighborhood lost its train station. Today cars drive where they stood.",
+   "sources": [
+    {
+     "name": "Historical Society 2003",
+     "url": "https://www.bloomfieldhistorical.org/towncrier/March2003.pdf"
+    },
+    {
+     "name": "2022",
+     "url": "https://www.bloomfieldhistorical.org/towncrier/october_2022.pdf"
+    },
+    {
+     "name": "2020",
+     "url": "https://www.bloomfieldhistorical.org/towncrier/march2020.pdf"
+    },
+    {
+     "name": "2005",
+     "url": "https://www.bloomfieldhistorical.org/towncrier/town_crier_2005oct.pdf"
+    }
+   ]
+  },
+  {
+   "id": "charms-candy",
+   "set": "story",
+   "room": "bloomfield_liberty_bench",
+   "number": "7",
+   "place": "Bloomfield",
+   "year": "to 1973",
+   "title": "Charms candy",
+   "what": "The women in this picture made parts for war shells. Later, the same factory made Charms candy.",
+   "kind": "candy",
+   "of": "Bloomfield",
+   "picture": {
+    "file": "charms-candy.webp",
+    "sha256": "3b1a5c1e9623bd0ad067cb9d35fe7953a9a1730d92db96d864c2702ced670a1c",
+    "alt": "Women sit at long tables and sort small metal parts into trays.",
+    "title": "Factory, 1917–18",
+    "author": "National Archives",
+    "license": "Public domain",
+    "url": "https://docsteach.org/document/international-arms-and-fuse-co-bloomfield-new-jersey/",
+    "changes": "Cropped."
+   },
+   "facts": [
+    [
+     "Women workers",
+     "Over 4,000, by one count"
+    ],
+    [
+     "Candy maker",
+     "Walter Reid"
+    ],
+    [
+     "Moved to Freehold",
+     "1973"
+    ]
+   ],
+   "text": "The factory stood at Grove Street and Bloomfield Avenue. In World War I, up to 10,000 people worked there. They made millions of shells and fuses. Later, the Charms company made small, square hard candy in the same plant. In the next world war, soldiers found this candy in their food packs.",
+   "sources": [
+    {
+     "name": "National Archives",
+     "url": "https://docsteach.org/document/international-arms-and-fuse-co-bloomfield-new-jersey/"
+    },
+    {
+     "name": "Historical Society",
+     "url": "https://www.bloomfieldhistorical.org/towncrier/may2018.pdf"
+    },
+    {
+     "name": "J. H. Reid project",
+     "url": "https://jayhreidproject.substack.com/p/tricks-and-treats"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Charms_Candy_Company"
+    }
+   ]
+  },
+  {
+   "id": "bloomfield-fire-department",
+   "set": "story",
+   "room": "bloomfield_fire_ledge",
+   "number": "8",
+   "place": "Bloomfield",
+   "year": "1883",
+   "title": "Bloomfield Fire Department",
+   "what": "Bloomfield once waited for firefighters to come from Newark. In 1883, neighbors started a fire company of their own.",
+   "kind": "fire",
+   "of": "Bloomfield",
+   "picture": {
+    "file": "bloomfield-fire-department.webp",
+    "sha256": "c5ef63aec02adf3d4bf011537cc42aa330ecceb897fb27bbab7eabfd4c5ac91c",
+    "alt": "A brick firehouse with four white doors and a flag.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "First company",
+     "Essex Hook and Ladder"
+    ],
+    [
+     "Money collected",
+     "$1,600"
+    ],
+    [
+     "Paid firefighters since",
+     "1938"
+    ]
+   ],
+   "text": "A bad winter of fires made neighbors act. Newark's horses had far to run, and buildings often burned down first. Townspeople and businesses paid for a fire truck that a horse pulled. Volunteers protected the town.",
+   "sources": [
+    {
+     "name": "Township",
+     "url": "https://bloomfieldtwpnj.com/182/History"
+    }
+   ]
+  },
+  {
+   "id": "brookdale-park",
+   "set": "story",
+   "room": "bloomfield_park_bench",
+   "number": "9",
+   "place": "Bloomfield",
+   "year": "1930s",
+   "title": "Brookdale Park",
+   "what": "People who had no jobs built much of this park. They did it in the hard years of the 1930s.",
+   "kind": "park",
+   "of": "Essex County",
+   "picture": {
+    "file": "brookdale-park.webp",
+    "sha256": "98d58e10f9ec4c23c9d01ec3336a88285fd4f13dfa39d58e404326adc252eff1",
+    "alt": "Two people run on a path under tall trees.",
+    "title": "Park path, 2006",
+    "author": "Blondhairblueeyed",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Running_path_at_Brookdale_Park_(2006).jpg",
+    "changes": "Cropped."
+   },
+   "facts": [
+    [
+     "Land bought from",
+     "1928"
+    ],
+    [
+     "Park finished",
+     "By 1937"
+    ],
+    [
+     "Trees and bushes",
+     "33,000, by one count"
+    ]
+   ],
+   "text": "Essex County bought farm land here, and the Olmsted Brothers firm drew the plan. Then the Great Depression came, and money ran short. Two government programs gave jobs to people without work. Those workers moved soil, shaped the ground and planted lawns and trees. People still walk and run here.",
+   "sources": [
+    {
+     "name": "County parks",
+     "url": "https://essexcountyparks.org/parks/brookdale-park/about"
+    },
+    {
+     "name": "Park conservancy",
+     "url": "https://brookdalepark.org/brookdale-park-blog-education/2023/12/30/the-history-of-brookdale-park"
+    },
+    {
+     "name": "more",
+     "url": "https://brookdalepark.org/about-the-park"
+    }
+   ]
+  },
+  {
+   "id": "crane-house",
+   "set": "story",
+   "room": "bloomfield_esplanade_ledge",
+   "number": "10",
+   "place": "Montclair",
+   "year": "1920–1965",
+   "title": "Crane House",
+   "what": "Black women bought this house for their own YWCA. Today it is a museum.",
+   "kind": "house",
+   "of": "Montclair",
+   "picture": {
+    "file": "crane-house.webp",
+    "sha256": "19c9a782bb13f208736867e9aa49d181c761e91439409d10c5563bd7037799f3",
+    "alt": "A large pale house with many windows, above a stone wall.",
+    "title": "Crane House",
+    "author": "Zeete",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Israel_Crane_House,_Montclair,_NJ.jpg",
+    "changes": "Cropped."
+   },
+   "facts": [
+    [
+     "YWCA started",
+     "1912, by women of Black churches"
+    ],
+    [
+     "A leader",
+     "Alice Hooe Foster"
+    ],
+    [
+     "House bought",
+     "1920"
+    ],
+    [
+     "YWCA stayed until",
+     "1965"
+    ]
+   ],
+   "text": "Segregation kept Black and white people apart. The Black YWCA had offices, bedrooms and a place to meet here. Women who came to town to find housework could stay somewhere safe. In the years of the Crane family, enslaved people lived and worked in this house.",
+   "sources": [
+    {
+     "name": "History Center",
+     "url": "https://www.MontclairHistorical.org/crane-house-and-historic-ywca"
+    },
+    {
+     "name": "Patch",
+     "url": "https://patch.com/new-jersey/montclair/black-heritage-trail-unveils-historical-marker-honoring-montclair-s-ywca"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Crane_House_and_Museum"
+    }
+   ]
+  },
+  {
+   "id": "larry-doby",
+   "set": "story",
+   "room": "bloomfield_gym_step",
+   "number": "11",
+   "place": "Montclair",
+   "year": "1923–2003",
+   "title": "Larry Doby",
+   "what": "Larry Doby was the first Black player in the American League. A rest stop on the Parkway has his name.",
+   "kind": "baseball",
+   "of": "Montclair",
+   "picture": {
+    "file": "larry-doby.webp",
+    "sha256": "e82f7cf8f9ac38a0b3ed29b622670ea4a26f6d2b2f6d9c15c6d36148d0b85de1",
+    "alt": "Larry Doby kneels on a ball field in his uniform.",
+    "title": "1953 card photo",
+    "author": "Bowman Gum",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Larry_Doby_1953.jpg",
+    "changes": "We added a border."
+   },
+   "facts": [
+    [
+     "High school",
+     "In Paterson"
+    ],
+    [
+     "Joined Cleveland",
+     "1947"
+    ],
+    [
+     "Big home run",
+     "The first by a Black player in a World Series"
+    ],
+    [
+     "Lived later in",
+     "Montclair"
+    ]
+   ],
+   "text": "Doby came from the Newark Eagles of the Negro National League. In the 1948 World Series, he hit a home run. A photo after that game shows him as he hugs his white teammate Steve Gromek. It became famous as a sign that old walls could fall.",
+   "sources": [
+    {
+     "name": "Hall of Fame",
+     "url": "https://baseballhall.org/hof/doby-larry"
+    },
+    {
+     "name": "SABR",
+     "url": "https://sabr.org/bioproj/person/larry-doby"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Larry_Doby"
+    },
+    {
+     "name": "MLB",
+     "url": "https://mlb.com/cut4/nearly-70-years-ago-larry-doby-became-the-first-african-american-player-to-hit-a"
+    },
+    {
+     "name": "NBC",
+     "url": "https://www.nbcnewyork.com/news/local/9-garden-state-parkway-service-areas-to-be-renamed-after-nj-icons-hall-of-famers/3179128/"
+    }
+   ]
+  },
+  {
+   "id": "connie-chung",
+   "set": "story",
+   "room": "bloomfield_ridgewood_bench",
+   "number": "12",
+   "place": "Bloomfield",
+   "year": "2021",
+   "title": "Connie Chung",
+   "what": "This rest stop on the Parkway has the name of a TV news reporter, Connie Chung.",
+   "kind": "news",
+   "of": "New Jersey",
+   "picture": {
+    "file": "connie-chung.webp",
+    "sha256": "b423bc1117c9fc166c350324b3671ee9fc1e59db94450dbf883963164a44d529",
+    "alt": "Connie Chung smiles in a black and white photo.",
+    "title": "Publicity photo",
+    "author": "unknown",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Publicity_photo_of_Connie_Chung,_c._early_1970s.jpg",
+    "changes": "Cropped."
+   },
+   "facts": [
+    [
+     "TV news job",
+     "CBS co-anchor, 1993"
+    ],
+    [
+     "Joined Hall of Fame",
+     "2013"
+    ],
+    [
+     "Drivers going",
+     "South"
+    ]
+   ],
+   "text": "This stop was once Brookdale South. In 2021, New Jersey named nine rest stops for Hall of Fame members. Connie Chung reported national TV news. She became the first woman to co-anchor the CBS Evening News. She was also the first Asian American to anchor a major American newscast.",
+   "sources": [
+    {
+     "name": "N.J. Hall of Fame",
+     "url": "https://njhalloffame.org/hall-of-famers/2013-inductees/connie-chung/"
+    },
+    {
+     "name": "NBC",
+     "url": "https://www.nbcnewyork.com/news/local/9-garden-state-parkway-service-areas-to-be-renamed-after-nj-icons-hall-of-famers/3179128/"
+    },
+    {
+     "name": "Montclair Local",
+     "url": "https://montclairlocal.news/2023/08/connie-chung-service-area-is-officially-open/"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Garden_State_Parkway"
+    }
+   ]
+  },
+  {
+   "id": "clara-maass",
+   "set": "story",
+   "room": "bloomfield_talbott_bench",
+   "number": "13",
+   "place": "East Orange",
+   "year": "1876–1901",
+   "title": "Clara Maass",
+   "what": "Clara Maass was a nurse. She died after she took part in a medical test about yellow fever.",
+   "kind": "nurse",
+   "of": "East Orange",
+   "picture": {
+    "file": "clara-maass.webp",
+    "sha256": "b3cd37024f501750457555e43355e57c07093f3dbdeb0beda1401249dd5a3423",
+    "alt": "A postage stamp with a picture of Clara Maass in a nurse cap.",
+    "title": "1976 stamp",
+    "author": "U.S. Postal Service",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Clara_Maass_13_cent_stamp.jpg",
+    "changes": "We added a border."
+   },
+   "facts": [
+    [
+     "Born",
+     "1876, East Orange"
+    ],
+    [
+     "Died",
+     "1901, age 25"
+    ],
+    [
+     "Hospital with her name",
+     "In Belleville"
+    ],
+    [
+     "On a stamp",
+     "1976"
+    ]
+   ],
+   "text": "Her parents came from Germany. She became head nurse at a Newark hospital and nursed soldiers in the Spanish-American War. In Cuba, she let infected mosquitoes bite her so doctors could learn how the fever spreads. Her death ended those tests on people.",
+   "sources": [
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Clara_Maass"
+    },
+    {
+     "name": "Patch",
+     "url": "https://patch.com/new-jersey/belleville/clara-maass-hospital-remembers-hero-nurse-who-died-science"
+    },
+    {
+     "name": "Postal Service",
+     "url": "https://about.usps.com/who/profile/history/women-stamp-subjects.htm"
+    }
+   ]
+  }
+ ]
+}

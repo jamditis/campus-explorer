@@ -5,6 +5,10 @@
 // docs/STATE-MACHINES.md "Frame loop"
 import { frameSkip, frameTime } from './shot-math.js';
 
+const SLICE_MS = 6, SLICE_MOST_MS = 100;
+/** Milliseconds of work between two pictures for a load behind a film, after a wait of `waited` ms for the last picture. Where pictures are slow, a fixed 6 ms to each made a load of 4 s take 28: the work keeps a quarter of the time. */
+export const sliceFor = waited => Math.min(SLICE_MOST_MS, Math.max(SLICE_MS, waited / 3));
+
 /** Shares of the full resolution for a moving picture. A still one always has all of it. Half is soft to the eye: only where 30 a second would not hold without it. */
 export const STEPS = [1, 0.85, 0.7, 0.5];
 const LAST = STEPS.length - 1, SOFTEST = LAST - 1; // the last step while there is a slower rate to go to
@@ -174,6 +178,18 @@ export function createPace({ fixed = false } = {}) {
     /** Milliseconds from picture to picture now. */
     get interval() { return rate() * beat.ms; },
   };
+}
+
+const AWAKE_S = 120, AWAKE_LITE_S = 45;
+/**
+ * The one rule for what moves by itself in a still view (clouds, rain, the red lamps, the glint of a card, the machine in a room):
+ * whether it rests, so that no picture is drawn for it. `still`: seconds since the last input or move of the view; `owner`: app.view.owner.
+ */
+export const atRest = ({ still, lite, reduced = false, battery = false, owner = null }) => reduced || battery || (still >= (lite ? AWAKE_LITE_S : AWAKE_S) && owner !== 'film' && owner !== 'tour');
+/** For something that moves by itself: call it in every frame with whether it has changed, and it asks for `fps` pictures a second at the most, the last change included. */
+export function createAsker(redraw, fps) {
+  let at = -Infinity, owed = false;
+  return (now, changed) => { owed ||= changed; if (owed && now - at >= 1000 / fps - 2 && redraw()) { at = now; owed = false; } };
 }
 
 const DOZE_MS = 60; // with the wait for the refresh under a tenth of a second, the longest step of time that the loop passes on (app.js)

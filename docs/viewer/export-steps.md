@@ -38,7 +38,7 @@ The export applies five steps to the published files (`build_web.sh`, after supe
   4 km; quantized, they collapse.
 - `far_thin.py`: a far tree (`far_trees.bin`) whose crown is under 4 px wide (68 degrees, 1080 px) grows to that
   width, and only the share (old radius / new radius)^2 of them stays, chosen by a hash of the position: the same
-  covered area, fewer crowns (37,571 to 34,812).  A second run changes nothing.
+  covered area, fewer crowns (37,571 to 34,812). A second run changes nothing.
 
 The site build (`site.sh`) adds the far-field steps that depend on the skirt or need these files as they will be served:
 
@@ -53,6 +53,13 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   122 kB. It stands in for those three tiles (about 5 MB) until each is in.
 - `paint_lite.mjs`: every lot-marking sheet at 5 cm a pixel for the lite profile, half the published size. 33.7 to 8.4
   million pixels in all, so about 180 to 45 MB on the GPU with mipmaps.
+- `paint_etc.mjs`: every picture of a `*_painted_*` material, in the tiles and in the detail levels, as a file of its own
+  (`tex/<hash>.webp`) and in ETC2 for a phone (`tex/<hash>.etc`), at most 1024 pixels long, with all smaller sizes. It first
+  takes out the noise that lossy webp leaves beside the lines. The encoder (`etc2.mjs`) is our own: that of `etcpak` left
+  olive and green spots beside white lines, because it counts the blue less. It uses the words of earlier blocks again where
+  that costs little (`cheap`) and does not move the mean colour of the block (`TINT`), so the 513 files are 4.6 MB, and the
+  webp files 5.6 MB. `LOD_CACHE/etc` keeps each file under a hash of its picture and the tools; without it the step takes
+  3 minutes of one processor.
 - `plain_lite.mjs`: the lite profile's plain, `lite/plain.glb`: every mast, and the rows, whole buildings and lamps that show
   most from the campus. `tools/skyline/plain.py` marks them (the lowest bit of their number), so the step only reads the mark.
 - `lakes.mjs`: the town's lakes, before all these steps. See "The town's lakes".
@@ -104,6 +111,12 @@ on the campus: a mesh that its node or its instances make larger (the land round
 1 mm. A point that two tiles share stays shared. Measured on the site of 28 December 2026, in gzip bytes as GitHub Pages
 sends them: full tiles 66.4 to 50.5 MB, light tiles 2.9 to 2.7 MB, land 7.1 to 6.0 MB. The viewer has the same Float32 attributes as before, decoded by the same
 workers. The detail levels hold 16-bit positions already.
+
+`lines.mjs` guards the wires and rails. gltf-transform gives each mesh 2^14 steps over its whole length. The overhead line north of the
+campus station is one mesh of 1.3 km, so its step was 82 mm, and its wires are 14 mm thick: over a quarter of their cross-sections fell
+together and the rest stood as blades. Such a mesh now keeps its exact points as floats, which `pos_grid.mjs` puts on its grid. In the export
+`put` takes them from the raw tile. The tiles that were published already got them from the model of 30 December 2026 (`line_source.py`).
+The site build runs `check` on every file and stops at a mesh whose step is over half the thickness of its parts.
 
 Scenery runs only when the camera moved. Before each picture of a moving view `scenery.js` asks `trees.follow()` whether the last pick of trees and plants still holds that picture (see "What draws" under "Trees and shrubs"); four times a second it looks round: detail levels, grass tufts, the ground under a flyer. While another place is shown (Bloomfield) only the trees are looked after. `app.refreshView()` does all of it at once, with a new shadow map.
 

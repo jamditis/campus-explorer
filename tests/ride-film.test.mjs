@@ -11,14 +11,14 @@ function node() {
   return { classes, on, hidden: false, style: {}, offsetWidth: 0, classList: { add: c => classes.add(c), remove: c => classes.delete(c) }, append() {}, setAttribute() {}, addEventListener(name, f) { on[name] = f; }, getContext: () => ({ drawImage() {} }) };
 }
 globalThis.document = { body: node(), createElement: () => node(), addEventListener() {} };
-globalThis.matchMedia = () => ({ matches: false });
+globalThis.matchMedia = () => ({ matches: false }); globalThis.requestAnimationFrame = f => setTimeout(f, 1);
 const { createRideFilm } = await import('../viewer/ride-film.js');
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url))), tracks = parseTracks(read('tracks')), plan = planDay(read('service').timetables[0], tracks);
 const [first, second] = SCENES.msu.map(s => s.seconds * 1000);
 
 /** A film of the campus station's scenes, on a clock that `run(ms)` moves. `seen`: the shots that began, and whether it is over. */
 function trip(t) {
-  let clock = 0, settle, fail;
+  let clock = 0, settle, fail, last = null;
   t.mock.timers.enable({ apis: ['setTimeout'] }); t.mock.method(performance, 'now', () => clock);
   const heard = {}, seen = { cuts: 0, went: null };
   const make = document.createElement; document.createElement = tag => { const e = make(tag); (made[tag] ??= []).push(e); return e; }; t.after(() => { document.createElement = make; });
@@ -26,7 +26,8 @@ function trip(t) {
   const app = {
     state: { mode: 'orbit' }, covered: false, controls: { enabled: true, maxPolarAngle: 1, target: { set() {} } }, camera: { aspect: 1.6, position: { set() {} }, lookAt() {} },
     renderer: { domElement: { width: 1280, height: 800 } }, look: { update() {}, render() {}, setFilm() {}, invalidateShadows() {} }, world: { groundFor: () => () => true },
-    trains: { tracks, plan, film: second => { if (second !== null) seen.cuts++; } }, view: { define() {}, take() {}, release() {} },
+    // a shot's clock starts again with its first picture: the same second is the same shot
+    trains: { tracks, plan, warm: async () => {}, film: second => { if (second !== null && second !== last) seen.cuts++; last = second; } }, view: { define() {}, take() {}, release() {} },
     on: (name, f) => { (heard[name] ??= new Set()).add(f); }, off: (name, f) => heard[name]?.delete(f), emit() {}, say() {}, setLens() {}, refreshView() {}, setMode: async () => {},
     invalidate: () => queueMicrotask(() => heard.drawn?.forEach(f => f())),
   };
@@ -59,4 +60,9 @@ test('past the last shot the picture blurs and stands, with "Go back", until the
 
 test('a load that fails ends the film in the middle of a shot', async t => {
   const c = trip(t); c.start(); await c.run(2000); await c.fail(); await c.run(100); assert.deepEqual(c.seen, { cuts: 1, went: true });
+});
+
+test('the first shot waits for the shaders of the train, and no longer', async t => {
+  const c = trip(t); let built; const shaders = new Promise(r => { built = r; }); c.app.trains.warm = () => shaders;
+  c.start(); await c.run(1000); assert.equal(c.seen.cuts, 0); built(); await c.run(200); assert.equal(c.seen.cuts, 1);
 });

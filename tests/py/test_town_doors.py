@@ -87,6 +87,9 @@ class DoorsTest(unittest.TestCase):
                     for t in seen["doors"]:
                         near = min((abs(t - p) for p in posts), default=9)
                         self.assertGreater(near, 0.6, "a post before the door")
+                    named = [*home.look.get("porches", []), *home.look.get("decks", [])]
+                    if any(type(q.get("steps")) in (int, float) for q in named):
+                        continue  # somebody saw where the steps are: not always at the door
                     for t, half in home.groups:
                         if home.base > 0.3 and any(abs(t - d) < half for d in seen["doors"]):
                             count += 1

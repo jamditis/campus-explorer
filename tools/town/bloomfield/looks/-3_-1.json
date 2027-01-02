@@ -87,7 +87,8 @@
       "boards",
       "#8d9eac"
      ]
-    }
+    },
+    "flight": 1.4
    }
   ],
   "windows": {
@@ -408,8 +409,8 @@
    [
     10.39,
     17.39,
-    0.34,
-    6.84,
+    1.2,
+    5.9,
     "ridge_x",
     7.0,
     1.4
@@ -454,7 +455,8 @@
       "concrete",
       "#e4e1d8"
      ]
-    }
+    },
+    "flight": 1.6
    }
   ],
   "windows": {
@@ -601,16 +603,11 @@
     "wide": 9.8,
     "deep": 2.9,
     "roof": "shed",
-    "posts": "pier",
+    "posts": "round",
     "height": 3.5,
     "wrap": "left",
     "along": 4.0,
-    "colors": {
-     "base": [
-      "boards",
-      "#e9e7e0"
-     ]
-    }
+    "lattice": true
    }
   ],
   "windows": {
@@ -624,7 +621,8 @@
       0.8,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "sides": "right"
       }
      ]
     ],
@@ -726,7 +724,32 @@
     "high": 1.5,
     "back": 0.8,
     "roof": "gable",
-    "windows": 3
+    "windows": [
+     [
+      0.2,
+      "small",
+      {
+       "w": 0.45,
+       "h": 0.75
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.15
+      }
+     ],
+     [
+      0.8,
+      "small",
+      {
+       "w": 0.45,
+       "h": 0.75
+      }
+     ]
+    ]
    }
   ],
   "porches": [
@@ -1179,11 +1202,11 @@
     ],
     "2": [
      [
-      0.3,
+      0.47,
       "sash"
      ],
      [
-      0.7,
+      0.82,
       "sash"
      ]
     ]
@@ -1254,7 +1277,8 @@
       "brick",
       "#94523f"
      ]
-    }
+    },
+    "flight": 1.3
    }
   ],
   "windows": {
@@ -1264,7 +1288,11 @@
       0.8,
       "door",
       {
-       "light": 0.3
+       "light": 0.3,
+       "grid": [
+        2,
+        2
+       ]
       }
      ]
     ],
@@ -1696,6 +1724,10 @@
    "base",
    "windows",
    "porches"
+  ],
+  "chimney": [
+   "stucco",
+   "#e8e5dc"
   ]
  },
  "s-472_-48": {
@@ -1775,7 +1807,9 @@
       "brick",
       "#7d4a3c"
      ]
-    }
+    },
+    "rail": false,
+    "flight": 1.5
    }
   ],
   "windows": {
@@ -1789,7 +1823,12 @@
       0.76,
       "door",
       {
-       "light": 0.35
+       "light": 0.45,
+       "sides": true,
+       "grid": [
+        3,
+        3
+       ]
       }
      ]
     ]
@@ -2049,6 +2088,16 @@
      ]
     }
    }
+  ],
+  "plants": [
+   {
+    "kind": "cone",
+    "at": 0.4,
+    "to": 0.95,
+    "n": 5,
+    "out": 1.1,
+    "high": 2.0
+   }
   ]
  },
  "s-427_-45": {
@@ -2278,6 +2327,10 @@
   "base_high": 0.95,
   "walls": {
    "gable": [
+    "shingles",
+    "#ece6cf"
+   ],
+   "2+": [
     "shingles",
     "#ece6cf"
    ]
@@ -2703,7 +2756,8 @@
       "brick",
       "#86493a"
      ]
-    }
+    },
+    "flight": 1.4
    }
   ],
   "windows": {
@@ -2837,7 +2891,7 @@
    {
     "kind": "enclosed",
     "at": 0.86,
-    "wide": 2.8,
+    "wide": 3.4,
     "deep": 1.8,
     "roof": "shed",
     "height": 3.15,
@@ -2846,6 +2900,16 @@
       "boards",
       "#dcd6c6"
      ]
+    },
+    "flight": 1.3,
+    "door": {
+     "light": 0.5,
+     "grid": [
+      3,
+      3
+     ],
+     "sides": true,
+     "fan": 0.35
     }
    }
   ],
@@ -2860,7 +2924,12 @@
       0.84,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "grid": [
+        3,
+        3
+       ],
+       "sides": true
       }
      ]
     ]
@@ -3053,8 +3122,12 @@
     "flight": 1.5,
     "colors": {
      "steps": [
-      "brick",
-      "#8f4e3f"
+      "concrete",
+      "#e4dfd5"
+     ],
+     "base": [
+      "concrete",
+      "#cfcac0"
      ]
     }
    }
@@ -3179,7 +3252,8 @@
   "unverified": [
    "trim",
    "windows"
-  ]
+  ],
+  "base_high": -0.03
  },
  "s-432_-141": {
   "unverified": [
@@ -3291,7 +3365,8 @@
   "roof": "#74808a",
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.04
  },
  "s-416_-112": {
   "unverified": [
@@ -3343,7 +3418,8 @@
   "roof": "#838c80",
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.04
  },
  "s-422_-104": {
   "unverified": [
@@ -3410,7 +3486,8 @@
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.01
  },
  "s-415_-83": {
   "unverified": [
@@ -3513,7 +3590,8 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": true,
+  "base_high": 0.01
  },
  "s-402_-60": {
   "src": [
@@ -3746,7 +3824,8 @@
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.27
  },
  "s-443_-1": {
   "src": [

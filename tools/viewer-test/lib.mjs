@@ -194,7 +194,7 @@ export function viewTools() {
     async film(id, k = 0, { light = null, weather = null, turn = [1, 6], after = null, date = null } = {}) {
       const { camera, controls } = c, look = app.look;
       if (id === null) {
-        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); look.setFloods?.(false); app.weather.set('clear', { seconds: 0 }); app.resetTime();
+        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); look.setFloods?.(false); app.weather.set('clear', { seconds: 0 }); app.resetTime(); app.view.release('film');
         if (polar !== null) { controls.maxPolarAngle = polar; polar = null; }
         return;
       }
@@ -204,6 +204,8 @@ export function viewTools() {
       const day = sunTimes(date ? new Date(`${date}T17:00:00Z`) : app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
       if (s.train !== undefined) await until(() => app.trains !== undefined); // they load after the campus
       const rail = s.train === undefined ? null : railFor(app.trains?.plan, montclairClock(day.sunset).minute * 60);
+      if (app.state.mode !== 'orbit') await app.setMode('orbit'); // on foot (a town comes that way) the walker keeps the camera
+      await until(() => app.view.modeOf('film')); app.view.take('film'); // as cinema.js: else app.js holds a low camera over the ground
       polar ??= controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01; // an eye-level shot may look up
       const [first, second] = [].concat(weather ?? s.air?.[0] ?? 'clear'), gone = k * s.seconds - turn[0];
       app.weather.set(first, { seconds: 0, after });

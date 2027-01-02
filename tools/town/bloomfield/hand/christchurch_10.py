@@ -25,8 +25,8 @@ ID = "1432281695"
 LOW = 44.06
 C, E, N = (-315.3, 250.9), (0.8147, -0.5799), (0.5799, 0.8147)  # noqa: E741  the tower's middle
 Q, U, V = (-317.5, 225.0), (0.508, -0.8614), (0.8614, 0.508)  # the parish hall: its corner
-STONE = material("fieldstone", "#a08f7b")
-TOWER = material("fieldstone", "#9d8570")
+STONE = material("fieldstone", "#857c72")
+TOWER = material("fieldstone", "#a08d80")
 YELLOW = material("fieldstone", "#bba683")  # the front of the parish hall
 STUCCO = material("stucco", "#d3ae93")
 BRICK = material("brick", "#95604e")
@@ -140,7 +140,7 @@ def tower(m):
         for s in (-1, 1):
             q = [w.at(mid + 1.75 * s, z(EAVE + 0.03), 0.02), w.at(mid, z(15.6), 0.02),
                  w.at(mid, z(15.6), 0.3 - run)]  # fmt: skip
-            m.poly(q if s > 0 else q[::-1], LEAD)
+            m.poly(q if s < 0 else q[::-1], LEAD)
     top = [(*at(e * o / k, n * o / k), z(EAVE + 0.1)) for e, n in ring]
     for i in range(4):
         m.poly([top[i], top[(i + 1) % 4], (*at(0, 0), z(TIP))], SLATE)
@@ -260,7 +260,7 @@ def nave(m):
                     g.at(g.len / 2, z(5.8), 0.15),
                     g.at(g.len / 2, z(5.8), -2.6),
                 ]
-                m.poly(q if s > 0 else q[::-1], SLATE)
+                m.poly(q if s < 0 else q[::-1], SLATE)
 
 
 def entrance(m, w0):

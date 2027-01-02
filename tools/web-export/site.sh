@@ -5,13 +5,13 @@
 # houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
 # round the campus cut into pieces (land_split.mjs) with lighter levels of its ground (land/, land_levels.mjs), the
 # ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
-# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under
+# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), loose pieces of the old terrain taken out (loose_ground.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
-# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
+# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), slits in the ground closed (ground_seams.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
-# share_geo.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
+# share_geo.mjs), the ground paint for a phone's graphics chip (tex/*.etc, paint_etc.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
-# interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
+# interior plans and the tiles' object names), and lighter triangle lists in the squares of Bloomfield (town_levels.mjs). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
 #   tools/web-export/site.sh [OUT]          (default OUT: _site in the checkout)
 # Needs `npm ci --prefix tools/web-export` (Node tools) and python3. LOD_CACHE (default .lodcache in the
@@ -50,15 +50,26 @@ print(f"site: doors.json {len(doors)} doors")
 PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
+# lighter triangle lists for the distance in Bloomfield's squares (town_levels.mjs), with their new sizes and hashes in
+# viewer/bloomfield.json: before the shell step, which takes the hash of that file; from the cache where nothing changed
+town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$town" ]; then tar -xf "$town" -C "$OUT"; say "town levels from the cache"
+else
+  node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
+  (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
+fi
+# the stills of the loading screen, very small and in style.css, for the first paint
+node "$W/tiny_stills.mjs" "$OUT"
 # every script of the start in the page's head, so that the browser asks for all of them at once
 node "$W/preload.mjs" "$OUT"
-# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
+# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences, the social card or
+# the ending pictures of the trip film, which only a long download shows; without them a blur comes),
 # each with a hash of what is in it (an update downloads only the files that changed), and its version a hash of all of
 # them, so a deploy that changes only models keeps the installed worker
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
-skip = re.compile(r"^(models/|sw\.js$|LICENSE|social-card\.png$)|\.md$")
+skip = re.compile(r"^(models/|viewer/ending-|sw\.js$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
 h = hashlib.sha256(json.dumps(shell).encode())
@@ -76,16 +87,11 @@ cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 
-# 2b to 2g change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
-# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the
-# raised lawns, the tools (not those of the detail levels, which come after) and the pinned packages
-ground_tools() { find . -maxdepth 1 -name '*.mjs' \( ! -name 'level*' -o -name level_curbs.mjs \) -print0 | LC_ALL=C sort -z | xargs -0 cat; }
-ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json"; ground_tools; cat walk_strips.json raise_ground.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
-if [ -e "$ground" ]; then
-  tar -xf "$ground" -C "$S"
-  touch "$ground"
-  say "ground steps from the cache"
-else
+# 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
+# key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
+# given, the steps as they stand here, their scripts with every file those import or open beside them and the Node
+# version (tool_files.mjs, which stops the build when it cannot follow one), and the pinned packages
+ground_steps() {
   # 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
   node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
   # 2c. one walking surface: where two sources' walks stop short of each other, stand apart or lie on one another
@@ -95,6 +101,8 @@ else
   node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c2b. one road: older leftovers in a new road go, sheets meet level
   # 2c3. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
   node road_gaps.mjs "$S" | grep '^road gaps: '
+  # 2c4. what the old terrain left hanging in the air goes: threads, sheets that stand free, the old edge's apron
+  node loose_ground.mjs "$S" | grep '^loose ground: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
@@ -104,6 +112,19 @@ else
   node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
+  # 2h. ground that stops a little short of its neighbour, a wall or a flight of steps runs on to it; what stays open is listed
+  node ground_seams.mjs "$S" | grep '^ground seams: '
+}
+# shellcheck disable=SC2046 # a list of file names
+ground_tools=$(node --experimental-vm-modules --no-warnings tool_files.mjs $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
+# set -e again: a command substitution drops it, and a file that cannot be read would leave a key without it
+ground=$CACHE/ground-$(set -e; (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json" package-lock.json; declare -f ground_steps; echo "$ground_tools"; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$ground" ]; then
+  tar -xf "$ground" -C "$S"
+  touch "$ground"
+  say "ground steps from the cache"
+else
+  ground_steps
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
   (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"
   say "ground steps built"
@@ -151,7 +172,7 @@ node land_levels.mjs "$S"
 rm -rf "$S/levels"; mkdir -p "$S/levels"
 node levels.mjs "$S" --squares > "$S/levels/squares.txt"
 level_tools() {
-  cat level*.mjs mat4.mjs pack.mjs tex.mjs package-lock.json "$R"/viewer/{cat,tone,noise-math,farview-math,lamp-math,window-math}.js
+  cat level*.mjs mat4.mjs pack.mjs tex.mjs package-lock.json "$R"/viewer/{cat,tone,noise-math,farview-math,lamp-math,window-math,surfaces,winter-props}.js
   cat "$R"/vendor/{three,three-mesh-bvh}.module.js "$R/tests/three-hook.mjs"
   cat "$S/hide.json" 2>/dev/null || true
 }
@@ -182,12 +203,15 @@ node leaves.mjs "$S" | tail -1
 node inst_filter.mjs "$S"/*.glb | tail -1
 # 4f. positions on a grid of 2^-11 m (pos_grid.mjs): a quarter fewer bytes to download, no point moves over 0.25 mm
 node pos_grid.mjs "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
+# 4g. no wire or rail on a grid coarser than half its thickness (lines.mjs): it would be a blade here and gone there
+node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 
 # 5. what several tiles share, the lamps, the manifest
 node share_tex.mjs "$S" | tail -1
+node paint_etc.mjs "$S" "$CACHE/etc"  # the ground paint in files of its own, and in the format of a phone's graphics chip (tex/*.etc)
 node share_geo.mjs "$S" | tail -1
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
-rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json"  # read into manifest.json; the viewer never fetches them
+rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json" "$S/etc.json"  # read into manifest.json; the viewer never fetches them
 find "$OUT" -size +25M | grep . && { echo "site: a file over 25 MiB, which Cloudflare does not take" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"

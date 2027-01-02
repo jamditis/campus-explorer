@@ -44,6 +44,14 @@ MATS = {
     "deck": looks.material("concrete", "#c3bcae"),
     "handle": looks.paint("#b9bcbe", "metal"),
     "glass": GLASS,
+    "magenta": looks.paint("#a8336b"),
+    "signred": looks.paint("#c3262f"),
+    "kumon": looks.paint("#2f86c8"),
+    "teal": looks.paint("#1f8f96"),
+    "yellow": looks.paint("#d9b23a", "metal"),
+    "food_red": looks.paint("#a34a32"),
+    "food_orange": looks.paint("#b9773c"),
+    "food_blue": looks.paint("#2a4f9a"),
 }
 ROOF = ("plaster", "roof_d2d2ce", "#d2d2ce")
 FLOOR = ("concrete", "roof_b3aa9d", "#b3aa9d")
@@ -69,9 +77,10 @@ def cornice(w, a, b, high=0.0):
     w.slab(a, b, 21.5 + high, 22.6 + high, 0.28, "cap")
 
 
-def tower(w, groups, glass, out=0.0, z0=-1.0, sills=SILLS):
+def tower(w, groups, glass, out=0.0, z0=-1.0, sills=SILLS, food=()):
     """A face of a corner tower in tan brick: `groups` = [[(from, to, lights or 0 for orange
-    boards)]], grey sheets between the windows of a group; `glass` = the shop windows."""
+    boards)]], grey sheets between the windows of a group; `glass` = the shop windows, `food` = the
+    colours of the pictures in their lower panes."""
     n = w.len
     w.flat(0, n, z0, 20.0, "tan")
     w.slab(0, n, z0, 1.35, 0.07, "stone")
@@ -90,6 +99,11 @@ def tower(w, groups, glass, out=0.0, z0=-1.0, sills=SILLS):
     for p, q in glass:
         w.flat(p, q, 1.35, 6.35, "stone", 0.01)
         shop(w, p, q)
+        n = max(2, round(q - p))
+        wide = (q - p - 0.06) / n
+        for k in range(n if food else 0):
+            a = p + 0.06 + wide * k
+            w.flat(a, a + wide - 0.06, 1.41, 3.3, food[k % len(food)], 0.065)
 
 
 def shop(w, p, q, z0=1.35, z1=6.35, frame="frame", head=0.78):
@@ -99,7 +113,7 @@ def shop(w, p, q, z0=1.35, z1=6.35, frame="frame", head=0.78):
     w.flat(p + 0.06, q - 0.06, z0 + (z1 - z0) * head + 0.08, z1 - 0.06, "grey", 0.065)
 
 
-def shoprow(w, a, b, step=4.4, top=8.5, sign=True):
+def shoprow(w, a, b, step=4.4, top=8.5, sign=True, doors=None, half=1.7):
     """The low row of shops before a court: tan brick, stone surrounds, a white rail over it."""
     w.flat(a, b, -1.0, top, "tan")
     w.slab(a, b, -1.0, 0.6, 0.06, "stone")
@@ -107,11 +121,11 @@ def shoprow(w, a, b, step=4.4, top=8.5, sign=True):
     n = max(1, round((b - a) / step))
     for k in range(n):
         s = a + (b - a) * (k + 0.5) / n
-        h = min(1.7, (b - a) / n / 2 - 0.45)
+        h = min(half, (b - a) / n / 2 - 0.45)
         w.flat(s - h - 0.18, s + h + 0.18, 0.6, 5.7, "stone", 0.02)
         w.win(s - h, s + h, 0.65, 3.9, 4, (0.35, 0.7), frame="iron", out=0.035)
         w.flat(s - h, s + h, 3.9, 5.5, "steel" if sign else "grey", 0.045)
-        if k % 3 == 1:
+        if k in doors if doors is not None else k % 3 == 1:
             w.enter(s, w.ground, min(1.9, 2 * h - 0.2), "iron")
     w.slab(a, b, top + 0.72, top + 0.8, -0.12, "rail", back=-0.2)
     for k in range(round((b - a) / 1.2) + 1):
@@ -168,19 +182,39 @@ def under(w, a, b, base=6.0, step=4.4, awning=False):
                 put(tri[::turn], MATS["navy"])
 
 
+def signs_pharmacy_row(w, a, b):
+    """The three shops between the middle and the east tower, from their left."""
+    s = [a + (b - a) * (k + 0.5) / 3 for k in range(3)]
+    letters.write(w, "PHARMD RX", 0.36, s[0], 4.85, "pale", 0.08)
+    w.flat(s[0] - 2.3, s[0] + 2.3, 3.93, 4.65, "magenta", 0.07)
+    letters.write(w, "PHARMACY", 0.5, s[0], 4.04, "pale", 0.085)
+    letters.write(w, "verizon", 0.62, s[2] - 0.2, 4.4, "pale", 0.08)
+    w.flat(s[2] + 1.45, s[2] + 1.75, 4.65, 4.95, "signred", 0.08)
+
+
+def signs_washington(w, a, b):
+    s = [a + (b - a) * (k + 0.5) / 5 for k in range(5)]
+    letters.write(w, "VARITAGE", 0.55, s[0], 4.7, "pale", 0.08)
+    letters.write(w, "BREW WORKS", 0.28, s[0], 4.25, "pale", 0.08)
+    w.flat(s[1] - 1.5, s[1] + 1.5, 4.3, 5.1, "pale", 0.06)
+    letters.write(w, "KUMON", 0.46, s[1], 4.47, "kumon", 0.08)
+
+
 # ------------------------------------------------------------------ the sides, each from its left
 def south_glen(w):
     """The south tower to Glenwood Avenue: 18.5 m."""
     tower(w, [[(1.6, 3.6, 2)], [(5.4, 7.6, 2), (7.6, 9.0, 0), (9.0, 11.0, 2)],
               [(13.0, 14.6, 2), (14.6, 15.3, 0), (15.3, 17.2, 2)]],
-          [(1.6, 3.6), (5.4, 10.9), (13.0, 17.2)])  # fmt: skip
+          [(1.6, 3.6), (5.4, 10.9), (13.0, 17.2)], food=("food_blue", "food_red"))  # fmt: skip
 
 
 def south_face(w):
     """Its narrow face to the crossing: a middle part stands forward under a higher roof."""
-    tower(w, [[(1.0, 2.9, 2)], [(12.0, 13.7, 2)]], [(1.0, 2.8), (12.0, 13.7)])
+    food = ("food_red", "food_orange")
+    tower(w, [[(1.0, 2.9, 2)], [(12.0, 13.7, 2)]], [(1.0, 2.8), (12.0, 13.7)], food=food)
     f = w.part(3.5, 11.4, 0.45)
-    tower(f, [[(0.85, 1.6, 0), (1.6, 4.5, 3), (4.5, 6.2, 0), (6.2, 7.1, 1)]], [(0.85, 7.1)])
+    tower(f, [[(0.85, 1.6, 0), (1.6, 4.5, 3), (4.5, 6.2, 0), (6.2, 7.1, 1)]], [(0.85, 7.1)],
+          food=food)  # fmt: skip
     cornice(f, 0, f.len, 0.45)
     for s, turn in ((0, -1), (f.len, 1)):
         face = [f.at(s, -1), f.at(s, -1, -0.45), f.at(s, 23.1, -0.45), f.at(s, 23.1)]
@@ -204,7 +238,16 @@ def east_face(w):
     tower(w, [[(1.0, 2.1, 0), (2.1, 5.0, 4)]], [])
     w.flat(1.0, 5.0, 0.0, 6.35, "pale", 0.03)
     w.win(1.0, 5.0, 0.1, 3.9, 4, 0.72, out=0.05)
-    w.slab(1.0, 5.0, 4.0, 5.2, 0.2, "pale")
+    w.slab(1.0, 5.0, 4.0, 5.2, 0.2, "grey")
+    words = (("LEVEL", "pale"), ("UP", "signred"), ("MD", "pale"))
+    left = 1.75
+    for text, mat in words:
+        long = letters.word(text, 0.42)[1]
+        letters.write(w, text, 0.42, left + long / 2, 4.42, mat, 0.22)
+        left += long + (0.2 if text == "UP" else 0.04)
+    w.flat(1.3, 1.46, 4.3, 4.68, "signred", 0.215)
+    arrow = [(1.18, 4.66), (1.58, 4.66), (1.38, 4.9)]
+    w.m.poly([w.at(*q, 0.215) for q in arrow], MATS["signred"])
     letters.write(w, "AVALON", 0.62, 3.25, 21.72, "ink", 0.34)
     w.slab(0.85, 1.55, 21.68, 22.38, 0.33, "ink")
     w.slab(0.5, 5.4, 20.35, 20.43, 0.75, "edge", back=0.67)
@@ -236,6 +279,8 @@ def middle(w):
     shop(w, 6.6, n - 0.9, 0.3, 5.2, "iron")
     w.win(1.0, 5.4, 0.1, 4.4, 4, 0.7, frame="iron", out=0.05)
     w.enter(3.2, w.ground, 2.1, "iron")
+    w.slab(6.6, n - 0.9, 4.35, 5.05, 0.1, "dark")
+    letters.write(w, "Bacio Nero", 0.42, (5.7 + n) / 2, 4.5, "pale", 0.12)
     w.slab(0.4, 6.0, 5.1, 5.45, 2.0, "iron")
     for s in (0.7, 5.6):  # the rods that hold the canopy
         rod = [w.at(s, 5.45, 1.8), w.at(s + 0.05, 5.45, 1.8), w.at(s + 0.05, 7.2, 0.06),
@@ -256,7 +301,7 @@ def glen_white(w):
     wing(f, "white", [(1.6, 2), (4.9, 2), (8.2, 2)], 10.8, SILLS[1:])
     f.flat(0, f.len, 5.6, 10.8, "tan")
     f.win(0.4, f.len - 0.4, 6.9, 10.4, 9, (0.33, 0.66), frame="iron", out=0.05)
-    f.pierced(-1.0, 5.6, [(1.2, 8.6, -1.0, 3.9)], "tan", 5.0)
+    f.pierced(-1.0, 5.6, [(1.2, 8.6, -0.05, 3.9)], "tan", 5.0)
     f.slab(1.0, 8.8, 3.95, 5.15, 0.15, "green")
     letters.write(f, "GARAGE", 0.6, 4.9, 4.25, "pale", 0.17)
 
@@ -286,16 +331,25 @@ def wash_white(w):
     under(w, 0, n)
 
 
-def lack(m, a, b, bays, returns=True):
+def lack(m, a, b, bays, way=7.4):
     """A stretch of Lackawanna Place: bays of maroon sheets with a pale top floor, grey boards in
-    the joints between; `bays` = [(from, to, [(middle, lights)])] as seen from the street."""
+    the joints between; `bays` = [(from, to, [(middle, lights)])] as seen from the street. In its
+    first `way` metres a way in for cars runs under the wing."""
     w = Face(m, a, b, LOW, MATS)
-    under(w, 0, w.len, 6.0, 4.8)
+    under(w, way, w.len, 6.0, 4.8)
     w.flat(0, w.len, 6.0, TOP, "board")
     for p, q, cols in bays:
         f = w.part(p, q, 0.9)
         n = f.len
-        under(f, 0, n, 5.7, 4.8)
+        if p < way:
+            gate = f.part(0, way)
+            gate.pierced(-1.0, 5.7, [(0.5, way - 0.8, 0.1, 4.6)], "tan", 6.0)
+            under(f, way, n, 5.7, 4.8)
+            f.slab(way - 0.65, way + 0.75, 1.9, 3.2, 0.1, "pale")
+            for k, text in enumerate(("SERVICE &", "DELIVERY", "ENTRANCE")):
+                letters.write(f, text, 0.2, way + 0.05, 2.82 - 0.36 * k, "ink", 0.12)
+        else:
+            under(f, 0, n, 5.7, 4.8)
         f.flat(0, n, 5.7, 17.0, "maroon")
         f.flat(0, n, 17.0, 20.1, "board")
         f.flat(0, n, 20.1, TOP + 0.3, "cream")
@@ -371,26 +425,53 @@ def footprint():
     return footprint_of(OUTER, DECK, [W, SW, (-115, -425.8), (-117.2, -364.7)])
 
 
+def bays(w, levels, under, out):
+    """What one sees in the open bays of the deck: each floor from end to end, up to the beam
+    `under` the next one."""
+    for z, top in zip(levels, levels[1:], strict=False):
+        ring = [(0, z), (w.len, z), (w.len, top - under), (0, top - under)]
+        w.m.poly([w.at(*q, out) for q in ring], looks.OPENING)
+
+
 def parking(m):
     """The deck: four floors with open bays under the parked roof; frame and brick bands."""
     levels = [0.0, 3.6, 7.0, 10.5, 14.0]
     a, b = DECK[0], DECK[1]
     w = Face(m, a, b, LOW, MATS)
     n = w.len
-    w.flat(0, n, -1.0, 15.2, "dark", -1.4)
+    bays(w, levels, 0.75, -1.4)
     for k, z in enumerate(levels):
         if k:
-            w.slab(0, n, z - 0.75, z + 1.05, 0.0, "brick", back=-1.4)
+            w.slab(0, n, z - 0.75, z + 1.05, 0.0, "stone", back=-1.4)
+            for j in range(4):
+                a0, a1 = (n - 0.9) * j / 4 + 1.75, (n - 0.9) * (j + 1) / 4 - 0.4
+                w.flat(a0, a1, z - 0.45, z + 0.72, "brick", 0.02)
             w.slab(0, n, z + 1.05, z + 1.15, 0.05, "stone", back=-0.3)
     for k in range(5):
         s = (n - 0.9) * k / 4
         w.slab(s, s + 0.9, -1.0, 15.6, 0.14, "stone", back=-1.4)
+        if k < 4:
+            w.slab(s + 0.9, s + 1.35, 1.1, 15.2, 0.1, "brick", back=-0.3)
+    for j in (2, 3):  # the ground floor's two bays away from the ways in
+        a0, a1 = (n - 0.9) * j / 4 + 1.35, (n - 0.9) * (j + 1) / 4
+        w.slab(a0, a1, -1.0, 1.1, 0.05, "stone", back=-0.3)
+        w.flat(a0, a1, 1.1, 2.6, "dark", 0.0)
+        for i in range(8):
+            w.slab(a0, a1, 1.18 + 0.18 * i, 1.26 + 0.18 * i, 0.04, "iron", back=0.0)
+        for i in range(6):
+            t = a0 + (a1 - a0 - 0.08) * i / 5
+            w.slab(t, t + 0.08, 1.1, 2.6, 0.06, "iron", back=0.0)
     w.slab(n * 0.25 + 0.2, n * 0.5, 7.0, 15.6, 0.08, "stone")
     w.slab(1.2, n / 2 - 0.4, 2.55, 2.85, 0.1, "stone")
+    ways = (("signred", "EXIT ONLY"), ("teal", "ENTRANCE"))
+    for s, (mat, text) in zip((n / 8 + 0.6, n * 3 / 8 + 0.6), ways, strict=True):
+        w.slab(s - 2.2, s + 2.2, 2.6, 3.15, 0.2, mat)
+        letters.write(w, text, 0.34, s, 2.71, "pale", 0.22)
+        w.slab(s - 2.4, s + 2.4, 2.25, 2.4, 0.25, "yellow", back=0.1)
     with m.inferred():
         for p, q in zip(DECK[1:], [*DECK[2:], DECK[0]], strict=True):
             v = Face(m, p, q, LOW, MATS)
-            v.flat(0, v.len, -1.0, 15.0, "dark", -0.8)
+            bays(v, levels, 0.6, -0.8)
             for k, z in enumerate(levels):
                 if k:
                     v.slab(0, v.len, z - 0.6, z + 1.0, 0.0, "deck", back=-0.8)
@@ -431,11 +512,13 @@ def build(m, p):
     glen_white(glen.part(64.3, 93.4))
     middle(glen.part(93.4, 106.0))
     shade(glen.part(82.9, 106.6))
-    shoprow(glen, 106.0, 126.8, 4.6)
+    shoprow(glen, 106.0, 126.8, 6.93, doors={0, 2}, half=2.45)
+    signs_pharmacy_row(glen, 106.0, 126.8)
     east_glen(glen.part(126.8, glen.len))
     east_face(Face(m, E, N, LOW, MATS))
     east_wash(wash.part(0, 15.0))
-    shoprow(wash, 15.0, 36.4, 4.4)
+    shoprow(wash, 15.0, 36.4, 4.4, doors={0, 1, 4})
+    signs_washington(wash, 15.0, 36.4)
     wash_white(wash.part(36.4, 76.6))
     shoprow(wash, 76.6, 84.6, 4.0)
     wash_white(wash.part(84.6, 108.0))

@@ -32,7 +32,7 @@ def stable(m, b, known, p, near, road):
     wide = max(r[3] for r in b["parts"])
     ring = [home.xy(*q) for q in ((0, 0), (DEEP, 0), (DEEP, wide), (0, wide))]
     say = known | {"windows": {"front": known["windows"]["front"], "right": [], "left": [],
-                               "back": []}}  # fmt: skip
+                               "back": []}, "flues": []}  # fmt: skip
     foot = max(p.z(*ring[0]), p.z(*ring[-1])) + 0.05  # the street climbs along it
     say["levels"] = [0, *(z + b["low"] - foot for z in known["levels"][1:])]
     flat = b | {"low": foot, "body": [[ring, b["low"] + TALL]]}
@@ -74,16 +74,25 @@ def arched(m, b, known, road):
 
 def alike(m, b, known, road):
     """Over each pair of windows a flat arch of the yellow brick of the corners with a pale
-    keystone; on the parapet balls on small blocks."""
+    keystone, between two floors a brick panel with a pale diamond; on the parapet balls on small
+    blocks."""
     levels, w = front_of(m, b, known, road)
     w.mats = w.mats | {"yellow": looks.material("brick", "#dcc07c"),
-                       "stone": looks.paint("#d8cba6")}  # fmt: skip
+                       "stone": looks.paint("#d8cba6"),
+                       "panel": looks.material("brick", "#8c4e38")}  # fmt: skip
     for z in levels[1:]:
         head = b["low"] + z + 2.5
         for at, kind, _ in known["windows"]["front"]["+"]:
             if kind == "pair":
                 w.raised(bow(w.len * at, 1.3, head, 0.3, 0.16), "yellow", 0.05)
                 w.slab(w.len * at - 0.14, w.len * at + 0.14, head, head + 0.54, 0.09, "stone")
+    for at, kind, _ in known["windows"]["front"]["+"]:
+        if kind == "pair":
+            s, z = w.len * at, b["low"] + (levels[1] + 2.8 + levels[2] + 0.75) / 2
+            w.flat(s - 0.8, s + 0.8, z - 0.34, z + 0.34, "yellow", 0.02)
+            w.flat(s - 0.7, s + 0.7, z - 0.25, z + 0.25, "panel", 0.03)
+            pts = ((s - 0.22, z), (s, z - 0.2), (s + 0.22, z), (s, z + 0.2))
+            m.poly([w.at(*q, 0.04) for q in pts], w.mats["stone"])
     top, mat = b["body"][0][1], w.mats["stone"]
     for k in range(5):
         s = 0.35 + (w.len - 0.7) * k / 4
@@ -123,10 +132,10 @@ def build(m, p):
                 ring = list(Polygon(b["body"][0][0]).exterior.coords)
                 corner = front_of(m, b, known, road)[1].at(front_of(m, b, known, road)[1].len, 0)
                 side = min((Wall(m, s, e, b["look"]["mats"] | {
-                    "pink": looks.material("brick", "#9a6a58")}) for s, e in zip(ring, ring[1:],
+                    "painted": looks.material("brick", "#232324")}) for s, e in zip(ring, ring[1:],
                     strict=False)),
                     key=lambda w: math.dist(w.at(0, 0)[:2], corner[:2]))  # fmt: skip
                 for s, e in ((0.0, 0.45), (1.25, 1.6)):
-                    side.slab(s, e, b["low"] - 0.3, b["low"] + 3.7, 0.05, "pink")
-                side.slab(0.45, 1.25, b["low"] - 0.3, b["low"] + 0.8, 0.05, "pink")
-                side.slab(0.45, 1.25, b["low"] + 3.0, b["low"] + 3.7, 0.05, "pink")
+                    side.slab(s, e, b["low"] - 0.3, b["low"] + 3.7, 0.05, "painted")
+                side.slab(0.45, 1.25, b["low"] - 0.3, b["low"] + 0.8, 0.05, "painted")
+                side.slab(0.45, 1.25, b["low"] + 3.0, b["low"] + 3.7, 0.05, "painted")

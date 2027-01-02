@@ -10,25 +10,27 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, brings the files of the detail levels; collision (BVH on demand), ray casts |
 | `viewer/levels.js`, `square-math.js`, `level-math.js` | The detail levels of the campus's squares: each cell of 80 m draws the coarsest version within half a pixel of the full tiles; which files come first, and which stay under the cap |
-| `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees); heights on the detail levels without a collision tree |
+| `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees; what a square of Bloomfield needs counted: the light behind its windows, its lamps, its trees, its round shrubs, from the plain numbers of `points-math.js`); heights on the detail levels without a collision tree |
 | `viewer/cladding-math.js` | Boards of house walls and shingles of roofs as pictures drawn in code (pure) |
 | `viewer/walk-math.js` | The joints of the town's concrete walks, drawn in the ground shader from one number a point (`_way`), no triangles (pure, tested) |
-| `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers, rays and the minimap keep the tile's own |
+| `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers and rays keep the tile's own |
 | `viewer/near-math.js` | Which tiles are in memory in full, on phones and computers: a ring round the visitor (on a computer as wide as the screen needs) and the way ahead, what the film shows next, under a cap in bytes (`tools/viewer-test/nearcount.mjs` counts what the caps come to on a built site) |
 | `viewer/upload.js` | Sends a new tile to the graphics chip in steps, before it joins the scene, so that no frame sends it all |
 | `viewer/parts.js`, `viewer/slots.js` | One draw for many parts: the plain solid meshes of all tiles lie in shared buffers, one set for each kind of material, and one draw shows what the camera sees of each; `slots.js` (pure, tested) hands out the room in a buffer |
 | `viewer/again.js` | The picture just drawn, once more with one material for all: the normals for the soft shadows in corners on High, from the list that three.js has |
-| `viewer/still.js`, `viewer/pictures.js`, `viewer/solids-math.js` (pure) | What `world.js` stands on: tiles that no picture walks or brings up; the images of the tiles, decoded once and let go when the GPU has them; the solids by ground cell and big meshes in parts, so collision is built where someone is |
+| `viewer/still.js`, `viewer/pictures.js`, `viewer/solids-math.js` (pure) | What `world.js` stands on: tiles that no picture walks or brings up; the images of the tiles, surfaces and tree cards, let go when the GPU has them, those of the tiles decoded once; the solids by ground cell and big meshes in parts, so collision is built where someone is |
+| `viewer/blocks.js` | The ground paint of a phone in the format of its graphics chip (ETC2): which devices take it, the file, and the texture that shows it |
 | `viewer/scenery.js`, `trees.js` | Which tree stands where and what draws of it (grown mesh near, card far), land cover, grass tufts near the camera. The cards' pictures (`viewer/treecards*`) are baked by `tools/treebake/bake.mjs` |
 | `viewer/growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaf-math.js`, `leaves.js` | The campus's trees, grown in a worker after the first view: each species' wood, its leaves or needles, their light and sway, and the same trees bare in snow (docs/VIEWER.md "Trees and shrubs") |
 | `viewer/trees-find.js`, `treecards.js`, `treelod-math.js` | The trees out of a tile's file as records (place, kind, height, width); their cards with the light on them; where mesh and card change over |
-| `viewer/season-math.js` | Pure. The trees and the woods beyond by the day that is shown; the panel, `?season=0` and a link give summer trees |
+| `viewer/season-math.js` | Pure. The trees, the woods beyond and the lawns by the day that is shown; `?season=0` and a link give summer |
 | `viewer/shrubs.js` | The leaves on the shrubs and hedges of the tiles, near the eye |
 | `viewer/plants.js`, `plant-math.js` | Bed plants by distance: whole, two lighter versions made in the browser, none |
 | `viewer/skyline.js`, `skyline-math.js`, `skyline-glsl.js` | New York on the horizon (`models/main/skyline.glb`) and the plain before it (`models/main/plain.glb`): real towers, halls and masts, rows of houses and trees; lit windows, crowns, street lamps and red lights after dark; one draw for each file by day, two at night (three for the plain), uniforms only |
 | `viewer/draw-count.js` | The triangles of a whole frame, all its passes together, for the stats line |
 | `viewer/beacons.js` | The TV tower's red obstruction lamps at night and in thick weather, some of them flashing (UNVERIFIED which) |
-| `viewer/player.js` | Fly and walk movement and collision; a walker wedged 2 s goes back to its last open spot (`unstick-math.js`) |
+| `viewer/signals.js`, `signals-math.js` (pure) | Traffic lights, walk signals and flashing lights of Bloomfield lit after dark and in thick weather, steady, all in one draw call |
+| `viewer/player.js` | Fly and walk movement and collision; a walker wedged 2 s goes back to its last open spot (`unstick-math.js`); one in the box of a parked car goes to the nearest free ground (`createBoxes` in `props-math.js`) |
 | `viewer/avatar.js`, `avatar-math.js` (pure), `screech.js`, `models/walkers/` | The walking character of third person, loaded with the first walk: clips mixed by the metres it goes, feet that find their ground, a choice of four; `screech.js` is what only Screech does; made by `tools/walker/` |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/flags.js`, `flags-math.js` | The flags in the wind of the weather (the airport's own under the actual weather): one mesh a tile, laid by the vertex shader; `BUILT` follows `furniture.py` `flag_cloth` |
@@ -41,9 +43,10 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/weather.js` | The weather: seven kinds, eased from one to the next, what the ground keeps of it, when to draw (`app.weather`) |
 | `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
 | `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder from recordings; each loaded with the first weather that needs it |
-| `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room and which rooms are lit |
+| `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room, what the room is, and which rooms are lit |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
-| `viewer/hud.js`, `viewer/map-picture.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap (its picture is read back without holding up the view); place labels |
+| `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, the frame of the small map with its arrow and clicks; place labels |
+| `viewer/map-draw.js`, `viewer/map-math.js` (pure, tested) | The small round map, drawn from lines and turned with the view; its colours by day and night, its scale, turn and rim. Loaded when the map first shows |
 | `viewer/measure.js` | Measuring tool |
 | `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
 | `viewer/sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js`, `sound-math.js` | Sound behind the speaker button: every sound as loud as it is in the world beside the others (one table, `sound-levels.js`); beds by season, hour and place, played in random passages so nothing repeats; single calls in real trees, the running trains and Cole Hall's bell on the hour; doors, walls that dull the outside. Real recordings only, but for Screech's jump call (`viewer/sound/`, `CREDITS.md`), cut by `tools/sound/cut.py` |
@@ -51,20 +54,28 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the schedule of the day and Montclair's clock, with "Watch" in the panel; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |
 | `viewer/service.js` (pure), `service.json`, `live-trains.js` | Which trains stop at the station on each date, from NJ Transit's open schedule by `tools/places/build_trains.py` (run it again for a new schedule; it writes `bloomfield-trains.json` too), and how late they are, from the relay in `tools/live-trains` once its address is set |
 | `viewer/away.js` | Another place in the campus's scene (Bloomfield): the campus hidden and held, the other place's ground, trees, lamps, clocks and limits, and the way back |
+| `viewer/far-lists.js` | Lighter triangle lists for what is far away in Bloomfield: a mesh is drawn with the lightest list whose error is under a pixel (`tools/web-export/town_levels.mjs` makes them) |
+| `viewer/town-squares.js` | Pure: which squares of Bloomfield are in, which comes next, and the lines that bring them, with their waits after a failure |
 | `viewer/bloomfield.js`, `bloomfield-math.js`, `town-trains.js` (pure), `bloomfield.json`, `bloomfield-trains.json`, `models/bloomfield/` | Bloomfield: from the switch in the panel, the start card or the search; squares of the map, those round the visitor first; NJ Transit's trains of the day at its two stations |
 | `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
+| `viewer/cards.js`, `cards-math.js`, `chime-math.js` (pure), `card-art.js`, `card-held.js`, `card-view.js`, `card-stack.js`, `card-type.js`, `cards.json`, `card-type.json`, `models/kit/cards/`, `models/kit/fonts/` | The cards that lie in the small rooms: the pick-up, the card in front of the eye (`card-held.js` draws it, in the hand of the visitor's character, `models/walkers/hand-*.glb`, `card-view.js` has its text and buttons), the pile of the found ones, the type (`tools/kit/fonts.py`), glint, hum and chime; the found ids are kept on the device (`campus-cards`) |
 | `viewer/props.js`, `props-math.js` (pure), `kit.json`, `models/kit/` | The street kit: lamps, benches, signs, parked cars, poles, bushes, drawn as instances where a square's `propList` says; made by `tools/kit/` |
-| `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
+| `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
+| `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-story.js`, `ending-*.webp`, `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change and the one after, arrival); `viewer/nav-marker.js` is the marker over the end of the way |
 | `viewer/landing.js` | Where a walk from a view above begins: on the ground on the way to the entrance, in both places, never on a roof |
 | `viewer/finder.js`, `find.js` (pure), `search.json` | The one search of both places: names, rooms, addresses, streets, corners, shops; it runs in the page, nothing typed leaves it. `search.json` comes from `tools/places/build_search.py` (NJOGIS address points, OpenStreetMap), loaded with the first search |
-| `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link |
+| `viewer/ui.js` | Panel, search, shortcuts, share link |
+| `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
 | `index.html`, `style.css` | The static page (canvas, panel, import map) and all styles (one file) |
 | `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |
 | `viewer/noise-math.js` | Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers: one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines |
+| `viewer/surfaces.js` | Pure. The kinds of surface, one row each: picture, tone, roughness, weather and wear, and which material is of which kind |
+| `viewer/mix-math.js` | Shader text. The picture of the asphalt without a visible repeat, and the road paint on it that wears (`mix` in `viewer/surfaces.js`) |
+| `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
 | `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |
@@ -76,11 +87,13 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/trees-math.js` | Pure. What a tile's file says of a tree as one record; far-field trees grouped in ground cells |
 | `viewer/pick-math.js` | Pure. How far past the edges of the picture a pick of trees looks, more the way the camera turns, and until when it holds |
 | `viewer/tuft-math.js` | Pure. The grass tufts near the camera: each at a place of its own in the world, what is known of the ground there |
+| `viewer/footing-math.js` (pure), `viewer/footing-glsl.js` | What ties a walking character to the ground: the patch under its feet and the shadow that the lamps, and on Low the sun, throw of it; shader text in every Standard material, no map and no light |
 | `viewer/shadow-math.js` | Pure. Where the box of the shadow map lies, how wide it is, when it moves; what stands in the scene, when a view rests |
 | `viewer/treecards-math.js` | Pure. Which picture a card shows, which one a land-cover tree borrows, the green of each species |
 | `viewer/rooms-math.js` | Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places |
 | `viewer/nav-math.js` | Pure. Progress along a route, its turns, their words and what stands by them, the arrow's angle, the marker's place |
 | `viewer/route-math.js` | Pure. The path graph, snapping to it, A* to a place's entrances, walking time |
+| `viewer/walk-line.js` | Pure. The smooth line that a person walks along a route, for the ribbon, the small map and the turns |
 | `viewer/indoor-math.js` | Pure. The indoor graphs, the walk inside a building, the route to a room |
 | `viewer/ground-math.js` | Pure. What counts as walkable ground, and the scan down to it (world.groundAt) |
 | `viewer/follow-math.js` | Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination, the course check (#271) |
@@ -93,11 +106,14 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/startup-profile.js`, `startup-error.js` | Picks the startup profile without identifying the device; the error when the renderer cannot start |
 | `viewer/tips.js` | Names of the icon buttons on hover or hold |
 | `viewer/canopy.json`, `canopy.webp`, `farcover.json`, `farcover.webp` | The far view's tree and land cover maps, built by `tools/farview/` |
-| `viewer/facts.json` | Short lines for the end of a trip film, checked by `tests/facts.test.mjs` |
+| `viewer/facts.json` | Short lines for the end of a trip film (`ride-story.js`), checked by `tests/facts.test.mjs` |
 | `viewer/words.json`, `models/kit/words.webp` | The sheet of street names and made-up license plates of the street kit, written by `tools/kit/words.py` |
 | `viewer/rooms.json` | Room numbers and interior volumes, built in the site build by `tools/places/build_rooms.py` from `blender/scripted/<area>/interior.json`; not committed |
 | `viewer/indoor.json` | The walking graph inside each building with rooms (doors, corridors, stairs, lifts), built in the site build by `tools/places/build_indoor.py` from the same plans; not committed |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
+| `viewer/map-campus.json`, `viewer/map-bloomfield.json` | The small map's lines of each place: streets, walks, tracks, water, green and building outlines, built by `tools/places/build_map.py` from OpenStreetMap and Bloomfield's plan |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
+| `viewer/place-*.webp` | The two small pictures of the start card, one for each campus, shot from `tools/viewer-test/poses/places.json` |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
+| `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield |

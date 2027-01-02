@@ -7,6 +7,7 @@
 
 import { GREEN, gapsOf } from './treecards-math.js';
 import { CROWN_GREEN } from './farview-math.js';
+import { SURFACES } from './surfaces.js';
 
 /** Day of the year, 1 to 366, of a date in the campus's own time (the caller gives its month from 1 and its day). */
 export const dayOf = (month, day) => [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1] + day;
@@ -71,10 +72,19 @@ export function woodsOn(day) {
 /** How bare the woods are on the whole, of what woodsOn gives. */
 export const woodsBare = woods => woods[SORTS.length * 8 + 3];
 
-/** What trees.js setSeason takes, for a day: `of`, one tree as seasonOf gives it; `reach`, reachOf by kind; `most`, the most that any tree has lost; `woods`, woodsOn. */
+// ---- the lawns ----
+/** The days on which the lawns take their winter colour (`winter` of the grass, viewer/surfaces.js), and those on which the soil is warm enough and they green up. UNVERIFIED. */
+export const LAWN_DAYS = { fade: [322, 356], green: [72, 108] };
+/** The factor on the colour of every lawn on `day` (null: summer). */
+export function lawnOn(day) {
+  const { fade, green } = LAWN_DAYS, dull = day === null ? 0 : day < 200 ? 1 - smooth(green[0], green[1], day) : smooth(fade[0], fade[1], day);
+  return Float32Array.from(SURFACES.grass.winter, v => 1 + (v - 1) * dull);
+}
+
+/** What trees.js setSeason takes, for a day: `of`, one tree as seasonOf gives it; `reach`, reachOf by kind; `most`, the most that any tree has lost; `woods`, woodsOn; `lawn`, lawnOn. */
 export const seasonAt = day => {
   const by = Object.fromEntries(Object.keys(YEAR).map(name => [name, reachOf(day, name)]));
-  return { day, of: (name, a, b, green) => seasonOf(day, name, a, b, green), reach: name => by[name] ?? [0, 0], most: Math.max(...Object.values(by).map(r => r[1])), woods: woodsOn(day) };
+  return { day, of: (name, a, b, green) => seasonOf(day, name, a, b, green), reach: name => by[name] ?? [0, 0], most: Math.max(...Object.values(by).map(r => r[1])), woods: woodsOn(day), lawn: lawnOn(day) };
 };
-/** Whether the trees follow the date: what the address asks (?season=), else what a share link holds (permalink.js `summer`), else what this visitor chose before, else yes. */
-export const followsDate = (asked, saved, summer) => (asked === '0' || asked === '1' ? asked === '1' : typeof summer === 'boolean' ? !summer : saved !== 'summer');
+/** Whether the trees follow the date: what the address asks (?season=), else what a share link holds (permalink.js `summer`), else yes. */
+export const followsDate = (asked, summer) => (asked === '0' || asked === '1' ? asked === '1' : !summer);

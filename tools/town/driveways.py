@@ -105,10 +105,15 @@ def lay(d, rows, walls):
     built = unary_union(walls)
     hard = unary_union([d["road"], d["pave"], d["lot"]])
     drives = unary_union([q for q, _, _ in rows if q is not None]).difference(built)
-    bare = unary_union([f for _, f, _ in rows]).difference(drives).intersection(d["yard"])
-    new = drives.intersection(d["lawn"])
+    bare = common(unary_union([f for _, f, _ in rows]).difference(drives), d["yard"])
+    new = common(drives, d["lawn"])
     d["yard"] = d["yard"].difference(bare) | new
     d["lawn"] = (d["lawn"].difference(new) | bare).difference(hard)
+
+
+def common(a, b):
+    """What `a` and `b` share. GEOS stops where an empty `a` meets areas with stray lines in `b`."""
+    return a if a.is_empty else a.intersection(b)
 
 
 def kinds(rows):

@@ -43,6 +43,7 @@ CLOTH = ("", "trim_f4f3ef", "#f4f3ef")
 IRON = ("metal", "trim_1c1d1f", "#1c1d1f")
 WOOD = ("wood", "trim_6e4f38", "#6e4f38")
 LIFT = 0.025
+PLANTERS = [(-3.0, -11.6), (-2.8, 4.9)]
 
 
 def plaza():
@@ -305,7 +306,7 @@ def build(m, p):
     civic.flag(m, c, z + 9.3, math.radians(35))
     for q in ((-23.0, -8.6), (-37.5, -6.2), (-37.0, 4.6), (-20.6, 0.4), (0.9, 3.4)):
         lamp(m, p, q)
-    for q in ((-3.0, -11.6), (-2.8, 4.9)):
+    for q in PLANTERS:
         planter(m, p, q)
     sign(m, p)
     tent(m, p)

@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "places"))
 
 import build_paths as bpaths  # noqa: E402
+import crosswalks  # noqa: E402
+import town_walks  # noqa: E402
 
 
 class Walkable(unittest.TestCase):
@@ -130,13 +132,195 @@ class Shapes(unittest.TestCase):
         yard = [(4, 4), (6, 4), (6, 6), (4, 6)]
         self.assertFalse(bpaths.enters((4.5, 5), (5.5, 5), ((0, 10, 0, 10), [square], [yard])))
 
+    def test_a_town_keeps_its_largest_piece_alone(self):
+        local = {1: (0, 0), 2: (90, 0), 3: (0, 50), 4: (70, 50), 5: (0, 90), 6: (20, 90)}
+        edges = {(a, a + 1, a): (0, [a, a + 1]) for a in (1, 3, 5)}
+        self.assertEqual(list(bpaths.drop_small_pieces(edges, local)), [(1, 2, 1), (3, 4, 3)])
+        self.assertEqual(list(bpaths.drop_small_pieces(edges, local, largest=True)), [(1, 2, 1)])
+
     def test_inside(self):
         square = [(0, 0), (10, 0), (10, 10), (0, 10)]
         self.assertTrue(bpaths.inside((5, 5), square))
         self.assertFalse(bpaths.inside((15, 5), square))
 
 
+def crossroads():
+    """Two streets 8 m wide that meet at (0, 0); a strip of lawn, then a walk from 5.5 to 7.5 m."""
+    town = town_walks.Town.__new__(town_walks.Town)
+    town.limit = {"x0": -100, "x1": 100, "z0": -100, "z1": 100}
+
+    def four(ring):
+        return [[[(x * i, z * j) for x, z in ring]] for i in (1, -1) for j in (1, -1)]
+
+    walk = [(5.5, 5.5), (120, 5.5), (120, 7.5), (7.5, 7.5), (7.5, 120), (5.5, 120)]
+    verge = [(4, 4), (120, 4), (120, 5.5), (5.5, 5.5), (5.5, 120), (4, 120)]
+    block = [(7.5, 7.5), (120, 7.5), (120, 120), (7.5, 120)]
+    town.walk, town.lawn = (
+        town_walks.Ground(four(walk)),
+        town_walks.Ground(four(verge) + four(block)),
+    )
+    town.road = town_walks.Ground([[[(-120, -4), (120, -4), (120, 4), (-120, 4)]]])
+    across = town_walks.Ground([[[(-4, -120), (4, -120), (4, 120), (-4, 120)]]])
+    along, town.road = town.road, type("Both", (), {})()
+    town.road.has = lambda x, z: along.has(x, z) or across.has(x, z)
+    # the four arms from the middle (0), and a walk of the map on lawn beside one of them
+    local = {0: (0, 0), 1: (150, 0), 2: (-90, 0), 3: (0, 90), 4: (0, -90), 5: (20, 9), 6: (90, 9)}
+    edges = {(0, n, n): (4, [0, n]) for n in (1, 2, 3, 4)} | {(5, 6, 5): (0, [5, 6])}
+    kinds = dict.fromkeys((1, 2, 3, 4), "residential") | {5: "footway"}
+    return town, edges, local, kinds
+
+
+class Town(unittest.TestCase):
+    def setUp(self):
+        self.town, edges, self.local, kinds = crossroads()
+        self.edges, self.metres = self.town.lay(edges, self.local, kinds)
+        self.walks = {k: v for k, v in self.edges.items() if not v[0] & 4}
+
+    def test_walks_lie_on_the_drawn_ones_and_streets_are_cut_at_the_limit(self):
+        for flags, run in self.walks.values():
+            for n in run if not flags & 8 else ():
+                self.assertTrue(self.town.walk.has(*self.local[n]), self.local[n])
+        self.assertTrue(
+            all(
+                abs(v) <= 100 for _f, run in self.edges.values() for n in run for v in self.local[n]
+            )
+        )
+        self.assertAlmostEqual(self.metres["moved"], 72, delta=4)
+        self.assertEqual(self.metres["lawn"], 0)
+        # eight walks, and one of them is the map's already
+        self.assertAlmostEqual(self.metres["added"], 7 * 85, delta=60)
+
+    def test_a_walker_gets_everywhere_without_walking_along_a_street(self):
+        adj = {}
+        for a, b, _k in self.walks:
+            adj.setdefault(a, set()).add(b)
+            adj.setdefault(b, set()).add(a)
+        seen, todo = set(), [next(iter(adj))]
+        while todo:
+            n = todo.pop()
+            if n not in seen:
+                seen.add(n)
+                todo += adj[n]
+        self.assertEqual(seen, set(adj))
+
+    def test_each_street_is_crossed_once_at_the_corner(self):
+        over = [run for flags, run in self.walks.values() if flags & 8]
+        for run in over:
+            self.assertLess(max(math.hypot(*self.local[n]) for n in run), 24)
+        # a crossing meets the street in its middle: two parts for each of the four streets
+        street = {n for key, (flags, _run) in self.edges.items() if flags & 4 for n in key[:2]}
+        middles = [n for run in over for n in (run[0], run[-1]) if n in street]
+        self.assertEqual((len(over), len(middles), len(set(middles))), (8, 8, 4))
+
+    def test_a_drive_meets_the_walk_that_it_crosses(self):
+        town, edges, local, kinds = crossroads()
+        local |= {7: (-40, 0), 8: (-40, 30), 9: (-30, 3), 10: (-30, 12)}
+        edges |= {(7, 8, 7): (4, [7, 8]), (9, 10, 9): (0, [9, 10])}
+        out, _metres = town.lay(edges, local, kinds | {7: "service", 9: "footway"})
+        ends = {n for a, b, (k, _part) in out for n in (a, b) if k == 7}
+        walks = {n for key, (flags, _run) in out.items() if not flags & 5 for n in key[:2]}
+        joints = [local[n] for n in ends & walks]
+        self.assertEqual(len(joints), 1)
+        self.assertAlmostEqual(joints[0][0], -40)
+        self.assertAlmostEqual(joints[0][1], 6.5, delta=0.3)
+
+    def test_a_sliver_of_paving_at_the_curb_is_no_walk(self):
+        town, *_rest = crossroads()
+        walk, sliver = town.walk, town_walks.Ground([[[(4, 4), (120, 4), (120, 4.5), (4, 4.5)]]])
+        town.walk = type("Both", (), {})()
+        town.walk.has = lambda x, z: walk.has(x, z) or sliver.has(x, z)
+        far, _at = town._off((38, 0), (40, 0), (42, 0), 1)
+        self.assertAlmostEqual(far, 6.5, delta=0.3)
+
+    def test_a_street_without_a_walk_gets_none(self):
+        town, edges, local, _kinds = crossroads()
+        out, metres = town.lay(edges, local, dict.fromkeys((1, 2, 3, 4), "service"))
+        self.assertEqual(metres["added"], 0)
+        self.assertEqual(sum(1 for flags, _run in out.values() if not flags & 4), 1)
+
+    def test_a_jog_gets_a_straight_way_only_over_paving(self):
+        town, *_rest = crossroads()
+        # the walk along the street, 2 m wide, with a side step of 1 m in it
+        nodes = [(20.0, 6.0), (40.0, 6.0), (41.0, 7.0), (60.0, 7.0)]
+        edges = [[0, 1, 0, 2], [1, 2, 2, 9], [2, 3, 0, 4]]
+        self.assertEqual(town.shorten(nodes, edges), 1)
+        a, b, flags, grade = edges[-1]
+        self.assertEqual((flags, grade), (2, 9))  # as steep as the step that it passes
+        self.assertGreater(abs(nodes[a][0] - nodes[b][0]), 10)
+        self.assertEqual([nodes[a][1], nodes[b][1]], [6.0, 7.0])
+        self.assertEqual(len(edges), 6)  # the two walks are cut where it joins them
+        # the same step over the lawn beside the walk
+        lawn = [(20.0, 9.0), (40.0, 9.0), (41.0, 10.0), (60.0, 10.0)]
+        self.assertEqual(town.shorten(lawn, [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0]]), 0)
+        # and a corner is no jog
+        corner = [(20.0, 6.5), (6.5, 6.5), (6.5, 20.0)]
+        self.assertEqual(town.shorten(corner, [[0, 1, 0, 0], [1, 2, 0, 0]]), 0)
+
+    def test_a_crossing_of_the_map_goes_to_the_middle_of_the_marked_one(self):
+        town, *_rest = crossroads()
+        town.marked = [((30.0, -3.5), (30.0, 3.5))]
+        town.lawn = town_walks.Ground([])  # the way from the curb to the walk is paved there
+        # the walks on both sides, the crossing of the map 2 m beside the marked one, the street
+        nodes = [
+            (10, -6.5),
+            (60, -6.5),
+            (10, 6.5),
+            (60, 6.5),
+            (32, -6.5),
+            (32, 6.5),
+            (0, 0),
+            (99, 0),
+        ]
+        edges = [[0, 4, 0, 0], [4, 1, 0, 0], [2, 5, 0, 0], [5, 3, 0, 0], [4, 5, 8, 3], [6, 7, 4, 0]]
+        self.assertEqual(town.mark(nodes, edges), 1)
+        over = [(nodes[a], nodes[b]) for a, b, flags, _grade in edges if flags & 8]
+        self.assertEqual({p[0] for line in over for p in line}, {30.0})
+        self.assertAlmostEqual(sum(abs(b[1] - a[1]) for a, b in over), 7.0)
+        self.assertEqual(bpaths.largest(nodes, edges), 0)  # the walks and the street stay joined
+        # without a walk on one side the map's crossing stays
+        lone = [[0, 4, 0, 0], [4, 5, 8, 3]]
+        self.assertEqual(town.mark(nodes[:6], lone), 0)
+        self.assertEqual(len(lone), 2)
+
+    def test_the_marked_crossings_come_from_what_the_model_paints(self):
+        folder = ROOT / "tools" / "town" / "bloomfield"
+        white = json.loads((folder / "plan.json").read_text())["white"]
+        lines = crosswalks.crosswalks(folder, white)
+        self.assertGreater(len(lines), 100)
+        # the one from the island to the Six Points shops, drawn by hand in CROSSINGS
+        self.assertIn(((-26.5, -325.5), (-39.9, -337.9)), lines)
+        self.assertEqual(sum(crosswalks.same(line, lines[-1]) for line in lines), 1)
+
+    def test_the_room_of_a_walk_ends_at_its_edge(self):
+        town, *_rest = crossroads()
+        nodes = [(20.0, 6.0), (60.0, 6.0), (10.0, 4.0), (10.0, -4.0)]
+        edges = [[0, 1, 0, 0], [1, 0, 0, 0], [2, 3, 8, 0], [0, 1, 4, 0], [0, 1, 1, 0]]
+        town.rooms(nodes, edges)
+        right, left = divmod(edges[0][4], 16)  # to the east: the block is on the right
+        self.assertAlmostEqual(right, 14, delta=1)
+        self.assertAlmostEqual(left, 4, delta=1)
+        self.assertEqual(divmod(edges[1][4], 16), (left, right))
+        self.assertEqual([len(e) for e in edges[2:]], [5, 5, 4])  # no room on stairs
+
+
 class Published(unittest.TestCase):
+    def test_the_town_graph_is_consistent_and_keeps_to_its_limit(self):
+        d = json.loads((ROOT / "viewer" / "paths-bloomfield.json").read_text())
+        town = json.loads((ROOT / "viewer" / "bloomfield.json").read_text())
+        points = list(zip(d["nodes"][::2], d["nodes"][1::2], strict=True))
+        at = town["limit"]
+        for x, z in points:
+            self.assertTrue(at["x0"] - 1 <= x <= at["x1"] + 1 and at["z0"] - 1 <= z <= at["z1"] + 1)
+        for a, b, flags, grade, *room in d["edges"]:
+            self.assertTrue(0 <= a < len(points) and 0 <= b < len(points) and a != b)
+            self.assertTrue(flags & ~15 == 0 and grade >= -1)
+            self.assertEqual(len(room), 0 if flags & 1 else 1)
+            self.assertTrue(all(0 <= v < 256 for v in room))
+        osm = {p.get("osm") for p in town["places"]}
+        for e in d["entrances"]:
+            self.assertIn(e["osm"], osm)
+            self.assertTrue(0 <= e["node"] < len(points))
+
     def test_paths_json_is_consistent(self):
         d = json.loads((ROOT / "viewer" / "paths.json").read_text())
         n = len(d["nodes"]) // 2

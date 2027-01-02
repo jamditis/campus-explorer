@@ -9,6 +9,7 @@ app = {
   THREE, renderer, scene, camera, canvas,
   controls,          // OrbitControls; enabled only in orbit mode
   look,              // see look.js
+  pictures,          // viewer/pictures.js: decoded pictures go once the GPU has them, and come back after a lost context (campus.md "Shared images")
   world,             // see viewer/world.js
   input,             // see viewer/input.js
   player,            // see viewer/player.js. player.guide = { x, z, look } makes walk mode glide to (x, z) (follow me)
@@ -19,7 +20,7 @@ app = {
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   state,             // { mode: 'orbit'|'fly'|'walk', view: 'first'|'third', ready, complete }
   bounds,            // THREE.Box3 around the campus tiles
-  home,              // Vector3 (x, z) where the first view is centred
+  home,              // { x, z }, with { y } where a roof lies over it: where loading began, or where a trip arrived
   sun, time,         // { azimuth, elevation } in degrees (true north), and { date, preset, live }
   live,              // the campus opens as it is in Montclair now; false with ?live=0. See "The campus as it is now"
   setTime(date), resetTime(), followTime(), putTime(time), // a moment, the default afternoon, the clock, an `app.time` from before. setTime(date, { step: true }): one of many small steps of a time lapse; `sun` carries it as detail.step
@@ -36,8 +37,6 @@ app = {
   placePose(place, from), // the pose a move to a place starts from: along the heading, or 'southwest' (the tour)
   hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
-  renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap), always in the light of a clear day; undoes view culling for it.
-                               // The fog stays in the scene with no strength, and a target marked `isXRRenderTarget` gets the canvas's tone and encoding, so the view's own programs draw it
   goToView(view), openView(view), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first
   goToFound(place, { map, walk }), // to what the search found, in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
@@ -50,13 +49,15 @@ app = {
   toast(text),       // short status message
   say(text),         // tell a screen reader only (a hidden status line): what the screen already shows elsewhere
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
+  instead,           // null, or a function that draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   treesIn,           // asked last before the cover lifts (viewer/ui.js): lays out the trees whose lists came, and tells whether the cards' pictures are in, or their load has failed
-  season, setSeason(on, { keep }), // whether the trees follow the day shown (viewer/season-math.js), as the page opens; off: summer green. Event 'season' { on }
+  season, setSeason(on), // whether the trees follow the day shown (viewer/season-math.js), as the page opens; off: summer green. Event 'season' { on }
   sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
   weather,           // viewer/weather.js: { name, names, amount, by, state, ready, set(name, { seconds, by, after, amount, wind }), hold(t), step(dt), clock(now), wind(now), keep() }. See "Weather"
   weatherNow,        // viewer/weather-now.js: { follow(opts), on, asking, report }. See "The campus as it is now"
   clocks,            // viewer/clocks.js: { count, forget(root) }. See "Tower clocks"
-  sinceInput(),      // seconds since the last input: what moves by itself rests after a while
+  sinceInput(),      // seconds since the last input
+  rests({ saving }), // whether what moves by itself rests now: the one rule (pace.js atRest). `saving: false`: a low battery alone does not count
   finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, here }
   trains,            // viewer/trains.js, set once it loads after `scene:ready` (null if its data failed): { now, plan, clock(), watch(), setClock(text), film(second, { held }) }
   batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
@@ -76,7 +77,7 @@ app = {
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
 | `bytes` | none | A chunk of a detail level or of the light town came in (not counted in `progress`). |
 | `scene:ready` | none | The first batch is in (the ground; for a shared view also the squares round it) and the view is interactive. |
-| `tile` | `{ tile }` | One tile was added to the scene. Its objects stand still (`viewer/still.js`): three.js does not bring their matrices up again. A module that moves one writes its `matrix` and calls its `updateMatrixWorld(true)`, as `doors.js` (through `world.refit`) and `clocks.js` do. |
+| `tile` | `{ tile }` | One tile was added to the scene. Its objects stand still (`viewer/still.js`): three.js does not bring their matrices up again. A module that moves one writes its `matrix` and calls its `updateMatrixWorld(true)`, as `doors.js` (through `world.refit`) and `clocks.js` do. The same holds for the squares of Bloomfield (`viewer/away.js`), the street kit and the far trees. `tests/still.test.mjs` has the list of all that moves. |
 | `level` | `{ square, level }` | A file of a square's detail levels was added, or its download failed. |
 | `scene:complete` | none | The round of loading is over for the tiles near the visitor, or every one (`world.whole`). A tile that failed is not in. Sent again after `world.loadAll`. |
 | `mode` | `{ mode, view }` | Navigation mode or walking view changed. |
@@ -86,11 +87,13 @@ app = {
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
-| `room` | `{ id, root }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). |
+| `room` | `{ id, root, card }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). `card`: where its card lies, if it has one. |
+| `card` | `{ id }` | A walker picked up a card (`viewer/cards.js`). |
+| `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
-| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`). |
+| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
 | `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |

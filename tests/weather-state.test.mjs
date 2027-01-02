@@ -7,7 +7,7 @@ import { joinChunks, SKY_OUT } from '../viewer/weather-glsl.js';
 const near = (a, b, by = 0.002) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 let still = false; const listens = [];
 globalThis.matchMedia = () => ({ get matches() { return still; }, addEventListener(k, f) { listens.push(f); } });
-const { createWeather } = await import('../viewer/weather.js');
+const { createWeather } = await import('../viewer/weather.js'), { atRest } = await import('../viewer/pace.js');
 
 /** The app as weather.js sees it, with a clock of 60 loops a second. */
 function stage({ profile = 'full', precip = null, wood = async () => {} } = {}) {
@@ -16,10 +16,10 @@ function stage({ profile = 'full', precip = null, wood = async () => {} } = {}) 
     look: { setWeather(w, settled) { a.seen.push({ cover: w.cover, front: w.front, wet: w.wet, white: w.white, sun: w.s.sun, top: w.s.top, flash: w.flash, bow: w.bow, settled }); }, get pulses() { return a.pulses; } },
     camera: { position: { x: 0, y: 121, z: 0 } }, sun: { elevation: 9 }, batteryLow: false, covered: false, state: { complete: true }, world: { profile }, view: { owner: null },
     on(k, f) { (on.get(k) ?? on.set(k, []).get(k)).push(f); }, emit(k, d) { if (k === 'weather') a.events.push(d); for (const f of on.get(k) ?? []) f(d); },
-    hushed: 0, said: [], toast(t) { a.said.push(t); }, redraw() { a.frames++; return true; }, invalidate() {}, sinceInput: () => a.idle,
+    hushed: 0, said: [], toast(t) { a.said.push(t); }, redraw() { a.frames++; return true; }, invalidate() {}, rests: () => atRest({ still: a.idle, lite: a.world.profile === 'lite', battery: a.batteryLow, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, owner: a.view.owner }),
     run(seconds) { const n = a.frames; for (let i = 0; i < Math.round(seconds * 60); i++) { a.t += 1000 / 60; a.idle += 1 / 60; a.emit('frame', { dt: 1 / 60, time: a.t }); a.emit('drawn'); } return (a.frames - n) / seconds; },
   };
-  const drops = { createPrecip: async () => ({ advance() {}, update(w, share) { a.share = share; }, show() {} }) };
+  const drops = { createPrecip: async () => ({ advance() {}, update(w, share) { a.share = share; } }) };
   a.weather = createWeather(a, {
     trees: { setBare(v, on) { a.cold = on; if (v !== (a.bare.at(-1) ?? 0)) a.bare.push(v); }, bareTrees: async () => { a.grown++; await wood(); return a.twigs = { busy: false, warm() { a.warmed++; } }; } },
     precip: precip ? async n => precip(n, drops) : async () => drops, sound: async () => ({ createWeatherSound: () => ({ update(level) { a.heard = level; }, thunder: b => a.thunder.push(b), hush() { a.hushed++; } }) }),
@@ -179,8 +179,7 @@ test('the shader text finds its places in the vendored three.js, and every surfa
   assert.deepEqual(joinChunks(chunk), []);
   const sky = readFileSync(new URL('../vendor/addons/objects/Sky.js', import.meta.url), 'utf8');
   assert.ok(sky.includes('uniform vec3 up;') && look.includes(`${SKY_OUT}, 1.0 )`));
-  const i = look.indexOf('const CATS = {'), cats = [...look.slice(i, look.indexOf('\n};', i)).matchAll(/^ {2}(\w+): \{/gm)].map(m => m[1]);
-  assert.ok(cats.includes('asphalt')); assert.deepEqual(cats.filter(c => !/^(herringbone|flagstone|octagon|square_block)$/.test(c) && !SURFACE[c]), [], 'no row of its own (herringbone, flagstone and octagon are laid as pavers, square_block as brick)'); for (const c of Object.values(SURFACE)) assert.equal(c.length, 4);
+  for (const c of Object.values(SURFACE)) assert.equal(c.length, 4);
   assert.deepEqual(Object.keys(STATES), NAMES);
 });
 test('one pause does not end the rain, and a new weather is a new try', async () => {

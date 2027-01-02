@@ -22,11 +22,11 @@ const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, 
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
 const SOON = 60; // minutes before a train from which its live news is asked for
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
-// Watch looks along both tracks: at the campus station from over the platform's south end, at Montclair Heights from over
-// the level crossing at its north end (chosen from pictures: trees hide the sides)
-const WATCH = {
-  msu: { position: [-33, 120, -960], target: [-25, 107.5, -1075] },
-  heights: { position: [-425, 127, 196], target: [-450, 115, 286] },
+// the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from over the
+// platform's south end, at Montclair Heights from over the level crossing at its north end (chosen from pictures: trees hide the sides)
+const STATIONS = {
+  msu: { name: 'Campus', position: [-33, 120, -960], target: [-25, 107.5, -1075] },
+  heights: { name: 'Montclair Heights', position: [-425, 127, 196], target: [-450, 115, 286] },
 };
 
 export async function createTrains(app, params) {
@@ -56,8 +56,8 @@ export async function createTrains(app, params) {
   }
 
   // ---- each day's trains, and what the relay says of them ----
-  // a line: its timetables (the form of service.json), how a day's plan is made, and plans: service day -> { plan, of (what `live` was then), news (text), lead: trains ahead of their new times }
-  const home = { service, plan: (tt, news, had) => planDay(tt, tracks, news, had), plans: new Map() };
+  // a line: its timetables (the form of service.json), its stations (as STATIONS), how a day's plan is made, and plans: service day -> { plan, of (what `live` was then), news (text), lead: trains ahead of their new times }
+  const home = { service, stations: STATIONS, plan: (tt, news, had) => planDay(tt, tracks, news, had), plans: new Map() };
   let line = home; // the one that runs: the campus's, or that of the place the visitor is in (`visit`)
   let answer = null, live = null; // the relay's last answer, and what of it still holds
   function dayPlan(date) {
@@ -122,6 +122,10 @@ export async function createTrains(app, params) {
   const glow = new THREE.Points(glowGeo, app.look.throughWeather(new THREE.PointsMaterial({ map: glowTexture(), vertexColors: true, size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })));
   glow.name = 'train_lamp_glow'; glow.frustumCulled = false; group.add(glow);
   app.scene.add(group);
+  /** The train's shaders, once for each quality, built before a train is seen: the film of a trip shows one in its first picture. */
+  const shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }); // as three.js makes it for the train (WebGLShadowMap)
+  let warmed = null; const warm = () => warmed ??= Promise.all([app.look.warm(group.children), app.renderer.shadowMap.enabled && app.look.warm([Object.assign(Object.create(meshes.loco), { material: shade })], true)]);
+  app.on('quality', () => { warmed = null; warm(); }); warm();
 
   // the railway goes on past the model's rails: a plain track there, so a train does not run over a lawn
   const bed = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
@@ -237,7 +241,7 @@ export async function createTrains(app, params) {
   }
 
   // ---- every frame, and nothing at all while the line is empty ----
-  let guest = null, last = 0, settledAt = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
+  let guest = null, last = 0, settledAt = 0, shadowAt = 0, list = [], owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
   function step(now) {
     beyond.visible = !app.away;
     if (app.away && !guest) { group.visible = false; return; }
@@ -260,7 +264,7 @@ export async function createTrains(app, params) {
       return;
     }
     glow.material.size = (1.2 + 2.6 * uniforms.trainNight.value) * zoomOf(app.camera.fov); // as large in the scene through any lens
-    draw(list); group.visible = shown;
+    draw(list); group.visible = true;
     frustum.setFromProjectionMatrix(_m.multiplyMatrices(app.camera.projectionMatrix, app.camera.matrixWorldInverse));
     if (list.length !== before) owed = true; // one came or went
     for (const t of list) if (wants(t, now)) owed = true;
@@ -273,13 +277,13 @@ export async function createTrains(app, params) {
   }
   /**
    * Another place in the campus's scene (away.js), with a line of its own (bloomfield.js): `routes` as parseTracks makes them,
-   * `service`, its timetables, and `plan`, which makes a day's trains of one. visit(null): the campus again.
+   * `service`, its timetables, `stations`, as STATIONS, and `plan`, which makes a day's trains of one. visit(null): the campus again.
    */
   function visit(place) {
     for (const k of Object.keys(guest?.routes ?? {})) delete tracks.routes[k];
     if (line.beyond) { app.scene.remove(line.beyond); line.beyond.geometry.dispose(); }
     guest = place; Object.assign(tracks.routes, guest?.routes); line = guest ? { ...guest, plans: new Map(), beyond: trackBeyond(guest.routes) } : home;
-    list = []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate();
+    list = []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate(); offer(); tell();
   }
   const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; };
   app.on('sun', light); light();
@@ -290,7 +294,7 @@ export async function createTrains(app, params) {
     const was = live, now = Date.now();
     live = readLive(answer, now); // it ages
     if (was && !live) sleepUntil = 0;
-    const t = trainRow(service, clock(), live);
+    const t = trainRow(line.service, clock(), live);
     if (t !== text.textContent) { text.textContent = t; row.hidden = !t; }
     app.emit('trains'); // the line at the platform follows (ride.js)
   }
@@ -301,18 +305,28 @@ export async function createTrains(app, params) {
     wanted: () => testMs === null && (list.length > 0 || [live, null].some(l => (nextTrain(line.service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
     take: json => { if (testMs === null) setLive(json); },
   });
-  /** Move the view to where the trains of a station ('msu' or 'heights') are seen best. */
-  function watch(stop = 'msu') {
-    const { position, target } = WATCH[stop];
+  /** Move the view to where the trains of a station of the line that runs are seen best. */
+  function watch(stop) {
+    const { position, target } = line.stations[stop];
     app.world.prioritize(target[0], target[2]);
     return app.flyTo({ position: new THREE.Vector3(...position), target: new THREE.Vector3(...target) }, { by: 'trains' });
   }
-  for (const b of places.querySelectorAll('button')) b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(b.dataset.stop); });
+  /** A Watch button for each station of the line that runs. */
+  function offer() {
+    for (const b of places.querySelectorAll('button')) b.remove();
+    for (const [stop, { name }] of Object.entries(line.stations)) {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name }); b.dataset.stop = stop; places.append(b);
+      b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(stop); });
+    }
+  }
+  offer();
 
   return {
-    clock, watch, plan, tracks, setLive, visit,
+    clock, watch, plan, tracks, setLive, visit, warm,
     /** The words for the next train at a stop of the line that runs (service.js trainRow), for a walker on its platform. */
     next: stop => trainRow(line.service, clock(), live, stop),
+    /** The stations of the line that runs, as STATIONS. */
+    get stations() { return line.stations; },
     /** The timetable of a date ('2026-12-22'), null when no train stops here on it. */
     timetable: date => timetableOf(service, date),
     /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
@@ -321,8 +335,6 @@ export async function createTrains(app, params) {
     film,
     /** The trains on the line now, as trains-math.js trainsOn gives them. */
     get now() { return list; },
-    /** The minimap's picture from above leaves the trains out (app.renderPlain). */
-    show(on) { shown = on; group.visible = on && list.length > 0; },
   };
 }
 

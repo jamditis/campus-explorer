@@ -56,15 +56,32 @@ def board(m, p, b, known, near, road):
               ["left", "right", "back"]}]}, b["look"], [*near, two], road, 2)  # fmt: skip
     w.mats = mats | {"panel": looks.material(*known["walls"]["front"])}
     w.slab(0, w.len, low + step - 0.02, low + top, 0.0, "wall", back=-back, under=False)
-    w.flat(0, w.len, low + 4.5, low + top, "panel", 0.02)
+    w.flat(0, w.len, low + 3.1, low + top, "panel", 0.02)
+    w.mats |= {"rib": looks.paint("#c9cbc7", "metal"), "frame": looks.paint("#4a4d50", "metal")}
+    n = round(w.len / 0.45)
+    for k in range(1, n):  # the ribs of the white metal
+        s = w.len * k / n
+        w.slab(s - 0.02, s + 0.02, low + 3.38, low + top - 0.28, 0.045, "rib")
+    n, rim = w.len, 0.28  # the frame's breadth
+    for s0, s1, z0, z1 in ((0, rim, 3.1, top), (n - rim, n, 3.1, top),
+                           (rim, n - rim, top - rim, top),
+                           (rim, n - rim, 3.1, 3.1 + rim)):  # fmt: skip
+        w.slab(s0, s1, low + z0, low + z1, 0.11, "frame")
     r = Wall(m, at(w.len, back), at(0, back), mats)
     r.flat(0, w.len, low + step - 0.02, low + top, "wall")
     w.slab(-0.05, w.len + 0.05, low + top - 0.05, low + top + 0.1, 0.06, "trim", back=-back - 0.05)
     side = Wall(m, at(0, 16.0), at(0, 0), mats)  # the frame on its left side
-    with m.inferred():
+    side.mats["mural"] = looks.paint("#5b8a5e")
+    with m.inferred():  # a green mural fills it; UNVERIFIED: what is painted there
+        side.flat(1.2, 12.4, low + 1.1, low + 5.9, "mural", 0.02)
         for s0, s1, z0, z1 in ((1.0, 12.6, 0.9, 1.18), (1.0, 12.6, 5.82, 6.1),
                                (1.0, 1.28, 0.9, 6.1), (12.32, 12.6, 0.9, 6.1)):  # fmt: skip
             side.flat(s0, s1, low + z0, low + z1, "blue", 0.03)
+    (x0, y0, _), (x1, y1, _) = w.at(0, 0), w.at(0, 0, 1)
+    deep = max((x0 - x) * (x1 - x0) + (y0 - y) * (y1 - y0) for x, y in b["body"][0][0])
+    with m.inferred():  # the tall square flue against the left wall, about its middle
+        way = (w.at(1, 0)[0] - x0, w.at(1, 0)[1] - y0)
+        m.box(at(-0.3, deep / 2), way, (0.3, 0.3), low - 0.3, low + 8.2, looks.paint("#e8e8e4"))
 
 
 def block(m, p, b, known, near, road):

@@ -192,7 +192,7 @@ jobs:
           fail: true
 
   viewer-smoke-site:
-    # one job builds the site that the four browser parts test: a build is 6 to 15 minutes, by the runner and the cache
+    # one job builds the site that the browser parts test and, on main, the `pages` job publishes: a build is 3 to 25 minutes, by the runner and the cache
     name: viewer-smoke site
     needs: affected
     if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
@@ -213,11 +213,10 @@ jobs:
         run: node tools/web-export/town_clash.mjs --limit 10
       - name: Check Bloomfield for faces that lie in one plane and flicker
         run: node tools/web-export/oneplane.mjs --limit 260
-      - name: The cut under the scripted areas, the detail levels, new paint and the ground's light, on small tiles
+      - name: The cut under the scripted areas, the detail levels, new paint, the ground's light and the sheets for phones, on small tiles
         # needs the export's node tools, which the unit test job does not install
-        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs
+        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/etc2.test.mjs
       - name: Ground steps and detail levels from the site builds
-        # read-only: the site workflow (pages.yml) owns and saves this cache
         uses: actions/cache/restore@v6
         with:
           path: .lodcache
@@ -225,6 +224,15 @@ jobs:
           restore-keys: site-
       - name: Build the site
         run: tools/web-export/site.sh _site
+      - name: Sizes
+        run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the ground steps and detail levels for later builds
+        # before the checks: what is kept is named by a hash of all that it is made of, so it is right even when a check fails.
+        # GitHub gives the cache of a pull request to that pull request alone, so no run on main can take it
+        uses: actions/cache/save@v6
+        with:
+          path: .lodcache
+          key: site-${{ github.sha }}
       - name: A phone loads every tile it stands on, and none from far away
         run: node tools/ci/phone_tiles.mjs
       - name: Curbs, walks, covers and roads agree in height
@@ -242,7 +250,7 @@ jobs:
 
   viewer-smoke-part:
     # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
-    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Five parts at the
+    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Eight parts at the
     # same time, each with its own page: software rendering makes the steps slow one after the other
     name: viewer-smoke part ${{ matrix.part }}
     needs: viewer-smoke-site
@@ -252,7 +260,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -303,10 +311,12 @@ jobs:
   pages:
     # lint is skipped, not failed, when these files passed in their pull request
     if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (needs.lint.result == 'success' || needs.affected.outputs.passed == 'true') }}
-    needs: [affected, lint, viewer, viewer-smoke, repo-guard]
+    needs: [affected, lint, viewer, viewer-smoke-site, viewer-smoke, repo-guard]
     uses: ./.github/workflows/pages.yml
     with:
       deploy: true
+      # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
+      tested: ${{ needs.viewer-smoke-site.result == 'success' && 'smoke-site' || '' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:

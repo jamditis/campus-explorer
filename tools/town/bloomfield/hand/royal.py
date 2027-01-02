@@ -11,11 +11,15 @@ import letters
 import looks
 import shapely
 from facade import Wall
+from mesh import normal
 from shapely.geometry import Polygon
 from shapes import cdt
 
 IDS = {"746837548", "s-173_-227", "786595790"}
 GLASS = ("glass", "window", "#2b3640")
+
+
+CARS = 4.0  # metres: a way in so deep is one for cars
 
 
 class Face(Wall):
@@ -52,27 +56,38 @@ class Face(Wall):
         self.flat(s0 - wide, s1 + wide, z0 - wide, z1 + wide, case, 0.015)
         self.win(s0, s1, z0, z1, cols, cut, out=0.035)
 
-    def hole(self, s0, s1, z0, z1, deep=1.2, inside="dark"):
-        """A dark way in (a garage, a porch) drawn as a box behind the wall; the wall round it is
-        the caller's."""
-        at, put = self.at, lambda *p: self.m.poly([self.at(*q) for q in p], self.mats[inside])
-        put((s0, z0), (s0, z0, -deep), (s0, z1, -deep), (s0, z1))
-        put((s1, z0, -deep), (s1, z0), (s1, z1), (s1, z1, -deep))
-        put((s0, z1, -deep), (s1, z1, -deep), (s1, z1), (s0, z1))
-        put((s0, z0), (s1, z0), (s1, z0, -deep), (s0, z0, -deep))
-        self.m.poly(
-            [at(s0, z0, -deep), at(s1, z0, -deep), at(s1, z1, -deep), at(s0, z1, -deep)],
-            self.mats[inside],
+    def hole(self, s0, s1, z0, z1, deep=1.2):
+        """A way in (a garage) drawn as a box behind the wall, for the viewer to light; the wall
+        round it is the caller's. `z0`: a little under the ground before it, as the viewer's floor
+        is there. Its faces stay in one square of the map: the viewer measures the box."""
+        front, back = (
+            [self.at(*q, o) for q in ((s0, z0), (s1, z0), (s1, z1), (s0, z1))] for o in (0, -deep)
         )
+        for k in range(4):
+            n = (k + 1) % 4
+            self._inside([front[k], front[n], back[n], back[k]], front[0])
+        self._inside(back, front[0])
 
-    def pierced(self, z0, z1, holes, mat, deep=1.2, inside="dark"):
+    def _inside(self, quad, place):
+        turned = [normal(quad)] * 4
+        self.m.tris(quad, [(0, 1, 2), (0, 2, 3)], looks.OPENING, turned, at=place)
+
+    def garage(self, s0, s1, z0, z1, deep):
+        """A way in for cars, with a rolled-up grille behind the wall (UNVERIFIED)."""
+        with self.m.inferred():
+            self.hole(s0, s1, z0, z1, deep)
+            for k in range(5):  # the grille's last slats hang under its box
+                z = z1 - 0.1 - 0.13 * k
+                self.flat(s0, s1, z - 0.07, z, "iron" if "iron" in self.mats else "frame", -0.3)
+
+    def pierced(self, z0, z1, holes, mat, deep=1.2):
         """A strip of wall with ways in it [(s0, s1, z0, z1)] from left to right."""
         s = 0.0
         for a, b, h0, h1 in holes:
             self.flat(s, a, z0, z1, mat)
             self.flat(a, b, z0, h0, mat)
             self.flat(a, b, h1, z1, mat)
-            self.hole(a, b, h0, h1, deep, inside)
+            (self.garage if deep >= CARS else self.hole)(a, b, h0, h1, deep)
             s = b
         self.flat(s, self.len, z0, z1, mat)
 
@@ -171,7 +186,7 @@ def spot(s, d):
 MATS = {
     "wall": looks.material("siding", "#a9adaf"),
     "white": looks.material("metal", "#dedbd2"),
-    "red": looks.material("siding", "#74393f"),
+    "red": looks.material("siding", "#7a3b36"),
     "board": looks.material("siding", "#c6c6c1"),
     "black": looks.material("brick", "#5d6975"),
     "brown": looks.material("brick", "#8c6252"),
@@ -181,14 +196,13 @@ MATS = {
     "cream": looks.paint("#d6cbb2"),
     "pale": looks.paint("#dcd8cd"),
     "cap": looks.paint("#d9d5ca"),
-    "orange": looks.paint("#8c4046"),
+    "orange": looks.paint("#b5503f"),
     "boards": looks.material("siding", "#d9d2bf"),
     "oak": looks.paint("#5f4130"),
     "band": looks.paint("#5d6066"),
     "frame": looks.paint("#202327", "metal"),
     "rail": looks.paint("#d3d5d4", "metal"),
     "iron": looks.paint("#26282b", "metal"),
-    "dark": looks.paint("#1d1e20"),
     "banner": looks.paint("#1d2f45", "metal"),
     "ink": looks.paint("#e6e2d8", "metal"),
     "clear": looks.paint("#a9c3c8", "metal"),
@@ -358,7 +372,7 @@ def link(w, z=1.0, sign=None):
 def base_end(w):
     """The end by the neighbour: narrow windows over the garage gate; from s 61.7 to 50.2."""
     n = w.len
-    w.pierced(-1, 7.7, [(3.0, 9.4, -1, 4.0)], "black", 4.0)
+    w.pierced(-1, 7.7, [(3.0, 9.4, 0.65, 4.0)], "black", 4.0)
     w.slab(0, n, 7.7, 9.0, 0.12, "cream")
     w.slab(0, n, 8.8, 9.05, 0.2, "cap")
     for s in (2.1, 5.6, 9.0):
@@ -401,7 +415,7 @@ def house_row(w):
             w.flat(b + 0.02, b + 0.78, -0.4, 2.2, "frame", -0.66)
     g = w.part(36.6 - d, 46.8 - d, -0.35)
     mid = g.len / 2
-    ways = [(0.5, mid - 0.35, -1.2, 3.1), (mid + 0.35, g.len - 0.5, -1.2, 3.1)]
+    ways = [(0.5, mid - 0.35, 0.1, 3.1), (mid + 0.35, g.len - 0.5, 0.1, 3.1)]
     g.pierced(-1.2, 7.9, ways, "black", 5.0)
     g.slab(0, g.len, 6.85, 7.95, 0.08, "cream")
     g.slab(0, g.len, 7.95, 8.15, 0.16, "cap")

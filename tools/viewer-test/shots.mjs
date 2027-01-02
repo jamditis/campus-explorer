@@ -2,7 +2,7 @@
 // this one tool; see tools/viewer-test/README.md for the pose file and the options.
 //   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
 //        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]
-// This process never starts a browser. It takes the node-wide lock (one shots run, so one Chrome, per machine),
+// This process never starts a browser. It takes one of the machine's browser slots (slot.mjs),
 // builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
 // limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
 // with SIGKILL, and checks that nothing is left.
@@ -13,6 +13,7 @@ import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { ROOT, checkChrome, serve } from './lib.mjs';
+import { LOCK, QUIET, SLOTS, hold, pressure, takeSlot } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -123,31 +124,27 @@ function run(cmd, argv, opts = {}) {
   });
 }
 
-// ---- one shots run per machine: one Chrome at a time ----
-// A kernel lock (flock) on a shared folder, held by a child in this run's process groups: it is released when that
-// child ends, however this run ends, so there is no stale lock to clean up, and runs as root and as users share it.
-const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
+// ---- the machine's browsers (slot.mjs) ----
+const timing = poses.some(p => p.frametime);
 let workDir = null, gpuDir = null;
 function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
-async function browserLock() {
-  // umask 0 for the mkdir, so the folder is open to every user from the moment it exists
-  const mask = process.umask(0);
-  try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
-  await lock(LOCK, 'the one browser');
+/** Pictures take one of the machine's slots. A run with a frame time has the machine alone, and starts once nothing else there waits for a processor. */
+async function browserSlot() {
+  const what = timing ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
+  setStep(`waiting for ${what}`);
+  const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
+  await takeSlot({ alone: timing, holders: lockHolders }); clearTimeout(wait);
+  if (!timing || !(pressure() > QUIET)) return;
+  const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
+  console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
+  while (pressure() > QUIET) await new Promise(r => setTimeout(r, 2000)); // the kernel makes the number new every 2 s
 }
 /** Take the kernel lock on folder `dir`; returns a function that gives it back before the run ends. */
 async function lock(dir, what) {
   setStep(`waiting for the lock on ${dir} (${what})`);
-  const holder = spawn('flock', ['-x', dir, 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
-  lockHolders.push(holder.pid);
-  const wait = setTimeout(() => console.log(`waiting for another shots run on this machine: ${what} (flock ${dir})`), 1000);
-  await new Promise((done, reject) => {
-    holder.stdout.once('data', done);
-    holder.once('error', reject);
-    holder.once('exit', code => reject(new Error(`flock ${dir} exited ${code}`)));
-  });
-  clearTimeout(wait);
-  return () => { lockHolders.splice(lockHolders.indexOf(holder.pid), 1); holder.stdin.end(); };
+  const wait = setTimeout(() => console.log(`waiting for another shots run on this machine: ${what} (flock ${dir})`), 1000), held = hold(dir, { holders: lockHolders });
+  await held.got; clearTimeout(wait);
+  return held.drop;
 }
 
 // ---- the sites to shoot ----
@@ -218,11 +215,11 @@ function groupsFor(base) {
 }
 
 // ---- the browser, as an ordinary user ----
-// The lock lets one Chrome run per machine, and that Chrome gets a memory budget of its own: a transient scope, so it
+// Each Chrome in a slot gets a memory budget of its own: a transient scope, so it
 // is not charged to the memory cap of whichever worker started the run (a full desktop load at medium quality takes
 // about 4 GB between the renderer and the GPU process; Legion's worker scopes allow 4.5 GB with no swap).
-// One third of the machine's memory (7G on Legion and a4000), or SHOTS_MEMORY.
-const chromeMemory = process.env.SHOTS_MEMORY || `${Math.floor(totalmem() / 3 / 2 ** 30)}G`;
+// One third of the machine's memory (7G on Legion and a4000), less where more than two slots share it, or SHOTS_MEMORY.
+const chromeMemory = process.env.SHOTS_MEMORY || `${Math.floor(totalmem() / Math.max(3, SLOTS + 1) / 2 ** 30)}G`;
 /**
  * Started as root: Chrome's sandbox needs an ordinary user, and root can give Chrome its own memory scope. Copies the
  * two scripts where that user can read them. Returns the command that starts shots-run.mjs.
@@ -332,12 +329,13 @@ const written = new Set(); // pictures in the output folder, from this run or a 
 const renderers = []; // { renderer, page } for every page loaded
 let browserVersion = null;
 try {
-  // the sites first, without the browser lock: a cold build takes minutes, and another run can shoot in them
+  // the sites first, without a browser slot: a cold build takes minutes, and another run can shoot in them
   const servers = [];
   const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
   if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base))) });
-  await browserLock();
+  await lock(out, 'this output folder'); // two runs would write one progress.json
+  await browserSlot();
   let runner = null;
   if (gpu) {
     setStep('starting the GPU browser runner');

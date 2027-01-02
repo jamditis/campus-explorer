@@ -71,7 +71,7 @@ export function installStage() {
   }
 
   // ---- the railway's overhead wires ----
-  // One mesh holds them for 1.3 km, so its stored places snap to 8 cm: a wire is a blade in the sky here and gone there.
+  // In a tile from before lines.mjs one mesh holds them for 1.3 km with places that snap to 8 cm: blades here, gaps there.
   // Each is drawn again through the middle of its rings, joined over the gaps, smoothed, and as thick as a wire.
   const mended = new WeakSet();
   function mendWires(thick = film.wire) {

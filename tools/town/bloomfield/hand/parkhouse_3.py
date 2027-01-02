@@ -44,7 +44,6 @@ MATS = {
     "frame": WHITE,
     "timber": DARK,
     "letters": looks.paint("#e6e1d2"),
-    "board": WHITE,
     "ink": looks.paint("#2c3a33"),
     "glass": ("glass", "window", "#2b3640"),
     "lamp": looks.paint("#f3dfa8"),
@@ -84,7 +83,6 @@ def build(m, p):
         ground = lambda x, y: p.z(*s.at(x, y, 0)[:2]) - low  # noqa: E731
         front(m, p, low, b["body"][0][1], ground)
         track(s, ground)
-        sign(s, ground)
         path(m, p, s)
 
 
@@ -134,19 +132,19 @@ def front(m, p, low, top, ground):
     while z > low + ground(sum(DOOR) / 2, -out) + 0.03 and k < 6:
         lump((DOOR[0] - 0.35 - 0.1 * k, DOOR[1] + 0.35 + 0.1 * k), (foot, z), (0, out), "sill")
         z, k, out = z - 0.16, k + 1, out + 0.34
-    letters.write(w, "PLANE No 11 EAST", 0.36, 11.35, low + 1.5, "letters", 0.012)
+    letters.write(w, "MORRIS CANAL", 0.36, 11.35, low + 1.5, "letters", 0.012)
 
 
 def path(m, p, s):
-    """Gravel trodden into the lawn, from the walk of the street to the door."""
+    """Gravel trodden into the lawn, from the walk of the street to the door, clear of the trees."""
     way = [
         (6.9, -1.0),
         (6.7, -2.6),
-        (5.2, -4.6),
-        (2.4, -5.9),
-        (-1.2, -6.5),
-        (-4.6, -6.7),
-        (-7.6, -6.7),
+        (5.4, -4.2),
+        (2.6, -5.0),
+        (-1.2, -5.2),
+        (-4.6, -5.4),
+        (-7.6, -6.2),
     ]
     rims = []
     for k, (x, y) in enumerate(way):
@@ -399,39 +397,6 @@ def rope(s, t, at, end):
     t.wheel((0, 1.2, 0.27), (0, 0, 1), 0.33, 0.12, IRON, 0.07, 0.09, 6, 24)
     t.rod((0, 1.2, -0.2), (0, 1.2, 0.42), 0.05, IRON)
     t.box((-0.7, 0.7), (1.08, 1.32), (-0.15, 0.1), OAK)
-
-
-def sign(s, ground):
-    """The board beside the way to the track, for those who come over the lawn from the street."""
-    x, y, turn = 10.6, -17.5, -42
-    q = s.inner((x, y, ground(x, y)), turn=turn)
-    for e in (-1.5, 1.5):
-        q.box((e - 0.07, e + 0.07), (0.0, 0.14), (-0.4, 2.2), OAK2)
-        q.bar(
-            [
-                (e - 0.09, -0.02, 2.2),
-                (e + 0.09, -0.02, 2.2),
-                (e + 0.09, 0.16, 2.2),
-                (e - 0.09, 0.16, 2.2),
-            ],
-            [
-                (e - 0.01, 0.06, 2.32),
-                (e + 0.01, 0.06, 2.32),
-                (e + 0.01, 0.08, 2.32),
-                (e - 0.01, 0.08, 2.32),
-            ],
-            OAK2,
-        )
-    for k in range(4):
-        q.box(
-            (-1.7, 1.7), (-0.05 + 0.004 * (k % 2), 0.0), (1.02 + 0.265 * k, 1.28 + 0.265 * k), WHITE
-        )
-    for z in (0.96, 2.08):
-        q.box((-1.76, 1.76), (-0.075, 0.0), (z, z + 0.06), DARK)
-    a, b = q.at(-1.7, -0.05, 0), q.at(1.7, -0.05, 0)
-    w = Wall(s.m, a[:2], b[:2], MATS)
-    letters.write(w, "Boats uphill.", 0.29, 1.7, a[2] + 1.63, "ink", 0.006)
-    letters.write(w, "Please wait your turn.", 0.19, 1.7, a[2] + 1.22, "ink", 0.006)
 
 
 def mansard(m, ring, b, known):

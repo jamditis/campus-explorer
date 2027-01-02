@@ -86,19 +86,19 @@ test('strikes: seeded, 7 to 30 s apart, at most two pulses, never faster than th
   for (let i = 3; i < rises.length; i++) assert.ok(rises[i] - rises[i - 3] > 1);
 });
 test('nothing is drawn for ever', () => {
-  const o = { falls: true, clouds: true, ground: true, still: 0, lite: false, reduced: false, battery: false, owner: null };
-  assert.equal(W.drawRate(o), 30); assert.equal(W.drawRate({ ...o, lite: true }), 15); assert.equal(W.drawRate({ ...o, still: 121 }), 2); assert.equal(W.drawRate({ ...o, still: 121, owner: 'film' }), 30);
-  assert.equal(W.drawRate({ ...o, still: 121, ground: false }), 0); assert.equal(W.drawRate({ ...o, reduced: true, ground: false }), 0); assert.equal(W.drawRate({ ...o, battery: true, ground: false }), 0);
+  const o = { falls: true, clouds: true, ground: true, rests: false, lite: false, owner: null };
+  assert.equal(W.drawRate(o), 30); assert.equal(W.drawRate({ ...o, lite: true }), 15); assert.equal(W.drawRate({ ...o, rests: true }), 2); assert.equal(W.drawRate({ ...o, owner: 'film' }), 30);
+  assert.equal(W.drawRate({ ...o, rests: true, ground: false }), 0);
 });
 test('clouds are drawn as often as one can tell: a closed sheet drifts by under a step of the screen a second', () => {
   assert.deepEqual(W.NAMES.filter(n => W.closedSheet(W.STATES[n])).sort(), ['fog', 'overcast', 'rain', 'snow'], 'not the storm: its underside is torn, and fast');
   assert.equal(W.closedSheet({ ...W.STATES.overcast, cover: 0.9 }), false, 'its edge is in the sky');
-  const o = { falls: false, clouds: true, sheet: false, ground: false, still: 0, lite: false, reduced: false, battery: false, owner: null };
+  const o = { falls: false, clouds: true, sheet: false, ground: false, rests: false, lite: false, owner: null };
   assert.equal(W.drawRate(o), 4); assert.equal(W.drawRate({ ...o, lite: true }), 4); assert.equal(W.drawRate({ ...o, sheet: true }), 1); assert.equal(W.drawRate({ ...o, sheet: true, lite: true }), 1);
-  assert.equal(W.drawRate({ ...o, sheet: true, ground: true }), 2, 'a wet ground dries under it'); assert.equal(W.drawRate({ ...o, sheet: true, still: 121 }), 0);
-  assert.equal(W.drawRate({ ...o, sheet: true, owner: 'film', still: 999 }), 8, 'the film keeps its own'); assert.equal(W.drawRate({ ...o, falls: true, sheet: true }), 30);
+  assert.equal(W.drawRate({ ...o, sheet: true, ground: true }), 2, 'a wet ground dries under it'); assert.equal(W.drawRate({ ...o, sheet: true, rests: true }), 0);
+  assert.equal(W.drawRate({ ...o, sheet: true, owner: 'film' }), 8, 'the film keeps its own'); assert.equal(W.drawRate({ ...o, falls: true, sheet: true }), 30);
   assert.equal(W.drawRate({ ...o, pulses: true }), 8); assert.equal(W.drawRate({ ...o, sheet: true, pulses: true }), 8); assert.equal(W.drawRate({ ...o, sheet: true, pulses: true, lite: true }), 4);
-  assert.equal(W.drawRate({ ...o, clouds: false, pulses: true }), 0, 'under a clear sky they ask for nothing'); assert.equal(W.drawRate({ ...o, pulses: true, still: 121 }), 0);
+  assert.equal(W.drawRate({ ...o, clouds: false, pulses: true }), 0, 'under a clear sky they ask for nothing'); assert.equal(W.drawRate({ ...o, pulses: true, rests: true }), 0);
 });
 test('rainbow: a low sun after rain, none at night, at noon in June or in falling rain', () => {
   const S = W.STATES; assert.ok(W.bowOf(S.clear, 1, 9.3) > 0.9); assert.equal(W.bowOf(S.clear, 1, 60), 0); assert.equal(W.bowOf(S.clear, 1, -3), 0); assert.equal(W.bowOf(S.rain, 1, 9.3), 0); assert.equal(W.bowOf(S.clear, 0, 9.3), 0);
@@ -157,14 +157,6 @@ test('one key light at every hour: the sun, then the light of the night, turned 
     assert.ok(W.light(s, -12).key > 0.05 && W.light(s, -12).key <= 0.3, `${name}: shapes stay readable at night`);
   }
   assert.deepEqual(W.keyDirection(at(30), 30, false).map(v => +v.toFixed(6)), at(30).map(v => +v.toFixed(6))); assert.ok(W.keyDirection(at(30), 30, true)[1] > 0.95); assert.ok(W.keyDirection(at(-9), -9, false)[1] > 0.5);
-});
-
-test('the small map gets the sky light of a clear afternoon at every hour and in every weather', () => {
-  const of = (name, el) => W.skyMissing(W.STATES[name], el);
-  assert.ok(of('clear', 42) < 0.01, 'nothing is missing on a clear afternoon');
-  assert.equal(of('clear', -20), 1, 'after dark all of it is'); assert.equal(of('storm', -20), 1);
-  assert.ok(of('clear', 5) > 0.4 && of('clear', 5) < of('clear', -4), 'a low sun leaves part of it');
-  assert.ok(of('storm', 42) > 0.8 && of('snow', 42) > 0.4 && of('snow', 42) < 0.6, 'a black sky gives almost none, a snow sky half');
 });
 
 test('the light on the ground only falls from sunset into the night: no dark gap after the sun has gone', () => {

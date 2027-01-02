@@ -34,6 +34,7 @@ MATS = looks.mats("siding", "#dcdace", "#dcd9cf", "#24483c") | {
     "yellow": looks.paint("#f2e11c"),
     "shade": looks.paint("#b3a012"),
     "green": looks.paint("#38473e", "metal"),
+    "leaf": looks.paint("#2f7d4c", "metal"),
     "pale": looks.paint("#c3d2c6"),
     "hole": looks.paint("#1d1c1a"),
     "bars": looks.paint("#f0f0ec", "metal"),
@@ -62,7 +63,7 @@ def head(front, north, low):
     north.slab(0, NORTH + 0.8, low + CANOPY, z0, OUT, "canopy")
     for word, high, s, z, mats, wide in (
         ("WINE SHOP", 1.85, 13.6, z0 + 0.5, ("shade", "yellow"), 0.82),
-        ("COFFEE HOUSE", 0.62, 38.6, z0 + 0.06, ("green",), 1.3),
+        ("COFFEE HOUSE", 0.62, 38.6, z0 + 0.06, ("leaf",), 1.3),
     ):
         out = BOX if s > STEP else 0.1
         for mat, o in zip(mats, (0.06, 0.22), strict=False):

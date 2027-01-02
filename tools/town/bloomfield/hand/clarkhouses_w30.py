@@ -149,7 +149,7 @@ def entry_room(h):
     e = h.side_named("right")
     p = h.owner(e, sum(h.extent[e]) / 2, 1)
     right = Wall(h.m, *(h.xy(*q) for q in p.side(e)), h.mats)
-    for q in (front_wall(h, 0.2)[0], right):
+    for q in (front_wall(h, 0.2)[0], front_wall(h, 0.95)[0], right):
         q.mats = q.mats | {"band": looks.material("brick", "#94473a")}
         q.flat(0, q.len, z - 0.24, z - 0.02, "band", 0.05)
     for k in (0.17, 0.48, 0.8):

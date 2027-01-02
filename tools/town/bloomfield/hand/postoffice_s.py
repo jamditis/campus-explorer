@@ -155,6 +155,8 @@ def doorway(h, w):
         w.m.poly([w.at(s + x, foot + 0.03 + y, 0.075) for x, y in piece], GREEN)
     for t in (s - 1.95, s + 1.95):  # lanterns
         lantern(w, t, z + 2.12)
+    w.slab(s + 1.67, s + 2.23, z + 1.0, z + 1.75, 0.05, "trim")  # a notice board
+    w.flat(s + 1.72, s + 2.18, z + 1.05, z + 1.7, "glass", 0.056)
 
 
 def lantern(w, s, z):

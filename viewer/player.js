@@ -2,7 +2,7 @@
 // Walking: a capsule slides along walls, a ground ray follows the surface, steps up curbs and stairs,
 // and refuses to step where the model has no ground (the model is a work in progress and has gaps).
 import * as THREE from 'three';
-import { groundAhead, glideFrom } from './ground-math.js';
+import { TOWN_LAND, groundAhead, glideFrom } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
 import { createUnstick } from './unstick-math.js';
 import { closedStops } from './rooms-math.js';
@@ -72,6 +72,10 @@ export function createPlayer(app) {
     _a.set(_next.x, _next.y + STEP + RADIUS, _next.z); _b.set(_next.x, _next.y + HEIGHT - RADIUS, _next.z);
     _out.set(0, 0, 0);
     if (world.pushOut(_a, _b, RADIUS, _out)) { _next.x += _out.x; _next.z += _out.z; }
+    // High in a jump the capsule passes over the side of a low car while the ray to the ground still starts under its roof: it would land in the car.
+    // And a push out of one car can end in the next one.
+    if (!grounded && world.raycast(_o.set(_next.x, _next.y + HEIGHT, _next.z), DOWN, HEIGHT - STEP)) return false;
+    if (app.props?.boxes?.holding(_next.x, _next.y, _next.z)) return false;
     // a closed building's doors and glass are shut (rooms-math.js closedStops; app.rooms starts empty, rooms.json comes first)
     if (!app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, position.x, position.z, _next.x, _next.z, RADIUS)) return false;
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
@@ -95,11 +99,31 @@ export function createPlayer(app) {
     return false;
   }
 
+  /**
+   * A walker who stands in the box of a prop (a link, a trip or follow me put them there, or its square came in round them) goes to the nearest free
+   * ground at once: no wall there and none on the way, on this level. With none in reach, onto the prop.
+   */
+  function outOfProp() {
+    const boxes = app.props?.boxes, p = boxes?.holding(position.x, position.y, position.z); if (!p) return false;
+    const { x, y, z } = position; let to = null;
+    for (const [px, pz] of boxes.waysOut(p, x, z, RADIUS + 0.05)) {
+      const g = world.groundAt(px, pz, y + 1.2); if (g === null || Math.abs(g - y) > 1 || boxes.holding(px, g, pz) || boxes.crossed(x, y, z, px, g, pz)) continue;
+      _a.set(px, g + STEP + RADIUS, pz); _b.set(px, g + HEIGHT - RADIUS, pz); if (world.pushOut(_a, _b, RADIUS, _out.set(0, 0, 0))) continue;
+      const far = Math.hypot(x - px, z - pz), wall = world.raycast(_o.set(px, g + 1, pz), _want.set((x - px) / far, 0, (z - pz) / far), far);
+      if (wall && wall.object?.name !== 'prop_solids') continue;
+      to = [px, g, pz]; break;
+    }
+    to ??= [x, world.groundAt(x, z, y + 6) ?? y, z];
+    position.set(...to); level = position.y; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; unstick.reset(); app.emit('player:unstuck', { x: to[0], y: to[1], z: to[2] }); app.invalidate();
+    return true;
+  }
+
   /** Off the ground, once: event `jump`. */
   function leap() { if (!grounded) return; vel.y = JUMP; grounded = false; app.emit('jump', {}); }
 
   function walk(dt, intent) {
     if (busy) return;
+    outOfProp();
     const speed = intent.run ? RUN : WALK;
     _want.set(0, 0, 0).addScaledVector(fwd, intent.moveZ).addScaledVector(right, intent.moveX).multiplyScalar(speed);
     const k = 1 - Math.exp(-dt * (grounded ? 12 : 3));
@@ -209,13 +233,16 @@ export function createPlayer(app) {
     return world.pushOut(_o.set(to.x, to.y - 0.1, to.z), _want.set(to.x, to.y + 0.1, to.z), 0.25, _out.set(0, 0, 0)) ? spare : 1;
   }
 
+  /** The town's land at (x, z) where nothing stands over it, or null: a roof is none. */
+  const openLand = (x, z) => { const top = world.topAt(x, z); return top && TOWN_LAND.test(top.name) ? top.y : null; };
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.
    * `y` picks a storey: the surface at or just below that height. `outside()`: asked once the tile there is in, for only then
    * is there a roof to see: another place { x, z } to stand at instead, on its ground, or null.
+   * `raised`: where all the ground is higher than `y`, the town's open land.
    * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it.
    */
-  async function teleport(x, z, y = null, { outside = null } = {}) {
+  async function teleport(x, z, y = null, { outside = null, raised = false } = {}) {
     const my = ++seq; busy = true;
     const cancelled = () => my !== seq || app.state.mode !== 'walk';
     /** The tile at (x, z) in and its collision built: false when the walk was cancelled meanwhile. */
@@ -231,26 +258,30 @@ export function createPlayer(app) {
     try {
       if (!await ready()) return null;
       const out = outside?.(); if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
-      const g = world.groundAt(x, z, y === null ? null : y + 1.2);
+      const g = world.groundAt(x, z, y === null ? null : y + 1.2) ?? (raised && y !== null ? openLand(x, z) : null);
       if (g === null) { status('Nothing to stand on there'); return false; }
-      position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset();
+      position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset(); outOfProp();
       basis(); place(0); app.invalidate();
       status('');
       return true;
     } finally { if (my === seq) busy = false; }
   }
 
+  /** New ground has come in where the walker stands: they stand on it, or where `outside(at)` says when a house stands there now. A move that is under way sees it by itself. */
+  function settle(outside) { if (placed && !busy && app.state.mode === 'walk') teleport(position.x, position.z, position.y, { outside: () => outside(position), raised: true }).then(ok => ok === false && respawn()); }
+
   /** Turn to look level toward (x, z). */
   function faceToward(x, z) {
     yaw = Math.atan2(-(x - position.x), -(z - position.z)); pitch = 0; basis(); place(0); app.invalidate();
   }
+  const middle = () => { const { x, z } = app.bounds.getCenter(new THREE.Vector3()); return { x, z }; };
   /** Back to the start: the spawn facing its landmark (app.walkIn), else where loading began, else the middle. */
   async function respawn() {
     const spawn = app.spawn?.() ?? null;
-    for (const start of [spawn, app.home, app.bounds.getCenter(new THREE.Vector3())]) {
+    for (const start of [spawn, app.home, middle()]) {
       if (!start) continue;
       for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
-        const ok = await teleport(start.x + dx, start.z + dz, start === spawn ? start.y ?? null : null); // home and the middle know no height
+        const ok = await teleport(start.x + dx, start.z + dz, start.y ?? null); // without a height: the ground from above
         if (ok && start === spawn) faceToward(spawn.face.x, spawn.face.z);
         if (ok !== false) return ok; // arrived, or cancelled
       }
@@ -265,7 +296,7 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, respawn, lookFromCamera, faceToward,
+    position, step, teleport, settle, respawn, lookFromCamera, faceToward,
     jump() { if (!busy) leap(); },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },

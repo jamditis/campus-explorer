@@ -7,7 +7,7 @@ const memory = (out, all = new Set()) => { if (ArrayBuffer.isView(out)) all.add(
 self.onmessage = async ({ data: { id, job, args } }) => {
   try {
     const long = !Object.hasOwn(JOBS, job), { STEPS, whole } = long ? await import('./aside-steps.js') : {}; if (long && !Object.hasOwn(STEPS, job)) throw new Error(`no job ${job}`);
-    const out = long ? whole(STEPS[job](args)) : await JOBS[job](args), moved = [...memory(out)]; self.postMessage({ id, out }, moved.length ? moved : [out]);
+    const out = long ? whole(STEPS[job](args)) : await JOBS[job](args), moved = [...memory(out)]; self.postMessage({ id, out }, moved.length || !(globalThis.ImageBitmap && out instanceof ImageBitmap) ? moved : [out]); // plain numbers and lists go as a copy
   } catch (e) { const { image } = args; self.postMessage({ id, error: String(e), image }, image ? [image] : []); }
 };
 self.postMessage({ ready: true });

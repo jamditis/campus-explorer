@@ -2,8 +2,20 @@
 
 ## Moving to a place
 
-Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the minimap keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground).
+Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the small map keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground).
 That guess is often wrong: far from the view the collision is not built and the tiles may not be in, so without the landing step a camera framed on the floor fallback could end under a hill or a roof. On arrival the landing step waits for the tiles under the target and the camera, builds their collision, and applies `landPose` (`viewer/pose-math.js`): a target off the ground moves to the highest surface there and the camera moves with it; a camera less than `CLEARANCE` (3 m) above the highest surface under it is lifted. The landing is the last step of the move: user input on the view, a new move or a mode change stops it, and `flyTo` resolves after it. Permalinks, the overview and the top view are poses, not places: they are not landed.
+
+## Small map
+
+`viewer/hud.js` holds the frame, the arrow and the clicks; `viewer/map-draw.js` draws the ground from `viewer/map-<place>.json`. Both files come when the map first shows, one place at a time, so a phone that keeps the map closed fetches neither.
+
+- **Shape and turn.** The map is round. What the view looks at is at its top, and the visitor stands at 64 % of its height, so more of it shows what lies ahead. The N on the rim marks north. With reduced motion north stays up, the visitor is in the middle and the arrow turns: a map that turns moves the whole circle.
+- **Scale.** 200 m across on foot. In the air it grows with the height, from 260 m to at most 900 m (`SPAN`). A smaller map shows less ground at the same scale (`px` a metre), so names and streets keep their size on a phone. Houses, walks and service roads go when the map shows more ground.
+- **Signs.** The nearest station stands at the rim, in its own direction and with its distance, when it lies outside. A walker's street is named at the foot, and a building within 8 m on the building itself, when the name has room (`hallAt`, `streetAt`).
+- **Colours.** `COLOURS` in `viewer/map-math.js` has a set for the day and one for the night (sun more than 3 degrees down). `tests/map-math.test.mjs` holds the arrow, the buildings and the streets at 3 to 1 against the ground, and names at 4.5 to 1.
+- **Clicks and keys.** A click moves the view to the ground drawn there. The arrow keys move it 20 m up, down, left or right on the map as it is turned.
+
+To build the files again after a building or a street changes: `python tools/places/build_map.py CAMPUS_OSM.json BLOOMFIELD_OSM.json`; the script says where the two extracts come from.
 
 ## Walking character
 
@@ -25,6 +37,16 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the pag
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
+  The map exists on Medium and High alone, knows no lamp, and under a grey sky it is too coarse for a body. So every Standard material also works out
+  what the body keeps off it (`footing-glsl.js`, joined into three's chunks; `footing-math.js`), from a trunk and two legs as capsules and two soles, whose places
+  `avatar.js` gives each frame (`look.setWalker`). No map and no light is added, and outside 6 m round the body it costs a distance:
+  - *The patch under the feet*, at every hour: dark at each sole, wide and weak when it is lifted, with a soft one of the whole body round it. It lies on
+    what one stands on, so on slopes and steps, not on walls, and ends 1.4 to 2.2 m under the floor that the walker stands on or left in a jump, before the storey below. By day it takes the sky's light alone where the
+    map draws the sun's shadow; after dark, under a grey sky and on Low it takes direct light too (`patchOnDirect`).
+  - *The shadow of the lamps* (`lampShadow`): one, away from the middle of all lamps' light at the feet, as dark as that light agrees on a side. Between two
+    lamps it draws in, fades and comes out on the other side; no lamp takes over from another, so nothing jumps.
+  - *The sun's shadow on Low* (`sunShadow`), from the same capsules: Low, which phones start with, has no shadow map.
+  The character wears the define `WALKER` and takes none of it itself. UNVERIFIED looks, set by eye.
 - **Screech** (`viewer/screech.js`, loaded with him): a cyclops 1.1 m high, on a skeleton of his own without knees. His feet hang from the hips
   and move by themselves, and on a stair he stands between them. The eye goes first to where he looks and blinks while he moves; the mouth
   opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s he wobbles for 1.15 s; he stumbles through a landing.

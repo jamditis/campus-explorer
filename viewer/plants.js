@@ -86,13 +86,9 @@ export function createPlants(THREE, later = fn => fn(), send = a => { a.needsUpd
       for (const list of all) for (const o of list) if (o.visible) out.push(o);
     }
   }
-  /** Every plant whole, whatever the camera sees (for a picture from another camera). The next update undoes it. */
-  function showAll() {
-    for (const g of groups) { now.forEach((ids, b) => { ids.length = 0; if (!b) for (let i = 0; i < g.n; i++) ids.push(i); }); lay(g, lists(g), g.laid); }
-  }
   const drop = g => { for (const list of g.shade) for (const o of list) o.dispose(); };
   return {
-    add, update, cast, showAll,
+    add, update, cast,
     /** Forget the plants of a tile that was dropped from memory; `gone(object)` says which. */
     remove(gone) { groups = groups.filter(g => { if (!gone(g.list[0])) return true; drop(g); return false; }); },
     reset() { groups.forEach(drop); groups = []; },

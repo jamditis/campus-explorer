@@ -51,6 +51,7 @@ LEAVES = ("foliage", "leaf_silver", "#9aa690")
 GUTTER = ("metal", "trim_6f7a72", "#6f7a72")
 PALE = ("concrete", "trim_e4e0d6", "#e4e0d6")
 SLATE = ("shingle", "roof_66706f", "#66706f")
+SEAMED = ("metal", "roof_45484b", "#45484b")  # the great spire, photograph of October 2024
 COPPER = ("metal", "trim_7f9a8c", "#7f9a8c")
 GLASS = ("glass", "window", "#2b3640")
 LEAF = ("wood", "door_5b3038", "#5b3038")
@@ -149,12 +150,13 @@ def moulding(w, h, gaps, out=0.12):
         s = b
 
 
-def spire(m, c, half, z0, z1, dormers, cross):
-    """A slate pyramid with a flared foot, a louvred dormer in each side, a cross on top."""
+def spire(m, c, half, z0, z1, dormers, cross, cover=SLATE):
+    """A pyramid of slate or another `cover`: a flared foot, a louvred dormer in each side when
+    `dormers` says so, a cross on top."""
     turn, q = math.pi / 4 + math.atan2(E[1], E[0]), math.sqrt(2)
     p = at(*c)
     turned(m, p, [((half - 0.1) * q, z(z0) - 0.12), ((half + 0.22) * q, z(z0)),
-                  ((half - 0.02) * q, z(z0 + 0.6)), (0.07, z(z1))], SLATE, 4, turn)  # fmt: skip
+                  ((half - 0.02) * q, z(z0 + 0.6)), (0.07, z(z1))], cover, 4, turn)  # fmt: skip
     if dormers:
         for i in range(4):
             a = math.atan2(E[1], E[0]) + math.pi / 2 * i
@@ -171,9 +173,9 @@ def spire(m, c, half, z0, z1, dormers, cross):
                         pt(k * w, r, h + 0.8)]  # fmt: skip
                 roof = [pt(k * (w + 0.12), r + 0.12, h + 0.68), pt(k * (w + 0.12), back, h + 0.68),
                         pt(0, back, tip + 0.08), pt(0, r + 0.12, tip + 0.08)]  # fmt: skip
-                m.poly(side if k > 0 else side[::-1], SLATE)
-                m.poly(roof if k > 0 else roof[::-1], SLATE)
-                m.poly(roof[::-1] if k > 0 else roof, SLATE)
+                m.poly(side if k > 0 else side[::-1], cover)
+                m.poly(roof if k > 0 else roof[::-1], cover)
+                m.poly(roof[::-1] if k > 0 else roof, cover)
     turned(m, p, [(0.0, z(z1 - 0.15)), (0.16, z(z1)), (0.0, z(z1 + 0.2))], DARK, 8)
     m.box(p, N, (0.06, 0.05), z(z1), z(z1 + cross), DARK)
     m.box(p, N, (cross * 0.33, 0.05), z(z1 + cross * 0.58), z(z1 + cross * 0.66), DARK, True)
@@ -251,7 +253,7 @@ def tall(m):
                 w.slab(0, w.len, y(h0), y(h1), out, mat)
     for se, sn in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
         buttress(m, (ce + se * h, cn + sn * h), (se, sn), v(11.4))
-    spire(m, (ce, cn), h, v(top), 45.0, True, 1.9)
+    spire(m, (ce, cn), h, v(top), 45.0, True, 1.9, SEAMED)
 
 
 def small(m):

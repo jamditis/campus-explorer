@@ -8,12 +8,13 @@
 import * as THREE from 'three';
 import { SURFACE } from './viewer/weather-math.js';
 import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
-import { woodsBare, woodsOn } from './viewer/season-math.js';
+import { woodsBare, lawnOn, woodsOn } from './viewer/season-math.js';
 import { farCells, crowdBook, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
+import { stillGroup } from './viewer/still.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
 
@@ -132,10 +133,10 @@ export function createTrees(app, onChange = () => {}) {
   // drawn; a failed load is tried again when a tile or a tree list arrives. `winter`: the materials that can lose their leaves,
   // once the picture of the trees without them is in (`bareIn`): with the first view when the season has taken leaves, else before the first snow
   let cards = null, winter = null, coming = null, dressed = false;
-  const bareIn = async () => { const bare = await loadBare(), { meta, maps } = await loadCards(); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
+  const bareIn = async () => { const bare = await loadBare(app.pictures), { meta, maps } = await loadCards(app.pictures); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
   const fallen = () => (season?.most ?? 0) > 0; // the season has taken leaves
   const picturesIn = async () => { // the day may change meanwhile; without the picture of the bare trees all stand in summer green, and the day is asked for again (`day`)
-    const [a] = await Promise.all([loadCards(), fallen() && !winter && loadBare().then(bareIn, e => { console.warn('trees without leaves:', e); wanted = null; wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
+    const [a] = await Promise.all([loadCards(app.pictures), fallen() && !winter && loadBare(app.pictures).then(bareIn, e => { console.warn('trees without leaves:', e); wanted = null; wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
   };
   function cardsIn() {
     return coming ??= picturesIn().then(a => {
@@ -166,7 +167,7 @@ export function createTrees(app, onChange = () => {}) {
     place(t); if (season) dressTree(t); return t;
   }
   /** Take the trees out of a tile's scene before look.js decorates it. */
-  function prepare(root) { found.set(root, takeTrees(root)); }
+  function prepare(root, listed = null) { found.set(root, takeTrees(root, listed)); }
   const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, listed: false, known: false }), tiles.get(key));
   /** The trees of a tile that has come. One that its list showed already stays the very tree it was, as long as the two say the same of it. Whether they are other trees than those that stood. */
   function bring(e, recs) {
@@ -226,9 +227,13 @@ export function createTrees(app, onChange = () => {}) {
    * The trees of the place in the scene `root` (prepare took them out of it) stand now, grown, lit and dressed as those of the campus, and none of the campus's.
    * Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
-  function visit(roots) { guest = roots.flatMap(r => found.get(r) ?? []).map(admit); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
+  function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
+  /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
+  function join(roots) { roots.forEach(settle); grown?.renew(); turn(); } // renew: the new trees take light from meshes that stand
+  let guestCrowd = null; // `crowd`, for the trees of that place
+  function settle(root) { const come = (found.get(root) ?? []).map(admit); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
-  function leave() { guest = null; grown?.keep(list); turn(); }
+  function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
   function turn() { stale = true; if (far) far.visible = !guest; ensureCards(); update(true); }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
@@ -306,7 +311,7 @@ export function createTrees(app, onChange = () => {}) {
   function wearSeason(S) {
     season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0); stale = true;
     for (const t of known()) if (S) dressTree(t); else { t.down = 0; t.colour = t.green; }
-    grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null)); update(true); onChange(true);
+    grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null), S?.lawn ?? lawnOn(null)); update(true); onChange(true);
   }
 
   // ---- a pick of what draws ----
@@ -332,7 +337,7 @@ export function createTrees(app, onChange = () => {}) {
   let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
-    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); } if (mapped) { mapped = false; dressFar(); }
+    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); }
     if (still) rate = [0, 0, 0]; aim();
     const cp = camera.position, name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, bare), reach = Math.max(leaf.at, swapBand(name, fallen() ? 1 : bare).at) + leaf.half + 30;
     const cut = still || !eye || eye.distanceTo(cp) > jump; jump = 15 + 0.35 * leaf.at; eye = (eye ?? new THREE.Vector3()).copy(cp); picked = bare; nearest = Infinity; // cut: a jump to another place, and no way there
@@ -357,18 +362,16 @@ export function createTrees(app, onChange = () => {}) {
   const thrown = [];
   function castInto(box) { thrown.length = 0; grown?.cast(box, thrown); if (!guest) plants.cast(box, thrown); return thrown; }
   app.look.setCasters?.(castInto);
-  /** Draw every tree of the place as a card in leaf, whatever the camera sees (for a map, from another camera). `update(true)` undoes it. */
-  function showAll() { plants.showAll(); if (!cards) return; grown?.hide(); if (season) { dressFar(null); mapped = true; } stale = true; const all = standing(); room(all.length); let ni = 0; for (const t of all) setCard(ni++, t, 0, 0, 0, t.green); sendCards(ni); }
 
   // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
   // out of view in the view and in the shadow map. Built once the pictures are in.
-  let far = null, farPending = null, mapped = false; // mapped: the town's trees are green for a map (showAll)
+  let far = null, farPending = null;
   function addFar(a) {
     if (!cards) { farPending = a; ensureCards(); return; }
     farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
     if (far) { scene.remove(far); for (const o of far.children) { o.geometry.dispose(); o.dispose(); } }
-    far = new THREE.Group(); far.name = 'far_trees_cells'; const base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
+    far = stillGroup('far_trees_cells'); const base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
     const beside = Array.from({ length: Math.floor(a.length / 5) }, (_, i) => {
       const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), shape = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high); return { shape, beside: [x, z, r * CROWN_FILL, y + 0.62 * shape.h, y + shape.h], crowd: 0 };
     });
@@ -411,7 +414,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => standing().filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addLists, layLists, remove, visit, leave, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */

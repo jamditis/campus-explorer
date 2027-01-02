@@ -178,12 +178,13 @@ def stair(f, ground, s, v0, v1):
         for k in range(n):
             t0, t1 = (s + a + (b - a) * j / n for j in (k, k + 1))
             z0, z1 = (za + (zb - za) * j / n for j in (k, k + 1))
-            f.face(TREAD, (t0, v1, z0), (t0, v0, z0), (t0, v0, z1), (t0, v1, z1))
-            f.face(TREAD, (t0, v0, z1), (t1, v0, z1), (t1, v1, z1), (t0, v1, z1))
+            v = v1 if v0 > -9 or t0 < -83.4 else -16.55  # past the wall, as far as the platform
+            f.face(TREAD, (t0, v, z0), (t0, v0, z0), (t0, v0, z1), (t0, v, z1))
+            f.face(TREAD, (t0, v0, z1), (t1, v0, z1), (t1, v, z1), (t0, v, z1))
     a, b, z = s + LIFT[1][0], s + LIFT[2][0], LIFT[1][1]
     f.face(TREAD, (a, v0, z), (b, v0, z), (b, v1, z), (a, v1, z))
     a, b, z = s + LIFT[3][0], s + LIFT[3][0] + 0.8, LIFT[3][1]
-    f.face(TREAD, (a, v0, z), (b, v0, z), (b, v1, z), (a, v1, z))
+    f.face(TREAD, (a, v0, z), (b, v0, z), (b, v, z), (a, v, z))
     f.sheet(TREAD, Polygon([(s - 1.5, v0), (s + 3.2, v0), (s + 3.2, v1), (s - 1.5, v1)]),
             lambda q, v: ground(q, v) + 0.03)  # fmt: skip
     cuts = [q for q, _ in LIFT]

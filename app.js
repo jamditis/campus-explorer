@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLook } from './look.js';
 import { createHold } from './viewer/hold.js';
 import { createWorld } from './viewer/world.js';
+import { createPictures } from './viewer/pictures.js';
 import { createParts } from './viewer/parts.js';
 import { createScenery } from './viewer/scenery.js';
 import { createSky } from './viewer/sky.js';
@@ -29,13 +30,15 @@ import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
+import { floorPose } from './viewer/pose-math.js';
+import { BUILT, LAYER, SUNK, TOWN_LAND, landIn, surfacesDown, walkable } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
 import { counted } from './viewer/draw-count.js';
-import { createPace, createTicker } from './viewer/pace.js';
+import { atRest, createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewer/glide-math.js';
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
@@ -61,7 +64,6 @@ controls.target.set(-80, 130, -160);
 
 // ---- the startup profile ----
 const saved = (() => { try { return localStorage.getItem('campus-quality'); } catch { return null; } })();
-const savedTrees = (() => { try { return localStorage.getItem('campus-trees'); } catch { return null; } })();
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const startup = startupProfile({
   lite: params.get('lite'), phone, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
@@ -83,7 +85,7 @@ const app = {
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
-  season: followsDate(params.get('season'), savedTrees), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
+  season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
@@ -114,6 +116,7 @@ const app = {
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
   hold: createHold(startup.profile === 'lite'), // downloads the first view does without; ui.js opens it
   covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
+  instead: null, // draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
@@ -127,7 +130,8 @@ const pace = createPace({ fixed: params.has('capture') }); // how often and how 
 const loop = createTicker({ pace, run, idle: idles });
 
 app.parts = createParts(renderer, scene);
-app.look = createLook(renderer, scene, camera, lazy => app.invalidate(lazy), app.hold, app.parts);
+app.pictures = createPictures({ changed: () => app.invalidate(true) });
+app.look = createLook(renderer, scene, camera, lazy => app.invalidate(lazy), app.hold, app.parts, app.pictures);
 const nightSky = createSky(app);
 const scenery = createScenery(app);
 app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); app.clocks.forget(root); });
@@ -174,11 +178,6 @@ app.setLens = (deg, { near = 0.3, ease = false } = {}) => {
 };
 /** Trees, levels, grass and shadows for the camera as it is now, not at the next 250 ms refresh (a cut in the film). */
 app.refreshView = () => { camera.updateMatrixWorld(); scenery.refresh(performance.now()); };
-/** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
-app.renderPlain = (camera2, target) => { const landBack = app.world.wholeLand(); scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false);
-  try { app.look.renderPlain(camera2, target); } finally { landBack(); app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); } // or the trees would stay as the map has them
-};
-
 /** The weather (viewer/weather.js): clear until someone sets it. set(name, { seconds, by }), event 'weather'. */
 app.weather = createWeather(app, { trees: scenery.trees, sky: nightSky });
 createBeacons(app); // the red lamps of the TV tower flash
@@ -201,11 +200,8 @@ app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.emit('sun', { azimuth, elevation, date, preset, live, step }); if (!step) app.invalidate();
 };
 app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), { preset: true });
-/** The trees by the day that is shown (on, as the page opens), or in their summer green. `keep`: a visitor chose it, for the next visit too. Event 'season' { on }. */
-app.setSeason = (on, { keep = false } = {}) => {
-  app.season = !!on; if (keep) try { localStorage.setItem('campus-trees', on ? 'date' : 'summer'); } catch { /* private mode */ }
-  const done = scenery.followSeason(); app.emit('season', { on: app.season }); return done;
-};
+/** The trees by the day that is shown (on, as the page opens), or in their summer green (a link with s=1, ?season=0). Event 'season' { on }. */
+app.setSeason = on => { app.season = !!on; const done = scenery.followSeason(); app.emit('season', { on: app.season }); return done; };
 Object.assign(app, createClock(app)); // followTime(): the time it is now, and on with the clock; putTime(time)
 /** The time and the weather the campus opens with, `app.live` or not. Nothing happens when it has them. */
 app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app.time.preset || app.resetTime(); };
@@ -250,10 +246,9 @@ app.goToPlace = (place, opts) => {
 app.pickPlace = place => (app.state.mode === 'walk' ? app.walkTo(place) : app.goToPlace(place));
 /**
  * Walk to a place from any mode. From a view that looks at the place itself, or a wide one, the walk begins at the
- * campus's start; else where the view looks.
+ * start of the campus or of the town; else where the view looks.
  */
 app.walkTo = async place => {
-  if (app.away) return app.standBefore(place); // the directions know only the campus's paths
   if (app.state.mode !== 'walk') {
     const at = app.state.mode === 'orbit' ? controls.target : camera.position;
     if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');
@@ -270,6 +265,8 @@ app.standBefore = async place => {
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
+/** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
+app.settle = () => app.player.settle(at => landing.spot(at.x, at.z, null));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
@@ -305,7 +302,7 @@ async function goToRoom(room, opts) {
   return ok;
 }
 /**
- * Where a visitor starts walking (the welcome's Walk around campus, the home screen, Back to start): on the paved
+ * Where a visitor starts walking (Montclair on the start card, the home screen, Back to start): on the paved
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
@@ -388,12 +385,14 @@ app.setMode = async (mode, { at = null } = {}) => {
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
   if (mode === 'walk' && at && app.roomsReady) {
     at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady;
+    const look = camera.quaternion.clone(); await app.smallRooms?.wait(at);
     if (ask !== app.modeAsk) return;
+    camera.quaternion.copy(look); // the orbit controls lower an upward look meanwhile
   }
   const from = app.state.mode;
   if (mode === from && !at) return;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
-  // off: walk in at the spawn instead, as the welcome's Walk around campus does
+  // off: walk in at the spawn instead, as Montclair on the start card does
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
     && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
@@ -448,6 +447,8 @@ app.wear = async id => {
 app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 
 // ---- the campus ----
+/** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
+Object.defineProperty(app, 'saver', { get: () => navigator.connection?.saveData === true && !params.has('all') });
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
 app.load = async ({ view = null } = {}) => {
   app.state.ready = app.state.complete = false;
@@ -455,10 +456,9 @@ app.load = async ({ view = null } = {}) => {
   if (startup.profile === 'lite') app.hold.close();
   app.look.reset(); app.home = null;
   const limit = Number(params.get('tiles')) || Infinity;
-  const saver = navigator.connection?.saveData === true && !params.has('all');
   try {
     await app.world.load({
-      limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
+      limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
       begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
       profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
@@ -503,6 +503,52 @@ function clampView() {
   if (app.state.mode === 'orbit') controls.target.copy(clampToLimit(controls.target, app.limit));
 }
 
+// the Orbit camera stays over the ground under it (pose-math.js floorPose), however it got there
+const stoodEye = new THREE.Vector3(NaN), stoodAim = new THREE.Vector3(); // the pose last looked at: a still view costs nothing
+for (const type of ['tile', 'tile:gone', 'level', 'ground', 'away']) app.on(type, () => stoodEye.setX(NaN)); // the ground there may be another now
+const _from = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+const AROUND = [[30, 0], [-30, 0], [0, 30], [0, -30]]; // metres: past the walls of most buildings
+/**
+ * The height of the ground under a point at height `y`, above `y` when the point has sunk into it; null where it is not known. Told by
+ * the land's sheets (ground-math.js landIn, BUILT), so a roof, a floor or a footing is not taken for it. In a town, which has its net of land
+ * heights, else the lowest surface. In a building the terrain is cut under, a surface farther over the point than a storey is a roof.
+ * Where the full tiles are not in, the last detail level tells, by the lowest round the point when the point is far under it.
+ */
+function groundUnder(x, z, y) {
+  const w = app.world; let low;
+  if (app.away || w.isReady(x, z)) { // a town has its plain ground where a square is still to come
+    // the sheets of land under `top`, down to the first that the point is over: nothing under that one changes the answer
+    const sheets = top => {
+      let found = false;
+      return surfacesDown(from => {
+        const h = !found && w.raycast(_from.set(x, from, z), DOWN, from + 500); if (!h) return null;
+        const name = h.object.name, cat = [].concat(h.object.material)[0]?.userData.cat ?? ''; // bark is no land
+        const hit = { y: h.point.y, ny: (app.away ? !TOWN_LAND.test(name) : BUILT.test(name)) ? 0 : h.normal.y, name, cat };
+        found = walkable(hit) && hit.y <= y + SUNK;
+        return hit;
+      }, top);
+    };
+    let near = sheets(y + SUNK + LAYER); // what stands higher over the point is not asked for
+    if (!(near.at(-1) <= y + SUNK)) near = sheets(app.bounds.max.y + 50); // sunk under all the land there
+    const land = landIn(near, y);
+    if (land !== null) return land;
+    low = w.groundsAt(x, z).at(-1) ?? null;
+    return app.away || low <= y + LAYER ? low : null;
+  }
+  low = w.roughGroundAt(x, z); // the highest surface of the last level, a roof as well as the land
+  if (low > y + LAYER) for (const [dx, dz] of AROUND) low = Math.min(low, w.roughGroundAt(x + dx, z + dz) ?? low); // under the land only if it stands over the point all round
+  return low;
+}
+function holdOverGround() {
+  // the film and the ride place their own camera, which looks up from low down
+  if (app.state.mode !== 'orbit' || app.view.owner === 'film' || app.view.owner === 'ride') return;
+  const eye = camera.position, aim = controls.target;
+  if (eye.distanceToSquared(stoodEye) < 1e-6 && aim.distanceToSquared(stoodAim) < 1e-6) return;
+  const next = floorPose({ position: eye, target: aim }, groundUnder);
+  if (next) { eye.copy(next.position); aim.copy(next.target); camera.lookAt(aim); }
+  stoodEye.copy(eye); stoodAim.copy(aim);
+}
+
 // ---- idle sway: in a storm the trees move while the view is still (look.js sway), and a flag or water near by waves in any
 // weather. A slow redraw loop, 14 frames a second for the trees (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
@@ -519,6 +565,10 @@ navigator.getBattery?.().then(b => {
 }).catch(() => {});
 /** Seconds since the last input: what moves by itself rests after a while (viewer/weather.js). */
 app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Whether what moves by itself rests now (viewer/pace.js atRest). A view that moves counts as input: a thumb held still on the stick, or a gamepad, sends none.
+ * `saving: false`: a low battery alone does not count. */
+app.rests = ({ saving = true } = {}) => atRest({ still: Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000), lite: lite(), reduced: calm.matches, battery: saving && app.batteryLow, owner: app.view.owner });
 /** Whether something solid stands between two points (only with what is ready for a ray: nothing is built for it). */
 const between = (from, to) => { const d = to.clone().sub(from), far = d.length() - 1; return far > 0 && !!app.world.raycast(from, d.normalize(), far, { builtOnly: true }); };
 /** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags (viewer/flags.js) and water (viewer/water.js) near enough to see their waves (on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */
@@ -584,6 +634,7 @@ function run(now, woken) {
   app.emit('frame', { dt, time: now });
   if (mode === 'orbit') orbit(moving ? dt : Math.min(dt, pace.interval / 1000)); else { gliding = false; app.player.step(dt, app.input.update(dt)); }
   clampView();
+  holdOverGround();
   const want = lens ?? FOV[mode];
   if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
   const changed = cameraChanged();
@@ -597,9 +648,12 @@ function run(now, woken) {
   const settle = pace.view(now, changed, gliding); // a movement has ended: one sharp frame with fresh culling
   moving = changed;
   if (!app.covered && (changed || settle || dirty > 0)) {
-    app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
+    if (app.instead) app.instead();
+    else {
+      app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
+      triangles = counted(renderer.info, () => app.look.render(pace.scale));
+    }
     swayFrame = false;
-    triangles = counted(renderer.info, () => app.look.render(pace.scale));
     if (dirty > 0) dirty--;
     drew = true; drawnAt = performance.now(); lazyAt = 0; // this draw shows whatever a lazy request was waiting for
     pace.drew(); frames++; app.emit('drawn');
@@ -613,7 +667,8 @@ const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
 const offline = startOffline(app, params);
-const elsewhere = createAway(app, { trees: scenery.trees, props: createProps(app) });
+app.props = createProps(app);
+const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });
 app.follow = createFollow(app);
 app.route = createRoute(app);
 const landing = createLanding(app);
@@ -621,6 +676,8 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
+// cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
 const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));
@@ -631,7 +688,7 @@ app.toBloomfield = how => travel(async () => {
   let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
-app.toMontclair = (stop, stand, at, how) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at, how); return true; });
+app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
 /** One trip between the places at a time; `app.travelling` while it runs, event 'travel' when it is over. */
 let trip = Promise.resolve();
 function travel(go) {

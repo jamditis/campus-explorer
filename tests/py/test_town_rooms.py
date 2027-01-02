@@ -1,14 +1,18 @@
 """The rooms behind doors (tools/town/rooms.py, bloomfield/rooms): each stands whole behind the
-door that its building hangs, and is small."""
+door that its building hangs, and is small. A walker can reach what lies on a bench or a ledge
+outdoors; that the seat is there, tests/left-things.test.mjs checks in the published squares."""
 
 import importlib.util
 import json
+import math
+import re
 import sys
 import unittest
 from pathlib import Path
 
 HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "matplotlib", "numpy"))
-TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
+ROOT = Path(__file__).resolve().parents[2]
+TOWN = ROOT / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import build
@@ -46,8 +50,23 @@ class Rooms(unittest.TestCase):
                 self.assertEqual(move["id"], module.KEY)
                 self.assertGreater(move["seconds"], 0)
 
+    def test_a_walker_can_stand_before_each_seat_and_reach_its_card(self):
+        reach = (ROOT / "viewer" / "cards-math.js").read_text()
+        reach = float(re.search(r"FOUND_AT = ([\d.]+)", reach)[1])
+        for name, module in self.rooms.items():
+            room = module.room(self.p)
+            if not room.get("open"):
+                continue
+            (x, y), (a, b, ground) = room["stand"], room["door"]
+            self.assertGreater(math.dist((x, y), (a, b)), 0.7, name)
+            self.assertLess(
+                math.dist((x, y, ground + 1.65), room["card"].at(0, 0, 0)), reach - 0.1, name
+            )
+
     def test_the_building_hangs_the_rooms_door_where_the_room_says(self):
         for name, module in self.rooms.items():
+            if module.room(self.p).get("open"):
+                continue
             hand, m = self.hands[f"hand_{name}"], mesh.Mesh(160.0)
             hand.build(m, self.p)
             doors = [(json.loads(k[3][1])["door"], v[0]) for k, v in m.parts.items() if k[3]]

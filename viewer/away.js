@@ -1,32 +1,44 @@
 // Another place in the campus's scene: Bloomfield (viewer/bloomfield.js). Its roots stand in the same Three.js scene; the
 // campus's groups stay in it but hidden, and the campus's per-frame work pauses.
 
-// what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
-const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
+import { aside } from './aside.js';
+import { drawFar, freeLists } from './far-lists.js';
+import { stillGroup, freeze } from './still.js';
+import { createMaterialShare, freeMaterials, shareMaterials } from './texshare.js';
+
+// what stays in the scene while the campus is hidden (three's Sky says isSky, its type is 'Mesh'); the trees (trees.js) show those of the place that is shown
+const KEEP = o => o.isLight || o.isSky || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
 const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
 export function createAway(app, { trees, props }) {
-  let held = [], saved = null, roots = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
+  const ground = stillGroup('away'); // the roots hang here: they stand still, as the campus's tiles do (still.js)
+  const materials = createMaterialShare(), pictures = new WeakMap(); // one material for all the roots that wear an equal one, until the last of them goes; root -> the pictures of its own file
+  let held = [], saved = null, roots = [], bare = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
 
-  /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
-  function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); props.dress(root); app.look.decorate(root); }
+  /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). What only counts is done beside the page (aside.js), and the rest in pieces: `turn(job)` does one when its turn comes, and throws to end the work. */
+  async function dress(root, turn = async job => job()) {
+    note(root);
+    root.updateMatrixWorld(true); const list = root.userData.treeList, [listed] = await Promise.all([list ? aside('trees', { list }) : null, app.look.roundApart(root)]);
+    await turn(() => trees.prepare(root, listed)); await turn(() => props.dress(root)); await app.look.decorateApart(root, turn);
+    await turn(() => shareMaterials(root, materials));
+  }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
-  async function enter({ id, bounds, limit, spawn, placed, places, level = null, stand = null }, list) {
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for Back to start and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land; `squares`: which of it is in (town-squares.js). */
+  async function enter({ id, bounds, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
-    app.world.holdCampus(true); app.world.useGuest(level);
+    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares });
     app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
-    app.limit = { ...limit }; app.home = { x: spawn.x, z: spawn.z };
+    app.limit = { ...limit }; app.home = { x: arrival.x, y: arrival.y, z: arrival.z }; // is in from the first moment; the start can still be on its way
     app.spawn = () => ({ ...spawn, face: spawn.lookAt });
     name(places, []);
     app.emit('ground', { fresh: true }); // the map is of this place now
     if (stand) { await stand(); return; }
-    const { x, y, z, lookAt } = spawn; // the floor by its height: from above, a platform's roof is the ground
+    const { x, y, z, lookAt } = arrival; // the floor by its height: from above, a platform's roof is the ground
     await app.setMode('walk', { at: { x, y, z } });
     app.player.faceToward(lookAt.x, lookAt.z);
     app.player.pitch = Math.atan2(lookAt.y - y - 1.65, Math.hypot(lookAt.x - x, lookAt.z - z));
@@ -35,21 +47,22 @@ export function createAway(app, { trees, props }) {
   /** What the labels and the search know. */
   function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
   function take(root) {
-    root.visible = true; if (!root.parent) app.scene.add(root);
-    root.updateMatrixWorld(true); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
+    root.visible = true; if (!root.parent) ground.add(root);
+    freeze(root); drawFar(root); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
   function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
-  /** One more root of the place that is shown. */
-  function add(root) { take(root); show(); app.emit('ground', { fresh: false }); }
+  /** One more root of the place that is shown; its trees, lamps and props stand with the next `plant()`, which several roots can share. */
+  function add(root) { take(root); bare.push(root); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
+  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
 
   /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
-  function trim(root) { root.updateMatrixWorld(true); app.look.decorate(root); app.scene.add(root); root.updateMatrixWorld(true); roots.push(root); }
+  function trim(root) { note(root); root.updateMatrixWorld(true); app.look.decorate(root); shareMaterials(root, materials); ground.add(root); freeze(root); roots.push(root); }
 
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    roots = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
+    app.scene.remove(ground); roots = []; bare = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
       name(saved.places, saved.rooms); saved = null;
@@ -74,18 +87,17 @@ export function createAway(app, { trees, props }) {
     if (app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.say(`${name} station.`);
   }
 
+  /** The pictures that came with the file of `root`: they go with it. All others are look.js's, and the campus wears them too. */
+  function note(root) {
+    const own = new Set(); root.traverse(o => { for (const m of [].concat(o.material ?? [])) for (const k of PICTURES) if (m?.[k]) own.add(m[k]); });
+    pictures.set(root, own);
+  }
   function dispose(root) {
     app.clocks.forget(root); app.doors.forget(root); app.look.forget(root);
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      o.geometry?.dispose();
-      for (const m of [].concat(o.material)) {
-        if (!m) continue;
-        for (const k of PICTURES) m[k]?.dispose();
-        m.dispose();
-      }
-    });
-    app.scene.remove(root);
+    const mats = new Set(), own = pictures.get(root);
+    root.traverse(o => { if (!o.isMesh) return; freeLists(o.geometry); o.geometry.dispose(); for (const m of [].concat(o.material)) if (m) mats.add(m); });
+    freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it
+    root.removeFromParent();
   }
-  return { props, dress, enter, add, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

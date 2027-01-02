@@ -70,3 +70,53 @@ test('a door and a clock in a still tile go on moving, for the eye and for the w
     app.time.date = new Date('2026-12-24T17:20:00Z'); app.emit('sun', {}); picture(app.scene); assert.ok(Math.hypot(...where(hand).map((v, i) => v - noon[i])) > 0.5, `${noon} ${where(hand)}`);
   } finally { close(); }
 });
+
+/**
+ * All that moves in the viewer, and how it gets past a group that no picture walks. What comes new belongs in this list.
+ * `inside`: it hangs in a tile or a square, writes its own `matrix` and calls its own updateMatrixWorld(true): the leaves of doors, the hands of clocks.
+ * `shader`: its mesh stands still and its material moves it: flags, leaves and pictures of trees (sway), water, signals and beacons, rain and snow.
+ * `beside`: it has a root of its own in the scene, which three.js walks in each picture: trains, characters, birds, the rooms behind small doors, sun, moon and stars.
+ */
+const door = { id: 'hall', kind: 'slide', travel: [2, 0, 0] }, clock = { id: 'tower', hand: 'minute', axis: [0, -1, 0], centre: [0, 0, 30] };
+function movers() {
+  const box = (name, at, extras = {}) => { const o = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 0.1)); o.name = name; o.position.set(...at); Object.assign(o.userData, extras); return o; };
+  const root = new THREE.Group(), wing = new THREE.Group(); root.name = 'bloomfield_0_0'; wing.position.set(4, 0, 0); root.position.set(100, 0, 0);
+  wing.add(box('DOOR_hall_main_a', [0, 1, -3], { door }), box('CLOCK_tower_minute', [0, 31, 0], { clock }), box('Wall', [1, 1, 1])); root.add(wing); return root;
+}
+/** A scene with `root` as each place puts it there. */
+const PLACES = {
+  campus: (app, root) => { const g = stillGroup('campus'); app.scene.add(g); root.updateMatrixWorld(true); g.add(root); freeze(root); app.emit('tile', { tile: { root } }); return { add() {} }; },
+  async Bloomfield(app, root) {
+    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none } });
+    const spawn = { x: 100, y: 0, z: 0, lookAt: { x: 100, y: 1, z: -1 } }; await away.dress(root);
+    await away.enter({ id: 'bloomfield', bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn, places: [] }, [root]); app.doors.free('hall', true); return away;
+  },
+};
+async function stage(name) {
+  const on = {}, none = () => {}, root = movers(); globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
+  const app = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), bounds: new THREE.Box3(), state: { mode: 'walk' }, time: { date: new Date('2026-12-24T17:00:00Z') }, setMode: async () => {}, invalidate: none,
+    on(n, f) { (on[n] ??= []).push(f); }, emit(n, e) { for (const f of on[n] ?? []) f(e); }, look: { decorate: none, decorateApart: none, roundApart: none, visit: none, forget: none, invalidateShadows: none },
+    world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none, refit: o => o.updateMatrixWorld(true) },
+    player: { placed: true, position: new THREE.Vector3(104, 0, 0), faceToward: none, refresh: none } };
+  stillScene(app.scene); app.doors = createDoors(app); app.clocks = createClocks(app); const away = await PLACES[name](app, root); picture(app.scene); return { app, root, away };
+}
+for (const name of Object.keys(PLACES)) {
+  test(`${name}: a group that stands is not walked again, and what hangs in it stands where it should`, async () => {
+    const { app, root, away } = await stage(name); assert.equal(made(app.scene), 0); assert.deepEqual(where(root.getObjectByName('Wall')), [105, 1, 1]);
+    if (!away.trim) return;
+    for (const how of ['add', 'trim']) { const more = movers(); more.position.x = 300; more.updateMatrixWorld(true); away[how](more); picture(app.scene); assert.equal(made(app.scene), 0, how); assert.deepEqual(where(more.getObjectByName('Wall')), [305, 1, 1], how); }
+    away.leave({ x: 0, y: 0, z: 0, face: { x: 1, z: 0 } }); assert.equal(app.scene.children.length, 0, 'the town goes, with the group it hung in'); assert.equal(root.parent, null);
+  });
+  test(`${name}: the doors and the clocks in it move, and so does what has a root of its own beside it`, async () => {
+    const { app, root } = await stage(name), leaf = root.getObjectByName('DOOR_hall_main_a'), hand = root.getObjectByName('CLOCK_tower_minute'), shut = where(leaf), noon = where(hand);
+    for (let i = 0; i < 100; i++) app.emit('frame', { dt: 0.05 });
+    picture(app.scene); assert.ok(where(leaf)[0] - shut[0] > 1.9, `${shut} ${where(leaf)}`);
+    app.time.date = new Date('2026-12-24T17:20:00Z'); app.emit('sun', {}); picture(app.scene); assert.ok(Math.hypot(...where(hand).map((v, i) => v - noon[i])) > 0.5, `${noon} ${where(hand)}`);
+    const train = new THREE.Group(), car = new THREE.Mesh(); train.add(car); app.scene.add(train); car.matrixAutoUpdate = false; car.matrix.makeTranslation(9, 0, 0); car.matrixWorldNeedsUpdate = true; train.position.z = 2;
+    picture(app.scene); assert.deepEqual(where(car), [9, 0, 2]);
+  });
+}
+test('the street kit hangs in a group that stands still', async () => {
+  const { createProps } = await import('../viewer/props.js'), scene = new THREE.Scene(); stillScene(scene);
+  const props = createProps({ scene, camera: new THREE.PerspectiveCamera(), on() {}, world: {}, look: { signals: { mesh: new THREE.Mesh(), set() {} } } }); props.visit([]); scene.getObjectByName('street_props').add(new THREE.Mesh()); picture(scene); assert.equal(made(scene), 0);
+});

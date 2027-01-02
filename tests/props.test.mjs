@@ -74,14 +74,20 @@ test('the kit is the file that viewer/kit.json names, with three levels of every
   for (const [k, { tris }] of Object.entries(kit.kinds)) assert.ok(tris[0] >= tris[1] && tris[1] >= tris[2], `${k}: ${tris}`);
 });
 
-test('the kit leaves no lamp of its own behind: the lamps of the campus are as many after a visit as before', async t => {
-  const { createProps } = await import('../viewer/props.js'), lamps = new Set(['campus']), seen = [], old = { fetch: globalThis.fetch, warn: console.warn }, file = b => ({ ok: true, blob: async () => b, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) });
+test('the kit leaves no lamp of its own behind: the lamps of the campus are as many after a visit as before; its signals shine where they stand', async t => {
+  const { Group, Mesh } = await import('three'), { createProps } = await import('../viewer/props.js'), lit = [], lamps = new Set(['campus']), seen = [], old = { fetch: globalThis.fetch, warn: console.warn }, file = b => ({ ok: true, blob: async () => b, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) });
   t.after(() => { globalThis.fetch = old.fetch; console.warn = old.warn; delete globalThis.createImageBitmap; delete globalThis.document; });
   globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} }); globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {} }) }) };
   globalThis.fetch = async url => file(read(String(url).replace(/^\.\//, '').replace(/\?.*/, ''))); console.warn = (...a) => seen.push(a.join(' '));
-  const app = { on() {}, invalidate() {}, world: {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { decorate: r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
-  await createProps(app).load();
+  const app = { on() {}, invalidate() {}, world: {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { signals: { mesh: new Mesh(), set: l => lit.push(l) }, decorateApart: async r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
+  const all = createProps(app); await all.load();
   assert.deepEqual(seen, [], 'the kit came'); assert.equal(lamps.size, 1);
+  const root = new Group(); root.userData.propList = { kinds: ['signal_mast', 'bench', 'beacon_head_two'], rows: [0, 10, 40, 7000, 0, 1, -1, 0, 0, 1, 0, 40, 7000, 0, 1, -1, 0, 0, 2, 50, 40, 7000, 0, 1, -1, 0, 0] };
+  all.dress(root); all.visit([root]); const of = (lo, hi) => lit.at(-1).filter(l => l.at[0] > lo && l.at[0] < hi), mast = of(5, 20), beacon = of(40, 60);
+  assert.deepEqual(mast.map(l => l.lit).sort(), ['green', 'green', 'hand', 'red']); assert.deepEqual(beacon.map(l => l.lit).sort(), ['amber', 'amber', 'amber', 'amber', 'red', 'red', 'red', 'red']); assert.equal(lit.at(-1).length, 12);
+  for (const l of [...mast, ...beacon]) { assert.ok(l.r > 0.1 && l.r < 0.17, `${l.lit}: ${l.r} m`); assert.ok(Math.abs(Math.hypot(...l.way) - 1) < 1e-6 && Math.abs(l.way[1]) < 0.02, `${l.lit} looks along ${l.way}`); }
+  assert.ok(mast.filter(l => l.lit !== 'green').every(l => l.way[0] > 0.99), 'the red light and the hand look the way the mast does');
+  all.visit(null); assert.equal(lit.at(-1).length, 0);
 });
 
 test('a walker\'s view of Bloomfield aims at the town, its heights counted from the ground', () => {

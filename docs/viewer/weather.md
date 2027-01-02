@@ -6,18 +6,18 @@ The campus opens at the time and in the weather it is in Montclair: after dark
 with the lamps and the windows lit, in rain when it rains. Neither is stored; both hold until the visitor chooses another.
 
 - **Time** (`viewer/clock.js`). `app.followTime()` puts the sun where it stands now and goes on with it once a minute, from
-  the frame loop, so not while the page is hidden. Any other `setTime` ends it (`app.time.live`). Under Sunlight, Now goes back to the clock and Afternoon is the default light (`app.resetTime`).
+  the frame loop, so not while the page is hidden. Any other `setTime` ends it (`app.time.live`). In the bar for sun and weather (`viewer/sky-bar.js`) Now goes back to the clock, the actual weather and the trees of the date together; `app.resetTime` is the default light.
 - **Weather** (`viewer/weather-now.js`). `app.weatherNow.follow()` asks for the last hour's reports from the airport in
   Caldwell (KCDW), 4 miles west of the campus, takes the newest that says something (`readReports`, pure) and sets it with
   `by: 'live'`: what falls first, then fog that hides a kilometre, then the cloud (few clouds count as clear, scattered and
   broken ones as cloudy). Light and heavy rain and snow fall as such (`stateAt`), and what stopped within 45 minutes leaves
   the campus wet. It is there at once under the loading screen, else as a change of 6 s. It asks again every 10 minutes
-  while the page is in front. The report's wind (`windOf`: speed, gusts, bearing) flies the flags and carries the clouds and what falls. The panel names the report, its wind and time, and the service.
+  while the page is in front. The report's wind (`windOf`: speed, gusts, bearing) flies the flags and carries the clouds and what falls. The weather drawer of the bar names the report and its wind (`noteOf`).
 - **One other host.** Besides the trains' relay, `api.weather.gov` is the only host other than the page's own that the viewer asks, approved for this one
   use. The request is one fixed public address with no cookie, no page address
   (`no-referrer`) and nothing about the visitor or the view; the service sees the visitor's internet address and the site's
   origin, as every host a page asks does. The info box's notes say so. Nobody is asked while a chosen weather shows, and
-  `sw.js` leaves the answer alone. No answer within 8 s, or no report younger than 3 hours: a clear sky, and the panel says that.
+  `sw.js` leaves the answer alone. No answer within 8 s, or no report younger than 3 hours: a clear sky, and the drawer says that.
 - **Links** (`lightFor`, `lightIn` in `viewer/permalink.js`). A link to the campus as it is now holds neither time nor
   weather, so it opens as it is then. A chosen weather is in it, and a chosen time takes the weather it was seen in with it.
   A link with a time and no weather is from before there was any: its sky is clear.
@@ -30,7 +30,7 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
 ## Weather
 
 `app.weather` (`viewer/weather.js`) puts one of seven weathers over the campus: clear, cloudy, overcast, rain, storm, snow
-or fog. It opens with the one over Montclair now (see above); one a visitor chooses is made up for the view. The buttons are under Sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
+or fog. It opens with the one over Montclair now (see above); one a visitor chooses is made up for the view. The buttons are in the bar for sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
 
 `set(name, { seconds = 6, by = null, after = null, amount = 1, wind = null })` eases to a weather and emits `weather` `{ name, by }`; `seconds: 0` cuts to
 it, ground and all. `after` goes with 0: as if that weather had stopped this moment, so `set('clear', { seconds: 0, after: 'rain' })`
@@ -71,7 +71,7 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   The shader keeps each drop at its place in the world while the box moves with the eye. In a lens longer than the usual
   50 degrees the boxes move ahead into the narrow view (`fallAhead`), so that about as many drops show.
 - **Drawing.** Rain and snow draw a still view 30 times a second (15 on the lite profile) and drifting cloud 4, for 2
-  minutes after the last input (45 s on lite; as long as a film or the tour runs); a drying or melting ground draws 2 until
+  minutes after the last input or move of the view (45 s on lite; as long as a film or the tour runs); a drying or melting ground draws 2 until
   it is done. A closed sheet of cloud, but for a storm's, draws 1: it drifts so slowly and is so soft that no pixel changes by more
   than 2 of 255 in a second (`drawRate`). The film draws its clouds 8 times a second (4), and so does a night view toward New
   York, whose red lights pulse with the frames that are drawn. A GPU that makes most of the draws of 4 s later than an eighth of a second is spared the falling, until the next weather. With reduced motion or a low battery nothing moves: the sky and the ground still

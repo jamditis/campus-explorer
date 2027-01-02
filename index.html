@@ -29,11 +29,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
 <link rel="stylesheet" href="./style.css">
+<!-- no paint before the loading screen is in the page: a browser can else paint the empty page while it still reads -->
+<!-- [html-validate-disable-next attribute-misuse -- the validator does not know rel="expect", to which the HTML standard gives `blocking`] -->
+<link rel="expect" href="#load" blocking="render">
 <script>
 // a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
 // -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
 // Montclair. A shared view, the home screen and a sun lower than 12 degrees (a short form of viewer/sun.js) open on the same still, blurred
-// and dimmed behind the loading bar (style.css): the view that comes is not that picture. After sunset it is darker (data-dark). Its trees
+// and dimmed behind the loading bar (style.css): the view that comes is not that picture. After sunset it is darker (data-dark). The card
+// is there from the first paint (`start`) over the sharp still, and on a first visit over the blurred one too. Its trees
 // are those of the day (viewer/season-math.js): green, coloured from 11 October, bare from 18 November to 25 April
 try {
   const sunHeight = t => {
@@ -42,17 +46,28 @@ try {
     return Math.asin(Math.sin(40.86 * r) * Math.sin(dec) + Math.cos(40.86 * r) * Math.cos(dec) * Math.cos(h)) / r;
   };
   const page = document.documentElement, still = /[?&]live=0/.test(location.search), asked = /[?&]season=([01])/.exec(location.search)?.[1];
-  let saved = null; try { saved = localStorage.getItem('campus-trees'); } catch { /* storage is off */ }
-  const day = (Date.now() - Date.UTC(2026, 0, 1)) / 864e5 % 365.24, summer = still || (asked ? asked === '0' : saved === 'summer');
+  const day = (Date.now() - Date.UTC(2026, 0, 1)) / 864e5 % 365.24, summer = still || asked === '0';
   const trees = summer ? 'summer' : day < 114 || day > 320 ? 'winter' : day > 282 ? 'autumn' : 'summer';
   const sun = still ? 90 : sunHeight(Date.now());
   page.dataset.trees = trees; if (sun < 0) page.dataset.dark = '';
-  if (!location.hash.slice(1) && sun > 12 && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) page.classList.add('poster');
+  let first = false; try { first = localStorage.getItem('campus-welcome') !== '1'; } catch { /* storage is off: as on a later visit */ }
+  const plain = !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true;
+  if (plain && sun > 12) page.classList.add('poster');
+  if (plain && (sun > 12 || first)) page.classList.add('start');
 } catch { /* no still: the plain loading screen */ }
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
 <body>
+<div id="load">
+  <div class="load-body">
+    <div class="load-mark"><img src="./viewer/crest.svg" alt="" width="72" height="72" fetchpriority="high" onload="this.parentNode.classList.add('in')"></div>
+    <h2 class="load-title">Montclair State University</h2>
+    <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
+    <p id="load-text" role="status" aria-live="polite" tabindex="-1">Preparing campus…</p>
+  </div>
+  <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
+</div>
 <main id="viewer" aria-label="Interactive campus model">
   <canvas id="canvas" tabindex="0" aria-label="3D campus view. Use the controls to orbit, fly, or walk in first or third person."></canvas>
 </main>
@@ -107,30 +122,9 @@ try {
     <button type="button" id="load-rest" hidden></button>
     <div id="trains-row" hidden>
       <p id="trains-next"></p>
-      <div id="trains-watch" role="group" aria-labelledby="trains-watch-name"><span id="trains-watch-name">Watch</span><button type="button" data-stop="msu">Campus</button><button type="button" data-stop="heights">Montclair Heights</button></div>
+      <div id="trains-watch" role="group" aria-labelledby="trains-watch-name"><span id="trains-watch-name">Watch</span></div>
     </div>
-    <details id="sky">
-      <summary id="sky-now">Sun and weather</summary>
-      <div id="weather" class="weather" role="group" aria-label="Weather"></div>
-      <p id="weather-note"></p>
-      <fieldset class="sun">
-        <legend>Sunlight</legend>
-        <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
-        <div class="row">
-          <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
-          <button type="button" id="sun-now" aria-pressed="false">Now</button>
-          <button type="button" id="sun-reset" aria-pressed="false">Afternoon</button>
-        </div>
-        <p id="sun-readout" role="status" aria-live="off"></p>
-      </fieldset>
-      <fieldset class="sun">
-        <legend>Trees</legend>
-        <div class="row">
-          <button type="button" id="trees-date" aria-pressed="true">By the date</button>
-          <button type="button" id="trees-summer" aria-pressed="false">Summer</button>
-        </div>
-      </fieldset>
-    </details>
+    <button type="button" id="sky-open" aria-expanded="false" aria-controls="sky"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3v1.5M3 9h1.5M4.8 4.8l1 1M13.2 4.8l-1 1M6 11.3a3.4 3.4 0 1 1 6-3.1M9 19.5a3.3 3.3 0 0 1-.2-6.6 4.7 4.7 0 0 1 9-.5 3.6 3.6 0 0 1 .3 7.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sun and weather</span></button>
     <details id="more">
       <summary>More</summary>
       <div class="tools" role="group" aria-label="More tools">
@@ -144,33 +138,46 @@ try {
     </details>
   </div>
 </section>
-<div id="load">
-  <div class="load-body">
-    <div class="load-mark"><img src="./viewer/crest.svg" alt="" width="72" height="72"></div>
-    <h2 class="load-title">Montclair State University</h2>
-    <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
-    <p id="load-text" role="status" aria-live="polite">Preparing campus…</p>
-  </div>
-  <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
-</div>
-<section id="welcome" class="card" aria-labelledby="welcome-title" hidden>
-  <img class="welcome-crest" src="./viewer/crest.svg" alt="" width="56" height="56">
-  <h2 id="welcome-title">Montclair State University</h2>
-  <p id="welcome-now"></p>
-  <div class="welcome-actions">
-    <button type="button" id="welcome-walk" class="primary">Walk around campus</button>
-    <button type="button" id="welcome-above">Look from above</button>
-    <button type="button" id="welcome-bloomfield">Bloomfield campus</button>
-    <button type="button" id="welcome-day" hidden>See it by day</button>
+<section id="sky" class="card" aria-label="Sun and weather" hidden>
+  <div id="sky-weather" class="sky-drawer" hidden><div role="group" aria-label="Weather"></div><p id="weather-note"></p></div>
+  <div id="sky-season" class="sky-drawer" hidden><div role="group" aria-label="Season"></div><div class="sky-exact"><input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31"><input type="time" id="sun-clock" aria-label="Exact time"></div></div>
+  <div class="sky-time"><div id="sun-track"></div><input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day"><div id="sun-at" aria-hidden="true"><span id="sun-readout"></span><span id="sun-handle"></span></div></div>
+  <div class="sky-row">
+    <button type="button" id="sky-now" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Now</span></button>
+    <button type="button" id="sky-weather-open" aria-expanded="false" aria-controls="sky-weather"><span class="sky-icon"></span><span class="sr-only">Weather: </span><span id="sky-weather-name"></span><svg class="sky-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 8 6 4.5 9.5 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="sky-season-open" aria-expanded="false" aria-controls="sky-season"><span class="sky-icon"></span><span class="sr-only">Season: </span><span id="sky-season-name"></span><svg class="sky-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 8 6 4.5 9.5 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="sky-close" aria-label="Close sun and weather" title="Close (Esc)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 </section>
+<section id="welcome" class="card" tabindex="-1" aria-labelledby="welcome-title" hidden>
+  <div class="welcome-head">
+    <img src="./viewer/crest.svg" alt="" width="44" height="44">
+    <h2 id="welcome-title">Montclair State University</h2>
+    <p id="welcome-now"></p>
+  </div>
+  <div class="welcome-places">
+    <button type="button" id="welcome-walk"><span><span class="sr-only">Walk in </span>Montclair</span></button>
+    <button type="button" id="welcome-bloomfield"><span><span class="sr-only">Walk in </span>Bloomfield</span></button>
+  </div>
+  <button type="button" id="welcome-find" class="welcome-row"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 .01 0M12.6 12.6 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find a building or room</span></button>
+  <button type="button" id="welcome-day" class="welcome-row" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 .01 0M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M15.8 4.2l-1.2 1.2M5.4 14.6l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>See it by day</span></button>
+  <button type="button" id="welcome-close" class="icon" aria-label="Close and look from above" title="Close (Esc)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</section>
 <script>
-if (document.documentElement.classList.contains('poster')) {
-  document.getElementById('welcome').hidden = false;
-  // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
-  for (const way of ['walk', 'above']) document.getElementById(`welcome-${way}`).onclick = () => {
-    window.campusAsked = way; document.getElementById('welcome').hidden = true; document.documentElement.classList.remove('poster');
-  };
+{
+  const $ = id => document.getElementById(id), page = document.documentElement, load = $('load');
+  // the two small pictures are asked for when the large still is there, so they never hold it up
+  const still = new Image(); still.fetchPriority = 'high';
+  still.onload = still.onerror = () => page.classList.add('still'); // style.css names them
+  still.src = getComputedStyle(load).getPropertyValue('--still').trim().replace(/^url\(["']?|["']?\)$/g, '');
+  if (page.classList.contains('start')) {
+    $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
+    // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
+    for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
+      window.campusAsked = way; $('welcome').hidden = true; page.classList.remove('poster', 'start'); $('load-text').focus();
+    };
+    $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
+  }
 }
 </script>
 <section id="error" class="card" role="alert" hidden><h2 id="error-title">Couldn’t open the campus</h2><p id="error-text"></p><button type="button" id="retry">Try again</button></section>
@@ -191,6 +198,7 @@ if (document.documentElement.classList.contains('poster')) {
 <button type="button" id="immersive-exit" class="card" hidden>Show controls</button>
 <div id="info-dock">
   <span id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></span>
+  <button type="button" id="cards-open" class="icon" aria-label="Your cards" title="Your cards" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8.2 4.2 13 3a1 1 0 0 1 1.2.7l2.2 8.8a1 1 0 0 1-.7 1.2l-1.7.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="5.6" width="7.6" height="11.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   <button type="button" id="info-toggle" class="icon" aria-expanded="false" aria-controls="info" aria-label="About this map" title="About this map (I)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="6.3" r="1.2" fill="currentColor"/><path d="M10 9v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
 <section id="info" class="card" aria-labelledby="info-title" hidden>
@@ -205,11 +213,11 @@ if (document.documentElement.classList.contains('poster')) {
   <details>
     <summary>Notes</summary>
     <ul>
-      <li>Estimates: room positions and routes inside, some entrances, trains between stations, houses and trees far off, colours and lit windows of the skyline.</li>
-      <li>Weather you pick, and the light, weather and trains of a film, are made up.</li>
+      <li>Estimates: room positions, routes inside, some entrances, trains between stations, houses and trees far off, the skyline's colours and lit windows.</li>
+      <li>Made up: weather you pick, some rooms in Bloomfield, and the light, weather and trains of a film.</li>
       <li>Your location and compass stay on your device.</li>
       <li>Weather comes from the National Weather Service, train delays from our server at Cloudflare. Both see your internet address, not what you look at.</li>
-      <li>This is a lighter copy of the full Blender model.</li>
+      <li>This is a light copy of the Blender model.</li>
     </ul>
   </details>
 </section>

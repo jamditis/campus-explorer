@@ -7,6 +7,7 @@ to know of it."""
 import json
 from pathlib import Path
 
+import broadbridge
 import broadstreet
 import brook
 import churchgreen
@@ -24,6 +25,7 @@ import landmarks
 import library
 import monument
 import names
+import noticeboard
 import oldlibrary
 import parkavenue
 import parkchurch
@@ -32,7 +34,8 @@ import policehq
 import quad
 import rails
 import sacredheart
-import sixcorners
+import sixpoints
+import stallrows
 import station
 import stjohns
 import streetlines
@@ -45,7 +48,7 @@ import westminster
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-__all__ = ["streetscape", "track"]
+__all__ = ["streetscape"]
 OWN = (
     station.OWN
     | glenridge.OWN
@@ -56,9 +59,8 @@ OWN = (
     | {gymnasium.ID, stjohns.ID, hall225.ID}
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
-track = glenridge.track
 GROUND = {
-    **sixcorners.GROUND,
+    **sixpoints.GROUND,
     **streetpark.GROUND,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
     "pave": ("concrete", "walk_squares", "#b5aa99"),  # pale concrete on the campus's photographs
@@ -68,19 +70,22 @@ GROUND = {
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
+    "more": (broadbridge,),
     "near": 160,  # metres from the plan's edge: paler houses with windows
     "pale": ["#d8d5cc", "#c9c1ae", "#b9bdbb", "#d3c8ae", "#a9b0b2", "#c4bca8", "#b9a58c"],
 }
 ORIGIN = (0.0, -7040.0)  # place.json
 START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower
 PLATFORM = (
-    (-228.0, -419.1),
-    (-200.0, -432.0),
-)  # Bloomfield station's west side, where trains to New York stop
+    (-230.3, -409.4),
+    (-246.9, -356.9),
+)  # Bloomfield station's west side, where trains to New York stop, and the stairs to the street
 SUNK = {"setts"}  # ground that lies as low as the roadway
 NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
+# the township's name for it (bloomfieldtwpnj.com/DocumentCenter/View/965)
+CROSSINGS = [("Six Points", -21.0, -355.0)]
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
 # Toney's Brook between its walls, from the scan of 2023, and the pools of the map
@@ -119,7 +124,11 @@ def raised():
 
 
 def level(x, y, z):
-    return glenridge.level(x, y, station.level(x, y, z))
+    return parkway.level(x, y, glenridge.level(x, y, station.level(x, y, z)))
+
+
+def bridges():
+    return parkway.bridges()
 
 
 def plaza():
@@ -142,14 +151,16 @@ def plaza():
 def mend(d):
     """The plan before anything is built on it: roadways as wide as the aerial shows them."""
     streetlines.mend(d)
+    stallrows.mend(d)
     streetpark.mend(d)
     glenridge.mend(d)
+    d["rails"] = rails.curves(d["rails"])
 
 
 def redraw(p, d):
     d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
-    d = sixcorners.redraw(broadstreet.redraw(parkavenue.redraw(d)), streetscape.CENTER)
+    d = sixpoints.redraw(broadstreet.redraw(parkavenue.redraw(d)), streetscape.CENTER)
     return drives.redraw(monument.paint(streetpark.redraw(d)))
 
 
@@ -209,10 +220,13 @@ def build(m, p, _rail_z):
     esplanade.build(m, p)
     towngreen.build(m, p)
     monument.build(m, p)
+    noticeboard.build(m, p)
     parkway.build(m, p)
     streetpark.build(m, p)
-    sixcorners.build(m, p)
+    sixpoints.build(m, p)
     brook.build(m, p, WATER["brook"])
+    for way in WATER["footbridges"]:
+        brook.footbridge(m, p, WATER["brook"], way)
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)
 
@@ -248,8 +262,12 @@ def place(p, rail_z):
         "platform": stand(*PLATFORM, station.FLOOR, 2.5),
         "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5, "y1": 420},
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
-        "places": names.places(p.d["buildings"], [(*s, round(p.z(*s[1:]), 1)) for s in STATIONS],
-                               ORIGIN),
+        "places": names.places(
+            p.d["buildings"],
+            [(*s, round(p.z(*s[1:]), 1)) for s in STATIONS],
+            ORIGIN,
+            [(*s, round(p.z(*s[1:]), 1)) for s in CROSSINGS],
+        ),
         "ground": plain(p, x0, z0),
         "routes": rails.routes(p.d["rails"], rail_z, ORIGIN),
     }  # fmt: skip

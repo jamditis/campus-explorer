@@ -4,6 +4,7 @@ Each is drawn by the kit (build.block) from its look in looks/-1_-2.json; here a
 [(outline, height over its foot)], and the ornament on some fronts (DRESS) that a look has no word
 for. A second look is for a part that fronts another street."""
 
+import itertools
 import json
 import math
 from pathlib import Path
@@ -213,6 +214,17 @@ def pediment(w, s, half, z, rise, out=0.2):
         )
 
 
+def round_head(w, s, half, z, rise, out):
+    """A low arched field over a door, `half` metres to each side of `s`, with its top."""
+    line = [
+        (s + half * math.cos(t), z + rise * math.sin(t))
+        for t in (math.pi * k / 10 for k in range(11))
+    ]
+    w.m.poly([w.at(*p, out - 0.05) for p in line], w.mats["stone"])
+    for p, q in itertools.pairwise(line):
+        w.m.poly([w.at(*p, 0), w.at(*q, 0), w.at(*q, out), w.at(*p, out)], w.mats["stone"])
+
+
 def segment(w, a, b, foot, top, out=0.03):
     """The wall over a flat arch from a to b, in front of a square shop window, and its ring."""
     c, r, rise = (a + b) / 2, (b - a) / 2, top - foot
@@ -351,8 +363,9 @@ def black_front(w, z):  # 1238417685: a stepped parapet under pieces of black co
         w.m.poly([w.at(b, top, -0.3), w.at(a, top, -0.3), w.at(a, up, -0.3), w.at(b, up, -0.3)],
                  w.mats["cream"])  # fmt: skip
         e = 0.12
-        w.slab(a - e, b + e, up - 0.42, up - 0.22, 0.22, "black")
-        w.slab(a - e, b + e, up - 0.22, up - 0.06, 0.4, "black")
+        w.slab(a - e, b + e, up - 0.8, up - 0.55, 0.14, "black")
+        w.slab(a - e, b + e, up - 0.55, up - 0.3, 0.27, "black")
+        w.slab(a - e, b + e, up - 0.3, up - 0.06, 0.43, "black")
         w.slab(a - e, b + e, up - 0.06, up + 0.1, 0.6, "black", back=-0.36)
 
 
@@ -395,8 +408,10 @@ def diaper_front(w, z):  # 1238417723
             s = n / 2 + (i - 1.5) * 0.3
             disc(w, s, z + 4.85 + j * 0.44, 0.14, 0.2, 0.012, "dark", 4)
             disc(w, s, z + 4.85 + j * 0.44, 0.07, 0.11, 0.018, "buff", 4)
-    s = n * 0.88  # over the door to the flats
-    pediment(w, s, 0.95, z + 2.85, 0.42, 0.35)
+    pediment(w, n * 0.24, 0.95, z + 3.2, 0.36, 0.3)  # pointed over the shop's door
+    s = n * 0.88  # a round one over the door to the flats
+    w.slab(s - 0.95, s + 0.95, z + 2.85, z + 2.97, 0.35, "stone")
+    round_head(w, s, 0.95, z + 2.97, 0.5, 0.3)
     for d in (-0.75, 0.75):
         w.slab(s + d - 0.09, s + d + 0.09, z + 2.4, z + 2.85, 0.26, "stone")
 
@@ -514,6 +529,13 @@ def pane(w, s, z0, z1, wide=0.95):
     w.slab(s - h - 0.06, s + h + 0.06, z0 - 0.12, z0, 0.08, "shade")
 
 
+def disc_front(w, z):  # 1238417693: a row of round terracotta discs in the dark band, October 2026
+    for k in range(6):
+        s = w.len * (0.08 + 0.168 * k)
+        disc(w, s, z + 9.97, 0.25, 0.25, 0.09, "terra", 14, back=0.04)
+        disc(w, s, z + 9.97, 0.13, 0.13, 0.115, "rust", 10, back=0.09)
+
+
 def tax_front(w, z):  # 1238417686: the door in a round arch, a closed white panel over it, 2018
     c, half, top = w.len * 0.82, 0.72, z + 3.3
     w.flat(c - half, c + half, z + 2.35, top - half, "hollow", 0.015)
@@ -614,6 +636,16 @@ def chimney(m, z):
           looks.material("brick", "#7c5a4b"))  # fmt: skip
 
 
+def swan_lamps(w, z):
+    """Five black lamps on bent arms over the shop of 786595791 (July 2018)."""
+    for k in range(5):
+        s = w.len * (0.2 + 0.145 * k)
+        for z0, z1, near, far in ((3.95, 4.1, 0.0, 0.03), (4.02, 4.06, 0.03, 0.75),
+                                  (3.86, 4.06, 0.71, 0.75), (3.74, 3.86, 0.62, 0.84)):  # fmt: skip
+            half = 0.11 if z0 == 3.74 else 0.07 if near == 0 else 0.02
+            w.slab(s - half, s + half, z + z0, z + z1, far, "iron", back=near)
+
+
 def upright_sign(m, z):
     """The yellow sign on its post at the left end of 1238417687 (2018; a yellow sign stood there
     in October 2026 too), without its words."""
@@ -691,7 +723,7 @@ def billboard(m, z):
 DRESS = {"1238417685": ("ne", black_front), "1238417696": ("avenue", attic_front), "1238417686": ("avenue", tax_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
 diaper_front),
          "1238417695": ("e", stepped_front), "1238417690": ("e", blind_front),
-         "1238417692": ("e", balcony_front),
+         "1238417692": ("e", balcony_front), "1238417693": ("e", disc_front),
          "1206976363": ("e", dated_front)}  # fmt: skip
 
 
@@ -894,6 +926,7 @@ def build(m, p):
         if b["id"] == "786595791":
             with m.inferred():
                 chimney(m, b["low"])
+                swan_lamps(face(m, outline(b), "ne", MATS), b["low"])
 
 
 # looks of the second parts
@@ -983,7 +1016,7 @@ MORE = {
     "1238417686/broad": {
         "unverified": True,
         "front": "e",
-        "wall": ["limestone", "#dcd7c4"],
+        "wall": ["stucco", "#dcd7c4"],
         "walls": {k: ["brick", "#7f7364"] for k in ("left", "right", "back")},
         "trim": "#c6c0b1",
         "roof": "#5b5a58",

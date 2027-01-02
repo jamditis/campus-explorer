@@ -138,6 +138,7 @@ class Houses(unittest.TestCase):
         self.assertGreater(count(more), count(plain))
 
     def test_a_bay_a_dormer_and_a_fence(self):
+        names = ("fence", "SW_foliage_hedge")
         m, mats = house({"bays": [{"side": "left", "at": 0.5, "floors": [1, 2]}]})
         self.assertTrue(points(m, mats["glass"], lambda p: p[0] < -0.3))
         for roof in ("gable", "shed"):
@@ -146,7 +147,7 @@ class Houses(unittest.TestCase):
             self.assertTrue(points(m, mats["glass"], lambda p: p[2] > 16.4 and p[0] > 5))
         for kind in ("picket", "iron", "chain", "hedge", "wall", "board"):
             m, _ = house({"fences": [{"kind": kind, "out": 4, "gate": 0.5}]})
-            got = [p for k, v in m.parts.items() if k[0][1].startswith("fence") for p in v[0]]
+            got = [p for k, v in m.parts.items() if k[0][1].startswith(names) for p in v[0]]
             self.assertTrue(got)
             self.assertTrue(all(-4.5 < p[1] < -3.2 for p in got))
 
@@ -463,6 +464,13 @@ class Openings(unittest.TestCase):
         self.assertAlmostEqual(wide, sides.size("picture", {})[0] + 0.22, delta=0.03)
         self.assertTrue(points(m, mats["frame"], lambda p: p[1] < 1))  # the other keeps its own
 
+    def test_a_garage_without_a_porch_keeps_its_low_part_at_the_street(self):
+        """The ground is cut out under every part of so low a building."""
+        parts = [[0.0, 12.0, 0.0, 6.0, "flat", 3.1, 0.0], [2.0, 6.0, -3.0, 0.0, "flat", 2.9, 0.0]]
+        look = {"wall": ["block", "#cccccc"], "porches": [{"kind": "none"}]}
+        m, mats = house(look, parts)
+        self.assertLess(min(p[1] for p in points(m, mats["wall"])), -2.0)
+
     def test_a_picture_window_has_bars_with_a_grid(self):
         def count(more):
             m, _ = self.front([0.5, "picture", more])
@@ -568,6 +576,15 @@ class Openings(unittest.TestCase):
         self.assertEqual(len(apart), len(glass(2)))
         spread = [max(q[1] for q in g) - min(q[1] for q in g) for g in (apart, glass(2))]
         self.assertGreater(spread[0], spread[1] + 0.8)
+
+    def test_an_attic_window_stays_with_a_sill_under_the_eaves(self):
+        def glass(sill):
+            row = [[0.5, "sash", {"sill": sill}]]
+            m, mats = house(self.LOOK | {"windows": {"front": {"1": [], "2": [], "attic": row}}})
+            return sorted(q[2] for q in points(m, mats["glass"], lambda q: q[1] < 0.2))
+
+        self.assertTrue(glass(-0.9))
+        self.assertAlmostEqual(glass(0.4)[0] - glass(-0.9)[0], 1.3, delta=0.01)
 
     def test_no_columns_are_small_panes_set_across_in_that_sash_only(self):
         def bars(panes, low, high):

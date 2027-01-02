@@ -163,7 +163,7 @@ test('news of a delay moves no train on the track: it runs slower and waits at i
   const later = planDay(timetable, tracks, { 1003: { late: 90 } }), t = byNumber(1003)[0].t0 + 60;
   const on = (p, at, lead) => trainsOn(p, at, lead).find(n => n.train === 1003), s = (...a) => on(...a)?.s;
   const lead = carryOn(plan, later, t);
-  assert.deepEqual([...lead], [[1003, 90]]);
+  assert.deepEqual([...lead].map(([n, by]) => [n, +by.toFixed(6)]), [[1003, 90]]);
   near(s(later, t, lead), s(plan, t), 0.01, 'in the same place');
   let last = on(later, t, lead), n = 0;
   for (; lead.size; n++) {

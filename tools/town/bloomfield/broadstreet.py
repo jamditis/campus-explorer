@@ -278,12 +278,18 @@ def flag(m, q, z, u):
             m.poly(ring[::-1], mat)
 
 
+def back(w, s0, s1, z0, z1, mat, out):
+    """The back of a board that stands free."""
+    ring = [w.at(s, z, out) for s, z in ((s1, z0), (s0, z0), (s0, z1), (s1, z1))]
+    w.m.poly(ring, w.mats[mat])
+
+
 def legacy(m, z, q, look):
     """The black board of the offices behind the car park, a gold mark over a gold word."""
     mats = Colors(back=looks.paint("#1d1f21"))
     w = facing(m, q, look, 1.9, mats)
     w.slab(0, w.len, z - 0.2, z + 2.65, 0.14, "#1d1f21", back=-0.14)
-    w.flat(w.len, 0, z, z + 2.65, "#1d1f21", -0.14)
+    back(w, 0, w.len, z, z + 2.65, "#1d1f21", -0.14)
     ink = looks.paint("#b08a3e", "metal")
     for out, way in ((0.15, 1), (-0.15, -1)):
         side = w if way > 0 else facing(m, q, look + 180, 1.9, mats)
@@ -300,12 +306,12 @@ def school_sign(m, z, q, look):
     w = facing(m, q, look, 3.4, Colors(stone=looks.paint("#b9b2a4"), screen=looks.paint("#141416")))
     for s in (0.0, w.len - 0.4):
         w.slab(s, s + 0.4, z - 0.3, z + 2.35, 0.2, "stone", back=-0.2)
-        w.flat(s + 0.4, s, z, z + 2.35, "stone", -0.2)
+        back(w, s, s + 0.4, z, z + 2.35, "stone", -0.2)
     w.slab(-0.15, w.len + 0.15, z + 2.35, z + 2.85, 0.26, "stone", back=-0.26)
-    w.flat(w.len + 0.15, -0.15, z + 2.35, z + 2.85, "stone", -0.26)
+    back(w, -0.15, w.len + 0.15, z + 2.35, z + 2.85, "stone", -0.26)
     write(w, "BLOOMFIELD HIGH SCHOOL", 0.17, w.len / 2, z + 2.51, "#4a4740", 0.27, 0.95)
     w.slab(0.4, w.len - 0.4, z + 0.75, z + 2.3, 0.12, "screen", back=-0.12)
-    w.flat(w.len - 0.4, 0.4, z + 0.75, z + 2.3, "screen", -0.12)
+    back(w, 0.4, w.len - 0.4, z + 0.75, z + 2.3, "screen", -0.12)
     w.flat(0.5, w.len - 0.5, z + 0.85, z + 2.2, "#c0243c", 0.13)
     write(w, "GO BENGALS", 0.22, w.len / 2, z + 1.55, WHITE, 0.14)
     write(w, "HOME OF THE", 0.12, w.len / 2, z + 1.9, WHITE, 0.14)
@@ -315,9 +321,9 @@ def bin_solar(m, z, q, look):
     """A closed bin with a panel on its head: dark sides, a blue sheet on them."""
     w = facing(m, q, look, 0.68, Colors(case=looks.paint("#3a3d3f", "metal")))
     w.slab(0, w.len, z, z + 1.3, 0.34, "case", back=-0.34)
-    w.flat(w.len, 0, z, z + 1.3, "case", -0.34)
+    back(w, 0, w.len, z, z + 1.3, "case", -0.34)
     w.slab(-0.02, w.len + 0.02, z + 1.3, z + 1.38, 0.36, "#6c7073", back=-0.36)
-    w.flat(w.len + 0.02, -0.02, z + 1.3, z + 1.38, "#6c7073", -0.36)
+    back(w, -0.02, w.len + 0.02, z + 1.3, z + 1.38, "#6c7073", -0.36)
     w.flat(0.12, 0.56, z + 0.3, z + 0.95, "#2f4f74", 0.35)
     w.flat(0.12, 0.56, z + 1.0, z + 1.16, "#d9d8d3", 0.35)
 
@@ -430,7 +436,7 @@ def plant(s, m, p):
     if inside(q):
         school_sign(m, p.z(*q), q, 222)
         x.hold(*q, 1.6)
-    q, u = WAY.at(409.5, 13.4), WAY.frame(409.5)[1]
+    q, u = WAY.at(409.5, 12.4), WAY.frame(409.5)[1]
     if inside(q):
         bench(m, p.z(*q), q, u)
         x.hold(*q, 0.9)

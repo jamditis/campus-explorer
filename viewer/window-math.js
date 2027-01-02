@@ -1,9 +1,12 @@
-// The windows after dark: which panes of glass belong to one room, and which rooms have their light on. Pure: no DOM.
+// The windows: which panes of glass belong to one room, what the room is, and which rooms have their light on after dark. Pure: no DOM.
 import { parts } from './lamp-math.js';
 
 const ROOM = [5.5, 4.4]; // metres: the widest and the highest a room's window is
 const HALL = [2.4, 3.2, 9]; // metres: wider and higher than the first two and no larger than the last, a window by itself is a hall's or a stair's, which stays lit
-const HALL_LOOK = 245; // all windows of a hall: bright and nearly white (look.js reads the colour from it)
+const SHOP = [1.8, 1.8, 5, 1.6, 12]; // metres: a shop's glass is at least so wide and high and so many square metres, and begins no more than this over the lowest glass within so many metres (UNVERIFIED: by its shape alone)
+/** What a room is, by its glass: look.js (glassInterior) hangs blinds and curtains, lays goods and lights the room by it. The room's second number has it in its upper two bits. */
+export const KIND = { home: 0, shop: 1, office: 2, hall: 3 };
+const HALL_LOOK = 53; // all windows of a hall: bright and nearly white
 const GAP = 0.3, CELL = [4.6, 3.9]; // metres: the frame between two panes of one window; the rooms behind a glass wall, along it and up
 
 /** Two numbers from 0 to 255 for a place, the same in every version of a tile. */
@@ -13,17 +16,45 @@ export function dice(x, y, z) {
   return [h & 255, (h >>> 8) & 255];
 }
 
+/** What look.js knows an opening by: a hall's number that no hall has (HALL_LOOK is theirs, and a pane without a room has no such fourth number). */
+export const OPENING = 255;
+export const INWARD = 16; // metres: the depth that an opening's first number reaches at 255
+const BEHIND = 1.5; // metres: how far a flat dark wall stands behind its opening
+
+/**
+ * Where each vertex of some openings (the ways into garages, drawn as boxes behind the wall) lies in its own: four numbers from 0 to 255 in the places of
+ * `roomLightsOf`: how far inward, OPENING, how high and how far across, never over 254. A box has no face to the street, so its faces look there together.
+ * @param {{ xyz: ArrayLike<number>, index: ArrayLike<number>|null }} mesh y up, the faces look into the box
+ */
+export function openingsOf({ xyz, index }) {
+  const { list, of } = parts(xyz, index), n = list.map(() => [0, 0]), count = index ? index.length : xyz.length / 3, at = (v, k) => xyz[3 * v + k];
+  for (let t = 0; t + 2 < count; t += 3) {
+    const [a, b, c] = [t, t + 1, t + 2].map(i => (index ? index[i] : i)), e = [0, 1, 2].map(k => at(b, k) - at(a, k)), f = [0, 1, 2].map(k => at(c, k) - at(a, k));
+    n[of[a]][0] += e[1] * f[2] - e[2] * f[1]; n[of[a]][1] += e[0] * f[1] - e[1] * f[0];
+  }
+  const ways = n.map(([x, z]) => { const l = Math.hypot(x, z) || 1; return [-x / l, -z / l]; }), put = v => { const [x, z] = ways[of[v]]; return [at(v, 0) * x + at(v, 2) * z, at(v, 1), at(v, 0) * z - at(v, 2) * x]; };
+  const box = list.map(() => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]), out = new Uint8Array(xyz.length / 3 * 4);
+  for (let v = 0; v < of.length; v++) if (of[v] >= 0) put(v).forEach((q, k) => { const b = box[of[v]]; b[k] = Math.min(b[k], q); b[k + 3] = Math.max(b[k + 3], q); });
+  for (let v = 0; v < of.length; v++) {
+    if (of[v] < 0) continue;
+    const b = box[of[v]], q = put(v), share = k => (q[k] - b[k]) / Math.max(b[k + 3] - b[k], 0.01), deep = b[3] - b[0] < 0.1 ? BEHIND : q[0] - b[0];
+    out.set([Math.round(255 * Math.min(1, deep / INWARD)), OPENING, Math.round(255 * share(1)), Math.round(254 * share(2))], 4 * v);
+  }
+  return out;
+}
+
 /** `roomLightsOf` for one mesh alone. */
 export const roomLights = (xyz, index) => roomLightsOf([{ xyz, index }])[0];
 
 /**
  * The light of the room behind each vertex of some glass meshes, for each mesh four numbers from 0 to 255: the room's dice (its light is on
- * where the first is under the share of lit rooms, the second is its strength and colour), the height in the room's glass,
- * and 0, the mark that the vertex has a room (WebGL reads 1 there for a mesh without these numbers). The meshes of a tile
+ * where the first is under the share of lit rooms, the second is what it is, KIND, and its strength and colour), the height in the room's glass,
+ * and how far across it the vertex is, never over 254 (WebGL reads 1 there for a mesh without these numbers). The meshes of a tile
  * come together: a door leaf that opens is a mesh of its own in the glass wall round it, and has its light.
- * @param {{ xyz: ArrayLike<number>, index: ArrayLike<number>|null }[]} meshes vertices x, y, z, ..., y up; `index` null for none
+ * @param {{ xyz: ArrayLike<number>, index: ArrayLike<number>|null, open?: boolean }[]} meshes vertices x, y, z, ..., y up; `index` null for none; `open`: openings, which have no glass (openingsOf)
  */
 export function roomLightsOf(meshes) {
+  if (meshes.some(m => m.open)) { const rest = roomLightsOf(meshes.filter(m => !m.open)); return meshes.map(m => (m.open ? openingsOf(m) : rest.shift())); }
   const cut = meshes.map(m => parts(m.xyz, m.index)), list = cut.flatMap(c => c.list), up = list.map((_, i) => i), grid = new Map();
   const find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   // panes with no more than a frame between them are one window
@@ -44,19 +75,25 @@ export function roomLightsOf(meshes) {
     const round = (large.get(find(i)) ?? []).filter(j => size(list[j]) > size(list[i]) && [0, 1, 2].every(k => at[k] > list[j].box[k] - GAP && at[k] < list[j].box[k + 3] + GAP));
     return round.length ? list[round.reduce((a, j) => (size(list[j]) > size(list[a]) ? j : a))].at : at;
   };
+  // the lowest glass round each place, for what stands at the pavement
+  const low = new Map(), cell = v => Math.floor(v / SHOP[4]);
+  for (const w of windows.values()) for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) { const k = `${cell(w[0]) + dx},${cell(w[2]) + dz}`; low.set(k, Math.min(low.get(k) ?? Infinity, w[1])); }
   const rooms = list.map((pane, i) => {
     const at = place(pane, i), w = windows.get(find(i)), wide = Math.hypot(w[3] - w[0], w[5] - w[2]), high = w[4] - w[1];
     const hall = wide > HALL[0] && high > HALL[1] && Math.max(wide, high) < HALL[2], one = hall || (wide <= ROOM[0] && high <= ROOM[1]);
     const [x, y, z] = one ? [0, 0, 0] : [0, 1, 2].map(k => Math.floor((at[k] - w[k]) / CELL[k % 2])), foot = w[1] + y * CELL[1];
+    const shop = y === 0 && wide >= SHOP[0] && high >= SHOP[1] && wide * high >= SHOP[2] && w[1] - low.get(`${cell(w[0])},${cell(w[2])}`) < SHOP[3];
+    const kind = shop ? KIND.shop : hall ? KIND.hall : one ? KIND.home : KIND.office, k = w[3] - w[0] > w[5] - w[2] ? 0 : 2; // k: the axis the wall runs along
     const [a, b] = dice(w[0] + x * CELL[0], foot, w[2] + z * CELL[0]);
-    return { on: hall ? 0 : a, look: hall ? HALL_LOOK : b, foot, high: one ? high : CELL[1] };
+    return { on: hall ? 0 : a, look: 64 * kind + (hall ? HALL_LOOK : b >> 2), foot, high: one ? high : CELL[1], k, from: one ? w[k] : w[k] + (k ? z : x) * CELL[0], wide: one ? w[k + 3] - w[k] : CELL[0] };
   });
   let first = 0;
   return cut.map(({ list: own, of }, m) => {
-    const { xyz } = meshes[m], out = new Uint8Array(xyz.length / 3 * 4);
+    const { xyz } = meshes[m], share = v => Math.min(1, Math.max(0, v)), out = new Uint8Array(xyz.length / 3 * 4);
     for (let v = 0; v < of.length; v++) {
       const r = rooms[first + of[v]]; if (of[v] < 0 || !r) continue;
-      out[4 * v] = r.on; out[4 * v + 1] = r.look; out[4 * v + 2] = Math.round(255 * Math.min(1, Math.max(0, (xyz[3 * v + 1] - r.foot) / Math.max(r.high, 0.01))));
+      out[4 * v] = r.on; out[4 * v + 1] = r.look; out[4 * v + 2] = Math.round(255 * share((xyz[3 * v + 1] - r.foot) / Math.max(r.high, 0.01)));
+      out[4 * v + 3] = Math.round(254 * share((xyz[3 * v + r.k] - r.from) / Math.max(r.wide, 0.01)));
     }
     first += own.length;
     return out;

@@ -1,26 +1,30 @@
 // Headless smoke test of the viewer: loads a few tiles, exercises every mode and tool, and fails on
 // any console error, page error or failed request.
-//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3|4|5]
-// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the five at the same time. Without it
+//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1 to 8]
+// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the eight at the same time. Without it
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { comes, hides, open, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
+import { comes, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
-assert.ok(part === null || [1, 2, 3, 4, 5].includes(part), `--part ${flag('--part')}: 1, 2, 3, 4 or 5`);
+assert.ok(part === null || [1, 2, 3, 4, 5, 6, 7, 8].includes(part), `--part ${flag('--part')}: 1 to 8`);
 const server = flag('--url') ? null : await serve();
 const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
 // (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
 const NO_TRAINS = '2026-12-20T12:00'; // a Sunday on the trains' clock, so a train passing by does not draw while a step waits for a still view
+// A wait with no limit of its own ends here, well before CI ends the part (30 minutes) without a word. The longest whole step took 514 s on CI.
+const open = (url, options) => openPage(url, { minutes: 10, ...options });
 const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&lite=0&quality=low&trainclock=${NO_TRAINS}${START}`);
 let at = 0; // the part the steps below belong to: 0, the page arriving, runs in every part
 const step = async (name, fn) => {
   if (part && at && at !== part) return;
-  const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
+  const t = Date.now();
+  try { await fn(); } catch (e) { console.error(`FAIL in the step: ${name}`); throw e; }
+  console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
 };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
@@ -47,6 +51,30 @@ const lighten = (pg, names) => pg.evaluate(names => {
   const { app: a } = window.__campus, hide = () => a.world.group.parent.traverse(o => { if (names.includes(o.name)) o.visible = false; });
   a.look.swayUniforms.k.value = 0; a.on('tile', hide); hide(); a.invalidate();
 }, names);
+/**
+ * A ?film= link starts the film at the first picture drawn with the cover lifted and the film's tool there (viewer/ui.js). So this waits for that state, for as
+ * long as more of the view comes in, and then for the film within 5 pictures. A limit ends each wait when nothing comes for it any more.
+ */
+const filmStarts = async pg => {
+  const QUIET_S = 180;
+  await pg.evaluate(() => {
+    const { app } = window.__campus, w = app.world, most = []; let drawn = 0, open = null; // `open`: the pictures drawn before the film could start
+    app.on('drawn', () => { drawn++; });
+    window.__film = {
+      state() { const { cinema } = window.__campus.tools, v = w.viewState(); return { tiles: w.progress.tiles, of: w.progress.count, bytes: w.progress.loaded, view: v.loaded, viewOf: v.total, trees: app.treesIn(), covered: app.covered, cinema: !!cinema, phase: cinema?.phase, drawn, open }; },
+      /** 'open' once the film can start, 'more' when something came in that was not in before. */
+      step() {
+        const s = this.state(); if (s.cinema && (s.phase !== 'off' || !s.covered)) { open = drawn; return 'open'; }
+        const now = [s.tiles, s.bytes, s.view, +s.trees, +s.cinema, +!s.covered], more = now.some((n, i) => n > (most[i] ?? -1));
+        now.forEach((n, i) => { most[i] = Math.max(most[i] ?? -1, n); }); return more && 'more';
+      },
+      started() { const { phase } = this.state(); return phase !== 'off' ? 'on' : drawn - open >= 5 && 'late'; },
+    };
+  });
+  const fails = why => async () => assert.fail(`?film= did not start the film: ${why}: ${await pg.evaluate(() => JSON.stringify(window.__film.state()))}`);
+  while (await comes(pg, QUIET_S, fails(`nothing more came in for ${QUIET_S} s and the view is not open`), () => window.__film.step()) !== 'open');
+  if (await comes(pg, QUIET_S, fails(`no 5 pictures in ${QUIET_S} s with the view open`), () => window.__film.started()) === 'late') await fails('5 pictures drawn with the view open')();
+};
 /**
  * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
  * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw).
@@ -88,7 +116,6 @@ try {
     // the overlay ignores pointer events; a control inside it must still take a click
     assert.match(await app(() => { const b = document.querySelector('.hud-compass').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; }), /hud-compass/);
   });
-  await beginPart(4); // these two not in part 1: it ran into the job's 30 minutes
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
     await page.click('#sound');
@@ -126,6 +153,7 @@ try {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
     await app(() => window.__campus.app.resetTime());
   });
+  await beginPart(4);
   await step('sunlight follows the real sun', async () => {
     const day = await app(() => window.__campus.app.sun);
     assert.ok(day.elevation > 30 && day.azimuth > 180 && day.azimuth < 260, `default light should be an afternoon sun in the south-west: ${JSON.stringify(day)}`);
@@ -140,23 +168,30 @@ try {
       set($('sun-time'), 12 * 60, 'input');
       return { noon, night };
     });
-    await app(() => { document.getElementById('sky').open = true; }); // the sunlight controls sit under Sun and weather
-    await page.click('#sun-reset');
+    await app(() => window.__campus.app.resetTime());
     assert.ok(Math.abs(noon.elevation - 25.7) < 1, `winter solstice noon elevation ${noon.elevation}`);
     assert.ok(night > 0.9, 'night');
-    assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the reset button brings the default light back');
+    assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the default light comes back');
   });
-  await beginPart(2); // and this with part 2
-  await step('the trees follow the date, or stand in summer green', async () => {
+  await beginPart(7);
+  await step('the trees follow the date and the season button, or stand in summer green for a link', async () => {
     const down = until => comes(page, 60, `the leaves are not ${until ? 'down' : 'on the trees'}`, k => { const d = window.__campus.trees.stats.down; return k ? d > 0.6 : d === 0; }, until);
     const date = v => app(d => { const e = document.getElementById('sun-date'); e.value = d; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
     assert.equal(await app(() => window.__campus.app.season), true, 'by the date as the page opens');
     await down(false); await date('2026-12-21'); await down(true);
-    await app(() => { document.getElementById('sky').open = true; }); await page.click('#trees-summer'); await down(false);
-    assert.equal(await app(() => { window.__campus.app.renderPlain(window.__campus.app.camera, null); return localStorage.getItem('campus-trees'); }), 'summer', 'kept for the next visit');
-    await page.click('#trees-date'); await down(true); await page.click('#sun-reset'); await down(false);
+    await app(() => { location.hash = `${location.hash.replace(/&s=1/, '')}&s=1`; }); await down(false); // a link of before, with summer trees in December
+    const shown = () => app(() => ['sky-season-name', 'sky-weather-name'].map(id => document.getElementById(id).textContent)), pick = name => page.click(`.sky-drawer [data-name=${name}]`);
+    assert.equal(await page.isVisible('#sky'), false, 'the link opened the bar');
+    await page.click('#sky-open'); assert.deepEqual(await shown(), ['Summer', 'Clear']);
+    await page.click('#sky-season-open'); await pick('winter'); await down(true); assert.deepEqual(await shown(), ['Winter', 'Clear']);
+    await pick('summer'); await down(false); assert.equal(await app(() => document.getElementById('sun-date').value.slice(5)), '07-01');
+    // snow makes winter of a summer day on every control, and a season with leaves ends it
+    await page.click('#sky-weather-open'); await pick('snow'); assert.deepEqual(await shown(), ['Winter', 'Snow']);
+    await page.click('#sky-season-open'); await pick('summer'); assert.deepEqual(await shown(), ['Summer', 'Clear']);
+    await page.keyboard.press('Escape'); assert.equal(await page.isVisible('#sky'), false, 'Escape left the bar open');
+    await app(() => window.__campus.app.resetTime()); await down(false);
   });
-  await beginPart(1);
+  await beginPart(2); // alone: 4 to 9 minutes by the runner's speed
   await step('weather and hours: every kind draws, and none compiles the campus again', async () => {
     const r = await app(async () => {
       const a = window.__campus.app, w = a.weather, draw = () => {
@@ -220,7 +255,7 @@ try {
     assert.equal(await app(() => window.__campus.app.weather.name), 'clear', 'Shift+U goes back in orbit');
     await app(() => window.__campus.app.weather.set('clear', { seconds: 0 }));
   });
-  await beginPart(2);
+  await beginPart(6);
   await step('search flies to a place', async () => {
     await page.fill('#search', 'kasser');
     await page.waitForSelector('#search-results li');
@@ -263,7 +298,7 @@ try {
   await step('a walker gets through every passage under a building, both ways', async () => {
     const { passages } = JSON.parse(readFileSync(new URL('passages.json', import.meta.url), 'utf8'));
     // a page of its own with the phone's loader, which brings in the tiles at each passage; this page has only the few of --tiles
-    const own = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
+    const own = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, init: drawNothing });
     try {
       // the context tile comes last, and it fills narrow gaps in the tiles' ground (#595) that stop a walker
       await waitFor(own.page, 'loaded'); await lighten(own.page, FAR.lite);
@@ -347,8 +382,9 @@ try {
     await page.click('#search-results li');
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 216, t.z - 30) < 15; });
   });
+  await beginPart(7);
   await step('Bloomfield: a link opens the view that made it, a reload and Back too; the search answers; no walk to a place begins on a roof', async () => {
-    const own = await open(`${base}?lite=0&quality=low&tiles=2#v=1&p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0&w=clear`, { width: 1000, height: 700, init: drawNothing });
+    const own = await open(`${base}?lite=0&quality=low&tiles=2#v=1&p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 3 }); // the whole step takes 146 s on CI
     try {
       const p = own.page, at = place => p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? null) === w && document.getElementById('load').hidden; }, place);
       const view = () => p.evaluate(() => { const { app: { state, away }, camera, controls } = window.__campus; return { away, mode: state.mode, at: [...camera.position.toArray(), ...controls.target.toArray()].map(v => Math.round(v * 10) / 10) }; });
@@ -361,7 +397,7 @@ try {
       await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', bubbles: true })); }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
       await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
       await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
-      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
+      await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
       const high = await p.evaluate(async () => {
         const { app: a } = window.__campus, out = [];
         for (const q of a.places) {
@@ -375,12 +411,12 @@ try {
       const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
       await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
-      // an address of the town, typed on the campus: there, before the house, and no request carries what was typed
+      // an address of the town, typed on the campus by a walker (the way back ends on the platform): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
-      await p.click('#search-results li .result-other'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
+      await p.click('#search-results li'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
-      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
+      await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
       const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
         const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
         const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
@@ -393,6 +429,14 @@ try {
         return asks.length > 90 ? out : ['too few addresses'];
       });
       assert.deepEqual(lost, [], 'an address leads to a spot that is not before its house');
+      // the directions there: from the picker, on the ground all the way, to the walk before the place
+      await p.click('.route-open'); await p.fill('.route-search', 'six points'); await p.click('.route-results button'); await p.waitForFunction(() => window.__campus.app.route.current);
+      const way = await p.evaluate(() => {
+        const { app: a } = window.__campus, { route: r, place } = a.route.current, end = r.points.at(-1), at = a.scene.getObjectByName('route-ribbon').geometry.getAttribute('position'), off = [];
+        for (let i = 0; i < at.count; i += 2) { const x = (at.getX(i) + at.getX(i + 1)) / 2, z = (at.getZ(i) + at.getZ(i + 1)) / 2, y = a.world.groundAt(x, z, at.getY(i) + 1); if (y === null || Math.abs(at.getY(i) - y) > 0.5) off.push([x, at.getY(i), z].map(Math.round).join(' ')); }
+        return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, button: getComputedStyle(document.querySelector('.follow-btn:not(.route-open)')).display };
+      });
+      assert.ok(way.to === 'Six Points' && way.far < 20 && way.button === 'none', JSON.stringify(way)); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
@@ -439,7 +483,7 @@ try {
     await app(() => window.__campus.app.trains.film(null));
     await comes(page, 60, 'the film’s train stayed after the film', () => window.__campus.app.trains.now.length === 0);
   });
-  await beginPart(3);
+  await beginPart(3); // alone: 3 to 8 minutes
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {
     const state = () => app(() => { const { app: a, tools: t } = window.__campus; return { owner: a.view.owner, film: t.cinema.phase, tour: t.tour.running, follow: a.follow.active, mode: a.state.mode }; });
     await page.keyboard.press('KeyN');
@@ -505,6 +549,7 @@ try {
     assert.deepEqual([s.owner, s.tour, s.follow, s.mode], ['tour', true, false, 'orbit'], 'the tour takes the view from follow me');
     await app(() => window.__campus.tools.tour.stop());
   });
+  await beginPart(4);
   await step('a stopped film gives back the view, the lens, the light, the weather and the trains', async () => {
     const state = () => app(() => {
       const { app: a, camera: c, controls: o } = window.__campus, r = (v, k = 100) => Math.round(v * k) / k;
@@ -535,13 +580,15 @@ try {
     await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
   });
   await step('phone size, and no button of the panel loses part of its word at any width', async () => {
-    await app(() => { for (const id of ['sky', 'more']) document.getElementById(id).open = true; });
+    await app(() => { document.getElementById('more').open = true; });
     for (const width of [1280, 320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
+      // the page hears of the width with that frame too. ui.js `layout` then moves the mode switch and opens or closes the panel, in one go: a look at the panel before it is of the old width
+      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(w <= 700 ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
       await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
-      if (!await page.isVisible('#sun-now')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
-      await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sun-now');
+      if (!await page.isVisible('#sky-open')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
+      await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sky-open');
       assert.deepEqual(await app(() => {
         const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
         return [...document.querySelectorAll('#panel button')].filter(b => b.getClientRects().length && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge)).map(b => b.id || b.textContent);
@@ -553,6 +600,7 @@ try {
   const PHONE_S = 120;
   // the first pictures on foot: 20 to 58 s on a machine that draws in software, over 120 s on the slowest CI machine, nearly all of it the drawing and not the page's script
   const FOOT_S = 240;
+  await beginPart(5);
   await step('phone profile: lite mode, touch controls, full screen, the ride there and back', async () => {
     // opened as a visitor opens it: half past three on a June afternoon, with the airport in Caldwell reporting fog
     // (it needs no frame while the view rests, as rain would)
@@ -572,33 +620,49 @@ try {
     };
     try {
       await viewReady(p); await lighten(p, FAR.lite);
-      const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, note: document.getElementById('weather-note').textContent, hash: location.hash }; });
+      const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
-      assert.equal(s.note, 'Fog, 62 °F');
       assert.match(await p.textContent('#welcome-now'), /^3:3\d\spm · fog · 62\s°F$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
-      const pick = name => p.evaluate(n => document.querySelector(`#weather [data-weather=${n}]`).click(), name);
-      await pick('clear'); await comes(p, PHONE_S, 'a chosen weather is not in the address', () => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on);
-      await pick('now'); s = await sky(); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
+      await p.evaluate(() => document.getElementById('sky-open').click()); assert.equal(await p.textContent('#weather-note'), 'Fog, 62 °F');
+      await p.evaluate(() => document.querySelector('#sky-weather [data-name=clear]').click()); await comes(p, PHONE_S, 'a chosen weather is not in the address', () => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on);
+      assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'false');
+      await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
+      await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
       await comes(p, PHONE_S, 'phone profile: the welcome card did not show', shows, '#welcome');
       assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
-      await p.tap('#welcome-above');
+      assert.ok(await p.evaluate(() => { // it closes only when there is a view behind it that answers
+        const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
+        return (getComputedStyle(document.getElementById('welcome-close')).visibility === 'hidden') === up;
+      }), 'phone profile: the close button of the welcome card shows while the campus loads, or does not show after it');
+      assert.ok(await p.evaluate(() => { // once the overlay has lifted, Tab leads into the card
+        const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
+        return up || document.activeElement.id === 'welcome';
+      }), 'phone profile: the welcome card does not have the focus after loading');
+      await p.tap('#welcome-find');
       assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
         const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
         return l.hidden || l.classList.contains('lift') || !document.documentElement.classList.contains('poster') && bar;
       }), 'phone profile: nothing shows after the welcome tap that the campus still loads');
       await comes(p, PHONE_S, 'phone profile: the top bar did not show after the welcome tap', shows, '#top');
+      await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
+      await p.evaluate(() => document.activeElement.blur());
       await p.tap('#walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
+      // the Map button and the map agree, on foot too
+      for (const on of [true, false]) {
+        await p.evaluate(() => document.getElementById('tool-map').click());
+        await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('tool-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
+      }
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
@@ -639,7 +703,7 @@ try {
       await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
       const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
         const { app: a, trees } = window.__campus, { STOPS } = await import('./viewer/ride-math.js'), s = STOPS[stop] ?? (await (await fetch('./viewer/bloomfield.json')).json()).platform, q = a.player.position;
-        return { mode: a.state.mode, away: a.away, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), trees: trees.stats.trees, town: a.scene.children.filter(o => /^bloomfield_/.test(o.name)).length };
+        return { mode: a.state.mode, away: a.away, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), trees: trees.stats.trees, town: a.scene.getObjectByName('away')?.children.length ?? 0 };
       }, stop);
       /** Sets the trains' clock to a train that stands there, and taps `button` as soon as it shows; gives its height. */
       const boards = async (clock, button) => {
@@ -653,14 +717,17 @@ try {
       await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', `() => window.__campus.app.away === 'bloomfield' && ${film}`);
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
+      // the menu has the trains and the stations of the place
+      const menu = () => p.evaluate(() => { const r = document.getElementById('trains-row'); return [getComputedStyle(r).display, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
+      assert.deepEqual(await menu(), ['block', true, 'Bloomfield', 'Glen Ridge']);
       await boards('2026-12-22T10:01:30', '#ride-near [data-stop=heights]'); // train 1074
       await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', `() => !window.__campus.app.away && ${film}`);
+      assert.deepEqual(await menu(), ['block', true, 'Campus', 'Montclair Heights']);
       const back = await stands('heights'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `Montclair Heights: ${JSON.stringify(back)}`);
       assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
-  await beginPart(4);
   await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off brings the tiles there', async () => {
     // the step asks what the page holds and looks at no picture, and in software each picture of the whole campus takes seconds
     const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init: drawNothing });
@@ -690,34 +757,20 @@ try {
       assert.deepEqual(own.problems, [], 'the page reported problems');
     } finally { await own.browser.close(); }
   });
-  await beginPart(5); // the film alone: 10 to 20 minutes by the runner's speed, and part 4 ran into the job's 30
+  await beginPart(8);
   await step('the film: a link opens on it, no shot of its library runs into anything, the lamps of its night shot glow, and the haze of a time lapse never jumps', async () => {
     // a page of its own with the phone's loader, which brings in the tiles round each shot
     const own = await open(`${base}?lite=1&quality=low&film=evening`, { width: 390, height: 844, touch: true });
     try {
       const p = own.page;
       await waitFor(p, 'loaded'); await lighten(p, FAR.lite);
-      await comes(p, 180, '?film= did not start the film', () => window.__campus.tools.cinema?.running);
+      await filmStarts(p);
       assert.equal(await p.evaluate(() => new URL(location.href).searchParams.has('film')), false, 'a reload would start the film again');
       await p.evaluate(() => window.__campus.tools.cinema.stop());
       await p.evaluate(viewTools);
-      const { hits } = await p.evaluate(async () => {
-        const { app, controls, camera, tools } = window.__campus, { SHOTS } = await import('./viewer/film-shots.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
+      const haze = await p.evaluate(async () => {
+        const { app } = window.__campus, { SHOTS } = await import('./viewer/film-shots.js'), hits = [];
         const { lightInstant } = await import('./viewer/cinema-math.js'), { sunTimes } = await import('./viewer/sun.js'), { CAMPUS } = await import('./viewer/geo.js');
-        const left = Object.entries(SHOTS).map(([id, s]) => ({ id, s, at: [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position) }));
-        for (let here = left[0].at[1]; left.length;) { // each time the shot nearest to the last one, so the tiles of an area load once
-          const off = left.map(({ at: [, m] }) => Math.hypot(m[0] - here[0], m[2] - here[2]));
-          const [{ id, s, at }] = left.splice(off.indexOf(Math.min(...off)), 1), [x, y, z] = here = at[1];
-          camera.position.set(x, y + 60, z + 60); controls.target.set(x, y, z); app.invalidate(); // the loader keeps the tiles near the target
-          await window.__within(60, () => { for (const [px, , pz] of at) app.world.prioritize(px, pz); return at.every(([px, , pz]) => app.world.isLoaded(px, pz)); });
-          const why = await tools.cinema.check({ kind: 'keys', id, ...s });
-          if (why) hits.push(`${id}: ${why}`);
-          if (id === 'lamps') { // the row of posts along the walk south of the College of Communication and Media
-            const g = app.scene.getObjectByName('lamp_glow').geometry.attributes.position; let n = 0;
-            for (let i = 0; i < (g?.count ?? 0); i++) if (g.getX(i) > -40 && g.getX(i) < -19 && g.getZ(i) > -60 && g.getZ(i) < 5) n++;
-            if (n < 4) hits.push(`lamps: ${n} lamps glow along the walk`);
-          }
-        }
         // the haze goes with the sun, away from it and toward it, by a little in each of 200 steps: 8 of 255 levels at most
         // when this was written; read only when the sky is baked again, it jumped by 27 (sunrise) and 103 (dusk)
         const day = sunTimes(app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
@@ -734,6 +787,26 @@ try {
           if (!(most > 0 && most <= 16)) hits.push(`${id}: the haze moves by ${most.toFixed(1)} of 255 levels in one step of its time lapse`);
         }
         app.look.setLapse(null);
+        return hits;
+      });
+      assert.deepEqual(haze, []);
+      await p.evaluate(drawNothing); // the shots are checked against the collision and the lamps by their places: no picture
+      const { hits } = await p.evaluate(async () => {
+        const { app, controls, camera, tools } = window.__campus, { SHOTS } = await import('./viewer/film-shots.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
+        const left = Object.entries(SHOTS).map(([id, s]) => ({ id, s, at: [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position) }));
+        for (let here = left[0].at[1]; left.length;) { // each time the shot nearest to the last one, so the tiles of an area load once
+          const off = left.map(({ at: [, m] }) => Math.hypot(m[0] - here[0], m[2] - here[2]));
+          const [{ id, s, at }] = left.splice(off.indexOf(Math.min(...off)), 1), [x, y, z] = here = at[1];
+          camera.position.set(x, y + 60, z + 60); controls.target.set(x, y, z); app.invalidate(); // the loader keeps the tiles near the target
+          await window.__within(60, () => { for (const [px, , pz] of at) app.world.prioritize(px, pz); return at.every(([px, , pz]) => app.world.isLoaded(px, pz)); });
+          const why = await tools.cinema.check({ kind: 'keys', id, ...s });
+          if (why) hits.push(`${id}: ${why}`);
+          if (id === 'lamps') { // the row of posts along the walk south of the College of Communication and Media
+            const g = app.scene.getObjectByName('lamp_glow').geometry.attributes.position; let n = 0;
+            for (let i = 0; i < (g?.count ?? 0); i++) if (g.getX(i) > -40 && g.getX(i) < -19 && g.getZ(i) > -60 && g.getZ(i) < 5) n++;
+            if (n < 4) hits.push(`lamps: ${n} lamps glow along the walk`);
+          }
+        }
         return { hits };
       });
       assert.deepEqual(hits, []);

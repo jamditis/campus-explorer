@@ -2,13 +2,14 @@
 // shows, what each one looks like, which lie as sheets, and everything welded and cut into the four cells once, so that all
 // levels start from the same places.
 import { Document } from '@gltf-transform/core';
-import { dice, roomLightsOf } from '../../viewer/window-math.js';
+import { dice, KIND, roomLightsOf } from '../../viewer/window-math.js';
 import { skinMarks, skins, soup, treeOf } from './level_check.mjs';
 import { apart, byCell, cellAt, closeJoints, cutAt, endsOf, isFlight, isSheet, joined, levelOrNot, lockNear, locks, merged, piecesOf, single,
   staysWhole, together } from './level_geom.mjs';
 import { lookOf } from './level_look.mjs';
 import { BLIND, closes, faced, glassIn, isPanel, panesOf } from './level_panes.mjs';
 import { extentOf, grown, lumps, reachOf, seenTone } from './level_plants.mjs';
+import { tenderPlant } from '../../viewer/winter-props.js';
 import { colours, sheetSize } from './level_sheets.mjs';
 import { compose, mul } from './mat4.mjs';
 import { shrubPart } from '../../viewer/cat.js';
@@ -93,7 +94,7 @@ class Looks {
   }
 }
 
-const UPPER = 179; // look.js glassInterior: an instanced pane is lit as at 0.7 of its room's height
+const UPPER = 179, MIDDLE = 127; // look.js glassInterior: an instanced pane is lit as at 0.7 of its room's height, in the middle of it
 const DEEPEST = 3; // metres from the top of a plant down to its ground, at most
 const isPlant = p => p.look.kind === 'plant' || p.look.kind === 'shrub';
 /** The tone of each vertex of a part with a picture that is no paint sheet. */
@@ -122,7 +123,7 @@ function lightRooms(panes) {
   own.forEach((p, i) => { p.rooms = lights[i]; });
   for (const p of panes) {
     if (p.rooms) continue;
-    const room = [...dice(p.m[12], p.m[13], p.m[14]), UPPER, 0]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
+    const [a, b] = dice(p.m[12], p.m[13], p.m[14]), room = [a, 64 * KIND.hall + Math.min(62, b >> 2), UPPER, MIDDLE]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
   }
 }
 
@@ -161,7 +162,7 @@ function plantsOf(parts, middle, looks, groundAt) {
   const nodes = new Map(), out = [];
   for (const p of parts) nodes.set(p.ms, [...(nodes.get(p.ms) ?? []), p]);
   for (const [ms, prims] of nodes) {
-    const group = looks.add({ kind: prims.find(isPlant).look.kind, drawn: seenTone(placedAt(prims, ms[0])), metal: 0, alpha: 1 });
+    const group = looks.add({ kind: tenderPlant(prims.map(p => p.name)) ? 'tender' : prims.find(isPlant).look.kind, drawn: seenTone(placedAt(prims, ms[0])), metal: 0, alpha: 1 });
     for (const list of ms.flatMap(m => leavesOf(placedAt(prims, m), prims[0].instanced))) {
       if (list.length < 9) continue;
       const extent = extentOf(list.map((v, i) => v - middle[i % 3])); const [x, z] = extent.middle;

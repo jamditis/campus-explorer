@@ -59,9 +59,9 @@ test('near the eye the meshes of the trees in the picture draw, all of them, how
 });
 
 /** The scene of another place as its file has it: each kind a group with its crowns and its wood instanced, here pin oaks `at` [x, z]. */
-function place(at) {
+function place(at, kind = 'PinOak') {
   const root = new THREE.Group(), tree = new THREE.Group(), box = new THREE.BoxGeometry(6, 8, 6).translate(0, 8, 0), pole = new THREE.BoxGeometry(0.4, 6, 0.4).translate(0, 3, 0); root.add(tree);
-  for (const [g, name] of [[pole, 'PaletteMaterial003'], [box, 'Leaf_PinOak']]) { const o = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ name }), at.length); at.forEach(([x, z], i) => o.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0, z))); tree.add(o); }
+  for (const [g, name] of [[pole, 'PaletteMaterial003'], [box, `Leaf_${kind}`]]) { const o = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ name }), at.length); at.forEach(([x, z], i) => o.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0, z))); tree.add(o); }
   return root;
 }
 
@@ -87,10 +87,10 @@ test('a tree that goes over to its card tells the shadow map, one that stays doe
 });
 
 test('an eye that walks sideways or back has every tree and plant at the edge of its picture, and one that walks on picks no oftener for it', async () => {
-  const p = await page(24, 25, bed()), m = new THREE.Matrix4(), pic = new THREE.Frustum(), at = new THREE.Vector3(), side = new THREE.Vector3(); p.turn(0); await p.grown(); clock = real();
-  const places = list => new Set(list.flatMap(o => Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return `${m.elements[12].toFixed(1)} ${m.elements[14].toFixed(1)}`; })));
+  const all300 = bed(), m = new THREE.Matrix4(), places = list => new Set(list.flatMap(o => Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return `${m.elements[12].toFixed(1)} ${m.elements[14].toFixed(1)}`; })));
+  const low = [...places([all300])], p = await page(24, 25, all300), pic = new THREE.Frustum(), at = new THREE.Vector3(), side = new THREE.Vector3(); p.turn(0); await p.grown(); clock = real();
   const plants = () => { const out = []; p.root.traverse(o => { if (o.isInstancedMesh && o.visible) out.push(o); }); return out; };
-  const trees = [...places(p.cast().filter(o => /^grown_crown_/.test(o.name)))], low = []; p.trees.showAll(); low.push(...places(plants())); assert.ok(trees.length === 24 && low.length === 300);
+  const trees = [...places(p.cast().filter(o => /^grown_crown_/.test(o.name)))]; assert.ok(trees.length === 24 && low.length === 300);
   /** Whether some of what stands at `key`, `r` metres round a point `y` over the ground, is in the picture. */
   const shows = (key, y, r) => { const [x, z] = key.split(' ').map(Number); return [-1, 0, 1].some(k => pic.containsPoint(at.set(x, y, z).addScaledVector(side, k * r))); };
   for (const [name, speed, right, back] of [['left', 1.4, -1, 0], ['right, at a run', 7, 1, 0], ['back', 2.8, 0, 1], ['sideways in flight', 40, 1, 0], ['on', 1.4, 0, -1]]) for (const yaw of [0, 100]) {
@@ -115,4 +115,14 @@ test('lists that come close together are laid out once; before the first view, a
   p.trees.addLists({ 'b.glb': row(60) }); p.trees.addLists({ 'c.glb': row(70) }); assert.deepEqual([p.trees.stats.picks, p.trees.stats.trees], [picks, 12]);
   await wait(260); assert.deepEqual([p.trees.stats.picks, p.trees.stats.trees, p.cards.count], [picks + 1, 14, 14]);
   p.trees.addLists({ 'd.glb': row(80) }); p.trees.layLists(); assert.equal(p.cards.count, 15); await wait(260); assert.equal(p.trees.stats.picks, picks + 2, 'and not again');
+});
+
+test('a square of another place that comes later brings its trees: all stand as if they had come together, and those that were there stay meshes', async () => {
+  const p = await page(6, 400), { trees, cards } = p, a = place([[10, 0], [0, 12], [-14, 3]]), b = place([[16, 2], [5, 14], [200, 0]], 'RedMaple'); trees.prepare(a); trees.prepare(b); p.turn(0);
+  const sp = () => cards.geometry.attributes.cardSp.array, all = () => Array.from({ length: cards.count }, (_, i) => [...cards.instanceMatrix.array.slice(i * 16, i * 16 + 16), sp()[i * 2], sp()[i * 2 + 1]].map(v => v.toFixed(4)).join()).sort();
+  trees.visit([a, b]); const whole = all(); assert.equal(whole.length, 6); trees.leave();
+  trees.visit([a]); const alone = all(); assert.equal(alone.length, 3); await p.grown(); const { sets } = trees.stats.grown, crowns = p.cast().length; assert.ok(crowns > 0);
+  const shade = () => p.cast().flatMap(o => Array.from({ length: o.count }, (_, i) => o.geometry.attributes.stand?.array[i * 4 + 3] ?? 0)).reduce((x, y) => x + y, 0), before = shade();
+  trees.join([b]); assert.equal(p.cast().length >= crowns, true, 'no tree goes back to its card'); assert.ok(trees.stats.grown.sets >= sets);
+  assert.ok(shade() > before, 'the meshes that stand take light from the new trees too'); assert.deepEqual(all(), whole); assert.ok(alone.some(t => !whole.includes(t)), 'the new trees stand close to the old ones and take light from them'); trees.leave(); assert.equal(trees.stats.trees, 6);
 });

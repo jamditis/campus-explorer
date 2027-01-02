@@ -54,3 +54,7 @@ test('the worker hands over a tree without a copy: each piece of memory once, an
   assert.equal(structuredClone(out, { transfer: moved }).level, out.level, 'all of it can cross');
   await globalThis.onmessage({ data: { id: 2, job: 'tree', args: { ...OAK, leafy: false, mids: [false] } } }); assert.equal(sent[1][0].out.crown, null); assert.equal(sent[1][0].out.wood.length, 1);
 });
+
+test('a gzip file is unpacked whole, as numbers that go to the page without a copy', async () => {
+  const { gzipSync } = await import('node:zlib'), was = Uint8Array.from({ length: 300000 }, (_, i) => i % 251), out = await JOBS.unpacked({ file: new Blob([gzipSync(was)]) }); assert.deepEqual(out, was); assert.equal(out.byteOffset, 0);
+});

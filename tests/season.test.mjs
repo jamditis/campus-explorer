@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { YEAR, SORTS, dayOf, seasonOf, seasonAt, reachOf, woodsOn, woodsBare, followsDate } from '../viewer/season-math.js';
+import { YEAR, SORTS, dayOf, seasonOf, seasonAt, reachOf, woodsOn, woodsBare, lawnOn, LAWN_DAYS, followsDate } from '../viewer/season-math.js';
+import { WINTER_PATCH } from '../viewer/wear-math.js';
 import { HABIT } from '../viewer/tree-grow-math.js';
 import { GREEN, gapsOf, sheds } from '../viewer/treecards-math.js';
-import { CROWN_GREEN } from '../viewer/farview-math.js';
+import { CROWN_GREEN, LAWN_TONE } from '../viewer/farview-math.js';
 
 const KINDS = Object.keys(YEAR), lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 /** Every kind on a day, 25 trees of each. */
@@ -63,6 +64,17 @@ test('a crown that has lost a third of its leaves still hides most of what is be
   assert.equal(gapsOf(0), 0); near(gapsOf(1), 1, 1e-9); assert.ok(gapsOf(0.33) < 0.16 && gapsOf(0.7) < 0.5); for (let d = 0; d < 1; d += 0.05) assert.ok(gapsOf(d + 0.05) > gapsOf(d));
 });
 test('the trees follow the date unless someone wants summer; the address goes over a link, and a link over what was chosen before', () => {
-  assert.equal(followsDate(null, null, true), false); assert.equal(followsDate(null, 'summer', false), true); assert.equal(followsDate('1', null, true), true); assert.equal(followsDate('0', null, false), false); assert.equal(followsDate(null, 'summer', undefined), false);
-  assert.equal(followsDate(null, null), true); assert.equal(followsDate(null, 'summer'), false); assert.equal(followsDate(null, 'date'), true); assert.equal(followsDate('1', 'summer'), true); assert.equal(followsDate('0', 'date'), false); assert.equal(followsDate('x', null), true);
+  assert.equal(followsDate(null, true), false, 'a link with s=1'); assert.equal(followsDate(null, false), true); assert.equal(followsDate('1', true), true); assert.equal(followsDate('0', false), false);
+  assert.equal(followsDate(null), true); assert.equal(followsDate('0'), false); assert.equal(followsDate('x'), true);
+});
+test('the lawns are olive and a little darker from late December to the middle of March, uneven to straw, and as green as ever from May to the middle of November', () => {
+  const light = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b, summer = light(LAWN_TONE);
+  const on = (m, d, patch) => LAWN_TONE.map((v, i) => v * (1 + (lawnOn(dayOf(m, d))[i] - 1) * (WINTER_PATCH.lush[i] * (1 - patch) + WINTER_PATCH.straw[i] * patch)));
+  for (const day of [null, dayOf(5, 1), dayOf(7, 4), dayOf(10, 27), dayOf(11, 15)]) assert.deepEqual([...lawnOn(day)], [1, 1, 1]);
+  for (const [m, d] of [[12, 23], [1, 1], [2, 17], [3, 10]]) {
+    const w = on(m, d, 0.5), lush = on(m, d, 0), straw = on(m, d, 1); near(w[0] / w[1], 0.84, 0.05, 'olive'); assert.ok(light(w) > 0.05 && light(w) < summer, `${light(w)}`);
+    assert.ok(lush[0] / lush[1] < 0.78 && straw[0] / straw[1] > 0.95, `${lush} ${straw}`); near(light(lush), light(straw), 0.02, 'patches differ in hue more than in light');
+  }
+  for (let day = 1; day <= 366; day++) { const a = lawnOn(day), b = lawnOn(day % 366 + 1); a.forEach((v, i) => near(v, b[i], 0.021, `no day snaps: ${day}`)); }
+  assert.deepEqual(seasonAt(dayOf(1, 1)).lawn, lawnOn(dayOf(1, 1))); assert.ok(LAWN_DAYS.fade[1] < 366);
 });

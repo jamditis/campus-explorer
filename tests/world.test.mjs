@@ -48,7 +48,7 @@ test('a shared image is decoded once for all tiles, and goes from the page once 
     let gone = 0, shade = null; const asks = []; app.invalidate = lazy => asks.push(lazy); app.look.invalidateShadows = () => { shade = t.image.width; }; t.addEventListener('dispose', () => gone++); app.renderer.domElement.dispatchEvent(new Event('webglcontextrestored')); await until(() => t.image.width === 1024);
     assert.ok(asks.length && asks.every(Boolean), 'each picture that is back can wait for its redraw: on a slow GPU they would hold one another up');
     await until(() => shade !== null); assert.equal(shade, 1024, 'the shadows are drawn again when the pictures are in: leaves throw theirs by the picture');
-    assert.equal(times(), 2); assert.equal(world.pictures.sent, 0); assert.equal(gone, 1); world.dispose(); assert.deepEqual(world.pictures, { files: 0, here: 0, sent: 0 }); assert.equal(gone, 2);
+    assert.equal(times(), 2); assert.equal(world.pictures.sent, 0); assert.equal(gone, 1); world.dispose(); assert.deepEqual(world.pictures, { files: 0, here: 0, sent: 0, stowed: 0 }); assert.equal(gone, 2);
   } finally { close(); for (const [k, v] of was) globalThis[k] = v; }
 });
 
@@ -100,4 +100,11 @@ test('another place has solids of its own while it is shown, and a tile that com
     open(); await until(() => last.root); assert.equal(top(x), null, 'it is not in the other place'); world.removeSolid(train); assert.equal(top(0), town);
     world.clearGuest(); world.holdCampus(false); assert.equal(top(x).name, 'Shed'); assert.notEqual(top(0), town); globalThis.fetch = get;
   } finally { close(); }
+});
+
+test('a tile that fails after it was prepared is given back to who prepared it', async () => {
+  const held = new Set(), was = console.error; console.error = () => {}; let failed = 0;
+  const { app, close } = await campus({ ...row(2), levels: undefined, wait: false, prepare(root, tile) { if (tile.file === 't_1_0.glb') { held.add(root); throw new Error('no room'); } }, release: root => held.delete(root) });
+  app.on('tile:error', () => failed++);
+  try { await until(() => failed > 0); assert.equal(held.size, 0); } finally { close(); console.error = was; }
 });

@@ -18,6 +18,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
 | `trades.json` | `[x, y, word]`: the trade of each shop on OpenStreetMap (optional), for the boards that nobody read |
 | `rooms/NAME.py` | The room behind a door of `hand/NAME.py` (optional): `KEY`, the door's name, and `room(p)` (see "A building with a room") |
+| `stalls.json` | The painted rows of stalls in the car parks, each read on an aerial photograph as seven numbers (optional; the place's `own.mend` lays them, in Bloomfield with `stallrows.py`). Without it `plan.py` lays rows by rule |
 | `years.json` | When each building was built, by its id (optional): what no look says follows the year and the width (`looks.py` `usual`), UNVERIFIED |
 | `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `NEAR` (metres from the route within which bars and rails are drawn), `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `forecourts` (optional: filling stations, paved from wall to walk), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 
@@ -26,7 +27,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | File | What it does |
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
-| `far.py` | The country round it (needs the evidence folder) |
+| `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
@@ -39,11 +40,11 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `dips.py` | Where the curb goes down: before drives and at crossings; the plates and covers on the drawn ground; the joints of the walks |
 | `treebeds.py` | Trees that the survey has in the paving: to the lawn beside it, or into a bed of soil at the curb with 1.2 m left to walk |
 | `ages.py` | Lists the buildings whose newest picture is of a year or before, for a check against newer ones |
-| `brook.py` | A brook between its walls, measured on the scan (`python tools/town/brook.py PLACE EV` prints the runs for the place's `water.json`), and swimming pools |
+| `brook.py` | A brook between its walls, measured on the scan (`python tools/town/brook.py PLACE EV` prints the runs for the place's `water.json`), its footbridges (`footbridges`: the map's path over the water; the form is a guess), and swimming pools |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
-| `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline (pure) |
-| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `track` in `own.py` puts the map's tracks where the scan has them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
+| `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline; the ramps at a freeway's side, where its surface goes over into the street's (pure). A bridge that the scan of the ground leaves out comes from the place: `bridges()` and `level()` of `own.py` |
+| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `curves` in `rails.py` lays the map's two tracks on one even curve each, along the platforms of the scan; `mend` in `own.py` calls it. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
 | `bloomfield/openings.py`, `churchgreen.py`, `oldlibrary.py`, `esplanade.py`, `towngreen.py`, `parkchurch.py`, `sacredheart.py`, `civic.py` | The town center: walls with openings of any outline (round, pointed, circles) with their glass, tracery and dressed stones; the Church on the Green from its measured drawings of 1934; the library of 1927 with its paving; the green's walks and monuments (`redraw` in `own.py` replaces the survey's ground there); Park United Methodist Church; Sacred Heart Church; the town hall, the post office and the fire headquarters |
 | `bloomfield/hand/seibert.py`, `knox.py`, `park1.py`, `austin.py`; `bloomfield/houseparts.py` | Seibert Hall with the bell, Knox Hall, 1 Park Place with the college's sign, and 19 and 23 Austin Place, measured on photographs; and the parts of wooden houses they share: cased windows, shutters, hipped and gabled roofs, dormers, balustrades |
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
@@ -51,21 +52,28 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
 | `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
+| `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
+| `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
 | `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
+| `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
+| `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
+| `sidewalls.py` | Finds the plain sheets of walls on the drawn town (rectangles of over 24 m2 with nothing within 0.9 m, that no neighbor hides) and gives them the usual look of a free side wall, UNVERIFIED: joints, a head of another tone and the windows of a corridor on new buildings; patches, walled-up and barred windows, a faded field of paint, tie plates and a pipe on old masonry. `OWN` buildings, churches and wooden houses stay as they are, and a side whose windows a look gives, not named in `unverified`, gets no others |
+| `rooftops.py` | A hatch, a unit, fans and vent pipes on the free part of each flat roof, by its size, UNVERIFIED |
 | `roofparts.py` | Gutters and downspouts, the caps and pots of chimneys, brackets along a gable, lanterns, skylights, the roofs of pointed and round dormers (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
 | `byhand.py` | Finds the modules in a place's `hand/` |
 | `square.py` | One square alone: what stands there, a build of a few seconds, and the views of each building for `tools/viewer-test/preview.mjs` |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Where the traffic signals stand; words as faces; the far country; helpers |
+| `bloomfield/broadbridge.py` | The railroad bridge over Broad Street with its banks, which stands outside the plan. `FAR["more"]` in `own.py` names such modules. `outskirts.py` calls their `ground` (the land's height where the elevation model is too coarse), `net` (lines for the land's net), `footprint`, `trees`, `shrubs` and `build(m, z, road)` |
 | `props.py`, `streetmap.py`, `bloomfield/streetscape.py`, `bloomfield/signs.json`, `bloomfield/streetpark.py` | The signs at the corners stand where `signs.json` says that somebody saw them. What stands along the streets and before the houses: lamps, benches, bins, hydrants, poles with wires, signs, parked cars, young trees, bushes, fences. `props.py` has the rules, `streetscape.py` the place's own choices (the lamps, signals, poles and crossings of each street and the spots that photographs of 2018 and 2019 show, which streets are for shopping, the shares of the kinds of tree, how full the curbs are), `streets.json` what the map knows (written by `streetmap.py`). Front walks and house doors keep the curb before them free, a car's length where a mapped walk leads to a building (`fronts`, `front`). Curb paint and the red plates at crossings are part of the squares; a square otherwise gets only a list of places; the models are the [street kit](../kit/README.md)'s. |
-| `mesh.py` | Faces to a GLB file, y up (pure) |
+| `mesh.py` | Faces to a GLB file, y up (pure). `gather`: a wall, trim or roof material with less than 6 m2 in a square goes in the square's painted stone, in its own colour, which saves a draw |
 | `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/bloomfield.json`): start, limits, sizes and hashes, its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`). What is drawn inside `Mesh.nearby()` (gutters, downspouts, the courses and pots of chimneys) goes in a second file of its square, which a phone never loads |
 
 ## What a look can say
@@ -85,13 +93,14 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | a window's `{more}` | Also in gables and dormers: `shutters` (`false`, `true` or a colour of their own), `panes`. Only in a wall: `color`: the paint of its frame and casing; `grid`: `[columns, rows]` of bars in the wide pane of a `picture`, `glass` or `flanked`; `box` (`true` or a colour): a box of plants under it |
 | more kinds of windows | Kinds with a frame of their own, also in a gable: `palladian`, `trabeated` (the same with a flat head), `half`, `oval`, `diamond`. Row `"0"` of a side: the low windows in a house's foundation (`[[0.3, "cellar"]]`, `[]` for none); without it a foundation of 0.5 m or more gets two at the left and two at the right, UNVERIFIED |
 | `panes`, `heads`, `window` | Bars `[columns, rows]` of the upper sash and of the lower one, 0 columns for small panes set across (`[0, 0, 1, 1]`: in the upper sash only); heads in masonry (stone, brick, ends: brick with a pale stone at both ends, toothed: long and short stones beside the window too, hood, pediment, none); the kind of the windows that no row names |
-| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch. `pairs`: two slender posts at each place; `arches`: `trim` or `wall`, round arches between the posts, `rise` the height of the widest. `door`: `{more}` as in a row of windows, the outer door of an enclosed porch. `knee`: `[kind, colour]`, the low wall under the windows of an enclosed porch, with square posts on it. `wrap`: `left` or `right`, the porch goes on round that corner for `along` metres. `steps`: where they lie, a share of the porch, or `false` for none. `flight`: the steps, also those of a stoop, run so many metres out, with a rail at both sides; of the kind `wood` they are boards, open below. A stoop's `hood` has a `roof` (shed, gable, flat, round), a `rise` and, if `brackets`, two brackets. A stoop's `rail` puts rails beside its steps. `rail`: `"wall"` is a closed parapet between posts of any kind. `lattice`: `true` (of the trim) or a colour, crossed slats under the floor of the porch, dark behind them. `balcony`: the same, a rail round the flat roof of the porch. `brackets`: `true`, curved brackets from the posts to the beam |
+| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch. `pairs`: two slender posts at each place; `arches`: `trim` or `wall`, round arches between the posts, `rise` the height of the widest. `door`: `{more}` as in a row of windows, the outer door of an enclosed porch. `knee`: `[kind, colour]`, the low wall under the windows of an enclosed porch, with square posts on it. `wrap`: `left` or `right`, the porch goes on round that corner for `along` metres. `steps`: where they lie, a share of the porch, or `false` for none. `flight`: the steps, also those of a stoop, run so many metres out, with a rail at both sides; of the kind `wood` they are boards, open below. A stoop's `hood` has a `roof` (shed, gable, flat, round), a `rise` and, if `brackets`, two brackets. A stoop's `rail` puts rails beside its steps. `rail`: `"wall"` is a closed parapet between posts of any kind. `"crossed"`: a cross in each field of the rail. In `colors`, `step_rail` is the paint of the rails beside the steps, where it differs from `rail`. `lattice`: `true` (of the trim) or a colour, crossed slats under the floor of the porch, dark behind them. `balcony`: the same, a rail round the flat roof of the porch. `brackets`: `true`, curved brackets from the posts to the beam |
 | `pents` | `{side, from, to, z, deep, rise}`: narrow roofs along a wall, without `z` over the ground floor |
 | `split` | Houses side by side in one outline, from left to right along the front: `[{to, wall, roof, trim, door, shutters, base}, ...]`, `to` a share of the front (the last has none); what a row does not say it has from the look. On a flat building `only: "front"` keeps a row's colours off the other sides |
 | `colors` | In a porch, stoop, bay, tower, dormer or pent roof: colours of its own, `{roof, trim, wall, base, pier, steps}`; `steps` as `[kind, colour]` |
 | `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall, under}`, `under` the colour of its sloped underside |
 | `dormers` | `{side, at, wide, high, back, roof: gable, pointed (a steep little spire), round (an arch), hip, shed or eyebrow (a wave of the roof over a low window), windows, kind}`, `windows` a number or a row `[[at, kind, {w, h, panes, shutters}], ...]` along the dormer, `kind` that of its windows (`arch` under a round roof), or rows as in the plan. They take the place of the scan's |
-| `fences` | On houses and on flat buildings: `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color, from, to, gaps}`: `from` and `to` are shares of the side, also under 0 and over 1 (a front yard's fence along the right side: `side: right, from: -0.4, to: 0`); `gaps` for drives: `[[at, metres], ...]` A hedge without a `color` is the hedge of the street kit. A `wall` takes a `material` (brick, fieldstone, stucco ...) and a `cap` (the colour of its coping) |
+| `decks` | On houses: a floor before a door without a roof: `{side, at, wide, deep, steps, flight, rail, lattice, solid, colors}`, as high as the floor of the house. Boards on posts, or with `solid` a terrace of the foundation's masonry. `steps`: their place as a share of its width, `false` for none; `rail`: `false`, or `"crossed"` |
+| `fences` | On houses and on flat buildings: `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color, from, to, gaps}`: `from` and `to` are shares of the side, also under 0 and over 1 (a front yard's fence along the right side: `side: right, from: -0.4, to: 0`); `gaps` for drives: `[[at, metres], ...]` A hedge without a `color` is the hedge of the street kit. One with a `color` is a plain box with the viewer's clipped leaves on it. A `wall` takes a `material` (brick, fieldstone, stucco ...) and a `cap` (the colour of its coping) |
 | `plants` | `[{kind, at, side, to, n, out, high, tint}]`, for any building: `kind` is ball, low, shrub, cone, hydrangea or a tree by its name (BlueSpruce, NorwaySpruce, RedMaple ...); `at` a share of the side as for `fences`, `to` and `n` a row; `out` metres from the wall or the porch there; `high` metres. The rule's own bushes stay away from a house that has it (`plants.py`) |
 | `edge` | what stands along the front walk of a house: `hedge`, `fence_picket`, `fence_iron`, `fence_chain`, or `""` for nothing. Without the word a rule picks it, but not before a house whose look has `fences` at the front (`props.py`, `yard`) |
 | `drive` | `{side: left, right or front, wide, out, at, to, mat}`: the drive beside a house, or `""` for none. `out`: metres from the wall; `to`: the share of the side that it reaches back, or the id of its garage; `mat`: asphalt, concrete, gravel or brick. With the word no other asphalt lies between the house and its street (`driveways.py`) |
@@ -110,8 +119,9 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `lanterns` | A small house with windows on the ridge: `{at, wide, high, roof: pyramid, dome or flat, peak, windows, kind, vane, colors}`, `at` along the ridge from the left, or from the front where the ridge runs away from the street |
 | `skylights` | `{side, at, up, wide, high}`, `up` metres in from the eaves |
 | `slope` | The colour of the front slope of a house's roof where it differs from the others |
+| `plain` | `true`, or a list of sides and `"roof"`: these are plain in the street, so `sidewalls.py` and `rooftops.py` add nothing. A building of `hand/` can have a look with this word alone |
 | `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
-| `wings` | `true`: low parts of the scan at the street are rooms, not porches |
+| `wings` | `true`: low parts of the scan at the street are rooms, not porches. By rule so for a building as low as a garage whose `porches` say `none` |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
 | `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`, `jerkin` (a gable with a small hip at its peak). A part's own kinds: `ridge_x`, `ridge_y`, `jerkin_x`, `jerkin_y` (clipped at both ends), `jerkin_s`, `jerkin_n`, `jerkin_e`, `jerkin_w` (at that end of its frame alone), `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
 | `eaves`, `returns`, `bargeboard` | `brackets`, `rafters` or `dentils` under level eaves; `true`: short returns of the eaves at a gable's feet; `true`: a deep board along a gable with a finial |
@@ -133,6 +143,10 @@ node tools/viewer-test/preview.mjs /tmp/sq/0_-3.poses.json /tmp/sq/pictures /tmp
 The first prints the buildings with their sides and builds the square (5 s), the second draws each from the street, its photograph
 beside it. Work on a square goes into its own look file and modules only. The models are built from all of them in one step (below),
 so two squares never change the same file.
+
+- Before you add a detail to a look, look for a module that holds the same building.
+- Read all three pictures of a building at full size before you call it finished.
+- After each kit change, run `test_town_center_hand` and `test_town_frontwalks`: the quick tests do not find a module that a kit change breaks.
 
 ## Sweeps
 
@@ -163,8 +177,11 @@ in the viewer:
 node tools/web-export/room_pack.mjs /tmp/rooms models/rooms viewer/smallrooms.json
 ```
 
-`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 31,900
-triangles in 16 meshes and 267 KB.
+Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
+place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
+
+`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 35,514
+triangles in 10 meshes and 258 KB.
 
 ## Build
 

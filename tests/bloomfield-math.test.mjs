@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FINE, awayFrom, beginWith, campusReady, eyeFrom, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -39,6 +39,15 @@ test('until a square is there, plain ground lies in its place: whole over the to
   assert.ok(Math.min(...ground.y) > bounds.min[1] && Math.max(...ground.y) < 80);
 });
 
+test('a spot is on the square whose plain ground lies under it, also where the things on it stand to one side', () => {
+  const { ground, squares } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8')), on = (x, z) => squares.filter(s => covers(ground, s, x, z)).map(s => s.file);
+  assert.deepEqual(on(-80, 7650), ['bloomfield_-1_-4.glb']); assert.deepEqual(on(0, 7650), ['bloomfield_-1_-4.glb', 'bloomfield_0_-4.glb']); assert.deepEqual(on(3000, 7650), []);
+  for (const s of squares) {
+    const { position: p, index: [a, b, c] } = plainGround(ground, s), mid = k => (p[a * 3 + k] + p[b * 3 + k] + p[c * 3 + k]) / 3;
+    assert.deepEqual(on(mid(0), mid(2)), [s.file]);
+  }
+});
+
 /** An app as far as campusReady asks it. */
 function fakeApp(ready) {
   const on = new Map();
@@ -68,4 +77,9 @@ test('the land under a building is known from the net of heights, and a link beg
   for (const p of town.places.filter(p => p.kind === 'building')) assert.ok(Math.abs(levelOf(town.ground, p.x, p.z) - p.floor) < 1, p.name);
   assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 5, 5), 15); assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 99, -5), 10, 'past its edge: the edge');
   const position = [1, 2, 3], target = [4, 5, 6]; assert.deepEqual([viewCentre({ mode: 'walk', position, target }), viewCentre({ mode: 'orbit', position, target }), viewCentre(null)], [{ x: 1, z: 3 }, { x: 4, z: 6 }, null]);
+});
+
+test('jobs go one by one, each in its turn, and one that fails holds up nothing', async () => {
+  const log = [], job = inOrder(async () => { log.push('turn'); }), all = [job(async () => { log.push('a'); await new Promise(setImmediate); log.push('a ends'); return 1; }), job(() => { log.push('b'); throw new Error('no'); }), job(() => { log.push('c'); return 3; })];
+  assert.deepEqual((await Promise.allSettled(all)).map(r => r.value ?? r.reason.message), [1, 'no', 3]); assert.deepEqual(log, ['turn', 'a', 'a ends', 'turn', 'b', 'turn', 'c']);
 });

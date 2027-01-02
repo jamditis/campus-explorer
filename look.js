@@ -8,21 +8,25 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, ASPHALT, asphaltGain } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
-import { shrubLeaf, shrubBody, roundOff } from './viewer/shrubs.js';
+import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
-import { roomLightsOf, litShare } from './viewer/window-math.js';
+import { INWARD, roomLightsOf, litShare } from './viewer/window-math.js';
+import { spread, worldOf } from './viewer/points-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
+import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
+import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
 import { beaconGlow } from './viewer/beacons.js';
+import { signalLight } from './viewer/signals.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady, shadeOf } from './viewer/compile.js';
@@ -30,14 +34,17 @@ import { aside } from './viewer/aside.js';
 import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
-import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
+import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
-import { TILE, slopes } from './viewer/roof-math.js';
-import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
-import { KEEP as WALK_KEEP, NAMED as WALK_NAMED, WALK_GLSL } from './viewer/walk-math.js';
+import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
+import { FADE, RELIEF_GLSL, SLOPE_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
+import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
+import { MIX_GLSL } from './viewer/mix-math.js';
+import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
+import { SURFACES, surfaceOf } from './viewer/surfaces.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -73,9 +80,9 @@ const SHADE_AT = { value: { x: 0.5, y: 0.5, z: 1 } };
 \t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
   for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.directionalLightShadows) lib.uniforms.shadowAt = SHADE_AT;
 }
-// The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
-// by eye); the land shader (canopy 'terrain') then gives each its tone by position
-const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
+// The one lawn colour of the open ground, every untextured lawn and the skirt. Inside the land map the land shader (canopy 'terrain')
+// gives each its tone by position; Bloomfield lies outside it and keeps this one
+const LAWN = new THREE.Color(...LAWN_TONE);
 // Half of one of the screen's 256 steps at most, another at each pixel: without it the slow colours of fog and dusk stand in bands
 const GRAIN = '( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) / 255.0';
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
@@ -118,71 +125,23 @@ const WX = {
 // the light of the lamps after dark (lamp-glsl.js), shared the same way; the map is one texel until it is painted
 const LAMPS = { box: { value: { x: 0, y: 0, z: 0, w: 0 } }, rgb: { value: new THREE.Color('#ffe4c4') }, map: { value: [new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType)] } };
 LAMPS.map.value[0].magFilter = LAMPS.map.value[0].minFilter = THREE.LinearFilter;
+// who walks (viewer/avatar.js) and the light that it keeps off the ground (footing-glsl.js)
+const FOOT = { value: Array.from({ length: FOOTING.size }, () => new THREE.Vector4()) };
+joinFooting(THREE.ShaderChunk);
 for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk)]) console.warn('three.js changed, no place for', a);
-for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map });
+for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
-/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture)`. */
+/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, origin)` (viewer/pictures.js). */
 function drawn(name, normals, done) {
-  const { w: width, h: height } = PICTURES[name], t = new THREE.DataTexture(new Uint8Array(normals ? [128, 128, 251, 255] : [160, 160, 160, 175]), 1, 1);
+  const { w: width, h: height } = PICTURES[name], rgba = normals ? [128, 128, 251, 255] : [160, 160, 160, 175], t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
+  const make = async () => ({ data: await aside(normals ? 'normals' : 'picture', { name }), width, height, close() { this.data = null; this.width = this.height = 0; } });
   t.colorSpace = normals ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
-  aside(normals ? 'normals' : 'picture', { name }).then(data => { t.dispose(); t.source = new THREE.Source({ data, width, height }); t.needsUpdate = true; done(t); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
+  make().then(picture => { t.dispose(); t.source = new THREE.Source(picture); t.needsUpdate = true; done(t, { make, rgba }); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
   return t;
 }
-const inCode = name => ({ drawn: name, size: PICTURES[name].size });
-
-// the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
-// others load once the walk has started (viewer/hold.js), so a slow phone's wire carries the start square first
-const FIRST_CATS = new Set(['pavers', 'stone', 'mulch', 'plaster', 'concrete', 'brick']);
-
-// metres per texture repeat, and how strongly the texture modulates the model's own colour
-const CATS = {
-  asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
-  concrete: { file: 'concrete', size: 2.5, k: 0.7 },
-  // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
-  brick: { ...inCode('brick'), k: 0.9 },
-  square_block: { ...inCode('square_block'), k: 0.9 },
-  plaster: { file: 'plaster', size: 3, k: 0.6 },
-  rooftile: { ...inCode('rooftile'), k: 1 },
-  pavers: { ...inCode('pavers'), k: 0.85 },
-  herringbone: { ...inCode('herringbone'), k: 0.85 }, // every other table reads 'pavers', for it and the next two
-  flagstone: { ...inCode('flagstone'), k: 0.85 },
-  octagon: { ...inCode('octagon'), k: 0.85 },
-  ribbed: { ...inCode('ribbed'), k: 0.6 },
-  siding: { ...inCode('siding'), k: 0.8 },
-  shingle: { ...inCode('shingle'), k: 0.9 },
-  grass: { file: 'grass', size: 2.4, k: 0.9 },
-  turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
-  mulch: { file: 'mulch', size: 1.6, k: 0.9 },
-  gravel: { file: 'gravel', size: 1.5, k: 0.8 },
-  stone: { file: 'stone', size: 1.8, k: 0.6 },
-  rubble: { ...inCode('rubble'), k: 0.9 },
-  metal: { file: 'metal', size: 1, k: 0.35 },
-  wood: { file: 'wood', size: 1.2, k: 0.7 },
-  bark: { file: 'bark', size: 1.0, k: 0.8 },
-};
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, rubble: 0.9, metal: 0.45, wood: 0.8, bark: 0.95 };
-// image-based (sky) reflection: rough ground and masonry reflect little of it
-// the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
-// that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
-// shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
-const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
-// share of the specular light (sun glint and sky sheen) a category keeps. Grass blades, bark mulch and porous paving
-// shade their own facets, so seen low they show far less sheen than one smooth rough surface: in full, a sunlit lawn
-// at eye level read pale and grey-green (saturation 0.40, Joe's campus photos 0.52 to 0.59) and paving went
-// cream toward the sun (#227), and artificial turf under floodlights went white far from the eye, like plastic. UNVERIFIED
-// shares, set by eye against those photos; open water keeps its reflection
-export const SPEC = { grass: 0.3, turf: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, rubble: 0.3, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
-// tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
-// drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
-const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, siding: 1, shingle: 0.8, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, rubble: 1, wood: 0.7, bark: 1.2 };
-// slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
-// [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0], siding: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
-
 // the clay of the roofs (viewer/roof-math.js lays the tiles): no tile has quite its neighbour's tone. Measured in the
 // drone photographs of Cole Hall: from tile to tile the light differs by 5 % and red against green by 6 % (standard
 // deviations), a few tiles are plainly more orange, and so are whole lots of tiles a few wide; others are greyer.
@@ -231,7 +190,7 @@ const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(
 CROWN.userData.shared = true; // stays when a tile leaves (texshare.js freeMaterials)
 
 /** `onChange` is called when something drawn changed without the camera moving; with true for what came with an arriving tile or picture and can wait a moment (app.js invalidate). */
-export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold(), parts = null) {
+export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold(), parts = null, pictures = null) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposureAt(90);
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -249,7 +208,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const HORIZON = new THREE.Color('#c6d4e1');
   // aerial perspective: on a clear day about 6 % haze at 2 km, 10 % at 3 km and a third (of the red light) at New York, as in
   // clear-day photographs; the far term (HAZE.shape) takes over at about 2.7 km. Its colour is read off the sky (sampleHorizon)
-  // it stays in the scene (three makes other programs for a scene without fog): renderPlain only takes its strength away
+  // it stays in the scene at every strength: three makes other programs for a scene without fog
   const FOG = new THREE.FogExp2(HORIZON, STATES.clear.near);
   scene.fog = FOG;
   scene.background = HORIZON;
@@ -514,7 +473,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
     FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
-    beacons.light(beaconsUp(elevation, wx.s));
+    beacons.light(beaconsUp(elevation, wx.s)); signals.light(beaconsUp(elevation, wx.s));
   }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
@@ -528,8 +487,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /**
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
    * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `localHour`
-   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse): the
-   * shadows follow four times a second (`update`).
+   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse, the slider
+   * under a finger): the shadows follow four times a second (`update`), and without a lapse the sky light too.
    */
   function setSun(dir, elevationDeg, localHour = hour, { step = false } = {}) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg; hour = localHour; LIT.value = litShare(hour); lapsing = step;
@@ -545,7 +504,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
     CITY.value = 1 - smooth(-6, 2, elevation);
     applyLight();
-    const bake = !envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    const turned = envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    const bake = !envTarget || turned && !(step && !lapse && performance.now() - bakedAt < LAPSE_MS); // under a hand on the slider as often as the shadows
     if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
     lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
   }
@@ -761,19 +721,22 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   }), dress: m => throughWeather(m, 0.12, true, true) });
+  const signals = signalLight(); // traffic lights, which burn when the red lamps do; props.js puts them into the picture
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
   let guest = null; // the roots of another place, while it is shown (viewer/away.js)
   /** Only the lamps of `roots` shine: they are no tiles, so the site's list does not know them. null: the campus's again. */
-  function visit(roots) { const known = guest ?? []; guest = roots && [...roots]; for (const r of guest ?? []) if (!known.includes(r)) addLamps(r); showLamps(); }
+  function visit(roots) { const known = guest ?? []; guest = roots && [...roots]; for (const r of guest ?? []) if (!known.includes(r)) addLamps(r, ...(foundLamps.get(r) ?? [lampsIn(r, true)])); showLamps(); }
+  const foundLamps = new WeakMap(); // such a root -> its lamps and their bodies, found before it stands (decorateApart)
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
-  let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
+  let lights = [], lampXyz = [], mapped = []; // what the real lights can go to, the places alone, and what the map is painted from
   function showLamps() {
     const all = guest ? guest.map(r => lamps.get(r)).filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
+    mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); // the map holds one colour: a blue phone keeps its glow alone
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(glows.flatMap(l => l.kind.rgb), 3));
@@ -791,7 +754,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (lampAt && now - lampMs < 500) { lampTimer ||= setTimeout(() => { lampTimer = 0; if (lampsOn()) { paintLampMap(); onChange(true); } }, 500); return; } // tiles come in one after the other
     const t = LAMPS.map.value[0];
     if (t.image.width !== lampPx) { t.dispose(); t.image = { data: new Uint16Array(4 * lampPx * lampPx), width: lampPx, height: lampPx }; }
-    paintLamps(lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })), { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat); // the map holds one colour: a blue phone keeps its glow alone
+    paintLamps(mapped, { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat);
     t.needsUpdate = true; Object.assign(LAMPS.box.value, { x: c[0], y: c[1], z: 1 / lampM }); lampAt = c; lampDirty = false; lampMs = now;
   }
   // what falls shines in the light of the lamps nearest the view (precip.js): a place, a colour and candela each, no lights
@@ -817,15 +780,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
   }
   const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
-  /** A mesh's vertices in the viewer's metres. */
-  function worldXyz(o) {
-    const a = o.geometry.attributes.position, p = new THREE.Vector3(), out = new Float32Array(a.count * 3);
-    for (let i = 0; i < a.count; i++) p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).toArray(out, 3 * i);
-    return out;
-  }
-  /** Light the lamps of a tile after dark: their glass, and with `heads` the light round each. */
-  function addLamps(root, heads = true) {
-    const listed = lampList && !guest?.includes(root);
+  /** A mesh's vertices in the viewer's metres: as numbers to be counted (points-math.js), and counted. */
+  const pointsOf = o => ({ at: spread(o.geometry.attributes.position, o.matrixWorld.elements), index: o.geometry.index?.array ?? null });
+  const worldXyz = o => worldOf(pointsOf(o).at);
+  /** The lamps of a tile: their glass, made ready to shine, and with `heads` what the light round each is found by. */
+  function lampsIn(root, heads, listed = lampList && !guest?.includes(root)) { // listed: the site's list has them
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), found = [], glass = new Set();
     root.traverse(o => {
       if (o.isInstancedMesh && /^Lamp_/i.test(o.name)) {
@@ -849,9 +808,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         glass.add(mat);
       }
       // an instanced post's glass: its place comes from the post above
-      if (kind && heads && !listed && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (kind && heads && !listed && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, ...pointsOf(o) });
     });
-    const l = lampsOf(found); if (!l.glows.length && !glass.size) return;
+    return { found, glass };
+  }
+  /** Light them after dark. `own`: the bodies of each mesh of glass, in the order of `found`. */
+  function addLamps(root, { found, glass }, own = null) {
+    let n = 0; const l = lampsOf(found.map(f => (!f.at ? f : own ? { ...f, own: own[n++] } : { ...f, xyz: worldOf(f.at) }))); if (!l.glows.length && !glass.size) return;
     lamps.set(root, { ...l, glass }); showLamps();
   }
   /** The site's list of all lamps (manifest `lamps`, tools/web-export/lamps.mjs), so that the lamps of tiles not in memory shine too; null: the lamps of each tile as it comes in. */
@@ -861,6 +824,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let composer = null, gtao = null;
   function buildComposer() {
     composer = new EffectComposer(renderer); composer.readBuffer.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight); // the scene goes there; resize() sets the size
+    composer.readBuffer.samples = Math.min(4, renderer.capabilities.maxSamples); // as the canvas has without passes: else wires break into dashes and bare crowns into dots
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
@@ -893,32 +857,32 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = t => { renderer.initTexture(t); onChange(true); };
-  const fill = (t, url) => { loadInto(t, url).then(arrive, e => console.warn('texture did not load', e)); };
+  const fill = (t, url, rgba) => { loadInto(t, url, { pictures, rgba }).then(arrive, e => console.warn('texture did not load', e)); };
+  const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
-  // only FIRST_CATS load.
+  // only the kinds of a walk's first view load (`first` in viewer/surfaces.js).
   const standIn = rgba => {
     const c = document.createElement('canvas'); c.width = c.height = 1;
-    const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba})`; g.fillRect(0, 0, 1, 1); return c;
+    const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba.slice(0, 3)},${rgba[3] / 255})`; g.fillRect(0, 0, 1, 1); return c;
   };
-  const catTex = (c, suffix, rgba, colorSpace) => {
+  const fileTex = ({ picture, first }, suffix, rgba, colorSpace) => {
     const t = new THREE.Texture(standIn(rgba));
     t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    const get = () => fill(t, `./textures/${CATS[c].file}${suffix}.webp`);
-    if (FIRST_CATS.has(c)) get(); else hold.run(get);
+    const get = () => fill(t, `./textures/${picture}${suffix}.webp`, rgba);
+    if (first) get(); else hold.run(get);
     return t;
   };
-  // two categories may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
-  const picOf = c => CATS[c].file ?? c;
-  const texFor = c => texCache[picOf(c)] ??= CATS[c].drawn ? drawn(c, false, arrive) : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
-  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawn ? drawn(c, true, arrive) : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
+  // two kinds may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
+  const texFor = row => texCache[row.picture] ??= row.drawn ? drawn(row.picture, false, made) : fileTex(row, '', [160, 160, 160, 128], THREE.SRGBColorSpace);
+  const nrmFor = row => texCache[row.picture + '_n'] ??= row.drawn ? drawn(row.picture, true, made) : fileTex(row, '_n', [128, 128, 255, 255], THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
   const PAINT_MAX = 8;
   const paintUniforms = { pMap: { value: [] }, pBox: { value: [] }, pN: { value: 0 } };
-  const EMPTY = new THREE.DataTexture(new Uint8Array(4), 1, 1); EMPTY.needsUpdate = true;
-  const paintTex = url => { const t = new THREE.Texture(); t.flipY = false; hold.run(() => fill(t, url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const NONE = [0, 0, 0, 0], EMPTY = new THREE.DataTexture(new Uint8Array(NONE), 1, 1); EMPTY.needsUpdate = true;
+  const paintTex = url => { const t = new THREE.Texture(); t.flipY = false; hold.run(() => fill(t, url, NONE)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   function setPaint(list, base) {
     if (list.length > PAINT_MAX) console.warn('paint layers beyond', PAINT_MAX, 'ignored:', list.slice(PAINT_MAX).map(p => p.file));
     paint = list.slice(0, PAINT_MAX).map(p => ({ ...p, tex: paintTex(base + p.file) }));
@@ -970,6 +934,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     hold.run(() => LAND.file && loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace), true);
     hold.run(() => LAND.streets && loadMap(LAND.streets, 'streetMap', 'streetOn', 'street', THREE.NoColorSpace, THREE.RedFormat)); // after what the first view needs
   }
+  // without its picture (a lost context) the land map is grey, which the shader takes for lawn, and the others say: no street, no woods, nothing built.
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
@@ -979,7 +944,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.format = format; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; arrive(t); } }, e => {
+    return loadInto(t, file, { first: true, pictures, rgba: map === 'landMap' ? undefined : NONE }).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; arrive(t); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
@@ -1003,7 +968,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      Object.assign(sh.uniforms, CANOPY_U, { wxWoods: WXG.WOODS }, houses ? {} : { cityK: CITY });
+      Object.assign(sh.uniforms, CANOPY_U, { wxWoods: WXG.WOODS, wxLawn: WXG.LAWN }, houses ? {} : { cityK: CITY });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCaPos; varying vec3 vCaNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1016,7 +981,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         .replace('#include <common>', `#include <common>
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
           uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
-          uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun;
+          uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun; uniform vec3 wxLawn;
           uniform sampler2D streetMap; uniform float streetOn;${houses ? '' : ' uniform float cityK;'}
           ${cellDiceGLSL('caHash')}
           float caNoise(vec2 p) {
@@ -1027,7 +992,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
-          }
+          }${land && !m.userData.shrub ? LAWN_GLSL : ''}${(land || far) && !m.userData.shrub ? WINTER_GLSL : ''}
 `)
         .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WXG.WOOD}`)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
@@ -1061,8 +1026,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), 0.6 * lNear * (1.0 - caWet));
               vec3 lTone = lc * mix(vec3(${LAND_LIFT.join(', ')}), vec3(${WATER_LIFT.join(', ')}), caWet);
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
-              diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
+              diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));${m.userData.shrub ? '' : `
+              if (wxLawn.g < 1.0 && caDist < 600.0) { // in winter: lush and dried patches, as wrLawn has them in a town
+                wrPatch = (wrNoise(mat2(0.8, 0.6, -0.6, 0.8) * vCaPos.xz / 8.0) - 0.5) * (1.0 - smoothstep(150.0, 600.0, caDist));
+                if (tpMacro > 0.5 && caDist < 150.0) wrPatch += 0.6 * (wrNoise(mat2(0.6, -0.8, 0.8, 0.6) * vCaPos.xz / 1.7) - 0.5) * (1.0 - smoothstep(60.0, 150.0, caDist));
+              }`}
             }
+            ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
+              vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
+              diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
+            }`}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1076,12 +1049,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             caGlow = pow(fc.r, 1.5) * (1.0 - fc.g) * smoothstep(${FAR_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farGlow
             caLean = ${FAR_LEAN} * fOwn * (1.0 - fc.g); // farview-math.js farSun: walls, crowns and reeds, seen edge on
           }` : ''}
+          ${(land || far) && !m.userData.shrub ? `diffuseColor.rgb *= wrWinter(diffuseColor.rgb, wxLawn, ${land ? 'wrPatch' : '0.0'});` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
-            float cover = caIn ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            // the map is read only where its crowns or its litter show
+            float cover = caIn && (caNear > 0.0${houses ? '' : ` || wxWoods[${2 * SORTS.length}].a > 0.0`}) ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
-            if (wxWoods[${2 * SORTS.length}].a > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
+            if (wxWoods[${2 * SORTS.length}].a > 0.0 && cover > 0.35) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
               ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
@@ -1148,11 +1123,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             normal = normalize(normal + (viewMatrix * vec4(toEye.x, 0.0, toEye.y, 0.0)).xyz * caLean);
           }` : ''}
           ${houses ? '' : `totalEmissiveRadiance += vec3(${FAR_GLOW.tone.join(', ')}) * caGlow * cityK; // the streets' lamps on the ground`}`)
-        // open land keeps the lawn's share of specular light (SPEC.grass), the same on every ground so no edge shows
+        // open land keeps the lawn's share of specular light (SURFACES.grass.spec), the same on every ground so no edge shows
         // where the skirt meets the far ground; water keeps all of its reflection. A ground texturize() already
         // shares out (its /*caWet*/ mark) is not cut again
         .replace('#include <aomap_fragment>', far && !sh.fragmentShader.includes('/*caWet*/') ? `#include <aomap_fragment>
-          { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
+          { float caS = mix(${SURFACES.grass.spec.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
         // so do the far streets, which shine as the model's roads do
         .replace('/*caWet*/', ` + (1.0 - tpSpec) * ${land ? 'max(caWet, caRoad)' : 'caWet'}`);
     };
@@ -1163,38 +1138,38 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
   /** Wood that the viewer grows itself (viewer/growntrees.js): the bark texture and the snow of the model's own trunks. */
   function barkWood(m) { texturize(m, 'bark'); return m; }
-  function texturize(m, cat) {
-    const named = { pavers: /herringbone|flagstone|octagon/i, brick: /square_block/i }[cat]; // patterns a material asks for by its name
-    const pattern = named?.exec(m.name)?.[0].toLowerCase() ?? cat;
-    const def = CATS[pattern]; if (!def || m.userData.tp) return;
-    m.userData.tp = cat;
+  /** Give a material the look of its kind (viewer/surfaces.js). */
+  function texturize(m, category) {
+    const row = surfaceOf(m.name, category, m.userData.surface); if (!row || m.userData.tp) return;
+    const cat = m.userData.tp = row.base;
     const roof = cat === 'rooftile'; // its pattern lies on each slope (laySlopes)
     const mixedRoof = roof && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
     if (roof && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
-    if (ROUGH[cat] !== undefined && !m.roughnessMap) m.roughness = ROUGH[cat];
+    if (!m.roughnessMap) m.roughness = row.rough;
     if (cat !== 'metal') m.metalness = 0;
-    m.envMapIntensity = ENV[cat] ?? 0.5;
+    m.envMapIntensity = row.env;
     const isAsphalt = cat === 'asphalt', painted = hasOwnPaint(m.name);
     if (isAsphalt && !m.map && !painted) {
       m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
-    const warm = WARM[cat];
-    const hasN = NRM[cat] !== undefined;
-    const layered = isAsphalt && takesPaintLayers(m.name), squares = WALK_NAMED.test(m.name); // squares: viewer/walk-math.js
+    const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name), squares = row.kind === 'squares';
+    const mix = row.mix, courses = cat === 'shingle'; // its picture lies on each slope, the way the normal says: along the eave and up
+    const flat = row.wear?.recipe === 'flatroof' && m.vertexColors; // some of its points may lie on a flat roof: their colour says so (layFlat)
+    const worn = flat || row.wear?.recipe !== 'flatroof' ? RECIPES[row.wear?.recipe] : undefined;
     m.onBeforeCompile = sh => {
-      sh.uniforms.tpMap = { value: texFor(pattern) };
-      // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger
-      sh.uniforms.tpScale = { value: 1 / (def.size * (cat === 'gravel' && /river/i.test(m.name) ? 3 : 1)) };
-      sh.uniforms.tpK = { value: def.k };
+      sh.uniforms.tpMap = { value: texFor(row) };
+      sh.uniforms.tpScale = { value: 1 / (row.size ?? PICTURES[row.picture].size) };
+      sh.uniforms.tpK = { value: row.k };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
-      sh.uniforms.tpMacro = def.drawn ? { value: 0 } : macroUniform;
+      sh.uniforms.tpMacro = row.drawn ? { value: 0 } : macroUniform;
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
-      if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(pattern) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
+      if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(row) }; sh.uniforms.tpNStr = { value: row.relief }; }
       if (layered) Object.assign(sh.uniforms, paintUniforms);
-      sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
-      sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
-      sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
-      if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
+      sh.uniforms.tpWarm = { value: new THREE.Vector4(...row.warm) }; // [1, 1, 1, 0] leaves the colour as it is
+      sh.uniforms.tpSky = { value: row.sky }; // a uniform, not baked into the source: the kinds share programs
+      sh.uniforms.tpSpec = { value: row.spec };
+      if (worn) sh.uniforms.tpAge = { value: new THREE.Vector4(...Array.from({ length: 4 }, (_, i) => row.wear[worn.numbers[i]] ?? 0)) };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...row.weather) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
@@ -1215,8 +1190,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
+          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : mix ? NOISE_GLSL : ''}${mix ? `float tpSlow = 0.5;${MIX_GLSL}` : ''}${flat ? `
+          #ifdef USE_COLOR_ALPHA
+            #define WR_WAY vColor.a
+          #else
+            #define WR_WAY 1.0
+          #endif` : ''}
           ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
-          ${roof ? '' : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
+          ${roof ? '' : courses ? SLOPE_GLSL : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           {
             if (tpMixedRoof > 0.5) {
@@ -1235,12 +1216,29 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec2 rq = vRoof.xy * ROOF_TILE; vec4 t4 = texture2D(tpMap, rq);
             tpH = mix(0.5, t4.a, lay * tpTile);
             vec3 t = mix(vec3(1.0), t4.rgb * 2.7, lay) * clayTone(mix(vTpPos.xz * 4.0, rq, lay), lay);` : `
-            vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p); tpW = tpShares(normalize(vTpNrm));
-            vec4 t4 = tpSample(p, tpW, dx, dy);
+            ${courses ? 'vec2 p = tpSlope(normalize(vTpNrm)), dx = dFdx(p), dy = dFdy(p);' : 'vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p); tpW = tpShares(normalize(vTpNrm));'}
+            ${flat ? `bool bare = WR_WAY < ${FLAT}${courses ? '' : ' && tpMacro < 0.5'}; if (bare) tpTile = 0.0; // a membrane has no shingles; and a phone reads no picture for it, which pays for its wear` : ''}
+            ${mix ? 'vec2 at = mixPlane(vTpPos, vTpNrm); tpSlow = wrNoise(at / 23.0 + 7.0);' : ''}
+            vec4 t4 = ${flat ? 'bare ? vec4(1.0) : ' : ''}${mix ? 'mixRead(tpMap, at, tpScale, tpSlow, tpMacro)' : courses ? 'textureGrad(tpMap, p, dx, dy)' : 'tpSample(p, tpW, dx, dy)'};
             tpH = mix(0.5, t4.a, tpTile);
-            vec3 t = t4.rgb;
-            if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);
+            vec3 t = ${mix ? 't4.rrr' : 't4.rgb'};
+            ${mix ? '' : courses ? 't *= tpTab(p, dx, dy);' : 'if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);'}
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
+            ${mix ? `float px = sqrt(max(dot(dx, dx), dot(dy, dy))) / tpScale, tone = 1.0 + 0.30 * (tpSlow - 0.5);${painted ? `
+            vec3 own = diffuseColor.rgb; float rolled = 0.0;
+            #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+              own *= vColor.rgb;
+            #endif
+            #ifdef USE_COLOR_ALPHA
+              rolled = 1.0 - vColor.a;
+            #endif
+            float paint = smoothstep(0.22, 0.32, dot(own, vec3(0.2126, 0.7152, 0.0722)));
+            if (paint > 0.0) { // lighter than any asphalt: paint, which fills the grain
+              float bare = paint * mixBare(at, t4.b, tpSlow, rolled, px); paint -= bare;
+              diffuseColor.rgb *= mix(vec3(1.0), vec3(0.135, 0.13, 0.125) / max(own, vec3(0.02)), bare);
+              t = mix(t, mix(vec3(1.0), t, 0.35), paint); tone = mix(tone, 1.0, paint);
+            }` : ''}
+            diffuseColor.rgb *= tone;` : ''}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
             {
@@ -1251,6 +1249,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
             }
+            ${worn && !flat ? `if (${worn.phone ? 'true' : 'tpMacro > 0.5'}) {
+              vec2 rx = dFdx(vTpPos.xz), ry = dFdy(vTpPos.xz);
+              float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec2 k = ${worn.call};
+              diffuseColor.rgb *= k.x; tpWear = k.y;
+            }` : ''}
             ${layered ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
               if (i >= pN) break;
@@ -1259,11 +1262,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec4 pc;
               // sampler arrays need constant indices in GLSL
               ${Array.from({ length: PAINT_MAX }, (_, k) => `${k ? 'else ' : ''}if (i == ${k}) pc = texture2D(pMap[${k}], uv);`).join(' ')}
-              diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * mix(1.0, t.r, 0.25), pc.a);
+              diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * mix(1.0, t.r, 0.25), pc.a${mix ? ' * (pc.a > 0.0 ? 1.0 - mixBare(at, t4.b, tpSlow, 0.0, px) : 1.0)' : ''});
             }` : ''}
           }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>${flat ? `
+          if (WR_WAY < ${FLAT}) {
+            vec2 rx = dFdx(vTpPos.xz), ry = dFdy(vTpPos.xz);
+            float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec4 k = ${worn.call};
+            diffuseColor.rgb = k.rgb; tpWear = k.a;
+          }` : ''}`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
+          roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH))${worn ? ' + tpWear' : ''}, 0.04, 1.0);`)
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
@@ -1277,10 +1286,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 Nb = normalize(Tw * tn.x + cross(Tw, Nw) * tn.y + Nw * tn.z);
               normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade);
             }
+          }` : hasN && courses ? `#include <normal_fragment_maps>
+          {
+            vec3 Nw = normalize(vTpNrm); vec2 p = tpSlope(Nw), dx = dFdx(p), dy = dFdy(p); float fade = ${FADE} * tpTile;
+            if (fade > 0.0) {
+              vec3 tn = textureGrad(tpNMap, p, dx, dy).xyz * 2.0 - 1.0, Tw = vec3(tpEave(Nw), 0.0).xzy;
+              normal = normalize(normal + mat3(viewMatrix) * (normalize(Tw * tn.x + cross(Nw, Tw) * tn.y + Nw * tn.z) - Nw) * tpNStr * fade);
+            }
           }` : hasN ? `#include <normal_fragment_maps>
           {
-            float fade = ${FADE}; vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p);
-            if (fade > 0.0) { // no relief is left past it: nothing to read
+            float fade = ${FADE}; vec3 p = vTpPos * tpScale${mix ? ' + vec3(2.3, 0.0, -1.7) * tpSlow' : ''}, dx = dFdx(p), dy = dFdy(p);
+            if (fade * tpTile > 0.0) { // no relief is left past it: nothing to read
               vec3 Nw = normalize(vTpNrm);
               normal = normalize(normal + mat3(viewMatrix) * (tpRelief(Nw, p, tpW, dx, dy) - Nw) * tpNStr * fade * tpTile);
             }
@@ -1289,7 +1305,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '') + (mix ? '_mix' : '');
     m.needsUpdate = true;
   }
 
@@ -1418,10 +1434,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (thrown) { casters.children = thrown(this.getFrustum()); casters.visible = true; } // borrowed, not re-parented
   };
   const clear = scene.onAfterRender = () => { casters.visible = false; casters.children = none; };
+  // --- who walks: its bones come from viewer/avatar.js, what light it keeps off the ground from here ---
+  let walker = null;
+  /** `group` stands in the scene while someone walks there in third person; `write(points)` sets the places of its body (FOOTING). */
+  function setWalker(group, write) { walker = { group, write }; }
+  function lightFooting() {
+    const at = FOOT.value, on = !!walker?.group.visible && walker.write(at); at[FOOTING.hips].w = on ? 1 : 0; if (!on) return;
+    const { x, y, z } = walker.group.position, sky = { mapped: q.shadows > 0, grey: keyTop, sun: wx.s.sun, shadow: wx.s.shadow };
+    const lamp = lampsOn() ? lampShadow(mapped, x, y, z) : null; if (lamp) at[FOOTING.lamp].set(...lamp.to, lamp.dark); else at[FOOTING.lamp].w = 0;
+    at[FOOTING.heelL].w = patchOnDirect(elevation, sky); at[FOOTING.sun].set(keyDir.x, keyDir.y, keyDir.z, sunShadow(elevation, sky));
+  }
   /** Follow the view: shadow box, sky and culling. `settle` forces a cull (call it when the camera stops). */
   function update(target, settle = false) {
     focus.copy(target ?? camera.position);
-    placePools(focus);
+    placePools(focus); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
     clear(); // after a draw that threw
@@ -1477,55 +1503,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     endShadows();
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
   }
-  // A map is read at every hour and in every weather, and its picture is kept for a long time. So it is always drawn in the
-  // light of a clear afternoon: strengths, colours and the sun's place are lent for one draw (never a light on or off, so
-  // nothing compiles). Returns what gives the light back
-  // MAP_SKY: the light of a clear afternoon's sky on level ground (linear), for what the sky of now does not give (UNVERIFIED, measured on pictures of the core)
-  const MAP_SUN = new THREE.Vector3(-0.483, 0.663, 0.572), MAP_SKY = new THREE.Color().setRGB(1.20, 1.67, 2.33);
-  function lendDaylight() {
-    if (elevation > 20 && wx.cover < 0.02) return () => {};
-    const L = light(STATES.clear, 45), glows = [CITY.value, LAMPS.box.value.w], key = [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity];
-    const tints = [sun.color, hemi.color, hemi.groundColor], colours = tints.map(c => c.clone()), at = sun.position.clone();
-    [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity] = [L.key, 0, 1, L.env];
-    sun.color.copy(SUN_HIGH); hemi.groundColor.copy(SOIL_DAY).multiplyScalar(L.hemi); CITY.value = LAMPS.box.value.w = 0;
-    hemi.color.copy(MAP_SKY).multiplyScalar(skyMissing(wx.s, elevation)).add(SKY_DAY.clone().multiplyScalar(L.hemi));
-    sun.position.copy(sun.target.position).addScaledVector(MAP_SUN, 1500);
-    return () => {
-      [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity] = key; [CITY.value, LAMPS.box.value.w] = glows;
-      tints.forEach((c, i) => c.copy(colours[i])); sun.position.copy(at);
-    };
-  }
+  /** The full resolution at once, without a picture: for what draws in the world's place (app.instead). The canvas is empty then. */
+  function sharpen() { if (applied !== 1) applyScale(1); }
   /** The woods of the land beyond in their season (viewer/season-math.js woodsOn); trees.js dresses those that stand. */
-  function setWoods(woods) { WXG.WOODS.value.set(woods); onChange(); }
-  /**
-   * Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day.
-   * A target with `isXRRenderTarget` gets the canvas's tone and encoding (viewer/map-picture.js), any other linear light.
-   */
-  function renderPlain(cam, target) {
-    const auto = sun.shadow.needsUpdate, giveBack = lendDaylight(), day = exposureAt(90);
-    skyline.show(false);
-    const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x, woods = WXG.WOODS.value.slice(); G.x = G.y = G.w = WX.shade.value.x = 0; WXG.WOODS.value.set(woodsOn(null)); // the minimap keeps its lawns, roads and leaves
-    // the fog stays in the scene with no strength, and the tone stays on: with either gone three checks the program of
-    // every material again, here and for the next picture of the view, and links those it does not have
-    const thick = FOG.density, layer = WX.fog.value.x, out = HAZE.sun.value.y, tone = renderer.toneMappingExposure;
-    FOG.density = WX.fog.value.x = 0; renderer.toneMappingExposure = day;
-    HAZE.sun.value.y = target && !target.isXRRenderTarget ? day : 0; // linear light: the haze shader tones, mixes and undoes it as on High
-    sky.visible = false; glow.visible = false; beacons.show(false);
-    // screen-size culling was decided for the main camera: show everything for this one, then hide the same again
-    const hidden = []; for (const { o } of items) if (!o.visible && !o.userData.treeLod) { hidden.push(o); o.visible = true; }
-    // a render that throws (a lost WebGL context) must not leave the scene without its fog, sky or glow: the
-    // restored context draws the scene as it is left (#295)
-    try {
-      renderer.setRenderTarget(target); renderer.render(scene, cam);
-    } finally {
-      renderer.setRenderTarget(null);
-      FOG.density = thick; WX.fog.value.x = layer; HAZE.sun.value.y = out; renderer.toneMappingExposure = tone;
-      sky.visible = true; glow.visible = lampsOn(); beacons.show(true); sun.shadow.needsUpdate = auto;
-      skyline.show(true);
-      Object.assign(G, was); WX.shade.value.x = shade; WXG.WOODS.value.set(woods); giveBack();
-      for (const o of hidden) o.visible = false;
-    }
-  }
+  function setWoods(woods, lawn) { WXG.WOODS.value.set(woods); WXG.LAWN.value.set(lawn); onChange(); }
   function fixMaterials(root) {
     root.traverse(o => {
       if (!o.isMesh) return;
@@ -1557,37 +1538,107 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // 3 (dark glazing) is see-through like 2 but darker; in a rough volume only from inside it: a rough
   // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
   // outside the pane stays solid as it does on a building with no interior.
-  const LIT = { value: 0.6 }, WINDOW_LIT = 0.95; // the share of rooms with their light on (setSun); how bright a full one is (UNVERIFIED, by eye)
-  // The panes of the town kit (tools/town, its only material named so): shop windows a storey high, which one even
-  // sheen leaves flat and grey. They mirror a street by the direction of the mirrored ray alone: the road low down,
-  // roofs of uneven height, the sky above them (the roofs are nobody's, UNVERIFIED).
-  const PANE_STREET = `
-              vec3 giR = reflect(V, Nw); float giA = atan(giR.z, giR.x) * 7.0, giC = floor(giA), giT = giA - giC;
-              vec2 giH = fract(sin(vec2(giC, giC + 1.0) * 12.9898) * 43758.5453);
-              float roof = 0.16 + 0.2 * mix(giH.x, giH.y, smoothstep(0.42, 0.58, giT));
-              float up = smoothstep(roof - 0.05, roof + 0.05, giR.y), wallUp = smoothstep(-0.1, 0.02, giR.y);
-              sheen = mix(mix(0.3, 0.72, wallUp), 1.55 + 0.9 * clamp(giR.y - roof, 0.0, 0.6), up);`;
+  const LIT = { value: 0.6 }; // the share of rooms with their light on (setSun)
+  // What stands behind a pane, worked out for each corner of it from the room's dice (window-math.js roomLightsOf), so a
+  // pixel has two edges and one mirrored ray to do. Everything lies in the pane itself: nothing shifts as one walks past.
+  // vGi: across the room (-1 to 1), up it, where the blind ends, where the curtains begin. UNVERIFIED, set by eye.
+  const PANE_ROOM = town => `
+          bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
+          bool giOpen = room.y > 0.998 && room.w < 0.999;
+          vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
+          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : 3.0, giD = fract(giBits);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
+          bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
+          float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
+          float giPale = giHome ? mix(PALE, 0.62, giCity) : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
+          vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
+          if (giQ < 1.0) { if (!giHome || giQ < 0.5) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
+          vGiTone = vec4(giShop ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
+          bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
+          float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
+          float giFull = giShop ? mix(0.05, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
+          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : 0.85 + 0.15 * giF) * (0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
+          vGiGlow.a = giShop ? 1.0 : 0.0;
+          if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
+  // An opening (window-math.js openingsOf): the way into a garage has no glass. vGi: across it (-1 to 1), up it, metres inward; its lamps are on day and night. What the model's box ends with, its back
+  // wall, is looked through: the eye's way goes on to the floor, a wall or the ceiling of a garage DEEP metres longer. Daylight fades inward from the opening, so all of it takes the light that falls on
+  // the opening itself. UNVERIFIED, by eye: nobody saw the inside.
+  const PANE_OPENING = `
+          const float DEEP = 16.0, LAMPS = 3.4;
+          vec3 opPos = -vViewPosition, opX = dFdx(opPos), opY = dFdy(opPos), opUp = viewMatrix[1].xyz;
+          bool opSide = abs(vGi.x) > 0.9999, opFlat = opSide || (vGi.y > 0.0001 && vGi.y < 0.9999);
+          vec2 opA = vec2(dFdx(vGi.x), dFdy(vGi.x)), opB = opFlat ? vec2(dFdx(vGi.y), dFdy(vGi.y)) : vec2(dFdx(vGi.z), dFdy(vGi.z)); // two numbers that change on this face: what a metre of each is
+          if (opFlat && opSide) opA = vec2(dFdx(vGi.z), dFdy(vGi.z));
+          float opDet = opA.x * opB.y - opA.y * opB.x; opDet = abs(opDet) < 1e-12 ? 1e-12 : opDet;
+          vec3 opS = (opX * opB.y - opY * opB.x) / opDet, opT = (opY * opA.x - opX * opA.y) / opDet, opIn = !opFlat ? normalize(opT) : opSide ? normalize(opS) : -normalize(vNormal);
+          float opWide = opFlat && opSide ? 4.0 : clamp(length(opS), 0.5, 40.0), opHigh = opFlat ? clamp(length(opT), 1.0, 9.0) : 3.5; // half its width, its height
+          vec3 opAt = vec3(vGi.x * opWide, vGi.y * opHigh, vGi.z);
+          int opFace = !opFlat ? (vGi.y > 0.5 ? 2 : 0) : 1;
+          if (opFlat && !opSide) {
+            vec3 opE = normalize(opPos), opWay = vec3(dot(opE, normalize(opS)), dot(opE, opUp), max(dot(opE, opIn), 0.02)), opTo = vec3((opWay.x > 0.0 ? opWide : -opWide) - opAt.x, (opWay.y > 0.0 ? opHigh : 0.0) - opAt.y, DEEP) / (sign(opWay) * max(abs(opWay), 1e-4));
+            float opGo = min(opTo.x, min(opTo.y, opTo.z)); opFace = opGo == opTo.y ? (opWay.y > 0.0 ? 2 : 0) : opGo == opTo.x ? 1 : 3; opAt += opWay * opGo;
+          }
+          vec2 opPx = min(vec2(fwidth(opAt.x), fwidth(opAt.z)), 1.5) + 1e-4;
+          float opRows = max(1.0, floor(opWide / 3.2 + 0.5)), opRow = 2.0 * opWide / opRows, opBeside = (fract((opAt.x + opWide) / opRow) - 0.5) * opRow, opAlong = (fract(opAt.z / LAMPS) - 0.5) * LAMPS, opOver = opHigh - 0.1 - opAt.y;
+          float opNear = 1.0 / (1.0 + opBeside * opBeside + opAlong * opAlong + opOver * opOver), opDay = 1.0 / (1.0 + 0.09 * opAt.z * opAt.z), opFar = exp(-0.07 * opAt.z);
+          vec3 opHue = opFace == 0 ? vec3(0.3, 0.29, 0.275) : opFace == 2 ? vec3(0.34, 0.335, 0.32) : mix(vec3(0.24, 0.235, 0.22), vec3(0.42, 0.41, 0.385), step(1.1, opAt.y));
+          float opLamp = opFace == 2 ? giBar(0.08 - abs(opBeside), opPx.x) * min(1.0, 0.16 / opPx.x) * giBar(0.62 - abs(opAlong), opPx.y) * min(1.0, 1.24 / opPx.y) : 0.0;
+          diffuseColor.rgb = opHue * opDay * (opFace == 2 ? 0.45 : opFace == 0 ? 0.95 : 0.65); normal = opFace == 2 ? -opUp : -opIn; /* no sun on a ceiling */ metalnessFactor = 0.0;
+          totalEmissiveRadiance += vec3(1.0, 0.95, 0.84) * opFar * (opHue * mix(0.3, 1.0, vGiGlow.g) * (opFace == 2 ? 0.1 : (opFace == 0 ? 2.2 : 1.0) * opNear + 0.04) + mix(0.45, 1.5, vGiGlow.g) * opLamp);`;
+  const PANE_LOOK = `
+          vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
+          float giCover = max(giEdge.x, giEdge.y);
+          // a shop, in metres from the middle and the foot of its glass: a low table (higher where the glass is so high that it begins at the floor) with boxes, bottles and stacks of 15 to 45 cm, a sheet of paper on some panes,
+          // and a few lamps under the ceiling; where a thing is narrower than a pixel, the mean of them
+          vec3 giDx = dFdx(vViewPosition), giDy = dFdy(vViewPosition), giUpward = viewMatrix[1].xyz;
+          vec2 giRise = vec2(dot(giDx, giUpward), dot(giDy, giUpward)), giAlong = vec2(length(giDx - giRise.x * giUpward), length(giDy - giRise.y * giUpward));
+          float giGoods = 0.0, giSign = 0.0, giLamps = 0.0; vec3 giHue = vec3(0.0);
+          vec2 giMetres = vec2(length(giAlong) / max(length(vec2(dFdx(vGi.x), dFdy(vGi.x))), 1e-6), length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6));
+          if (vGiGlow.a > 0.5) {
+            giMetres = clamp(giMetres, 0.5, 9.0); vec2 giP = vGi.xy * giMetres, giPx = giW * giMetres;
+            float giCell = giP.x / 0.3 + 31.0 * vGiTone.r, giPane = floor(giCell / 4.0), giFar = clamp(giPx.x / 0.15 - 0.5, 0.0, 1.0);
+            float giAny = fract(giPane * 0.618 + vGiTone.g), giOne = mix(fract(floor(giCell) * 0.755 + vGiTone.b), 0.5, giFar), giTwo = fract(giOne * 13.7), giAside = mix(abs(fract(giCell) - 0.5) * 0.3, 0.07, giFar);
+            float giUpon = giP.y - (0.3 + 0.4 * vGiTone.b + (giMetres.y > 2.7 ? 0.2 : 0.0)); if (giAny > 0.7 && giUpon > 0.56) { giUpon -= 0.6; giOne = fract(giOne + 0.37); giTwo = fract(giOne * 13.7); } // some have a shelf over the table
+            float giTall = giOne > 0.72 ? 0.3 : 0.15 + 0.3 * giTwo;
+            float giWide = giOne > 0.72 ? (giUpon > 0.2 ? 0.014 : 0.04) : giOne < 0.17 ? -1.0 : 0.06 + 0.085 * fract(giOne * 5.3); // a bottle, a gap, a box
+            float giLaid = giOne > 0.5 && giOne < 0.72 ? 1.0 - 0.6 * (1.0 - giFar) * giBar(0.008 - abs(fract(giUpon / 0.09) - 0.5) * 0.09, giPx.y) : 1.0; // a stack
+            giGoods = step(0.5, giAny) * max(giBar(giWide - giAside, giPx.x) * giBar(giTall - giUpon, giPx.y) * giBar(giUpon, giPx.y) * giLaid, giBar(0.02 - abs(giUpon + 0.02), giPx.y));
+            giSign = step(0.8, fract(giAny * 7.3)) * giBar(0.15 - abs(fract(giCell / 4.0) - 0.5) * 1.2, giPx.x) * giBar(0.21 - abs(giP.y - 1.25), giPx.y);
+            giLamps = giBar(0.035 - abs(giP.y - giMetres.y + 0.4), giPx.y) * giBar(0.05 - abs(fract(giCell / 4.0 + 0.5) - 0.5) * 1.2, giPx.x) * smoothstep(0.02, 0.03, vGiGlow.g);
+            giHue = giUpon < 0.0 ? vec3(0.2, 0.14, 0.09) : giTwo < 0.4 ? vec3(0.12, 0.1, 0.085) * (0.6 + 2.5 * giTwo) : giTwo < 0.55 ? vec3(0.32, 0.06, 0.045) : giTwo < 0.7 ? vec3(0.06, 0.12, 0.22) : giTwo < 0.83 ? vec3(0.36, 0.26, 0.11) : vec3(0.5, 0.48, 0.43);
+          }`;
+  // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
+  // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
+  const PANE_MIRROR = (road, roof) => THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
+          vec3 giR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+          radiance += textureCubeUV(envMap, envMapRotation * giR, material.roughness).rgb * envMapIntensity;
+          if (!giIn) {
+            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giSw = min(fwidth(giS), 0.5) + 1e-4, giRw = fwidth(giR.y) + 0.004, giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = mix(fract(giC * 0.618), fract(giC * 0.618 + 0.618), giBar(fract(giS) - 1.0 + 0.5 * giSw, giSw)), giTop = (${roof} + 0.25 * giT - vGiTone.w) * 1.6 * saturate(dot(geometryNormal, geometryViewDir)); // along the street the fronts are far away and low
+            radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(vec3(${road}), vec3(1.15, 1.0, 0.82) * (0.7 + 0.8 * giT), giBar(giR.y + 0.01, giRw)), radiance * MIRROR, giBar(giR.y - giTop, giRw));
+          }`);
   function glassInterior(m, vol = 0) {
-    const town = m.name === 'window';
+    const town = m.name === 'window' || m.name === 'opening';
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
       sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm; attribute vec4 room; varying vec3 vRoom;')
+        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
+        // no two panes hang quite alike, and old glass is not flat: each mirrors its own piece of the sky
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          if (room.w < 0.999) objectNormal = normalize(objectNormal + 0.03 * (fract(room.y * vec3(91.7, 57.3, 33.1)) - 0.5) + vec3(-objectNormal.z * (room.w - 0.5), room.z - 0.5, objectNormal.x * (room.w - 0.5)) * 0.03);`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
             mat4 giM = modelMatrix * instanceMatrix;
           #else
             mat4 giM = modelMatrix;
-          #endif
-          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);
-          vRoom = room.xyz; // window-math.js roomLights; an instanced pane has none: the dice of its place
-          if (room.w > 0.5) { vec3 at = floor(giM[3].xyz + 0.5); vRoom = vec3(fract(sin(dot(at, vec3(12.9898, 78.233, 37.719))) * 43758.5453), fract(sin(dot(at, vec3(39.346, 11.135, 83.155))) * 24634.6345), 0.7); }`);
+          #endif${vol ? `
+          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);` : ''}${PANE_ROOM(town)}`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vGiPos; varying vec3 vGiNrm; varying vec3 vRoom; uniform float giCity; uniform float giLit;
+          ${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow;
+          const float MIRROR = 1.5, FACE = 0.13;
           bool giIn = false; float giFres = 0.0;
+          float giBar(float inside, float pixel) { return clamp(inside / pixel + 0.5, 0.0, 1.0); } // an edge as soft as a pixel is wide
           ${vol ? `${GI_GLSL}
           // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
           bool giVol(int v, vec3 p) {
@@ -1615,25 +1666,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           }` : ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           {
-            vec3 Nw = normalize(vGiNrm);
-            if (!gl_FrontFacing) Nw = -Nw;
-            vec3 V = normalize(vGiPos - cameraPosition);
-            ${vol ? 'giIn = abs(Nw.y) < 0.5 && giInside(vGiPos);' : ''}
-            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
-            if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
-              // everything here lies in the pane itself, so nothing shifts behind the glass as the camera moves. By day
-              // calm, dark glass; after dark (giCity) each room's light is on or off (giLit: the share that is on), from
-              // warm to white and weak to strong by the room, brighter toward the ceiling
-              vec3 lamp = mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.92, 0.78), fract(vRoom.y * 5.0)) * (0.3 + 0.7 * vRoom.y) * (0.5 + 0.5 * vRoom.z);
-              vec3 col = mix(vec3(0.02), vRoom.x < giLit ? ${WINDOW_LIT.toFixed(2)} * lamp : vec3(0.012, 0.013, 0.016), giCity);
-              float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0);
-              totalEmissiveRadiance += col * (1.0 - fres);
-              // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
-              // black holes: they get more of the sheen.
-              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);${town ? PANE_STREET : ''}
-              totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
+            ${vol ? 'giIn = abs(normalize(vGiNrm).y) < 0.5 && giInside(vGiPos);' : ''}
+            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(normalize(vGiPos - cameraPosition), normalize(vGiNrm))), 0.0, 1.0), 5.0);' : ''}
+            ${town ? `if (vGiGlow.a > 1.5) {${PANE_OPENING}
+            } else ` : ''}if (!giIn) {${PANE_LOOK}
+              diffuseColor.rgb = mix(mix(mix(vec3(0.024, 0.027, 0.031), giHue, giGoods), vec3(0.72, 0.7, 0.64), giSign), vGiTone.rgb, giCover);
+              totalEmissiveRadiance += vGiGlow.rgb * mix((1.0 - 0.9 * giGoods) * (1.0 - 0.4 * giSign), 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps;
+              metalnessFactor = 0.0;
             }
-          }`);
+          }`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n          if (!giIn) material.specularColor = vec3(FACE); // two sheets of glass, each with two faces' + (town ? '\n          if (vGiGlow.a > 1.5) { material.specularColor = vec3(0.0); material.specularF90 = 0.0; }' : ''))
+        .replace('#include <lights_fragment_maps>', PANE_MIRROR(...(town ? ['0.3', '0.3'] : ['0.9', '0.1'])) /* the campus: pale walks and lawns, and trees far off */);
       // real glass: mostly see-through face on, mostly reflection at grazing angles
       // vol 3: dark glazing, looked through but still dark
       if (vol >= 2) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
@@ -1885,17 +1928,42 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     g.setAttribute('roof', new THREE.BufferAttribute(at, 3));
   }
+  /** Give each flat roof of a town its age, and the way of its sheets in the fourth number of its points' colours, which nothing else reads. */
+  function layFlat(o) {
+    const c = o.geometry.attributes.color, { at, index } = pointsOf(o); if (!index) return;
+    const { way, seed } = flatRoofs(worldOf(at), index);
+    way.forEach((w, i) => { if (w < 255) { const [r, g, b, gravel] = roofAge(c.getX(i), c.getY(i), c.getZ(i), seed[i]); c.setXYZW(i, r, g, b, (gravel ? GRAVEL : w) / 255); } });
+  }
   /**
    * Prepare one loaded tile: material fixes, textures, culling registration, lamps. `level`: the root is a lighter level of a square
    * (viewer/levels.js) or of the land (viewer/land-levels.js) and stands far off: its panes are not looked through, for no rooms stand behind them, and the lamps' places come from the tiles.
    */
   function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
+    wear(root, level); const panes = panesOf(root); layRooms(panes, roomLightsOf(panes.map(g => ({ xyz: worldOf(g.at), index: g.index, open: g.open }))));
+    enlist(root, level); addLamps(root, lampsIn(root, !level));
+  }
+  /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
+  async function decorateApart(root, turn) {
+    await roundApart(root);
+    await turn(() => wear(root, 0));
+    const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open }) => ({ at, index, open })) }) : [];
+    const lit = await turn(() => { layRooms(panes, lights); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
+    const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : []; foundLamps.set(root, [lit, own]); // they shine when the root stands (visit)
+  }
+  /** The normals of the round shrubs of `root`, counted beside the page. */
+  async function roundApart(root) {
+    const round = new Set(); root.traverse(o => { if (o.isMesh && !o.geometry.userData.round && [].concat(o.material).some(m => shrubPart(m?.name || '') === 'body')) round.add(o.geometry); });
+    if (round.size) { const normals = await aside('round', { bodies: [...round].map(g => flatOf(g, at => at)) }); [...round].forEach((g, i) => layRound(g, normals[i])); }
+  }
+  /** The materials of a root, each as its category asks. */
+  function wear(root, level) {
     if (!level) flags.dress(root);
     fixMaterials(root);
     liftSportSurfaces(root); // before texturing: a cloned material does not keep its shader hook
     root.traverse(o => {
       if (!o.isMesh) return;
+      if (/^BF_roof_./.test(o.name) && o.geometry.attributes.color?.itemSize === 4) layFlat(o);
       const lamp = LAMP_RE.test(o.name) || LAMP_RE.test(o.parent?.name || '');
       for (const m of [].concat(o.material)) {
         if (!m) continue;
@@ -1915,7 +1983,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           m.transparent = false; m.opacity = 1; m.depthWrite = true; glassInterior(m);
         } else if (cat === 'water') {
           water.dress(m); water.add(root, o);
-        } else if (cat && CATS[cat]) {
+        } else if (surfaceOf(m.name, cat, m.userData.surface)) {
           // lawn/terrain colours averaged from aerial-draped materials come out grey: give them a lawn tone
           // Every untextured lawn (aerial-draped ground, lawn copies, scripted lawns) is one lawn: the sources' own
           // tones ran from lightness 0.18 to 0.33, and each one's edge showed as a straight line where two met (#227, #228)
@@ -1937,18 +2005,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
-    const panes = new Map(); // by geometry: the glass that asks window-math.js for the light behind it, all of the tile together
+  }
+  /** The glass of a tile that asks window-math.js for the light behind it, each geometry once, all of the tile together; its roofs get their slopes on the way. */
+  function panesOf(root) {
+    const panes = new Map();
     root.traverse(o => {
       if (!o.isMesh) return;
       if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
-      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, open: o.material.name === 'opening', ...pointsOf(o) });
     });
-    const lights = roomLightsOf([...panes.values()]);
-    [...panes.keys()].forEach((g, i) => g.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true)));
-    register(root);
-    if (!level) { decorated.add(root); claim(root); }
-    addLamps(root, !level);
+    return [...panes.values()];
   }
+  function layRooms(panes, lights) { panes.forEach(({ geometry }, i) => geometry.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true))); }
+  function enlist(root, level) { register(root); if (!level) { decorated.add(root); claim(root); } }
   /** Forget a tile that was dropped from memory. */
   function forget(root) {
     const stays = it => { if (it.root === root && it.on) throwsNow(it); return it.root !== root; };
@@ -1956,7 +2025,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    setWalker,
+    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
@@ -1988,7 +2058,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     mapChanged(swap = false) { mapDirty = true; came = Math.max(came, swap ? 1 : 2); },
     /** Another level of the ground round the campus is drawn (viewer/land-levels.js): of its shadow a little changes, and of the height map less than the map can tell. */
     landSwapped() { came = Math.max(came, 1); },
-    throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
+    sharpen, throughWeather, beacons, signals, // beacons: the red lamps of a tall tower (viewer/beacons.js); signals: traffic lights (viewer/signals.js)
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

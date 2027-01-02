@@ -37,7 +37,7 @@ export function createRide(app) {
   /** The train that a visitor can board: beside the walker on the platform, or the one that stands at the station the wide view looks at (Watch). */
   function standing() {
     if (app.state.mode !== 'orbit') return beside(() => app.trains.now, carsOf);
-    return !app.trains || app.away || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position);
+    return !app.trains || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position, app.trains.stations);
   }
   let places = null, of = null, told = { stop: null, at: 0 };
   /** The walker stands on a platform, no train does: say when the next one comes, looked up again after 5 s. */
@@ -66,7 +66,7 @@ export function createRide(app) {
   async function board() {
     const t = riding || app.away ? null : standing();
     if (!t) return;
-    await trip(() => app.toBloomfield({ arrive: true, shots: SCENES[t.at] })); // the visitor is back here if the town does not load
+    await trip(() => app.toBloomfield({ shots: SCENES[t.at] })); // the visitor is back here if the town does not load
   }
 
   /** From Bloomfield to a stop of STOPS. */

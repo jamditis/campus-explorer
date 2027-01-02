@@ -6,7 +6,9 @@ import { GRID, HALF, beamOf, beams, byCell, cellAt, closeJoints, cutAt, dressed,
   normal, parted, piecesOf, rodOf, single, staysWhole, strips, thinRods, together } from '../tools/web-export/level_geom.mjs';
 import { SURFACE } from '../viewer/weather-math.js';
 import { TONE as WATER } from '../viewer/water-math.js';
-import { KINDS, LAWN, WARM, joinKinds, lookOf, sheetTone, vertexColour } from '../tools/web-export/level_look.mjs';
+import { LAWN_TONE } from '../viewer/farview-math.js';
+import { TENDER } from '../viewer/winter-props.js';
+import { KINDS, joinKinds, lookOf, sheetTone, vertexColour } from '../tools/web-export/level_look.mjs';
 import { closes, faced, forward, glassIn, isPanel, paneMesh, panesAt, panesOf, widened } from '../tools/web-export/level_panes.mjs';
 import { beds, bent, dome, extentOf, grown, lumps, planted, reachOf, seenTone } from '../tools/web-export/level_plants.mjs';
 import { lostEnds, lostRims, shareFar, skinMarks, skins, soup, spread, treeOf } from '../tools/web-export/level_check.mjs';
@@ -192,19 +194,18 @@ test('new normals: an edge of a box stays sharp, a bent sheet is smooth', () => 
 test('every kind has a real material name that the viewer puts into that kind, and `drawn` is what it makes of its base colour', () => {
   for (const [kind, { name, cat, base = [1, 1, 1], drawn, blend = false }] of Object.entries(KINDS)) {
     const look = lookOf({ name, cat, color: base, blend: blend || cat === 'glass' });
-    assert.equal(look.kind, kind, name); assert.ok(near(look.drawn, drawn), `${kind}: ${look.drawn} ${drawn}`);
+    assert.equal(look.kind, kind === 'tender' ? 'plant' : kind, name); assert.ok(near(look.drawn, drawn), `${kind}: ${look.drawn} ${drawn}`);
   }
 });
 
-test('the colours that look.js gives lawns, water, panes and paving are the ones repeated for the levels', () => {
-  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), numbers = re => re.exec(look)[1].split(',').map(Number);
-  const lawn = new THREE.Color().setHSL(...numbers(/const LAWN = new THREE\.Color\(\)\.setHSL\(([^)]*)\)/));
-  assert.ok(near(LAWN, lawn.toArray(), 1e-3), lawn.toArray().join());
+test('the colours that look.js gives lawns, water and panes are the ones repeated for the levels', () => {
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  assert.ok(look.includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
   assert.ok(near(lookOf({ name: 'SW_water_base', cat: 'water' }).drawn, WATER));
   const [, pane, share] = /m\.color\.lerp\(new THREE\.Color\('(#\w+)'\), ([\d.]+)\)/.exec(look), color = [0.2, 0.3, 0.4];
   const glass = new THREE.Color(...color).lerp(new THREE.Color(pane), +share);
   assert.ok(near(lookOf({ name: 'SW_glass_window', cat: 'glass', color }).drawn, glass.toArray(), 1e-3));
-  for (const k of ['brick', 'concrete', 'pavers']) assert.deepEqual(WARM[k], numbers(new RegExp(`const WARM = \\{.*?\\b${k}: \\[([^\\]]*)\\]`)), k);
+  const way = lookOf({ name: 'opening', cat: 'glass', color }); assert.equal(way.kind, 'other', 'the way into a garage is no window, which would be lit at night'); assert.ok(near(way.drawn, color));
 });
 
 test('the tone of a surface is counted once: the kind\'s own colour times the vertex colour is the colour of the full tile', () => {
@@ -262,6 +263,11 @@ test('a large paving stays one, whatever little roads and pavers come to it, and
   assert.deepEqual(at({ lot: 3, asphalt: 135, concrete: 1800, plaster: 5000 }, 2), { lot: 'concrete', asphalt: 'concrete', concrete: 'concrete', plaster: 'plaster' });
   assert.deepEqual(at({ concrete: 100, pavers: 5000, plaster: 900 }, 2), { concrete: 'concrete', pavers: 'concrete', plaster: 'plaster' });
   assert.deepEqual(at({ asphalt: 816, lot: 5, mulch: 9, concrete: 7136 }, 3), { asphalt: 'concrete', lot: 'concrete', mulch: 'plaster', concrete: 'concrete' });
+});
+
+test('plants that go in winter stay a kind of their own at every level, and the viewer knows it by its name', () => {
+  for (const level of [1, 2, 3]) assert.equal(joinKinds(new Map([['plaster', 900], ['plant', 30], ['tender', 2]]), level).get('tender'), 'tender');
+  assert.match(KINDS.tender.name, TENDER); assert.doesNotMatch(KINDS.plant.name, TENDER);
 });
 
 test('mulch and gravel hold as much snow in another kind\'s place as they did', () => {

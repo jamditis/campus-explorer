@@ -208,7 +208,7 @@ export function tileAt(tiles, x, z) {
 /**
  * Where the campus and its streets end toward the highway, viewer metres (x east, z south). US 46 is modelled on past this,
  * to the edge of the near land, so that no road ends in sight. Tiles out there stream in like any other, but they are not
- * part of the campus that the overview, the minimap and the flight limit are measured round.
+ * part of the campus that the overview and the flight limit are measured round.
  */
 export const FRAME = { x1: 1120, z0: -1600 };
 export const inFrame = t => hasCentre(t) && t.center[0] < FRAME.x1 && t.center[1] > FRAME.z0;

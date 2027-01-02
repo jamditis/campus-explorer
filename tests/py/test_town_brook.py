@@ -84,6 +84,21 @@ class Brook(unittest.TestCase):
                     self.assertGreater(n[1] * (1 if 50 < p[1] < 70 or p[1] < 30 else -1), 0)
         self.assertEqual(walls, 8)
 
+    def test_a_footbridge_reaches_from_wall_to_wall_and_has_two_rails(self):
+        m, runs = Mesh(500.0), self.runs()
+        water = brook.footprint(runs)
+        x, y = water.geoms[0].centroid.coords[0]
+        brook.footbridge(m, Flat(), runs, [x - 20, y, x + 20, y])
+        line = LineString([(x - 20, y), (x + 20, y)]).intersection(water)
+        for (mat, *_), (pos, _, _) in m.parts.items():
+            if mat == brook.PLANKS:
+                self.assertLess(min(p[0] for p in pos), line.bounds[0] - brook.COPING)
+                self.assertGreater(max(p[0] for p in pos), line.bounds[2] + brook.COPING)
+                self.assertAlmostEqual(max(p[2] for p in pos), 40 + brook.RIM + 0.04)
+            else:
+                self.assertEqual(mat, brook.RAIL)
+                self.assertEqual({p[1] > y for p in pos}, {False, True})
+
     def test_a_pool_that_is_not_convex_is_filled_once(self):
         m = Mesh(500.0)
         brook.basin(m, Flat(), [(0, 0), (10, 0), (10, 4), (4, 4), (4, 10), (0, 10)])

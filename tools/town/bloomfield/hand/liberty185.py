@@ -91,7 +91,7 @@ def build(m, p):
     building(m, p.z)
     f = frame(m)
     clear(p, footprint().buffer(0.4))
-    garden.hedge(m, f.at(-1.0, -2.3), f.at(12.0, -2.3), p.z, 1.3, 2.4)  # conifers to the east
+    garden.hedge(m, f.at(-1.0, -5.0), f.at(12.0, -5.0), p.z, 1.3, 2.4)  # conifers to the east
     for n in (1.0, 3.0, 4.6, 7.8, 9.8, 11.6):
         spot = f.at(-0.6, n)
         garden.bush(m, spot, p.z(*spot), 0.55, 0.75)

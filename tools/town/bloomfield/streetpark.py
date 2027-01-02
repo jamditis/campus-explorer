@@ -2,8 +2,8 @@
 its ground with the bands of small pavers, State Street's stone setts beside it, the round bed
 with the iron fountain, the brick beds, three flagpoles, two signs, the bus shelter, trees and
 furniture; the terrace wall, the brick foot and the skylight of the grill across the street and the
-planted slope south of it. And the tall sign of the shops at the six corners (the walls and
-beds there: sixcorners.py).
+planted slope south of it. And the tall sign of the shops at Six Points (the walls and
+beds there: sixpoints.py).
 
 Seen in the street, October 2026; places in the park are read from the state's aerial of 2020,
 within a metre. The sign of the shops is from street-level photographs of 2018
@@ -366,7 +366,7 @@ def board(m, p, at, face, wide, foot, top, mats):
 
 
 def signs(m, p):
-    """The tall sign of the shops at the six corners: a dark head with a round top, white panels
+    """The tall sign of the shops at Six Points: a dark head with a round top, white panels
     between two black posts. UNVERIFIED: its back, whose small
     names are left out, and their order."""
     inks = {c: ("plaster", "sign_" + c[1:], c) for r in ROWS for _, c in r if c}
@@ -408,14 +408,13 @@ def grill(m, p):
     n = math.dist(a, b)
     u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
     at = lambda s, t: (a[0] + u[0] * s + u[1] * t, a[1] + u[1] * s - u[0] * t)  # noqa: E731
-    for s0, s1 in ((1.0, 8.9), (11.1, 18.4)):  # open before the door
+    for s0, s1 in ((1.0, 9.6), (9.8, 18.4)):
         c = at((s0 + s1) / 2, 1.5)
         z = p.z(*c)
         m.box(c, u, ((s1 - s0) / 2, 0.12), z - 0.3, z + 0.75, BRICK)
         m.box(c, u, ((s1 - s0) / 2 + 0.04, 0.17), z + 0.75, z + 0.83, COPING, True)
     w = Face(m, a, b, {"foot": BRICK})
-    for s0, s1 in ((0.95, 0.445 * n), (0.555 * n, n - 0.95)):
-        w.slab(s0, s1, 39.7, 40.85, 0.06, "foot")
+    w.slab(0.95, n - 0.95, 39.7, 40.85, 0.06, "foot")
     c, v, z = (-104.0, -113.4), (0.8, 0.6), 43.75
     side = (-v[1], v[0])
     low, high = ([(c[0] + v[0] * s + side[0] * t, c[1] + v[1] * s + side[1] * t) for s in (-5, 5)]

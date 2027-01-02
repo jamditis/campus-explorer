@@ -126,7 +126,7 @@ def board(h):
     z, mid, half = h.low + q["z"] + 0.42, a + 0.42 * (b - a), 2.35
     w.slab(mid - half, mid + half, z, z + 0.78, 0.72, "ink", back=0.5)
     w.flat(mid - half + 0.06, mid + half - 0.06, z + 0.06, z + 0.72, "white", 0.73)
-    write(w, "ARGONNE CLEANERS", 0.38, mid, z + 0.2, "ink", 0.75, 0.84)
+    write(w, "ARGONNE CLEANERS", 0.33, mid, z + 0.23, "ink", 0.75, 0.8)
     c, d = p.side(h.side_named("right"))
     black = looks.paint("#25272a")
     v = Wall(h.m, h.xy(*c), h.xy(*d), {"black": black,

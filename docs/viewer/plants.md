@@ -75,6 +75,8 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   from a view that is opened wider to all sides (`EDGE`), more the way the camera turns, by what it turns in a quarter of a second (`widen`), and some metres round that (`spareOf`). The moment a picture could show
   something else, and before it is drawn, comes the next pick (`holds`): no tree or plant is missing at the edge, however fast the camera turns or goes sideways. Else a pick comes at most every 250 ms, once the eye has gone a metre. A pick
   sends only the sets of meshes that hold other trees than before. The shadows have meshes of their own (`cast` in `viewer/growntrees.js`), the same shapes with the places of all trees in the shadow map's box.
+- **On High** the scene is drawn with four samples a pixel (`buildComposer`, `look.js`), as the canvas of Low and Medium is: with one sample wires
+  broke into dashes and crowns without leaves into dots.
 - **On High** the occlusion pass (`buildComposer`, `look.js`) draws every mesh with a material of its own, which knows nothing of
   how a leaf or a card is cut out. So it holds the trunks and thick limbs, not the crowns and cards, and its occlusion is laid
   only where the picture shows the very surface it was reckoned of: a crown before a wall does not show the wall's.
@@ -117,6 +119,10 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   has a lit and a shaded side and dark hollows on every quality level. Leaves lie more level than the crown's own shape; the sun
   and the sky light a leaf from above, and from below one sees the clearer green that comes through. The leaves cast the
   shadow of slightly smaller cards, so that light finds its way in. Needles stand every way, have no lit face and do not fall.
+  A leaf also hands some of the sun on to the next one, so the inside of a crown is dim and not black (`GLOW`, `viewer/treecards.js`, the same for a mesh and a card): a share of the
+  sun that grows with how open the crown is there and is largest for an eye that looks toward the sun. The shadow map has no part in it. On its way the light takes on more of the leaf's own
+  colour (`treeHue`), so red leaves stay red. Where a crown is closed, `SHADE` of the sky's light still reaches a leaf, and a quarter of it a limb. UNVERIFIED, by eye at 10 AM in June, where from under the trees the crowns
+  were nearly black. The numbers of light under "In a wood" and "Colour" below were measured before this.
 - **In a wood.** What stands beside a crown takes the light from its sides. `crowdBook` (`viewer/trees-math.js`) keeps for each tree how much of the
   horizon the crowns round it hide, 0 for one alone, 1 in a closed wood; a tile that comes or goes changes it for its own trees and those beside
   them. `treeAmong` (`viewer/treecards.js` `AMONG`) makes shade of it, the same for leaves, wood and cards: none in the top 20 % of a tree, most of it
@@ -177,8 +183,9 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
 - **The season.** The trees follow the day that the Explorer shows: bare in December, young leaves in April, green in summer, colours in October. `viewer/season-math.js` knows, for a day
   and a species, the share of the leaves that is down and the colour of the rest. `followSeason` (`viewer/scenery.js`) gives the day to `trees.setSeason`, which dresses each tree, near and far, and hands the woods
   to `look.setWoods` in the same frame. The land beyond has no trees to dress: `woodsOn` gives ten sorts of crown (nine shed, one keeps its needles) and their mean, and the crowns that are painted on the far ground, the rows of trees before New York and the far crowns of the model take their sort by a hash of the place (`wxCrown`, `viewer/weather-glsl.js`), the mean where a pixel holds many. They are bare by the season or by the snow, whichever took more. A wood that is open shades its trees less (`open`), and its floor is brown with leaves (`LITTER`).
-  Bare wood with no snow about it is darker and browner than beside snow (`BARE`, `viewer/treecards-math.js`). Lawns, beds and shrubs stay as they are: the shrubs of the tiles carry no species, so which of them shed is not known.
-  "Sun and weather" > "Trees" has the choice: by the date, or summer. It is kept on the device (`campus-trees`), a link holds it only for summer trees (`s=1`), and `?season=0` or `?season=1` goes over both. The day and the trees of a link are set before the campus loads (`applyDay`, `viewer/ui.js`), so its first view has them. The default light of `?live=0` is a day in September: green.
+  Bare wood with no snow about it is darker and browner than beside snow (`BARE`, `viewer/treecards-math.js`). Shrubs stay as they are (for the beds see *Beds in winter* below): the shrubs of the tiles carry no species, so which of them shed is not known.
+  The lawns and the open land turn olive over the five weeks to December 22 and green again over the five weeks from March 13: `lawnOn` gives the factor on their colour (`winter` of the grass, `viewer/surfaces.js`), and the land shader takes it as far as the ground is green (`wrWinter`, `viewer/wear-math.js`), so streets, water, built land and straw keep their colour. Patches some metres wide stay lusher or go to straw. Where trees and walls shade a lawn is not known to the shader. It costs no texture read.
+  There is no setting for the trees: the season in the bar for sun and weather sets the date (`viewer/sky-bar.js`). A link with `s=1` and `?season=0` give summer trees on any day, until the visitor presses Now or picks a season or a date; `?season=0` or `?season=1` goes over the link. The day and the trees of a link are set before the campus loads (`applyDay`, `viewer/ui.js`), so its first view has them. The default light of `?live=0` is a day in September: green.
   Dated photographs of the campus set the frame (October 2020 and 2024, December 2020, April 2023); the days of each kind, the sorts of the woods and all tones: UNVERIFIED.
 - **Cost.** Triangles / draw calls of the trees alone (Medium, 1000 x 600, the picture | the shadow map). Lite: the
   quad .02 M / 7 | .02 M / 7; before Morehead Hall .08 M / 13 | .08 M / 13; the Alumni Green .04 M / 11 | .04 M / 11; the campus from the air .01 M / 1 | .01 M / 1. The full profile:
@@ -198,3 +205,6 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   1 m radius changes farther off, in proportion. Past 1,000 times its radius, where a plant is about a pixel, it is
   not drawn. The lighter versions are made from the tile's own mesh in idle time, once per mesh, without a download;
   until then every plant in view draws whole.
+- **Beds in winter.** From November 10 to May 9 no blossom is drawn, nor the leaves of bedding plants, celosias and broad-leaved perennials (`TENDER`, `viewer/winter-props.js`, by the
+  names of their materials; `dateBeds`, `viewer/scenery.js`). Shrubs, conifers, hedges and dry grasses stay.
+  The detail levels of a square draw these plants as a kind of their own (`tender`, `tools/web-export/level_look.mjs`), which goes on the same days; a shrub in bloom keeps the mixed tone of leaves and petals there. UNVERIFIED: what the campus does with its beds in winter.

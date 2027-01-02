@@ -2,6 +2,7 @@
 // the ground's memory of rain and snow, the falling and the storm. Pure: no three, no clock, no random of its own.
 
 import { domeShape } from './sky-math.js';
+import { SURFACES } from './surfaces.js';
 
 export const NAMES = ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'snow', 'fog'];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -139,8 +140,6 @@ export const hazeUnder = (clear, sheets, cover) => clear.map((c, j) => c.map((v,
 /** How blue the far haze is under the `cover` that is drawn, 1 as on a clear day: under cloud the light in the air is grey, and drops and flakes scatter every
  *  colour alike, so a ridge in rain is grey (haze-math.js HAZE_RGB). */
 export const hazeBlue = (s, cover = s.cover) => (1 - smooth(STATES.cloudy.near, STATES.rain.near, s.near)) * (1 - 0.65 * cover);
-/** The share of a clear afternoon's sky light that the sky of now does not give: 0 on such a day, 1 after dark (the small map is drawn as on a clear day). */
-export const skyMissing = (s, el) => clamp(1 - Math.min(1, daylight(el)) * lerp(1, (s.zg + s.hg) / 2.4, s.cover), 0, 1);
 
 // ---- the layer ----
 export const FOG_Y = 95, FOG_H = 45, MIST = { d: 0.0035, y: 85, h: 14 };
@@ -199,12 +198,11 @@ export const closedSheet = s => s.cover > 0.98 && s.tex < 0.5;
 // Clouds are slow: from one draw to the next a loose one (4 a second) changes a pixel at its edge by 3 to 5 of 255, and a
 // closed `sheet` in a whole second by 1 or 2, about the grain on it. More draws would show the same. The film keeps its own, and
 // so does a night view of New York, whose red lights pulse with the frames that are drawn (`pulses`): with few they would jump.
-export function drawRate({ falls, clouds, sheet = false, pulses = false, ground, still, lite, reduced, battery, owner }) {
-  if (reduced || battery) return ground ? 2 : 0;
-  const long = lite ? 45 : 120, awake = still < long || owner === 'film' || owner === 'tour';
-  if (falls && awake) return lite ? 15 : 30;
-  if (clouds && awake && (owner === 'film' || pulses)) return lite ? 4 : 8;
-  if (clouds && awake) return !sheet ? 4 : ground ? 2 : 1;
+export function drawRate({ falls, clouds, sheet = false, pulses = false, ground, rests, lite, owner }) {
+  if (rests) return ground ? 2 : 0;
+  if (falls) return lite ? 15 : 30;
+  if (clouds && (owner === 'film' || pulses)) return lite ? 4 : 8;
+  if (clouds) return !sheet ? 4 : ground ? 2 : 1;
   return ground ? 2 : 0; // drying and melting go on until they are done
 }
 
@@ -250,14 +248,11 @@ export function storm(seed = 1, from = 5) {
 /** The rainbow's strength: a low sun, wet air and ground, and no rain falling on the eye any more. */
 export const bowOf = (s, air, el) => smooth(0.3, 0.9, s.sun) * smooth(0.15, 0.6, air) * smooth(0.5, 4, el) * (1 - smooth(34, 40, el)) * (1 - smooth(0, 0.4, s.rain + s.snow));
 
-// ---- ground by texture category: colour when wet, roughness when wet, puddle threshold (2: none), snow it holds
-// (over 1: soft ground, where the snow drifts over the low steps too) ----
+// ---- ground by kind of surface: colour when wet, roughness when wet, puddle threshold (2: none), snow it holds ----
+/** The `weather` of each row of surfaces.js, and that of what has no row there. */
 export const SURFACE = {
-  '': [0.80, 0.50, 2, 0.85],
-  asphalt: [0.45, 0.22, 0.660, 0.30], concrete: [0.52, 0.27, 0.704, 0.45], pavers: [0.55, 0.24, 0.680, 0.45], rooftile: [0.70, 0.45, 2, 1],
-  grass: [0.85, 0.75, 2, 1.2], turf: [0.85, 0.70, 2, 1.2], mulch: [0.60, 0.70, 2, 0.85], gravel: [0.65, 0.60, 2, 0.85], stone: [0.65, 0.30, 2, 0.70], rubble: [0.65, 0.50, 2, 0.80],
-  brick: [0.70, 0.60, 2, 0.85], plaster: [0.85, 0.70, 2, 0.85], ribbed: [0.80, 0.60, 2, 0.85], siding: [0.80, 0.50, 2, 0.85], shingle: [0.60, 0.60, 2, 1], metal: [1, 0.45, 2, 0.60], wood: [0.65, 0.45, 2, 0.70],
-  bark: [0.60, 0.70, 2, 0.55], water: [1, 1, 2, 0], leaf: [1, 0.70, 2, 0.5], crown: [1, 0.90, 2, 0.35], needle: [1, 0.70, 2, 0.8],
+  '': [0.80, 0.50, 2, 0.85], water: [1, 1, 2, 0], leaf: [1, 0.70, 2, 0.5], crown: [1, 0.90, 2, 0.35], needle: [1, 0.70, 2, 0.8],
+  ...Object.fromEntries(Object.values(SURFACES).map(({ kind, weather }) => [kind, weather])),
 };
 /** How much of the snow on its boughs an evergreen shows, by how high the eye is over it (-1 right below, 1 right above): it lies on them, so from below one sees their dark side. UNVERIFIED, by eye. */
 export const BOUGH = [0.5, -0.95, -0.15];

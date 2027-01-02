@@ -42,6 +42,18 @@ def lattice(m, z0, z):
                 m.poly([w.at(x, y, 0.02) for x, y in q], LATTICE)
 
 
+def seams(m, left, right, e):
+    """The raised seams of one roof face between two hips, each (its foot, its top)."""
+    for j in range(6):
+        t = j / 6
+        a, b = ([x + (y - x) * t for x, y in zip(left[n], right[n], strict=True)] for n in (0, 1))
+        for out in (1, -1):
+            way = [(right[0][n] - left[0][n]) * 0.012 * out for n in (0, 1)]
+            line = [(a[0] + way[0], a[1] + way[1], e + 0.12), (b[0], b[1], e + 1.75),
+                    (b[0], b[1], e + 1.79), (a[0], a[1], e + 0.17)]  # fmt: skip
+            m.poly(line if out > 0 else line[::-1], ROOF)
+
+
 def build(m, p):
     z0 = p.z(*C)
     z = z0 + 0.5
@@ -95,5 +107,11 @@ def build(m, p):
     m.poly([(*q, e) for q in ring(C, R + 0.4, 8, k)[::-1]], WHITE)
     turned(m, C, [(R + 0.4, e), (R + 0.4, e + 0.12)], WHITE, 8, k)
     turned(m, C, [(R + 0.42, e + 0.12), (0.3, e + 1.75)], ROOF, 8, k)
+    for c, d in zip(ring(C, R + 0.42, 8, k), ring(C, 0.3, 8, k), strict=True):  # raised seams
+        for q, r in zip(ring(C, R + 0.42, 8, k), ring(C, 0.3, 8, k), strict=True):
+            if 0.1 < math.dist(c, q) < 2.6 and (c[0] - C[0]) * (q[1] - C[1]) > (
+                c[1] - C[1]
+            ) * (q[0] - C[0]):
+                seams(m, (c, d), (q, r), e)
     turned(m, C, [(0.27, e + 1.6), (0.27, e + 2.25), (0.4, e + 2.3)], WHITE, 8, k)
     turned(m, C, [(0.4, e + 2.3), (0.03, e + 2.75), (0, e + 3.0)], ROOF, 8, k)

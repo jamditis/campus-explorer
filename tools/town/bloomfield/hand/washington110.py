@@ -1,7 +1,8 @@
 """110 Washington Street (2023): two buildings of four floors on a garage, each bent round a yard.
 Outline and heights are the laser scan's. The two sides of the southern building to its yard follow
 the photograph (renj.com, renj_110-washington.jpg), whose parapets the scan has in the same places;
-all other sides, and the northern building, repeat that scheme: UNVERIFIED."""
+all other sides, and the northern building, repeat that scheme: UNVERIFIED. The same photograph
+shows black lamp posts in the court; where each of them stands is UNVERIFIED."""
 
 import looks
 from hand.royal import GLASS, Face, footprint_of, volume
@@ -22,7 +23,6 @@ MATS = {
     "frame": looks.paint("#4d5254", "metal"),
     "iron": looks.paint("#2e3133", "metal"),
     "grey": looks.paint("#b6b9b9", "metal"),
-    "dark": looks.paint("#222325"),
     "door": looks.paint("#dadbd8"),
     "glass": GLASS,
 }
@@ -172,6 +172,8 @@ UPPER2 = [(-291.2, -363.4), (-280.9, -393.4), (-281.5, -399.6), (-299.0, -421.6)
           (-296.4, -446.8), (-286.6, -443.6), (-255.3, -403.6), (-254.6, -398.0), (-267.9, -358.6),
           (-271.0, -352.6)]  # fmt: skip
 
+LAMPS = [(-281.5, -470.0), (-290.0, -466.0), (-269.0, -462.0), (-278.0, -487.0)]  # in the court
+
 
 def footprint():
     return footprint_of(BASE, BASE2)
@@ -198,11 +200,11 @@ def build(m, p):
     edges = dict(zip(ring, [*ring[1:], ring[0]], strict=True))
     a, b, c = BASE[6], BASE[7], BASE[8]
     w = Face(m, a, b, LOW, MATS)
-    garage([(3.6, 12.0, -1.0), (13.2, 21.0, -1.0), (22.2, 29.4, -1.0), (30.4, 36.0, -1.0)])(w)
+    garage([(3.6, 12.0, -0.2), (13.2, 21.0, -0.2), (22.2, 29.4, -0.1), (30.4, 36.0, 0.0)])(w)
     w.flat(1.2, 2.3, -0.9, 1.4, "door", 0.03)
     w = Face(m, b, c, LOW, MATS)
     f = w.part(13.6, w.len)
-    garage([(1.2, 9.4, -1.6), (11.0, 17.6, 0.6), (18.8, 26.0, 0.8), (27.2, 34.0, 0.9)])(f)
+    garage([(1.2, 9.4, -0.2), (11.0, 17.6, 0.6), (18.8, 26.0, 0.8), (27.2, 34.0, 0.9)])(f)
     w.flat(0, 4.7, -1.6, 5.0, "brick")
     w.slab(0, 4.7, 4.25, 4.37, 0.05, "stone")
     with m.inferred():
@@ -237,3 +239,7 @@ def build(m, p):
     for r in (BASE, BASE2):
         for t in cdt(Polygon(r)):
             m.poly([(*q, LOW + 4.3) for q in t], FLOOR)
+    props = getattr(p, "props", None)
+    if props:
+        for q in LAMPS:
+            props.put("lamp_walk", *q, 0.0, always=True)

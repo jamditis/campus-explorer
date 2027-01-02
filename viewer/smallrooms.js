@@ -1,17 +1,20 @@
 // The rooms behind the doors of Bloomfield's buildings: each a small model of its own (models/rooms/, tools/town/rooms.py),
 // which comes when a walker is near its door and goes when they have left. Its door stays shut until the room stands
-// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors), and what is marked
-// to move in it (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
+// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors).
+// A place outdoors with things on it, such as a bench (`open`), is one of them without a door and without that light. What is marked
+// to move in a room (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { compileReady } from './compile.js';
 import { doorFrom, leafMove } from './doors-math.js';
 import { fetchBytes, retryWait } from './fetching.js';
+import { createAsker } from './pace.js';
 import { inVolume } from './rooms-math.js';
 import { parseSmallRooms, roomsFor, wayAt } from './smallrooms-math.js';
 
 const BASE = './models/rooms/';
+const MOVE_FPS = 15; // pictures a second for what moves in a room, in a still view
 const STILL = 0.5; // with reduced motion: how far along its way everything stands
 
 /** `place`: the place whose rooms these are (app.away); `json`: viewer/smallrooms.json. */
@@ -28,8 +31,9 @@ export function createSmallRooms(app, place, json) {
     for (const id of [...here.keys()]) if (!want.has(id)) drop(id);
     for (const r of rooms) if (want.has(r.id) && !here.has(r.id) && !(performance.now() < lost.get(r.id)?.at)) bring(r);
   }
-  async function bring(room) {
-    const stop = new AbortController(), entry = { stop }; here.set(room.id, entry);
+  function bring(room) { const entry = { stop: new AbortController() }; here.set(room.id, entry); entry.done = load(room, entry); }
+  async function load(room, entry) {
+    const { stop } = entry;
     let root = null;
     try {
       const bytes = await fetchBytes(`${BASE}${room.file}?v=${room.sha256.slice(0, 12)}`, { signal: stop.signal });
@@ -44,7 +48,13 @@ export function createSmallRooms(app, place, json) {
     }
     lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
     app.scene.add(root); app.world.addGuest(root); light(); move(entry);
-    app.doors.free(room.id, true); app.emit('room', { id: room.id, root }); app.look.invalidateShadows(); app.invalidate();
+    app.doors.free(room.id, true); app.emit('room', { id: room.id, root, card: room.card }); app.look.invalidateShadows(); app.invalidate();
+  }
+  /** Before a visitor is put at `p` by a link or a reload: when that is in a room, the room stands first, or there is no floor for them. */
+  async function wait(p) {
+    const room = app.away === place && rooms.find(r => !r.open && inVolume(r, p.x, p.y, p.z)); if (!room) return;
+    if (!here.has(room.id)) bring(room);
+    await here.get(room.id).done;
   }
   function drop(id) {
     const { stop, root } = here.get(id); here.delete(id); stop.abort();
@@ -57,7 +67,7 @@ export function createSmallRooms(app, place, json) {
     root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
   }
   /** The rooms that stand have an interior's light, beside the campus's own. */
-  function light() { app.look.setInteriors([...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root).map(e => e.room)]); }
+  function light() { app.look.setInteriors([...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root && !e.room.open).map(e => e.room)]); }
 
   function moversOf(root) {
     const out = [];
@@ -67,19 +77,26 @@ export function createSmallRooms(app, place, json) {
     });
     return out;
   }
+  /** Puts the moving parts where they are now. True when one of them has moved. */
   function move({ movers }) {
-    for (const { o, how, way, base, parentInv } of movers) {
-      _m.fromArray(leafMove(how, calm.matches ? STILL : wayAt(t, way)));
+    let moved = false;
+    for (const mover of movers) {
+      const { o, how, way, base, parentInv } = mover, k = calm.matches ? STILL : wayAt(t, way); if (k === mover.k) continue;
+      mover.k = k; moved = true; _m.fromArray(leafMove(how, k));
       o.matrix.copy(parentInv).multiply(_m).multiply(base); app.world.refit(o); // what a walker meets goes along
     }
+    return moved;
   }
-  function step(dt) {
+  const ask = createAsker(() => app.redraw(), MOVE_FPS);
+  function step(dt, now) {
     if (!here.size || calm.matches || app.away !== place) return;
     const { x, y, z } = app.camera.position;
-    for (const e of here.values()) if (e.movers?.length && inVolume(e.room, x, y, z, 1)) { t += dt; move(e); app.redraw(); }
+    let moved = false; const rests = app.rests(); // at rest the parts stand where they are, all together
+    if (!rests) for (const e of here.values()) if (e.movers?.length && inVolume(e.room, x, y, z, 1)) { t += dt; moved = move(e) || moved; }
+    ask(now, moved);
   }
 
-  app.on('camera', check); app.on('mode', check); app.on('away', check); app.on('frame', ({ dt }) => step(dt));
+  app.on('camera', check); app.on('mode', check); app.on('away', check); app.on('frame', ({ dt, time }) => step(dt, time));
   check();
-  return { rooms, has: id => !!here.get(id)?.root };
+  return { rooms, wait, has: id => !!here.get(id)?.root, get standing() { return [...here.values()].filter(e => e.root).map(({ root, room }) => ({ id: room.id, root, card: room.card })); } };
 }
