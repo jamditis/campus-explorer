@@ -16,7 +16,7 @@ An errand (`world.bringRound`) is a promise: true when the square under a spot a
 
 When the answer is false a message says so and the visitor stays where they are. A move that still waits for its place after a second (`GOING_MS`, `viewer/player.js`) shows "Going there" until it ends, on the campus too, but not behind a film or the loading cover. Follow me shows its own words in place of both. A move that is called off, or that another one replaces, says nothing any more. A camera move that lands on a place (`viewer/camera.js`) asks for it too, and ends where it is when the answer is false.
 
-`pickExact` and `pickSure` bring the squares that the ray enters before its hit.
+`pickSure` (Walk from a view above, a double tap) brings the squares that the ray enters before its hit.
 
 The offline store can drop a file after its square went out. Then the square is asked for again with growing waits, and at once when the network is back (`online`); a walker ends at its edge, and the same message says why (`atEdge`). Where a square is out, `roughGroundAt` gives the height of the town's land.
 

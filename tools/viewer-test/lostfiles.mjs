@@ -5,7 +5,7 @@
 import { open, still } from './lib.mjs';
 
 const [url, part = ''] = process.argv.slice(2); if (!/^https?:/.test(url ?? '')) { console.error('usage: node lostfiles.mjs URL [PART]'); process.exit(2); }
-const MODULES = 'finds cards trains ride hud labels tour measure cinema sound-life sound-walk map-draw avatar bloomfield'.split(' ').map(n => `viewer/${n}.js`).concat('viewer/growntrees.js');
+const MODULES = 'finds cards trains ride hud labels tour cinema sound-life sound-walk map-draw avatar bloomfield'.split(' ').map(n => `viewer/${n}.js`).concat('viewer/growntrees.js');
 const LISTS = 'rooms places finds cards tracks service paths-blocked words kit treecards search'.split(' ').map(n => `viewer/${n}.json`);
 const fails = p => p.includes(part) && (MODULES.includes(p) || LISTS.includes(p) || /^textures\/.+\.webp$|^models\/main\/(far_trees|paint)[^/]*\.\w+$|^viewer\/treecards.*\.webp$/.test(p));
 const { browser, page } = await open('about:blank', { minutes: 20 }), lost = new Map(), came = new Map(), errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -17,7 +17,7 @@ try {
   await page.goto(still(`${url.replace(/\/$/, '')}/?welcome=0&quality=low&lite=0&sw=0`)); await until('the first view', () => window.__campus?.ready, 600);
   await page.evaluate(() => { const { app } = window.__campus; window.__stays = true; app.sound.toggle(); app.finder.load(); app.route.loadGraph(); });
   await until('the names and the rooms', () => window.__campus.app.places.length > 20 && window.__campus.app.rooms.closed?.length > 0);
-  await until('the map, names, tour, measure and film', () => { const t = window.__campus.tools; return ['hud', 'labels', 'tour', 'measure', 'cinema'].every(k => t[k]) && !document.querySelector('#menu button:disabled'); });
+  await until('the map, names, tour and film', () => { const t = window.__campus.tools; return ['hud', 'labels', 'tour', 'cinema'].every(k => t[k]) && !document.querySelector('#menu button:disabled'); });
   await until('the finds, cards, trains and the ride', () => { const { app } = window.__campus; return app.finds && app.cards && app.trains && app.ride && !app.trainsLost; });
   await until('the far trees and the cards of the trees', () => window.__campus.app.scene.getObjectByName('far_trees') && window.__campus.trees.cardsSettled);
   await until('the grown trees', () => window.__campus.trees.stats.grown);

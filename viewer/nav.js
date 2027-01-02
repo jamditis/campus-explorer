@@ -180,7 +180,9 @@ export function createNav(app) {
         // the ride counts once the walker stands on the next floor; a cancelled or failed move leaves it to do
         const n = nav;
         player.teleport(tx, tz, ty).then(ok => {
-          if (!ok || nav !== n) return;
+          if (nav !== n) return;
+          if (ok === false && !ride.told) { ride.told = true; app.toast('Nothing to stand on there'); } // once: the walker still stands at the landing
+          if (!ok) return;
           ride.done = true; app.toast(`${ride.text}.`);
           nav.s = nav.line.at[ride.to]; nav.seg = ride.to;
         });

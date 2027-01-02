@@ -186,7 +186,7 @@ export function createFollow(app) {
         app.view.release('follow'); await app.setMode('walk'); // the visitor's own way down: its landing is theirs
         if (my === gen && app.view.owner !== null) gen++; // the tour or the film started on the way down: it keeps the view
       }
-      if (my === gen && app.state.mode === 'walk') app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
+      if (my === gen && app.state.mode === 'walk') app.view.take('follow'); // follow me drives the walker: it stops the tour or the film
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
@@ -215,7 +215,7 @@ export function createFollow(app) {
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
   app.on('fly', () => { if (!active && shown === here()) shown = null; });
-  // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
+  // the view owner (app.view): the tour or the film taking the view, or leaving walk mode (a move to a place
   // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
   // way), so a drag on the view leaves it running (userDriven)
   app.view.define('follow', { stop: () => { if (active || starting) stop(); }, mode: 'walk', userDriven: true });

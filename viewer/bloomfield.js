@@ -102,12 +102,11 @@ export function createBloomfield(app, { away }) {
   const once = (url, { onBytes = () => {}, ...how } = {}) => { let came = 0; return fetchBytes(url, { ...how, onBytes: n => { came += n; onBytes(n); } }).catch(e => { onBytes(-came); throw e; }); };
   const bytes = (url, how) => once(url, how).catch(() => once(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
-  /** The town's own data, once: where its squares lie, its trains and the land round it. After a failure the next visit asks again. */
-  const know = how => (known ??= read(how).then(() => { if (!meta.net) known = null; }, e => { known = null; throw e; })); let known = null;
+  /** The town's own data, once: where its squares lie, and its trains. */
+  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null;
   async function read(how) {
-    const wide = json('horizon-bloomfield', how).catch(e => { console.warn(e); return null; }); // this visit does without
-    const [town, service, net] = await Promise.all([...['bloomfield', 'bloomfield-trains'].map(f => json(f, how)), wide]), { routes } = parseTracks(town); // its trains (trains.js visit)
-    meta = town; meta.far.wide = true; meta.net = net; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
+    const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
+    meta = town; meta.far.wide = true; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
   }
 
   /**
