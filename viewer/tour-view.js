@@ -14,6 +14,15 @@ const CLOSE = 0.5, CROWN = 0.4; // a crown within this share of the way to the p
 const WALL_M = 3; // metres over the ground: a building, no step or car
 const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
 
+// Stops whose own spot shows more than the rule finds, chosen by looking: `at`, what the camera turns round; the `side` it stands on in the middle of its turn
+// (degrees from north), its `rise` (degrees) and how `far` off (m). `upright`: in an upright picture only
+export const SPOTS = {
+  'Bloomfield station': { at: [-212, 46, 7465], side: 74, rise: 20, far: 34 }, // before the garage, over the street
+  'Bloomfield Municipal Building': { at: [156, 45, 7590], side: 318, rise: 18, far: 58, upright: true }, // past the corner of the post office
+  'Bloomfield Public Library': { at: [-44.3, 43.5, 7040.2], side: 98, rise: 12, far: 14 }, // on the plaza, before its trees
+  'Bloomfield Town Green': { at: [49, 42, 7010], side: 12, rise: 7, far: 70 }, // under the crowns, over the lawn
+};
+
 /** The side a place shows to its street, degrees from north: to `foot`, the point of the street before it, or to where its mapped entrances lie. Null when nothing says so. */
 export function sideOf(place, graph = null) {
   const to = (x, z) => { const dx = x - place.x, dz = z - place.z, far = Math.hypot(dx, dz) || 1; return [dx / far, dz / far]; };
@@ -45,7 +54,11 @@ function treeAt(trees, p, dir) {
  * It is worked out in pieces, so that the page goes on.
  */
 export async function frameStop(app, place, sweep = 0) {
-  const { world, limit } = app, { r = 20, foot } = place; let { x, z } = place; // x, z: what the camera turns round
+  const { world, limit } = app, { r = 20, foot } = place, spot = SPOTS[place.name]; let { x, z } = place; // x, z: what the camera turns round
+  if (spot && !(spot.upright && app.camera.aspect >= 1)) {
+    const target = new THREE.Vector3(...spot.at), flat = spot.far * Math.cos(spot.rise * DEG), b = (spot.side + sweep / 2) * DEG;
+    return { position: new THREE.Vector3(target.x + Math.sin(b) * flat, target.y + spot.far * Math.sin(spot.rise * DEG), target.z - Math.cos(b) * flat), target };
+  }
   await app.landing.bring(); // the paths, for the entrances
   const side = sideOf(place, app.route.graph) ?? SOUTHWEST, at = (bearing, m) => ({ x: x + Math.sin(bearing * DEG) * m, z: z - Math.cos(bearing * DEG) * m });
   const before = at(side, r + 40);

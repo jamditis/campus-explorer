@@ -7,7 +7,7 @@ import { THREE } from './world-rig.mjs';
 const node = () => { const kids = new Map(); return { setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s) }; };
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {}, document: { body: node(), createElement: node, getElementById: () => null } });
 const { createTour } = await import('../viewer/tour.js'), { TOURS, selectStops } = await import('../viewer/labels-math.js');
-const { distanceFor, frameStop, sideOf } = await import('../viewer/tour-view.js');
+const { distanceFor, frameStop, sideOf, SPOTS } = await import('../viewer/tour-view.js');
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8'));
 const turns = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise(r => setTimeout(r)); };
 
@@ -47,6 +47,16 @@ test('a tour begins and ends in the place on screen, and a change of place stops
     assert.ok(!tour.running && log.includes('overview') && !log.includes('trip'), `${id}: it ends over the same place`);
     tour.start(); await turns(3); assert.ok(tour.running); fire('away', { place: away ? null : 'bloomfield' }); assert.ok(!tour.running, `${id}: it goes on in the other place`);
     app.travelling = true; tour.start(); assert.ok(!tour.running, `${id}: it starts on a trip`);
+  }
+});
+
+test('a spot chosen by hand belongs to a stop, looks at it, and holds for the shape of picture it was chosen for', async () => {
+  const { places } = json('bloomfield'), shape = aspect => ({ camera: { aspect } });
+  for (const [name, spot] of Object.entries(SPOTS)) {
+    assert.ok(TOURS.bloomfield.names.includes(name), name); const place = places.find(p => p.name === name);
+    assert.ok(Math.hypot(spot.at[0] - place.x, spot.at[2] - place.z) < place.r && Math.abs(spot.at[1] - place.floor) < 12, `${name}: it looks at the place`);
+    const { position, target } = await frameStop(shape(0.46), place, 28), side = Math.atan2(position.x - target.x, target.z - position.z) * 180 / Math.PI;
+    assert.ok(Math.abs(((side - spot.side - 14 + 540) % 360) - 180) < 0.01 && Math.abs(position.distanceTo(target) - spot.far) < 0.01, `${name}: half of the turn before its side`);
   }
 });
 

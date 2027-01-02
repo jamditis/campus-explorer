@@ -100,10 +100,10 @@ export function createTour(app) {
       const place = stops[index];
       announce();
       app.emit('place', { place });
-      if (views && stops[index + 1]) app.world.prioritize(stops[index + 1].x, stops[index + 1].z); // the last one asked for comes first
       app.world.prioritize(place.x, place.z);
-      let view = null; if (views) { view = await look(place); if (my !== token) return; }
-      app.world.foresee([view ?? guess(place), stops[index + 1] && guess(stops[index + 1])].flatMap((pose, i) => (pose ? viewsAt(pose, i) : []))); // the next one comes while this one is shown
+      const next = stops[index + 1], ahead = (here, then) => app.world.foresee([here, then].flatMap((pose, i) => (pose ? viewsAt(pose, i) : []))); // the next one comes while this one is shown
+      ahead(guess(place), next && guess(next));
+      let view = null; if (views) { view = await look(place); if (my !== token) return; if (view) ahead(view, next && guess(next)); }
       let arrived = await app.flyTo(view ?? guess(place), { duration: FLY_SECONDS, by: 'tour', land: !view });
       if (my !== token) return;
       if (arrived && views && !view) { // its ground came during the flight
@@ -111,7 +111,7 @@ export function createTour(app) {
         if (view) { arrived = await app.flyTo(view, { duration: TURN_SECONDS, by: 'tour' }); if (my !== token) return; }
       }
       if (!arrived) { stop(); return; }
-      look(stops[index + 1]);
+      if (views && next) look(next).then(then => { if (then && my === token && stops[index] === place) ahead(view ?? guess(place), then); });
       await hold();
       if (my !== token) return;
       index++;
