@@ -166,6 +166,8 @@ app.treesIn = () => { scenery.trees.layLists(); return scenery.trees.cardsSettle
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
+/** The trunks near (x, z) that stop a walker (trees.js trunksNear). */
+app.trunksNear = (x, z, r) => scenery.trees.trunksNear(x, z, r);
 let lens = null; // the film's own lens, degrees; null: the mode's
 /**
  * A lens (degrees) and near plane (m) of the film's own, at once; null gives the mode's back, with `ease` over about half
