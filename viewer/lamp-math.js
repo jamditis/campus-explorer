@@ -62,7 +62,8 @@ const KINDS = [
 ];
 export const LAMP_POST = POST;
 const MAST_LOW = 8.5; // metres over its foot at which a mast's light stands in the lamp map
-const SMALL = 0.42; // metres: a street lamp's glass is longer (0.45 m and more), most lamps on a wall, in a porch or a soffit are not. The street kit's lamps are marks of no size (`prop_lens`, props.js)
+const SMALL = 0.42; // metres: a street lamp's glass is longer (0.45 m and more), most lamps on a wall, in a porch or a soffit are not
+const POLES = /^prop_|Montclair_Heights/; // on poles all the same: the street kit's lamps are marks of no size (`prop_lens`, props.js), and two at the station have a short lens
 const LONG = 3; // metres: longer glass is a pane or a strip, not a lamp
 const WALL = KINDS.find(([, k]) => k.id === 'wall')[1];
 
@@ -203,7 +204,7 @@ export function lampsOf(meshes) {
   const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(); // kind -> its bulbs, its masts' lamps
   for (const { name, glass, xyz, index = null, own = null } of meshes) { // own: its bodies, when they are known
     const kind = (xyz || own) && lampKind(glass, name); if (!kind) continue;
-    const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), street = kind.id === 'lens' && !/^prop_/.test(name) ? found.filter(b => b.size >= SMALL) : found, heads = street.flatMap(b => b.at);
+    const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), street = kind.id === 'lens' && !POLES.test(name) ? found.filter(b => b.size >= SMALL) : found, heads = street.flatMap(b => b.at);
     const each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
     const small = street === found ? [] : apart(onePerPost(found.filter(b => b.size < SMALL && !street.some(({ at }) => Math.hypot(at[0] - b.at[0], at[2] - b.at[2]) < 0.6)).flatMap(b => b.at))); // none that is a part of a bigger one
     if (kind.field) masts.set(kind, (masts.get(kind) ?? []).concat(heads));

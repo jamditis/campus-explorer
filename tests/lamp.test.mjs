@@ -160,7 +160,7 @@ test('lampsOf: the small glass of a lamp at a building is no street lamp, and a 
   const { glows, lights } = lens([bar(0, 0.6), bar(0.3, 0.2), bar(10, 0.27)]);
   assert.deepEqual(glows.map(g => [g.kind.id, g.at[0]]), [['lens', 0], ['wall', 10]]);
   assert.ok(lights.length === 2 && lights[1].k < 0.5 && lights[1].kind.h < 4 && glows[1].kind.size < 1);
-  assert.equal(lampsOf([{ name: 'prop_lens', glass: 'lamp_lens', own: [bar(0, 0.2)] }]).glows[0].kind.id, 'lens', 'the marks of Bloomfield\'s street lamps stay street lamps');
+  for (const [name, size] of [['prop_lens', 0.2], ['SW_Montclair_Heights_lamps', 0.36]]) assert.equal(lampsOf([{ name, glass: 'lamp_lens', own: [bar(0, size)] }]).glows[0].kind.id, 'lens', `${name}: on a pole`);
   assert.deepEqual(unpackLamps(packLamps({ glows, lights })), { glows, lights });
 });
 
