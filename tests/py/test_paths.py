@@ -41,6 +41,9 @@ class KnownDoor(unittest.TestCase):
         # the campus's list gives no facing: a plain mapped entrance
         plain = bpaths.door_entrance("way/1", 7, {"x": 1.0, "z": 2.0})
         self.assertEqual(plain, {"osm": "way/1", "node": 7, "mapped": True})
+        # a spot set by hand goes with its door
+        hand = bpaths.door_entrance("way/1", 7, door | {"from": [1.0, 8.0]})
+        self.assertEqual(hand["from"], [1.0, 8.0])
 
     def test_the_town_list_has_one_door_a_building(self):
         doors = json.loads((ROOT / "tools" / "places" / "known_doors_bloomfield.json").read_text())
@@ -51,6 +54,10 @@ class KnownDoor(unittest.TestCase):
         self.assertLessEqual(set(seen), chosen)
         for d in doors["doors"]:
             self.assertAlmostEqual(math.hypot(*d["out"]), 1.0, places=2, msg=d["name"])
+            if "from" in d:  # before the door, on the side it faces
+                dx, dz = d["from"][0] - d["x"], d["from"][1] - d["z"]
+                ahead = dx * d["out"][0] + dz * d["out"][1]
+                self.assertGreater(ahead, 4.0, msg=d["name"])
 
 
 class Slope(unittest.TestCase):

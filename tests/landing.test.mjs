@@ -103,6 +103,9 @@ test('a chosen building of a town with a known door: 9 m before the door, lookin
   const paths = { ...PATHS, entrances: [{ osm: 'way/1', node: 2, mapped: true, door: [20, 10], out: [0, -1] }] };
   const { landing, choose } = start({ paths, away: 'bloomfield' }); choose(place);
   const p = await landing.spot(23, 20); assert.deepEqual([p.x, p.z, p.face], [20, 1, { x: 20, z: 10 }]);
+  // a spot set by hand, where a tree would hide the door from straight ahead, is taken as it is
+  const hand = start({ paths: { ...PATHS, entrances: [{ ...paths.entrances[0], from: [22, 3] }] }, away: 'bloomfield' }); hand.choose(place);
+  const h = await hand.landing.spot(23, 20); assert.deepEqual([h.x, h.z, h.face], [22, 3, { x: 20, z: 10 }]);
   // without the door the same place is reached by the walk before it, as before
   const other = start({ away: 'bloomfield' }); other.choose(place);
   const q = await other.landing.spot(23, 20); assert.ok(q && q.z !== 1, `${q?.x} ${q?.z}`);
