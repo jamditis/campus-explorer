@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { register } from 'node:module';
 import { FOOTING } from '../viewer/footing-glsl.js';
-import { createReach, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
+import { BEYOND, LATER, MOST, createDrift, createReach, createRoom, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.self ??= globalThis; globalThis.document ??= { hidden: false }; let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
@@ -127,4 +127,26 @@ test('the body that keeps light off the ground stands where the character does: 
     for (const n of ['heelL', 'toeL', 'heelR', 'toeR']) assert.ok(Math.abs(at[FOOTING[n]].y - 5) < 0.05, `${who} ${n} at ${at[FOOTING[n]].y}`);
     assert.ok(at[FOOTING.hips].y > 5.2 && at[FOOTING.head].y > at[FOOTING.hips].y + 0.2 && at[FOOTING.head].w > 0.1, who);
   }
+});
+
+test('the camera comes in over a parked car, not at a stroke, and stays in past the gap to the next one', () => {
+  const room = createRoom(), dt = 1 / 60, way = []; let at = room(() => 0, 0, 0); assert.equal(at, 1);
+  // a row of cars 4.6 m long with 1.9 m between them, passed at 2.8 m/s: from 0.6 of the way the roof under the lens fills too much
+  const fills = (share, t) => (t * 2.8 % 6.5 < 4.6 && share > 0.6 ? 0.3 : 0.05);
+  for (let t = 0; t < 10; t += dt) { const last = at; at = room(fills(at, t), fills(Math.min(1, at + BEYOND), t), dt); way.push(at - last); }
+  assert.ok(at <= 0.62 && at > 0.4, `it stands at ${at}`);
+  assert.ok(Math.max(...way.map(Math.abs)) / dt < 1.5, 'no jump');
+  assert.ok(way.slice(120).every(w => w <= 0), 'it does not swing out in the gaps');
+  for (let t = 0; t < 6; t += dt) at = room(0, 0, dt);
+  assert.equal(at, 1, 'past the last car it goes back out');
+});
+
+test('the camera is in before a wall that it sees coming, and placed at once without time', () => {
+  const room = createRoom(), dt = 1 / 60; let at = 1;
+  for (let t = 0; t < LATER; t += dt) at = room(0, 0, dt, 0.4);
+  assert.ok(at < 0.55, `${at} of the way at the wall`);
+  assert.ok(room(share => (share > 0.7 ? MOST + 0.1 : 0), 0, 0) <= 0.7);
+  const drift = createDrift(); assert.equal(drift(0.3, 0), 0.3); let last = 0.3, most = 0;
+  for (let t = 0; t < 4; t += dt) { const next = drift(1, dt); most = Math.max(most, (next - last) / dt); last = next; }
+  assert.equal(last, 1); assert.ok(most <= 1.001); assert.equal(drift(0.5, dt), 0.5, 'a wall is met at once');
 });
