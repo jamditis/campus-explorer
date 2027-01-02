@@ -1632,19 +1632,23 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
           bool giOpen = room.y > 0.998 && room.w < 0.999;
           vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
-          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : 3.0, giD = fract(giBits);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
-          bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5, giNave = giOwn && giK > 2.5 && giD < 0.5; // the hall of a church (window-math.js NAVE)
+          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : ${town ? '3.0' : '0.0'}, giD = fract(giBits);
+          bool giHome = giK < 0.5, giShop = ${town ? 'abs(giK - 1.0) < 0.5' : 'false'}, giWide = ${town ? 'false' : 'giK > 0.5'}, giNave = ${town ? 'giOwn && giK > 2.5 && giD < 0.5' : 'false'}; // the hall of a church (window-math.js NAVE)
           float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
-          float giPale = giHome ? mix(PALE, 0.62, giCity) : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
+          float giPale = giHome ? ${town ? 'mix(PALE, 0.62, giCity)' : 'giD > 0.499 ? mix(PALE, 0.62, giCity) : 0.8 * PALE'} : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
           vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
-          if (giQ < 1.0) { if (!giHome || giQ < 0.5) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
+          if (giQ < 1.0) { if (${town ? '!giHome || giQ < 0.5' : 'true'}) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
           vGiTone = vec4(giShop ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
           bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
           float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
           float giFull = giShop ? mix(0.05, 0.5, giDusk) * (0.35 + 0.65 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (giNave ? 0.15 : 0.2 + 0.16 * giD);
           vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : giShop ? 0.2 + 0.75 * giF : giNave ? 0.1 : 0.85 + 0.15 * giF) * (giNave ? 1.15 - 0.7 * vGi.y : 0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
-          vGiGlow.a = giShop ? 1.0 : 0.0;
-          if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
+          vGiGlow.a = giShop ? 1.0 : 0.0;${town ? '' : `
+          // the campus: one window is an office or a student's room, each with its own light; a glass wall, a hall or a stair (giWide, none in a residence hall) is looked into (PANE_HALL), and one with its lamps off has some light from the corridor
+          // (window-math.js USES has what a building is for: lamps of every strength and color in a residence hall, one even light in the offices, plain white on the stairs of a deck)
+          bool giStudents = giHome && giD > 0.499, giDeck = giK > 2.5 && giD < 0.2; float giS = fract(2.0 * giD);
+          if (giUp && (giOn || giWide)) vGiGlow.rgb = (giWide ? mix(0.04, 0.8, giDusk) * (0.6 + 0.4 * giD) * (giOn ? 1.0 : 0.12) : mix(0.03, giStudents ? 0.1 + 0.9 * giS * giS : 0.3 + 0.2 * giS, giDusk)) * (giDeck ? vec3(1.0, 0.99, 0.95) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.9, 0.76), giWide ? 0.25 + 0.45 * giF : giStudents ? 0.9 * giF * giF : 0.6 + 0.4 * giF));
+          if (giWide) { vec2 giN = normalize((mat3(giM) * normal).xz); vGi.x = dot((giM * vec4(transformed, 1.0)).xz, vec2(-giN.y, giN.x)); vGi.w = 1e6; vGiGlow.a = giDeck ? 0.8 : giK > 2.5 ? 1.0 : 1.4; } // vGi.x: metres along the wall; w: 0.8 the bare stairs of a deck, 1 a hall or a stair, which has no desks, 1.4 a glass wall`}          if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
   // An opening (window-math.js openingsOf): the way into a garage has no glass. vGi: across it (-1 to 1), up it, metres inward; its lamps are on day and night. What the model's box ends with, its back
   // wall, is looked through: the eye's way goes on to the floor, a wall or the ceiling of a garage DEEP metres longer. Daylight fades inward from the opening, so all of it takes the light that falls on
   // the opening itself. UNVERIFIED, by eye: nobody saw the inside.
@@ -1692,6 +1696,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             float shNear = shShut ? exp(-0.9 * (shDeep - shP.z)) : 0.3 + 1.1 / (1.0 + (shBack ? shLamp.x * shLamp.x : dot(shLamp, shLamp)) + 0.6 * shOver * shOver);
             giLamps = !shShut && !shBack && shWay.y > 0.0 ? giBar(0.11 - length(shLamp), 2.0 * shPx) * smoothstep(0.02, 0.03, vGiGlow.g) * min(1.0, 0.03 / (shPx * shPx)) : 0.0;
             giRoom = shPaint * 1.9 * shNear * exp(-0.05 * shP.z) * (shShut ? 0.5 : 1.0);`;
+  // A glass wall, a hall or a stair of the campus: the eye's way goes on to the back wall, the floor or the ceiling as in a shop, and past desks and seats in between. Lamps in rows along the whole wall, so panes beside
+  // each other look into one space. One window by itself, and all glass of a residence hall, may be a student's room: no room is drawn there (the repository has no interiors of housing), only light that is strongest near a lamp. UNVERIFIED, by eye.
+  const PANE_HALL = `
+          if (vGiGlow.a > 0.5) {
+            vec3 haE = normalize(-vViewPosition), haIn = -normalize(vNormal) * faceDirection, haSide = normalize(cross(vNormal, giUpward));
+            vec2 haWay = vec2(dot(haE, haSide), dot(haE, giUpward)) / max(dot(haE, haIn), 0.06);
+            float haHigh = clamp(length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6), 2.4, 9.0), haDeep = mix(6.5, 11.0, smoothstep(4.0, 7.0, haHigh)), haEnd = (haWay.y > 0.0 ? 1.0 - vGi.y : vGi.y) * haHigh / max(abs(haWay.y), 1e-4);
+            float haAt = 0.4 * haDeep, haSeat = floor((vGi.x + haWay.x * haAt) / 1.7), haDesk = step(1.2, vGiGlow.a) * step(haAt, haEnd) * step(0.45, fract(haSeat * 0.618)) * giBar(0.72 + 0.35 * fract(haSeat * 0.755) - vGi.y * haHigh - haWay.y * haAt, giW.x * (1.0 + haAt / max(length(vViewPosition), 0.5))), haGo = mix(min(haDeep, haEnd), haAt, haDesk);
+            vec3 haP = vec3(vGi.x + haWay.x * haGo, vGi.y * haHigh + haWay.y * haGo, haGo); float haPx = giW.x * (1.0 + haGo / max(length(vViewPosition), 0.5)), haOver = haHigh - haP.y, haDoor = haP.x / 4.6;
+            bool haBack = haEnd >= haDeep || haDesk > 0.5; vec2 haLamp = (fract(vec2(haP.x / 2.4, (haP.z - 0.3) / 3.0)) - 0.5) * vec2(2.4, 3.0);
+            vec3 haPaint = vGiGlow.a < 0.9 ? vec3(haBack ? 0.55 : 0.45) : haDesk > 0.5 ? vec3(0.2, 0.15, 0.11) : !haBack ? (haWay.y > 0.0 ? vec3(0.4, 0.39, 0.36) : vec3(0.2, 0.17, 0.14)) : mix(vec3(0.5, 0.46, 0.39), vec3(0.17, 0.11, 0.08), step(0.45, fract(floor(haDoor) * 0.618)) * giBar(0.5 - abs(fract(haDoor) - 0.5) * 4.6, haPx) * giBar(2.1 - haP.y, haPx));
+            float haNear = 0.3 + 1.2 / (1.0 + (haBack ? haLamp.x * haLamp.x : dot(haLamp, haLamp)) + 0.45 * haOver * haOver);
+            giLamps = !haBack && haWay.y > 0.0 ? giBar(0.3 - abs(haLamp.x), haPx) * giBar(0.6 - abs(haLamp.y), 2.0 * haPx) * min(1.0, 0.6 / haPx) * smoothstep(0.06, 0.15, vGiGlow.g) * (1.0 - giCover) : 0.0;
+            giRoom = mix(haPaint * 1.9 * haNear * exp(-0.04 * haP.z), vec3(0.6), giCover);
+          } else { vec2 giOff = vec2(vGi.x - 1.4 * fract(vGiTone.r * 37.0) + 0.7, 1.1 - vGi.y); giRoom = vec3(mix(0.4 + 1.1 / (1.0 + 3.0 * dot(giOff, giOff)), 0.8, 0.6 * giCover)); }`;
   const PANE_LOOK = town => `
           vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
           float giCover = max(giEdge.x, giEdge.y);
@@ -1713,7 +1732,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             giSign = step(0.8, fract(giAny * 7.3)) * giBar(0.15 - abs(fract(giCell / 4.0) - 0.5) * 1.2, giPx.x) * giBar(0.21 - abs(giP.y - 1.25), giPx.y);
 ${PANE_SHOP}
             giHue = giUpon < 0.0 ? vec3(0.2, 0.14, 0.09) : giTwo < 0.4 ? vec3(0.12, 0.1, 0.085) * (0.6 + 2.5 * giTwo) : giTwo < 0.55 ? vec3(0.32, 0.06, 0.045) : giTwo < 0.7 ? vec3(0.06, 0.12, 0.22) : giTwo < 0.83 ? vec3(0.36, 0.26, 0.11) : vec3(0.5, 0.48, 0.43);
-          }` : ''}`;
+          }` : PANE_HALL}`;
   // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
   // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
   const PANE_MIRROR = (road, roof) => THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `

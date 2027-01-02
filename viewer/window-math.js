@@ -8,6 +8,26 @@ const SHOP = [1.8, 1.8, 5, 1.6, 12]; // metres: a shop's glass is at least so wi
 export const KIND = { home: 0, shop: 1, office: 2, hall: 3 };
 const HALL_LOOK = 53; // all windows of a hall: bright and nearly white
 const NAVE = [90, 20]; // a wide window under a round arch is a church's or a school's hall: its dice (lit till about midnight) and its look, one dim warm light for all of them
+/**
+ * What some buildings of the campus are for, each by its middle and how far it reaches (x, z and r of viewer/places.json, in whole metres): the residence halls and the decks as the map has them, the buildings for teaching by
+ * their names (UNVERIFIED), and some that are none of these: offices, theaters, the library and the Student Center. A place that no circle holds has the look that its glass alone gives it.
+ */
+export const USES = {
+  home: [[142, -451, 61], [229, -383, 39], [-98, -1197, 37], [108, -596, 76], [-210, -1124, 38], [-199, -956, 38], [-92, 196, 28], [-282, -749, 37], [-256, -830, 43], [-311, -663, 46], [229, -728, 82], [-143, -1219, 37], [-151, 242, 30], [152, -260, 49], [-174, -1088, 37]],
+  deck: [[4, -590, 67], [-286, 8, 53], [-87, -1019, 66]],
+  teach: [[-91, -184, 42], [22, -216, 30], [100, -185, 37], [-159, -121, 48], [-224, -196, 39], [-40, -107, 24], [102, -309, 37], [29, -57, 52], [-83, -257, 26], [84, -264, 35], [-3, -153, 46], [86, -131, 23], [-158, -267, 56]],
+  other: [[-216, 30, 40], [-193, 189, 46], [3, -5, 38], [64, -101, 32], [-24, 44, 31], [-77, -32, 52], [-4, -305, 49], [-79, -318, 41], [-113, 95, 58]],
+};
+const BUSY = { home: 0.85, teach: 0.22 }, EVENING = 0.6; // the share of rooms with their light on in the evening, where `litShare` has EVENING (UNVERIFIED, by eye): students are in, and most lecture rooms are empty
+const TEACH_HALL = 130, DECK_LOOK = 5; // a hall for teaching goes dark with the last classes; the stairs of a deck are lit all night, plainly white
+/** What a place on the campus is for: a name of USES, or null. Of two circles the one that it lies deeper in. */
+export function useAt(x, z) {
+  let use = null, best = 1;
+  for (const k in USES) for (const [a, b, r] of USES[k]) { const d = Math.hypot(x - a, z - b) / r; if (d < best) { best = d; use = k; } }
+  return use;
+}
+/** The dice of a room's light, moved so that `busy` of the rooms are lit while EVENING of all are. */
+const busier = (on, busy) => { const v = on / 255; return Math.round(255 * (v < busy ? v * EVENING / busy : EVENING + (1 - EVENING) * (v - busy) / (1 - busy))); };
 const GAP = 0.3, CELL = [4.6, 3.9]; // metres: the frame between two panes of one window; the rooms behind a glass wall, along it and up
 
 /** Two numbers from 0 to 255 for a place, the same in every version of a tile. */
@@ -91,10 +111,13 @@ export function roomLightsOf(meshes) {
     const hall = wide > HALL[0] && high > HALL[1] && Math.max(wide, high) < HALL[2], one = hall || (wide <= ROOM[0] && high <= ROOM[1]);
     const [x, y, z] = one ? [0, 0, 0] : [0, 1, 2].map(k => Math.floor((at[k] - w[k]) / CELL[k % 2])), foot = w[1] + y * CELL[1];
     const shop = y === 0 && wide >= SHOP[0] && high >= SHOP[1] && wide * high >= SHOP[2] && w[1] - low.get(`${cell(w[0])},${cell(w[2])}`) < SHOP[3];
-    const nave = (shop || hall) && high > 1.2 * wide && arched(find(i), wide); if (nave) return { on: NAVE[0], look: 64 * KIND.hall + NAVE[1], foot: w[1], high, k: w[3] - w[0] > w[5] - w[2] ? 0 : 2, from: w[w[3] - w[0] > w[5] - w[2] ? 0 : 2], wide: w[3] - w[0] > w[5] - w[2] ? w[3] - w[0] : w[5] - w[2] };
+    const use = useAt((w[0] + w[3]) / 2, (w[2] + w[5]) / 2), nave = !use && (shop || hall) && high > 1.2 * wide && arched(find(i), wide); if (nave) return { on: NAVE[0], look: 64 * KIND.hall + NAVE[1], foot: w[1], high, k: w[3] - w[0] > w[5] - w[2] ? 0 : 2, from: w[w[3] - w[0] > w[5] - w[2] ? 0 : 2], wide: w[3] - w[0] > w[5] - w[2] ? w[3] - w[0] : w[5] - w[2] };
     const kind = shop ? KIND.shop : hall ? KIND.hall : one ? KIND.home : KIND.office, k = w[3] - w[0] > w[5] - w[2] ? 0 : 2; // k: the axis the wall runs along
     const [a, b] = dice(w[0] + x * CELL[0], foot, w[2] + z * CELL[0]);
-    return { on: hall ? 0 : a, look: 64 * kind + (hall ? HALL_LOOK : b >> 2), foot, high: one ? high : CELL[1], k, from: one ? w[k] : w[k] + (k ? z : x) * CELL[0], wide: one ? w[k + 3] - w[k] : CELL[0] };
+    const on = use === 'deck' || (hall && use !== 'teach') ? 0 : hall ? TEACH_HALL : BUSY[use] ? busier(a, BUSY[use]) : a;
+    // all glass of a residence hall has the upper half of a single window's numbers (nothing is looked into there), a single window of another known building the lower half (look.js PANE_ROOM)
+    const look = use === 'deck' ? 64 * KIND.hall + DECK_LOOK : use === 'home' ? 64 * KIND.home + 32 + (b >> 3) : 64 * kind + (hall ? HALL_LOOK : use && kind === KIND.home ? b >> 3 : b >> 2);
+    return { on, look, foot, high: one ? high : CELL[1], k, from: one ? w[k] : w[k] + (k ? z : x) * CELL[0], wide: one ? w[k + 3] - w[k] : CELL[0] };
   });
   let first = 0;
   return cut.map(({ list: own, of }, m) => {
