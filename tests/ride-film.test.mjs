@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import './world-rig.mjs'; // where 'three' is
 
 const made = {}, told = []; let can = true, late;
-const host = { createRide: () => ({ ready: can === null ? new Promise(r => { late = r; }) : Promise.resolve(can), play() { told.push('play'); }, brake() { told.push('brake'); }, async arrive() { told.push('arrive'); }, async stats() { return { over50: 0 }; }, keep() { told.push('keep'); } }) };
+const host = { createRide: () => ({ ready: can === null ? new Promise(r => { late = r; }) : Promise.resolve(can), play({ leave }) { told.push(leave ? 'play' : 'play outside'); }, brake() { told.push('brake'); }, async arrive() { told.push('arrive'); }, async stats() { return { over50: 0 }; }, keep() { told.push('keep'); } }) };
 function node() {
   const classes = new Set(), on = {};
   return { classes, on, hidden: false, style: {}, classList: { add: (...c) => c.forEach(k => classes.add(k)), remove: (...c) => c.forEach(k => classes.delete(k)) }, append() {}, setAttribute() {}, addEventListener(name, f) { on[name] = f; }, getContext: () => ({ drawImage() {} }) };
@@ -28,46 +28,51 @@ function trip(t, { plays = true, covered = false } = {}) {
 }
 
 test('a place that is ready at once gets the shortest ride, and the doors open on it', async t => {
-  const c = trip(t); await c.ready(); c.start(); await c.run(5500); assert.equal(c.seen.went, null, 'the train still runs'); assert.equal(c.skip.hidden, false, '"Skip" is there'); assert.ok(c.app.covered, 'the page draws nothing under it');
+  const c = trip(t); await c.ready(); c.start(); await c.run(4000); assert.equal(c.seen.went, null, 'the train still runs'); assert.equal(c.skip.hidden, false, '"Skip" is there'); assert.ok(c.app.covered, 'the page draws nothing under it');
   await c.run(1000); assert.equal(c.seen.went, true); c.film.hold(); assert.ok(c.app.covered, 'the train hides the change of the place'); assert.ok(!c.still.classes.has('on'));
-  const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'brake', 'arrive', 'keep']); assert.ok(!c.app.covered && !document.body.classes.has('riding')); assert.equal(c.app.ownTrain, null);
+  c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'brake', 'arrive', 'keep']); assert.ok(!c.app.covered && !document.body.classes.has('riding')); assert.equal(c.app.ownTrain, null);
 });
 
 test('the train runs on until the place is ready; "Go back" shows after some seconds and ends the trip without opening a door', async t => {
   const c = trip(t); c.start(); await c.run(6000); assert.equal(c.back.hidden, true); await c.run(3000); assert.equal(c.back.hidden, false); assert.equal(c.skip.hidden, true); await c.run(60000); assert.equal(c.seen.went, null);
-  c.back.on.click(); await c.run(100); assert.equal(c.seen.went, false); c.film.hold(); const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'keep']);
+  c.back.on.click(); await c.run(100); assert.equal(c.seen.went, false); c.film.hold(); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'keep']);
 });
 
 test('"Skip" ends the ride at once when the place is ready', async t => {
-  const c = trip(t); await c.ready(); c.start(); await c.run(1000); c.skip.on.click(); await c.run(50); assert.equal(c.seen.went, true); const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'keep']);
+  const c = trip(t); await c.ready(); c.start(); await c.run(1000); c.skip.on.click(); await c.run(50); assert.equal(c.seen.went, true); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'keep']);
 });
 
 test('a load that fails ends the ride at once', async t => {
-  const c = trip(t); c.start(); await c.run(2000); await c.fail(); await c.run(100); assert.equal(c.seen.went, true); const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'keep']);
+  const c = trip(t); c.start(); await c.run(2000); await c.fail(); await c.run(100); assert.equal(c.seen.went, true); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'keep']);
 });
 
 test('where the train cannot play the last picture of the view stays until the place is ready', async t => {
   const c = trip(t, { plays: false }); c.start(); await c.run(1000); assert.ok(c.still.classes.has('on') && c.app.covered); assert.equal(c.back.hidden, false); assert.equal(c.seen.went, null);
-  await c.ready(); await c.run(50); assert.equal(c.seen.went, true); const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['keep']); assert.ok(!c.app.covered && !c.still.classes.has('on'));
+  await c.ready(); await c.run(50); assert.equal(c.seen.went, true); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['keep']); assert.ok(!c.app.covered && !c.still.classes.has('on'));
 });
 
 test('under the loading cover of the page no second train plays', async t => {
-  const c = trip(t, { covered: true }); c.start(); await c.run(5000); assert.equal(c.seen.went, null); await c.ready(); await c.run(50); assert.equal(c.seen.went, true); c.film.hold(); const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, []); assert.ok(c.app.covered);
+  const c = trip(t, { covered: true }); c.start(); await c.run(5000); assert.equal(c.seen.went, null); await c.ready(); await c.run(50); assert.equal(c.seen.went, true); c.film.hold(); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, []); assert.ok(c.app.covered);
 });
 
 test('a train that does not get ready holds no trip up', async t => {
-  const c = trip(t, { plays: null }); await c.ready(); c.start(); await c.run(2500); assert.equal(c.seen.went, null); await c.run(1000); assert.equal(c.seen.went, true); c.film.hold(); const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['keep']); assert.ok(!c.app.covered);
+  const c = trip(t, { plays: null }); await c.ready(); c.start(); await c.run(2500); assert.equal(c.seen.went, null); await c.run(1000); assert.equal(c.seen.went, true); c.film.hold(); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['keep']); assert.ok(!c.app.covered);
 });
 
 test('a train that gets ready late comes over the picture, and its doors open', async t => {
   const c = trip(t, { plays: null }); c.start(); await c.run(6000); assert.ok(c.still.classes.has('on') && c.app.covered); assert.deepEqual(told, []);
   late(true); await c.run(1000); assert.deepEqual(told, ['play']); assert.ok(!c.still.classes.has('on') && c.app.covered, 'the old view is not behind the doors'); await c.ready(); await c.run(1000); assert.equal(c.seen.went, null, 'the shortest ride'); await c.run(5000); assert.equal(c.seen.went, true);
-  const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'brake', 'arrive', 'keep']); assert.ok(!c.app.covered);
+  c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play', 'brake', 'arrive', 'keep']); assert.ok(!c.app.covered);
+});
+
+test('a trip from a view in the air to one in the air closes and opens no doors', async t => {
+  const c = trip(t); c.app.state.mode = 'fly'; await c.ready(); c.start(); await c.run(6000); assert.equal(c.seen.went, true); assert.equal(c.app.state.mode, 'orbit');
+  const over = c.film.end(); await c.run(2500); await over; assert.deepEqual(told, ['play outside', 'keep']); assert.ok(!c.app.covered);
 });
 
 test('a train that comes after the pictures gives way to them again when the place still loads', async t => {
   const c = trip(t, { plays: null }), box = made.div.find(e => e.className === 'ride-story'); c.start(); await c.run(28000); assert.ok(box.classes.has('on')); late(true); await c.run(1000); assert.ok(!box.classes.has('on')); await c.run(25000); assert.ok(box.classes.has('on'));
-  c.back.on.click(); await c.run(100); const over = c.film.end(); await c.run(2500); await over;
+  c.back.on.click(); await c.run(100); c.app.state.mode = 'walk'; const over = c.film.end(); await c.run(2500); await over;
 });
 
 test('a train rests after its ride and comes again at once, but not in the light of the other half of the day', async () => {

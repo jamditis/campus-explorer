@@ -8,7 +8,7 @@ const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
 const STILL_PX = 1600; // the picture on top is at most so wide
 const READY_MS = 3000; // ms: how long the view stays for a train that gets ready; then its last picture, until the train comes or the place stands
 const LIGHT_MS = 1100; // ms: from the brakes until the train stands, with plain light in its windows (ride-loop.js)
-const RIDE_MS = 6000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
+const RIDE_MS = 4200, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one, which is the way out of the place (ride-loop.js LEAVE_S); from when a visitor who still waits can go back; from when pictures and lines come over it
 
 export function createRideFilm(app, { createRide } = host) {
   const { camera, controls } = app, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +50,7 @@ export function createRideFilm(app, { createRide } = host) {
   });
   /** The end of a trip: the doors open on the view, or what is on top fades, and the page is the visitor's again. */
   async function end() {
-    const doors = from && open && !calm; let fades = !!from || held; story.end();
+    const doors = from && open && !calm && app.state.mode === 'walk'; let fades = !!from || held; story.end();
     if (doors) { ride.brake(); app.ownTrain.brakes = true; await sleep(LIGHT_MS); } // the first picture of a place can hold the graphics chip for a second: the train stands in plain light then, so nobody sees it
     if (fades) { app.covered = false; await drawn(2); }
     if (doors) {
@@ -70,6 +70,7 @@ export function createRideFilm(app, { createRide } = host) {
    * visitor went back.
    */
   async function play({ ready, name }) {
+    const leave = app.state.mode === 'walk'; // on foot the doors close on the view; a view from the air has no train at it
     let done = false, went = true, over = false, ended = false, nudge = null; // over: skipped, or the load failed
     const woken = ms => new Promise(r => { const timer = ms === undefined ? 0 : setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; });
     ready.then(() => { done = true; }, () => { done = over = true; }).then(() => { if (!ended) { show(skipBtn, !over && from); show(backBtn, false); } nudge?.(); });
@@ -83,7 +84,7 @@ export function createRideFilm(app, { createRide } = host) {
     try {
       later(BACK_MS, () => show(backBtn, true));
       let aboard; train(); ride.ready.then(ok => { aboard = ok; nudge?.(); });
-      const board = async () => { ride.play({ leave: true }); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
+      const board = async () => { ride.play({ leave }); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
       for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
       if (went && !over && aboard) await board();
       else if (went && !over) { hold(); later(STORY_MS, story.run); show(backBtn, !done); if (!calm) still.classList.add('drift'); }
