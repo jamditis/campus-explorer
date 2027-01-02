@@ -19,7 +19,7 @@ async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
-  return { avatar, at, bone, group, seen, footing, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
+  return { avatar, at, bone, group, seen, footing, look: app.look, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
 }
 
 test('a cycle of the mixed clips covers the ground it goes over, at every speed', () => {
@@ -81,6 +81,12 @@ test('a file that fails leaves the one that is there, and the next try puts the 
   let asks = 0; globalThis.fetch = (...a) => { asks++; return real(...a); };
   await Promise.all([avatar.wear('screech'), avatar.wear('screech')]); globalThis.fetch = real; assert.equal(asks, 1, 'the press and the change of the view ask for the same one');
   assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
+});
+
+test('the one who is there stays until the shaders of the next are built, and for good when the visitor goes back to it meanwhile', async () => {
+  const { avatar, group, look } = await stand(), meshes = () => group.getObjectsByProperty('isSkinnedMesh', true), was = meshes()[0]; let built, asked; const begun = new Promise(r => { asked = r; });
+  look.arrive = () => { asked(); return new Promise(r => { built = r; }); }; const next = avatar.wear('screech'); await begun; assert.deepEqual(meshes(), [was]);
+  await avatar.wear('hawk'); built(); await next; assert.deepEqual(meshes(), [was]);
 });
 
 test("Screech's foot stands still too, with no knees, and on a stair they stand between their feet", async () => {
