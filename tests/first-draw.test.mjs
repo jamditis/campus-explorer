@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { drawUnderCover, kindOf, nextStep } from '../viewer/first-draw-math.js';
 
 const rig = () => {
-  const on = {}, app = { covered: true, away: null, view: {}, idle: 0, sinceInput: () => app.idle, on: (e, f) => { (on[e] ??= []).push(f); } }, asked = [];
+  const on = {}, app = { covered: true, away: null, view: {}, idle: 0, stillFor: () => app.idle, on: (e, f) => { (on[e] ??= []).push(f); } }, asked = [];
   const draw = wanted => new Promise(done => { asked.push({ wanted, done }); });
   return { app, asked, emit: (e, v) => on[e].forEach(f => f(v)), drawn: drawUnderCover(app, draw) };
 };

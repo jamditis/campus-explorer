@@ -16,7 +16,7 @@ const REST = 0.7;
  */
 export function drawUnderCover(app, draw) {
   let line = Promise.resolve(), tiles = 0, fresh = false, busy = false, last = null;
-  const rests = () => !app.away && app.sinceInput() > REST && !app.gliding && !app.travelling && !app.view.owner;
+  const rests = () => !app.away && app.stillFor() > REST && !app.gliding && !app.travelling && !app.view.owner;
   const ahead = () => line = line.then(() => draw(() => app.covered || rests()));
   app.on('progress', p => { if (p.tiles !== tiles) { tiles = p.tiles; fresh = true; } });
   app.on('level', () => { fresh = true; });
