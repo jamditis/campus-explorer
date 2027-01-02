@@ -8,16 +8,19 @@ export function kindOf(o, m, program) {
 /** How many kinds go in the next step, after one of `n` that took `ms`: one alone that is slow holds no others up. Pure. */
 export const nextStep = (n, ms) => (ms > 60 ? 1 : ms > 30 ? n : Math.min(16, n * 2));
 
+const REST = 0.7;
 /**
  * While the cover hides the view no picture is drawn. Each time a tile or a level is in, its kinds are drawn ahead then, beside the downloads. `draw`: createFirstDraw's. Returns drawn(), which the cover asks before
  * it lifts: whether all that was there at its first call has been drawn. True once; the next call is that of the next cover.
+ * After that it goes on whenever the walker has stood still for REST seconds, for what came later or stood elsewhere: the next step, or the view from above, then finds it done.
  */
 export function drawUnderCover(app, draw) {
   let line = Promise.resolve(), tiles = 0, fresh = false, busy = false, last = null;
-  const ahead = () => line = line.then(() => draw(() => app.covered));
+  const rests = () => !app.away && app.stillFor() > REST && !app.gliding && !app.travelling && !app.view.owner;
+  const ahead = () => line = line.then(() => draw(() => app.covered || rests()));
   app.on('progress', p => { if (p.tiles !== tiles) { tiles = p.tiles; fresh = true; } });
   app.on('level', () => { fresh = true; });
-  app.on('frame', () => { if (!app.covered) last = null; if (!app.covered || !fresh || busy || app.away) return; fresh = false; busy = true; ahead().then(() => { busy = false; }); });
+  app.on('frame', () => { if (!app.covered) last = null; if (!fresh || busy || app.away || !(app.covered || rests())) return; fresh = false; busy = true; ahead().then(all => { busy = false; if (!all) fresh = true; }); });
   return function drawn() {
     if (!last) { const own = last = { done: false }; ahead().then(() => { own.done = true; }); }
     if (!last.done) return false;

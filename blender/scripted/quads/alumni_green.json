@@ -322,8 +322,6 @@
   {"name": "gr east blue light", "kind": "blue_light", "at": [-55.96, -78.12], "evidence": "drone photos October 2020; LiDAR 2023"},
   {"name": "gr bollard south of the basement steps", "kind": "bollard", "at": [-95.72, -75.16], "evidence": "drone photo of the courtyard, November 2021", "height": 1.0, "unverified": "place to 0.5 m"},
   {"name": "gr bollard north of the basement steps", "kind": "bollard", "at": [-94.99, -72.1], "evidence": "drone photo of the courtyard, November 2021", "height": 1.0, "unverified": "place to 0.5 m"},
-  {"name": "gr campus directory", "kind": "directory", "at": [-120.5, -53.85], "evidence": "drone photos October 2024; LiDAR 2023", "angle": 166, "height": 2.38},
-  {"name": "gr low sign of the hall", "kind": "directory", "at": [-115.26, -61.45], "evidence": "drone photos October 2024; LiDAR 2023", "angle": 164, "height": 1.31, "unverified": "a low sign of the same make, 1.3 m high and 0.75 m wide"},
   {"name": "gr litter bin 1", "kind": "litter_bin", "at": [-94.85, -64.95], "evidence": "drone photos October 2024"},
   {"name": "gr litter bin 2", "kind": "litter_bin", "at": [-94.15, -65.2], "evidence": "drone photos October 2024"},
   {"name": "gr litter bin 3", "kind": "litter_bin", "at": [-71.05, -23.0], "evidence": "LiDAR 2023; ground photo of the library walk"},

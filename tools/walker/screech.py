@@ -538,17 +538,18 @@ def air(t):
 
 
 def glide(t):
-    """Full of air and belly down: they swim, with arms that flap and feet that kick behind."""
+    """Round and full of air: a balloon that paddles, with stubby arms that flap and feet that
+    kick behind like a swimmer's."""
     a, b = sin(tau * t), cos(tau * t)
     # the feet hang from the hips, so they lie behind when those tip over: y is up and down there
-    feet = {s: ((0, 0.085 * k * a - 0.33, 0.24), 66 + 22 * k * b) for s, k in (("L", 1), ("R", -1))}
+    feet = {s: ((0, 0.11 * k * a - 0.2, 0.1), 50 + 26 * k * b) for s, k in (("L", 1), ("R", -1))}
     turns = {
-        "hips": deg(76 + 2 * b, 4 * a),
+        "hips": deg(40 + 3 * b, 5 * a),
         "spine1": deg(-4, -3 * a),
-        "neck": deg(-16),
-        "head": deg(-30, -2 * a),
-        "arm.L": deg(0, -74 - 30 * a, -14 * b),
-        "arm.R": deg(0, 74 + 30 * a, 14 * b),
+        "neck": deg(-8),
+        "head": deg(-22, -2 * a),
+        "arm.L": deg(0, -8 - 26 * a, -14 * b),
+        "arm.R": deg(0, 8 + 26 * a, 14 * b),
         "forearm.L": deg(0, 16 * b),
         "forearm.R": deg(0, -16 * b),
         "hair": deg(-30 + 7 * b),

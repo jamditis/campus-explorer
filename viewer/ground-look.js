@@ -17,7 +17,8 @@ import { MIX_GLSL } from './mix-math.js';
 import { FLAT, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL } from './wear-math.js';
 import { SURFACES, surfaceOf, weatherOf } from './surfaces.js';
 import { createWater } from './water.js';
-import { bring } from './fetching.js';
+import { bring, fetchBytes } from './fetching.js';
+import { streetDepth } from './street-math.js';
 
 // The one lawn colour of the open ground, every untextured lawn and the skirt. Inside the land map the land shader (canopy 'terrain')
 // gives each its tone by position; Bloomfield lies outside it and keeps this one
@@ -134,6 +135,18 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
     CANOPY_U.streetOn.value = 0; CANOPY_U.streetMap.value = EMPTY; clearTimeout(retry.streetMap);
     if (LAND.used) loadLand();
   }
+  let streets = null; // the street map as the page reads it: { file, map }
+  /** Read the street map for onStreet(), once: `then()` when it is there. Only who stands grass on the ground asks for it, so a phone does not. */
+  function readStreets(then) {
+    if (!LAND.streets || streets?.file === LAND.streets) return;
+    const mine = streets = { file: LAND.streets, map: null }, half = CANOPY_U.landBox.value.z / 2;
+    bring(() => fetchBytes(mine.file)).then(async file => {
+      const image = await createImageBitmap(new Blob([file], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), { w, h, alpha: data } = await aside('alpha', { image, channel: 0 });
+      mine.map = { w, h, data, half }; if (streets === mine) then();
+    }).catch(e => { console.warn('street map not read', e); if (streets === mine) streets = null; }); // the next tufts ask again
+  }
+  /** Whether canopy() draws a street of the map on the ground at (x, z), or its edge within a hand's breadth. */
+  const onStreet = (x, z) => !!streets?.map && streetDepth(streets.map, x, z) > -0.1;
   /** Where trees stand and are drawn (viewer/tree-chart-math.js treeChart), or null: litter lies under them, and no crowns are painted on the ground there. */
   function setChart(chart) {
     CANOPY_U.treeMap.value.dispose(); CANOPY_U.treeOn.value = chart ? 1 : 0; CANOPY_U.treeMap.value = EMPTY;
@@ -557,5 +570,5 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
     m.needsUpdate = true;
   }
 
-  return { water, macroUniform, texturize, canopy, setPaint, setChart, setLand, lawnGround, barkWood };
+  return { water, macroUniform, texturize, canopy, setPaint, setChart, setLand, readStreets, onStreet, lawnGround, barkWood };
 }

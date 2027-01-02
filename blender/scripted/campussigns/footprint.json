@@ -1,0 +1,6 @@
+{
+ "zone": "campussigns",
+ "notes": "The signs of the campus that say where one is. No ground of its own: each stands on the ground or hangs on the wall of the area round it.",
+ "own_tiles": true,
+ "own_tiles_why": "The signs stand in many areas. In tiles of their own their words can change without an export of the ground round them."
+}

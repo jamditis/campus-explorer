@@ -16,7 +16,8 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import matplotlib
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE / "kinds")]
@@ -24,17 +25,32 @@ from signs import line  # noqa: E402
 
 NAME, PLATE, WIDE = (256, 56), (128, 64), 1024  # pixels: a name's cell, a plate's, the sheet
 PLATES, FINE, EDGE = 64, 4, 6  # how many plates; points drawn for each pixel; pixels left free
-SHORT = {"Street": "ST", "Avenue": "AVE", "Place": "PL", "Road": "RD", "Terrace": "TER",
-         "Drive": "DR", "Plaza": "PLZ", "Lane": "LN", "Court": "CT", "Boulevard": "BLVD",
+SHORT = {"Street": "St", "Avenue": "Ave", "Place": "Pl", "Road": "Rd", "Terrace": "Ter",
+         "Drive": "Dr", "Plaza": "Plz", "Lane": "Ln", "Court": "Ct", "Boulevard": "Blvd",
          "North": "N", "South": "S", "East": "E", "West": "W"}  # fmt: skip
+FACE = Path(matplotlib.get_data_path(), "fonts/ttf/DejaVuSans-Bold.ttf")  # free, see CREDITS.md
+NARROW = 0.84  # the letters of a name sign beside those of the face
 
 
 def short(name):
-    """A street's name as its sign has it: "John F. Kennedy Drive North" is J F KENNEDY DR N."""
+    """A street's name as its sign has it: "John F. Kennedy Drive North" is J F Kennedy Dr N."""
     first, *rest = name.replace(".", "").split()
     if len(rest) > 2 and len(rest[0]) == 1:
         first = first[0]
-    return " ".join([first, *(SHORT.get(w, w) for w in rest)]).upper()
+    return " ".join([first, *(SHORT.get(w, w) for w in rest)])
+
+
+def name_on(sheet, box, text, foot=0.24, high=0.6):
+    """A street's name in capitals and small letters, its capitals `high` and its foot `foot` in
+    shares of the cell."""
+    x, y, w, h = box
+    font = ImageFont.truetype(str(FACE), round(high * h * FINE / 0.729))
+    x0, _, x1, _ = font.getbbox(text, anchor="ls")
+    big = Image.new("L", (x1 - x0 + 2 * FINE, h * FINE))
+    ImageDraw.Draw(big).text((FINE - x0, (1 - foot) * h * FINE), text, 255, font, "ls")
+    wide = min(w - 2 * EDGE, round(big.width / FINE * NARROW))
+    small = big.resize((wide, h), Image.Resampling.BOX)
+    sheet.paste(small, (x + (w - wide) // 2, y))
 
 
 def plates():
@@ -80,10 +96,11 @@ def main(picture, table):
     at, tags = {}, []
     for i, name in enumerate(streets):
         at[name] = [i % across * NAME[0], i // across * NAME[1], *NAME]
-        write(sheet, at[name], [(short(name), 0.16, 0.68, 0.15)])
+        name_on(sheet, at[name], short(name))
     for i, text in enumerate(cars):
         tags.append([i % beside * PLATE[0], top + i // beside * PLATE[1], *PLATE])
         write(sheet, tags[-1], [("NEW JERSEY", 0.8, 0.13, 0.16), (text, 0.17, 0.52, 0.15)])
+    sheet = sheet.point(lambda v: round(v / 17) * 17)  # 16 greys: a third less to load
     sheet.convert("RGB").save(picture, lossless=True, method=6)
     data = Path(picture).read_bytes()
     about = (

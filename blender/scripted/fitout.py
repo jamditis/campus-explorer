@@ -17,6 +17,7 @@ import lounge
 import office
 import restroom
 import room_fittings
+import rounded
 import studio
 
 MAPLE = "#d2b183"
@@ -59,23 +60,18 @@ class Frame:
 
 
 def _chair(f, colour=GREY, back=None, star=False):
-    """A chair on a column, its sitter looking ahead; `back`: the back's own colour; with `star` it
-    stands on five arms, as an office chair does."""
+    """A chair, its sitter looking ahead; `back`: the back's own colour; with `star` it stands on
+    five arms, as an office chair does, else on four legs."""
+    if not star:
+        return office.side_chair(f, colour, back)
     rest = ("back" if back else "seat", "plastic", back or colour)
-    if star:
-        return [
-            f.box(-0.24, 0.24, -0.22, 0.24, 0.43, 0.50, "seat", "plastic", colour),
-            f.box(-0.22, 0.22, -0.27, -0.23, 0.56, 1.02, *rest),
-            f.box(-0.03, 0.03, -0.27, -0.22, 0.45, 0.60, *rest),
-            *(f.box(s - 0.02, s + 0.02, -0.05, 0.0, 0.46, 0.67, *rest) for s in (-0.27, 0.27)),
-            *(f.box(s - 0.04, s + 0.04, -0.13, 0.12, 0.67, 0.70, *rest) for s in (-0.27, 0.27)),
-            *office.star(f),
-        ]
     return [
-        f.box(-0.23, 0.23, -0.22, 0.22, 0.42, 0.48, "seat", "plastic", colour),
-        f.box(-0.21, 0.21, -0.25, -0.21, 0.52, 0.90, *rest),
-        f.box(-0.03, 0.03, -0.03, 0.03, 0.03, 0.42, "metal", "metal", STEEL),
-        f.box(-0.22, 0.22, -0.22, 0.22, 0.01, 0.03, "metal", "metal", STEEL),
+        f.box(-0.24, 0.24, -0.22, 0.24, 0.43, 0.50, "seat", "plastic", colour),
+        f.box(-0.22, 0.22, -0.27, -0.23, 0.56, 1.02, *rest),
+        f.box(-0.03, 0.03, -0.27, -0.22, 0.45, 0.60, *rest),
+        *(f.box(s - 0.02, s + 0.02, -0.05, 0.0, 0.46, 0.67, *rest) for s in (-0.27, 0.27)),
+        *(f.box(s - 0.04, s + 0.04, -0.13, 0.12, 0.67, 0.70, *rest) for s in (-0.27, 0.27)),
+        *office.star(f),
     ]
 
 
@@ -219,12 +215,22 @@ def bench(f, e):
 def sofa(f, e):
     w, colour = e.get("width", 1.8), e.get("colour", GREY)
     part = dict([("part", "sofa_" + colour[1:]), ("kind", "plastic"), ("colour", colour)])
-    return [
-        f.box(-w / 2, w / 2, -0.35, 0.35, 0.12, 0.42, **part),
-        f.box(-w / 2, w / 2, -0.42, -0.22, 0.42, 0.80, **part),
-        f.box(-w / 2 - 0.12, -w / 2, -0.42, 0.35, 0.12, 0.60, **part),
-        f.box(w / 2, w / 2 + 0.12, -0.42, 0.35, 0.12, 0.60, **part),
-        f.box(-w / 2, w / 2, -0.32, 0.30, 0.01, 0.12, "dark", "metal", DARK),
+    n, soft = max(1, round(w / 0.75)), dict(r=0.05, edge=0.025)
+    out = [
+        f.box(-w / 2, w / 2, -0.32, 0.33, 0.14, 0.30, **part),
+        rounded.slab(f, -w / 2 - 0.13, w / 2 + 0.13, -0.44, -0.24, 0.14, 0.78, **part, **soft),
+    ]
+    for side in (-1, 1):
+        s0, s1 = sorted((side * w / 2, side * (w / 2 + 0.14)))
+        out.append(rounded.slab(f, s0, s1, -0.40, 0.36, 0.14, 0.60, **part, **soft))
+    for i in range(n):  # a cushion to sit on and one to lean on for each sitter
+        s0, s1 = -w / 2 + i * w / n + 0.005, -w / 2 + (i + 1) * w / n - 0.005
+        out.append(rounded.slab(f, s0, s1, -0.25, 0.35, 0.29, 0.44, **part, **soft))
+        out.append(rounded.slab(f, s0, s1, -0.27, -0.13, 0.43, 0.74, **part, **soft))
+    feet = [(s, d) for s in (-w / 2 - 0.05, w / 2 + 0.05) for d in (-0.36, 0.28)]
+    return out + [
+        f.box(s - 0.02, s + 0.02, d - 0.02, d + 0.02, 0.0, 0.14, "dark", "metal", DARK)
+        for s, d in feet
     ]
 
 

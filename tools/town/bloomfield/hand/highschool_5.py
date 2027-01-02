@@ -537,6 +537,21 @@ def gym_wall(m, low):
             w.slab(e, e + 0.1, low + 2.8, low + 3.5, 0.12, "steel")
 
 
+def junipers(m, p):
+    """Low evergreens along the foot of the gymnasium's wall, open before the two steel doors.
+    UNVERIFIED: their places and sizes."""
+    a, c = BODIES["gym"][0][:2]
+    n = math.dist(a, c)
+    u = ((c[0] - a[0]) / n, (c[1] - a[1]) / n)
+    for k in range(int(n * 0.7 / 0.95)):
+        s = n * 0.26 + 0.95 * k
+        if min(abs(s - n * 0.33), abs(s - n * 0.57)) < 1.9:
+            continue
+        out, r = 1.0 + 0.12 * (k % 3), 0.62 + 0.07 * (k * 7 % 4)
+        q = (a[0] + u[0] * s + u[1] * out, a[1] + u[1] * s - u[0] * out)
+        garden.bush(m, q, p.z(*q) - 0.05, r, 0.62 + 0.09 * (k * 5 % 4))
+
+
 def yellow_wall(m, low):
     """The hall of golden brick beside it: white panels between the windows of each strip, a duct
     of bare metal over a door, a louvre and white boards."""
@@ -927,6 +942,7 @@ def build(m, p):
         before_walls(m, p, low)
         forecourt(m, p)
         plant(m, low)
+        junipers(m, p)
     south_wing(m, p, low, BODIES["south"][1])
     gym_wall(m, low)
     yellow_wall(m, low)
