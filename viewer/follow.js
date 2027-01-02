@@ -14,18 +14,14 @@ const WALK_M = 8;         // metres from a fix under a roof to a walk that may p
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-/** Builds the "Use my location" button for walk mode. Returns { start, stop, get active }. */
+/** What stands on the view while the visitor's position leads it, and My location in the menu (controls.js). Returns { start, stop, get active }. */
 export function createFollow(app) {
   const { player, scene } = app;
-  const overlay = document.getElementById('overlay');
-  const box = document.createElement('div'); box.className = 'follow'; box.hidden = true;
-  const button = document.createElement('button');
-  button.type = 'button'; button.className = 'follow-btn'; button.setAttribute('aria-pressed', 'false');
-  button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span>';
-  const info = document.createElement('span'); info.className = 'follow-info'; info.setAttribute('aria-live', 'polite');
-  const go = document.createElement('button'); go.type = 'button'; go.className = 'follow-btn follow-go'; go.hidden = true; // to the place where the visitor is
-  box.append(button, info, go); overlay.append(box);
-  const label = button.querySelector('.follow-main');
+  const box = document.createElement('div'); box.className = 'follow-chip';
+  box.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 4 4 11l7 2 2 7z" fill="currentColor"/></svg><span aria-live="polite"><b></b> <span class="follow-info"></span></span><button type="button" aria-label="Stop following" title="Stop following"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+  const label = box.querySelector('b'), info = box.querySelector('.follow-info'); app.out.add('follow', box);
+  box.querySelector('button').onclick = () => stop();
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'follow-go'; go.hidden = true; box.append(go); // to the place where the visitor is
   const sensors = createSensorLog(box); // null unless ?sensors=1 (#271)
 
   // the accuracy circle on the ground around the walker
@@ -43,6 +39,8 @@ export function createFollow(app) {
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
+  /** What the menu and the view show: on or off. */
+  function tell(on) { label.textContent = 'Finding you'; document.body.classList.toggle('following', on); app.out.show('follow', on); app.emit('follow', { on }); }
 
   function onOrient(e) {
     const angle = screen.orientation?.angle ?? window.orientation ?? 0;
@@ -66,16 +64,16 @@ export function createFollow(app) {
     const other = where.on || acc > WEAK_M ? null : otherPlace(x, z, app.away);
     offer(other && { to: other, x, z });
     if (!where.on) {
-      say(other ? `You are ${other === 'campus' ? 'on the campus' : 'in Bloomfield'}` : `${roundDistance(where.distance)} from ${town ? 'Bloomfield' : 'the campus'}`);
+      label.textContent = `You are ${!other ? `${roundDistance(where.distance)} from ${town ? 'Bloomfield' : 'the campus'}` : other === 'campus' ? 'on the campus' : 'in Bloomfield'}`; say('');
       return;
     }
-    if (acc > WEAK_M) { say(`Weak GPS · ±${roundDistance(acc)}`); return; }
+    if (acc > WEAK_M) { label.textContent = 'Finding you'; say(`Weak GPS · ±${roundDistance(acc)}`); return; }
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
     aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position), placed ? player.position.y : null, aim); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
-    say(`±${roundDistance(acc)}`);
+    label.textContent = 'Following you'; say(`±${roundDistance(acc)}`);
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
@@ -152,7 +150,6 @@ export function createFollow(app) {
     if (active || starting) return;
     if (!('geolocation' in navigator)) { app.toast('No location in this browser'); return; }
     const my = ++gen; starting = true;
-    app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
     try {
       // iOS asks for motion access only from a tap, so this comes before anything else awaits
       const ask = window.DeviceOrientationEvent?.requestPermission;
@@ -160,13 +157,13 @@ export function createFollow(app) {
         try { if (await ask.call(DeviceOrientationEvent) !== 'granted') app.toast('Drag to look around'); }
         catch { /* not from a tap, or refused */ }
       }
+      if (my === gen && app.state.mode !== 'walk') await app.setMode('walk'); // from above or in flight: down to the ground first
+      if (my === gen) app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
     active = true; placed = false; aim = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
-    button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
-    label.textContent = 'Stop following';
-    say('Finding you…'); app.route.loadGraph(); // the walks, for the first fix (place)
+    tell(true); say(''); app.route.loadGraph(); // the walks, for the first fix (place)
     sensors?.start();
     addEventListener(orientEvent, onOrient);
     watch = navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
@@ -181,23 +178,12 @@ export function createFollow(app) {
     removeEventListener(orientEvent, onOrient);
     player.guide = null; ring.visible = false;
     sensors?.stop();
-    button.setAttribute('aria-pressed', 'false'); button.classList.remove('on'); document.body.classList.remove('following');
-    label.textContent = 'Use my location';
-    say(''); offer(null); app.invalidate();
+    tell(false); offer(null); app.invalidate();
   }
 
-  button.onclick = () => (active || starting ? stop() : start());
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
   app.on('fly', () => { if (!active && shown === here()) shown = null; });
-  // sit under the header, whose height changes with the screen width (it wraps on a phone), and which is gone while the film of a trip plays
-  function placeBox() {
-    const bottom = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
-    box.style.top = `${Math.round(Math.max(0, bottom)) + 8}px`;
-  }
-  new ResizeObserver(placeBox).observe(document.getElementById('top'));
-  // body.walking: on a phone, walk mode folds the panels away from the view (style.css, "Walk mode on a phone")
-  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; document.body.classList.toggle('walking', mode === 'walk'); });
   // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
   // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
   // way), so input on the view leaves it running (userDriven)

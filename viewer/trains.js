@@ -76,7 +76,7 @@ export async function createTrains(app, params) {
   function setLive(json) { answer = json; live = readLive(json, Date.now()); sleepUntil = 0; tell(); }
   let sleepUntil = 0;
   // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at.
-  // The panel's row keeps the real clock
+  // The menu's line keeps the real clock
   let filmAt = null;
   function film(second, { held = false, plan: day = plan } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held, plan: day }; sleepUntil = 0; }
   const filmSecond = now => filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000);
@@ -289,7 +289,7 @@ export async function createTrains(app, params) {
   app.on('sun', light); light();
   app.on('frame', ({ time }) => step(time));
 
-  // ---- the panel: when the next train comes, and a place to watch it from ----
+  // ---- the menu: when the next train comes, and a place to watch it from ----
   function tell() {
     const was = live, now = Date.now();
     live = readLive(answer, now); // it ages
