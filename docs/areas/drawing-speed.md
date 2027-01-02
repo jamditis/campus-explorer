@@ -15,3 +15,4 @@
 - **Not for squares of the other town:** they share materials with what is in view, and `arrive` hides a material until it can draw.
 - **Cover:** it also waits for the shaders of the tree cards (`cardsSettled` in `trees.js`).
 - **Upload:** the small shader of `viewer/upload.js` is built as the page starts, before the tiles ask for theirs.
+- **Water and snow on the ground:** they are half of the work of building a surface's shader with Direct3D. So the shaders of a dry day leave them out (`WX_GROUND` in `viewer/weather-glsl.js`). The first rain or snow of a visit builds the others in the background (`viewer/wet-ground.js`), and the ground turns wet or white over 3 s once they are ready. A light probe without light in the scene tells three.js which ones to use. A visit that begins in rain or snow has them from the start, and so does a still (`?capture`).

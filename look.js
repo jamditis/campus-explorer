@@ -30,7 +30,8 @@ import { signalLight } from './viewer/signals.js';
 import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
-import { compileReady, drawOnce, shadeOf } from './viewer/compile.js';
+import { compileGently, compileReady, drawOnce, shadeOf } from './viewer/compile.js';
+import { createWetGround } from './viewer/wet-ground.js';
 import { aside } from './viewer/aside.js';
 import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
@@ -436,12 +437,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const skyline = createSkyline(renderer, { through: { hazeShape: HAZE.shape, wxFog: WX.fog, wxGround: WX.ground, wxWoods: WXG.WOODS }, layer: WXG.LAYER }); // New York (viewer/skyline.js)
   // --- weather (viewer/weather.js calls setWeather; the numbers are in weather-math.js). Only uniform values, light
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
-  // which would compile every material again while the visitor watches ---
+  // which would compile every material again while the visitor watches. The one exception is built ahead (wetGround) ---
   const CLEAR_WX = { s: STATES.clear, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
   let wx = CLEAR_WX, keyTop = false, leafStep = 0, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false, film = false;
   const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3(); // where the key light comes from, and did for the shadows drawn last
   const GREY = new THREE.Color('#e6ebf2'), SOIL_GREY = new THREE.Color('#a8a296'), SOIL_SNOW = new THREE.Color('#b9c4d4');
   const DISC = ground.material.color.clone(), DISC_GREY = new THREE.Color('#a89c88'), DISC_SNOW = new THREE.Color('#c3ccd8');
+  // a light probe without light: the scene that has it draws with the programs that know water and snow (weather-glsl.js WX_GROUND)
+  const wetMark = new THREE.LightProbe(undefined, 0); let drew = false; wetMark.name = 'wet ground';
+  const wetScene = Object.assign(Object.create(scene), { traverseVisible(f) { scene.traverseVisible(f); if (!wetMark.parent) f(wetMark); } });
+  const turn = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
+  const wetGround = createWetGround({
+    build: () => compileGently(renderer, parts?.toCompile(scene) ?? scene, camera, wetScene, { into: drawTarget(), pause: turn }),
+    use: () => scene.add(wetMark), atOnce: () => !drew || renderer.getContextAttributes().preserveDrawingBuffer, change: () => onChange(false),
+  });
   const shadowPx = () => (keyTop ? 512 : q.shadows); // an overcast sky's shadows are blobs
   function applyLight() {
     const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation), L = light(wx.s, elevation), grey = front(wx.cover, 0.5);
@@ -465,7 +474,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     hemi.intensity = L.hemi + 0.6 * wx.flash; scene.environmentIntensity = L.env;
     ENV_NOW.copy(ENV_WARM).lerp(NO_WARM, grey);
     ground.material.color.copy(DISC).lerp(DISC_GREY, grey).lerp(DISC_SNOW, 0.9 * wx.white * Math.min(1, L.daylight)).multiplyScalar(0.22 + 0.78 * smooth(-7, 1, elevation)); // the ground throws less light up in the night
-    Object.assign(WX.ground.value, { x: wx.wet, y: wx.white, z: 1 / L.env, w: wx.bare });
+    Object.assign(WX.ground.value, { x: wx.wet * wetGround.share, y: wx.white * wetGround.share, z: 1 / L.env, w: wx.bare });
     Object.assign(WX.shade.value, { x: wx.s.shade * smooth(0, 10, elevation), y: wx.drift[0], z: wx.drift[1] });
     Object.assign(WX.sky.value, { x: wx.cover, y: wx.front, z: L.daylight, w: wx.white });
     const t = wx.tint;
@@ -484,7 +493,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
-    wx = w ?? CLEAR_WX; applyLight(); mixHorizon();
+    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) wetGround.want(); applyLight(); mixHorizon();
     if (shadeStep(wx.bare) !== leafStep) { leafStep = shadeStep(wx.bare); shadowDirty = true; } // the shadow of a crown goes with its leaves, and comes back with them
     // the sky light follows in steps: a third of the way (skyOf), not oftener than every 0.9 s, and once at the end
     const moved = Math.max(...skyOf(wx).map((v, i) => Math.abs(v - bakedSky[i]))), now = performance.now();
@@ -1520,6 +1529,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     placePools(focus); mirrorLamps(); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
+    if (wetGround.step(now)) applyLight();
     clear(); // after a draw that threw
     if (came && sun.castShadow) standing();
     if (lapsing && now - shadowMs >= LAPSE_MS && keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
@@ -1569,6 +1579,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const drawTarget = () => (q.ao && composer ? composer.renderTarget1 : null);
   /** Draw one frame, at the full resolution or at `share` of it. Another share than the last frame's makes the drawing surface anew. */
   function render(share = 1) {
+    drew = true;
     if ((+share || 1) !== applied) applyScale(+share || 1);
     endShadows();
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
