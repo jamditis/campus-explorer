@@ -4,7 +4,7 @@ The contract for every AI coding agent here. The hard rules are constraints, not
 
 ## What this is
 
-Open 3D models of New Jersey college campuses (Blender 4.5 LTS, free public data) and a static three.js viewer at redhawk.world, on Cloudflare. The `.blend` models live on GitHub Releases, not in git. `tools/web-export/site.sh` builds the site from `main`; it is published when the checks pass.
+Open 3D models of New Jersey college campuses (Blender 4.5 LTS, free public data) and a static three.js viewer at redhawk.world, on Cloudflare. The `.blend` models live on GitHub Releases, not in git. `tools/web-export/site.sh` builds the site from `main`; each merge publishes it.
 
 ## What we want
 
@@ -42,7 +42,7 @@ Several agents work here at the same time.
 1. Read the pinned ledger issue and the open pull requests before you change a file. Another agent may hold it.
 2. Say which files you will touch. Work that shares files goes in one stack, or waits.
 3. Push small, finished steps. Do not leave work only on your machine.
-4. Land your own change, alone ([docs/areas/release.md](docs/areas/release.md)): see that it works, let another model look at the diff once, repair what would break the page, lose something or show something private, and set auto-merge. Then look at redhawk.world and repair forward.
+4. A browser check on the pull request's own site passes before the merge. Put one round of work in your area into one pull request, with its small repairs in it, and do not send every fix live at once. Land it yourself ([docs/areas/release.md](docs/areas/release.md)): see that it works, let another model look at the diff once, repair what would break the page, lose something or show something private, and set auto-merge. Then look at redhawk.world.
 5. Run the tests of your change by hand and let CI run the rest. Other work shares the machine.
 6. Remove your branch, worktree, browser and servers when you are done.
 
@@ -99,11 +99,11 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 - One campus, one scene. Do not add a scene switch. The owner's exception ([PR #741](https://github.com/jamditis/campus-explorer/pull/741)) is Bloomfield, with the university's campus there: the same scene, squares of `models/bloomfield/` fetched only when the visitor goes there, Montclair's groups hidden until the way back.
 - `models/` is generated (campus tiles by `tools/web-export/build_web.sh`). Don't hand-edit tiles; regenerate them.
 - Take every screenshot, before/after pair and frame strip with `node tools/viewer-test/shots.mjs`, under the limits in [its README](tools/viewer-test/README.md). Do not write your own shoot script.
-- Run `npm test` (`node --test`, six files side by side; plain `node --test` takes every thread of a shared machine). The browser checks run on the live page after a release; run them by hand only to reproduce a failure. Test locally with `python3 -m http.server 8000`. No console errors.
+- Run `npm test` (`node --test`, six files side by side; plain `node --test` takes every thread of a shared machine). CI runs the browser checks on the built site of each pull request, and again on the live page after a release; run them by hand only to reproduce a failure. Test locally with `python3 -m http.server 8000`. No console errors.
 - The viewer must not present a guess as a fact. Names come from OpenStreetMap, positions from the model's State Plane frame, sunlight from the solar position. Mesh names in the tiles are joined by the exporter and do not identify what you click on.
 
 **Flows:** [docs/STATE-MACHINES.md](docs/STATE-MACHINES.md) lists the files of `docs/areas/`, which describe every viewer and pipeline flow as it is now. A PR that changes a flow rewrites the text in the file of its area in the same PR, in the present tense only: delete dead states and drop the issue's in-flight mark when the work lands; no history, "previously" or migration notes (git holds the past).
 
 ## Code review and CI
 
-`.github/workflows/ci.yml` requires `lint` (Ruff, `bash -n`, `tests/py/`), `viewer` (syntax, `node --test`, HTML, references, links) and `repo-guard` (rule 9 and secrets) on every PR. No browser runs before a merge: `after.yml` checks the live page after each release. Docs or tiles alone skip some steps. `blender-smoke` and CodeQL `analyze` also run but are not required. Don't add a path filter to `ci.yml` that could strand a required check. Run `python3 tools/ci/repo_guard.py` before pushing.
+`.github/workflows/ci.yml` requires `lint` (Ruff, `bash -n`, `tests/py/`), `viewer` (syntax, `node --test`, HTML, references, links), `viewer-smoke` (the PR's own site, built and opened in Chrome: both towns on a phone and a computer, the steps that have found faults, the start on a slow phone line) and `repo-guard` (rule 9 and secrets) on every PR. Do not take `viewer-smoke` out of the required checks or move it after the merge. `after.yml` looks at the live page after each release. Docs or tiles alone skip some steps. `blender-smoke` and CodeQL `analyze` also run but are not required. Don't add a path filter to `ci.yml` that could strand a required check. Run `python3 tools/ci/repo_guard.py` before pushing.

@@ -48,11 +48,11 @@ The full `.blend` model for each day is attached to a [release](https://github.c
 ### Pull request process
 
 1. Fork the repo (or create a branch if you have access) from `main`.
-2. Make your change. Keep one area or one fix per PR.
+2. Make your change. Keep one area per PR: one round of work, with its small repairs in it.
 3. Run `ruff check .` and `python3 tools/ci/repo_guard.py`.
 4. Open a PR using the template, with before/after renders or viewer screenshots for visual changes.
-5. `main` is protected: the `lint`, `viewer` and `repo-guard` checks must pass, and every review conversation must be resolved.
-6. One other person or model looks at the diff. What would break the page, lose something or show something private gets repaired; the rest is one line in the PR text. Then the PR merges and goes live, and a fault that shows there is repaired by the next change.
+5. `main` is protected: the `lint`, `viewer`, `viewer-smoke` and `repo-guard` checks must pass, and every review conversation must be resolved. `viewer-smoke` builds the site of your PR and opens it in a browser, so a fault shows there before it reaches the live page.
+6. One other person or model looks at the diff. What would break the page, lose something or show something private gets repaired; the rest is one line in the PR text. Then the PR merges and goes live.
 
 ## Getting help
 

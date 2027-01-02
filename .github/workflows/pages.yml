@@ -1,6 +1,6 @@
 name: site
 # Builds each commit of main (tools/web-export/site.sh: detail levels, shared images and geometry, tree lists, manifest) and publishes it at
-# Cloudflare (redhawk.world). Only a build that fails stops it: after.yml looks at the live page. The builds run side by side; one release goes
+# Cloudflare (redhawk.world). Only a build that fails stops it: the browser checks passed before the merge (ci.yml), and after.yml looks at the live page. The builds run side by side; one release goes
 # out at a time, and it takes the newest site that is built.
 
 on:

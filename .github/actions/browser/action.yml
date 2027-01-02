@@ -1,0 +1,27 @@
+name: A browser check
+description: Runs one check of tools/viewer-test in the runner's own Chrome, on the built site in _site or on a page
+inputs:
+  check:
+    description: gate, smoke or phonestart
+    required: true
+  url:
+    description: The page to look at. Without it, the built site in _site
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - name: Playwright for the runner's own Chrome
+      shell: bash
+      run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+    - name: The check
+      shell: bash
+      env:
+        PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        CHECK: ${{ inputs.check }}
+        URL: ${{ inputs.url }}
+      run: |
+        test -n "$URL" || test -e _site/models/main/manifest.json # without a built site the tools would serve the checkout
+        node "tools/viewer-test/$CHECK.mjs" ${URL:+--url "$URL"}

@@ -1,16 +1,16 @@
 // The start of the page on a phone, and the film of the train, in numbers (README.md, "The start on a phone").
-//   node tools/viewer-test/phonestart.mjs [--url https://redhawk.world/] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--place montclair|bloomfield] [--no-trip] [--json FILE]
+//   node tools/viewer-test/phonestart.mjs [--url URL] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--place montclair|bloomfield] [--no-trip] [--json FILE]
 // Visit 1 has an empty cache and chooses the place once nothing more comes; visit 2 has the cache of visit 1 and chooses as soon as the card shows. From
 // Montclair each then takes the train to Bloomfield and back, where there is a graphics card (halo) and without --no-trip: in software the drawing itself takes longer than a frame may. Exit code 1: a limit of `faults` is passed.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { drawsOn, launch } from './lib.mjs';
+import { drawsOn, launch, serve } from './lib.mjs';
 
-const { values: o } = parseArgs({ allowNegative: true, options: { url: { type: 'string', default: 'https://redhawk.world/' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
+const { values: o } = parseArgs({ allowNegative: true, options: { url: { type: 'string' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
   mbps: { type: 'string', default: '5' }, visits: { type: 'string', default: '1,2' }, hour: { type: 'string', default: '13' }, place: { type: 'string', default: 'montclair' }, trip: { type: 'boolean', default: true } } });
 if (!['montclair', 'bloomfield'].includes(o.place)) throw new Error(`--place is montclair or bloomfield, not ${o.place}`);
 const LONG = 50, LIMIT = 15 * 60; // ms of a long frame; seconds for one step
-const card = drawsOn();
+const card = drawsOn(), server = o.url ? null : await serve(), base = o.url ?? server.url; // without --url the built site, as gate.mjs and smoke.mjs
 
 /** In the page from its first moment: each crest that comes into view or goes, the start card, and the frames of the film. Times are of the machine's clock, so they go on over a reload. */
 function watch({ shift, LONG }) {
@@ -74,7 +74,7 @@ async function visit(context, n) {
   await line.send('Network.enable');
   await line.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: o.mbps * 125000, uploadThroughput: o.mbps * 31250 });
   await line.send('Emulation.setCPUThrottlingRate', { rate: +o.cpu });
-  await page.goto(o.url, { waitUntil: 'commit' });
+  await page.goto(base, { waitUntil: 'commit' });
   const start = first ?? Date.now(), since = t => +((t - start) / 1000).toFixed(2);
   const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json|\/models\/(kit|walkers)\//.test(f.url) && f.came); // the list of the files, and the props and people of both places, may come before the choice (docs/areas/loading.md)
 
@@ -125,7 +125,7 @@ try {
     userAgent: `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version.split('.')[0]}.0.0.0 Mobile Safari/537.36 EdgA/${version.split('.')[0]}.0.0.0` });
   for (const n of o.visits.split(',').map(Number)) {
     const r = await visit(context, n); results.push({ ...r, faults: faults(r) });
-    console.log(`\n${o.place}, visit ${n} (${n === 1 ? 'empty cache' : 'cache of visit 1'}; ${card ? 'graphics card' : 'software'}, CPU ${o.cpu}x slower, ${o.mbps} Mbit/s)`);
+    console.log(`\n${base}, ${o.place}, visit ${n} (${n === 1 ? 'empty cache' : 'cache of visit 1'}; ${card ? 'graphics card' : 'software'}, CPU ${o.cpu}x slower, ${o.mbps} Mbit/s)`);
     console.log(`  start card after ${r.chooser} s; from the choice to the walk ${r.walk} s`);
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
     console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
@@ -133,6 +133,6 @@ try {
     for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker, which the slower CPU does not slow,' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms, longest while a button shows ${t.page.tap} ms; the train ready ${t.train}, its halts ${JSON.stringify(t.when)}; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
   }
-} finally { await browser.close(); }
+} finally { await browser.close(); server?.close(); }
 if (o.json) writeFileSync(o.json, JSON.stringify(results, null, 1));
 process.exitCode = results.some(r => r.faults.length) ? 1 : 0;
