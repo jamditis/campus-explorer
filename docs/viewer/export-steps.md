@@ -97,7 +97,12 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   except in the last file. The site grows by 11.1 MB. Counted in the same 60 views with every level in: 0.87 to 0.63 million triangles of land for a laptop, as many draws. The light
   profile has no levels: its own ground files are lighter than these (0.27 against 0.41 million).
 
-After those, `one_point.mjs` makes points that are alike to the last bit one: TWINTEXT
+After those, `one_point.mjs` makes points of a mesh that are alike to the last bit one. The cuts of the ground steps give each
+piece corners of its own, so 1.27 of 15.29 million points in the campus tiles and 0.14 of 0.64 million in the light files stood twice.
+Every triangle keeps the place, normal, colour and place in the picture at each of its corners. Measured on the site of
+January 2, 2027: tiles 122.4 to 119.1 MB, in gzip 2.1 MB less, and 17 MB less on the graphics chip with the whole campus in; the light
+files 0.49 MB less (0.26 MB in gzip), and 1.9 MB less on the chip of a phone. The squares of Bloomfield do not take part: 3 % of their
+points stand twice, and a file written again loses the filter of its normals, which costs 0.33 MB more in gzip than it saves.
 
 Then `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets

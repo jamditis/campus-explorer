@@ -1,6 +1,6 @@
-// Points that stand twice in a mesh, alike to the last bit in all that they carry (place, normal, colour, place in a picture), become one. In the site build (site.sh): the town's squares
-// before their lists for the distance are made, the campus's files after the last step that cuts them. The ground steps give each piece of a cut its own corners, and packing puts points
-// on a grid after it looked for twins. No triangle changes: each must have the same numbers at its three corners as before, or the build stops. The chip and the download have less to hold.
+// Points that stand twice in a mesh, alike to the last bit in all that they carry (place, normal, colour, place in a picture), become one. In the site build (site.sh), after the last step
+// that cuts the campus's files: the ground steps give each piece of a cut its own corners. No triangle changes: each must have the same numbers at its three corners as before, or the build
+// stops. Not for the squares of Bloomfield, which would grow (docs/viewer/export-steps.md).
 //   node one_point.mjs MODELS_DIR...
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
