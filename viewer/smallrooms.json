@@ -57,7 +57,7 @@
    "place": "bloomfield",
    "door": [
     15.71,
-    40.85,
+    40.82,
     7109.48
    ],
    "ring": [
@@ -78,14 +78,14 @@
      7108.2
     ]
    ],
-   "y0": 40.8,
-   "y1": 41.9,
-   "ceiling": 41.85,
+   "y0": 40.77,
+   "y1": 41.87,
+   "ceiling": 41.82,
    "open": true,
    "card": {
     "at": [
      15.6701,
-     40.8537,
+     40.8194,
      7109.3402
     ],
     "across": [
@@ -101,14 +101,14 @@
    },
    "file": "broad_shelter.glb",
    "bytes": 10668,
-   "sha256": "9749e105a22ead46fa53ca7e6c5cb8de771a4ffd06274231ccdf8280cc7be589"
+   "sha256": "eeb396426fa66a0ff1ab24b9f8c9628377478ebe243ee78536d4ebae054a6260"
   },
   {
    "id": "bloomfield_esplanade_ledge",
    "place": "bloomfield",
    "door": [
     -2.13,
-    41.51,
+    41.5,
     7035.16
    ],
    "ring": [
@@ -129,14 +129,14 @@
      7035.94
     ]
    ],
-   "y0": 41.46,
-   "y1": 42.56,
-   "ceiling": 42.51,
+   "y0": 41.45,
+   "y1": 42.55,
+   "ceiling": 42.5,
    "open": true,
    "card": {
     "at": [
      -2.1122,
-     41.5113,
+     41.4983,
      7035.3228
     ],
     "across": [
@@ -152,7 +152,7 @@
    },
    "file": "esplanade_ledge.glb",
    "bytes": 8048,
-   "sha256": "6ade4096b83616ca2d89d9939028d63b8f2446796ee38850330a06641033ae5a"
+   "sha256": "2f8733ce41f33fc46c16c092c67034eaa6e7a5ea2ff3fa3dcab27cb968bdf2c7"
   },
   {
    "id": "bloomfield_fire_ledge",
@@ -261,7 +261,7 @@
    "place": "bloomfield",
    "door": [
     339.91,
-    39.7,
+    39.65,
     7190.5
    ],
    "ring": [
@@ -282,14 +282,14 @@
      7190.73
     ]
    ],
-   "y0": 39.65,
-   "y1": 40.75,
-   "ceiling": 40.7,
+   "y0": 39.6,
+   "y1": 40.7,
+   "ceiling": 40.65,
    "open": true,
    "card": {
     "at": [
      340.1492,
-     39.6996,
+     39.6516,
      7190.5047
     ],
     "across": [
@@ -305,7 +305,7 @@
    },
    "file": "gym_step.glb",
    "bytes": 13564,
-   "sha256": "7727ebf48290029598742eccb287d52602c5fb30d4e2defdb069b999eb5bec0f"
+   "sha256": "b46a91fc8e179cecb8765f0af76bcb041761d051668fd9a9de28c9c55960cf3f"
   },
   {
    "id": "bloomfield_liberty_bench",
@@ -363,7 +363,7 @@
    "place": "bloomfield",
    "door": [
     -138.8,
-    40,
+    39.93,
     7145.5
    ],
    "ring": [
@@ -384,14 +384,14 @@
      7146.41
     ]
    ],
-   "y0": 39.95,
-   "y1": 41.05,
-   "ceiling": 41,
+   "y0": 39.88,
+   "y1": 40.98,
+   "ceiling": 40.93,
    "open": true,
    "card": {
     "at": [
      -138.7352,
-     40.0007,
+     39.9274,
      7145.5333
     ],
     "across": [
@@ -407,7 +407,7 @@
    },
    "file": "park_bench.glb",
    "bytes": 7460,
-   "sha256": "ae1644918151b94899bde73820c26d6ef1cd24b0c878a53c8d00665e7e2ceacb"
+   "sha256": "2bc0642001883dcd96091f8f37b348d7b834ad8e57043eddd0def8c23997fd6e"
   },
   {
    "id": "bloomfield_parkhouse",

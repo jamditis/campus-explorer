@@ -360,9 +360,7 @@ def written(m, ring, i, j, mid, text, high, z, mat, **font):
         s += own + gap
         if letter != " ":
             w = wall(m, a, b)
-            letters.write(w, letter, high, w.len / 2, z, mat, 0.16, free=True, **font)
-            letters.write(w, letter, high, w.len / 2 + 0.03, z - 0.03, "shade", 0.1,
-                          free=True, **font)  # fmt: skip
+            letters.write(w, letter, high, w.len / 2, z, mat, 0.16, free=True, raised=0.1, **font)
 
 
 def pane(w, s0, s1, z0, z1, every=1.25, floors=()):
@@ -843,7 +841,7 @@ def pier_sign(m, p):
     for k in (-1, 1):
         ends = ((c[0] + u[0] * k * v, c[1] + u[1] * k * v) for v in (-1.6, 1.6))
         w = wall(m, *ends)
-        letters.write(w, "BLOOMFIELD HIGH SCHOOL", 0.14, 1.6, z + 0.79, "stone", 0.08)
+        letters.write(w, "BLOOMFIELD HIGH SCHOOL", 0.14, 1.6, z + 0.79, "stone", 0.08, raised=0.02)
     spots = [(c[0] + 0.7 * s + u[0] * 0.3 * k, c[1] + u[1] * 0.3 * k)
              for s in (-1, 1) for k in range(-5, 6)]  # fmt: skip
     garden.flowers(m, spots, p.z, [REDS, WHITE], 0.13)
