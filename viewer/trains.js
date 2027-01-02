@@ -22,6 +22,7 @@ const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus red
 const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
 const SOON = 60; // minutes before a train from which its live news is asked for
+const WATCH_MIN = 15; // minutes before a train from which its station can be watched
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
 // the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from over the
 // platform's south end, at Montclair Heights from over the level crossing at its north end (chosen from pictures: trees hide the sides)
@@ -299,6 +300,7 @@ export async function createTrains(app, params, late) {
     if (was && !live) sleepUntil = 0;
     const t = trainRow(line.service, clock(), live);
     if (t !== text.textContent) text.textContent = t;
+    worth();
     app.emit('trains', { soon: trainSoon(line.service, clock(), live) }); // the menu's button (controls.js) and the line at the platform (ride.js) follow
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
@@ -314,6 +316,12 @@ export async function createTrains(app, params, late) {
     app.world.prioritize(target[0], target[2]);
     return app.flyTo({ position: new THREE.Vector3(...position), target: new THREE.Vector3(...target) }, { by: 'trains' });
   }
+  /** A station shows its button while a train comes there within WATCH_MIN or stands there: nobody looks at empty rails in vain. */
+  function worth() {
+    let any = false;
+    for (const b of places.querySelectorAll('button')) { const { stop } = b.dataset, n = nextTrain(line.service, clock(), live, stop); b.hidden = !(n?.wait <= WATCH_MIN || list.some(t => t.at === stop)); any ||= !b.hidden; }
+    places.hidden = !any;
+  }
   /** A Watch button for each station of the line that runs. */
   function offer() {
     for (const b of places.querySelectorAll('button')) b.remove();
@@ -321,6 +329,7 @@ export async function createTrains(app, params, late) {
       const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name }); b.dataset.stop = stop; places.append(b);
       b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(stop); });
     }
+    worth();
   }
   offer();
 
