@@ -15,6 +15,7 @@ import { ALONG, HOME, SCENES } from './ride-scenes.js';
 import { bringSquares, createSquares, ROUND } from './town-squares.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
+import { farRows } from './trees-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
 const HOME_MS = 5, RUSH_MS = 50; // ms of work between two pictures for the campus on its way back: while the film plays, and behind the still picture at its end
@@ -80,6 +81,13 @@ export function createBloomfield(app, { away }) {
     meta = town; meta.far.wide = true; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
   }
 
+  /** The trees of the land round the town, once for the visit: a phone has a share of them. Without them that land is as the canopy map paints it, and the next trip asks again. */
+  let wooded = null; // the file whose trees stand
+  async function bringWoods(how, alone) {
+    const { woods } = meta, f = app.world.profile === 'lite' ? woods?.lite : woods; if (!f || wooded === f.file) return;
+    try { const data = await once(urlOf(f), how); await alone(() => away.wood(farRows(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), woods.frame))); wooded = f.file; } catch (e) { if (!how.signal.aborted) console.warn('the trees round the town did not load', e); }
+  }
+
   /**
    * Everything that the visitor sees on arrival, loaded while the campus is still shown: `ready` settles when it can be entered, `roots` holds the dressed
    * squares, `came` their entries in the list, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
@@ -94,6 +102,7 @@ export function createBloomfield(app, { away }) {
       const needed = f => !f.wide && covers(meta.ground, f, spot.x, spot.z); // where the visitor will stand; any other that fails comes later (follow)
       const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
       const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
+      const grove = bringWoods(how, alone);
       await inLines(files, LINES, async f => {
         let root = null;
         try {
@@ -107,7 +116,7 @@ export function createBloomfield(app, { away }) {
         }
       });
       if (!load.roots.length) throw new Error('nothing of the town came');
-      await made; await Promise.all(flying); // every shader asked for is built
+      await grove; await made; await Promise.all(flying); // every shader asked for is built
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
     return load;

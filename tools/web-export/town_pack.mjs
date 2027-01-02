@@ -6,8 +6,10 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { packFar } from '../../viewer/trees-math.js';
+import { liteTrees } from './farlite.mjs';
 import { settle } from './settle.mjs';
 import { joinTwins } from './twins.mjs';
 
@@ -45,4 +47,14 @@ for (const name of names) {
   if (name.endsWith('_far.glb')) far = done[name]; else squares.push({ ...done[name], at, ...(some && { near: done[near] }) });
 }
 const { about: text, ...place } = JSON.parse(readFileSync(join(raw, 'place.json')));
-if (about) writeFileSync(about, `${JSON.stringify({ about: text, ...place, far, squares }, null, 1)}\n`);
+/** The trees of the land round the place (tools/town/woods.py) as two packed lists, all of them and a phone's share, in a frame of their own. */
+function packWoods(file) {
+  const b = readFileSync(file), all = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), { min, max } = place.bounds, box = { x0: min[0], z0: min[2], x1: max[0], z1: max[2] };
+  let x = Infinity, z = Infinity, wide = 0; for (let i = 0; i < all.length; i += 5) { x = Math.min(x, all[i]); z = Math.min(z, all[i + 2]); }
+  x = Math.floor(x); z = Math.floor(z); for (let i = 0; i < all.length; i += 5) wide = Math.max(wide, all[i] - x, all[i + 2] - z);
+  const frame = { x, z, per: Math.min(16, Math.floor(65535 / wide)) }, off = (a, c) => Math.hypot(Math.max(0, box.x0 - a, a - box.x1), Math.max(0, box.z0 - c, c - box.z1)); // metres from the place
+  const put = (name, rows) => { const bytes = packFar(rows, frame); writeFileSync(join(out, name), bytes); console.log(`${name}: ${rows.length / 5} trees, ${bytes.length} bytes`); return { file: name, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }; };
+  return { ...put('woods.bin', all), frame, lite: put('woods_lite.bin', liteTrees(all, off)) };
+}
+const woods = existsSync(join(raw, 'woods.bin')) ? packWoods(join(raw, 'woods.bin')) : undefined;
+if (about) writeFileSync(about, `${JSON.stringify({ about: text, ...place, far, woods, squares }, null, 1)}\n`);

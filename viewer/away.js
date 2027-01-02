@@ -99,5 +99,8 @@ export function createAway(app, { trees, props }) {
     freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it
     root.removeFromParent();
   }
-  return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  /** The trees of the land round the place (trees.js addFar); they show while it does. */
+  const wood = rows => trees.addFar(rows, 'guest');
+
+  return { props, wood, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }
