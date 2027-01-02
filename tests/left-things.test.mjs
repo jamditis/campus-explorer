@@ -1,37 +1,43 @@
-// The cards that lie outdoors (viewer/cards.json, models/rooms/): each on something that stands in the town's published squares.
+// The cards that lie outdoors (viewer/cards.json, models/rooms/): each on something that stands in the published tiles of its place.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { FOUND_AT } from '../viewer/cards-math.js';
-import { ROW } from '../viewer/props-math.js';
+import { FOUND_AT, sightLine } from '../viewer/cards-math.js';
+import { ROW, rowProps, solidBoxes } from '../viewer/props-math.js';
+import { campusTiles } from './campus-tiles.mjs';
 
 register('./three-hook.mjs', import.meta.url);
-globalThis.self ??= globalThis;
+globalThis.self ??= globalThis; globalThis.Image ??= class { set src(_) { this.height = 1; queueMicrotask(() => this.onload?.()); } }; // what the loader asks whether WebP works
 const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), json = f => JSON.parse(read(f));
 const rooms = json('viewer/smallrooms.json').rooms.filter(r => r.card), open = rooms.filter(r => r.open), squares = json('viewer/bloomfield.json').squares;
+const UNDER = [[0, 0], [0.04, 0], [-0.04, 0], [0, 0.04], [0, -0.04]]; // metres, under the card: a ray alone can pass between the slats of a bench
 const BODY = 0.3; // metres from a walker's middle to a wall (viewer/player.js)
 const SEATS = { bench: 0.45, shelter_bus: 0.47 }; // metres from the ground to the seats of the street kit (tools/kit/kinds/furniture.py)
 
+const blank = parser => { parser.loadTextureImage = async () => new THREE.Texture(); return { name: 'blank' }; }; // no picture is read: only shapes count here
+/** The files that reach within a tile's width of (x, z), by the place of the room. */
+const TILES = { bloomfield: squares.map(s => ({ file: `bloomfield/${s.file}`, center: s.at })), montclair: campusTiles().map(t => ({ ...t, file: `main/${t.file}` })) };
+const around = ({ place, card: { at: [x, , z] } }) => Promise.all(TILES[place].filter(t => Math.hypot(t.center[0] - x, t.center[1] - z) < 200).map(t => square(t.file)));
+
 const loaded = new Map();
-async function square(file) {
-  if (loaded.has(file)) return loaded.get(file);
-  const b = read(`models/bloomfield/${file}`), { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), './');
+function square(file) { if (!loaded.has(file)) loaded.set(file, load(file)); return loaded.get(file); }
+async function load(file) {
+  const b = read(`models/${file}`), { scene } = await new GLTFLoader().register(blank).setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), './');
   scene.updateMatrixWorld(true); scene.traverse(o => { for (const m of [].concat(o.material ?? [])) m.side = THREE.DoubleSide; });
   const list = scene.userData.propList, benches = [];
   for (let i = 0; i < (list?.rows.length ?? 0); i += ROW) { const seat = SEATS[list.kinds[list.rows[i]]], [x, y, z] = list.rows.slice(i + 1, i + 4); if (seat) benches.push([x, y + seat, z]); }
-  const out = { scene, benches }; loaded.set(file, out); return out;
+  return { scene, benches };
 }
 
-test('what lies under each card outdoors is there: a seat, a step or a ledge of the town', async () => {
+test('what lies under each card outdoors is there: a seat, a table, a step or a ledge of its place', async () => {
   const wrong = [];
-  for (const { id, card: { at: [x, y, z] } } of open) {
-    const near = squares.filter(s => Math.hypot(s.at[0] - x, s.at[1] - z) < 200), heights = [];
-    for (const s of near) {
-      const { scene, benches } = await square(s.file);
+  for (const room of open) {
+    const { id, card: { at: [x, y, z] } } = room, heights = [];
+    for (const { scene, benches } of await around(room)) {
       for (const [a, b, c] of benches) if (Math.hypot(a - x, c - z) < 1) heights.push(b);
-      for (const hit of new THREE.Raycaster(new THREE.Vector3(x, y + 0.5, z), new THREE.Vector3(0, -1, 0), 0, 3).intersectObject(scene, true)) heights.push(hit.point.y);
+      for (const [e, f] of UNDER) for (const hit of new THREE.Raycaster(new THREE.Vector3(x + e, y + 0.5, z + f), new THREE.Vector3(0, -1, 0), 0, 3).intersectObject(scene, true)) heights.push(hit.point.y);
     }
     const top = Math.max(...heights); if (!(Math.abs(top - y) < 0.03)) wrong.push(`${id}: the card at ${y}, what is under it at ${top.toFixed(3)}`);
   }
@@ -41,8 +47,8 @@ test('what lies under each card outdoors is there: a seat, a step or a ledge of 
 test('a walker can stand near each card outdoors: ground under both feet, room for the body, and the card in reach', async () => {
   const wrong = [], ray = (from, to, far, scenes) => new THREE.Raycaster(new THREE.Vector3(...from), new THREE.Vector3(...to), 0, far).intersectObjects(scenes, true);
   const ways = Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6)]);
-  for (const { id, card: { at: [x, y, z] } } of open) {
-    const scenes = []; for (const s of squares) if (Math.hypot(s.at[0] - x, s.at[1] - z) < 200) scenes.push((await square(s.file)).scene);
+  for (const room of open) {
+    const { id, card: { at: [x, y, z] } } = room, scenes = (await around(room)).map(s => s.scene);
     const stands = (a, c) => {
       const ground = [[0, 0], [BODY, 0], [-BODY, 0], [0, BODY], [0, -BODY]].map(([e, f]) => ray([a + e, y + 0.6, c + f], [0, -1, 0], 2, scenes)[0]?.point.y);
       if (ground.some(h => h === undefined || Math.abs(h - ground[0]) > 0.35)) return false;
@@ -50,6 +56,20 @@ test('a walker can stand near each card outdoors: ground under both feet, room f
       return [0.6, 1.2].every(h => ways.every(([e, f]) => !ray([a, ground[0] + h, c], [e, 0, f], BODY, scenes).length));
     };
     if (![0.6, 0.8, 1].some(d => ways.some(([e, f]) => stands(x + e * d, z + f * d)))) wrong.push(id);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('each card outdoors can be seen from 4 m, also over the solid box of the bench that it lies on', async () => {
+  const wrong = [], { kinds } = json('viewer/kit.json');
+  for (const room of open) {
+    const { id, card: { at: [x, y, z] } } = room, bodies = []; for (const { scene } of await around(room)) {
+      const list = scene.userData.propList; bodies.push(scene); if (!list) continue;
+      const { position, index } = solidBoxes(rowProps(list, kinds).filter(p => Math.hypot(p.x - x, p.z - z) < 8), kinds); if (!index.length) continue;
+      bodies.push(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3)).setIndex(index), new THREE.MeshBasicMaterial())); // one-sided, as props.js has them
+    }
+    const sees = Array.from({ length: 16 }, (_, i) => i * Math.PI / 8).filter(a => { const { from, dir, far } = sightLine({ x, y, z }, { x: x + 4 * Math.cos(a), y: y + 1.2, z: z + 4 * Math.sin(a) }); return !new THREE.Raycaster(new THREE.Vector3().copy(from), new THREE.Vector3().copy(dir), 0, far).intersectObjects(bodies, true).length; });
+    if (sees.length < 4) wrong.push(`${id}: from ${sees.length} of 16 sides`);
   }
   assert.deepEqual(wrong, []);
 });

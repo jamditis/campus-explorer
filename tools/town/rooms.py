@@ -92,8 +92,10 @@ def main():
     args = ask.parse_args()
     sys.path.insert(0, str(args.place))
     where = build.read(args.place, "place")
-    p = build.Plan(build.read(args.place, "plan"), importlib.import_module("own"))
-    byhand.modules(args.place)  # a room imports what it shares with its outside: hand_<name>
+    p = None  # the campus model has this place's ground: its rooms bring their own heights
+    if (args.place / "plan.json").exists():
+        p = build.Plan(build.read(args.place, "plan"), importlib.import_module("own"))
+        byhand.modules(args.place)  # a room imports what it shares with its outside: hand_<name>
     args.out.mkdir(parents=True, exist_ok=True)
     bad = False
     for name, module in modules(args.place, args.names).items():

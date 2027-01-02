@@ -77,11 +77,14 @@ test('both opening screens name the university under its crest, whose file stays
 /** Run the page's second script, which stands after the card, on a page with or without the card in its first paint. */
 function card({ start = true, dark = false } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
-  const names = new Set(start ? ['poster', 'start'] : []), window = {}, dataset = dark ? { dark: '' } : {};
+  const names = new Set(start ? ['poster', 'start'] : []), heard = {}, window = { addEventListener: (type, run) => { heard[type] = run; } }, dataset = dark ? { dark: '' } : {};
   const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { toggle(c, on) { t[id][c] = on; } }, setAttribute(k, v) { t[id][k] = v; } }) });
   new Function('document', 'window', src)({ documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window);
-  return { at, window, names, dataset };
+  return { at, window, names, dataset, heard };
 }
+test('before the scripts are in, Tab alone brings the rings of the controls', () => {
+  const { names, heard } = card(); heard.keydown({ key: 'w' }); assert.ok(!names.has('by-tab')); heard.keydown({ key: 'Tab' }); assert.ok(names.has('by-tab'));
+});
 test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
   for (const way of ['walk', 'bloomfield', 'find']) {
     const { at, window, names, dataset } = card();

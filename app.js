@@ -44,6 +44,7 @@ import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewe
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
 import { viewCentre } from './viewer/bloomfield-math.js';
+import { fetchBytes } from './viewer/fetching.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 
@@ -166,6 +167,8 @@ app.treesIn = () => { scenery.trees.layLists(); return scenery.trees.cardsSettle
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
+/** The trunks near (x, z) that stop a walker (trees.js trunksNear). */
+app.trunksNear = (x, z, r) => scenery.trees.trunksNear(x, z, r);
 let lens = null; // the film's own lens, degrees; null: the mode's
 /**
  * A lens (degrees) and near plane (m) of the film's own, at once; null gives the mode's back, with `ease` over about half
@@ -384,8 +387,8 @@ function faceOpen() {
   }
   app.player.faceToward(p.x + bx, p.z + bz);
 }
-/** Switch between orbit, fly and walk. Walk drops you where the middle of the view points. */
-app.setMode = async (mode, { at = null } = {}) => {
+/** Switch between orbit, fly and walk. Walk drops you where the middle of the view points, or at the spot `at`; `put()`: who asks puts the walker down there, and it resolves as player.teleport. */
+app.setMode = async (mode, { at = null, put = null } = {}) => {
   // a walk to a given spot (a share link on scene:ready) waits for rooms.json, asked on scene:start, before anything
   // changes, so closedDoor below knows the closed buildings (app.rooms starts empty); a later mode change wins
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
@@ -423,12 +426,12 @@ app.setMode = async (mode, { at = null } = {}) => {
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
-    const door = app.away ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
+    const door = app.away || put ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
     if (door) { spot = door; at = door; }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
+    const ok = put ? await put() : await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
     if (ok === false) { app.toast('Nothing to stand on there'); await app.player.respawn(); }
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
@@ -685,7 +688,12 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
-// cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
+/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. A download that fails is tried once more, and after that the next trip asks again. */
+let roomList = null;
+const askRooms = () => fetchBytes('./viewer/smallrooms.json');
+app.bringSmallRooms = () => (roomList ??= Promise.all([import('./viewer/smallrooms.js'), askRooms().catch(askRooms)]).then(([m, b]) => { app.smallRooms = m.createSmallRooms(app, JSON.parse(new TextDecoder().decode(b))); }).catch(e => { roomList = null; console.warn(e); }));
+const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
+// cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
 const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
