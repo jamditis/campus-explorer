@@ -37,13 +37,13 @@ A finger that looks round takes the view with it, on foot and in flight, as in t
 ```mermaid
 stateDiagram-v2
   [*] --> none
-  none --> going: a tap on the view, on foot, with the menu and the weather closed; the spot is the ground, 0.9 m before a wall or a thing, or 1.2 m before the card that the walker has noticed when the finger is within 44 pixels of it
+  none --> going: a tap on the view, on foot, with the menu and the weather closed; the spot is the ground, 0.9 m before a wall or a thing, or 1.2 m before the card that the walker has noticed when the finger is within 44 pixels of it or of the specks over it
   going --> none: there, or 0.5 s without getting 0.2 m nearer; the next touch, the stick, a key, another mode or place, a card picked up
   going --> turning: there, before a card
   turning --> none: the view is on the card
 ```
 
-- It goes 60 m at the most, and runs while the spot is more than 9 m away, until 4 m before it. The view comes round on the way, unless the visitor turns it.
+- It goes 60 m at the most, and runs while the spot is more than 9 m away, until 4 m before it. The view comes round on the way, unless the visitor turns it. With reduced motion it stays as it is, and is on a card at once on arrival.
 - `input.steer` is its place in the frame: it moves the walker by the same intent as the stick, so walls, doors and stairs count. It does not teach the stick (`input.sticks`, `viewer/stick-hint.js`).
 - The statues of Street Crossing and the Red Hawk tell their name (`NAMES`, by the name of the part in the model).
 - A ring (`.tap-dot`) shows where the finger was.

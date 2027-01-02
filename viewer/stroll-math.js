@@ -6,7 +6,13 @@ const STUCK_S = 0.5, STUCK_M = 0.2; // less than this much nearer in this time: 
 const TURN = 3, TURN_MOST = 2.2; // the view comes round at 1/s of the angle that is left, and at most at this many rad/s
 const half = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** From `at` toward `to` (`near`: how close is there) with the view at `yaw` and `pitch`, which goes to `to.tilt` if there is one: what the walker does in a step of `dt` seconds. `way` is the walk's own record, `{}` at first. Null: it is over. */
+/** How far (px) a finger is from the line between two points of the screen. */
+export function offLine(x, y, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - dx * k, y - ay - dy * k);
+}
+
+/** From `at` toward `to` (`near`: how close is there) with the view at `yaw` and `pitch`, which goes to `to.tilt` if there is one: what the walker does in a step of `dt` seconds. `way` is the walk's own record, `{}` at first; `way.looks`: the view is the visitor's. Null: it is over. */
 export function strollStep(way, at, to, { yaw, pitch = 0 }, dt) {
   const dx = to.x - at.x, dz = to.z - at.z, far = Math.hypot(dx, dz), off = half(Math.atan2(-dx, -dz) - yaw);
   const turn = way.looks || far < 0.05 ? 0 : Math.max(-TURN_MOST, Math.min(TURN_MOST, off * TURN)) * dt;

@@ -48,7 +48,7 @@ export function createPlayer(app) {
   const TRUNK = 0.6, grove = { x: Infinity, z: 0, t: 0, list: [], stems: [] }, BODY = { radius: RADIUS, height: HEIGHT }; // m from a trunk's middle that the camera keeps
   const BACK = 3.6, SHOULDER = 0.45; let back = BACK; const trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
   const reach = createReach(); let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
-  const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0, hover = 0, tilt = 0; // s that the camera looks ahead, and how often
+  const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0, pitchWas = 0, hover = 0, tilt = 0; // s that the camera looks ahead, and how often
 
   function basis() {
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(-fwd.z, 0, fwd.x);
@@ -75,13 +75,12 @@ export function createPlayer(app) {
     if (app.limit) Object.assign(flyVel, limitVelocity(camera.position, flyVel, app.limit));
     camera.position.addScaledVector(flyVel, dt);
     camera.lookAt(_a.copy(camera.position).add(look));
-    soars(dt);
   }
-  /** The character of third person flies ahead of the camera, on open wings. It rests with the view: after HOVER_S without a movement it keeps its pose. */
+  /** The character of third person flies ahead of the camera, on open wings: after app.js has held the camera over the land. It rests with the view: after HOVER_S without a movement it keeps its pose. */
   function soars(dt) {
     if (app.state.view !== 'third' || !figure) return;
     const turned = dt > 0 ? half(yaw - yawWas) / dt : 0; yawWas = yaw;
-    hover = turned || flyVel.lengthSq() ? 0 : hover + dt; if (hover > HOVER_S) return;
+    hover = turned || pitch !== pitchWas || flyVel.lengthSq() ? 0 : hover + dt; pitchWas = pitch; if (hover > HOVER_S) return;
     tilt += (turned - tilt) * ease(5, dt);
     figure.step(dt, { at: _next.copy(camera.position).addScaledVector(look, FLY_BACK).setY(camera.position.y + look.y * FLY_BACK - EYE), yaw, grounded: false, glide: { heading: yaw, turning: clamp(tilt, -1.2, 1.2), over: Infinity } });
     figure.solid = 1;
@@ -402,7 +401,7 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, bringHere: (x, z, look) => telling(false, still => bring(x, z, look, still)), sayMissing, settle, respawn, lookFromCamera, faceToward,
+    position, step, soars, teleport, bringHere: (x, z, look) => telling(false, still => bring(x, z, look, still)), sayMissing, settle, respawn, lookFromCamera, faceToward,
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */
