@@ -40,6 +40,8 @@ export function createHorizon(scene) {
       return land;
     },
     add(root) { group.add(root); if (hole) { cut(root); lay(); } },
+    /** A tile goes, and `root`, its part of this (from), with it: a light version whose full one is in, or one let go of. */
+    remove(root) { group.remove(root); root.traverse(o => { if (o.geometry) full.delete(o.geometry); }); lay(); },
     /** Leave the land of a place, `box` (horizon-math.js within), out of it, or nothing (null), and close with `heights` (netOf) what is open round that place. */
     leaveOut(box, heights = null) { hole = box; net = heights; lay(); for (const root of group.children) if (root !== fill) cut(root); },
     /** Empty it: what was in it. */

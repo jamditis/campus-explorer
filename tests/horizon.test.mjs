@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
+import { THREE, glb, campus } from './world-rig.mjs';
 import { netOf, outside, within } from '../viewer/horizon-math.js';
 
-register('./three-hook.mjs', import.meta.url);
-const THREE = await import('three'), { createHorizon } = await import('../viewer/horizon.js');
+const { createHorizon } = await import('../viewer/horizon.js');
 
 const BOX = { x0: 0, z0: 0, x1: 10, z1: 10 };
 
@@ -60,4 +59,26 @@ test('the net comes with the far land and goes with the place', () => {
   const scene = new THREE.Scene(), h = createHorizon(scene), net = { xs: [-9000, -6000], zs: [0, 3000], y: [1, 2, 3, 4] }, there = () => h.group.children.filter(o => o.name === 'far_net').length;
   h.leaveOut(BOX, net); assert.equal(there(), 0); const land = mesh('BD_farfield_3DEP_ortho'); h.add(h.from(tile('context', land)));
   assert.equal(there(), 1); assert.equal(h.group.getObjectByName('far_net').material, land.material); h.leaveOut(null); assert.equal(there(), 0);
+});
+
+const HOUSE = glb({ parts: [{ name: 'House', at: [0, 2, 0], size: [4, 4, 4] }] }), PLAIN = glb({ parts: [{ name: 'BD_plain_walls', at: [9000, 2, 0], size: [4, 4, 4] }] });
+const FAR_LAND = glb({ parts: [{ name: 'BD_farfield_3DEP_ortho', at: [9000, 0, 0], size: [900, 1, 900] }, { name: 'Contact wire', at: [0, 9, 0], size: [9, 1, 1] }] });
+const until = async (f, what) => { for (let i = 0; i < 400; i++) { if (f()) return; await new Promise(r => setTimeout(r, 5)); } assert.fail(what); };
+
+test('the full version of a far file takes the place of the light one', async () => {
+  const light = file => ({ file, lite: `lite/${file}`, lite_bytes: 1 }), files = { 'a.glb': HOUSE, 'plain.glb': PLAIN, 'lite/plain.glb': PLAIN, 'context.glb': FAR_LAND, 'lite/context.glb': FAR_LAND };
+  const { world, close } = await campus({ profile: 'lite', files, tiles: [{ file: 'a.glb', center: [0, 0] }, light('plain.glb'), light('context.glb')] });
+  try {
+    const old = [...world.horizon.children]; assert.equal(old.length, 2); await world.loadAll();
+    assert.equal(world.horizon.children.length, 2); assert.ok(old.every(o => !o.parent), 'the light ones are gone');
+  } finally { close(); }
+});
+
+test('a far file that failed comes for the other place when its wait is over', async () => {
+  const files = { 'a.glb': HOUSE, 'plain.glb': '' }, { world, close } = await campus({ files, tiles: [{ file: 'a.glb', center: [0, 0] }, { file: 'plain.glb', bytes: PLAIN.length }], wait: false });
+  try {
+    const far = () => world.tiles.find(t => t.file === 'plain.glb'); await until(() => far()?.state === 'error' && world.tiles[0].root, 'it did not fail');
+    files['plain.glb'] = PLAIN; world.holdCampus(true); world.useGuest(); world.bringHorizon(); far().retryAt = 0; world.holdCampus(false); world.holdCampus(true); // the timer runs again
+    await until(() => world.horizon.children.length === 1, 'it did not come');
+  } finally { close(); }
 });
