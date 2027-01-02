@@ -3,11 +3,11 @@
 import { clamp, ease, half, smooth } from './avatar-math.js';
 
 const WOBBLE_S = 1.15, FIDGET_S = 3.4; // their clips "stop" and "fidget" (tools/walker/screech.py)
-const WIDE = 0.55; // rad the lid goes up while they hold their breath
+const WIDE = 0.95; // rad the lid goes up while they hold their breath
 const LID = 0.2, SHUT = 1.6, BLINK_S = 0.42; // rad their lid hangs, and is down when it is shut
 const GASP_S = 0.9; // the mouth stays open while the air and the screech come out
 const HIDDEN = 1e-3; // the size of a mouth that is not open: no triangle of it is seen
-const FULL = { spine1: [1.34, 1.3, 1.3], belly: [1.1, 1.08, 1.3], neck: [0.86, 0.84, 0.88], cheek: 1.75, arm: 0.8 }, FILL = 9, EMPTY = 7; // how round they are with their breath held, and how fast it goes in and out (1/s)
+const FULL = { hips: [1.22, 1.3, 1.25], spine1: [1.5, 1.3, 1.45], belly: [1.05, 1.02, 1.12], neck: [0.62, 0.68, 0.62], cheek: 2, arm: 0.55, foot: 0.82 }, FILL = 9, EMPTY = 7; // how round they are with their breath held, and how fast it goes in and out (1/s)
 const RAN = 4, RAN_S = 0.8, STOPS = 1.2; // m/s from which a stop makes them wobble, how long they remember it, and the m/s where the stop begins
 
 /** `bone`: their bones. `wake`: asks for a frame when they want to fidget; false when nobody would see it. */
@@ -20,8 +20,8 @@ export function createScreech(bone, wake) {
   /** As round as `k`: 0 as they are, 1 full of air; a little more or less as it wobbles. */
   function swell(k) {
     const to = (n, [x, y, z]) => bone[n].scale.set(1 + (x - 1) * k, 1 + (y - 1) * k, 1 + (z - 1) * k);
-    for (const n of ['spine1', 'belly', 'neck']) to(n, FULL[n]);
-    for (const s of ['L', 'R']) { bone[`cheek${s}`].scale.setScalar(1 + (FULL.cheek - 1) * k); bone[`arm${s}`].scale.setScalar(1 + (FULL.arm - 1) * k); }
+    for (const n of ['hips', 'spine1', 'belly', 'neck']) to(n, FULL[n]);
+    for (const s of ['L', 'R']) { bone[`cheek${s}`].scale.setScalar(1 + (FULL.cheek - 1) * k); bone[`arm${s}`].scale.setScalar(1 + (FULL.arm - 1) * k); bone[`foot${s}`].scale.setScalar(1 + (FULL.foot - 1) * k); }
   }
   /** In with one gulp that goes a little too far, and out at once with a gasp; with reduced motion they are round, or not, without the wobble. */
   function breathe(dt, hold) {
