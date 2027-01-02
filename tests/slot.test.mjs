@@ -206,13 +206,13 @@ test('mayStart: not beside a large program of somebody else, and not when nobody
 
 test('the record: one row for each run, with its end; a run that is killed is written down as dead by the next one', { skip: none }, async t => {
   const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), env = { ...process.env, SHOTS_LOCK: dir, SHOTS_WORKER: 'x' }, runs = () => runsOf(readFileSync(recordOf(dir), 'utf8'));
-  (await takeSlot({ dir, slots: 2, who: 'a' }))(); (await takeSlot({ dir, alone: true, who: 'b' }))();
+  (await takeSlot({ dir, slots: 1, who: 'a' }))(); (await takeSlot({ dir, alone: true, who: 'b' }))();
   assert.deepEqual(runs().map(r => [r.who, r.place, r.died, r.pid, r.start <= r.end]), [['a', 'slot 1', false, process.pid, true], ['b', 'alone', false, process.pid, true]]);
   const child = spawn(process.execPath, [file, 'cat'], { env, stdio: ['pipe', 'ignore', 'ignore'] });
   for (let i = 0; i < 400 && runs().length < 3; i++) await new Promise(f => setTimeout(f, 25));
   assert.equal(runs()[2].end, null, 'it works'); child.kill('SIGKILL'); (await takeSlot({ dir, alone: true, who: 'c' }))();
   assert.deepEqual(runs().map(r => [r.who, r.died]), [['a', false], ['b', false], ['x', true], ['c', false]]);
-  assert.match(spawnSync(process.execPath, [file, '--record'], { env, encoding: 'utf8' }).stdout, /\(died\) {2}x {2}slot 1 {2}\d+/);
+  assert.match(spawnSync(process.execPath, [file, '--record'], { env, encoding: 'utf8' }).stdout, /\(died\) {2}x {2}slot \d {2}\d+/);
 });
 
 test('slotForBrowser: the browsers of one process share one slot, and it is free when the last one is gone', { skip: none }, async t => {

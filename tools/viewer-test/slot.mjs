@@ -131,8 +131,8 @@ async function standInLine({ alone, endless, dir, slots, holders, who }) {
     const draw = async tickets => {
       if (!draws(tickets, { alone, who })) return false;
       mine = { n: Math.max(0, ...tickets.map(t => t.n)) + 1, alone, endless, state: 'wait', who };
-      // the ticket's child takes the file away when this process ends, also when it is killed, and only then lets the lock go
-      ticket = held(join(line, nameOf(mine)), false, 'chmod a+r "$2"; echo locked; cat; rm -f "$1".*', [], join(line, String(mine.n).padStart(6, '0')), join(line, nameOf(mine)));
+      // the ticket's child takes the file away when this process ends, also when it is killed, and only then lets the lock go. It writes the run down as gone; after the `end` of a run that says goodbye that changes nothing
+      ticket = held(join(line, nameOf(mine)), false, 'chmod a+r "$2"; echo locked; cat; for f in "$1".*.run.*; do [ ! -e "$f" ] || echo "{\\"at\\":\\"$(date -u +%FT%TZ)\\",\\"event\\":\\"gone\\",\\"n\\":$4}" >> "$3"; done; rm -f "$1".*', [], join(line, String(mine.n).padStart(6, '0')), join(line, nameOf(mine)), recordOf(dir), String(mine.n));
       await ticket.got; return true;
     };
     for (;;) {
