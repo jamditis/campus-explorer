@@ -76,6 +76,6 @@ test('a train rests after its ride and comes again at once, but not in the light
   try {
     const { createRide } = await import('../viewer/ride-host.js'), box = { append() {} }, app = { sun: { elevation: 0.5 } }, one = createRide(app, { box }); assert.ok(await one.ready); one.play(); one.keep(); assert.deepEqual(sent.slice(-2), ['play', 'rest']);
     const two = createRide(app, { box }); assert.equal(two, one); assert.equal(built, 1); two.play(); assert.equal(sent.at(-1), 'play'); two.keep();
-    app.sun.elevation = -0.5; const three = createRide(app, { box }); assert.notEqual(three, one); assert.equal(built, 2); assert.ok(sent.includes('end')); three.keep(); assert.equal(sent.at(-1), 'start', 'a train that is not built yet does not rest');
+    app.sun.elevation = -0.5; const three = createRide(app, { box }); assert.notEqual(three, one); assert.equal(built, 2); assert.ok(sent.includes('end')); three.keep(); assert.equal(sent.at(-1), 'end', 'a train that is not built yet goes');
   } finally { document.createElement = old; for (const k of ['innerWidth', 'innerHeight', 'devicePixelRatio', 'Worker']) globalThis[k] = before[k]; }
 });
