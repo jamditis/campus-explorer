@@ -6,20 +6,19 @@ export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, intersection:
 
 /**
  * The guided tour of each place: its stops in visiting order. The names match the list of the place (viewer/places.json, `places` of
- * viewer/bloomfield.json). `framed`: each stop is looked at from before its own front
- * (viewer/tour-view.js), but for those in `except`, which show more from the south-west.
+ * viewer/bloomfield.json). Each has its view in viewer/tour-view.js.
  */
 export const TOURS = {
-  montclair: { framed: true, except: ['Student Center'], names: [
+  montclair: [
     'Red Hawk Deck', 'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
     'Life Hall', 'Memorial Auditorium', 'Schmitt Hall', 'Dickson Hall', 'Feliciano School of Business',
     'Student Center', 'University Hall', 'Center for Environmental and Life Sciences', 'Blanton Hall',
     'Montclair State University Ice Arena', 'NJ Transit Deck',
-  ] },
-  bloomfield: { framed: true, names: [
+  ],
+  bloomfield: [
     'Bloomfield station', 'Six Points', 'Bloomfield Municipal Building', 'Westminster Arts Center', 'Seibert Hall', 'Sacred Heart Church',
     'Bloomfield Public Library', 'Bloomfield Town Green', 'Bloomfield Presbyterian Church', 'Bloomfield High School',
-  ] },
+  ],
 };
 
 /**

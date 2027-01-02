@@ -105,6 +105,7 @@ WATER = json.loads(Path(__file__).with_name("water.json").read_text())
 # those of the modules below that draw all of their footprint themselves (build.uncovered)
 BUILT = (techcenter, westminster, hall225, stjohns, churchgreen, oldlibrary, parkchurch,
          sacredheart, civic, cityhall)  # fmt: skip
+SHEETS = (esplanade, civic)
 
 
 def holes():

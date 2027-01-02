@@ -4,6 +4,7 @@
 // view costs nothing, and nothing goes to the GPU, nor is a shadow map asked for, that is as it was.
 import * as THREE from 'three';
 import { createTrees } from '../trees.js';
+import { aside } from './aside.js';
 import { upload } from './treecards.js';
 import { isSkirt } from './schedule.js';
 import { zonedParts } from './sun.js';
@@ -35,7 +36,7 @@ export function coverSkirt(root, make) {
 
 /**
  * @param app the shared app object (see docs/VIEWER.md)
- * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, followSeason(): Promise<void>, readonly farTreesIn: boolean, readonly grass: number }}
+ * @returns {{ prepare(root, tile, turn, opts): Promise<void>, release(root): void, trees: object, followSeason(): Promise<void>, readonly farTreesIn: boolean, readonly grass: number }}
  */
 export function createScenery(app) {
   const { scene, camera } = app;
@@ -57,19 +58,24 @@ export function createScenery(app) {
     });
   }
 
-  /** Called by the world for every tile, for each `level` of a square or of the land (`tile`: the square, the land's tile), and for what stands in for a tile (`standIn`: the light town), before it joins the scene. */
-  function prepare(root, tile, { level = 0, standIn = false } = {}) {
+  /** Called by the world for every tile, for each `level` of a square or of the land (`tile`: the square, the land's tile), and for what stands in for a tile (`standIn`: the light town), before it joins the scene: in pieces, each in a `turn(job)` of its own; what only counts is done beside the page (aside.js). */
+  async function prepare(root, tile, turn, { level = 0, standIn = false } = {}) {
     // each level brings the list of its square's trees (tools/web-export/levels.mjs), whichever comes first: they stand without the full tiles
     if (level) {
-      root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); // the light behind a pane (window-math.js), by the loader's name for it
-      app.look.decorate(root, level); if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
+      await turn(() => { root.updateMatrixWorld(true); root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); }); // the light behind a pane (window-math.js), by the loader's name for it
+      if (app.covered) await turn(() => app.look.decorate(root, level)); else await app.look.decorateApart(root, turn, { level, here: true }); // under the cover nobody sees a halt, and beside the page a tile would stand in line behind pictures
+      await turn(() => { if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); }); return;
     }
-    if (tile.file === 'far_houses.glb') flatNormals(root);
-    trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
-    app.look.decorate(root);
-    if (standIn) return; if (drawBeds(root)) beds.add(root);
-    if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
-    if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
+    await turn(() => { if (tile.file === 'far_houses.glb') flatNormals(root); root.updateMatrixWorld(true); });
+    const list = !app.covered && root.userData.treeList, listed = list ? await aside('trees', { list }) : null;
+    await turn(() => trees.prepare(root, listed)); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
+    if (app.covered) await turn(() => app.look.decorate(root)); else await app.look.decorateApart(root, turn, { here: true });
+    if (standIn) return;
+    await turn(() => {
+      if (drawBeds(root)) beds.add(root);
+      if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
+      if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
+    });
   }
   function release(root) { trees.remove(root); beds.delete(root); }
 

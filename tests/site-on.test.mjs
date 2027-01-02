@@ -33,6 +33,11 @@ test('site_on.sh: the working tree with its changes is built on the machine with
   writeFileSync(join(f.R, 'page'), 'again'); const s = f.run(f.at('out')); assert.equal(s.status, 0, s.stderr); assert.equal(f.read('out/page'), 'again'); assert.equal(f.read('home/.cache/campus-site/1/cache/builds'), 'built\nbuilt', 'the cache stays there');
 });
 
+test('site_on.sh: halo gets no build while it has more work than threads', t => {
+  const f = fleet(t, { halo: '-4 3', shitbox: '-6 1' }); writeFileSync(join(f.R, 'page'), 'changed');
+  assert.equal(f.run(f.at('out')).status, 0); assert.equal(f.read('went'), 'shitbox');
+});
+
 test('site_on.sh: a machine that somebody uses by now hands the build on; a name is heeded', t => {
   const f = fleet(t, { halo: '9 3', legion2025: '30 3' }); writeFileSync(f.at('used-legion2025'), ''); writeFileSync(join(f.R, 'page'), 'changed');
   const r = f.run(f.at('out')); assert.equal(r.status, 0, r.stderr); assert.equal(f.read('went'), 'legion2025\nhalo'); assert.equal(f.read('out/page'), 'changed');

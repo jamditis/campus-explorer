@@ -4,10 +4,11 @@
 # What is built: the files as they stand here, also those that are not committed. --commit REF: that commit instead, whatever stands here.
 # A commit of main that the run "site" on GitHub has built (kept for one day) is fetched and not built again.
 # HOST: halo, legion2025, a4000, shitbox or `here`. Without a name the script asks all four. Legion and a4000 are left out while somebody uses them (jawn-ops heavy).
+# halo is left out while it has more work than threads, and a build there takes one of its browser places (slot.mjs).
 # Each machine keeps some build folders with their caches in ~/.cache/campus-site. Only files that differ from those in OUT come back, and OUT changes once the whole site is here and its sums are right.
 set -euo pipefail
 host=${SITE_HOST:-} ref=
-while :; do case ${1:-} in --on) host=$2; shift 2;; --commit) ref=$2; shift 2;; -*) sed -n '2,7p' "$0" >&2; exit 2;; *) break;; esac; done
+while :; do case ${1:-} in --on) host=$2; shift 2;; --commit) ref=$2; shift 2;; -*) sed -n '2,8p' "$0" >&2; exit 2;; *) break;; esac; done
 R=$(cd "$(dirname "$0")/../.." && pwd); out=$(realpath -m "${1:-$R/_site}"); cd "$R"
 export LC_ALL=C
 me=${SITE_SELF:-$(hostname -s)} who=${SHOTS_WORKER:-$(sed -nE 's|.*-workers/([^/]+).*|\1|p' <<< "$R")}; who=${who:-$me} repo=jamditis/campus-explorer
@@ -45,6 +46,7 @@ choose() {
   for h in legion2025 halo a4000 shitbox; do case " $* " in *" $h "*) rm -f "$pack/says-$h";; *) says "$h" > "$pack/says-$h" &;; esac; done; wait
   for h in legion2025 halo a4000 shitbox; do
     [ -s "$pack/says-$h" ] && read -r free places < "$pack/says-$h" || continue
+    if [ "$h" = halo ] && [ "$free" -le 0 ]; then say "halo has more work than threads"; continue; fi
     say "$h: $free threads free, $places build folders free"; [ "$places" -gt 0 ] || free=$((free - 1000))
     if [ "$free" -gt "$most" ]; then most=$free best=$h; fi
   done
@@ -62,7 +64,8 @@ lock=$(sha256sum tools/web-export/package-lock.json | cut -c1-16); [ "$(cat "$d/
 # what another build folder has made is not made again; site.sh takes the parts away that it does not use
 mkdir -p "$d/cache"; for o in "$top"/*/cache; do [ "$o" = "$d/cache" ] || cp -aln "$o/." "$d/cache/" 2> /dev/null || true; done
 find "$d/cache" -name "*.part" -delete # what another build still writes is not shared
-LOD_CACHE=$d/cache bash tools/web-export/site.sh "$d/site" >&2
+in_place=; [ -z "$place" ] || [ ! -e tools/viewer-test/slot.mjs ] || in_place="node tools/viewer-test/slot.mjs" # on halo a build takes one of the places that the browsers have
+LOD_CACHE=$d/cache $in_place bash tools/web-export/site.sh "$d/site" >&2
 export LC_ALL=C; cd "$d/site"; find . -type f -print0 | sort -z | xargs -0 sha256sum > "$in/sums"
 echo ==sums; cat "$in/sums"; echo ==files
 comm -23 <(sort "$in/sums") <(sort "$in/have") | cut -c67- > "$in/send"; tar -cf - --verbatim-files-from -T "$in/send" | base64; echo ==end'
@@ -75,7 +78,7 @@ build() {
     (cd "$pack" && tar -cz patch have $([ ! -e new.tar ] || echo new.tar)) | base64; echo PACK
     echo '[ $? = 0 ] || { echo "site_on: the changes did not arrive whole" >&2; exit 1; }'
     printf 'cat > "$in/work.sh" <<"WORK"\n%s\nWORK\n' "$work"
-    printf 'export in base=%q repo=%q; ' "$base" "$repo"
+    printf 'export in base=%q repo=%q place=%q SHOTS_WORKER=%q; ' "$base" "$repo" "$([ "$host" != halo ] || echo yes)" "$who"
     case $host in halo | shitbox) ;; *) printf 'PATH=/root/.local/lib/jawn-ops/current:$PATH ';; esac
     printf 'setsid '; case $host in halo | shitbox) ;; *) printf 'jawn-ops heavy run --end --worker %q -- ' "$who";; esac
     case $host in halo | shitbox) printf 'nice -n 5 ';; *) printf 'taskset -c 0-$(($(nproc) * 3 / 4 - 1)) nice -n 19 ';; esac # a person sits there: a quarter of the threads stays free
@@ -84,7 +87,7 @@ build() {
     echo 'code=0; wait $run || code=$?; kill $line 2> /dev/null; echo "==exit $code"; exit $code; }'
   } > "$dir/run.sh"
   mkfifo "$dir/in"; local go=(ssh -o BatchMode=yes -o ServerAliveInterval=15 "$host" "$(bash_on "$host")"); [ "$host" != "$me" ] || go=(bash -s)
-  setsid "${go[@]}" < "$dir/in" > "$dir/back" 2> >(tr -d '\r' | grep --line-buffered -v '^\*\*' >&2) & session=$!
+  setsid "${go[@]}" < "$dir/in" > "$dir/back" 2> >(sed -u 's/\r$//' | grep --line-buffered -v '^\*\*' >&2) & session=$!
   exec 3> "$dir/in"; { cat "$dir/run.sh" >&3; } 2> /dev/null || true; wait "$session" || code=$?; exec 3>&-
   tr -d '\r' < "$dir/back" > "$dir/text"; local said; said=$(sed -n 's/^==exit \([0-9]*\)$/\1/p' "$dir/text"); code=${said:-$code}; [ "$code" = 0 ] || return 0
   say "built on $host"

@@ -41,7 +41,7 @@ export function createSmallRooms(app, json) {
       const bytes = await fetchBytes(`${BASE}${room.file}?v=${room.sha256.slice(0, 12)}`, { signal: stop.signal });
       ({ scene: root } = await loader.parseAsync(bytes, BASE)); stop.signal.throwIfAborted();
       root.name = `room_${room.id}`; await Promise.all((room.pictures ?? []).map(p => hang(root, p, stop.signal))); stop.signal.throwIfAborted(); root.updateMatrixWorld(true);
-      app.look.decorate(root); await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); stop.signal.throwIfAborted();
+      await app.look.decorateApart(root, job => app.world.inTurn(() => { stop.signal.throwIfAborted(); return job(); }), { here: true }); await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); await app.world.sendGuest(root, () => !stop.signal.aborted); stop.signal.throwIfAborted();
     } catch (e) {
       if (root) discard(root);
       if (stop.signal.aborted) return;
@@ -50,7 +50,8 @@ export function createSmallRooms(app, json) {
     }
     lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
     app.scene.add(root); app.world.addGuest(root); light(); move(entry);
-    app.doors.free(room.id, true); app.emit('room', { id: room.id, root, card: room.card }); app.look.invalidateShadows(); app.invalidate();
+    app.doors.free(room.id, true); app.look.invalidateShadows(); app.invalidate();
+    await app.world.inTurn(() => { if (here.get(room.id) === entry) app.emit('room', { id: room.id, root, card: room.card }); }); // its card is painted for the next picture
   }
   /** A picture on a wall of a room; a phone gets its smaller file. */
   async function hang(root, p, signal) {
