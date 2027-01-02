@@ -20,7 +20,8 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
   ways     optional: its named rooms and how one walks to them, for the search, the labels and the
            directions: `building` (the name of its place on the map), `points` {name: (x, y)},
            `walks` (pairs of them), `rooms` {name of a room: its point}, `street` (the point
-           before the door) and `inside` (the point behind it)
+           before the door), `inside` (the point behind it) and `stairs` (True: steps lead up to
+           the door, so a step-free route does not take it)
   draw(m)  draws it
 Writes OUT_DIR/<name>.glb with what viewer/smallrooms.json needs in the scene's extras;
 tools/web-export/room_pack.mjs packs them. Ends with an error when a part hangs in the air or is
@@ -94,7 +95,7 @@ def facts(module, room, where):
                 {"name": name, "node": names.index(p), "x": spot[p][0], "z": spot[p][2]}
                 for name, p in ways["rooms"].items()
             ],
-        }
+        } | ({"stairs": True} if ways.get("stairs") else {})
     if hung := room.get("pictures"):
         out["pictures"] = [stand(q) | {"size": [w, h], "name": name} for q, w, h, name in hung]
     return out

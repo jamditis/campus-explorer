@@ -541,7 +541,12 @@ def town(small):
             out.append(
                 {key: ways[key] for key in ("building", "levels", "nodes", "edges")}
                 | dict(id=one["id"], short="", osm="")
-                | dict(entrances=[dict(name=one["id"], node=node, x=x, z=z, cut=True)])
+                | dict(
+                    entrances=[
+                        dict(name=one["id"], node=node, x=x, z=z, cut=True)
+                        | (dict(stairs=True) if ways.get("stairs") else {})
+                    ]
+                )
                 | dict(rooms=[dict(name=r["name"], node=r["node"]) for r in ways["rooms"]])
             )
     return out

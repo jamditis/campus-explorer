@@ -68,6 +68,13 @@ test('a room route enters by the cut door and runs on indoors with floor heights
   assert.equal(free.indoor.events.find(e => e.kind !== 'enter').kind, LIFT);
 });
 
+test('a step-free route never takes an entrance above steps, and says so when there is no other', () => {
+  const [west, ...others] = json.buildings[0].entrances, ask = (entrances, stepFree) => roomRoute(outdoor, parseIndoor({ buildings: [{ ...json.buildings[0], entrances }] }), { x: 90, z: 2 }, room201, { stepFree });
+  assert.equal(ask([{ ...west, stairs: true }, ...others], false).steps, true); // told as Stairs
+  assert.notEqual(ask([{ ...west, stairs: true }, ...others], true).indoor.entrance, 'west');
+  assert.deepEqual(ask([{ ...west, stairs: true }], true), { stairsOnly: true });
+});
+
 test('with no cut door the route ends at the best entrance and tells the walk inside', () => {
   const only = parseIndoor({ buildings: [{ ...json.buildings[0], entrances: [{ name: 'east', node: 2, x: 90, z: -9, cut: false }, { name: 'west', node: 0, x: 10, z: -9, cut: false }] }] });
   const r = roomRoute(outdoor, only, { x: 0, z: 2 }, room201);

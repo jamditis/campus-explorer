@@ -107,10 +107,11 @@ export function createRoute(app, { picked }) {
         if (r) r = { ...r, buildingOnly: true };
       }
     } else r = outdoor({ x: from.x, z: from.z }, place, { stepFree });
+    const stairsOnly = r?.stairsOnly; if (stairsOnly) r = null;
     if (!r && again) return null; // no way from this spot: the old route stays, and the next look may find one
     if (!r) {
       current = null;
-      const none = stepFree ? `No step-free route to ${place.name}` : `No route to ${place.name}`;
+      const none = stairsOnly ? `No step-free entrance to ${place.building} is known` : stepFree ? `No step-free route to ${place.name}` : `No route to ${place.name}`;
       card.hidden = false; card.replaceChildren(text(none), clearButton());
       app.emit('route', null); return null;
     }
