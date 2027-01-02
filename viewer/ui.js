@@ -10,6 +10,7 @@ import { followsDate } from './season-math.js';
 import { createSkyBar, fmtTime } from './sky-bar.js';
 import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
+import { bring } from './fetching.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -396,22 +397,24 @@ export function createUI(app) {
   }
 
   // ---- tools ----
-  async function loadTools() {
+  function loadTools() {
     if (tools.loading) return; tools.loading = true;
-    const load = async (name, id, module, factory) => {
-      try { tools[name] = (await module)[factory](app); }
-      catch (e) { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; }
-    };
-    await Promise.all([
-      load('hud', 'map', import('./hud.js'), 'createHud'), load('labels', 'names', import('./labels.js'), 'createLabels'), load('tour', 'tour', import('./tour.js'), 'createTour'),
-      load('measure', 'measure', import('./measure.js'), 'createMeasure'),
-      load('cinema', 'film', import('./cinema.js'), 'createCinema'),
-    ]);
-    menu.set('names', tools.labels?.visible); menu.set('map', tools.hud?.map);
-    if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
-    wantLabels = undefined;
+    // a tool whose code does not come has a button that is off until it is there; the others do not wait for it
+    const load = (name, id, get, factory, then = () => {}) => bring(get, { failed: () => { menu.button(id).disabled = true; } })
+      .then(m => { tools[name] = m[factory](app); menu.button(id).disabled = false; then(); app.invalidate(); })
+      .catch(e => { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; });
+    load('hud', 'map', n => (n ? import(`./hud.js?${n}`) : import('./hud.js')), 'createHud', () => menu.set('map', tools.hud.map));
+    load('labels', 'names', n => (n ? import(`./labels.js?${n}`) : import('./labels.js')), 'createLabels', () => {
+      if (wantLabels !== undefined && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
+      wantLabels = undefined; menu.set('names', tools.labels.visible);
+    });
+    load('tour', 'tour', n => (n ? import(`./tour.js?${n}`) : import('./tour.js')), 'createTour');
+    load('measure', 'measure', n => (n ? import(`./measure.js?${n}`) : import('./measure.js')), 'createMeasure');
+    load('cinema', 'film', n => (n ? import(`./cinema.js?${n}`) : import('./cinema.js')), 'createCinema', filmReady);
+  }
+  function filmReady() {
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
-    tools.cinema?.watchIdle(() => ({
+    tools.cinema.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden,
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: !card.hidden, lowBattery: app.batteryLow,
@@ -420,7 +423,7 @@ export function createUI(app) {
     // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
     // reload or a link shared later opens the view
     const url = new URL(location.href), film = url.searchParams.get('film');
-    if (film !== null && tools.cinema) {
+    if (film !== null) {
       url.searchParams.delete('film'); history.replaceState(null, '', url);
       const off = app.on('drawn', () => { if (!waiting) { off(); tools.cinema.start({ programme: film }); } }); app.invalidate();
     }

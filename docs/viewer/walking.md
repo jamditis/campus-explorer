@@ -39,7 +39,7 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the pag
 - **Trunks:** a tree's trunk stops the walker, who slides round it (`trunks-math.js`). It is a circle where the trunk is drawn at 1 m over its foot, from the
   tree's record: its place, kind, age, height, width and turn. So it holds for the grown trees, the cards, the far trees from the laser scan and the
   trees of a town, in any season. A stem of less than 10 cm across does not stop anybody, nor does a shrub. The list holds the trunks within 10 m and is
-  made anew after 3 m or 4 s. Two trunks with less than the walker's width between them are a wall. Follow me passes trunks, as it passes walls.
+  made anew after 3 m, after 4 s and when trees come or go. Two trunks with less than the walker's width between them are a wall. Follow me passes trunks, as it passes walls.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
   The map exists on Medium and High alone, knows no lamp, and under a grey sky it is too coarse for a body. So every Standard material also works out
   what the body keeps off it (`footing-glsl.js`, joined into three's chunks; `footing-math.js`), from a trunk and two legs as capsules and two soles, whose places

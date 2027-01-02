@@ -87,7 +87,7 @@ function movers() {
 const PLACES = {
   campus: (app, root) => { const g = stillGroup('campus'); app.scene.add(g); root.updateMatrixWorld(true); g.add(root); freeze(root); app.emit('tile', { tile: { root } }); return { add() {} }; },
   async Bloomfield(app, root) {
-    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none } });
+    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none, missed: none } });
     const spawn = { x: 100, y: 0, z: 0, lookAt: { x: 100, y: 1, z: -1 } }; await away.dress(root);
     await away.enter({ id: 'bloomfield', bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn, places: [] }, [root]); app.doors.free('hall', true); return away;
   },

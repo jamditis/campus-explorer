@@ -167,7 +167,7 @@ export function createHud(app) {
   }
 
   // ---- the small map: round, its top is where the view looks ----
-  const sctx = screen.getContext('2d'), maps = {}; // of each place: its map (map-draw.js), a promise of it, or when it failed
+  const sctx = screen.getContext('2d'), maps = {}; let mapFails = 0; // of each place: its map (map-draw.js), a promise of it, or when it failed
   let shownMap = null, drawDue = true, lastDraw = -Infinity, gone = false, stand = null, at = null; // at: where the walker was last asked about, and the street and building there
   const calm = matchMedia('(prefers-reduced-motion:reduce)'); // then north stays up and the arrow turns: a map that turns is motion over the whole circle
   const night = () => app.sun?.elevation < -3;
@@ -177,8 +177,8 @@ export function createHud(app) {
     if (have?.draw) return have;
     if (!have || (have.failed && performance.now() - have.failed > AGAIN_MS)) {
       const file = name => fetch(`./viewer/${name}.json`).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
-      maps[place] = Promise.all([import('./map-draw.js'), file(`map-${place}`)])
-        .then(([m, lines]) => { maps[place] = m.createSmallMap(lines); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
+      maps[place] = Promise.all([(mapFails ? import(`./map-draw.js?${mapFails}`) : import('./map-draw.js')), file(`map-${place}`)])
+        .then(([m, lines]) => { maps[place] = m.createSmallMap(lines); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { mapFails++; maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
     }
     return null;
   }
