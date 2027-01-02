@@ -65,10 +65,10 @@ export function createCinema(app) {
   // who flies through a shot with `fly` (flier.js): a promise of it, by another address after a failure; and whether the visitor is on open wings now
   let flier = null, flew = null, flierFails = 0, gliding = false;
   app.on('glide', ({ on }) => { gliding = on; });
-  /** It is ready to fly. False when its file does not come: then its shot is skipped. */
+  /** It is ready to fly. False when its file does not come, or not within LOAD_WAIT_MS: then its shot is skipped. */
   async function brings() {
     flew ??= (flierFails ? import(`./flier.js?${flierFails}`) : import('./flier.js')).then(m => (flier = m.createFlier(app)));
-    try { await (await flew).bring(); return true; } catch (e) { console.warn('film:', e); if (!flier) { flew = null; flierFails++; } return false; }
+    try { return await Promise.race([flew.then(f => f.bring()).then(() => true), sleep(LOAD_WAIT_MS).then(() => false)]); } catch (e) { console.warn('film:', e); if (!flier) { flew = null; flierFails++; } return false; }
   }
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
   for (const e of ['tile', 'level', 'scene:complete', 'ground']) app.on(e, () => { came++; });
@@ -397,7 +397,7 @@ export function createCinema(app) {
         while (app.weather?.ready === false && performance.now() < until) { await sleep(50); if (my !== token) return null; }
         hide(false); await draws(2); if (my !== token) return null;
         shot = c; row = r; turned = false; t0 = beat = performance.now(); at = 0; pace = 1; waits = true; phase = 'playing';
-        if (r.train !== null && !calm) app.trains?.film(r.train); // in step with the shot, not with the wait before it
+        if (r.train !== null && !calm) app.trains?.film(r.train, { clock: now => (shot ? clock(now) : at) }); // in step with the shot, also where it goes slower
         if (c.id) { seen.push(c.id); keep(); } // what played, not what was planned: a stop leaves the rest new
         joins.push(Math.round(t0 - from)); if (joins.length > 20) joins.shift();
         name.textContent = c.caption ?? ''; if (c.caption) replay(name); else name.classList.remove('show');
