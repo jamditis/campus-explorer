@@ -16,7 +16,8 @@ export function createCardPatch(app) {
     if (next?.id === now?.id) return;
     now = next; app.emit('patch', { patch: now });
   }
-  for (const event of ['camera', 'mode', 'away', 'card']) app.on(event, check);
+  for (const event of ['camera', 'mode', 'away', 'card', 'room']) app.on(event, check);
+  app.cardPatch = { get now() { return now; } }; // for a small map that comes later than the first event
   check();
-  return { get now() { return now; } };
+  return app.cardPatch;
 }

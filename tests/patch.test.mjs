@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createCardPatch } from '../viewer/card-patch.js';
 import { COMES, GOES, WIDE, OFF, patchOf, patchAt, glowAt, breathes } from '../viewer/patch-math.js';
 
 const ids = Array.from({ length: 200 }, (_, i) => `room-${i}`);
@@ -28,4 +29,24 @@ test('a patch breathes three times and then stands still; with reduced motion it
   assert.ok(seen.every((g, i) => !i || Math.abs(g - seen[i - 1]) < 0.03), 'no jump'); assert.ok(Math.abs(glowAt(end) - glowAt(1e6)) < 0.01);
   assert.equal(seen.filter((g, i) => i && g > seen[i - 1] && g >= (seen[i + 1] ?? 0) && g > 0.95).length, 3);
   for (const t of [0, 1, 5, 99]) assert.equal(glowAt(t, true), glowAt(1e6));
+});
+
+/** A walker at the card of `open`, with the lists that are in so far. */
+function page(rooms) {
+  const on = {}, seen = [], app = {
+    cards: { sets: [{ cards: [{ id: 'one', room: 'bench' }, { id: 'two', room: 'house' }] }], record: { found: {} } }, smallRooms: rooms && { rooms }, state: { mode: 'walk' }, player: { placed: true, busy: false, position: { x: 0, z: 0 } },
+    on(e, f) { (on[e] ??= []).push(f); }, emit(e, d) { if (e === 'patch') seen.push(d.patch?.id ?? null); for (const f of on[e] ?? []) f(d); },
+  };
+  return { app, seen };
+}
+const bench = { id: 'bench', open: true, card: { at: [5, 1, 5] } }, house = { id: 'house', card: { at: [1, 1, 1] } };
+test('a card outdoors has a patch on foot until it is found, and a card behind a door has none', () => {
+  const { app, seen } = page([house, bench]); createCardPatch(app); assert.deepEqual(seen, ['bench']);
+  app.emit('camera'); assert.equal(seen.length, 1, 'no second event for the same patch');
+  app.state.mode = 'orbit'; app.emit('mode'); app.state.mode = 'walk'; app.emit('mode'); assert.deepEqual(seen, ['bench', null, 'bench']);
+  app.cards.record = { found: { one: '2027-01-02' } }; app.emit('card'); assert.deepEqual(seen.slice(3), [null]);
+});
+test('a walker who stands still gets the patch when the list of rooms comes late, and a late map can ask for it', () => {
+  const { app, seen } = page(null); createCardPatch(app); assert.deepEqual([seen, app.cardPatch.now], [[], null]);
+  app.smallRooms = { rooms: [bench] }; app.emit('room', { id: 'bench' }); assert.deepEqual(seen, ['bench']); assert.equal(app.cardPatch.now.id, 'bench');
 });

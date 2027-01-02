@@ -318,7 +318,7 @@ export function createHud(app) {
   ];
   const onCalm = () => { shown.g = NaN; updateMarks(); drawMap(); };
   calm.addEventListener('change', onCalm);
-  updateMarks(updateCompass());
+  updateMarks(updateCompass()); if (app.cardPatch?.now) showPatch(app.cardPatch.now);
 
   return {
     setMap, faceNorth,
