@@ -33,8 +33,8 @@ function points(line) {
 }
 const trace = (path, pts, close) => { pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z))); if (close) path.closePath(); };
 
-/** The lines of a place, by square, ready to draw. */
-function index(data) {
+/** The lines of a place, by square, ready to draw. `turn()`: waited for before each line, so that the page draws pictures meanwhile. */
+async function index(data, turn) {
   const cells = new Map(), streets = [], halls = []; // halls: the outlines of the public buildings and the named ones
   const cellOf = pts => {
     const x = pts.reduce((s, p) => s + p[0], 0) / pts.length, z = pts.reduce((s, p) => s + p[1], 0) / pts.length, key = `${Math.floor(x / CELL)} ${Math.floor(z / CELL)}`;
@@ -45,17 +45,18 @@ function index(data) {
   };
   const layer = (cell, name) => { let p = cell.layers.get(name); if (!p) cell.layers.set(name, p = new Path2D()); return p; };
   const add = (name, pts, close) => trace(layer(cellOf(pts), name), pts, close);
-  for (const [kind, rings] of data.green) { const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, `green${kind}`), r, true); }
-  for (const rings of data.water) { const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, 'water'), r, true); }
+  for (const [kind, rings] of data.green) { await turn(); const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, `green${kind}`), r, true); }
+  for (const rings of data.water) { await turn(); const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, 'water'), r, true); }
   const widths = new Map(); // of each kind of street in a square: the widest, so one stroke draws them
   for (const [level, wide, name, line] of data.roads) {
+    await turn();
     const pts = points(line), step = Math.round(wide / 3) * 3 || 3, key = `road${level}:${step}`;
     add(key, pts); widths.set(key, { level, wide: step });
     if (name) streets.push({ level, name, pts });
   }
-  for (const line of data.walks) add('walk', points(line));
-  for (const line of data.rail) add('rail', points(line));
-  for (const [own, area, line] of data.buildings) { const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
+  for (const line of data.walks) { await turn(); add('walk', points(line)); }
+  for (const line of data.rail) { await turn(); add('rail', points(line)); }
+  for (const [own, area, line] of data.buildings) { await turn(); const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
   const food = data.food.map(([x, z]) => ({ icon: 'food', p: { x, z, r: 0 } })); // shops have no place of their own in the list, only in the search
   const ground = new Path2D(); for (const ring of data.ground) trace(ground, points(ring), true);
   return { cells: [...cells.values()], ground, streets, halls, food, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
@@ -66,15 +67,15 @@ const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], 
 const shortStreet = name => name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
 const shortName = p => (p.name.length > 16 && p.tags?.short_name) || SHORT.reduce((n, [a, b]) => n.replace(a, b), p.name);
 
-/** The small map of a place from its file's `data`. */
-export function createSmallMap(data) {
-  const D = index(data), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
+/** The small map of a place from its file's `data`, read a little after each `turn()`. */
+export async function createSmallMap(data, turn = async () => {}) {
+  const D = await index(data, turn), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
 
   /**
    * Draws into `ctx`. `at` [x, z]: the visitor; `away`: metres of the eye from what it looks at (orbit) or from the ground
    * (fly); `heading`: radians from the map's north, clockwise; `still`: north stays up; `px`: canvas pixels for a CSS pixel;
    * `street` and `hall`: the street and the building (one of `places`) that a walker is at; `patch` { x, z, r, glow }: a warm
-   * patch of r metres, glow 0 to 1. Returns the view.
+   * patch of r metres, glow 0 to 1. Returns the view, with `signs`: the pictures on it, { p, u, v }.
    */
   function draw(ctx, { night, mode, at, away, heading, still, px, places, way = null, street = '', hall = null, patch = null }) {
     const C = night ? COLOURS.night : COLOURS.day, W = ctx.canvas.width, H = ctx.canvas.height, css = W / px;
@@ -114,8 +115,7 @@ export function createSmallMap(data) {
     flat();
     if (patch) warm(ctx, patch, view, C);
     if (way) route(ctx, way, view, px);
-    signs(ctx, { C, view, px, places, near, far, at, still, street, hall });
-    return view;
+    return { ...view, signs: signs(ctx, { C, view, px, places, near, far, at, still, street, hall }) };
   }
 
   /** The warm patch: over the ground and the buildings, under the route, the pictures and the names. */
@@ -135,7 +135,7 @@ export function createSmallMap(data) {
 
   /** Small pictures and the two names a walker needs; what matters most takes its room first. */
   function signs(ctx, { C, view, px, places, near, far, at, still, street, hall }) {
-    const { w: W, h: H, ox, oy } = view, edge = 11 * px, held = room([[ox - 10 * px, oy - 10 * px, ox + 10 * px, oy + 10 * px]]);
+    const { w: W, h: H, ox, oy } = view, edge = 11 * px, held = room([[ox - 10 * px, oy - 10 * px, ox + 10 * px, oy + 10 * px]]), drawn = [];
     const foot = street ? footLine(ctx, shortStreet(street), W, H, oy + (still ? 0 : 18 * px), px) : null;
     if (foot) held.take([W / 2 - foot.half, foot.y - 8 * px, W / 2 + foot.half, foot.y + 8 * px]);
     { // north, on the rim
@@ -149,7 +149,7 @@ export function createSmallMap(data) {
       const e = atRim(o.uv, view, 17 * px);
       if (e.out && i) return;
       if (!held.take([e.u - edge, e.v - edge, e.u + edge, e.v + edge])) return;
-      if (e.out) pointer(ctx, e, 9 * px, C); badge(ctx, 'train', e.u, e.v, 8.5 * px, C);
+      if (e.out) pointer(ctx, e, 9 * px, C); badge(ctx, 'train', e.u, e.v, 8.5 * px, C); drawn.push({ p: o.p, u: e.u, v: e.v });
       const u = e.u + (e.u > W / 2 ? -33 : 33) * px, box = [u - 20 * px, e.v - 7 * px, u + 20 * px, e.v + 7 * px];
       if (e.out && inRound(box, view, 2 * px) && held.take(box)) text(ctx, roundDistance(o.d), u, e.v, 10, C, px, 700);
     });
@@ -161,9 +161,10 @@ export function createSmallMap(data) {
       if (!left) break;
       if ((seen[o.icon] ?? 0) > 1) continue;
       const r = (far ? 7 : 8) * px;
-      if (held.take([o.uv[0] - r, o.uv[1] - r, o.uv[0] + r, o.uv[1] + r])) { badge(ctx, o.icon, ...o.uv, r, C); left--; seen[o.icon] = (seen[o.icon] ?? 0) + 1; }
+      if (held.take([o.uv[0] - r, o.uv[1] - r, o.uv[0] + r, o.uv[1] + r])) { badge(ctx, o.icon, ...o.uv, r, C); drawn.push({ p: o.p, u: o.uv[0], v: o.uv[1] }); left--; seen[o.icon] = (seen[o.icon] ?? 0) + 1; }
     }
     if (foot) text(ctx, foot.name, W / 2, foot.y, 10.5, C, px, 700);
+    return drawn;
   }
   /** Where the walker's street is named: as low as the circle is wide enough for it, or null when that is over `top`. */
   function footLine(ctx, name, W, H, top, px) {

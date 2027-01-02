@@ -8,6 +8,8 @@ import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
 export const SPEED = 21, VIEW_S = 5, ARRIVE_S = 2.2; // m/s, and seconds
 const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.25], OPEN = [1.1, 1.85], WALK = [1.3, 2.2]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
+/** The way out of a real place, in seconds: the eye goes in at the doors, they close, the place goes behind plain light, the train pulls out, and the land passes the windows until LEAVE_S, so that a short ride stays inside. From 4.2 s on it can brake. */
+export const LEAVE_S = 7; const BACK_IN = [0, 1.1], SHUT = [0.7, 1.5], HIDE = [1.5, 1.85], DIM = [1.85, 2.9], PULL = [1.6, 2.6]; // PULL: when it begins to roll, and for how long it gets faster
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
 const SEA = -0.9; // the ground beside the railway, under the top of the rails
@@ -30,6 +32,13 @@ export function gone(ms, from = Infinity) {
   const s = Math.min(ms, from) / 1000 * SPEED, t = Math.min(1, Math.max(0, (ms - from) / 1000 / BRAKE_S));
   return s + SPEED * BRAKE_S * (t - t * t * t + t * t * t * t / 2); // the speed falls as 1 - 3t^2 + 2t^3
 }
+
+/** The ride `ms` after a train began to stand at a real place with open doors: [0 to 1 of the plain light, how clear it is, the doors, how far out the eye is], and the metres gone. */
+export function departure(ms) {
+  const t = ms / 1000, left = ([a, b]) => 1 - smooth(a, b, t), u = Math.min(1, Math.max(0, (t - PULL[0]) / PULL[1]));
+  return { bright: left(DIM), clear: left(HIDE), open: left(SHUT), walk: left(BACK_IN), metres: u < 1 ? SPEED * PULL[1] * (u * u * u - u * u * u * u / 2) : SPEED * (t - LAG) };
+}
+const LAG = PULL[0] + PULL[1] / 2; // the seconds that the start costs
 
 const PALETTE = {
   day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], grey: ['#7f868d', '#b4babf', '#c3c8cc'], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
@@ -214,13 +223,19 @@ const hazeFirst = (sh, haze) => { sh.uniforms.rlHaze = haze; sh.fragmentShader =
  * `light`: { dark, trees: 'summer' | 'autumn' | 'winter', cloud: 0 (a clear sky, the default) to 1 (overcast) }; `calm`: one still picture.
  */
 export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, light = {}, calm = false }) {
-  const P = PALETTE[light.dark ? 'dark' : 'day'], grey = Math.min(1, Math.max(0, light.cloud ?? 0)), under = (colour, cloudy) => new THREE.Color(colour).lerp(new THREE.Color(cloudy), grey * 0.85), season = SEASON[light.trees] ?? SEASON.winter, random = seeded(20270102);
+  const P = PALETTE[light.dark ? 'dark' : 'day'], share = cloud => Math.min(1, Math.max(0, cloud ?? 0)), under = (colour, cloudy) => new THREE.Color(colour).lerp(new THREE.Color(cloudy), grey * 0.85), season = SEASON[light.trees] ?? SEASON.winter, random = seeded(20270102);
+  let grey = share(light.cloud), grown = grey; // grown: the cloud that the sky goes to (relight)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = under(P.haze, P.grey[1]), sunAt = new THREE.Vector3(...P.sunAt).normalize();
   const FAR = { near: 70, far: 460 }; scene.fog = new THREE.Fog(haze.clone(), FAR.near, FAR.far);
-  scene.add(new THREE.HemisphereLight(under(P.sky, P.grey[2]), P.ground, P.hemi * (1 + 0.2 * grey))); const sun = new THREE.DirectionalLight(P.sun, P.sunI * (1 - 0.85 * grey)); sun.position.copy(sunAt); scene.add(sun);
+  const hemi = new THREE.HemisphereLight(under(P.sky, P.grey[2]), P.ground, P.hemi * (1 + 0.2 * grey)), sun = new THREE.DirectionalLight(P.sun, P.sunI * (1 - 0.85 * grey)); scene.add(hemi); sun.position.copy(sunAt); scene.add(sun);
   const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, beam = { value: 0 }, sky = { clear: { value: 0 }, plain: { value: new THREE.Color(...P.light) }, top: { value: under(P.top, P.grey[0]) }, low: { value: under(P.low, P.grey[1]) }, grey: { value: grey }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
+
+  function cloudy(to) {
+    grey = sky.grey.value = to; haze.copy(under(P.haze, P.grey[1])); scene.fog.color.copy(haze); hemi.color.copy(under(P.sky, P.grey[2])); hemi.intensity = P.hemi * (1 + 0.2 * grey);
+    sun.intensity = P.sunI * (1 - 0.85 * grey); sky.top.value.copy(under(P.top, P.grey[0])); sky.low.value.copy(under(P.low, P.grey[1]));
+  }
 
   /** A drawn sheet as a texture. */
   const sheet = (w, h, draw, options = {}) => {
@@ -259,10 +274,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const train = { front: LOCO_M / 2, back: -LOCO_M / 2 - COACHES * COACH_M }, slope = sunAt.x / sunAt.y; // the shadow falls away from the sun
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
   plain.onBeforeCompile = sh => {
-    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlWhite = beam;
+    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlWhite = beam; sh.uniforms.rlGrey = sky.grey;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fin; varying vec2 vFin; varying vec3 vOwn, vOn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvFin = fin; vOwn = position; vOn = ( modelMatrix * instanceMatrix * vec4( position, 1.0 ) ).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight, rlWhite; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight, rlWhite, rlGrey; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float rlNear = 1.0 - smoothstep( 25.0, 120.0, length( vViewPosition ) );
         if ( vFin.y > 0.5 && vFin.y < 2.5 ) {
@@ -277,7 +292,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         float rlUnder = ( 1.0 - smoothstep( 1.2, 2.2, abs( vOn.x ) ) ), rlAlong = smoothstep( ${(train.back - 0.6).toFixed(2)}, ${(train.back + 0.6).toFixed(2)}, vOn.z ) * ( 1.0 - smoothstep( ${(train.front - 0.6).toFixed(2)}, ${(train.front + 0.6).toFixed(2)}, vOn.z ) );
         float rlX = vOn.x + ${slope.toFixed(4)} * max( 0.0, 1.1 - vOn.y ), rlX2 = vOn.x + ${slope.toFixed(4)} * max( 0.0, 4.3 - vOn.y ); // along the ray to the sun, at the floor and at the roof
-        float rlShade = ${(1 - 0.7 * grey).toFixed(2)} * ( 1.0 - smoothstep( 1.4, 1.7, max( min( rlX, rlX2 ), -max( rlX, rlX2 ) ) ) ) * rlAlong * ( 1.0 - step( 4.3, vOn.y ) ) * step( vFin.x, 0.001 );
+        float rlShade = ( 1.0 - 0.7 * rlGrey ) * ( 1.0 - smoothstep( 1.4, 1.7, max( min( rlX, rlX2 ), -max( rlX, rlX2 ) ) ) ) * rlAlong * ( 1.0 - step( 4.3, vOn.y ) ) * step( vFin.x, 0.001 );
         reflectedLight.directDiffuse *= 1.0 - rlShade; reflectedLight.indirectDiffuse *= 1.0 - 0.72 * rlUnder * rlAlong * step( vOn.y, 0.6 ) * step( vFin.x, 0.001 );
         // after dark: light from the train's windows beside it, from its lamps ahead, and under each lamp of the street
         float rlSide = exp( -max( 0.0, abs( vOn.x ) - 1.5 ) * 0.3 ) * smoothstep( ${train.back.toFixed(1)}, ${(train.back + 6).toFixed(1)}, vOn.z ) * ( 1.0 - smoothstep( ${(-LOCO_M / 2 - 5).toFixed(1)}, ${(-LOCO_M / 2).toFixed(1)}, vOn.z ) );
@@ -358,24 +373,33 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
     if (open !== opened) openDoors(opened = open);
     renderer.render(scene, camera);
   }
-  let stale = true, opened = -1, last = 0, stop = null; // stop: { from (ms), go: when the place behind the canvas may show (ms, null: not yet), done() }
+  let stale = true, opened = -1, last = 0, leaving = false, stop = null; // stop: { from (ms), go: when the place behind the canvas may show (ms, null: not yet), done() }
+  const clock = () => last - (leaving ? LAG * 1000 : 0); // of the land, in ms
   function draw(ms) {
-    last = ms;
+    const step = Math.max(0, ms - last) / 2000; last = ms; if (grey !== grown) cloudy(grey + Math.min(step, Math.max(-step, grown - grey))); // from clear to overcast in 2 s
     if (calm) { if (stale) { stale = false; picture(0, 3, 30); } return; }
-    if (!stop) { picture(...viewAt(ms), gone(ms)); return; }
+    if (leaving && !stop && ms < LEAVE_S * 1000) { const { metres, ...how } = departure(ms); picture(INSIDE, ms / 1000, metres, how); return; }
+    if (leaving) ms -= LAG * 1000;
+    if (!stop) { picture(...viewAt(leaving ? ms - (LEAVE_S - LAG) * 1000 : ms), gone(ms)); return; }
     const t = (ms - stop.from) / 1000, late = stop.go === null ? Infinity : Math.max(0, (stop.go - stop.from) / 1000 - CLEAR[0]), seen = Math.max(0, t - late); // late: how long the plain light stood in the windows
     const part = ([a, b]) => smooth(a, b, t), after = ([a, b]) => smooth(a, b, seen);
     picture(INSIDE, t, gone(ms, stop.from), { bright: part(LIGHT), clear: after(CLEAR), open: after(OPEN), walk: after(WALK) });
     if (seen >= ARRIVE_S) stop.done();
   }
+  /** Another cloud cover, 0 to 1: at once before the first picture, over 2 s in front of a visitor. */
+  function relight({ cloud }) { grown = share(cloud); if (calm || !last) { cloudy(grown); stale = true; } }
+  /** Before the first picture: the ride begins at open doors with the page behind the canvas outside them, and they close on it. */
+  function depart() { leaving = !calm; }
   /** The train brakes and the land outside goes to plain light, which stays in the windows until arrive(). */
-  function brake() { if (!calm && !stop) { stop = { from: last, go: null }; stop.opened = new Promise(done => { stop.done = done; }); } }
+  function brake() { if (!calm && !stop) { stop = { from: clock(), go: null }; stop.opened = new Promise(done => { stop.done = done; }); } }
   /** The train brakes, if it has not yet, the land outside goes to plain light and then clear, so that the page behind the canvas shows through the windows, the doors open and the eye goes out. At the end the whole canvas is clear. `draw` has to go on until then. */
   function arrive() {
     if (calm) return Promise.resolve(); // the still picture stays
-    brake(); stop.go ??= last;
+    brake(); stop.go ??= clock();
     return stop.opened;
   }
+  /** Back to before the first picture, with no room for one: resize() gives it again. */
+  function rest() { stop = null; leaving = false; last = 0; resize(1, 1, 1); }
   function dispose() {
     scene.traverse(o => { o.geometry?.dispose(); for (const k of [o.material].flat()) { k?.map?.dispose(); k?.dispose(); } o.dispose?.(); });
     renderer.dispose();
@@ -387,5 +411,5 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   await renderer.compileAsync(scene, camera);
   VIEWS.forEach((_, v) => picture(v, 0, 0));
   stale = true; draw(0);
-  return { draw, resize, brake, arrive, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
+  return { draw, resize, relight, depart, brake, arrive, rest, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
 }

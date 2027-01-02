@@ -99,7 +99,7 @@ def plant(m, p, built):
         four = list(box(-BED / 2, -deep / 2, BED / 2, deep / 2).exterior.coords)[:4]
         ring = [(x + n[1] * a + n[0] * b, y - n[0] * a + n[1] * b) for a, b in four]
         with m.inferred():
-            m.poly([(*q, p.top(*q) + 0.015) for q in up(ring)], SOIL)
+            m.poly([(*q, p.drawn(*q) + 0.015) for q in up(ring)], SOIL)
     p.d["trees"] = rows
     return count
 

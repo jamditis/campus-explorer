@@ -132,6 +132,6 @@ test('a square of another place that comes later brings its trees: all stand as 
   trees.visit([a, b]); const whole = all(); assert.equal(whole.length, 6); trees.leave();
   trees.visit([a]); const alone = all(); assert.equal(alone.length, 3); await p.grown(); const { sets } = trees.stats.grown, crowns = p.cast().length; assert.ok(crowns > 0);
   const shade = () => p.cast().flatMap(o => Array.from({ length: o.count }, (_, i) => o.geometry.attributes.stand?.array[i * 4 + 3] ?? 0)).reduce((x, y) => x + y, 0), before = shade();
-  trees.join([b]); assert.equal(p.cast().length >= crowns, true, 'no tree goes back to its card'); assert.ok(trees.stats.grown.sets >= sets);
+  await trees.join([b]); assert.equal(p.cast().length >= crowns, true, 'no tree goes back to its card'); assert.ok(trees.stats.grown.sets >= sets);
   assert.ok(shade() > before, 'the meshes that stand take light from the new trees too'); assert.deepEqual(all(), whole); assert.ok(alone.some(t => !whole.includes(t)), 'the new trees stand close to the old ones and take light from them'); trees.leave(); assert.equal(trees.stats.trees, 6);
 });

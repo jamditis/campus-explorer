@@ -11,12 +11,12 @@ import { CHART } from './viewer/tree-chart-math.js';
 import { SURFACE } from './viewer/weather-math.js';
 import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
 import { woodsBare, lawnOn, woodsOn } from './viewer/season-math.js';
-import { farCells, crowdBook, rowTrees, rootedIn, LOW_PLANT } from './viewer/trees-math.js';
+import { farCells, crowdBook, rowTrees, rootedIn, farRooted, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
-import { due } from './viewer/fetching.js';
+import { bring, due } from './viewer/fetching.js';
 import { trunkOf } from './viewer/trunks-math.js';
 import { stillGroup } from './viewer/still.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
@@ -27,6 +27,7 @@ export const FAR = 2600; // no tree of the campus is drawn past this, m
 // air, and never taller than its LiDAR height (UNVERIFIED, by eye)
 const CROWN_FILL = 1.3;
 /** While the eye goes on, what draws is picked this often (`follow`); at once where the last pick no longer holds the picture. */
+const STILL = [0, 0, 0, 0]; // no tuft has turned (season-math.js treeTurn)
 const PICK_MS = 250;
 
 /**
@@ -100,15 +101,15 @@ export function createTrees(app, onChange = () => {}) {
     if (n <= pool.cap) return; pool.cap = Math.max(1024, pool.cap); while (pool.cap < n) pool.cap *= 2;
     const make = size => new THREE.InstancedBufferAttribute(new Float32Array(pool.cap * size), size).setUsage(THREE.DynamicDrawUsage);
     imp.instanceMatrix = pool.matrix = make(16); imp.instanceColor = pool.colour = make(3);
-    imp.geometry.setAttribute('cardSp', pool.row = make(2)); imp.geometry.setAttribute('cardIn', pool.in = make(3));
+    imp.geometry.setAttribute('cardSp', pool.row = make(2)); imp.geometry.setAttribute('cardIn', pool.in = make(3)); imp.geometry.setAttribute('cardTurn', pool.turn = make(4));
   }
   room(1);
-  function setCard(i, t, leafIn, woodIn, down, colour = t.colour) {
-    pool.matrix.array.set(t.m, i * 16); pool.colour.array.set(colour, i * 3); pool.row.array[i * 2] = t.row; pool.row.array[i * 2 + 1] = t.crowd * open;
+  function setCard(i, t, leafIn, woodIn, down) {
+    pool.matrix.array.set(t.m, i * 16); pool.colour.array.set(t.leaf ?? t.green, i * 3); pool.turn.array.set(t.turn ?? STILL, i * 4); pool.row.array[i * 2] = t.row; pool.row.array[i * 2 + 1] = t.crowd * open;
     pool.in.array[i * 3] = leafIn; pool.in.array[i * 3 + 1] = woodIn; pool.in.array[i * 3 + 2] = down;
   }
   function sendCards(n) {
-    imp.count = n; if (n) upload(app.renderer, [pool.matrix, pool.colour, pool.row, pool.in], n);
+    imp.count = n; if (n) upload(app.renderer, [pool.matrix, pool.colour, pool.turn, pool.row, pool.in], n);
   }
   /**
    * Every tree within FAR has its card, whichever way the camera looks: a turn writes nothing, and each throws its shadow. Where a tree's meshes draw all of it, its card has no
@@ -174,7 +175,7 @@ export function createTrees(app, onChange = () => {}) {
   function prepare(root, listed = null) { found.set(root, takeTrees(root, listed)); }
   const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, listed: false, known: false }), tiles.get(key));
   /** The trees of a tile that has come. One that its list showed already stays the very tree it was, as long as the two say the same of it. Whether they are other trees than those that stood. */
-  function bring(e, recs) {
+  function hand(e, recs) {
     const was = new Set(e.trees), at = new Map(), cell = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const t of e.trees) { const k = cell(t.base.x, t.base.z); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }
     e.trees = recs.map(r => {
       for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of at.get(cell(r.base[0] + i, r.base[2] + j)) ?? []) {
@@ -206,8 +207,8 @@ export function createTrees(app, onChange = () => {}) {
   /** `key` names the tile (its file), as in addLists. */
   function add(root, key) {
     ensureCards(); if (suns && !suns.length) suns = null;
-    const e = entry(key); e.full = root; if (bring(e, found.get(root) ?? [])) relist(); e.known = true;
-    root.updateMatrixWorld(true);
+    const e = entry(key); e.full = root; if (hand(e, found.get(root) ?? [])) relist(); e.known = true;
+    root.updateMatrixWorld(true); litter?.again?.(standing(), [root]); // ground that was not there
     const beds = new Map(), low = [];
     root.traverse(o => {
       if (!o.isInstancedMesh || o.count < 2 || o.userData.treeLod) return;
@@ -241,8 +242,8 @@ export function createTrees(app, onChange = () => {}) {
    * Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
   function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
-  /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
-  function join(roots) { roots.forEach(settle); grown?.renew(); turn(); } // renew: the new trees take light from meshes that stand
+  /** More roots of that place: their trees stand with the others, which stay the very trees they were. Each root in a `piece(job)` of its own. */
+  async function join(roots, piece = async job => job()) { for (const root of roots) await piece(() => settle(root)); await piece(() => { grown?.renew(); litter?.again?.(guest, roots); turn(); }); } // renew: the new trees take light from meshes that stand
   let guestCrowd = null; // `crowd`, for the trees of that place
   function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
@@ -269,7 +270,7 @@ export function createTrees(app, onChange = () => {}) {
   let grown = null, asked = null, unloaded = 0;
   /** Load what grows the trees (viewer/growntrees.js), once; scenery.js asks after the first view, the snow at once. A failed load is tried again with the next call. */
   function grow() {
-    return asked ??= Promise.all([import(unloaded ? `./viewer/growntrees.js?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
+    return asked ??= Promise.all([import(unloaded ? `${import.meta.resolve('./viewer/growntrees.js')}?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
       grown = m.createGrownTrees(app, fresh => { update(true); onChange(fresh); }); setGrown(); update(true); return grown;
     }).catch(e => { asked = null; unloaded++; throw e; });
   }
@@ -308,7 +309,7 @@ export function createTrees(app, onChange = () => {}) {
   let season = null, wanted = null; // the day that is worn and the one asked for; null: summer
   let given = null, tried = null, waits = 0; // the day that setSeason was given last, which `wanted` leaves when its picture fails; the one that has had its second try; the second tries that are still to come
   let open = 1; // so much of the shade that crowns throw on each other is left: when the leaves are down a wood is open
-  function dressTree(t) { const { down, colour } = season.of(t.name, hash2(t.base.x, t.base.z), hash2(t.base.z, t.base.x), t.green); t.down = t.sheds ? down : 0; t.colour = colour; }
+  function dressTree(t) { const { down, colour, green = colour, turn } = season.of(t.name, hash2(t.base.x, t.base.z), hash2(t.base.z, t.base.x), t.green); t.down = t.sheds ? down : 0; t.colour = colour; t.leaf = green; t.turn = turn ?? null; }
   /**
    * The trees of a day (`S`), or null: as they are in summer. All change at once, from what is there: a tree near the eye whose leaves or bare wood has not grown is its card till then. The picture of the trees
    * without leaves may have to come first: the old day stays until it is in, and when it does not come. Then `day` is the old one still, so that scenery.js asks again with the
@@ -330,7 +331,7 @@ export function createTrees(app, onChange = () => {}) {
   /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
   function wearSeason(S) {
     season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0); stale = true;
-    for (const t of known()) if (S) dressTree(t); else { t.down = 0; t.colour = t.green; }
+    for (const t of known()) if (S) dressTree(t); else { t.down = 0; t.colour = t.leaf = t.green; t.turn = null; }
     grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null), S?.lawn ?? lawnOn(null)); update(true); onChange(true);
   }
 
@@ -355,6 +356,13 @@ export function createTrees(app, onChange = () => {}) {
     update(true); return true;
   }
   let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
+  let litter = null; // viewer/fallen-leaves.js, from the first day on which leaves lie (empty till it is in)
+  /** The leaves that lie under the trees near the eye, on a day in fall without snow. */
+  function layFallen() {
+    const on = season?.day > 200 && season.most > 0 && !(bare > 0);
+    if (on && !litter) { litter = {}; bring(n => (n ? import(`./viewer/fallen-leaves.js?${n}`) : import('./viewer/fallen-leaves.js'))).then(m => { litter = m.createFallenLeaves(scene, () => app.world, () => { layFallen(); onChange(false); }); layFallen(); onChange(false); }); }
+    else if (on) litter.lay?.(standing(), season.day); else litter?.clear?.();
+  }
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
     const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); }
@@ -372,7 +380,7 @@ export function createTrees(app, onChange = () => {}) {
         }
         if (t.toLeaf + 2 * t.toWood !== was) app.look.throwsLater?.(t.ball.center, t.ball.radius); // the meshes' shadow is finer than the card's
       }
-      layCards(cp, leaf.at); grown?.end(); told = 0; if (grown?.moving) onChange(false);
+      layCards(cp, leaf.at); grown?.end(); layFallen(); told = 0; if (grown?.moving) onChange(false);
     }
     if (guest) return; // the campus's plants and shrubs are not in the picture
     nearest = Math.min(nearest, plants.update(cp, frustum));
@@ -398,7 +406,7 @@ export function createTrees(app, onChange = () => {}) {
     if (old) { scene.remove(old); for (const o of old.children) { o.geometry.dispose(); o.dispose(); } }
     const group = stillGroup('far_trees_cells'), base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
     const n5 = Math.floor(a.length / 5), beside = Array.from({ length: n5 }, (_, i) => {
-      const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), shape = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high); return { shape, beside: [x, z, r * CROWN_FILL, y + 0.62 * shape.h, y + shape.h], crowd: 0 };
+      const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), seen = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high), shape = farRooted(seen, rows[seen.row], y); return { shape, beside: [x, z, r * CROWN_FILL, shape.y + 0.62 * shape.h, shape.y + shape.h], crowd: 0 };
     });
     crowdBook().put(beside);
     for (const [key, ids] of farCells(a)) {
@@ -406,7 +414,7 @@ export function createTrees(app, onChange = () => {}) {
       mesh.customDepthMaterial = look.depth; mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.userData.treeCard = true; mesh.renderOrder = 3; mesh.onBeforeRender = readSun; mesh.castShadow = mesh.receiveShadow = true;
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       ids.forEach((i, k) => {
-        const [x, y, z] = a.subarray(i * 5, i * 5 + 3), { row: sp, h, wide } = beside[i].shape, { name } = rows[sp];
+        const [x, , z] = a.subarray(i * 5, i * 5 + 3), { row: sp, h, wide, y } = beside[i].shape, { name } = rows[sp];
         green.set(leafColour(name, hash2(z, x), hash2(x + 1, z), rgb), k * 3); row[k * 2] = sp; mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, farYaw(i)), cs.set(h * wide, h, h * wide)));
       });
       geo.setAttribute('cardSp', new THREE.InstancedBufferAttribute(row, 2)); geo.setAttribute('cardIn', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
@@ -442,7 +450,7 @@ export function createTrees(app, onChange = () => {}) {
     const out = crownsNear(x, z, r).map(trunkOf); const wood = shownWood(); if (!wood) return out.filter(Boolean);
     const { a, beside } = wood, { rows } = cards.meta;
     for (let i = 0; i < beside.length; i++) if (Math.abs(a[i * 5] - x) <= r && Math.abs(a[i * 5 + 2] - z) <= r) {
-      const { row, h, wide } = beside[i].shape, { name, age } = rows[row]; out.push(trunkOf({ name, age, h, wide, yaw: farYaw(i), base: { x: a[i * 5], y: a[i * 5 + 1], z: a[i * 5 + 2] } }));
+      const { row, h, wide, y } = beside[i].shape, { name, age } = rows[row]; out.push(trunkOf({ name, age, h, wide, yaw: farYaw(i), base: { x: a[i * 5], y, z: a[i * 5 + 2] } }));
     }
     return out.filter(Boolean);
   }

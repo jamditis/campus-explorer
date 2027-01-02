@@ -234,10 +234,9 @@ export const PROGRAMMES = {
  *   middle   the part of the place where most of the well known buildings stand: at most `share` of a film looks at it
  *   rail     the train of the film: the `stop` that its shots count from, the way it goes (`dir`: 'west' is away from New York), whether it must be a `through` train, and what the caption says of it, with its time and on a day when it does not run
  *   about    whether a shot may be made about a place of the map (cinema-math.js subjects); all, if left out
- *   rooms    whether shots may be made in the rooms of viewer/rooms.json
  */
 export const MONTCLAIR = {
   shots: SHOTS, programmes: PROGRAMMES, middle: { x: -90, z: 10, r: 200, share: 1 / 3 },
-  rail: { stop: 'msu', dir: 'west', through: true, says: time => `The ${time} from New York`, line: 'The Montclair-Boonton Line' }, rooms: true,
+  rail: { stop: 'msu', dir: 'west', through: true, says: time => `The ${time} from New York`, line: 'The Montclair-Boonton Line' },
   about: ({ tags }) => !['dormitory', 'apartments'].includes(tags?.building), // where people live is a subject of the chosen shots alone
 };

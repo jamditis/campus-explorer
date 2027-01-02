@@ -13,11 +13,13 @@
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
 # interior plans and the tiles' object names), and lighter triangle lists in the squares of Bloomfield (town_levels.mjs). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
-#   tools/web-export/site.sh [OUT]          (default OUT: _site in the checkout)
+#   tools/web-export/site.sh [--ground] [OUT]          (default OUT: _site in the checkout)
+# --ground: only the name of the cache file that holds the ground of this checkout, in some seconds (.github/actions/site asks for it).
 # Needs `npm ci --prefix tools/web-export` (Node tools) and python3. LOD_CACHE (default .lodcache in the
 # checkout) keeps the ground steps' tiles and each square's detail levels under a hash of the tiles and tools they come
 # from, so a run rebuilds only what changed.
 set -euo pipefail
+only=; if [ "${1:-}" = --ground ]; then only=1; shift; exec 3>&1 1>&2; fi
 W=$(cd "$(dirname "$0")" && pwd); R=$(cd "$W/../.." && pwd)
 OUT=$(realpath -m "${1:-$R/_site}"); CACHE=$(realpath -m "${LOD_CACHE:-$R/.lodcache}")
 S=$OUT/models/main
@@ -116,6 +118,7 @@ ground_steps() {
 ground_tools=$(tool_files $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
 # set -e again: a command substitution drops it, and a file that cannot be read would leave a key without it
 ground=$CACHE/ground-$(set -e; (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json" package-lock.json; declare -f each_core spread ground_steps; echo "$ground_tools"; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -n "$only" ]; then basename "$ground" >&3; exit; fi
 if [ -e "$ground" ]; then
   tar -xf "$ground" -C "$S"
   touch "$ground"
@@ -149,15 +152,20 @@ else
   node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
   (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
 fi
+# a name with the hash for each script, style sheet and data file of the page, so that a page gets them all from one release
+node "$W/release_names.mjs" "$OUT"
 # the offline cache (sw.js): the list of the page's files, every served file outside models/ (not the licences, the social card or
 # the ending pictures of the trip film, which only a long download shows; without them a blur comes),
 # each with a hash of what is in it: a page that opens gets the files of this list, and downloads only those that changed
+# a file that has a name with its hash stands under that name alone: the plain one is for pages of earlier releases
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
 skip = re.compile(r"^(models/|viewer/ending-|(sw\.js|shell\.json)$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
+hashed = re.compile(r"\.[0-9a-f]{12}(\.\w+)$")
+named = {hashed.sub(r"\1", f) for f in files if hashed.search(f)}
+shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f) and f not in named}
 (out / "shell.json").write_text(json.dumps(shell, separators=(",", ":")))
 print(f"shell.json: {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes")
 PY
@@ -245,12 +253,14 @@ node leaves.mjs "$S" | tail -1
 # have no use for it, for no joint shows at their distance
 node walk_ways.mjs "$S" "$OUT/viewer/paths.json"
 # 4d3. points that the cuts of the ground left twice, alike to the last bit, become one (one_point.mjs); no triangle changes
-node one_point.mjs "$S" "$S/lite"
+printf '%s\0' "$S"/*.glb "$S"/lite/*.glb | each_core node one_point.mjs \
+  | awk '{n += $2; of += $4; f += $9} END{printf "one_point: %d of %d points stood twice, in %d files\n", n, of, f}'
 # 4e. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)
 node inst_filter.mjs "$S"/*.glb | tail -1
 # 4f. positions on a grid of 2^-11 m (pos_grid.mjs): a quarter fewer bytes to download, no point moves over 0.25 mm
-node pos_grid.mjs "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
+printf '%s\0' "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb | each_core node pos_grid.mjs \
+  | awk '{n += $2; a += $4; b += $6; if ($14 > m) m = $14} END{printf "pos_grid: %d views, %.1f -> %.1f MB gzip, no point moved more than %.3f mm\n", n, a, b, m}'
 # 4g. no wire or rail on a grid coarser than half its thickness (lines.mjs): it would be a blade here and gone there
 node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 # and the viewer finds the far land in both versions of the file that holds it

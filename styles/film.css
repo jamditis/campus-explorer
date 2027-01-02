@@ -1,6 +1,6 @@
 /* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
    and the place name fades in and out in the lower left */
-body.cinema>:not(#viewer):not(#overlay):not(#toast):not(#say){display:none!important}
+body.cinema>:not(#viewer):not(#overlay):not(#say){display:none!important}
 body.cinema #overlay>:not(.cine){display:none!important}
 body.cinema{cursor:none}
 .cine{position:fixed;inset:0;pointer-events:none;z-index:30}

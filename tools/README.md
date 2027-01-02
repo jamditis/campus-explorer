@@ -11,7 +11,7 @@ their own index in [web-export/README.md](web-export/README.md). A new tool gets
 | `tools/live-trains/` | Cloudflare Worker that gives the viewer NJ Transit's live delays; its [README](live-trains/README.md) has the deploy steps |
 | `tools/edge/` | Publishes the built site at Cloudflare (redhawk.world), with the page that forwards from the old address; its [README](edge/README.md) has the release steps |
 | `tools/viewer-test/` | The two browser checks of the live page after a release (`gate.mjs`, `smoke.mjs`), the shared screenshot tool (`shots.mjs`), a walker that jumps at parked cars (`walkcars.mjs`), a quick view of raw town squares (`preview.mjs`), offline cache check (`offline.mjs`); its [README](viewer-test/README.md) has the rules |
-| `tools/ci/` | `repo_guard.py`, `check_viewer_refs.py`, `py_tests.py` (the Python tests on all cores), `phone_tiles.mjs` (built site: phones load every tile), `site_sizes.sh` (built site: the size table of the run summary), `same_site.py` (two built sites hold the same files) |
+| `tools/ci/` | `repo_guard.py`, `check_viewer_refs.py`, `py_tests.py` (the Python tests on all cores), `phone_tiles.mjs` (built site: phones load every tile), `checked.sh` (the name of a green check after a release, for the same files that it reads), `site_sizes.sh` (built site: the size table of the run summary), `same_site.py` (two built sites hold the same files) |
 | `tools/treebake/` | Bakes the pictures of the trees' cards (`viewer/treecards*`) |
 | `tools/farview/` | Builds the far view's maps (`viewer/canopy.webp`, `viewer/farcover.webp`) from public land cover data |
 | `tools/sky/` | Builds `viewer/stars.json` from the Yale Bright Star Catalogue |

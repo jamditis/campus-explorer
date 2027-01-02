@@ -32,7 +32,7 @@ export function copies(geometry, material, tinted = false) {
 
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
-  let arrive; const there = new Promise(done => arrive = done); // the kit is built, by whichever load brought it
+  let nowBuilt; const built = new Promise(done => nowBuilt = done); // the kit is built, by whichever load brought it
   const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
   const held = new WeakMap(); // a square's root -> its props; a root that is dropped goes
   const without = new WeakSet(); let loads = 0; // the squares that were dressed before the kit was there; how often a visit asked for it
@@ -40,13 +40,14 @@ export function createProps(app) {
   let home = null; // the campus's own props, under a root as a square carries them; they show when no town does
   const lenses = {}, heads = new WeakMap(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
   group.add(app.look.signals.mesh);
+  let heard; const here = new Promise(done => { heard = done; }); // here: the kit's file is off the line for the first time, in or failed
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
   /** The kit, once. A place shows without it when it does not come; then it is asked for again, by the clock and by the next visit, and 'kit' tells that it is there (`missed`). `turn(job)` does a piece of the work when its turn comes. */
   function load(turn = async job => job()) {
     if (asked) return asked;
     const my = ++loads; let late = false;
-    return asked = bringOr(async () => { const meta = await fetchJson('./viewer/kit.json'); return { meta, got: await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`) }; }, async kit => {
+    return asked = bringOr(async () => { try { const meta = await fetchJson('./viewer/kit.json'); return { meta, got: await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`) }; } finally { heard(); } }, async kit => {
       if (my !== loads) return; // a later visit has asked for it itself
       const made = build(kit, turn); if (late) asked = made;
       await made; if (late) app.emit('kit');
@@ -71,7 +72,7 @@ export function createProps(app) {
         const pot = POTS[name.slice(0, -2)]; if (pot && o.material.name === 'kit_paint') { const bare = `${name.slice(0, -2)}_bare${name.slice(-2)}`; pools.set(bare, [poolOf(new THREE.Mesh(emptyPot(o.geometry, pot), o.material), bare)]); }
         if (SIGNAL.test(name) && name.endsWith('_0') && o.material.name === 'kit_paint') lenses[name.slice(0, -2)] = litIn(o.geometry);
       });
-      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; arrive(); await bringOr(writing, got => { words = got; eye = null; update(); app.invalidate(); });
+      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; nowBuilt(); await bringOr(writing, got => { words = got; eye = null; update(); app.invalidate(); });
     })().catch(e => { asked = null; console.warn('street props:', e); });
   }
   /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */
@@ -171,7 +172,7 @@ export function createProps(app) {
   }
   /** The campus's list, once: drawn after its shaders are made, and solid for whoever walks the campus. */
   async function campus(list) {
-    await load(); await there; // not there yet: load asks again, or the next visit of a town does
+    await load(); await built; // not there yet: load asks again, or the next visit of a town does
     await compile({ pause: () => new Promise(requestAnimationFrame) });
     const root = Object.assign(new THREE.Group(), { name: 'campus_props', userData: { propList: list } });
     dress(root); home = root;
@@ -186,9 +187,11 @@ export function createProps(app) {
     const cp = app.camera.position; if (!group.parent || !kinds || (eye && eye.distanceTo(cp) < STEP)) return;
     eye = (eye ?? new THREE.Vector3()).copy(cp);
     const bands = LEVELS[app.world.profile === 'lite' ? 'lite' : app.look.quality] ?? LEVELS.medium, now = new Map(); app.look.signals.far(bands.mid);
+    const lite = app.world.profile === 'lite';
     for (const p of all) {
       const kind = worn(p.kind, gone); if (!kind) continue;
-      const l = levelAt(Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), kinds[kind].reach, bands); if (l < 0) continue;
+      let l = levelAt(Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), kinds[kind].reach, bands); if (l < 0) continue;
+      if (lite && p.plain) l = Math.max(l, 1); // the campus's own, on a phone: its lots are drawn without the finest shapes
       const key = `${kind}_${l}`; if (!now.has(key)) now.set(key, []); now.get(key).push(p);
     }
     for (const [key, meshes] of pools) {
@@ -212,5 +215,5 @@ export function createProps(app) {
   }
   dated(); app.on('sun', dated); app.on('season', dated);
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
-  return { load, dress, missed, visit, campus, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
+  return { load, here, dress, missed, visit, campus, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }

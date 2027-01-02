@@ -61,6 +61,7 @@ jobs:
     outputs:
       run: ${{ steps.newest.outputs.run }}
       commit: ${{ steps.newest.outputs.commit }}
+      live: ${{ steps.publish.outputs.live }}
     concurrency:
       # one release at a time. A run that comes later can replace one that waits, and loses nothing: each takes the newest site
       group: cloudflare
@@ -112,6 +113,7 @@ jobs:
         if: steps.newest.outputs.run
         run: tar -xf site.tar && rm site.tar
       - name: Publish
+        id: publish
         if: steps.newest.outputs.run
         env:
           RUN: ${{ steps.newest.outputs.run }}
@@ -119,7 +121,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
-        run: GITHUB_SHA=$COMMIT tools/edge/publish.sh _site && echo "$RUN $COMMIT" > .past/live
+        run: |
+          GITHUB_SHA=$COMMIT tools/edge/publish.sh _site
+          echo "$RUN $COMMIT" > .past/live
+          echo "live=$(cat _site/index.html _site/models/main/manifest.json | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/save@v6
         if: steps.newest.outputs.run
         with:
@@ -134,6 +139,7 @@ jobs:
     with:
       run: ${{ needs.cloudflare.outputs.run }}
       commit: ${{ needs.cloudflare.outputs.commit }}
+      live: ${{ needs.cloudflare.outputs.live }}
     permissions:
       contents: read
       actions: read

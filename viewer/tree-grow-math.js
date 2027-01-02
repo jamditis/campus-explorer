@@ -167,6 +167,7 @@ export const PLACES = [
   { box: [-230, -718, -226, -714], of: /maple/i, name: 'Cherry', wide: 1.15 }, // the tree of many stems before the same church
   { box: [-204, -703, -199, -698], of: /pine/i, name: 'WhitePine', age: 'old', wide: 1.6 }, // the two broad pines behind its hall
   { box: [-198, -704, -193, -699], of: /pine/i, name: 'WhitePine', age: 'old', wide: 1.6 },
+  { box: [-29.2, 229.8, -25.2, 233.8], of: /spruce|pine/i, name: 'SugarMaple', age: 'old', wide: 1.9 }, // the big tree with a wide crown at the wall of the Student Center Quad, bare in a photograph of December 1, 2026 (its species: UNVERIFIED)
   { box: [-208, -727, -203, -722], of: /pine/i, name: 'NorwaySpruce', wide: 1.1 }, // the dark spruce at the hall's round end (its species: UNVERIFIED)
 ];
 /**
@@ -380,9 +381,11 @@ export function joined(a, S, thick) {
   const bend = (q, k) => T.map(t => (1 - t) ** 2 * from[k] + 2 * t * (1 - t) * q[0] + t * t * lerp(q[0], q[1], m)).concat(q.slice(1));
   return { ...a, x: bend(x, 0), y: bend(y, 1), z: bend(z, 2), r: T.map(t => lerp(0.9 * w, r[0], t * t * (3 - 2 * t))).concat(r.slice(1)), skin: low[0] === 1 && T.map(t => Math.max(0, 1 - 1.4 * t)), d, low: T.map(() => low[0]).concat(low.slice(1)) };
 }
-/** The trunk with rings for its flare: it widens a little all the way down, and to half as much again where it meets the ground. Where it goes on in a stem its end lies inside that. */
+/** How far the trunk runs out into roots round about, one number for each side of its tube: shares of its radius. */
+const ROOTS = [1.15, 0.1, 0.55, 0.95, 0, 0.7, 1.2, 0.15, 0.3];
+/** The trunk with rings for its flare: it widens a little all the way down, and to half as much again where it meets the ground. Where it goes on in a stem its end lies inside that. `root`: how high a ring is over the ground. */
 function flared({ x, y, z, r, kids }, S) {
-  const ys = [0, S.ground, S.ground + 0.006, S.ground + 0.014, S.ground + 0.028].filter(h => h < y[1] * 0.98 + 0.03).concat(y.filter(h => h > S.ground + 0.045)), o = { x: [], y: ys, z: [], r: [], low: ys.map(() => 1) };
+  const ys = [0, S.ground, S.ground + 0.006, S.ground + 0.014, S.ground + 0.028].filter(h => h < y.at(-1) * 0.98).concat(y.filter(h => h > S.ground + 0.045)), o = { x: [], y: ys, z: [], r: [], low: ys.map(() => 1), root: ys.map(h => Math.max(-0.005, h - S.ground)) };
   for (const h of ys) {
     let i = 0; while (i < y.length - 2 && y[i + 1] < h) i++;
     const k = clamp((h - y[i]) / (y[i + 1] - y[i]), 0, 1);
@@ -432,7 +435,7 @@ export function* mesh(tree, { mid = false, open = null, leafy = false } = {}) {
   for (const a of axes) {
     if (++c % 300 === 0) yield;
     if (one(a)) continue;
-    const { x, y, z, r, low, skin, d } = !a.parent ? flared(a, S) : mid ? a : joined(a, S, thick), e = x.length - 1, h = 0.9 * a.rank, hop = !mid || !a.parent ? 1 : a.lv === 3 ? Math.max(1, (e + 1) >> 1) : 2, fork = forks(a);
+    const { x, y, z, r, low, skin, d, root } = !a.parent ? flared(a, S) : mid ? a : joined(a, S, thick), e = x.length - 1, h = 0.9 * a.rank, hop = !mid || !a.parent ? 1 : a.lv === 3 ? Math.max(1, (e + 1) >> 1) : 2, fork = forks(a);
     let ring = -1, sides = 0, sx = 0, sy = 0, sz = 0, edge = -1;
     for (let i = 0, was = 0; ; was = i, i = Math.min(e, i + hop)) {
       const next = Math.min(e, i + hop); let dx = x[next] - x[was], dy = y[next] - y[was], dz = z[next] - z[was]; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
@@ -441,7 +444,7 @@ export function* mesh(tree, { mid = false, open = null, leafy = false } = {}) {
         const k = sx * dx + sy * dy + sz * dz; sx -= dx * k; sy -= dy * k; sz -= dz * k; const q = Math.hypot(sx, sy, sz); sx /= q; sy /= q; sz /= q;
         const tx = dy * sz - dz * sy, ty = dz * sx - dx * sz, tz = dx * sy - dy * sx, at = n, wd = r[i] * Math.PI / (sides * Math.sin(Math.PI / sides)); // few sides look narrower than a round branch: out to the same mean width
         for (let j = 0; j < sides; j++) {
-          const c = Math.cos(j / sides * TAU), s = Math.sin(j / sides * TAU), nx = sx * c + tx * s, ny = sy * c + ty * s, nz = sz * c + tz * s, X = x[i] + nx * wd, Y = y[i] + ny * wd, Z = z[i] + nz * wd;
+          const c = Math.cos(j / sides * TAU), s = Math.sin(j / sides * TAU), nx = sx * c + tx * s, ny = sy * c + ty * s, nz = sz * c + tz * s, out = wd * (root ? 1 + 0.2 * Math.exp(-root[i] / 0.03) + 0.75 * ROOTS[j % ROOTS.length] * Math.exp(-root[i] / 0.0075) : 1), X = x[i] + nx * out, Y = y[i] + ny * out, Z = z[i] + nz * out;
           if (!skin?.[i]) { put(X, Y, Z, nx, ny, nz, wd, 0, 0, 0, r[i], low[i]); continue; }
           const q = [X - a.x[0], Y - a.y[0], Z - a.z[0]], up = q[0] * d[0] + q[1] * d[1] + q[2] * d[2], bark = norm(q[0] - d[0] * up, q[1] - d[1] * up, q[2] - d[2] * up); // how the trunk's bark lies there
           put(X, Y, Z, ...norm(...[nx, ny, nz].map((v, k) => lerp(v, bark[k], skin[i]))), wd, 0, 0, 0, r[i], low[i]);

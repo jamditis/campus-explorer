@@ -1,7 +1,7 @@
 // Hidden NJ Transit ride from a station in Montclair (`STOPS`, ride-math.js) to Bloomfield (bloomfield.js), and from its two
 // stations back to the stop where the visitor got on. Loaded after the trains (app.js). A film of the train
 // (ride-film.js) stands for the way, and the other place loads while it plays (bloomfield.js).
-import { boardingTrain, watchedTrain, berths, STOPS } from './ride-math.js';
+import { boardingTrain, watchedTrain, watchedStop, berths, STOPS } from './ride-math.js';
 import { carPose, consist } from './trains-math.js';
 
 export function createRide(app) {
@@ -37,10 +37,10 @@ export function createRide(app) {
     return !app.trains || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position, app.trains.stations);
   }
   let places = null, of = null, told = { stop: null, at: 0 };
-  /** The walker stands on a platform, no train does: say when the next one comes, looked up again after 5 s. */
+  /** The walker stands on a platform, or the wide view looks at a station (Watch), and no train stands there: say when the next one comes, looked up again after 5 s. */
   function showNext(wanted) {
     if (of !== app.away) { of = app.away; places = null; } // Bloomfield has stations of its own
-    const stop = (wanted && beside(() => places ??= berths(app.trains.tracks.routes, carsOf), b => b.cars)?.at) || null, now = performance.now();
+    const stop = (wanted && (app.state.mode === 'orbit' ? app.trains && !app.view.owner && !app.gliding && watchedStop(app.controls.target, app.camera.position, app.trains.stations) : beside(() => places ??= berths(app.trains.tracks.routes, carsOf), b => b.cars)?.at)) || null, now = performance.now();
     if (stop === told.stop && now - told.at < 4900) return;
     told = { stop, at: now };
     const text = stop ? app.trains.next(stop) : '';

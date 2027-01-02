@@ -27,6 +27,8 @@ sys.path.insert(0, str(ROOT / "tools/town"))
 import props  # noqa: E402
 
 OUT = ROOT / "viewer/campus-props.json"
+# three of the town's seven car shapes: each shape and distance is one more draw call in a full lot
+CARS = ("car_sedan", "car_sedan", "car_suv", "car_hatch")
 PITCH = 2.65  # metres from one stall to the next (tools/town/plan.py)
 FULL, ACCESSIBLE = (
     0.45,
@@ -183,7 +185,7 @@ def main():
     every, masts = list(stalls(listing["lots"])), listing["masts"]
     # which car would stand in each stall, so that the ground is looked at under the whole of it
     keys = [(round(x, 1), round(z, 1)) for x, z, *_ in every]
-    cars = [props.pick(props.CARS, "car", *key) for key in keys]
+    cars = [props.pick(CARS, "car", *key) for key in keys]
     kit = props.kinds()
     sizes = [size(kit[kind]["solid"]) for kind in cars]
     under_car = [spots(*s) for s in sizes]
