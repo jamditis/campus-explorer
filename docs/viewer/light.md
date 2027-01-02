@@ -103,7 +103,8 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   manifest, because the viewer holds only the tiles near the eye and a detail level has no lamps; a checkout without the list takes each tile's lamps as it comes in. They
   go on round sunset at full strength (`lampsUp`), as a photograph of the campus from three minutes before sunset shows. Each
   head gets an additive glow sprite just before its globe (a post's is 2.5 m, never more than 6% of the view's height; in rain, snow and fog it
-  swells into a halo and dims with distance). **The light they throw** is one map seen from straight above (`paintLamps`), so
+  swells into a halo and dims with distance). Its falloff is `viewer/glow-math.js`: it ends at nothing without a rim, and on High, which adds light
+  in a linear target, the shader takes it back through the screen's curve (UNVERIFIED looks, by eye). `tools/viewer-test/lampglow.mjs` reads it from the pixels. **The light they throw** is one map seen from straight above (`paintLamps`), so
   every lamp of the campus lights the ground, walls, crowns and wet paving round it and none costs a light of its own. A
   texel holds the way to its lamp, the lamp's height and the light on level ground; every Standard material makes one light
   of it. The map lies round the view, a kilometre wide, two from the air (1024 texels, 512 on a phone); it is painted on the

@@ -32,6 +32,7 @@ import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileGently, compileReady, drawOnce, shadeOf } from './viewer/compile.js';
+import { GLOW } from './viewer/glow-math.js';
 import { createExtras, freeMark } from './viewer/extras.js';
 import { aside } from './viewer/aside.js';
 import * as WXG from './viewer/weather-glsl.js';
@@ -678,38 +679,34 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- lamps after dark: one additive sprite per lamp head or bulb, and the light they throw, in one map for all of them
   // that every Standard material reads (lamp-math.js paintLamps, lamp-glsl.js): no lamp costs a light of its own, and the
   // walks are lit as far as the eye goes. The map follows the view; it is painted after dark only ---
-  const glowTex = canvasTexture(64, g => {
-    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(255,244,226,1)'); r.addColorStop(0.25, 'rgba(255,226,184,.55)'); r.addColorStop(1, 'rgba(255,208,150,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-  });
-  glowTex.colorSpace = THREE.SRGBColorSpace;
-  const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 1, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+  const glowMat = new THREE.PointsMaterial({ size: 1, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
   // a lamp close by would fill half the view: no sprite larger than 6% of the view's height (scale is half of it)
-  /** A light drawn without haze still dims in weather, and swells into a ball in fog (campus lamps; trains.js). `cap`: its largest size, as a share of half the view's height; `sized`: each point has a size of its own in metres (attribute glowSize); `over`: it is drawn over what is behind it, not added to it. */
-  function throughWeather(m, cap = 8, sized = false, over = false) {
+  /** A light drawn without haze still dims in weather, and swells into a ball in fog (campus lamps; trains.js). `cap`: its largest size, as a share of half the view's height; `sized`: each point has a size of its own in metres (attribute glowSize); `round`: a lamp's own round glow (glow-math.js) in place of a picture. High adds
+   *  the light to a linear target, and its output turns a soft end into a hard edge there: so each dot takes the way back through the screen's curve (haze-math.js) and looks alike on every level. */
+  function throughWeather(m, cap = 8, sized = false, round = false) {
     m.onBeforeCompile = sh => {
-      sh.uniforms.wxFog = WX.fog;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', () => `#include <common>\nvarying float vThrough;${sized ? '\nattribute float glowSize;' : ''}${WXG.LAYER}`)
+      sh.uniforms.wxFog = WX.fog; sh.uniforms.hazeSun = HAZE.sun;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', () => `#include <common>\nvarying float vThrough, vHalo;${sized ? '\nattribute float glowSize;' : ''}${WXG.LAYER}`)
         .replace('gl_PointSize = size;', sized ? 'mvPosition.xyz *= 1.0 - 0.2 * glowSize / max( 1.0, length( mvPosition.xyz ) ); gl_Position = projectionMatrix * mvPosition; // before the globe, which else hides the bright middle of its own glow\n\tgl_PointSize = size * glowSize;' : 'gl_PointSize = size;')
         .replace('#include <logdepthbuf_vertex>', `float wxD = length( mvPosition.xyz );
         vThrough = exp( - wxLayer( cameraPosition.y, ( modelMatrix * vec4( transformed, 1.0 ) ).y, wxD ) - wxFog.w * wxD * wxD );
         // drops and fog round the lamp shine too: a halo that grows with the haze at the lamp and on the way to it
-        float wxHalo = 1.0 + min( 2.5, 260.0 * wxFog.x * exp( - max( 0.0, ( ( modelMatrix * vec4( transformed, 1.0 ) ).y - wxFog.y ) * wxFog.z ) ) + 700.0 * sqrt( wxFog.w ) );
+        float wxHalo = 1.0 + min( 2.5, 260.0 * wxFog.x * exp( - max( 0.0, ( ( modelMatrix * vec4( transformed, 1.0 ) ).y - wxFog.y ) * wxFog.z ) ) + 700.0 * sqrt( wxFog.w ) ); vHalo = wxHalo;
         gl_PointSize = min( gl_PointSize * ( wxHalo + 1.5 - 1.5 * vThrough ), scale * ${cap.toFixed(2)} * wxHalo * wxHalo );\n#include <logdepthbuf_vertex>`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vThrough;')
-        .replace('#include <map_particle_fragment>', `#include <map_particle_fragment>\n\tdiffuseColor.${over ? 'a' : 'rgb'} *= vThrough;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', () => `#include <common>\nvarying float vThrough, vHalo; uniform vec3 hazeSun;${glslScreen('glOut', 'glIn', 'hazeSun.y')}${round ? GLOW : ''}`)
+        .replace('#include <map_particle_fragment>', `#include <map_particle_fragment>\n\tdiffuseColor.a *= vThrough;${round ? '\n\tdiffuseColor *= glowAt( gl_PointCoord, vHalo );' : ''}`)
+        .replace('#include <colorspace_fragment>', `if ( hazeSun.y > 0.0 ) gl_FragColor.rgb = glIn( sRGBTransferOETF( vec4( gl_FragColor.rgb, 1.0 ) ).rgb * gl_FragColor.a ) / max( gl_FragColor.a, 1e-4 );\n#include <colorspace_fragment>`);
     };
-    m.customProgramCacheKey = () => `through_weather${cap}${sized}`;
+    m.customProgramCacheKey = () => `through_weather${cap}${sized}${round}`;
     return m;
   }
-  throughWeather(glowMat, 0.12, true);
+  throughWeather(glowMat, 0.12, true, true);
   const glow = new THREE.Points(new THREE.BufferGeometry(), glowMat); glow.frustumCulled = false; glow.visible = false; glow.name = 'lamp_glow'; scene.add(glow);
   const beacons = beaconGlow({ scene, map: canvasTexture(64, g => { // the red lamps of a tall tower; their colour is the points' own
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-  }), dress: m => throughWeather(m, 0.12, true, true) });
+  }), dress: m => throughWeather(m, 0.12, true) });
   const signals = signalLight(); // traffic lights, which burn when the red lamps do; props.js puts them into the picture
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
