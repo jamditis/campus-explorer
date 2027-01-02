@@ -135,7 +135,8 @@ export function createNav(app) {
     if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);
     build(); update(performance.now(), true);
   });
-  app.on('tile', () => { if (nav) build(); });
+  app.on('tile', () => { if (nav && !arrived) build(); }); // (at the end the ribbon is gone)
+  app.on('ground', () => { if (nav && !arrived) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
 
   // A wall across the last stretch of an outdoor route (a path that meets a building where the model has no way
   // through): where along the line the walker must stop, the last open metre before it, or null for none. Looks once
@@ -194,7 +195,7 @@ export function createNav(app) {
       if (Math.hypot(from.x - wx, from.z - wz) < ARRIVE_M) {
         arrived = true; hud.classList.add('arrived');
         stepEl.textContent = `You are at ${nav.place.name}`;
-        leftEl.textContent = `Entrance ${roundDistance(nav.line.length - nav.wall)} ahead`;
+        leftEl.textContent = nav.goal?.mapped ? `Entrance ${roundDistance(nav.line.length - nav.wall)} ahead` : ''; // a guessed one is not told as a fact
         app.say(`${stepEl.textContent}.`); done();
         return;
       }

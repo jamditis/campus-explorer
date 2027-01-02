@@ -48,6 +48,7 @@ export const KINDS = {
   lamp: { name: 'SW_glass_lamp_globe', cat: 'glass', base: [0.87, 0.85, 0.79], drawn: [0.87, 0.85, 0.79] }, // shines in its base colour at night
   shrub: { name: 'SW_foliage_hedge_core', cat: 'leaf', drawn: SHRUB }, // its green comes from viewer/shrubs.js
   plant: { name: 'SW_foliage_clump_green', cat: 'leaf', drawn: WHITE },
+  tender: { name: 'SW_foliage_clump_bedding', cat: 'leaf', drawn: WHITE }, // plants that are gone in winter: the viewer hides them by this name (viewer/winter-props.js), so they join no other kind
   fence: { name: 'SW_metal_chainlink_black', cat: 'metal', drawn: WHITE, blend: true },
 };
 
@@ -113,7 +114,7 @@ const NEAR = {
 const LITTLE = [0, 40, 150, 2400];
 const RARE = ['pavers', 'stone', 'gravel', 'mulch', 'wood', 'brick', 'other', 'metal', 'shrub', 'lot'];
 const JOINED = [[], [], RARE, [...RARE, 'asphalt', 'turf', 'plant', 'rooftile', 'lamp']];
-const KEPT = new Set(['glass', 'grass', 'water', 'fence', 'plaster']);
+const KEPT = new Set(['glass', 'grass', 'water', 'fence', 'plaster', 'tender']);
 
 /** Which kind each kind of a cell is drawn as at a level: `areas` is a Map from kind to square metres. A Map from kind to kind. */
 export function joinKinds(areas, level) {
