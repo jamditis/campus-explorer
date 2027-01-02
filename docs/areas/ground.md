@@ -19,3 +19,8 @@ How this part works now, in Montclair and in Bloomfield. The pictures of each su
 the way along that walk, read from the walk's own edges, or from `viewer/paths.json` where it bends or forks. The way changes
 at a joint alone: the slab in a bend or a fork has no joint, and a plaza has one grid. The detail levels are made before this
 step, because no joint shows at their distance.
+
+## Covers in the ground
+
+The scripted build lays each iron cover, grate and plate level. At the end of the ground steps `covers.mjs` leans each as the
+ground under it does, 12 mm over it. Along each of its two ways the gentler side counts, so a curb at one edge does not tip it.
