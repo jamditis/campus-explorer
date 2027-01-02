@@ -81,5 +81,26 @@ class Rounded(unittest.TestCase):
             self.assertAlmostEqual(math.hypot(x, y), 0.02)
 
 
+class Screens(unittest.TestCase):
+    def test_a_map_lies_before_its_glass_and_looks_at_the_sitter(self):
+        f = fitout.Frame((0.0, 0.0), 90.0, 0.0)  # s is x, d is y
+        desk = {"width": 1.85, "monitor": 2, "shows": ["near", "wide"], "seat": 0, "drawers": True}
+        for pieces in (office.desk(f, desk), office.laptop(f, {"shows": "near"})):
+            shown = [p for p in pieces if p[0].startswith("map_")]
+            self.assertTrue({"map_land", "map_own", "map_here"} <= {p[0] for p in shown})
+            for part, _, _, _, z0, z1, (points, curved, flat) in shown:
+                self.assertTrue(0.73 < z0 < z1 < 1.2, part)
+                self.assertEqual(curved, [])
+                for a, b, c in flat:
+                    (ax, _, az), (bx, _, bz), (cx, _, cz) = points[a], points[b], points[c]
+                    # against the clock for someone who looks ahead
+                    self.assertGreater((bx - ax) * (cz - az) - (bz - az) * (cx - ax), 0, part)
+
+    def test_a_screen_without_a_picture_is_dark(self):
+        f = fitout.Frame((0.0, 0.0), 90.0, 0.0)
+        pieces = office.desk(f, {"monitor": 2, "shows": ["near"]}) + office.laptop(f, {})
+        self.assertEqual(sum(p[0] == "map_land" for p in pieces), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

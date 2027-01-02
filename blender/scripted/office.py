@@ -3,7 +3,9 @@ a microwave, a printer, a laptop, low partitions, plants, a table on black pipes
 desk. Pieces for `fitout.py` in the frame of a set (`f`: s to the right, d ahead, z up),
 round ones from `rounded.py`. Pure, tested."""
 
+import json
 import math
+from pathlib import Path
 
 import rounded
 
@@ -11,6 +13,8 @@ BLACK, DARK, STEEL = "#1c1d1f", "#26282b", "#b9bcbf"
 MAPLE = "#d2b183"
 GLASS = ("screens", "paint", "#1a2333")  # of a monitor
 WALNUT, POT = "#59402f", "#7d8084"
+# pictures of our own map for the screens, made by screen_map.py
+MAPS = json.loads(Path(__file__).with_name("screen_map.json").read_text())
 LEAF, STEPS = 6, 5  # pieces in a plant's narrow leaf and in a broad one
 GOLDEN = 137.5  # degrees from one leaf of a broad-leaved plant to the next
 
@@ -88,14 +92,32 @@ def office_chair(f, e):
     return chair(f, e.get("colour", BLACK), e.get("back"))
 
 
-def monitor(f, z=0.73, w=0.56):
-    """A flat screen in a thin dark frame that looks at the sitter, on a neck and a foot."""
+def _shown(f, name, w, glass):
+    """A picture of our own map (`name` in screen_map.json), `w` wide, on the glass of a screen:
+    `glass(up)` is how far ahead and how high the glass is, `up` over the picture's middle."""
+    out = []
+    for i, (part, colour, points, faces) in enumerate(MAPS[name]):
+        over, there = 0.0003 * (i + 1), []  # each layer a hair before the one under it
+        for x, y in points:
+            d, z = glass(y * w / 1000)
+            there.append((x * w / 1000, d - over, z))
+        (s0, s1), (d0, d1), (z0, z1) = ((min(v), max(v)) for v in zip(*there, strict=True))
+        mesh = [(*f.xy(s, d), f.z + z) for s, d, z in there], [], [tuple(t) for t in faces]
+        ring = f.ring([(s0, d0), (s1, d0), (s1, d1 + over), (s0, d1 + over)])
+        out.append((f"map_{part}", "paint", colour, ring, f.z + z0, f.z + z1, mesh))
+    return out
+
+
+def monitor(f, z=0.73, w=0.56, shows=None):
+    """A flat screen in a thin dark frame that looks at the sitter, on a neck and a foot; `shows`:
+    the picture on it, none for a dark one."""
     dark, high = ("dark", "metal", DARK), (z + 0.11, z + 0.44)
     return [
         rounded.board(f.moved(0, 0.03, 180.0), -w / 2, w / 2, 0.0, 0.03, *high, *dark, r=0.008),
         f.box(-w / 2 + 0.008, w / 2 - 0.008, -0.002, 0.001, z + 0.118, z + 0.432, *GLASS),
         f.box(-0.03, 0.03, 0.03, 0.055, z + 0.01, z + 0.27, *dark),
         rounded.slab(f, -0.12, 0.12, -0.03, 0.13, z, z + 0.01, *dark),
+        *(_shown(f, shows, w - 0.016, lambda up: (-0.002, z + 0.275 + up)) if shows else ()),
     ]
 
 
@@ -117,7 +139,8 @@ def _pedestal(f, s, deep):
 def desk(f, e):
     """A desk for a close look: what `desk` of fitout.py is, with fronts and grips on its drawers,
     feet, a partition behind it (`screen`: its height) and a fine chair. `monitor`: how
-    many, `seat` 0: no chair, `wood`: a light wood top without drawers."""
+    many, `shows`: the pictures on them from the left, `seat` 0: no chair, `wood`: a light wood top
+    without drawers."""
     w, deep = e.get("width", 1.5), e.get("depth", 0.72)
     wood = e.get("drawers") or e.get("wood")
     top = ("maple", "wood", MAPLE) if wood else ("top", "plastic", "#e9e8e4")
@@ -134,9 +157,10 @@ def desk(f, e):
                 out.append(f.box(s, s + 0.03, d, d + 0.03, 0.0, 0.02, "dark", "metal", DARK))
     if e.get("screen"):
         out += partition(f.moved(0.0, deep + 0.005), {"width": w, "height": e["screen"]})
-    n = e.get("monitor", 1)
+    n, shows = e.get("monitor", 1), e.get("shows", [])
     for i in range(n):
-        out += monitor(f.moved((i - (n - 1) / 2) * 0.6, deep - 0.25))
+        there = f.moved((i - (n - 1) / 2) * 0.6, deep - 0.25)
+        out += monitor(there, shows=shows[i] if i < len(shows) else None)
     if not e.get("seat", 1):
         return out
     return out + chair(f.moved(0.0, -0.28), e.get("chair", BLACK))
@@ -287,8 +311,9 @@ def printer(f, e):
 
 
 def laptop(f, e):
-    """An open laptop, `base` over the floor, its user looking along `face`; the screen leans."""
-    z = e.get("base", 0.73)
+    """An open laptop, `base` over the floor, its user looking along `face`; the screen leans.
+    `shows`: the picture on it, none for a dark one."""
+    z, shows = e.get("base", 0.73), e.get("shows")
     grey, lid = ("laptop", "metal", "#5a5d61"), ("screens", "paint", "#1a2333")
 
     def leaning(s, low, high, ahead, thick):
@@ -310,6 +335,7 @@ def laptop(f, e):
         f.box(-0.05, 0.05, -0.095, -0.03, z + 0.016, z + 0.0165, "pad", "plastic", "#6a6d71"),
         rounded.loft(f, leaning(0.16, 0.0, 0.21, 0.0, 0.007), *grey, smooth=False),
         rounded.loft(f, leaning(0.15, 0.012, 0.20, 0.0015, 0.003), *lid, smooth=False),
+        *(_shown(f, shows, 0.29, lambda u: (0.1404 + 0.32 * u, z + 0.122 + u)) if shows else ()),
     ]
 
 
