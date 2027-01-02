@@ -1,7 +1,7 @@
 // The command that runs shots.mjs on another machine (tools/viewer-test/remote.sh), with an `ssh` and a `node` that stand in for the other machine
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -44,13 +44,13 @@ test('remote.sh: a run there ends when the script here is stopped', async t => {
   await comes('began'); run.kill('SIGTERM'); await ended; await comes('end');
 });
 
-test('remote.sh: without a name the run goes where a place is free, from halo and from a machine without a card: Legion, halo, a4000; a run that measures time asks a4000 first; a name is heeded', async t => {
+test('remote.sh: without a name the run goes where a place is free, from halo and from a machine without a card: Legion, a4000, halo; a run that measures time asks a4000 first; a name is heeded', async t => {
   const timed = '[{"name":"a"},{"name":"b","frametime":true}]', plain = '[{"name":"a"}]', none = ''; // what Legion and a4000 say: free places and runs that wait, nothing for a machine in use
   for (const [poses, card, named, legion, a4000, here, host, self = 'halo'] of [
-    [plain, 'yes', '', '2 0 3', '3 0 0', '9 0', 'legion2025'], [plain, 'yes', '', '0 0 5', '3 0 0', '9 0', null], [plain, 'yes', '', none, '3 0 0', '0 4', 'a4000'], [plain, 'yes', '', '0 2 5', '0 1 3', '0 4', null], [plain, 'yes', '', '0 2 1', '0 1 1', '0 4', 'a4000'],
+    [plain, 'yes', '', '2 0 3', '3 0 0', '9 0', 'legion2025'], [plain, 'yes', '', '0 0 5', '3 0 0', '9 0', 'a4000'], [plain, 'yes', '', '0 0 5', '0 0 3', '9 0', null], [plain, 'yes', '', none, '3 0 0', '0 4', 'a4000'], [plain, 'yes', '', '0 2 5', '0 1 3', '0 4', 'a4000'], [plain, 'yes', '', '0 2 5', '0 1 3', '0 3', null], [plain, 'yes', '', '0 2 1', '0 1 1', '0 4', 'a4000'],
     [plain, 'yes', '', none, none, '0 4', null], [timed, 'yes', '', '5 0 0', '3 0 0', '9 0', 'a4000'], [timed, 'yes', '', '5 0 0', '2 0 1', '9 0', 'legion2025'], [timed, 'yes', '', '5 0 0', none, '9 0', 'legion2025'],
     [timed, 'yes', '', none, none, '0 3', null], [plain, 'yes', 'legion2025', none, none, '9 0', 'legion2025'], [plain, 'yes', 'here', '5 0 0', '3 0 0', '0 4', null],
-    [plain, 'yes', '', '0 0 5', '3 0 0', '9 0 3', 'halo', 'small'], [plain, 'yes', '', none, none, none, null, 'small'], [plain, '', '', none, none, none, 'a4000', 'small'], [timed, 'yes', '', none, none, '9 0 3', 'halo', 'small']]) {
+    [plain, 'yes', '', '0 0 5', '0 0 3', '9 0 3', 'halo', 'small'], [plain, 'yes', '', none, none, none, null, 'small'], [plain, '', '', none, none, none, 'a4000', 'small'], [timed, 'yes', '', none, none, '9 0 3', 'halo', 'small']]) {
     const m = await machine(t, 'mkdir -p "$3"'), line = join(m.dir, 'shots', 'line'), [free, wait] = here.split(' ').map(Number); writeFileSync(join(m.dir, 'poses.json'), poses);
     mkdirSync(line, { recursive: true }); writeFileSync(join(m.dir, 'shots/places'), String(free)); // this machine is asked for real: a line with `wait` runs in it
     const ids = Array.from({ length: wait }, (_, i) => join(line, `00000${i}.turns.wait.x`)), locks = ids.map(f => spawn('flock', [f, 'sh', '-c', 'echo; exec cat'], { stdio: ['pipe', 'pipe', 'ignore'] })); await Promise.all(locks.map(l => new Promise(f => l.stdout.once('data', f))));
@@ -59,6 +59,21 @@ test('remote.sh: without a name the run goes where a place is free, from halo an
     const code = await end(run); for (const l of locks) l.stdin.end(); assert.equal(code, 0);
     if (host) assert.ok(m.read('ssh').includes(` ${host} ${host === 'halo' ? 'bash -s' : 'wsl.exe '}`), `${[legion, a4000, here]}: ${host}`); else { assert.ok(!existsSync(join(m.dir, 'ssh')), `${[legion, a4000, here]}: drawn here`); assert.ok(m.read('node').endsWith(`--url ${m.url} --gpu --stall 3`), m.read('node')); }
   }
+});
+
+test('remote.sh --free says the machine with a free place, and nothing when there is none', async t => {
+  for (const [legion, a4000, says] of [['0 0 5', '2 0 1', 'a4000'], ['0 1 5', '', '']]) {
+    const m = await machine(t, ''); mkdirSync(join(m.dir, 'shots/line'), { recursive: true }); writeFileSync(join(m.dir, 'shots/places'), '0');
+    writeFileSync(join(m.dir, 'says-legion2025'), `${legion}\n`); writeFileSync(join(m.dir, 'says-a4000'), a4000 && `${a4000}\n`);
+    const r = spawnSync('bash', [TOOL, '--free'], { encoding: 'utf8', env: { ...process.env, SHOTS_SELF: 'halo', SHOTS_CARD: 'yes', SHOTS_LINE: join(m.dir, 'shots'), PATH: `${m.dir}/bin:${process.env.PATH}` } });
+    assert.deepEqual([r.stdout.trim(), r.status], [says, says ? 0 : 1]);
+  }
+});
+
+test('a script gets its browser from elsewhere only where nobody said otherwise', async () => {
+  const { mayGo } = await import('../tools/viewer-test/far.mjs'), on = (more, env = {}) => mayGo({ linux: true, env, ...more });
+  assert.ok(on({})); assert.ok(on({ gpu: { angle: 'vulkan' } })); assert.ok(on({ held: true }, { SHOTS_RELEASE: 'x' }), 'a command of slot.mjs: its place goes back');
+  for (const no of [on({ gpu: null }), on({ gpu: { browser: 'x' } }), on({ held: true }), on({ windows: true }), on({ linux: false }), on({}, { CI: '1' }), on({}, { CAMPUS_GPU: 'software' }), on({}, { CAMPUS_HERE: '1' })]) assert.ok(!no);
 });
 
 test('remote.sh: a run that steps aside there keeps its finished pairs, and the poses that are left are drawn here; frame times do not move', async t => {
@@ -108,4 +123,11 @@ test('after a lost context both builds of each pose that browser timed are timed
   assert.deepEqual(again(all, kept, done), kept.slice(0, 2)); assert.deepEqual(Object.keys(done), ['before/hill', 'after/hill', 'compare/hill', 'before/plain'], 'a pose without a time keeps its picture');
   assert.deepEqual(again(kept, kept, done), kept);
   assert.ok(shot([{ label: '' }], { 'shot/hill': {} }, 'hill'), 'a run of one build'); assert.ok(!shot([{ label: 'after' }, { label: 'before' }], { 'after/hill': {} }, 'hill'));
+});
+
+test('a browser that is lent opens no port to the network: every listener of its server is on the loopback', async t => {
+  const code = JSON.parse(/^const LOOPBACK = (".*");$/m.exec(readFileSync(new URL('../tools/viewer-test/shots-run.mjs', import.meta.url), 'utf8'))[1]), dir = mkdtempSync(join(tmpdir(), 'loopback-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'cli.js'), `const { createServer } = require('net'), on = []; for (const how of [[0, undefined], [0], [0, '127.0.0.1'], [0, '0.0.0.0'], ['0'], [{ port: 0 }], []]) { const s = createServer(); s.listen(...how, () => { on.push(s.address().address); s.close(); if (on.length === 7) console.log(JSON.stringify([on, process.argv.slice(2)])); }); }`);
+  const r = spawnSync(process.execPath, ['-e', code, join(dir, 'cli.js'), 'run-server', '--host', 'x'], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(r.stdout), [Array(7).fill('127.0.0.1'), ['run-server', '--host', 'x']], r.stderr);
 });

@@ -1,0 +1,25 @@
+name: Was this check green before
+description: Says whether a check after a release was green for the same files that it reads. `key` is the name under which a green run is kept.
+inputs:
+  check:
+    description: The check, as tools/ci/checked.sh names it
+    required: true
+outputs:
+  key:
+    description: The name of a green run
+    value: ${{ steps.key.outputs.key }}
+  run:
+    description: true when the check has to run
+    value: ${{ steps.green.outputs.cache-hit != 'true' }}
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: tools/ci/checked.sh ${{ inputs.check }} >> "$GITHUB_OUTPUT"
+    - id: green
+      uses: actions/cache/restore@v6
+      with:
+        path: .checked
+        key: ${{ steps.key.outputs.key }}
+        lookup-only: true

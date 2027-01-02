@@ -1,7 +1,8 @@
 """The hand-made buildings of a place: one module each in the place's folder `hand/`, found there by
 its name alone. A module has `ID` (or `IDS`) of the buildings it draws, `build(m, p)`, and if the
-plan's outline is not the ground it covers, `footprint()`. It may have `plaza()` (its walks) and
-`green()` (where the plan's ground beside it is lawn)."""
+plan's outline is not the ground it covers, `footprint()`. It may have `plaza()` (its walks),
+`green()` (where the plan's ground beside it is lawn) and `sheets()` (where it lays a thin sheet, as
+a drive, over the ground)."""
 
 import importlib.util
 import sys
@@ -38,5 +39,5 @@ def owned(found):
 
 
 def shapes(found, name):
-    """What the modules' `plaza` or `green` cover together."""
+    """What the modules' `plaza`, `green` or `sheets` cover together."""
     return unary_union([getattr(q, name)() for q in found if hasattr(q, name)])

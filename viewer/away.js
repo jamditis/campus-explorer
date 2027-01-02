@@ -58,13 +58,17 @@ export function createAway(app, { trees, props }) {
   function show() { app.look.visit(roots); trees.visit(roots); for (const r of roots) planted.add(r.name); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
   /** One more root of the place that is shown; its trees, lamps and props stand with the next `plant()`, which several roots can share. */
   function add(root) { take(root); bare.push(root); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
-  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare.filter(r => !planted.has(r.name))); for (const r of bare) planted.add(r.name); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); equip(); }
+  async function plant(turn = async job => job()) { // `turn(job)`: as for dress
+    if (!bare.length) return; const come = bare.filter(r => !planted.has(r.name)); for (const r of bare) planted.add(r.name); bare = [];
+    await turn(() => app.look.visit(roots)); await trees.join(come, turn); await turn(() => props.visit(roots));
+    await turn(() => { app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }); equip();
+  }
   /** The street kit came after squares that are shown: its props come in beside them. */
   async function equip() {
     const late = roots.map(root => [root, props.missed(root)]).filter(([, own]) => own); if (!late.length) return;
     await props.ready();
     for (const [root, own] of late) { await dress(own); if (roots.includes(root)) add(own); else dispose(own); }
-    plant();
+    await plant();
   }
   app.on('kit', equip);
 

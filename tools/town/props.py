@@ -650,7 +650,6 @@ class Streets:
 
     def paint(self, m, mat):
         """The yellow curb of the shopping streets: at corners, crossings, hydrants, bus stops."""
-        top = getattr(self.p, "top", self.p.z)
         n, whole = 0, [(c, 0, 7) for c in self.curbs] + [(c, c.len - 7, c.len) for c in self.curbs]
         edge = self.x.road.boundary
         for c, s0, s1 in self.no_stop + whole:
@@ -670,7 +669,7 @@ class Streets:
                 if not one or not two:
                     continue
                 (a, b), (d, e) = one, two
-                up = [(*q, top(*q) + 0.012) for q in (a, d, e, b)]
+                up = [(*q, self.p.drawn(*q) + 0.012) for q in (a, d, e, b)]
                 foot = [(*q, self.p.z(*q) - 0.15) for q in (a, d)]
                 m.poly([up[3], up[2], up[1], up[0]], mat)
                 m.poly([foot[1], foot[0], up[0], up[1]], mat)
@@ -949,6 +948,8 @@ def species(d, mix, seed="kind"):
     d["kinds"] = names
     for t in d["trees"]:
         if isinstance(t[4], str):
+            if t[4] not in names:
+                names.append(t[4])
             t[4] = names.index(t[4])
             continue
         fit = [(i, m[1]) for i, m in enumerate(mix) if m[2] <= t[2] < m[3]]

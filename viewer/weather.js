@@ -149,6 +149,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     push(true); app.invalidate();
   }
 
+  let hiddenAt = -Infinity;
   app.on('frame', ({ dt, time }) => {
     const at = app.camera.position;
     if (stopped()) { if (held !== null && Math.abs(at.x - eye.x) + Math.abs(at.y - eye.y) + Math.abs(at.z - eye.z) > 0.01) push(true); return; } // a still's weather is that of its own pose
@@ -159,6 +160,8 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     noise?.update(s.rainS, time);
     if (!m && !climbs && !rests) return; // a clear, dry day costs nothing
     const { changing, falls, clouds, ground } = m ?? {};
+    // nobody sees the clouds go by under the loading cover
+    if (app.covered && !changing && !climbs && !rests && time - hiddenAt < 500) { frameAt = time; return; } hiddenAt = time;
     push((changing && k === 1) || rests); if (rests) app.invalidate();
     const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, sheet: closedSheet(s), ground, pulses: app.look.pulses, rests: app.rests(), lite: lite(), owner: app.view.owner });
     // the frame a resting view is left with is never one lit by a flash

@@ -681,6 +681,35 @@ def fill(d, gap, reach=0.8):
         d[k] = whole(unary_union([d[k], *more]))
 
 
+CAR = 10.0  # m2 that a car needs to stand
+
+
+def no_yards(d, cover, window):
+    """Gives asphalt that is too small for a car and touches no street to the walk or the lawn
+    that it borders on most: slips between a walk and a wall, what the survey took for a drive.
+    `cover`: what hides the ground. What the edge of `window` cuts stays: the rest of it lies
+    outside. Returns how many."""
+    street = whole(d["road"] | d["white"] | d["yellow"])
+    seen = whole(unary_union([d["yard"], d["lot"]]).difference(
+        unary_union([cover, street, d["pave"], d["lawn"]])))  # fmt: skip
+    sides = {k: near(d[k]) for k in ("pave", "lawn")}
+    got, away = {"pave": [], "lawn": []}, near(street)
+    for g in polygons(seen):
+        rim = g.buffer(0.05)
+        if (g.area >= CAR or rim.intersects(window.boundary)
+                or not away(g).intersection(rim).is_empty):  # fmt: skip
+            continue
+        at = {k: f(g).intersection(rim).area for k, f in sides.items()}
+        if max(at.values()) > 0:
+            got[max(at, key=at.get)].append(g.buffer(0.01))
+    gone = unary_union([*got["pave"], *got["lawn"]])
+    for k in ("yard", "lot"):
+        d[k] = whole(d[k].difference(gone))
+    d["pave"] = whole(unary_union([d["pave"], *got["pave"]]))
+    d["lawn"] = whole(unary_union([d["lawn"], *got["lawn"]]))
+    return sum(map(len, got.values()))
+
+
 def no_island(g):
     """Whether a small lawn in asphalt is no bed of a car park: too small or too slim for one."""
     return g.area < 8 or g.buffer(-0.6).is_empty
