@@ -1,6 +1,7 @@
 // What the controls of the menu do, the search box, help, toasts, share link
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
+import { drawUnderCover } from './first-draw.js';
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
@@ -131,8 +132,9 @@ export function createUI(app) {
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const ahead = drawUnderCover(app); let last = null;
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
-  app.on('frame', () => { if (waiting && !opens && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('frame', () => { if (waiting && !opens && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) last ??= ahead().then(() => { last = null; if (waiting) uncover(); }); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(0.25 + 0.75 * share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)

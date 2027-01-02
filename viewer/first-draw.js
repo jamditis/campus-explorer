@@ -59,3 +59,12 @@ export function createFirstDraw(app, next) {
     return kinds.length;
   };
 }
+
+/** While the cover hides the view nothing is drawn (app.covered). Each time a tile or a level is in, its kinds are drawn ahead then, beside the downloads. Returns ahead(): all that is there now, a promise. */
+export function drawUnderCover(app) {
+  const draw = createFirstDraw(app, () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); })); let line = Promise.resolve(), tiles = 0, fresh = false, waits = false;
+  const ahead = () => line = line.then(() => draw(() => app.covered));
+  app.on('progress', p => { if (p.tiles !== tiles) { tiles = p.tiles; fresh = true; } }); app.on('level', () => { fresh = true; });
+  app.on('frame', () => { if (!app.covered || !fresh || waits || app.away) return; fresh = false; waits = true; ahead().then(() => { waits = false; }); });
+  return ahead;
+}
