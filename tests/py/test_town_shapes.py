@@ -54,6 +54,27 @@ class Edges(unittest.TestCase):
         self.assertIs(side[(A, B)], True)
         self.assertIs(side[(B, A)], False)
 
+@unittest.skipUnless(HAS_LIBS, "needs shapely")
+class Sheets(unittest.TestCase):
+    """A drive laid 4 cm over the ground: no wide triangle of the ground comes up through it."""
+
+    def test_the_ground_has_the_points_of_the_sheet(self):
+        drive = Polygon([(2, 3), (17, 4), (18, 12), (3, 11)])
+        net = shapes.faces_of({"drive": drive}, (0, 0, 30, 30), 15, shapes.fine(drive))
+        ground = {(round(x, 2), round(y, 2)) for f, _ in net for x, y in f.exterior.coords}
+        inside = {(round(x, 2), round(y, 2)) for t in shapes.sheet(drive) for x, y in t
+                  if drive.buffer(-0.01).contains(shapes.shapely.Point(x, y))}  # fmt: skip
+        self.assertGreater(len(inside), 12)
+        self.assertLessEqual(inside, ground)
+
+    def test_a_sheet_covers_its_shape_once(self):
+        ring = box(0, 0, 9, 7).difference(box(3, 3, 5, 5))
+        area = sum(Polygon(t).area for t in shapes.sheet(ring))
+        self.assertAlmostEqual(area, ring.area, places=6)
+
+    def test_nothing_to_lay_gives_no_lines(self):
+        self.assertEqual(shapes.fine(Polygon()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

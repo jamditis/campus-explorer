@@ -4,9 +4,12 @@
 // With --gpu from WSL it runs under Windows node.exe, where there is no IPC channel: the job comes as one JSON line on
 // stdin and every message goes back as one JSON line on stdout. With --gpu on Linux it runs here over IPC as usual.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { constants, setPriority } from 'node:os';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { LOST, launch, still, viewTools } from './lib.mjs';
+import { LOST, launch, optionsFor, still, viewTools } from './lib.mjs';
 
 const ipc = Boolean(process.send);
 let ending = false; // a page lost its WebGL context (lostContext): what the rest of the run still says is about a browser that is gone
@@ -74,7 +77,7 @@ async function poseAndSettle({ pose, time, quietMs }) {
   if (pose.stop) { // as the tour shows that place, once its ground is in
     await v.until(() => c.tools.tour); const place = app.places.find(q => q.name === pose.stop); if (!place) throw new Error(`no place named ${pose.stop}`);
     const list = ({ position, target }) => [...position.toArray(), ...target.toArray()];
-    c.goto(...list(app.placePose(place, 'southwest'))); await v.settle(quietMs); p = list(await c.tools.tour.viewOf(place, pose.framed));
+    c.goto(...list(app.placePose(place, 'southwest'))); await v.settle(quietMs); p = list(await c.tools.tour.viewOf(place));
   }
   if (app.player.held) { app.player.step = app.player.held; app.player.held = null; }
   if (pose.ground) { const g = await v.groundAt(...pose.ground); p[1] += g; p[4] += g; }
@@ -496,6 +499,13 @@ async function lostContext(browser, { browser: name = 'Chrome' }, where) {
 async function main(job) {
   let browser = null, code = 0;
   try {
+    // Windows: somebody may sit at that machine, and the browser inherits this. Frame times are taken at the usual priority
+    if (process.platform === 'win32' && !job.builds?.some(b => b.groups.some(g => g.poses.some(p => p.frametime)))) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
+    if (job.lend) { // shots.mjs --lend: a browser for a script on another machine. Playwright's `run-server` starts it with these options when the script connects, as only that way the browser reaches the script's local servers (exposeNetwork). It listens on this loopback, under a name that nobody else knows
+      const path = `/${randomUUID()}`, server = spawn(process.execPath, [join(job.gpu.playwright, 'playwright-core', 'cli.js'), 'run-server', '--host', '127.0.0.1', '--port', String(job.lend), '--path', path, '--max-clients', '1', '--unsafe'], { stdio: ['ignore', 'pipe', 'inherit'] });
+      server.stdout.once('data', () => send({ winPid: process.pid, winStart: Math.round(performance.timeOrigin), lend: { path, options: { ...optionsFor(job.gpu), headless: true } } }));
+      await new Promise(done => { server.on('error', done); server.on('close', done); }); process.exit(1);
+    }
     browser = await launch(job.gpu);
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, winStart: Math.round(performance.timeOrigin), version: browser.version() });
     if (job.gpu && !job.probe) { stalls = { browser, ms: job.stallMs }; await gpuSettled(browser); }

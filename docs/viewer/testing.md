@@ -2,7 +2,7 @@
 
 ## Testing
 
-- `node --test` runs the unit tests in `tests/` for the pure modules. CI runs it in the `viewer` job.
+- `npm test` runs the unit tests in `tests/` for the pure modules, six files side by side (`node --test --test-concurrency=6`). On a machine that several workers share, do not use plain `node --test`: it starts one process for each thread. CI runs `node --test` in the `viewer` job.
 - `node tools/viewer-test/smoke.mjs` is the browser run after a release (`.github/workflows/after.yml`): no walk to a place of Bloomfield begins on a roof and an address leads before its house, no word of the menu is cut off at any width, a phone and a computer hold the tiles near the visitor and something in every square, and no shot of the film runs into anything. Its pages draw nothing. Each step waits for its condition, not for a fixed time, because software WebGL can take seconds per frame.
 - `node tools/viewer-test/gate.mjs` is the first browser check after a release, in 5 minutes: both towns open on a phone and on a computer, and the menu, the search, a walk, one card and the trip between the towns work without an error. CI runs both on the live page ([release.md](../areas/release.md)).
 - `node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare]` takes screenshots from a pose file (`tools/viewer-test/poses/standard.json` holds the standard views), and with `--compare` the same views of `origin/main` and side-by-side pictures. One Chrome in each browser slot of the machine (`slot.mjs`), a hard time limit, waits on tile loading instead of sleeps: [tools/viewer-test/README.md](../../tools/viewer-test/README.md).

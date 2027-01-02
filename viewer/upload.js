@@ -103,6 +103,8 @@ export function createUpload(app) {
     },
     /** `things` in the same steps: meshes, textures, and pieces of other work with the chip, { bytes, run }. */
     pass(things, wanted) { const through = line.add(things, wanted); if (unseen()) turn(Infinity); else if (!timer) next(); return through; },
+    /** The turn of other work on what arrives, in the same line: after a picture that nothing is sent in, so that no picture waits for both; under a cover and in a hidden tab at once. */
+    turn() { return this.pass([{ bytes: REST, run() {} }]); },
     /** `things` now, for one who shares out the time. */
     put(things) { const left = things.filter(costOf); if (left.length) send(left); },
     /** The chip no longer has the shape of mesh `o`. */
