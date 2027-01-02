@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 
 const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').replace(/^const BUILD = .*$/m, "const BUILD = 'b1';"), base = 'https://fixture.invalid/';
-const hash = t => createHash('sha256').update(t).digest('hex').slice(0, 12), flush = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setImmediate(r)); };
+const hash = t => createHash('sha256').update(t).digest('hex').slice(0, 12);
 
 /** A worker over empty caches. `files`: what the server has, by path. */
 function worker(files) {
@@ -22,8 +22,8 @@ function worker(files) {
   };
   runInContext(source + '\nbudget = 100;', createContext(box));
   return {
-    asked, get kept() { return [...stores.models?.keys() ?? []].map(u => u.slice(base.length)).sort(); },
-    async get(path) { let answer; handlers.fetch({ request: { url: base + path, method: 'GET', mode: 'cors' }, respondWith(p) { answer = p; }, waitUntil() {} }); const text = await (await answer).text(); await flush(); return text; },
+    asked, async put(path, text) { await (await box.caches.open('models')).put(base + path, new Response(text, { headers: { 'x-bytes': String(text.length) } })); }, get kept() { return [...stores.models?.keys() ?? []].map(u => u.slice(base.length)).sort(); },
+    async get(path) { let answer; const jobs = []; handlers.fetch({ request: { url: base + path, method: 'GET', mode: 'cors' }, respondWith(p) { answer = p; }, waitUntil(p) { jobs.push(p); } }); const text = await (await answer).text(); for (const job of jobs) await job; return text; },
   };
 }
 const SQUARE = 'models/bloomfield/a.glb', TILE = 'models/main/t_0_0.glb', MANIFEST = 'models/main/manifest.json';
@@ -47,4 +47,10 @@ test('each place has a budget of its own', async () => {
   const big = 'x'.repeat(60), files = { [SQUARE]: 'y'.repeat(90), [TILE]: big, 'models/main/t_1_0.glb': big }, w = worker(files), at = `${SQUARE}?v=${hash(files[SQUARE])}`;
   await w.get(at); await w.get(TILE); assert.deepEqual(w.kept, [at, TILE]);
   await w.get('models/main/t_1_0.glb'); assert.deepEqual(w.kept, [at, 'models/main/t_1_0.glb'], 'the older file of the campus goes, the town stays');
+});
+test('a file that a worker before this one stored is checked once: the right one stays, a wrong one is asked for the next time', async () => {
+  const w = worker({ [SQUARE]: 'two', 'models/rooms/r.glb': 'room' }), two = `${SQUARE}?v=${hash('two')}`, room = `models/rooms/r.glb?v=${hash('room')}`;
+  await w.put(two, 'one'); await w.put(room, 'room');
+  assert.equal(await w.get(two), 'one'); assert.equal(await w.get(room), 'room'); assert.deepEqual(w.kept, [room]);
+  assert.equal(await w.get(two), 'two'); assert.equal(await w.get(room), 'room'); assert.deepEqual(w.asked.map(([u]) => u), [two]);
 });

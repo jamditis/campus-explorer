@@ -32,6 +32,7 @@ function write(fn) {
   return p;
 }
 const HASHED = /^models\/main\/(tex|geo)\//, CAMPUS = /^models\/main\//;
+const CHECKED = 'x-checked'; // header of a stored file whose content has the hash of its ?v=: a worker before this one stored them unchecked
 const ELSE_BUDGET = 60e6; // bytes for Bloomfield, its rooms and the kit of both places: 51 MB on 2 January 2027
 const versionOf = url => /^[0-9a-f]{12}$/.exec(new URL(url).searchParams.get('v') ?? '')?.[0] ?? null;
 /** Whether what is at `url` never changes: its name or its ?v= is the hash of it. */
@@ -136,9 +137,9 @@ async function forget(url) {
 async function touch(url) { const map = await loadIndex(); const e = map.get(url); if (e) { e[1] = Date.now(); saveIndex(); } }
 async function store(req, res) {
   const body = await res.arrayBuffer(), version = versionOf(req.url);
-  if (version && await hashOf(body) !== version) return; // a release half way out gave another version: shown, not kept
+  if (version && await hashOf(body) !== version) { await forget(req.url); return; } // a release half way out gave another version: shown, not kept
   if (body.byteLength > (ofCampus(req.url) ? budget : ELSE_BUDGET)) { await forget(req.url); return; } // never fits: no copy, not even an old one
-  const headers = new Headers(res.headers); headers.set('x-bytes', String(body.byteLength));
+  const headers = new Headers(res.headers); headers.set('x-bytes', String(body.byteLength)); if (version) headers.set(CHECKED, '1');
   await write(async () => (await caches.open(MODELS)).put(req.url, new Response(body, { status: res.status, statusText: res.statusText, headers })));
   if (stopped()) return;
   const map = await loadIndex(); map.set(req.url, [body.byteLength, Date.now()]);
@@ -161,6 +162,7 @@ async function model(e) {
   if (hit) {
     e.waitUntil(touch(e.request.url));
     if (!lasts(e.request.url)) e.waitUntil(refresh(e.request, hit).catch(() => {})); // shown now, fresh next time
+    else if (versionOf(e.request.url) && !hit.headers.has(CHECKED)) e.waitUntil(store(e.request, hit.clone()).catch(() => {})); // stays if it is right, else it is asked for next time
     return hit;
   }
   const res = await fetch(e.request);
