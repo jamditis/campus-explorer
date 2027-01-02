@@ -39,6 +39,13 @@ export function compileReady(renderer, scene, camera, target = null, {
   });
 }
 
+/** `meshes` draw once `built` has resolved. `material.visible` says so until then, for `visible` is their owner's: three.js leaves such a mesh out of the picture and of the shadow map. */
+export async function drawOnce(meshes, built) {
+  const materials = new Set(meshes.flatMap(m => m.material));
+  for (const m of materials) m.visible = false;
+  try { await built; } finally { for (const m of materials) m.visible = true; }
+}
+
 /**
  * compileReady for everything under `root` while a film plays: a dozen new shaders asked for at once hold the next picture. One kind of material after
  * the other, and after `most` new shaders (more in a long slice), or a slice of work (pace.js sliceFor), it waits for `pause()`. The browser builds shaders side by side: no more than
