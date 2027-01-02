@@ -158,11 +158,17 @@ export function createProps(app) {
     if (!kinds || !without.delete(root)) return null;
     return Object.assign(new THREE.Group(), { name: `${root.name}_props`, userData: { propList: root.userData.propList } });
   }
-  /** The props of the squares that are shown; null: the campus is, which has none of these. */
+  /** The props of the squares that are shown; null: the campus is, which has none of these. When squares only come, theirs alone are added: a walk asks for this at each few squares. */
+  let shown = new Set(), lights = []; // the squares of the last visit, and the lit glass of their props
   function visit(roots) {
-    all = (roots ?? []).flatMap(r => held.get(r) ?? []); boxes = all.length ? createBoxes(all, kinds) : null;
-    const own = (roots ?? []).map(r => heads.get(r)).filter(Boolean), of = key => own.flatMap(h => h[key]);
-    app.look.signals.set([...all.flatMap(p => (lenses[p.kind] ?? []).map(l => placed(l, p.m))), ...turns(of('green'), of('red')), ...of('hand').map(l => ({ ...l, lit: 'hand' }))]);
+    const now = new Set(roots ?? []), more = shown.size > 0 && [...shown].every(r => now.has(r)), fresh = [...now].filter(r => !more || !shown.has(r)); shown = now;
+    if (!more) { all = []; lights = []; boxes = null; }
+    const come = fresh.flatMap(r => held.get(r) ?? []), lit = come.flatMap(p => (lenses[p.kind] ?? []).map(l => placed(l, p.m))); for (const p of come) all.push(p); lights.push(...lit);
+    if (come.length) boxes ? boxes.add(come) : boxes = createBoxes(come, kinds);
+    if (!more || lit.length || fresh.some(r => heads.has(r))) {
+      const own = [...now].map(r => heads.get(r)).filter(Boolean), of = key => own.flatMap(h => h[key]);
+      app.look.signals.set([...lights, ...turns(of('green'), of('red')), ...of('hand').map(l => ({ ...l, lit: 'hand' }))]);
+    }
     if (roots && !group.parent) app.scene.add(group); if (!roots) group.removeFromParent();
     eye = null; update();
   }

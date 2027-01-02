@@ -187,7 +187,7 @@ export function createHud(app) {
     if (!have || (have.failed && performance.now() - have.failed > AGAIN_MS)) {
       const file = name => fetch(ofRelease(`./viewer/${name}.json`)).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
       maps[place] = Promise.all([(mapFails ? import(`${import.meta.resolve('./map-draw.js')}?${mapFails}`) : import('./map-draw.js')), file(`map-${place}`)])
-        .then(async ([m, lines]) => { maps[place] = await m.createSmallMap(lines, sharing(() => app.world.turn())); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { mapFails++; maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
+        .then(async ([m, lines]) => { maps[place] = await m.createSmallMap(lines, sharing(() => app.world.turn())); await app.world.turn(); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { mapFails++; maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
     }
     return null;
   }

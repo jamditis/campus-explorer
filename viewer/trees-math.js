@@ -68,7 +68,7 @@ export function standIn(a, i = 0) {
  * How closely other crowns stand round each tree: 0 for one alone, 1 in a closed wood. What stands beside a crown takes the light from its sides (treecards.js AMONG).
  * A neighbour counts by the part of the horizon that it hides, less with a gap between the two crowns, and only as far as it reaches over the middle of this one.
  * put(come, go): trees that come, or that go away; they and those beside them are reckoned again. A tree is { beside: [x, z, half its crown's width, the
- * height of the crown's middle, of its top], crowd }, metres; `crowd` is what is written.
+ * height of the crown's middle, of its top], crowd }, metres; `crowd` is what is written. Gives all that were reckoned.
  */
 export function crowdBook() {
   const CELL = 16, GAP = 8, cells = new Map(), key = (i, j) => i * 1e5 + j, cellOf = ({ beside: [x, z] }) => key(Math.floor(x / CELL), Math.floor(z / CELL)); let widest = 0;
@@ -93,7 +93,7 @@ export function crowdBook() {
       for (const t of come) { const k = cellOf(t), c = cells.get(k); c ? c.push(t) : cells.set(k, [t]); widest = Math.max(widest, t.beside[2]); }
       for (const t of go) { const c = cells.get(cellOf(t)); c.splice(c.indexOf(t), 1); }
       if (others) for (const t of [...come, ...go]) beside(t, (n, d, o) => again.add(o));
-      for (const t of again) reckon(t);
+      for (const t of again) reckon(t); return again;
     },
   };
 }

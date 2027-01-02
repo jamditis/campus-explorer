@@ -3,7 +3,7 @@
 // only, no three. hud.js loads it when the map first shows.
 import { NORTH_PX } from './hud-math.js';
 import { roundDistance } from './nav-math.js';
-import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
+import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, wallAway, pieceAway, boxOf, boxAway, outlines, room, iconOf } from './map-math.js';
 
 const UNIT = 4, CELL = 240; // steps in a metre in the files; metres of a square of lines that are drawn or skipped together
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -215,9 +215,9 @@ export async function createSmallMap(data, turn = async () => {}) {
   /** The building that (x, z) is in or at the wall of, one of `places`, or null. */
   let of = null, known = [];
   function hallAt(places, x, z) {
-    if (of !== places) { of = places; known = outlines(places.filter(p => !['station', 'parking', 'intersection'].includes(p.kind)), D.halls); }
+    if (of !== places) { of = places; known = outlines(places.filter(p => !['station', 'parking', 'intersection'].includes(p.kind)), D.halls).map(f => ({ ...f, box: boxOf(f.ring) })); }
     let best = AT_WALL, hall = null;
-    for (const { p, ring } of known) { const d = wallAway(ring, x, z); if (d < best) { best = d; hall = p; } }
+    for (const { p, ring, box } of known) { if (boxAway(box, x, z) >= best) continue; const d = wallAway(ring, x, z); if (d < best) { best = d; hall = p; } }
     return hall;
   }
   return { draw, streetAt, hallAt };

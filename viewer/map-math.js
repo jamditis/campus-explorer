@@ -75,14 +75,19 @@ export function pieceAway([ax, az], [bx, bz], x, z) {
 /** Metres from (x, z) to the walls of the outline `ring`, 0 inside it. */
 export const wallAway = (ring, x, z) => (within(ring, x, z) ? 0 : Math.min(...ring.map((p, i) => pieceAway(p, ring[(i + 1) % ring.length], x, z))));
 
+/** The box [x0, z0, x1, z1] round the outline `ring`, and metres from (x, z) to a box, 0 inside it. */
+export const boxOf = ring => ring.reduce(([a, b, c, d], [x, z]) => [Math.min(a, x), Math.min(b, z), Math.max(c, x), Math.max(d, z)], [Infinity, Infinity, -Infinity, -Infinity]);
+export const boxAway = ([x0, z0, x1, z1], x, z) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
+
 const BESIDE = 6; // metres from a building's point to its outline, when the point is just outside
 /** The outline of each place that has one, as [{ p, ring }]: the one its point lies in, or for a building the nearest within BESIDE that no place's point lies in. */
 export function outlines(places, rings) {
-  const found = places.map(p => ({ p, ring: rings.find(r => within(r, p.x, p.z)) })), taken = new Set(found.map(f => f.ring));
+  const boxes = new Map(rings.map(r => [r, boxOf(r)])), near = (r, p, far = 0) => boxAway(boxes.get(r), p.x, p.z) <= far; // a town has thousands of pairs, and nearly all are far apart
+  const found = places.map(p => ({ p, ring: rings.find(r => near(r, p) && within(r, p.x, p.z)) })), taken = new Set(found.map(f => f.ring));
   for (const f of found) {
     if (f.ring || f.p.kind !== 'building') continue;
     let best = BESIDE;
-    for (const r of rings) { const d = taken.has(r) ? Infinity : wallAway(r, f.p.x, f.p.z); if (d < best) { best = d; f.ring = r; } }
+    for (const r of rings) { const d = taken.has(r) || !near(r, f.p, BESIDE) ? Infinity : wallAway(r, f.p.x, f.p.z); if (d < best) { best = d; f.ring = r; } }
   }
   return found.filter(f => f.ring);
 }

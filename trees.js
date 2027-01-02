@@ -80,6 +80,7 @@ export function createTrees(app, onChange = () => {}) {
   let list = [], shrubs = [], last = 0, eye = null, pick = 0; // the trees that stand on the campus now; eye: where the camera was at the last pick
   let guest = null; // the trees of another place while that is shown (visit); null: the campus is
   const standing = () => guest ?? list; let came = 0;
+  const news = new Set(); // trees whose card is to be written, while the others lie as they are: they came, or trees came beside them
   let order = [], stale = true, sorted = null; // the trees as their cards lie, front to back; something in the cards is new (another tree, place, picture or colour); where the eye was when they were laid so
   let quality = 'medium', lite = false;
   // the lighter versions of the bed plants are made in idle time, at least one a call: a busy page gives idle callbacks no time left once their timeout passes
@@ -114,12 +115,17 @@ export function createTrees(app, onChange = () => {}) {
   /**
    * Every tree within FAR has its card, whichever way the camera looks: a turn writes nothing, and each throws its shadow. Where a tree's meshes draw all of it, its card has no
    * size (treecards.js cardGone). They lie front to back, the fewest pixels drawn twice, and are laid anew when the eye has gone a third of the way to where cards begin.
+   * Trees that come before that lie behind them: to lay all anew for each square that comes is a long picture on a phone.
    */
   function layCards(cp, at) {
-    if (stale || !sorted || sorted.distanceTo(cp) > 15 + 0.3 * Math.max(at, order[0]?.d ?? 0)) {
-      if (stale) order = standing().slice(); stale = false; sorted = (sorted ?? new THREE.Vector3()).copy(cp); order.sort((a, b) => a.d - b.d); room(order.length);
+    if (stale || !sorted || imp.count + news.size > pool.cap || sorted.distanceTo(cp) > 15 + 0.3 * Math.max(at, order[0]?.d ?? 0)) {
+      news.clear(); if (stale) order = standing().slice(); stale = false; sorted = (sorted ?? new THREE.Vector3()).copy(cp); order.sort((a, b) => a.d - b.d); room(order.length);
       let n = 0; for (const t of order) { if (t.d > FAR) t.card = -1; else { t.card = n; setCard(n++, t, t.inLeaf, t.inWood, t.down); } }
       sendCards(n); return;
+    }
+    if (news.size) {
+      let n = imp.count; for (const t of news) { if (t.card < 0) { if (t.d > FAR) continue; t.card = n++; } setCard(t.card, t, t.inLeaf, t.inWood, t.down); }
+      news.clear(); sendCards(n);
     }
     let top = 0; const a = pool.in.array;
     for (const t of order) { const i = t.card * 3; if (i >= 0 && (a[i] !== Math.fround(t.inLeaf) || a[i + 1] !== Math.fround(t.inWood))) { onCard(t); top = t.card + 1; } }
@@ -188,12 +194,14 @@ export function createTrees(app, onChange = () => {}) {
   /** What crowdBook reckons a tree by. */
   const crownOf = t => [t.c.x, t.c.z, (t.s.x + t.s.z) / 2, t.c.y, t.base.y + t.h];
   let crowd = crowdBook(); // what the trees beside each one take from its light
+  /** `come` are new, and the cards of `told` are to be written (layCards). */
+  function lie(come, told) { for (const t of come) order.push(t); for (const t of told) news.add(t); }
   function relist() {
     const was = list, come = []; list = []; for (const e of tiles.values()) if (e.full || e.listed) for (const t of e.trees) list.push(t);
     const now = new Set(list), go = was.filter(t => !now.has(t));
     for (const t of list) if (!t.beside) { t.beside = crownOf(t); come.push(t); }
-    crowd.put(come, go); for (const t of go) t.beside = null;
-    if (come.length || go.length) { came++; stale = true; chart(LISTS_MS); grown?.renew(); for (const l of [come, go]) for (const t of l) app.look.throwsLater?.(t.ball.center, t.ball.radius); }
+    const told = crowd.put(come, go); for (const t of go) { t.beside = null; t.card = -1; } if (go.length) stale = true; if (!guest) lie(come, told); // those of another place lie there now, and leave() lays all
+    if (come.length || go.length) { came++; chart(LISTS_MS); grown?.renew(); for (const l of [come, go]) for (const t of l) app.look.throwsLater?.(t.ball.center, t.ball.radius); }
   }
   let charting = 0, charts = 0;
   /** The ground learns where the trees stand that are drawn now (viewer/tree-chart-math.js), counted beside the page `after` so many ms: trees that come close together share one count. */
@@ -243,12 +251,13 @@ export function createTrees(app, onChange = () => {}) {
    */
   function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
   /** More roots of that place: their trees stand with the others, which stay the very trees they were. Each root in a `piece(job)` of its own. */
-  async function join(roots, piece = async job => job()) { for (const root of roots) await piece(() => settle(root)); await piece(() => { grown?.renew(); litter?.again?.(guest, roots); turn(); }); } // renew: the new trees take light from meshes that stand
+  async function join(roots, piece = async job => job()) { for (const root of roots) await piece(() => settle(root)); await piece(() => { grown?.renew(); litter?.again?.(guest, roots); turn(false); }); } // renew: the new trees take light from meshes that stand
   let guestCrowd = null; // `crowd`, for the trees of that place
-  function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
+  function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } lie(come, guestCrowd.put(come)); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
-  function turn() { came++; stale = true; chart(); showWoods(); ensureCards(); update(true); }
+  /** `all`: other trees stand, not only more. */
+  function turn(all = true) { came++; if (all) stale = true; chart(); showWoods(); ensureCards(); update(true); }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
   // A shrub leaf-card batch and its thinned stand-in: one card in SHRUB_THIN, each grown by sqrt(SHRUB_THIN).

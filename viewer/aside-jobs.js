@@ -13,6 +13,7 @@ import { rowTrees } from './trees-math.js';
 import { treeChart } from './tree-chart-math.js';
 import { roomLightsOf } from './window-math.js';
 import { shopLamps } from './shine-math.js';
+import { bareTrack } from './trains-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
 const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
@@ -52,6 +53,8 @@ export const JOBS = {
   round: ({ bodies: list }) => list.map(([xyz, normals]) => roundNormals(worldOf(xyz), worldOf(normals))),
   /** The trees of a list: trees-math.js. */
   trees: ({ list }) => rowTrees(list),
+  /** The railway past the model's rails: trains-math.js. */
+  bareTrack: ({ routes }) => bareTrack({ routes }),
   /** Where trees stand, for the ground under them: tree-chart-math.js. */
   chart: ({ trees, beside, size, all }) => treeChart(trees, beside, size, all),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */

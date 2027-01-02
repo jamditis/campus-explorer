@@ -12,6 +12,7 @@ import { canvasTexture } from './canvas-texture.js';
 import { trainParts, BODY, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 import { bring, fetchJson } from './fetching.js';
+import { aside } from './aside.js';
 
 const MAX_TRAINS = 6;
 const REACH = { full: 3500, lite: 1200 }; // metres: a train farther off is a few pixels and asks for no frames
@@ -138,7 +139,7 @@ export async function createTrains(app, params, late) {
     m.name = 'track_beyond_the_modelled_rails_UNVERIFIED'; m.receiveShadow = true; m.matrixAutoUpdate = false;
     app.scene.add(m); app.look.arrive([m]); return m;
   }
-  const bare = await piece(() => bareTrack(tracks)), laid = await piece(() => track(bare)), beyond = await piece(() => trackBeyond(tracks.routes, laid));
+  const bare = await aside('bareTrack', { routes: tracks.routes }), laid = await piece(() => track(bare)), beyond = await piece(() => trackBeyond(tracks.routes, laid));
 
   // ---- one train's parts ----
   const _m = new THREE.Matrix4(), _o = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();

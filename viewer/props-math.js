@@ -47,11 +47,11 @@ const CELL = 8, FAR = 6; // m: a cell of the index of boxes; how far round a box
  */
 export function createBoxes(props, kinds, { step = 0.5, tall = 1.75 } = {}) {
   const cells = new Map(), key = (i, j) => `${i},${j}`;
-  for (const p of props) {
+  const add = more => { for (const p of more) {
     const b = kinds[p.kind].solid; if (!b) continue;
     const r = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * p.scale + b[4] * Math.hypot(p.m[4], p.m[6]), at = v => Math.floor(v / CELL);
     for (let i = at(p.x - r); i <= at(p.x + r); i++) for (let j = at(p.z - r); j <= at(p.z + r); j++) { const k = key(i, j); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
-  }
+  } }; add(props);
   /** A point in the prop's own axes: ahead, left, up, in metres of the kit. */
   const local = ({ m, x, y, z, scale }, px, py, pz) => [0, 8, 4].map((c, n) => (n === 1 ? -1 : 1) * ((px - x) * m[c] + (py - y) * m[c + 1] + (pz - z) * m[c + 2]) / (scale * scale));
   function holding(x, y, z) {
@@ -80,16 +80,16 @@ export function createBoxes(props, kinds, { step = 0.5, tall = 1.75 } = {}) {
   /** Places [x, z] round the box of `p`, `gap` metres off its sides and farther, the nearest to (x, z) first. */
   function waysOut(p, x, z, gap) {
     const [x0, y0, x1, y1] = kinds[p.kind].solid.map(v => v * p.scale), out = [], c = Math.cos(p.turn), s = Math.sin(p.turn);
-    const add = (u, v) => { const q = [p.x + u * c - v * s, p.z - u * s - v * c]; out.push([...q, Math.hypot(q[0] - x, q[1] - z)]); };
+    const way = (u, v) => { const q = [p.x + u * c - v * s, p.z - u * s - v * c]; out.push([...q, Math.hypot(q[0] - x, q[1] - z)]); };
     const [du, dv] = [x - p.x, z - p.z], u = Math.min(x1, Math.max(x0, du * c - dv * s)), v = Math.min(y1, Math.max(y0, -du * s - dv * c));
     for (let g = gap; g < FAR; g += 0.6) {
-      add(x0 - g, v); add(x1 + g, v); add(u, y0 - g); add(u, y1 + g); // straight out of each side
-      for (let a = x0 - g; a <= x1 + g; a += 0.6) { add(a, y0 - g); add(a, y1 + g); }
-      for (let b = y0 - g; b <= y1 + g; b += 0.6) { add(x0 - g, b); add(x1 + g, b); }
+      way(x0 - g, v); way(x1 + g, v); way(u, y0 - g); way(u, y1 + g); // straight out of each side
+      for (let a = x0 - g; a <= x1 + g; a += 0.6) { way(a, y0 - g); way(a, y1 + g); }
+      for (let b = y0 - g; b <= y1 + g; b += 0.6) { way(x0 - g, b); way(x1 + g, b); }
     }
     return out.sort((a, b) => a[2] - b[2]);
   }
-  return { holding, crossed, waysOut };
+  return { add, holding, crossed, waysOut };
 }
 
 /** Where the light of each prop's lamp is, x, y, z, ..., for the glass `glass`. */
