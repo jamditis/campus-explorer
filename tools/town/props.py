@@ -438,7 +438,7 @@ class Streets:
             u = math.sin(math.radians(heading)), math.cos(math.radians(heading))
             face = math.atan2(-u[1], -u[0])
             if which == "names":
-                if self.x.put("sign_street_name", x, y, face, 0.3):
+                if self.x.put(self.name_sign((x, y)), x, y, face, 0.3):
                     n += 1
                     both = zip(("own", "cross"), streets, strict=True)
                     self.x.says[len(self.x.rows) - 1] = {k: v for k, v in both if v}
@@ -468,9 +468,13 @@ class Streets:
                     own, cross = self.names((x, y), u)
                     if not (own and cross):
                         self.lost.append(("street name", x, y, heading, side))
-                    elif self.x.put("sign_street_name", *name, face, 0.3):
+                    elif self.x.put(self.name_sign(name), *name, face, 0.3):
                         self.x.says[len(self.x.rows) - 1] = {"own": own, "cross": cross}
         return n
+
+    def name_sign(self, at):
+        """The kind of street name sign at a spot (`look.name_sign`, where a place has two)."""
+        return getattr(self.look, "name_sign", lambda _: "sign_street_name")(at)
 
     def names(self, corner, u):
         """The names of the street on which a driver comes to `corner` looking along `u`, and of the
