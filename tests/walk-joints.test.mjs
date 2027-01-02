@@ -90,6 +90,14 @@ test('where a walk forks the slab between the arms has no joint, and broad pavin
   const on = [[27, 0], [30, -5], [33, 4], [30, 6]].map(p => plaza.wayAt(...p)); assert.equal(new Set(on).size, 1); assert.ok(say(on[0]).broad); assert.equal(say(plaza.wayAt(10, 0)).broad, false);
 });
 
+test('a walk ends at a whole joint before broad paving, and what lies between is broad over its whole breadth', () => {
+  const round = Array.from({ length: 24 }, (_, i) => [i, i + 1].flatMap(k => [30 + 8 * Math.cos(k * Math.PI / 12), 8 * Math.sin(k * Math.PI / 12)])).map(([a, b, c, d]) => [30, 0, a, b, c, d]);
+  const walks = createWalks([...boxes([0, -1, 24, 1]), ...round], [[0, 0, 30, 0], [30, 0, 30, -7], [30, 0, 35, 5]]), rows = [-0.8, -0.4, 0, 0.4, 0.8];
+  const first = rows.map(z => { let x = 15; while (!say(walks.wayAt(x, z)).broad) x += 0.01; return x; }), joint = Math.round(first[0] / slabs.slab[0]) * slabs.slab[0];
+  for (const x of first) assert.ok(x - joint > 0 && x - joint < 0.05, `${x} past the joint at ${joint}`);
+  for (const z of rows) for (let x = joint + 0.1; x < 30; x += 0.25) assert.ok(say(walks.wayAt(x, z)).broad, `${x}, ${z}`);
+});
+
 test('a round plate, as round a medallion, has no joints', () => {
   const ring = Array.from({ length: 24 }, (_, i) => [i, i + 1].map(k => [Math.cos(k * Math.PI / 12), Math.sin(k * Math.PI / 12)])).flatMap(([[a, b], [c, d]]) => [[2 * a, 2 * b, 5 * a, 5 * b, 5 * c, 5 * d], [2 * a, 2 * b, 5 * c, 5 * d, 2 * c, 2 * d]]);
   assert.equal(createWalks(ring, [[-9, 0, 0, 0], [0, 0, 9, 0]]).wayAt(3.5, 0), NONE);
