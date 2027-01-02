@@ -7,7 +7,7 @@ import { BASE_FOV } from './shot-math.js';
 const DEG = Math.PI / 180;
 const SOUTHWEST = 225; // for a place without a side, and as the campus's tour looks
 const RISES = [16, 22, 29, 37], TURNS = [0, 20, -20, 40, -40]; // degrees: over the middle of the place, and off its side
-const NEARER = [1, 0.8], LOW_RAYS = [[-0.5, -0.5], [0, -0.5], [0.5, -0.5], [-0.25, -0.8], [0.25, -0.8]]; // shares of the distance; and of half the picture, for what stands before the place
+const NEARER = [1, 0.8], UPRIGHT = [1, 0.8, 0.65, 0.5], LOW_RAYS = [[-0.5, -0.5], [0, -0.5], [0.5, -0.5], [-0.25, -0.8], [0.25, -0.8]]; // shares of the distance, also in an upright picture, which can lose the sides of a place to come before what hides it; and of half the picture, for what stands before the place
 const WALL_M = 3; // metres over the ground: a building, no step or car
 const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
 
@@ -79,7 +79,7 @@ export async function frameStop(app, place, sweep = 0) {
     return n / 9;
   };
   let best = null;
-  for (const [i, rise] of RISES.entries()) for (const near of NEARER) for (const turn of TURNS) {
+  for (const [i, rise] of RISES.entries()) for (const near of app.camera.aspect < 1 ? UPRIGHT : NEARER) for (const turn of TURNS) {
     const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise, far * near));
     if (limit && eyes.some(p => p.x < limit.x0 || p.x > limit.x1 || p.z < limit.z0 || p.z > limit.z1)) continue;
     const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 4 + Math.max(...eyes.map(filled)) * 6 + Math.abs(turn) / 40 + i * 0.7 + (1 - near) * 4;
