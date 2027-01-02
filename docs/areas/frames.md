@@ -58,3 +58,7 @@ stateDiagram-v2
 **Flags:** a flag that is seen to wave (`viewer/flags.js` `rate`: in the view, 8 pixels or longer, nothing solid before it) asks a still view for 8, 15 or 24 pictures a second in any weather, and stops with the trees' sway; on lite 45 s after the last input. Reduced motion: none, the flags stand in the mean wind. The wind (`weather.js` `wind`) goes from one weather's to the next with the change (`blow`, `puff`, `veer`); a new report of the airport is such a change, of 6 s.
 
 **Water:** two states of its waves (`viewer/water.js`): level until the worker has made the square of waves, then moving on the sway clock with the wind of the weather. The direction of the waves changes when the wind has turned more than 0.6 radians. Water in the view, with a metre of it 2 pixels or wider and no building before it, asks a still view for 24 pictures a second (15 on lite) until 2 minutes after the last input (45 s on lite). Reduced motion: none, the waves stand.
+
+## Faults
+
+The events of the page (`app.on`, `app.emit`, `viewer/events.js`) run each listener by itself. What a listener throws goes to the console, once for each listener and message. The listeners after it run, and the picture is drawn.
