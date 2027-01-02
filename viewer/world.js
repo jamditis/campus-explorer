@@ -1100,6 +1100,8 @@ export function createWorld(app, prepare, release = () => {}) {
     dropGuest(root) { this.lendGuest(root); gaps.delete(root); },
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
+    /** The shapes and pictures of a guest's `root` go to the graphics chip in steps, before it joins the scene. */
+    sendGuest: (root, wanted) => upload.send(root, texturesOf(root), wanted),
     /** Counts up each time that something to walk into or to stand on came or went, also when a guest's root lends its points or has them again. */
     get changes() { return changes; },
     clearGuest() {

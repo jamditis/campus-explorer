@@ -115,7 +115,7 @@ export function createBloomfield(app, { away }) {
    * squares, `came` the root of each of their entries in the list, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
    */
   function prepare({ begin }) {
-    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], came: new Map() }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
+    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], came: new Map() }; const compiled = new Set(), sent = []; // the kinds of materials whose shaders this trip has built; they go with the town
     const inTurn = behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
       const data = know(how); app.bringSmallRooms(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
@@ -130,6 +130,7 @@ export function createBloomfield(app, { away }) {
           const file = await (needed(f) ? bytes : once)(urlOf(f), { ...how, onBytes: n => { got += n; app.emit('town:bytes', { share: Math.min(1, got / total) }); } });
           await kit; root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
           await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, ...gently }));
+          sent.push(app.world.sendGuest(root, () => !stop.signal.aborted));
           load.came.set(f, root);
         } catch (e) {
           if (needed(f) || stop.signal.aborted) throw e;
@@ -137,7 +138,7 @@ export function createBloomfield(app, { away }) {
         }
       });
       if (!load.roots.length) throw new Error('nothing of the town came');
-      await made; await Promise.all(flying); // every shader asked for is built
+      await made; await Promise.all([...flying, ...sent]); // every shader asked for is built
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
     return load;
@@ -176,9 +177,12 @@ export function createBloomfield(app, { away }) {
   /** The other squares, each in the place of its plain ground: the nearest to the visitor first, and before them one that somebody waits for, which comes also while the visitor arrives. With data saver on, those round the visitor. */
   function follow(squares, my) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
+    const known = new Set();
+    /** Dressed, and its shaders built before it joins the scene: a picture that has to build one stands still for a second or two on some drivers. */
+    const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, pause: () => turn(() => {}) }); };
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) { app.world.bringHorizon(); app.emit('town:complete'); } return plant(); }, // the device has kept more files meanwhile
+      load: f => fetchBytes(urlOf(f)), unpack, dress: ready, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) { app.world.bringHorizon(); app.emit('town:complete'); } return plant(); }, // the device has kept more files meanwhile
     });
     squares.onAsk(more);
   }

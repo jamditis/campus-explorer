@@ -48,6 +48,7 @@ import { viewCentre } from './viewer/bloomfield-math.js';
 import { FOG_Y } from './viewer/weather-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
+import { createEvents } from './viewer/events.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -75,7 +76,6 @@ const startup = startupProfile({
 });
 
 // ---- the shared app object ----
-const listeners = new Map();
 const FOV = { orbit: 50, fly: 60, walk: 68 }, NEAR = { orbit: 0.5, fly: 0.3, walk: 0.1 }; // each mode's lens (degrees) and near plane (m)
 // The campus opens as it is in Montclair now: the clock's sun (viewer/clock.js) and the National Weather Service's sky
 // (viewer/weather-now.js). With ?live=0 (checks, stills, films) it opens in this light under a clear sky and asks nobody:
@@ -85,16 +85,14 @@ const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
-  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], land: FOG_Y,
+  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], land: FOG_Y, modelDate: null,
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
-  on(type, fn) { (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn); return () => app.off(type, fn); },
-  off(type, fn) { listeners.get(type)?.delete(fn); },
-  emit(type, detail) { const set = listeners.get(type); if (set) for (const fn of set) fn(detail); },
+  ...createEvents(), // on, off, emit: a fault of one listener stays with it
   /**
    * Ask for a redraw. `lazy` is for changes that can wait a moment (a tile arrived while the view is still):
    * on a GPU that needs more than SLOW_FRAME_MS per frame the redraw is put off for a few frame times, so

@@ -27,7 +27,7 @@ test('walks, brick and mulch have the tones of the photographs, whatever the til
   assert.deepEqual([again.r, again.g, again.b], [walk.r, walk.g, walk.b], 'a tile exported with the right tone stays');
   assert.ok(walk.r / walk.g > 1.1 && Math.abs(lum(walk) / 0.43 - 0.9) < 0.05, 'warmer, about as light');
   const brick = at('SW_pavers_red_base', 0.28, 0.155, 0.115); assert.ok(brick.r / brick.g > 2 && lum(brick) > 1.6 * 0.179);
-  const mulch = at('SW_mulch_base', 0.09, 0.06, 0.04); assert.ok(mulch.r / mulch.g > 1.3 && mulch.g / mulch.b > 1.8 && Math.abs(lum(mulch) - 0.075) < 0.01, 'red-brown, not grey');
+  const mulch = at('SW_mulch_base', 0.09, 0.06, 0.04); assert.ok(mulch.r / mulch.g < 1.25 && mulch.g / mulch.b < 1.5 && lum(mulch) / lum(walk) > 0.1 && lum(mulch) / lum(walk) < 0.2, 'dark and nearly grey');
   assert.ok(lum(at('SPR_roof_membrane_grey', 0.392, 0.392, 0.381)) > 3 * lum(at('SPR_roof_membrane_white', 0.73, 0.73, 0.701)), 'the west roof is the white one');
   assert.equal(at('SW_concrete_base', 1, 1, 1, true).r, 1, 'a texture has its own colours');
 });

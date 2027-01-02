@@ -163,6 +163,28 @@ class Gaps(unittest.TestCase):
         on = [(10.0, 1.0), (10.0, 4.0), (9.9, 4.0), (9.9, 1.0)]
         self.assertEqual(gaps.to_outline([on], HERE), [on])
 
+    def test_a_painted_line_runs_up_to_the_joint_where_the_neighbour_goes_on_with_it(self):
+        def line(*ps, colour="yellow"):
+            return dict(line=list(ps), width=0.1, colour=colour)
+
+        mine, go_on = line((2.0, 2.0), (9.2, 2.0)), line((9.9, 2.1), (15.0, 2.1))
+        (out,) = gaps.lines_meet([mine], HERE, [go_on])
+        self.assertEqual(out["line"][:2], mine["line"])
+        self.assertAlmostEqual(out["line"][2][0], 10 + gaps.PAST)
+        late = line((11.3, 2.0), (15.0, 2.0))  # each plan stops short of the joint
+        self.assertEqual(gaps.lines_meet([mine], HERE, [late])[0]["line"], out["line"])
+        back = line(*mine["line"][::-1])
+        self.assertAlmostEqual(gaps.lines_meet([back], HERE, [go_on])[0]["line"][0][0], 10.02)
+        for other in (
+            line((9.9, 2.1), (15.0, 2.1), colour="white"),  # another paint
+            line((9.9, 2.4), (15.0, 2.4)),  # the other line of a pair
+            line((11.6, 2.0), (15.0, 2.0)),  # it begins far past the joint: a gap that is meant
+            line((10.0, 1.0), (10.0, 5.0)),  # it crosses
+        ):
+            self.assertEqual(gaps.lines_meet([mine], HERE, [other])[0]["line"], mine["line"])
+        short, ring = line((2.0, 2.0), (8.0, 2.0)), dict(ring=HERE, colour="white")
+        self.assertEqual(gaps.lines_meet([short, ring], HERE, [go_on]), [short, ring])
+
     def test_the_published_gaps_are_closed(self):
         found = 0
         for d in layout.areas():

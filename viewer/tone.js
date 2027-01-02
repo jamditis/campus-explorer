@@ -31,8 +31,8 @@ export const MEASURED = {
   'SW_concrete_curb_concrete': [0.387, 0.343, 0.296],
   'SW_pavers_red_base': [0.6, 0.24, 0.1], // brick laid flat: the plaza of the Alumni Green
   'SW_pavers_base': [0.33, 0.27, 0.235],
-  'SW_mulch_base': [0.101, 0.071, 0.034],
-  'WS87_median_mulch_dark_JOEphoto': [0.09, 0.062, 0.038],
+  'SW_mulch_base': [0.062, 0.054, 0.0415], // dyed black, and greyer where the sun had it: the beds of November 2026 and of a spring, each against the walk beside it
+  'WS87_median_mulch_dark_JOEphoto': [0.062, 0.054, 0.0415],
   'QB_Calcia_brick_no_shader_windows_UNVERIFIED': [0.264, 0.128, 0.08],
   'WS154_Freeman_cream_brick_endwall_plane_UNVERIFIED': [0.66, 0.55, 0.42],
   'SPR_brick_buff': [0.515, 0.33, 0.205],
