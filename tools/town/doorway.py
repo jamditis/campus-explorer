@@ -1,5 +1,6 @@
-"""A doorway that a walker goes through, and its door: a wall with a real hole, and two leaves that
-viewer/doors.js opens (nodes `DOOR_...` with the extras of viewer/doors-math.js). Pure."""
+"""A doorway that a walker goes through, and its door: a wall with a real hole, and two leaves of
+boards or of glass that viewer/doors.js opens (nodes `DOOR_...` with the extras of
+viewer/doors-math.js). Pure."""
 
 import math
 
@@ -39,14 +40,12 @@ def sides(w, s, z, mat="wall", back=IN):
     put((s0, z0, 0), (s1, z0, 0), (s1, z0, -back), (s0, z0, -back))
 
 
-def leaves(w, key, s, z, origin, at=-0.2, thick=0.06, planks=5):
-    """Two leaves of upright boards with ledges, long hinges and a ring, which open inward. `key`:
-    the door's name; `origin`: of the place in the campus's frame (place.json), where the viewer
-    has them. Materials: `door`, `ledge` and `iron`."""
-    (s0, s1), (z0, z1), mid = s, z, (s[0] + s[1]) / 2
-    for side, a, b in (("w", s0, mid), ("e", mid, s1)):
+def _pair(w, key, s, z0, origin, out):
+    """Starts the node of each of the two leaves and says what it is: (side, from, to, hinge)."""
+    mid = (s[0] + s[1]) / 2
+    for side, a, b in (("w", s[0], mid), ("e", mid, s[1])):
         hinge, turn = (a, OPEN) if side == "w" else (b, -OPEN)
-        x, y, _ = w.at(hinge, 0, at - thick)
+        x, y, _ = w.at(hinge, 0, out)
         door = {
             "id": key,
             "building": key,
@@ -56,6 +55,34 @@ def leaves(w, key, s, z, origin, at=-0.2, thick=0.06, planks=5):
             "hinge": [round(x + origin[0], 4), round(y + origin[1], 4), round(z0, 4)],
         }
         w.m.named(f"DOOR_{key}_{side}", {"door": door})
+        yield side, a, b, hinge
+    w.m.named(None)
+
+
+def glazed(w, key, s, z, origin, at=-0.15, thick=0.05, stile=0.09, kick=0.25):
+    """Two leaves of glass in a frame, with an upright bar to pull at on both faces, which open
+    inward as `leaves` do. Materials: `leaf`, `glass` and `grip`."""
+    z0, z1 = z[0] + 0.015, z[1] - 0.005
+    for side, a, b, _ in _pair(w, key, s, z[0], origin, at - thick):
+        a, b, out = a + 0.004, b - 0.004, (at - thick, at)
+        for p, q in ((a, a + stile), (b - stile, b)):
+            lump(w, (p, q), (z0, z1), out, "leaf")
+        for p, q in ((z0, z0 + kick), (z1 - stile, z1)):
+            lump(w, (a + stile, b - stile), (p, q), out, "leaf")
+        mid = at - thick / 2
+        pane = (a + stile, b - stile), (z0 + kick, z1 - stile)
+        lump(w, *pane, (mid - 0.005, mid + 0.005), "glass")
+        grip = b - 0.055 if side == "w" else a + 0.025
+        for p, q in ((at, at + 0.05), (at - thick - 0.05, at - thick)):
+            lump(w, (grip, grip + 0.03), (z0 + 0.85, z0 + 1.3), (p, q), "grip")
+
+
+def leaves(w, key, s, z, origin, at=-0.2, thick=0.06, planks=5):
+    """Two leaves of upright boards with ledges, long hinges and a ring, which open inward. `key`:
+    the door's name; `origin`: of the place in the campus's frame (place.json), where the viewer
+    has them. Materials: `door`, `ledge` and `iron`."""
+    (z0, z1), mid = z, (s[0] + s[1]) / 2
+    for side, a, b, hinge in _pair(w, key, s, z0, origin, at - thick):
         step = (b - a) / planks
         for k in range(planks):  # every second board stands a little back
             back = 0.008 * (k % 2)
@@ -80,7 +107,6 @@ def leaves(w, key, s, z, origin, at=-0.2, thick=0.06, planks=5):
             q = z0 + (z1 - z0) * h
             lump(w, sorted((hinge, far)), (q - 0.03, q + 0.03), (at, at + 0.014), "iron")
         ring(w, mid + (-0.13 if side == "w" else 0.13), z0 + 1.05, at + 0.02)
-    w.m.named(None)
 
 
 def ring(w, s, z, out, r=0.055, wide=0.016, n=12):
