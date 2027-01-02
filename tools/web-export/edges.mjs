@@ -3,7 +3,7 @@
 // an edge gets a face down from it, facing away from the mesh, in the mesh's own material, so the step reads as a
 // bank. Unit-tested from node --test.
 
-import { meet, sumCells } from './cells.mjs';
+import { meet, Places, sumCells } from './cells.mjs';
 import { upness } from './pave.mjs';
 
 // metres: ground beside an edge less than STEP under it meets it (a tile seam, a material seam, a flush neighbour)
@@ -17,8 +17,7 @@ export const UP = 0.34; // a triangle less upright-facing than this stands (stee
  * (EPS metres), so two copies of a point on a material seam meet: [[i, j, k], ...] with i, j the edge's ends in
  * the winding of its triangle and k that triangle's third corner. */
 export function openEdges(P, tris, eps = 1e-3) {
-  const at = new Map(), K = new Int32Array(P.length);
-  P.forEach(([x, y, z], i) => { const k = `${Math.round(x / eps)},${Math.round(y / eps)},${Math.round(z / eps)}`; let n = at.get(k); if (n === undefined) at.set(k, n = at.size); K[i] = n; });
+  const at = new Places(P.length), K = Int32Array.from(P, ([x, y, z]) => at.id(Math.round(x / eps), Math.round(y / eps), Math.round(z / eps)));
   const slot = new Map(), first = new Int32Array(3 * tris.length), count = new Uint32Array(tris.length); // each edge in the order it came
   for (let t = 0; t < tris.length; t += 3) for (let q = 0; q < 3; q++) {
     const i = tris[t + q], j = tris[t + (q + 1) % 3], e = K[i] < K[j] ? K[i] * at.size + K[j] : K[j] * at.size + K[i]; let n = slot.get(e);

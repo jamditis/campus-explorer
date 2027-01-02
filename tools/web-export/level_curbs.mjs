@@ -111,8 +111,8 @@ let curbs = [], where = new Set();
 const cell = (x, y) => cellId(Math.floor(x / 8), Math.floor(y / 8)), todo = mine(dir, files), covers = [];
 /** Calls `tell` with each 8 m cell of triangle t's plan box, until it answers true: whether it did. */
 const cellsOf = (t, tell) => {
-  const [x0, x1, y0, y1] = [0, 1].flatMap(k => [Math.min(t[0][k], t[1][k], t[2][k]), Math.max(t[0][k], t[1][k], t[2][k])]);
-  for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (tell(cellId(x, y))) return true;
+  const [a, b, c] = t, { min, max, floor } = Math, x1 = max(a[0], b[0], c[0]) / 8, y0 = floor(min(a[1], b[1], c[1]) / 8), y1 = max(a[1], b[1], c[1]) / 8;
+  for (let x = floor(min(a[0], b[0], c[0]) / 8); x <= x1; x++) for (let y = y0; y <= y1; y++) if (tell(cellId(x, y))) return true;
   return false;
 };
 const round = T => { for (const t of T) for (const p of t) for (const dx of [-16, -8, 0, 8, 16]) for (const dy of [-16, -8, 0, 8, 16]) where.add(cell(p[0] + dx, p[1] + dy)); };
@@ -280,13 +280,14 @@ function inset(x, y, z) {
 function beside(x, y, z, r = 0.6, road = false) {
   let best = r, at = null;
   if (!capped.has(two(x, y))) return at;
-  for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5 && (c.strip || !road)) {
+  caps.each(x, y, r, (d, [a, b, c]) => {
+    if (d >= best || Math.abs(z - c.z) >= 0.5 || !(c.strip || !road)) return;
     best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip, n: c.n };
     at.front = at.out - c.cut;
     // beside the piece of curb that the sample stands for, or, at a bend, beside the curb that goes on: not past the curb's end
     const s = c.cut / 2 - at.out;
     at.covered = at.along < c.half + 0.001 || at.along < 0.2 && tops.all(x + c.n[0] * s, y + c.n[1] * s).some(([h]) => Math.abs(h - c.z) < 0.1);
-  }
+  });
   return at;
 }
 const FRONT = 0.01;

@@ -1,5 +1,7 @@
 // Narrow gaps between two road surfaces (road_gaps.mjs), or between ground and what it should reach (ground_seams.mjs). Pure, model frame (x east, y north, z up), unit tested in
 // tests/gaps.test.mjs.
+import { Places } from './cells.mjs';
+
 /** metres: a gap this narrow is a fault between two sources' asphalt; a real verge or median is wider. UNVERIFIED: a choice */
 export const WIDE = 0.6;
 export const LEVEL = 0.15; // metres: the two surfaces' heights at a gap agree within this, or it is a step, not a gap
@@ -11,7 +13,7 @@ const SPECK = 0.4; // metres: the shortest gap worth filling
 
 /** The edges [a, b] that only one triangle has, with the surface on their left. Points at one place (to `weld` metres) count as one. */
 export function openEdges(P, ix, weld = 0.005) {
-  const at = new Map(), id = P.map(p => { const k = p.map(v => Math.round(v / weld)).join(); if (!at.has(k)) at.set(k, at.size); return at.get(k); });
+  const at = new Places(P.length), id = Int32Array.from(P, ([x, y, z]) => at.id(Math.round(x / weld), Math.round(y / weld), Math.round(z / weld)));
   const seen = new Map();
   for (let t = 0; t < ix.length; t += 3) {
     const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
