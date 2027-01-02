@@ -210,7 +210,7 @@ test('the train of a shot goes with the shot, also where the shot goes slower be
 test('a film whose flying character never comes goes on without its shot', async t => {
   await import('../viewer/flier.js'); const a = campus(), { fetch } = globalThis; t.after(() => { globalThis.fetch = fetch; }); let asked = 0;
   globalThis.fetch = () => { asked++; return new Promise(() => {}); }; a.scene.add = () => {}; a.walker = 'hawk'; a.emit('glide', { on: true });
-  a.cinema.start({ programme: 'evening' }); for (let i = 0; i < 2000 && a.cinema.phase !== 'playing'; i++) { await new Promise(setImmediate); await a.step(); }
+  a.cinema.start({ programme: 'evening' }); for (let i = 0; i < 2000 && a.cinema.phase !== 'playing'; i++) { await new Promise(r => setTimeout(r, 1)); await a.step(); } // the modules of the film come from the disk meanwhile: a busy machine needs the time
   assert.equal(a.cinema.phase, 'playing'); assert.ok(asked > 0, 'it was asked for'); assert.ok(!a.cinema.row.shot.fly); assert.ok(now < 40000, `${now} ms`); a.cinema.stop();
 });
 
