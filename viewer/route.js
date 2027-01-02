@@ -4,8 +4,8 @@
 // the model. viewer/nav.js draws the route and guides.
 import { suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
-import { asWalked, frontsOf, parsePaths, route as findRoute, walkMinutes } from './route-math.js';
-import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
+import { asWalked, frontsOf, parsePaths, route as findRoute } from './route-math.js';
+import { parseIndoor, roomRoute } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
 import { fetchJson } from './fetching.js';
 
@@ -19,7 +19,7 @@ export function createRoute(app, { picked }) {
   pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Address, building or room" autocomplete="off" spellcheck="false" aria-label="Where to"></div>
     <label class="route-free"><input type="checkbox" class="route-stepfree"> Step-free</label>
     <ul class="route-results" role="listbox" aria-label="Places"></ul>`;
-  const card = document.createElement('div'); card.className = 'route-card'; card.hidden = true; card.setAttribute('aria-live', 'polite');
+  const card = document.createElement('div'); card.className = 'route-card'; /* says that there is no route */ card.hidden = true; card.setAttribute('aria-live', 'polite');
   document.getElementById('menu-way').append(pick);
   const input = pick.querySelector('.route-search'), list = pick.querySelector('.route-results'), free = pick.querySelector('.route-stepfree');
 
@@ -75,23 +75,6 @@ export function createRoute(app, { picked }) {
     all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus(); e.preventDefault();
   };
 
-  function describe() {
-    const { route: r, place, stepFree } = current, inside = r.indoor;
-    const notes = [];
-    if (inside) {
-      const rides = inside.events.filter(e => e.kind === STAIR || e.kind === LIFT).map(e => e.text);
-      notes.push(...(rides.length ? rides : [`Floor ${inside.floor}`]));
-    } else if (r.buildingOnly) notes.push(`As far as ${place.building}`);
-    if (r.steps) notes.push('Stairs');
-    if (r.steep) notes.push('Steep');
-    if (stepFree) notes.push('Step-free');
-    card.replaceChildren(
-      text(`To ${place.name}`, 'route-to'),
-      text(`${roundDistance(r.length)} · ${walkMinutes(r.length)} min walk`, 'route-len'),
-      ...(notes.length ? [text(notes.join(' · '), 'route-notes')] : []),
-      clearButton(),
-    );
-  }
   function text(t, cls = '') { const s = document.createElement('span'); s.className = cls; s.textContent = t; return s; }
   function clearButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'route-clear'; b.textContent = 'Clear route'; b.onclick = clear; return b; }
 
@@ -134,7 +117,7 @@ export function createRoute(app, { picked }) {
     r = asWalked(r);
     current = { route: r, place, stepFree, again };
     if (!again) { const i = last.indexOf(place); if (i >= 0) last.splice(i, 1); last.unshift(place); last.length = Math.min(last.length, 2); }
-    describe(); card.hidden = false;
+    card.hidden = true; // the banner says it all (nav.js)
     app.emit('route', current);
     return r;
   }
