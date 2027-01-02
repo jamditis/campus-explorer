@@ -716,6 +716,10 @@ try {
       if (!await p.isVisible('#menu:not([hidden])')) await p.tap('#menu-call');
       await p.tap('#do-walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
+      // the stick comes in by itself on the empty view, takes no touch, and goes with the first one
+      await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the hint of the stick did not come'), shows, '.touch-hint');
+      assert.equal(await p.evaluate(() => { const b = document.querySelector('.touch-hint').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2).id; }), 'canvas', 'the hint of the stick takes touches');
+      await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the hint of the stick did not go at a touch'), () => !document.querySelector('.touch-hint'));
       await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
@@ -725,6 +729,12 @@ try {
         await p.setViewportSize({ width, height });
         await comes(p, PHONE_S, inVain(`the page did not change to ${width} by ${height}`), w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'menu-go' : 'top').contains(document.getElementById('search')), width);
         assert.match(await jumpTap(), /touch-jump/, `the jump button does not receive taps at ${width} by ${height}`);
+        assert.deepEqual(await p.evaluate(() => { // what stands on the view from the start, each clear of the others and whole on the screen
+          const credit = document.getElementById('credit'), was = credit.hidden; credit.hidden = false;
+          const all = ['#credit', '#menu-call', '#top', '.touch-jump', '.hud-map', '.hud-map-close'].map(q => [q, document.querySelector(q).getBoundingClientRect()]).filter(([, r]) => r.width); credit.hidden = was;
+          const over = ([a, r], [b, q]) => !(a === '.hud-map' && b === '.hud-map-close') && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom;
+          return [...all.flatMap((a, i) => all.slice(i + 1).filter(b => over(a, b)).map(b => `${a[0]} on ${b[0]}`)), ...all.filter(([, r]) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).map(([q]) => `${q} leaves the screen`)];
+        }), [], `at ${width} by ${height}`);
       }
       // the Map button and the map agree, on foot too
       for (const on of [false, true]) { // it stands there from the start

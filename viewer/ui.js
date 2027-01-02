@@ -468,7 +468,7 @@ export function createUI(app) {
     const had = card.contains(document.activeElement);
     if (open) { if (card.dataset.page) setPage(null); card.classList.remove('finding'); card.style.translate = ''; } // not as it goes: it leaves as it is
     card.hidden = card.inert = !open; document.body.classList.toggle('menu-open', open);
-    if (open) { sky.setOpen(false); closeInfo(); foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); if (viaKeys) menu.button('weather').focus(); }
+    if (open) { toast(''); sky.setOpen(false); closeInfo(); foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); if (viaKeys) menu.button('weather').focus(); }
     else if (had) (viaKeys ? call : canvas).focus({ preventScroll: true, focusVisible: viaKeys });
     showCall();
   }

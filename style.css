@@ -41,7 +41,8 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .result-other:hover,.result-other:focus-visible{border-color:var(--accent);color:var(--accent)}
 
 /* ---- the menu (viewer/menu.js, viewer/ui.js): one button at the bottom calls the card, which stands over it. No veil behind it and no blur: the view goes on. ---- */
-#menu-call{position:fixed;z-index:16;left:50%;margin-left:-28px;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));width:56px;height:56px;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 2px 14px rgba(0,0,0,.32);touch-action:manipulation}
+#menu-call{position:fixed;z-index:16;left:50%;translate:-50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));min-width:56px;height:56px;padding:0 24px 0 20px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:28px;font-size:17px;font-weight:600;box-shadow:0 2px 14px rgba(0,0,0,.32);touch-action:manipulation}
+#menu-call.on{padding:0}#menu-call.on span{display:none}
 #menu-call.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 #menu-call:not(.on) .call-shut,#menu-call.on .call-menu{display:none}
 #menu{--foot:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px);position:fixed;z-index:15;left:50%;translate:0;margin-left:-210px;bottom:var(--foot);width:420px;max-height:calc(100dvh - var(--foot) - 8px);overflow:auto;overscroll-behavior:contain;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 34px rgba(0,0,0,.3)}
@@ -68,7 +69,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu-view{display:flex;gap:8px}#menu-view button{flex:1;border-radius:9px;font-size:14px}
 #menu-figure,#flight-controls{min-height:72px}
 #menu-figure{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#menu-figure button{display:grid;justify-items:center;align-content:center;gap:4px;padding:2px 0;border:0;background:none;color:var(--ink);white-space:nowrap}
+#menu-figure button{display:grid;justify-items:center;align-content:center;gap:7px;padding:2px 0;border:0;background:none;color:var(--ink);white-space:nowrap}
 #menu-figure :is(img,svg){display:block;border-radius:50%}#menu-figure svg{width:48px;height:48px;padding:10px;background:#dfe7ea}
 #menu-figure .active{font-weight:650}#menu-figure .active :is(img,svg){box-shadow:0 0 0 2px #fff,0 0 0 5px var(--accent)}
 #flight-controls{display:flex;align-items:center;gap:14px;padding:0 8px;font-size:15px}#flight-controls label{margin:0;font-size:15px;color:inherit}#flight-controls input{flex:1;height:44px}#speed-label{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
@@ -104,7 +105,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 }
 /* a low window, a phone held sideways: two halves beside each other, and the button at the right, clear of the thumb that walks (STICK_ZONE in viewer/input.js) */
 @media (max-height:520px) and (min-width:640px){
-  #menu-call{left:auto;right:max(14px,env(safe-area-inset-right));margin:0}
+  #menu-call{left:auto;right:max(14px,env(safe-area-inset-right));translate:none;padding:0}#menu-call span{display:none}
   #menu{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 68px);bottom:max(12px,env(safe-area-inset-bottom));margin:0;width:556px;max-width:calc(100vw - 94px);max-height:calc(100dvh - 16px);padding:10px 12px 0}
   #menu-grab{display:none}body.menu-open .out{visibility:hidden}
   #menu-main{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:6px 14px}.menu-half{gap:8px}.menu-half+.menu-half{gap:4px}.menu-half:first-child{grid-template-rows:auto 1fr auto}#menu-about{grid-column:1/-1}
@@ -125,6 +126,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 @media (max-height:780px){
   #menu-main,.menu-half{gap:8px}#menu-tool,#menu-tool:has([hidden]){grid-template-columns:repeat(6,1fr)}#menu-tool:has([hidden]){grid-template-columns:repeat(5,1fr)}#menu-tool:has([hidden]~[hidden]){grid-template-columns:repeat(4,1fr)}#menu-tool button{font-size:12px}#menu-about{margin-top:-8px}
 }
+@media (max-height:520px) and (min-width:640px){#menu-tool{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:no-preference){
   #menu{transition:opacity .18s ease-out,transform .18s ease-out}
   #menu[hidden]{transform:translateY(20px)}
@@ -191,7 +193,7 @@ body:has(#sky:not([hidden])) :is(.ride-board,#ride-near,#card-near){bottom:calc(
 /* ---- loading, errors, toast, help ---- */
 #error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
 #error h2{font-size:16px;margin:0 0 6px}#error p{font-size:13px;margin:0 0 10px}
-#toast{position:fixed;left:50%;top:calc(var(--out-end,12px) + 8px);transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20}
+#toast{position:fixed;left:50%;width:max-content;top:calc(var(--out-end,12px) + 8px);transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20}
 @media (min-width:701px) and (max-width:1100px) and (min-height:521px){#toast{top:max(calc(var(--out-end,12px) + 8px),76px)}} /* under the search */
 /* an icon button's name while a touch holds it (viewer/tips.js) */
 .tip{position:fixed;z-index:30;transform:translateX(-50%);padding:5px 10px;font-size:13px;white-space:nowrap;background:#1c1d1f;color:#fff;border-radius:6px;pointer-events:none}
@@ -375,7 +377,7 @@ body.shoot>:not(#viewer){display:none!important}
 .touch-stick[hidden]{display:none}
 .touch-run{border-color:var(--accent)}
 /* the hint (viewer/stick-hint.js): the stick by itself where a thumb rests; it comes, the knob goes up and back three times, and it goes. With less motion it stands still with an arrow up */
-.touch-hint{left:calc(84px + env(safe-area-inset-left,0px));top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:0 0 0 -56px;opacity:0;animation:hint 7.2s linear}
+.touch-hint{left:calc(84px + env(safe-area-inset-left,0px));top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));margin:0 0 0 -56px;opacity:0;animation:hint 7.2s linear}
 @keyframes hint{8%,88%{opacity:.85}}
 @media (prefers-reduced-motion:no-preference){.touch-hint .touch-thumb{animation:hint-push 2s cubic-bezier(.45,0,.3,1) .6s 3}}
 @keyframes hint-push{15%{transform:none}50%,65%{transform:translateY(-44px)}95%{transform:none}}
