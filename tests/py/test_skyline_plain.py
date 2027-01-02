@@ -539,7 +539,7 @@ class Structures(unittest.TestCase):
         self.assertFalse(plain.in_town(0, 0) or plain.in_town(2500, 0) or plain.in_town(0, -2100))
         # the highway past the campus, the houses on Valley Road and the streets at the stone church
         # have no lamps of their own: the town's stay on their squares
-        bare = ("sw_interchange", "sw_valleyhouses", "sw_stonechurch")
+        bare = ("sw_interchange", "sw_valleyhouses", "sw_valleyroad", "sw_stonechurch")
         tiles = (p.name for p in ROOT.glob("models/main/*") if not p.name.startswith(bare))
         names = (re.search(r"t_(-?\d+)_(-?\d+)\.glb$", n) for n in tiles)
         squares = {(160 * int(m[1]) + 80, 160 * int(m[2]) + 80) for m in names if m}
