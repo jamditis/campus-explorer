@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot, inFront } from './schedule.js';
 import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, createMaterialShare, shareMaterials } from './texshare.js';
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
@@ -119,6 +119,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
+  let landed = () => {}, beside = new Set(); // squares of the walk's start that lie outside its first picture: while the cover is on, nobody waits for them
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -255,7 +256,8 @@ export function createWorld(app, prepare, release = () => {}) {
     try {
       const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
       if (had) { root = await had; come(tile.bytes); } else {
-        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add });
+        const came = await tile.came; tile.came = null; if (came) come(came.byteLength);
+        const buf = came ?? await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add }); landed(tile);
         if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
         root = await unpack(buf, tile.file, nameOf(tile.file), my);
       }
@@ -659,16 +661,19 @@ export function createWorld(app, prepare, release = () => {}) {
     const first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream || !begin });
     // but the opening view from above draws none of the walk's squares in full: there the ground opens the scene, the levels
     // in view come next, and then those squares, or ahead of the levels for a visitor who asks to walk (startIn)
-    const walk = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !walk.includes(t));
+    const start0 = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !start0.includes(t));
+    // whoever walks in sees what stands before them: the rest of those squares comes over the line beside the last steps, and into the scene once the cover is off
+    const half = Math.atan(Math.tan((begin?.lens ?? 60) * Math.PI / 360) * camera.aspect) + 0.17, walk = start0.filter(t => inFront(t, begin, half)); beside = new Set(start0.filter(t => !walk.includes(t)));
     // the heights of the start, which the floor, the frustum of a view and the flight limit go by, are known before its tiles are in
-    for (const { box } of new Set(walk.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
+    for (const { box } of new Set(start0.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
     const weigh = list => list.reduce((s, t) => s + t.bytes, 0) + sharedBytes(list, texSizes); progress.first = weigh(ground);
-    const bring = async list => {
+    const bring = async (list, fetched = () => {}) => { // fetched: once the files of all of them are here
+      const wait = new Set(list); landed = t => { if (wait.delete(t) && !wait.size) fetched(); };
       for (const t of list) asked.add(t, performance.now()); // the view waits for them, wherever it looks
       await Promise.all(list.map(t => loadTile(t, my)));
       if (my === token) for (const t of list) asked.delete(t);
     };
-    let walked = null; bringStart = () => (walked ??= (progress.first = weigh(first), bring(walk)).then(() => { if (my === token) bringStart = null; }));
+    let walked = null; bringStart = () => (walked ??= (progress.first = weigh([...ground, ...walk]), bring(walk, () => { for (const t of beside) if (t.state === 'queued') t.came ??= fetchBytes(base + t.file, { signal: abort.signal }).catch(() => { t.came = null; return null; }); })).then(() => { if (my === token) bringStart = null; }));
     app.emit('scene:start', { manifest: man, focus: at, base });
     // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
     // the town gets the campus with the way back
@@ -994,7 +999,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Whether every tile over (x, z) is ready, or has failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on. */
   /** Whether every tile over (x, z) is in, not only settled after failing. */
   const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
-  const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS || app.covered && beside.has(t));
   /** Ask by name for all that a walker meets within `r` metres of (x, z), in a town: a promise of true when its walls and ground are in the page, of false when they cannot come, of null when the visitor leaves the town (town-squares.js bring). On the campus a walk waits for its tile (isLoaded). */
   const bringRound = async (x, z, r = 0, more = false, repeat = false) => guest?.squares?.bring(x, z, r, { offline: () => globalThis.navigator?.onLine === false, more, repeat }) ?? true;
   function prioritize(x, z) {

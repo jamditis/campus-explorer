@@ -480,7 +480,7 @@ app.load = async ({ view = null, place = null } = {}) => {
   try {
     await app.world.load({
       limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
-      begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
+      begin: view?.target ? null : { ...SPAWN, lens: FOV.walk },
       place, profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
   } catch (e) {
