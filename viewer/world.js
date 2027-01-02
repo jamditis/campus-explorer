@@ -1076,6 +1076,8 @@ export function createWorld(app, prepare, release = () => {}) {
     /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
     useGuest({ level = null, squares = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; },
     addGuest(root) { collect(root); },
+    /** The shapes and pictures of a guest's `root` go to the graphics chip in steps, before it joins the scene. */
+    sendGuest: (root, wanted) => upload.send(root, texturesOf(root), wanted),
     /** Counts up each time that something to walk into or to stand on came or went. */
     get changes() { return changes; },
     clearGuest() {
