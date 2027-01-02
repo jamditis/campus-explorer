@@ -106,7 +106,7 @@ test('a short name is large, a long one never smaller than the limit', () => {
 test('beside a train, "Pick up" has its own place and its own key', () => {
   const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), js = readFileSync(new URL('../viewer/cards.js', import.meta.url), 'utf8'), at = 'body:has(#card-near:not([hidden])) ';
   const lift = css.match(/body:has\(#card-near:not\(\[hidden\]\)\) #ride-next\{margin-bottom:(\d+)px\}/); assert.ok(+lift?.[1] >= 52 + 8, 'the line about the next train stands over the button, which is 52 px high on a phone');
-  assert.ok(css.includes(`${at}:is(#ride-board,#ride-near){display:none}`)); assert.match(js, /stopPropagation\(\); pick\(\); \} \}, \{ capture: true \}/);
+  assert.ok(css.includes(`${at}#ride-board{display:none}`)); assert.match(js, /stopPropagation\(\); pick\(\); \} \}, \{ capture: true \}/);
 });
 
 test('the spark over a card comes and goes softly and has one size on the screen with every lens', () => {

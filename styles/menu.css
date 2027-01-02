@@ -78,7 +78,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu[data-page=trains] :is(#menu-main,#menu-grab){display:none}#menu[data-page=trains] .menu-page{position:static;padding:4px 0}
 #search-results{top:calc(100% + 4px)}
 #menu,#menu-call,#top{-webkit-tap-highlight-color:transparent}
-body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint){visibility:hidden}
+body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility:hidden}
 @media (max-width:700px),(max-height:520px){
   :root{--gap:8px}
   #top{display:none}
