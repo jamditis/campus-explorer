@@ -2,7 +2,7 @@
 // card-held.js lays on the card in each picture. A click, a tap, Enter, Space or E turns it; Escape, the X, a click beside it or walking on (cards.js) puts it away.
 import { INK, SECOND } from './card-art.js';
 import { DISPLAY, TEXT } from './card-type.js';
-import { nameSize } from './cards-math.js';
+import { creditOf, nameSize } from './cards-math.js';
 
 const el = (tag, cls, text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 const icon = d => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -31,10 +31,10 @@ export function createCardView(app, held) {
 
   function write({ card, day }) {
     front.replaceChildren(el('h2', '', card.title), el('p', '', card.picture.alt), el('p', '', card.what), el('p', '', `${card.kind.name}, ${card.of}, ${card.year}`));
-    const frame = el('div', 'ticket-frame'), stub = el('div', 'ticket-stub'), facts = el('dl', ''), sources = el('p', 'ticket-small', 'Sources: '), drew = el('p', 'ticket-small', 'Picture: '), { title, author, license, changes } = card.picture;
+    const frame = el('div', 'ticket-frame'), stub = el('div', 'ticket-stub'), facts = el('dl', ''), sources = el('p', 'ticket-small', 'Sources: '), drew = el('p', 'ticket-small', 'Picture: ');
     for (const [label, value] of card.facts) { const row = el('div', ''); row.append(el('dt', '', label), el('dd', '', value)); facts.append(row); }
     card.sources.forEach((s, i) => sources.append(i ? ', ' : '', link(s, s.name)));
-    drew.append(link(card.picture, title), ` by ${author}. ${license}.${changes ? ` ${changes}` : ''}`);
+    drew.append(link(card.picture, card.picture.title), creditOf(card.picture));
     const [y, m, d] = (day ?? '').split('-').map(Number), found = y && new Date(y, m - 1, d), stamp = el('p', 'ticket-stamp');
     if (found) { stamp.append(el('b', '', `${found.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} `), el('span', '', String(y))); stub.append(el('span', '', 'You found this card'), stamp); }
     frame.append(head(card), name(card), facts, el('p', '', card.text), sources, drew); back.replaceChildren(frame, stub);

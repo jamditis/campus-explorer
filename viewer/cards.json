@@ -1,5 +1,5 @@
 {
- "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. A card needs a reason that matters in history, in culture or to this place, and `what` says it first; a private story is no reason. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. A card needs a reason that matters in history, in culture or to this place, and `what` says it first; a private story is no reason. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record (the one of Joe Amditis has no `author` and no `license`: README.md); viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
  "sets": [
   {
    "id": "story",
@@ -101,6 +101,11 @@
    "id": "basketball",
    "name": "Basketball",
    "icon": "M21.8 10.3L21.4 8.6L20.7 7L20 6.1L19.4 6.5L18.8 7L18.3 7.6L17.8 8.2L17.4 8.9L17.1 9.7L16.9 10.4L16.8 11.4L22 11.4ZM18.4 4.3L17 3.3L15.4 2.6L13.7 2.2L12.6 2L12.6 11.4L15.7 11.4L15.9 10.2L16.1 9.3L16.5 8.5L16.9 7.7L17.4 6.9L18 6.2L18.7 5.6L19.3 5.2ZM10.3 2.2L8.6 2.6L7 3.3L5.6 4.3L4.7 5.2L5.3 5.6L6 6.2L6.6 6.9L7.1 7.7L7.5 8.5L7.9 9.3L8.1 10.2L8.3 11.4L11.4 11.4L11.4 2ZM3.3 7L2.6 8.6L2.2 10.3L2 11.4L7.2 11.4L7.1 10.4L6.9 9.7L6.6 8.9L6.2 8.2L5.7 7.6L5.2 7L4.6 6.5L4 6.1ZM2.2 13.7L2.6 15.4L3.3 17L4 17.9L4.6 17.5L5.2 17L5.7 16.4L6.2 15.8L6.6 15.1L6.9 14.3L7.1 13.6L7.2 12.6L2 12.6ZM5.6 19.7L7 20.7L8.6 21.4L10.3 21.8L11.4 22L11.4 12.6L8.3 12.6L8.1 13.8L7.9 14.7L7.5 15.5L7.1 16.3L6.6 17.1L6 17.8L5.3 18.4L4.7 18.8ZM13.7 21.8L15.4 21.4L17 20.7L18.4 19.7L19.3 18.8L18.7 18.4L18 17.8L17.4 17.1L16.9 16.3L16.5 15.5L16.1 14.7L15.9 13.8L15.7 12.6L12.6 12.6L12.6 22ZM20.7 17L21.4 15.4L21.8 13.7L22 12.6L16.8 12.6L16.9 13.6L17.1 14.3L17.4 15.1L17.8 15.8L18.3 16.4L18.8 17L19.4 17.5L20 17.9Z"
+  },
+  {
+   "id": "map",
+   "name": "Map",
+   "icon": "M2 5 8.3 2.5V19L2 21.5ZM9.7 2.5 14.3 5V21.5L9.7 19ZM15.7 5 22 2.5V19L15.7 21.5Z"
   }
  ],
  "cards": [
@@ -1206,6 +1211,55 @@
     {
      "name": "Wikipedia, Arecibo Telescope",
      "url": "https://en.wikipedia.org/wiki/Arecibo_Telescope"
+    }
+   ]
+  },
+  {
+   "id": "joe-amditis",
+   "set": "story",
+   "room": "montclair_ccom_board",
+   "number": "22",
+   "place": "Montclair",
+   "year": "2026",
+   "title": "Joe Amditis",
+   "what": "Joe Amditis made Campus Explorer, the 3D model that you are walking through.",
+   "kind": "map",
+   "of": "Montclair State",
+   "picture": {
+    "file": "joe-amditis.webp",
+    "sha256": "28e5ad70d6010a3923738475ef1fb28c2e0478f82b06fcc98d9fca714e8a96c1",
+    "alt": "Joe Amditis, with long dark hair, a beard and glasses, speaks into a microphone. Behind him are white zigzags on purple and pink.",
+    "title": "GitHub profile picture",
+    "url": "https://github.com/jamditis",
+    "changes": "Cropped."
+   },
+   "facts": [
+    [
+     "First version",
+     "November 2026"
+    ],
+    [
+     "Places",
+     "Montclair, Bloomfield"
+    ],
+    [
+     "To use it",
+     "Free, with credit"
+    ]
+   ],
+   "text": "Amditis is associate director of operations at the Center for Cooperative Media at Montclair State. The center supports local news. He started Campus Explorer in 2026. You can walk or fly through two places: the campus in Montclair, and Bloomfield, the town next to it. Anyone can look at its code. He signed it on this board.",
+   "sources": [
+    {
+     "name": "The Center, staff page",
+     "url": "https://centerforcooperativemedia.org/about/our-team/"
+    },
+    {
+     "name": "The Center, about",
+     "url": "https://centerforcooperativemedia.org/about/"
+    },
+    {
+     "name": "GitHub",
+     "url": "https://github.com/jamditis/campus-explorer"
     }
    ]
   }
