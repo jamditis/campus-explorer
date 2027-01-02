@@ -1175,7 +1175,7 @@ def court(s):
     line = LineString(DRIVE)
     lane = line.buffer(3.8, cap_style="flat").difference(footprint())
     for g in getattr(lane, "geoms", [lane]):
-        civic.laid(m, p, g.exterior.coords[:-1], ASPHALT, 0.05)
+        civic.laid(m, p, g.exterior.coords[:-1], ASPHALT, 0.08)
     for way in (-3.8, 3.8):  # curbs of pale stone
         q = [e for e in line.parallel_offset(way, "left").segmentize(3).coords]
         for a, b in zip(q, q[1:], strict=False):
