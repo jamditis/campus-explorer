@@ -344,7 +344,7 @@ export function trainParts(THREE) {
       slab(-0.28, 0.28, 2.3, 2.36, 0.07, C.black); slab(-0.28, 0.28, 1.95, 2.0, 0.07, C.black); // the hood over and under the headlights
       for (const n of [-1, 1]) {
         slab(...(n > 0 ? [0.5, 0.98] : [-0.98, -0.5]), 2.12, 2.16, 0.09, C.black); slab(...(n > 0 ? [1.08, 1.12] : [-1.12, -1.08]), 1.35, 2.2, 0.08, C.light);
-        slab(...(n > 0 ? [0.55, 1.12] : [-1.12, -0.55]), 1.16, 1.19, 0.05, C.shade); // under the corner lamps
+        slab(...(n > 0 ? [0.55, 1.12] : [-1.12, -0.55]), 1.145, 1.17, 0.05, C.shade); // under the corner lamps
       }
       slab(-0.2, 0.2, 1.83, 1.87, 0.09, C.black); slab(-0.18, 0.18, 1.49, 1.52, 0.09, C.black);
       slab(-w + 0.02, w - 0.02, 1.72, 1.765, 0.03, C.light); // the crease between the mask and the lower face
@@ -362,8 +362,7 @@ export function trainParts(THREE) {
         };
         corners(F0, M0, M1, F1, face, turn); corners(M0, S0, S1, M1, turn, flank);
         const t = (a, b, c, colour) => (n * m > 0 ? s.tri(a, b, c, colour) : s.tri(b, a, c, colour));
-        o([X(w), sill, zn(f0)], M0, M0, F0, C.sill); o([X(w), sill, zn(f0)], [X(half), sill, Z(corner(sill))], S0, M0, C.sill);
-        t(F0, M0, [X(w), sill, zn(f0)], C.sill);
+        o([X(w), sill, zn(f0)], [X(half), sill, Z(corner(sill))], S0, M0, C.sill); t([X(w), sill, zn(f0)], M0, F0, C.sill);
         t(M1, S1, F1, C.cheek); t(F1, S1, R, C.front); t(S1, B, R, C.loco);
       }
       out([-w, f1, zn(f1)], [w, f1, zn(f1)], [roof.half, roof.y, Z(zr)], [-roof.half, roof.y, Z(zr)], C.front);
