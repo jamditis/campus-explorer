@@ -47,6 +47,11 @@ export const MEASURED = {
  * old roads) and `high` (grey lots and the roads of the scripted build). Then `warm` in surfaces.js: channel gains, and the
  * share of its hue it loses. */
 export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.19, warm: [1.04, 1, 0.92], desat: 0.55 };
+/** `warm` of each kind in surfaces.js that has one: [r, g, b, share of hue lost]. It stands here, with what else the detail levels of the site
+ * build take from the viewer's surfaces, so that no other number of a surface has them made again (tools/web-export/tool_files.mjs). */
+export const WARM = { asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], brick: [1.22, 1.18, 1.14, 0] };
+/** Whether a material of the category `base` is a roof that holds its snow, for nobody treads or salts there; only from metal it slides. */
+export const snowyRoof = (name, base) => /roof|membrane/i.test(name ?? '') && base !== 'metal' && !/metal/i.test(name);
 /** The factor on an asphalt's colour (linear r, g, b) that brings its light between those tones. */
 export function asphaltGain(color) {
   const l = lum(color);

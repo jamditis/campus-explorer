@@ -88,8 +88,9 @@ node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 # 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
-# given, the steps as they stand here, their scripts with every file those import or open beside them and the Node
+# given, the steps as they stand here, the code that their scripts use, the files those open beside them and the Node
 # version (tool_files.mjs, which stops the build when it cannot follow one), and the pinned packages
+tool_files() { node --experimental-vm-modules --no-warnings tool_files.mjs "$@"; }
 ground_steps() {
   # 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
   node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
@@ -115,7 +116,7 @@ ground_steps() {
   node ground_seams.mjs "$S" | grep '^ground seams: '
 }
 # shellcheck disable=SC2046 # a list of file names
-ground_tools=$(node --experimental-vm-modules --no-warnings tool_files.mjs $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
+ground_tools=$(tool_files $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
 # set -e again: a command substitution drops it, and a file that cannot be read would leave a key without it
 ground=$CACHE/ground-$(set -e; (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json" package-lock.json; declare -f ground_steps; echo "$ground_tools"; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$ground" ]; then
@@ -135,7 +136,16 @@ node sign_fit.mjs "$S"
 
 # 3. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
 # phone stands there sooner
-node start_cut.mjs "$S" "$OUT/app.js" | sed -n '/^start cut /p'  # not grep: a cut that moves nothing prints no line
+start=$(node start_cut.mjs "$S" "$OUT/app.js" --files); read -ra start_files <<< "${start#* * }"
+start_tools=$(tool_files start_cut.mjs)
+start=$CACHE/start-$(set -e; (echo "$start"; cat package-lock.json; echo "$start_tools"; cd "$S"; sha256sum "${start_files[@]}") | sha256sum | cut -c1-32).tar
+if [ -e "$start" ]; then tar -xf "$start" -C "$S"; say "start cut from the cache"
+else
+  node start_cut.mjs "$S" "$OUT/app.js" | sed -n '/^start cut /p'  # not grep: a cut that moves nothing prints no line
+  rm -f "$CACHE"/start-*.tar
+  read -ra start_files <<< "$(node start_cut.mjs "$S" "$OUT/app.js" --files | cut -d' ' -f3-)"  # with the files that it made
+  tar -cf "$start.part" -C "$S" start.json "${start_files[@]}" && mv "$start.part" "$start"; say "start cut built"
+fi
 
 # 3b. the viewer grows its own trees: a list of them takes the place of the tree meshes (trees_out.mjs), so nobody loads
 # meshes that the viewer throws away. The land's own files (context.glb) have some too; before the light versions are made of
@@ -174,12 +184,9 @@ node land_levels.mjs "$S"
 # its tiles stops the build.
 rm -rf "$S/levels"; mkdir -p "$S/levels"
 node levels.mjs "$S" --squares > "$S/levels/squares.txt"
-level_tools() {
-  cat level*.mjs mat4.mjs pack.mjs tex.mjs package-lock.json "$R"/viewer/{cat,tone,noise-math,farview-math,lamp-math,window-math,surfaces,winter-props}.js
-  cat "$R"/vendor/{three,three-mesh-bvh}.module.js "$R/tests/three-hook.mjs"
-  cat "$S/hide.json" 2>/dev/null || true
-}
-tools=$(level_tools | sha256sum | cut -c1-16)
+# the key: the code that levels.mjs uses (tool_files.mjs), the viewer's own rules for a surface among it, the pinned packages and the list of what the viewer hides
+level_tools=$(tool_files levels.mjs)
+tools=$(set -e; (echo "$level_tools"; cat package-lock.json; if [ -e "$S/hide.json" ]; then cat "$S/hide.json"; fi) | sha256sum | cut -c1-16)
 built=0 cached=0 made=() kept=()
 while read -r x y files; do
   # shellcheck disable=SC2086 # a list of file names
