@@ -10,6 +10,7 @@ import garden
 import looks
 import numpy as np
 import stationbridge
+import stationstairs
 import strips
 from frame import Frame
 from openings import Face
@@ -73,10 +74,11 @@ def run(way, a, b):
     return [(a + (b - a) * i / n, edge(way, a + (b - a) * i / n)) for i in range(n + 1)]
 
 
-WEST = [(-81.9, -14.7), (-81.3, -16.6), (-53.5, -16.9), (0, -16.9), (0, -16.1), (26, -16.1),
-        (26, -16.9), (109, -16.3), *run(-1, 108.7, -53.5)]  # fmt: skip
-EAST = [(-82.2, -5.1), *run(1, -82, 100.6), (100.6, -0.5), (43.6, 1.6), (-26.6, 1.6),
-        (-29.6, -0.7), (-82.5, -3.5)]  # fmt: skip
+# to the heads of the stairs (stationstairs.py); cut out for the house, whose walls close the cut
+WEST = [(-81.6, -18.2), (-53.5, -16.9), (1, -16.9), (1, -16.1), (25, -16.1), (25, -16.9),
+        (110.4, -16.95), *run(-1, 110.4, -81.6)]  # fmt: skip
+EAST = [*run(1, -83.4, 103.0), (103.0, -1.6), (96.0, -0.35), (43.6, 1.6), (-26.6, 1.6),
+        (-29.6, -0.7), (-83.4, -3.6)]  # fmt: skip
 
 
 def shape(pts):
@@ -177,9 +179,8 @@ def build(m, p):
 def platforms(f, p):
     for pts, inner in ((WEST, -1), (EAST, 1)):
         poly = Polygon(pts).buffer(0)
-        track = Polygon([(s, v) for s, v in pts]).buffer(-0.62, join_style="mitre")
-        out = box(-90, -30, 120, -14.6) if inner < 0 else box(-90, -2.4, 120, 10)
-        paved = track.union(poly.intersection(out))
+        line = [(s, v + 0.62 * inner) for s, v in run(inner, -90, 120)]  # yellow on one side only
+        paved = poly.intersection(Polygon([*line, (120, 25 * inner - 5), (-90, 25 * inner - 5)]))
         for s0 in range(-90, 120, 15):  # a square of the map takes what lies in it
             cut = box(s0, -30, s0 + 15, 20)
             f.sheet(PAVED, paved.intersection(cut), lambda s, v: FLOOR)
@@ -192,15 +193,10 @@ def platforms(f, p):
             za, zb = (p.z(*f.xy(*q)) - 0.6 for q in (a, b))
             f.face(TRIM, (*a, min(za, FLOOR - 0.9)), (*b, min(zb, FLOOR - 0.9)), (*b, FLOOR),
                    (*a, FLOOR))  # fmt: skip
-    z = lambda s, v: FLOOR  # noqa: E731
     with f.m.inferred():
-        for a, b in (((-80, -16.4), (-56, -16.7)), ((64, -16.5), (108, -16.2)),
-                     ((-81, -3.7), (-30, -0.9)), ((44, 1.4), (100, -0.7))):  # fmt: skip
-            f.fence(a, b, z, BLACK)
-            n = round(abs(b[0] - a[0]) / 9)
-            for i in range(n):  # lamps along the fence
-                t = (i + 0.5) / n
-                lamp(f, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        for line in stationstairs.EDGES:  # lamps along the fences
+            for s, v, _ in stationstairs.along(line, 9.0):
+                lamp(f, s, v)
 
 
 def lamp(f, s, v):
