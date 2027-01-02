@@ -192,6 +192,7 @@ body:has(#sky:not([hidden])) :is(.ride-board,#ride-near,#card-near){bottom:calc(
 
 /* ---- loading, errors, toast, help ---- */
 #error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
+#load:not([hidden])~#error{top:min(50% + 92px,100% - 160px);transform:translateX(-50%)} /* under the crest, the name and the words of the loading screen */
 #error h2{font-size:16px;margin:0 0 6px}#error p{font-size:13px;margin:0 0 10px}
 #toast{position:fixed;left:50%;width:max-content;top:calc(var(--out-end,12px) + 8px);transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20}
 @media (min-width:701px) and (max-width:1100px) and (min-height:521px){#toast{top:max(calc(var(--out-end,12px) + 8px),76px)}} /* under the search */

@@ -65,7 +65,10 @@ test('signs do not lie on each other, and one without room takes none', () => {
 test('known places have a picture and plain halls none', () => {
   const of = (name, kind = 'building') => iconOf({ name, kind });
   assert.equal(of('Sprague Library'), 'book'); assert.equal(of('Bloomfield', 'station'), 'train'); assert.equal(of('Red Hawk Diner'), 'food');
-  assert.equal(of('Field House'), 'ball'); assert.equal(of('Bloomfield Presbyterian Church'), null, 'the town is no field'); assert.equal(of('Bloomfield College Gymnasium'), 'ball');
+  assert.equal(of('Field House'), 'ball'); assert.equal(of('Bloomfield Presbyterian Church'), 'church', 'the town is no field'); assert.equal(of('Bloomfield College Gymnasium'), 'ball');
+  assert.equal(of('Central School'), 'school'); assert.equal(of('Feliciano School of Business'), null); assert.equal(of('Surgent Park'), null);
+  assert.equal(iconOf({ name: 'The Glen', kind: 'landmark', tags: { alt_name: 'park' } }), 'park'); assert.equal(iconOf({ name: 'Surgent Park', kind: 'landmark', tags: { leisure: 'park' } }), 'park');
+  assert.equal(of('Franklin Street Residence Hall'), null, 'no picture for a home'); assert.equal(of('Residence Hall'), null);
   assert.equal(of('Blanton Hall'), null); assert.equal(of('Police station'), null, 'no train stops there');
 });
 

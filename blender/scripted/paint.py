@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import gaps  # noqa: E402
 import geom  # noqa: E402
 import layout  # noqa: E402
 
@@ -209,11 +210,15 @@ def main():
         sys.exit("refusing to write textures inside the repository")
     out = data / "authored"
     out.mkdir(parents=True, exist_ok=True)
+    every = {d.name: layout.load(d) for d in layout.areas()}
     n = 0
     for plan_dir in layout.areas(args):
         for old in out.glob(f"authored_{plan_dir.name}_*.png"):
             old.unlink()
-        lay = layout.load(plan_dir)
+        lay = every[plan_dir.name]
+        if lay["footprint"]:
+            others = [m for k, o in every.items() if k != plan_dir.name for m in o["markings"]]
+            lay["markings"] = gaps.lines_meet(lay["markings"], lay["footprint"], others)
         for s in lay["surfaces"]:
             for sh in s["sheets"] or []:
                 sheet = Sheet(sh, s["kind"])

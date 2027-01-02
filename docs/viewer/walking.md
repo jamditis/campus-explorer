@@ -12,6 +12,8 @@ That guess is often wrong: far from the view the collision is not built and the 
 - **Shape and turn.** The map is round. What the view looks at is at its top, and the visitor stands at 64 % of its height, so more of it shows what lies ahead. The N on the rim marks north. With reduced motion north stays up, the visitor is in the middle and the arrow turns: a map that turns moves the whole circle.
 - **Scale.** 200 m across on foot. In the air it grows with the height, from 260 m to at most 900 m (`SPAN`). A smaller map shows less ground at the same scale (`px` a metre), so names and streets keep their size on a phone. Houses, walks and service roads go when the map shows more ground.
 - **Signs.** The nearest station stands at the rim, in its own direction and with its distance, when it lies outside. A walker's street is named at the foot, and a building within 8 m on the building itself, when the name has room (`hallAt`, `streetAt`).
+- **Buildings and pictures.** One rule for both places: a building with a name in the place's list or of a public kind on record (`PUBLIC` in `tools/places/build_map.py`: university, school, church, library, town hall, fire station and the like) is dark, and every other one is pale. A place has a picture by its kind and its public name (`iconOf` in `viewer/map-math.js`): station, library, church, school, park, stage, sports, food. Houses, flats and halls of residence have none.
+- **Warm patch** (`viewer/card-patch.js`, `patch-math.js`). Within 40 m of an outdoor card that the visitor has not found, a warm patch of 18 m radius lies on the map and stays until the walker is 50 m away. Its middle is 3 to 8 m off the card, by a number made from the card's place, so it is the same for each visitor and each visit. It breathes three times and then stands still. It lies under the route, the pictures and the names. Where the map is off it rises for the patch and goes again with it, and the visitor's own setting stays as it was. With reduced motion the patch stands still and the map comes without a movement.
 - **Colours.** `COLOURS` in `viewer/map-math.js` has a set for the day and one for the night (sun more than 3 degrees down). `tests/map-math.test.mjs` holds the arrow, the buildings and the streets at 3 to 1 against the ground, and names at 4.5 to 1.
 - **Clicks and keys.** A click moves the view to the ground drawn there. The arrow keys move it 20 m up, down, left or right on the map as it is turned.
 
@@ -58,6 +60,17 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the pag
   opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s they wobble for 1.15 s; they stumble through a landing.
   After 15 to 20 s of standing they look the wrong way and scratch their belly for 3.4 s, and nothing is drawn between; never with reduced motion
   or a hidden page. All of it is their look: the walker's place, speed and control stay the same as for the others.
+- **The glide** (`viewer/wings-math.js`, `spread` and `fold` in `player.js`): in third person, a second press of jump in the air opens the wings with one beat, and the walker
+  sinks slowly and keeps the speed of the run. Another press, a wall, the end of the model or the ground ends it. The numbers are for feel, near those of a hawk in a wind
+  tunnel (the source is in the file):
+  - *Speed:* a hawk goes 6 m/s, or 10 m/s with the run held, and 6 m ahead for each metre down. It gains 0.12 m/s for each metre that it has lost, up to 3 m/s. From a jump on flat
+    ground a glide is about 10 m long. There is one beat for each time off the ground, so no one climbs by pressing again and again.
+  - *Turns:* a push to a side turns it by up to 1.3 rad/s, and the view comes round behind it, unless the visitor turned the view less than a second ago. A push back brakes.
+  - *Walls:* the walker stays as slim as on foot. Where there is room, it moves off what the open wings would touch (`aside`).
+  - *Pose:* `glide` lies flat; `flare` stands up against the air from 1.3 m over the ground (`tools/walker/glide.py`). The body leans into a curve round its middle.
+  - *Camera:* 5.2 m back. With reduced motion, the camera keeps its distance and does not turn by itself.
+  - *Screech* holds their breath, and with it their screech: belly and cheeks fill, the mouth is shut, the eye is wide (`breathe` in `screech.js`). They float at 3 to 4.5 m/s and sway from side to side.
+    On the ground the air and the screech come out together (the sound only with sound on). With reduced motion they are round at once, and do not sway.
 - **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
   The character does not breathe while it stands, for nothing is drawn while nothing moves.
 - **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.

@@ -14,6 +14,7 @@ The mark **In flight (#n, owner)** names open work that is not on `main` yet. Th
 | [tour.md](areas/tour.md) | Tour |
 | [films.md](areas/films.md) | Film, trailer, the other films |
 | [menu.md](areas/menu.md) | Menu, controls, small map, what comes out on the view |
+| [ground.md](areas/ground.md) | Walks, curbs and their joints |
 | [places.md](areas/places.md) | Labels and places, finds |
 | [rooms.md](areas/rooms.md) | Interiors and the glass rule, small rooms, cards |
 | [weather.md](areas/weather.md) | Time, sun and panels, the bar for sun and weather, weather |

@@ -19,7 +19,7 @@ at for reference and not in this repository).
   haze; the sky that lights the shade is as it was. It fades out as the sun goes from 24 to 7 degrees (`broadDay`), so
   golden hour, dusk and night are as they were.
 - **Surfaces** (`MEASURED` and `CLAY_ROOF_TONE`, `viewer/tone.js`; `COLOUR`, `blender/scripted/ground.py`). One clay for the red
-  roofs, a warm sand grey for the walks, red-brown mulch, and the brick of the plazas, of Calcia Hall, Freeman Hall and
+  roofs, a warm sand grey for the walks, dark grey-brown mulch, and the brick of the plazas, of Calcia Hall, Freeman Hall and
   Sprague Library.
 - **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to

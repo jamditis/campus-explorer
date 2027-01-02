@@ -85,7 +85,7 @@ const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
-  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], land: FOG_Y,
+  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], land: FOG_Y, modelDate: null,
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
@@ -701,7 +701,7 @@ let roomList = null;
 app.bringSmallRooms = () => (roomList ??= bring(async n => [await (n ? import(`./viewer/smallrooms.js?${n}`) : import('./viewer/smallrooms.js')), await fetchJson('./viewer/smallrooms.json')]).then(([m, list]) => { app.smallRooms = m.createSmallRooms(app, list); app.invalidate(); }).catch(e => console.warn(e)));
 const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
 // cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; app.invalidate(); }).catch(e => console.warn(e))); });
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; app.invalidate(); return bring(n => (n ? import(`./viewer/card-patch.js?${n}`) : import('./viewer/card-patch.js'))); }).then(m => m.createCardPatch(app)).catch(e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null, townFails = 0;
 const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));

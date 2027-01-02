@@ -11,7 +11,7 @@ import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
-import { bring, fetchBytes, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
+import { bring, fetchBytes, fetchEither, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
@@ -439,7 +439,7 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   async function loadTown(file, my) {
     try {
-      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
+      const g = await loader.parseAsync(await fetchEither(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
       if (my !== token) return;
       for (const part of [...g.scene.children]) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
@@ -1081,6 +1081,8 @@ export function createWorld(app, prepare, release = () => {}) {
     addGuest(root) { collect(root); },
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
+    /** The shapes and pictures of a guest's `root` go to the graphics chip in steps, before it joins the scene. */
+    sendGuest: (root, wanted) => upload.send(root, texturesOf(root), wanted),
     /** Counts up each time that something to walk into or to stand on came or went. */
     get changes() { return changes; },
     clearGuest() {
