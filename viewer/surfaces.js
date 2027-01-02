@@ -32,6 +32,7 @@ const ROWS = {
 
   concrete: { picture: 'concrete', size: 2.5, k: 0.7, first: true, relief: 0.7, warm: [1.05, 1.0, 0.92, 0.55], rough: 0.85, spec: 0.6, env: 0.28, weather: [0.52, 0.27, 0.704, 0.45] },
   squares: { of: 'concrete', wear: { recipe: 'squares', tone: 0.22 } }, // a walk whose points say where its joints are (walk-math.js)
+  aggregate: { of: 'concrete', picture: 'gravel', size: 0.8, k: 0.6, first: false }, // concrete whose stones show, 5 to 15 mm: the gravel picture, half as large
   kerb: { of: 'concrete', wear: { recipe: 'side', dirt: 0.35 } },
 
   pavers: { picture: 'pavers', drawn: true, k: 0.85, relief: 1, warm: [1.04, 1.0, 0.94, 0.55], rough: 0.85, spec: 0.6, env: 0.28, weather: [0.55, 0.24, 0.680, 0.45] },
@@ -83,7 +84,7 @@ const NAMES = [
   ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
   ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p|^fn_lot_/, 'lot'], ['asphalt', /^(?!.*roof)/i, 'road'],
   ...['plaster', 'concrete', 'metal', 'ribbed', 'shingle'].map(category => [category, /^roof_/, `${category}_roof`]),
-  ['concrete', /walk_squares/i, 'squares'], ['concrete', /^kerb/, 'kerb'],
+  ['concrete', /walk_squares/i, 'squares'], ['concrete', /aggregate/i, 'aggregate'], ['concrete', /^kerb/, 'kerb'],
 ];
 
 /**
