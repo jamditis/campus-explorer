@@ -111,7 +111,7 @@ export function createBloomfield(app, { away }) {
     return load;
   }
 
-  // The visitor sees a train go, so they get off at a station: Bloomfield's, or on the way back the campus station or the stop they chose. Only who
+  // The visitor sees a train go, so they get off at a station: Bloomfield's, or on the way back Montclair Heights or the stop they chose. Only who
   // asked for a place (`stand`) is put there, and sees no station on the way.
   /** From the campus to the town. `shots`: the scenes of the station where the train leaves (ride-scenes.js); `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
   async function go({ at: begin = null, stand = null, shots = stand ? [] : SCENES.msu } = {}) {
@@ -156,7 +156,7 @@ export function createBloomfield(app, { away }) {
   /** Back to the campus: to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
   async function leave(stop, stand = null, at = null) {
     if (busy || app.away !== 'bloomfield') return;
-    if (!stand) stop ??= STOPS.msu;
+    if (!stand) stop ??= STOPS.heights;
     busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
     const stay = () => { halt = null; resume?.(); more?.(); app.world.stow(); return restore(from); }; // the walker may stand where a square is still to come: the squares go on first
     let rush = false; halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
