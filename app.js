@@ -303,10 +303,11 @@ app.placePose = (place, from = 'heading') => {
   const position = target.clone().addScaledVector(_v.normalize(), -dist * 0.8); position.y += dist * 0.6;
   return { position, target };
 };
-/** A room (viewer/rooms.json): glide to eye height on its floor, then stand there in walk mode. */
+/** A room (viewer/rooms.json): glide to eye height on its floor, then stand there in walk mode, looking into the room. */
 async function goToRoom(room, opts) {
   const at = new THREE.Vector3(room.x, room.y, room.z), eye = at.clone().setY(room.y + 1.65);
-  camera.getWorldDirection(_v); _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1); _v.normalize();
+  if (room.face) _v.set(room.face[0] - room.x, 0, room.face[1] - room.z); else camera.getWorldDirection(_v);
+  _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1); _v.normalize();
   app.world.prioritize(room.x, room.z); app.emit('place', { place: room });
   // the target sits a little low: orbit controls do not look up
   const ok = await app.flyTo({ position: eye, target: eye.clone().addScaledVector(_v, 4).setY(eye.y - 0.3) }, opts);
