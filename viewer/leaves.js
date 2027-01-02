@@ -172,6 +172,7 @@ void RE_IndirectSpecular_Leaf(const in vec3 radiance, const in vec3 irradiance, 
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf
+#define LAMP_FACE geometryNormal
 #undef RE_IndirectDiffuse
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Leaf
 #undef RE_IndirectSpecular
