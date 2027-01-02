@@ -46,7 +46,7 @@ One module at a time drives the view: `app.view.owner` (`viewer/view-owner.js`, 
 ```mermaid
 stateDiagram-v2
   [*] --> user
-  user --> tour: G / button (take)
+  user --> tour: G / button / ?tour (take)
   user --> film: N / button / idle 30 s (take)
   user --> follow: My location in the menu (take)
   tour --> film: take (the tour stops)
@@ -62,7 +62,7 @@ Every owner can take the view from every other; the diagram shows a few of the p
 
 | Owner | Takes the view | Ends by itself (release) | Ended by `take` |
 |---|---|---|---|
-| Tour (`viewer/tour.js`) | `start` (`:105`), then orbit | Esc or a movement key (`:152`); input on the view (`app.view.input`); an interrupted flight; after the last stop, at the overview (`finish`, `:124`) | stops where it is (`:166`) |
+| Tour (`viewer/tour.js`) | `start`, then orbit | Esc or a movement key (`onKey`); input on the view (`app.view.input`); an interrupted flight; a change of place (`away`); after the last stop, at the overview of the same place (`finish`) | stops where it is |
 | Film (`viewer/cinema.js`) | `start`, before it waits for a walker to land | any pointer press, wheel, touch or key but N; a pointer move past 12 px after 2 s; a gamepad (`onFrame`); N or the button; a hidden tab; the end of a programme past the 20 minute limit (`run`). It gives back the pose, mode, lens, time, weather and trains | input: gives back all of it; another owner, a move or a mode switch: all but the pose and mode, the view stays with the new owner (`keepView`) |
 | Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`); a movement key, the touch stick or a gamepad's stick (`player:walks`) | stops following; the user dragging to look leaves it running (`:159`) |
 

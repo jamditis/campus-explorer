@@ -20,7 +20,7 @@ const store = new Map(); Object.defineProperty(globalThis, 'localStorage', { val
 const { createCinema } = await import('../viewer/cinema.js');
 
 const FOV = { orbit: 50, fly: 60, walk: 68 }, NEAR = { orbit: 0.5, fly: 0.3, walk: 0.1 }, square = [[0, 0], [60, 0], [60, 60], [0, 60]];
-const RUNS = [{ dir: 'west', through: true, stops: [{ name: 'msu', from: 18 * 3600 }] }];
+const RUNS = [{ dir: 'west', through: true, time: 18 * 3600, stops: [{ name: 'msu', from: 18 * 3600 }] }];
 /** A campus: flat ground at 130 m, one building without a view inside it, everything loaded. `mode`, `date`: the user's own. */
 function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], profile = 'full', open = false, live = false, draw = 1 } = {}) {
   now = 0; timers = []; page = new Map(); body.names.clear(); reseed(draw);
@@ -32,7 +32,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
     rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
     weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
       set(name, { by }) { this.name = this.ground = name; this.by = by; }, keep() { const { name, by, ground } = this; return () => Object.assign(this, { name, by, ground }); } },
-    trains: { plan: RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
+    trains: { weekday: () => RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
     on(k, f) { (on.get(k) ?? on.set(k, new Set()).get(k)).add(f); }, off(k, f) { on.get(k)?.delete(f); }, emit(k, d) { for (const f of [...on.get(k) ?? []]) f(d); }, invalidate() {}, refreshView() {}, treesNear: () => [],
     focus: () => ({ x: 10, z: 20 }), setTime(d, { preset = false, live = false } = {}) { a.time = { date: d, preset, live }; }, resetTime() { a.setTime(new Date('2026-10-05T19:00:00Z'), { preset: true }); },
     putTime(t) { if (t.live) a.setTime(new Date('2026-12-23T17:00:00Z'), { live: true }); else if (t.preset) a.resetTime(); else a.setTime(t.date); },
@@ -187,4 +187,24 @@ test('a phone plays the same film: the whole campus, its weather and its trains,
   for (let i = 0; i < 3000; i++, await a.step()) if (a.cinema.phase === 'playing') { seen.add(a.weather.name); train ||= a.trains.at !== null; }
   assert.ok(seen.has('rain') && train, [...seen].join()); assert.equal(a.world.seen.at(-1).only, true);
   a.cinema.stop(); assert.equal(a.trains.at, null);
+});
+
+test('a film that was stopped while the shots of the town still came does not give them to the next one', async () => {
+  const a = campus(), { BLOOMFIELD } = await import('../viewer/film-bloomfield.js');
+  a.away = 'bloomfield'; a.cinema.start(); a.cinema.stop(); a.away = null; a.cinema.start({ programme: 'evening' });
+  const programmes = new Set(), names = () => a.cinema.rows.map(r => r.shot.id ?? r.shot.kind).join(); // the second one is planned long after the late answer
+  for (let i = 0; i < 9000 && programmes.size < 2; i++) { if (i < 20) await new Promise(setImmediate); await a.step(); if (a.cinema.phase === 'playing') programmes.add(names()); }
+  assert.equal(programmes.size, 2); for (const p of programmes) assert.ok(!p.split(',').some(id => id in BLOOMFIELD.shots), p);
+  a.cinema.stop();
+});
+
+test('in Bloomfield the film starts from the menu or a link and plays the town', async () => {
+  const a = campus(); a.away = 'bloomfield'; const before = a.seen(), { BLOOMFIELD } = await import('../viewer/film-bloomfield.js');
+  for (const from of [undefined, { programme: 'evening' }]) {
+    a.cinema.start(from); for (let i = 0; i < 400 && a.cinema.phase !== 'playing'; i++) { await new Promise(setImmediate); await a.step(); }
+    assert.equal(a.cinema.phase, 'playing');
+    assert.ok(a.cinema.rows.length > 5 && a.cinema.rows.every(r => !r.shot.id || r.shot.id in BLOOMFIELD.shots), 'its shots are those of the town');
+    a.cinema.stop(); assert.deepEqual(a.seen(), before);
+  }
+  const other = campus(); other.away = 'elsewhere'; other.cinema.start({ programme: 'evening' }); await other.micro(); assert.equal(other.cinema.phase, 'off', 'a place without shots of its own has no film');
 });
