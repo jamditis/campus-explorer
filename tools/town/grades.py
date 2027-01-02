@@ -23,9 +23,10 @@ ACROSS = (-8.5, -4.0, 0.0, 4.0, 8.5)  # a section's places: walks, the lanes' ou
 REACH = 1.6  # metres round a place whose points count
 STIFF = 15.0  # how much more a bend of the grade weighs than a miss of the scan: bends over 10 m
 MISS = 0.2  # metres: a place of the scan that is further off counts little
-LEAN = 0.06  # the steepest a street or its walk lies across; what is more is a bank or a wall
+LEAN = 0.05  # the steepest a street or its walk lies across; what is more is a bank or a wall
 WIDE, FADE = 12.0, 5.0  # metres: of a street's line paving is the street's; past it the net's again
 CELL = 2.5  # metres of the net that carries the difference
+BY = 1.5 * CELL  # metres past the paving that go with it, so that its edge has nothing of the net's
 TILE = 40.0  # metres: small pieces of paving are found quickly
 
 
@@ -66,12 +67,13 @@ def measure(line, level):
     mid = smooth(mid)
     if mid is None:
         return None
-    out = np.zeros((n, 5))
-    for k, v in enumerate(ACROSS):
-        lean = got[:, k] - mid
-        lean[abs(lean) > LEAN * abs(v) + 0.08] = np.nan
+    out = np.repeat(mid[:, None], 5, axis=1)
+    for k, by in ((1, 2), (3, 2), (0, 1), (4, 3)):  # each from its neighbor on the middle's side
+        most = LEAN * abs(ACROSS[k] - ACROSS[by])
+        lean = got[:, k] - out[:, by]
+        lean[abs(lean) > most + 0.05] = np.nan
         lean = smooth(lean)
-        out[:, k] = mid + (0 if lean is None else np.clip(lean, -LEAN * abs(v), LEAN * abs(v)))
+        out[:, k] = out[:, by] + (0 if lean is None else np.clip(lean, -most, most))
     return [[*(round(float(c), 1) for c in at[k][0]), *(round(float(z), 2) for z in out[k])]
             for k in range(n)]  # fmt: skip
 
@@ -89,6 +91,7 @@ class Grades:
         far = np.full((ny, nx), np.inf)
         reach = WIDE + FADE
         for row in rows:
+            row = [(x, y, *np.polyfit(ACROSS, z, 2)) for x, y, *z in row]  # no crease along it
             for a, b in zip(row, row[1:], strict=False):
                 lo = [max(0, math.floor((min(a[k], b[k]) - reach - o) / CELL))
                       for k, o in enumerate((x0, y0))]  # fmt: skip
@@ -103,7 +106,8 @@ class Grades:
                 t = np.clip((px * ux + py * uy) / long**2, 0, 1)
                 v = (py * ux - px * uy) / long
                 d = np.hypot(px - t * ux, py - t * uy)
-                za, zb = np.interp(v, ACROSS, a[2:]), np.interp(v, ACROSS, b[2:])
+                v = np.clip(v, ACROSS[0], ACROSS[-1])
+                za, zb = np.polyval(a[2:], v), np.polyval(b[2:], v)
                 w = np.maximum(1 - d / reach, 0) ** 3  # the nearest street says the most
                 top[cut] += w * (za + (zb - za) * t)
                 all_[cut] += w
@@ -114,10 +118,10 @@ class Grades:
         tiles = [shapely.clip_by_rect(paved, x, y, x + TILE, y + TILE)
                  for x in np.arange(x0, x1, TILE) for y in np.arange(y0, y1, TILE)]  # fmt: skip
         spots, parts = shapely.points(gx[near], gy[near]), shapely.STRtree(shapely.get_parts(tiles))
-        who, which = parts.query_nearest(spots, max_distance=FADE, all_matches=False)
+        who, which = parts.query_nearest(spots, max_distance=BY + FADE, all_matches=False)
         away = np.full(len(spots), np.inf)
         away[who] = shapely.distance(spots[who], parts.geometries[which])
-        on = np.clip(1 - np.maximum(away, far[near] - WIDE) / FADE, 0, 1)
+        on = np.clip(1 - np.maximum(away - BY, far[near] - WIDE) / FADE, 0, 1)
         z = np.array([net(x, y) for x, y in zip(gx[near], gy[near], strict=True)])
         self.off[near] = on * on * (3 - 2 * on) * (top[near] / all_[near] - z)
 
