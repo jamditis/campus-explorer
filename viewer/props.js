@@ -137,8 +137,8 @@ export function createProps(app) {
 
   /** A square before it is dressed: its walls for the walker and its lamps' glass go into it. */
   function dress(root) {
-    if (kinds) heads.set(root, headsIn(root)); else without.add(root);
-    const list = root.userData.propList; if (!list || !kinds) return;
+    heads.set(root, headsIn(root)); // also without the kit
+    const list = root.userData.propList; if (!list) return; if (!kinds) { without.add(root); return; }
     const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
     for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];
     const add = (position, index, material, name) => {
@@ -155,7 +155,7 @@ export function createProps(app) {
   /** For a square that was dressed before the kit was there: a root with its props alone, to dress and to add beside it. Null: it lacks none. */
   function missed(root) {
     if (!kinds || !without.delete(root)) return null;
-    heads.set(root, headsIn(root)); return Object.assign(new THREE.Group(), { name: `${root.name}_props`, userData: { propList: root.userData.propList } });
+    return Object.assign(new THREE.Group(), { name: `${root.name}_props`, userData: { propList: root.userData.propList } });
   }
   /** The props of the squares that are shown; null: the campus is, which has none of these. */
   function visit(roots) {

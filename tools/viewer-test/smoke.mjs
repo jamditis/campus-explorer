@@ -117,7 +117,7 @@ try {
     for (const id of ['do-names', 'do-map', 'do-measure', 'do-tour', 'do-film']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
     assert.deepEqual(await app(() => [...document.querySelectorAll('#menu-place [aria-pressed=true]')].map(b => b.id)), ['do-montclair'], 'the place one is in');
     // the overlay ignores pointer events; what comes out in it (viewer/out.js) still takes a click, and goes when its tool is off
-    await press(page, 'measure'); await comes(page, 30, 'the bar of the measure tool did not come out', taps, '.msr-done');
+    await press(page, 'measure'); await comes(page, 30, 'the bar of the measure tool did not come out', shows, '.msr-done');
     await page.click('.msr-done'); await comes(page, 30, 'the bar of the measure tool did not go', hides, '.msr-bar');
   });
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
@@ -598,9 +598,10 @@ try {
       await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'menu-go' : 'top').contains(document.getElementById('search')), width);
       if (!await page.isVisible('#menu:not([hidden])')) { await comes(page, 120, `the button of the menu takes no click at ${width} px`, taps, '#menu-call'); }
       await comes(page, 120, `the menu did not open at ${width} px`, shows, '#menu:not([hidden]) #do-weather');
+      // offsetHeight: while the card slides in, the rectangle of a 44 px button measures 43.99998
       const faults = () => app(() => {
         const edge = document.getElementById('menu').getBoundingClientRect().right + 0.5;
-        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.id !== 'do-info' && b.getBoundingClientRect().height < 44)).map(b => b.id || b.textContent);
+        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.id !== 'do-info' && b.offsetHeight < 44)).map(b => b.id || b.textContent);
       });
       for (const id of [null, 'way', 'trains', 'settings']) {
         if (id) await page.click(`#do-${id}`);

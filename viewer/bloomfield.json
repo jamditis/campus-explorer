@@ -2440,8 +2440,8 @@
  },
  "far": {
   "file": "bloomfield_far.glb",
-  "bytes": 1795308,
-  "sha256": "fa857ea888e4127799015307c2064751837db27e53658cf9fe3d8b793c7bbc8a"
+  "bytes": 1536772,
+  "sha256": "ca735f7126ce32056e73a63577a8ac37613c59c51f85a02e73f9d639dc80c5c0"
  },
  "squares": [
   {

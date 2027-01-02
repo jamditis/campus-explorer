@@ -225,6 +225,14 @@ test('what lights up at night keeps a name that does: lit decks, lamp globes, wi
   assert.equal(lookOf({ name: 'SW_glass_window', cat: 'glass', blend: true, object: 'SW_lamp_post_12' }).kind, 'other', 'a lamp post has no window');
 });
 
+test('a roof keeps its kind and its tone on every level, and says that it holds its snow', () => {
+  for (const [name, cat] of [['SW_concrete_bond_flat_roof', 'concrete'], ['HouseProxy_Roof_Asphalt_20261014ad', 'asphalt'], ['SW_rubber_service_roof', '']]) {
+    const { roof, ...look } = lookOf({ name, cat }); assert.equal(roof, true, name);
+    assert.deepEqual(look, lookOf({ name: name.replace(/roof/i, 'ledge'), cat }), name);
+  }
+  for (const [name, cat] of [['clove_red_roof', 'metal'], ['SW_concrete_walk', 'concrete'], [KINDS.other.name, '']]) assert.ok(!lookOf({ name, cat }).roof, name);
+});
+
 test('what no level shows: parked trains, trunks that only stop the walker, stains', () => {
   for (const name of ['NJT_multilevel_side', 'Bark_tree']) assert.equal(lookOf({ name, cat: 'metal' }), null, name);
 });

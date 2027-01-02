@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
+import { ROAD_ASPHALT, asphaltTone, sheetGain } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
 import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
@@ -85,7 +85,8 @@ test('a street on the far land has the tone of the modelled roads, so a road tha
   const sheet = numbers(read('paint.py'), /"asphalt": \(([^)]*)\)/).map(v => ((v / 255 + 0.055) / 1.055) ** 2.4);
   const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   assert.deepEqual(STREET.tone, asphaltTone(ROAD_ASPHALT));
-  assert.ok(Math.abs(lum(STREET.tone) / lum(sheet) - 1) < 0.02, `${lum(STREET.tone)} and ${lum(sheet)}`);
+  const shown = lum(sheet) * sheetGain(lum(sheet));
+  assert.ok(Math.abs(lum(STREET.tone) / shown - 1) < 0.02, `${lum(STREET.tone)} and ${shown}`);
 });
 
 test('the far ground starts in the tone of the lawns it meets and has its own a few kilometres on, without a step', () => {
@@ -110,4 +111,13 @@ test('after dark built-up land glows, woods little, water and the campus\'s surr
   // round the campus the street map says where the lamps are: the street and a strip beside it
   assert.equal(streetGlow(2, 1900), 1); assert.equal(streetGlow(-4, 1900), 0); assert.ok(streetGlow(-1, 1900) > 0.4 && streetGlow(-1, 1900) < 0.9);
   assert.equal(streetGlow(2, 500), 0, 'the campus has its own lamps');
+});
+
+test('the land round a town that is modelled reads the land cover map, and no other lawn does', () => {
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  assert.match(look, /suburb = land && \/far_lawn\/\.test\(m\.name\)/);
+  assert.match(look, /far \|\| suburb \? Promise\.allSettled/, 'it loads the map');
+  assert.match(look, /suburb \? '_canopyS' : '_canopyT'/, 'a program of its own');
+  const { bounds: { min, max } } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url))), [x0, z0, x1, z1] = FARCOVER.box, reach = 1800;
+  assert.ok(min[0] - reach > x0 && min[2] - reach > z0 && max[0] + reach < x1 && max[2] + reach < z1, 'the map covers all of it');
 });

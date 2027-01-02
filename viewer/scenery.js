@@ -11,7 +11,7 @@ import { dayOf, seasonAt } from './season-math.js';
 import { TENDER, frosted } from './winter-props.js';
 import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
-import { houseCells } from './house-math.js';
+import { layWindows } from './house-windows.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
 import { bring, bringOr, fetchBytes } from './fetching.js';
 
@@ -52,10 +52,7 @@ export function createScenery(app) {
   function flatNormals(root) {
     root.updateWorldMatrix(true, true); root.traverse(o => {
       if (!o.isMesh || o.geometry.attributes.normal) return;
-      const g = o.geometry.toNonIndexed(), p = g.attributes.position, at = new THREE.Vector3(), P = new Float32Array(p.count * 3); g.computeVertexNormals();
-      for (let i = 0; i < p.count; i++) at.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(P, i * 3); // the file's numbers are packed
-      g.setAttribute('pane', new THREE.BufferAttribute(houseCells(P), 2)); o.material.userData.panes = true;
-      o.geometry.dispose(); o.geometry = g;
+      layWindows(o);
       o.material.flatShading = false; // the loader sets it for geometry without normals
     });
   }
