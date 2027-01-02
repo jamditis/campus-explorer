@@ -8612,16 +8612,72 @@
     },
     {
      "kind": "ceiling",
-     "at": [4.324, 13.768],
+     "at": [3.546, 13.957],
      "face": 76.34,
-     "width": 4.5,
+     "width": 6.1,
      "depth": 9.8,
      "height": 3.0,
      "bond": true,
-     "lines": [2, 6],
-     "sprinklers": [[4, 3], [4, 11]],
-     "speakers": [[4, 7.5]],
+     "lines": [3, 7],
+     "sprinklers": [[5, 3], [5, 11]],
+     "speakers": [[5, 7.5]],
      "unverified": "Joe's photographs of the lounge (30 Nov. 2026): staggered tiles and two lines of light; the sizes by eye, the round parts are a guess"
+    },
+    {
+     "kind": "lounge_sofa",
+     "at": [0.229, 9.412],
+     "face": 76.34,
+     "arm": "left",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "shell_chair",
+     "at": [0.644, 10.906],
+     "face": 88.34,
+     "colour": "#a6a8ab",
+     "shell": "#a6a8ab",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "pedestal_table",
+     "at": [1.015, 11.588],
+     "face": 76.34,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "shell_chair",
+     "at": [1.387, 12.27],
+     "face": 242.34,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "lounge_sofa",
+     "at": [1.341, 13.773],
+     "face": 76.34,
+     "arm": "left",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "pedestal_table",
+     "at": [1.784, 14.54],
+     "width": 0.6,
+     "face": 76.34,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "lounge_sofa",
+     "at": [1.754, 15.473],
+     "face": 256.34,
+     "arm": "right",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "display",
+     "at": [7.001, 15.382],
+     "face": 166.34,
+     "width": 1.25,
+     "height": 1.45,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
     },
     {
      "kind": "ceiling",
