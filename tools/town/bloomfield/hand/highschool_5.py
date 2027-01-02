@@ -360,8 +360,9 @@ def written(m, ring, i, j, mid, text, high, z, mat, **font):
         s += own + gap
         if letter != " ":
             w = wall(m, a, b)
-            letters.write(w, letter, high, w.len / 2, z, mat, 0.16, **font)
-            letters.write(w, letter, high, w.len / 2 + 0.03, z - 0.03, "shade", 0.1, **font)
+            letters.write(w, letter, high, w.len / 2, z, mat, 0.16, free=True, **font)
+            letters.write(w, letter, high, w.len / 2 + 0.03, z - 0.03, "shade", 0.1,
+                          free=True, **font)  # fmt: skip
 
 
 def pane(w, s0, s1, z0, z1, every=1.25, floors=()):

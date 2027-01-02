@@ -1,6 +1,6 @@
 // The room round the walker and the entrance doors. A few rays to its walls and ceiling give the size of the room; sound.js
-// takes from `room()` how much the walls dull what is outside. The walker's own steps make no sound; Screech calls when he
-// jumps. Loaded by sound.js with the first start.
+// takes from `room()` how much the walls dull what is outside. The walker's own steps make no sound; Screech calls when they
+// jump. Loaded by sound.js with the first start.
 import { muffled, roomSize } from './sound-math.js';
 import { LEVELS, clipGain, fromAfar } from './sound-levels.js';
 import { volumeAt } from './rooms-math.js';
@@ -53,7 +53,7 @@ export function createSoundWalk(app, bus) {
     if (!bus.playing || calling || app.walker !== 'screech' || app.state.mode !== 'walk' || app.state.view !== 'third') return;
     calling = true; const asked = performance.now();
     call().then(({ buf, takes }) => {
-      if (!bus.playing || performance.now() - asked > LATE_MS) { calling = false; return; } // he is down again
+      if (!bus.playing || performance.now() - asked > LATE_MS) { calling = false; return; } // they are down again
       const [start, seconds] = takes[Math.floor(Math.random() * takes.length)], src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf;
       g.gain.value = clipGain(fromAfar(LEVELS.screech, app.camera.position.distanceTo(app.player.avatar.position)));
       src.connect(g).connect(bus.inside); src.start(0, start, seconds); src.onended = () => { calling = false; src.disconnect(); g.disconnect(); };

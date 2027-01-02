@@ -104,7 +104,9 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   of it. The map lies round the view, a kilometre wide, two from the air (1024 texels, 512 on a phone); it is painted on the
   CPU after dark only, when the view has moved an eighth of it or lamps came in with a tile. It has one colour, so a blue phone
   keeps its glow alone, and knows no objects: light reaches round a corner, and only a walking character throws a shadow in it (see "Walking character" in [walking.md](walking.md)). What faces a lamp gets up to 2.9 times
-  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). Falling rain and snow shine in the lamps
+  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). A character also gets
+  a part of it back from the lit ground, on the side away from the lamp too, and after dark the sky draws the edge of what looks up, so that a dark
+  figure stands out where no lamp is near (as in [Team Fortress 2](https://steamcdn-a.akamaihd.net/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf), section 5.2; the strengths are UNVERIFIED, by eye). Falling rain and snow shine in the lamps
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is

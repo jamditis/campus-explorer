@@ -4,7 +4,7 @@
 # tile PR, so two PRs always collided on it (#136): the lite profile's skirt (lite/, skirt_lite.mjs) with the far
 # houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
 # round the campus cut into pieces (land_split.mjs) with lighter levels of its ground (land/, land_levels.mjs), the
-# ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
+# words of signs fitted to their boards (sign_fit.mjs), the ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), loose pieces of the old terrain taken out (loose_ground.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
 # that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), slits in the ground closed (ground_seams.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
@@ -86,6 +86,8 @@ PY
 cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
+# 2a. words on signs: the signs of sign_fit.json get their margin, and a word past its board stops the build
+node sign_fit.mjs "$S"
 
 # 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are

@@ -1,0 +1,9 @@
+{ "signs": [
+  { "name": "VISITOR PARKING, Red Hawk Deck", "tile": "sw_redhawkdeck", "mat": "SW_metal_deck_sign" },
+  { "name": "Montclair State University Ice Arena", "tile": "sw_icearena", "mat": "SW_sign_ice_arena_sign_letters" },
+  { "name": "EMERGENCY PHONE, Student Center", "tile": "sw_studentcentermbpb", "mat": "SW_metal_student_center_print_white", "at": [-3.2, 143.6, -286.1] },
+  { "name": "OIL CHANGE / BRAKES / SUSPENSION, Delta", "tile": "sw_deltastation", "mat": "SW_plastic_delta_white_print", "at": [498.2, 82.4, -932] },
+  { "name": "Montclair Heights, platform boards", "tile": "sw_heightsstation", "mat": "SW_sign_montclair_heights_white_letters" },
+  { "name": "L. Howard Fox Studio Theatre", "tile": "sw_speechbuilding", "mat": "SW_metal_speech_brown_letters" },
+  { "name": "THEATER CAFE, Cole Hall", "tile": "sw_coleexterior", "mat": "SW_metal_cole_letter", "at": [-166.4, 133.1, 88.1] }
+] }

@@ -257,7 +257,8 @@ export function createPlayer(app) {
     };
     try {
       if (!await ready()) return null;
-      const out = outside?.(); if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
+      const out = await outside?.(); if (cancelled()) return null; // it can wait for a file of its own
+      if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
       const g = world.groundAt(x, z, y === null ? null : y + 1.2) ?? (raised && y !== null ? openLand(x, z) : null);
       if (g === null) { status('Nothing to stand on there'); return false; }
       position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset(); outOfProp();
@@ -297,7 +298,6 @@ export function createPlayer(app) {
 
   return {
     position, step, teleport, settle, respawn, lookFromCamera, faceToward,
-    jump() { if (!busy) leap(); },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */

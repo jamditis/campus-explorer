@@ -13,7 +13,7 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 
 ### The graph of a town
 
-`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The viewer loads it with the first walk to a place there. The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
+`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The viewer loads it with the first walk there, for the directions and the landing rule (`viewer/landing.js`). The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
 
 - Every way ends at the town's limit (`limit` in `viewer/bloomfield.json`).
 - The model draws a strip of lawn between the curb and the walk, and the sidewalks of the map lie up to a few metres beside the drawn ones. A point of a walk that lies on lawn in `plan.json` goes to the drawn walk, up to 4 m away.
@@ -45,7 +45,7 @@ The edges of the graph meet in side steps and hard corners. `asWalked` in `route
 
 "Go to a place" works the same way in Bloomfield, on the paths of the town (`app.away` names the files: `paths-bloomfield.json`, `paths-blocked-bloomfield.json`). The picker looks through the names, shops, corners and addresses of the town alone. A trip between the two places ends the route.
 The doors of the town are guesses, so a route ends on the walk before the place, and the walker turns to face the building (`frontsOf` in `route-math.js`). A house, a shop or a corner (`foot` in `viewer/search.json`) has the walk on its side of the street. A place whose guessed doors lie at a drive or in a parking lot has the nearest walk. A path that ends at a building is left 8 m before its end. A mapped entrance is the end itself. The ribbon is laid again each time a square of the town comes in.
-"Use my location" does not work there yet, so its button is hidden.
+With "Use my location" on, the route begins at the visitor's own position and is made again when they leave it, as on the campus.
 
 ### Navigation HUD
 
