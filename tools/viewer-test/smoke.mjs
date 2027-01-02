@@ -550,8 +550,8 @@ try {
     await app(() => window.__campus.tools.tour.stop());
     // input during a landing: a lite page (the tiles near the view in memory) flies to the place farthest from its view with every
     // tile download held 5 s, so once the camera is there the landing waits for its tiles
-    // The harness uses SwiftShader: a desktop visit without an override should start lite.
-    const lite = await open(base, { width: 800, height: 500 });
+    // In software a desktop visit without an override should start lite.
+    const lite = await open(base, { width: 800, height: 500, gpu: null });
     try {
       const lp = lite.page;
       await viewReady(lp);
