@@ -746,13 +746,21 @@ class Streets:
 
     def small_signs(self):
         n, edge = 0, (getattr(self.p, "sunk", None) or [self.x.road])[0].boundary
+        poles = [r[1:3] for r in self.x.rows if r[0].startswith("utility_pole")]
         for c in self.curbs:
             known = c.street["name"] in getattr(self.look, "OWN_SIGNS", ())
             for s in along(c, 44.0, 3.0, 2.0) if not known else ():
-                q, t = c.at(s, 0.6)
-                kind = "sign_no_parking" if dice("sign", *q) < 0.6 else "sign_parking"
-                if self.beside(q) and not self.drive(c, s, 0.6):
-                    n += self.x.put(kind, *q, t + math.pi - 0.5, 0.3)
+                for k in (s, s + 3, s - 3, s + 6):  # not beside a wooden pole
+                    q, t = c.at(k, 0.6)
+                    if not 1 < k < c.len - 1 or any(math.dist(q, e) < 2.5 for e in poles):
+                        continue
+                    kind = "sign_parking" if self.lane(c, k) else "sign_no_parking"
+                    homes = c.street["kind"] == "residential" and kind == "sign_parking"
+                    if homes and dice("sign", *q) < 0.6:  # most streets of houses set no hours
+                        break
+                    if self.beside(q) and not self.drive(c, k, 0.6):
+                        n += self.x.put(kind, *q, t + math.pi - 0.5, 0.3)
+                    break
             big = c.street["kind"] in ("primary", "secondary", "tertiary")
             for s in along(c, 260.0, 40.0, 20.0) if big else ():
                 q, t = c.at(s, 0.8)
@@ -804,6 +812,18 @@ class Streets:
                     )
         return n
 
+    def lane(self, c, s):
+        """The share of the curb at `s` metres of the run `c` with cars at it; 0 where the street
+        is too narrow, or leaves room on its other side only."""
+        t = c.at(s)[1]
+        cut = LineString([c.at(s, -0.05)[0], c.at(s, -40.0)[0]]).intersection(self.x.road)
+        wide = max((g.length for g in getattr(cut, "geoms", [cut])
+                    if g.distance(Point(c.at(s)[0])) < 0.3), default=0)  # fmt: skip
+        one = wide < 9.4  # room on one side only: the south or the east one
+        if wide < (5.4 if c.street["oneway"] else 7.0) or (one and math.sin(t - 0.6) < 0):
+            return 0
+        return self.look.parking(c.street, c.at(c.len / 2)[0])
+
     def parked(self):
         """Cars at the curb. Nobody parks at a crossing, a corner, a drive or a hydrant."""
         n = 0
@@ -811,16 +831,7 @@ class Streets:
             full = self.look.parking(c.street, c.at(c.len / 2)[0])
             for s in along(c, 6.5, 9.0, 9.0) if full else ():
                 q, t = c.at(s, -1.18)
-                far = c.at(s, -40.0)[0]
-                cut = LineString([c.at(s, -0.05)[0], far]).intersection(self.x.road)
-                wide = max((g.length for g in getattr(cut, "geoms", [cut])
-                            if g.distance(Point(c.at(s)[0])) < 0.3), default=0)  # fmt: skip
-                one = wide < 9.4  # room on one side only: the south or the east one
-                if (
-                    wide < (5.4 if c.street["oneway"] else 7.0)
-                    or (one and math.sin(t - 0.6) < 0)
-                    or dice("full", *q) > full
-                ):
+                if dice("full", *q) > self.lane(c, s):
                     continue
                 if self.crossing(q, 8.5) or self.drive(c, s, 2.4) or self.front(c, s, 3.2):
                     continue

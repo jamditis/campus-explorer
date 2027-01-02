@@ -1,7 +1,7 @@
 """The names of Bloomfield's places for the viewer's labels and its search (pure): the college's
 buildings, churches, schools, libraries, the town's houses and both stations, as on
-OpenStreetMap, and Six Points, the crossing in the middle of the town. Shops and offices are left
-out: they change."""
+OpenStreetMap; the town green and The Glen; and Six Points, the crossing in the middle of the town.
+Shops and offices are left out: they change."""
 
 import math
 import re
@@ -11,6 +11,11 @@ WORDS = re.compile(r"\b(Library|Church|School|Arts Center|Gymnasium|Hall|Headqua
 SPELLED = {
     "Office of Instituional Advancement": "Office of Institutional Advancement",
     "Library": "College library",
+}
+NAMED = {  # buildings whose name stands on the map's point or grounds, not on their outline
+    "1231077357": "Bloomfield High School",
+    "1238387531": "Union Baptist Church",
+    "1238417689": "Sacred Heart Church",
 }
 
 
@@ -22,13 +27,13 @@ def area_and_middle(ring):
     return abs(twice) / 2, x / (3 * twice), y / (3 * twice)
 
 
-def places(buildings, stations, move, crossings=()):
-    """`stations` and `crossings`: name, x, y, ground. `move`: from the plan's frame to the
+def places(buildings, stations, move, crossings=(), parks=()):
+    """`stations`, `crossings` and `parks`: name, x, y, ground. `move`: from the plan's frame to the
     campus's (x, y). `floor`: the ground there, for a view that goes to a square that has not come
     yet."""
     out = []
     for b in buildings:
-        name = SPELLED.get(b.get("name"), b.get("name"))
+        name = NAMED.get(b["id"]) or SPELLED.get(b.get("name"), b.get("name"))
         if not name or not (b.get("use") in CIVIC or WORDS.search(name)):
             continue
         size, x, y = area_and_middle([tuple(q) for q in b["body"][0][0]])
@@ -36,8 +41,10 @@ def places(buildings, stations, move, crossings=()):
                     "z": round(-y - move[1], 1), "floor": b["low"],
                     "r": round(math.sqrt(size / math.pi), 1),
                     "osm": f"way/{b['id']}"})  # fmt: skip
-    for kind, rows in (("station", stations), ("intersection", crossings)):
+    for kind, rows in (("station", stations), ("intersection", crossings), ("landmark", parks)):
         for name, x, y, z in rows:
             out.append({"name": name, "kind": kind, "x": x + move[0], "z": -y - move[1],
-                        "floor": z, "r": 30})  # fmt: skip
+                        "floor": z, "r": 60 if kind == "landmark" else 30})  # fmt: skip
+            if kind == "landmark":  # found by the word too
+                out[-1]["tags"] = {"alt_name": "park"}
     return sorted(out, key=lambda p: (p["name"], p["x"]))

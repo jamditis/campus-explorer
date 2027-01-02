@@ -113,8 +113,8 @@ export function createFollow(app) {
       const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
       if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(x, z, to); moveSeq = player.moveSeq; ok = await move; }
       if (my !== gen) return;
-      // outside: facing the building (with a compass the phone's own heading turns the view)
-      if (ok && wantHeading === null && (x !== fx || z !== fz)) player.faceToward(fx, fz);
+      // outside: looking as the landing rule does, at the building or along its front (with a compass the phone's own heading turns the view)
+      if (ok && wantHeading === null && (x !== fx || z !== fz)) { const { x: lx, z: lz } = aim?.face ?? { x: fx, z: fz }; player.faceToward(lx, lz); }
       if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; }
       else if (ok === false) say('Not in the model yet');
     } finally { if (my === gen) placing = false; }

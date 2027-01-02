@@ -3,6 +3,7 @@
 //
 // picture  the picture's name: textures/<name>.webp, or with `drawn` one that viewer/aside-jobs.js draws and that has its own size
 // size     metres for each repeat of the picture
+// mix      the picture lies on level ground and never shows its repeat: each place reads it moved by its own number (viewer/mix-math.js). Blue is how long paint stays
 // k        how strongly the picture changes the model's own colour
 // first    a phone loads the file at once: a walk's first view has it (the others wait, viewer/hold.js)
 // relief   the strength of its normal map. Cut stone and painted metal are smooth and have none
@@ -23,7 +24,7 @@ import { ASPHALT } from './tone.js';
 const ROOF = { recipe: 'flatroof', dirt: 0.28, sheet: 3, narrow: 1, mends: 0.45 };
 
 const ROWS = {
-  asphalt: { picture: 'asphalt', size: 3.5, k: 0.8, relief: 0.8, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
+  asphalt: { picture: 'asphalt', size: 2.2, mix: true, k: 1, relief: 1, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
   road: { of: 'asphalt', wear: { recipe: 'ground', wide: 0.40, cracks: 0.45 } },
   lot: { of: 'road', wear: { drops: 0.25 } },
   street: { of: 'road', wear: { mends: 0.35 } }, // in a town's grid: a mended place lies along its streets

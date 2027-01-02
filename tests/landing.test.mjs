@@ -59,6 +59,7 @@ test('the map puts a walker on the floor of a hall, else before the building, lo
   const ring = [[-40, 10], [-6, 10], [-6, 30], [-40, 30]], { landing, went } = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [] }] });
   await landing.go(-20, 20); assert.deepEqual(went.pop(), [-20, 20, 0.5]); await landing.go(0, -30); assert.deepEqual(went.pop(), [0, -30, null]);
   const core = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [{ ring: [[-22, 18], [-18, 18], [-18, 22], [-22, 22]], y0: 0, y1: 8 }] }] }); await core.landing.go(-20, 20); assert.deepEqual(core.went, [[-20, 20, null]], 'a stair core: its top');
+  assert.deepEqual([core.landing.stands(-30, 0.5, 20), core.landing.stands(-20, 0.5, 20)], [true, false], 'a link to a floor of the hall, and into its core');
   await landing.go(20, 20); const [, z, y, face] = went.pop(); assert.ok(z < 9 && y === null && face[1] > z);
 });
 test('follow me keeps its side of a building while the fix moves about in the middle of it', () => {
@@ -80,5 +81,8 @@ test('shut in, and the way to look', () => {
   const flat = { ground: () => 0, wall: () => false }; assert.equal(shutIn(0, 0, 0, flat), false); assert.equal(shutIn(0, 0, 0, { ...flat, wall: () => true }), true);
   assert.equal(shutIn(0, 0, 0, { ...flat, ground: (x, z) => (Math.hypot(x, z) < 5 ? 0 : -9) }), true, 'a roof, or a wall one cannot get down from');
   const known = new Set(); let asked = 0; const pen = { ground: (x, z) => (asked++, Math.hypot(x, z) < 5 ? 0 : -9), wall: () => false }; assert.equal(shutIn(0, 0, 0, pen, { known }), true); asked = 0; assert.equal(shutIn(2, 0, 2, pen, { known }), true); assert.equal(asked, 0, 'the pen is known'); assert.equal(shutIn(30, 0, 0, flat, { known }), false);
-  assert.equal(glance(() => 12).turn, 0); const side = glance(t => (t > 0.7 ? 9 : 2)); assert.ok(side.turn > 0.7 && side.clear === 9);
+  const on = f => t => [f(t), f(t), f(t)]; assert.equal(glance(on(() => 12)).turn, 0); const side = glance(on(t => (t > 0.7 ? 9 : 2))); assert.ok(side.turn > 0.7 && side.clear === 9 && !side.front);
+  // a front 3 m away that ends after 4 m to the left: along it to the right, though past its end there is more to see; a narrow one: as little aside as will do
+  const wall = glance(on(t => (Math.tan(t) * 3 < -4 ? 40 : 3 / Math.cos(t)))); assert.ok(wall.front && wall.turn === 0.8 && wall.clear < 5, JSON.stringify(wall));
+  assert.equal(Math.abs(glance(on(t => 3 / Math.cos(t)), 3.3).turn), 0.5); assert.ok(!glance(t => [4, 4, Math.abs(t) > 0.3 ? 20 : 4]).turn, 'the edge of a house with the street beside it is no longer its front');
 });
