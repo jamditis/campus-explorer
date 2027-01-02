@@ -1,5 +1,10 @@
 // What of the far country stands outside the land of a place (horizon.js). Pure.
 
+/** The meshes of the far land in context.glb. The full file has it as one mesh of two parts, which three.js names after the shape (TS_), the light one as squares named after their node (BD_). */
+export const LAND_NAME = /^(BD|TS)_farfield_/;
+/** The names that three.js gives the far land's meshes in the glTF document `gltf` (GLTFLoader: a mesh of one part takes its node's name, the parts of a larger one the shape's), as far as the viewer finds them. */
+export const landIn = ({ nodes, meshes }) => nodes.filter(n => n.mesh !== undefined).flatMap(n => { const { name = '', primitives } = meshes[n.mesh]; return primitives.length > 1 ? primitives.map((_, i) => (i ? `${name}_${i}` : name)) : [n.name ?? name]; }).filter(n => LAND_NAME.test(n));
+
 /** Whether (x, z) lies in `box` { x0, z0, x1, z1 }, or within `reach` metres of it (the land of a place goes on that far round it, with round corners: tools/town/far.py). */
 export const within = ({ x0, z0, x1, z1, reach = 0 }, x, z) => { const a = Math.max(x0 - x, x - x1), b = Math.max(z0 - z, z - z1); return reach ? Math.hypot(Math.max(a, 0), Math.max(b, 0)) < reach : a < 0 && b < 0; };
 

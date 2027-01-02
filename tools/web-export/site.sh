@@ -210,6 +210,8 @@ node inst_filter.mjs "$S"/*.glb | tail -1
 node pos_grid.mjs "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 # 4g. no wire or rail on a grid coarser than half its thickness (lines.mjs): it would be a blade here and gone there
 node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
+# and the viewer finds the far land in both versions of the file that holds it
+node land_check.mjs "$S/context.glb" "$S/lite/context.glb"
 
 # 5. what several tiles share, the lamps, the manifest
 node share_tex.mjs "$S" | tail -1

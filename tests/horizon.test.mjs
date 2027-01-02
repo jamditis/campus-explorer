@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE, glb, campus } from './world-rig.mjs';
 import { readFileSync } from 'node:fs';
-import { netOf, outside, within } from '../viewer/horizon-math.js';
+import { landIn, netOf, outside, within } from '../viewer/horizon-math.js';
 
 const { createHorizon } = await import('../viewer/horizon.js');
 
@@ -42,11 +42,11 @@ test('of the context only the far land is taken, and it stays where it lay', () 
   const was = h.clear(); assert.equal(was.parent, null); assert.equal(h.group.children.length, 0);
 });
 
-test('the land is found in the published file, under the names that three.js gives its parts', () => {
-  const b = readFileSync(new URL('../models/main/context.glb', import.meta.url)), { nodes, meshes } = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));
-  const names = nodes.filter(n => /farfield/.test(n.name ?? '')).flatMap(n => { const { name, primitives } = meshes[n.mesh]; return primitives.length > 1 ? primitives.map((_, i) => (i ? `${name}_${i}` : name)) : [n.name]; }); // GLTFLoader: a mesh of one part takes the node's name, the parts of a larger one the shape's
-  assert.ok(names.length); const h = createHorizon(new THREE.Scene()), land = h.from(tile('context', ...names.map(n => mesh(n)), mesh('Contact wire')));
-  assert.equal(land?.children.length, names.length);
+test('the land is found in the published file and in both forms it has, under the names that three.js gives', () => {
+  const b = readFileSync(new URL('../models/main/context.glb', import.meta.url)), names = landIn(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)))); assert.ok(names.length);
+  const land = createHorizon(new THREE.Scene()).from(tile('context', ...names.map(n => mesh(n)), mesh('Contact wire'))); assert.equal(land?.children.length, names.length);
+  const one = { nodes: [{ name: 'BD_farfield_3DEP_ortho', mesh: 0 }, { name: 'Rail', mesh: 1 }, { name: 'empty' }], meshes: [{ name: 'TS_farfield_hole', primitives: [{}] }, { name: 'Rail', primitives: [{}] }] };
+  assert.deepEqual(landIn(one), ['BD_farfield_3DEP_ortho']); one.meshes[0].primitives.push({}); assert.deepEqual(landIn(one), ['TS_farfield_hole', 'TS_farfield_hole_1']);
 });
 
 test('the land of a place goes on round its box, with round corners', () => {

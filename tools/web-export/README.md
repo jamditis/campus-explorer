@@ -50,6 +50,7 @@ A new step gets one row here.
 | `tools/web-export/manifest.py`, `glb_refs.py` | `models/main/manifest.json` and the tiles' labels; the files that a tile names by URI |
 | `tools/web-export/inventory.py`, `matprobe.py`, `published_colours.mjs` | Look into the `.blend` (its objects, a tree's materials) and read the published colour of each material for the export |
 | `tools/web-export/lines.mjs`, `line_source.py` | Wires, cables and rails against the grid that their points are stored on: `check` stops the site build where the step is over half their thickness, `put` gives them their exact points from the raw export, or from a file that `line_source.py` exports from a model |
+| `tools/web-export/land_check.mjs` | Stops the site build when the viewer would not find the far land (`landIn`, `viewer/horizon-math.js`) in the full or the light version of `context.glb` |
 | `tools/web-export/check_floating.mjs`, `check_rooftile.mjs` | Export checks: no small mesh floats; no roof tile material exports grey |
 | `tools/web-export/tint_leaves.mjs`, `leaf_tint.mjs`, `meshopt-float.mjs`, `mat4.mjs` | Repair leaf card materials before optimisation; keep shared edge positions when compressing; node matrices |
 | `tools/web-export/kit_pack.mjs`, `walker_pack.mjs`, `hands_pack.mjs`, `town_pack.mjs`, `twins.mjs` | Pack the raw street kit, walkers, their hands and town squares into the files the viewer loads (`models/kit/`, `models/walkers/`, `models/bloomfield/`). In a square, a measured part and its guesses of one material become one mesh, with UNVERIFIED in its name |
