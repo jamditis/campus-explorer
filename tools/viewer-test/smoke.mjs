@@ -76,6 +76,16 @@ const filmStarts = async pg => {
   while (await comes(pg, QUIET_S, fails(`nothing more came in for ${QUIET_S} s and the view is not open`), () => window.__film.step()) !== 'open');
   if (await comes(pg, QUIET_S, fails(`no 5 pictures in ${QUIET_S} s with the view open`), () => window.__film.started()) === 'late') await fails('5 pictures drawn with the view open')();
 };
+/** The tour of the place on screen goes to its first two stops, and ends after the last over the same place (`place`: null for the campus). */
+const tourStays = async (pg, place) => {
+  await pg.evaluate(() => { const { app, tools } = window.__campus; window.__stops = []; app.on('tour', e => { if (e.place) window.__stops.push(e.place); }); tools.tour.start(); });
+  for (const n of [1, 2]) {
+    await comes(pg, 60, `the tour did not come to stop ${n}`, k => { const { app: a, controls: { target: t }, tools } = window.__campus, s = window.__stops[k - 1]; return tools.tour.running && s && a.camera.position.distanceTo(t) < 200 && Math.hypot(t.x - s.x, t.z - s.z) < 1; }, n);
+    await pg.evaluate(() => window.__campus.tools.tour.next());
+  }
+  const end = await pg.evaluate(() => { const { app: a, tools } = window.__campus; while (tools.tour.running) tools.tour.next(); return { away: a.away ?? null, owner: a.view.owner, travelling: !!a.travelling, names: new Set(window.__stops.map(s => s.name)).size }; });
+  assert.deepEqual({ ...end, names: end.names > 2 }, { away: place, owner: null, travelling: false, names: true }, 'the tour left its place');
+};
 /** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
 const beginPart = async n => {
   at = n;
@@ -405,6 +415,7 @@ try {
         return out;
       });
       assert.deepEqual(high, [], 'a walk begins on a roof or far off');
+      await tourStays(p, 'bloomfield');
       // the switch plays the station's scenes each way; "Skip" shows once the place is ready, on the way back at once
       const back = async () => { await press(p, 'montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
@@ -437,9 +448,8 @@ try {
         return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, mine: [getComputedStyle(document.getElementById('do-locate')).display !== 'none', document.querySelector('.follow-go').hidden] };
       });
       assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, [true, true], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
-      // what Bloomfield has not (controls.js `places`) is not in the menu there, and its keys do nothing
-      await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('g'); await p.keyboard.press('n');
-      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [false, false, true], place: 'bloomfield', goes: false, runs: false });
+      // the tour and the film are in the menu there too, and none runs by itself
+      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [true, true, true], place: 'bloomfield', goes: false, runs: false });
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
@@ -533,8 +543,8 @@ try {
     assert.match(await app(() => document.getElementById('trains-next').textContent), /^Train to New York tomorrow 4:40 AM$/);
     // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
     await app(async () => {
-      const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
-      trains.film(railFor(trains.plan, 19 * 3600).at + 5, { held: true });
+      const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js'), { MONTCLAIR } = await import('./viewer/film-shots.js');
+      trains.film(railFor(trains.plan, 19 * 3600, MONTCLAIR.rail).at + 5, { held: true });
     });
     await comes(page, 60, 'the film holds no train at the station', () => window.__campus.app.trains.now.some(t => t.dir === 'west' && t.at === 'msu' && t.doors?.open === 1));
     await app(() => window.__campus.app.trains.film(null));
@@ -549,6 +559,7 @@ try {
     let s = await state();
     assert.deepEqual([s.owner, s.film, s.tour], ['tour', 'off', true], 'the tour takes the view from the film');
     await app(() => window.__campus.tools.tour.stop());
+    await tourStays(page, null);
     // input during a landing: a lite page (the tiles near the view in memory) flies to the place farthest from its view with every
     // tile download held 5 s, so once the camera is there the landing waits for its tiles
     // In software a desktop visit without an override should start lite.
@@ -877,6 +888,29 @@ try {
       });
       assert.deepEqual(hits, []);
       assert.deepEqual(own.problems, [], 'the page of the film check reported problems');
+    } finally { await own.browser.close(); }
+  });
+  await step('the film of Bloomfield: a link into the town opens on it, it plays the town, and no shot of its library runs into anything', async () => {
+    const own = await open(`${base}?lite=1&quality=low&film=evening#v=1&p=bloomfield&m=orbit&c=49.0,160.0,7300.0&t=49.0,45.0,7010.0`, { width: 390, height: 844, touch: true });
+    try {
+      const p = own.page;
+      await filmStarts(p); await p.evaluate(drawNothing);
+      await comes(p, 180, 'no shot of the town played', () => window.__campus.tools.cinema.phase === 'playing');
+      const hits = await p.evaluate(async () => {
+        const { app, tools: { cinema } } = window.__campus, { SHOTS } = await import('./viewer/film-bloomfield.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
+        if (app.away !== 'bloomfield') hits.push('the film left the town');
+        for (const { shot } of cinema.rows) if (shot.kind === 'keys' && !SHOTS[shot.id]) hits.push(`${shot.id} is not a shot of the town`);
+        const told = () => document.getElementById('say').textContent, plays = told(); cinema.stop();
+        if (!/plays/.test(plays) || !await window.__within(5, () => /stopped/.test(told()))) hits.push(`a screen reader hears "${plays}", then "${told()}"`);
+        for (const [id, s] of Object.entries(SHOTS)) {
+          const at = [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position);
+          await window.__within(60, () => { for (const [x, , z] of at) app.world.prioritize(x, z); return at.every(([x, , z]) => app.world.isLoaded(x, z)); });
+          const why = await cinema.check({ kind: 'keys', id, ...s }); if (why) hits.push(`${id}: ${why}`);
+        }
+        return hits;
+      });
+      assert.deepEqual(hits, []);
+      assert.deepEqual(own.problems, [], 'the page of the film check in Bloomfield reported problems');
     } finally { await own.browser.close(); }
   });
 } catch (e) {

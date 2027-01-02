@@ -63,6 +63,7 @@ A JSON array. Each pose:
 |---|---|
 | `name` | File name stem: letters, digits, `.`, `_`, `-` |
 | `camera`, `target` | `[x, y, z]` in viewer metres |
+| `stop` | In place of `camera` and `target`: the name of a place, seen as the guided tour shows it. `framed`: `true` or `false` for one of the tour's two ways to look (`viewer/labels-math.js` TOURS) |
 | `ground` | Optional `[x, z]`: `camera` and `target` heights are then above the ground there (eye level is `1.65`). The height is read once the tile there is in (the lite profile asks for it first); a pose with no ground there fails |
 | `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly`. Use `walk` at eye level: `orbit` cannot look up and raises the camera instead |
 | `view` | `"third"`: a `walk` pose from behind the walker (default `"first"`) |

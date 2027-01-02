@@ -50,7 +50,12 @@ const timeOf = pose => (/^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.tim
 async function poseAndSettle({ pose, time, quietMs }) {
   const c = window.__campus, app = c.app, v = window.__view;
   await v.until(() => c.loaded);
-  const p = [...pose.camera, ...pose.target];
+  let p = pose.stop ? null : [...pose.camera, ...pose.target];
+  if (pose.stop) { // as the tour shows that place, once its ground is in
+    await v.until(() => c.tools.tour); const place = app.places.find(q => q.name === pose.stop); if (!place) throw new Error(`no place named ${pose.stop}`);
+    const list = ({ position, target }) => [...position.toArray(), ...target.toArray()];
+    c.goto(...list(app.placePose(place, 'southwest'))); await v.settle(quietMs); p = list(await c.tools.tour.viewOf(place, pose.framed));
+  }
   if (app.player.held) { app.player.step = app.player.held; app.player.held = null; }
   if (pose.ground) { const g = await v.groundAt(...pose.ground); p[1] += g; p[4] += g; }
   if (time) app.setTime(new Date(time)); else app.resetTime();
