@@ -895,6 +895,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     paintUniforms.pMap.value = maps; paintUniforms.pBox.value = boxes; paintUniforms.pN.value = paint.length;
   }
+  setPaint([]); // none until the campus comes: a town's asphalt has the samplers too
   const macroUniform = { value: 1 };
 
   // --- far view: tree canopy where the USFS canopy cover map (viewer/canopy.webp) puts it, on the far ground and
