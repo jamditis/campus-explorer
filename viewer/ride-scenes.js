@@ -38,7 +38,7 @@ export const HOME = goes('bloomfield', 'outBloomfield', [
 const arrival = (stop, route, pos, look) => ({ stop, route, arriving: true, t: -8, seconds: 9, near: 0.3, fov: [44, 40], pos: [pos, pos], look: [look, look] });
 export const ARRIVAL = {
   bloomfield: arrival('bloomfield', 'inBloomfield', [-196, 51, 7571], [-212, 44, 7514]),
-  heights: arrival('heights', 'outMain', [-423, 131, 234], [-449, 117, 304]),
+  heights: { ...arrival('heights', 'outMain', [-431, 123, 191], [-441, 117, 232]), t: -11, seconds: 11.5 },
   msu: arrival('msu', 'outMain', [-5, 132, -1154], [-20, 110, -1090]),
 };
 
