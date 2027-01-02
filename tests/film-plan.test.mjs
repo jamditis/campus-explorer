@@ -93,6 +93,7 @@ test('the train: two or three of its shots in the order it passes them, others t
 
 test('a phone plays the same films: the whole campus, weather and trains, but no long lens', () => {
   for (const { id, rows } of films(16, { lite: true, focus: [-60, 0] }, 13)) {
+    assert.ok(rows.length >= 10 && rows.every(r => r.shot.kind === 'keys'), `${id}: ${rows.length} shots, all of the library`);
     for (const r of rows) if (r.shot.kind === 'keys') assert.ok(r.shot.hold || r.shot.fov >= 20, `${nameOf(r)}: ${r.shot.fov} degrees`);
     const all = rows.map(spotOf); assert.ok(all.some(p => gap(p, { x: -60, z: 0 }) > 600), `${id} leaves the place where the visitor was`);
   }
