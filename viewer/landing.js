@@ -123,11 +123,11 @@ export function createLanding(app) {
   }
   /**
    * Where to stand for a walk that would begin at (x, z) under height `y` (null: under the sky): { x, z, face }, or null: right there. Ask when
-   * the tiles there are in (player.js teleport, `outside`).
+   * the tiles there are in (player.js teleport, `outside`). `pressed`: a spot on the map or of a phone, not the place that was chosen before and may lie there.
    */
-  function spot(x, z, y = null) {
+  function spot(x, z, y = null, { pressed = false } = {}) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
-    const wanted = here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: SEE_M }); if (look) return look; }
+    const wanted = pressed ? null : here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: SEE_M }); if (look) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });
     if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
@@ -142,13 +142,13 @@ export function createLanding(app) {
   /** Put the walker down for (x, z), a spot somebody pointed at: on a building's own floor where it has one (rooms-math.js standY), else by the rule. Resolves as player.teleport. */
   async function go(x, z) {
     const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null;
-    const ok = await player.teleport(x, z, floor, { outside: async () => { if (floor !== null) return null; await bring(); return to = spot(x, z); } });
+    const ok = await player.teleport(x, z, floor, { outside: async () => { if (floor !== null) return null; await bring(); return to = spot(x, z, null, { pressed: true }); } });
     if (ok && to?.face) player.faceToward(to.face.x, to.face.z);
     return ok;
   }
   /** Where follow me stands for a fix at (x, z): right there, or before the building there, on the side taken before (`prev.side`) while the other is not much nearer (keepAim). */
   function aim(x, z, prev = null) {
-    const next = spot(x, z); if (!next) return { x, z };
+    const next = spot(x, z, null, { pressed: true }); if (!next) return { x, z };
     const kept = prev?.side === undefined ? null : front(x, z, { toward: prev.side }), at = keepAim(kept, next, x, z);
     return { ...at, side: Math.atan2(at.x - x, z - at.z) };
   }
