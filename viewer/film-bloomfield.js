@@ -9,7 +9,7 @@ export const SHOTS = {
   town: { caption: 'Toward Manhattan, 18 km east', theme: 'skyline', hours: 'day dusk', seconds: 32, fov: 30, light: ['set', -20], far: true, near: 10,
     pos: [[-600, 174.8, 6988], [-500, 159.1, 7018]], look: [[300, 105.5, 7264], [330, 99.4, 7272]] },
   towncity: { caption: 'The skyline after dark', theme: 'skyline', hours: 'night', seconds: 36, fov: 9, light: ['set', 24, 50], far: true, near: 10, still: 0.6,
-    pos: [[-70, 131, 6984], [-50, 134, 6994]], look: [[430, 136, 7095], [450, 137, 7109]] },
+    pos: [[420, 400, 7076], [434, 404, 7086]], look: [[540, 400, 7103], [554, 404, 7113]] },
   spire: { caption: 'Bloomfield Presbyterian Church', theme: 'skyline', hours: 'day dusk', seconds: 28, fov: 12, light: ['set', -50], far: true, near: 10,
     pos: [[-165, 87.6, 6710], [-150, 87.4, 6720]], look: [[90, 81.3, 6771], [90, 80.3, 6773]] },
   // the railway: one train in two shots, the second later than the first
@@ -32,9 +32,9 @@ export const SHOTS = {
     pos: [[20, 45.2, 7140], [23, 44.3, 7126]], look: [[35, 45.9, 7000], [38, 46, 6986]] },
   // details
   angel: { caption: 'Soldiers\' and Sailors\' Monument', theme: 'art', hours: 'day dusk', seconds: 18, fov: 34, ahead: 5, light: ['set', -62],
-    pos: [[-3, 41.6, 7180], [-1, 41.8, 7177]], look: [[12.3, 43.9, 7188.6], [12.3, 46.4, 7188.6]] },
+    pos: [[-4, 41.9, 7181], [-2, 42, 7178]], look: [[12.3, 45.1, 7188.6], [12.3, 46.4, 7188.6]] },
   steeple: { caption: 'Bloomfield Presbyterian Church', theme: 'building', hours: 'day morning', seconds: 22, fov: 34, light: ['set', -62],
-    pos: [[58, 44.1, 6806], [54, 51, 6812]], look: [[88, 57.3, 6776], [89, 69.3, 6774]] },
+    pos: [[58, 44.1, 6806], [56, 49, 6809]], look: [[88, 57.3, 6776], [89, 71.3, 6774]] },
   westminster: { caption: 'Westminster Arts Center', theme: 'building', hours: 'day', seconds: 22, fov: 50, light: ['set', -62],
     pos: [[92, 41.7, 7354], [95, 43.2, 7350]], look: [[132, 48.5, 7305], [132, 62.5, 7305]] },
   library: { caption: 'Bloomfield Public Library', theme: 'building', hours: 'day', seconds: 20, fov: 40, light: ['set', -62],
