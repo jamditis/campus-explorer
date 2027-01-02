@@ -3,7 +3,15 @@
 import * as THREE from 'three';
 import { createRun } from './ride-run.js';
 
+const STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the pictures of the page in a row that come in time before the doors open on it, and how long that is waited for at most
 const SHARP = 1.5; // pixels of the picture for one of the page, at most: it moves, and a phone pays for each
+
+/** Resolves when the view under the train is drawn without stops. */
+export const steady = app => new Promise(done => {
+  const from = performance.now(); let last = from, good = 0;
+  const look = () => { const t = performance.now(); good = t - last < STEADY_MS ? good + 1 : 0; last = t; if (good >= STEADY || t - from > STEADY_LIMIT) done(); else { app.invalidate(); requestAnimationFrame(look); } };
+  requestAnimationFrame(look);
+});
 
 export function createRide(app, { box }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = document.createElement('canvas');

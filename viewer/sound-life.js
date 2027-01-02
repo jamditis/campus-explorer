@@ -9,7 +9,7 @@ import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
 
 const TICK_MS = 250, NEAR = [9, 70], FAR = [45, 140]; // metres to a tree with a caller in it
-const CARS = consist(), TRAIN_AIR = 150, ON_TRACK = 2; // metres: over which the air takes the high tones of a train, and its sound over the rails
+const CARS = consist(), TRAIN_AIR = 150, ON_TRACK = 2, UNDER_M = 12; // metres: over which the air takes the high tones of a train, its sound over the rails, and how far under a visitor in it its wheels are heard, as the floor dulls them (UNVERIFIED)
 const AIR_M = 60; // over so many metres the air and the leaves take half of the high tones
 
 export function createSoundLife(app, bus) {
@@ -100,8 +100,15 @@ export function createSoundLife(app, bus) {
   // ---- the trains: the wheels where the train is nearest, the locomotive and the bell where they are; the horn, the brakes and the air each once, as the train comes to that part of its stop ----
   const seen = new Map(); // route and train (both places have a train 6215) -> { speed, pull, phase, part, t } at the last look; part: how many phases it has been through
   const runs = { train: null, engine: null, trainbell: null }; // what goes on, each with the train that is loudest in it
+  let braked = false; // the brakes of the visitor's own train have been heard
   function trains() {
-    const c = app.camera.position, all = app.trains?.now ?? [], now = ctx.currentTime;
+    const c = app.camera.position, all = app.trains?.now ?? [], now = ctx.currentTime, own = app.ownTrain;
+    if (own) { // the visitor rides in a train that is nowhere on the map (ride-film.js): its wheels under the floor, its brakes at the end
+      const at = [c.x, c.y - UNDER_M, c.z], stops = own.brakes && !braked; braked = own.brakes; seen.clear();
+      goOn('train', own.brakes ? null : { at, db: wheels(20), rate: 1.05 }); goOn('engine', null); goOn('trainbell', null);
+      if (stops) once('trainbrake', ([squeal]) => [squeal], at, at, () => true);
+      return;
+    }
     const key = t => `${t.route} ${t.train}`;
     for (const k of seen.keys()) if (!all.some(t => key(t) === k)) seen.delete(k); // the next ride brings the same train in again
     const near = all.map(t => {
