@@ -94,7 +94,7 @@ export function createRoute(app) {
     if (stepFree) notes.push('Step-free');
     card.replaceChildren(
       text(`To ${place.name}`, 'route-to'),
-      text(`${Math.round(r.length)} m · ${walkMinutes(r.length)} min walk`, 'route-len'),
+      text(`${roundDistance(r.length)} · ${walkMinutes(r.length)} min walk`, 'route-len'),
       ...(notes.length ? [text(notes.join(' · '), 'route-notes')] : []),
       clearButton(),
     );

@@ -293,7 +293,7 @@ try {
     await comes(page, MOVE_S, 'the banner does not tell the way', () => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''));
     const told = await app(() => ({ mode: window.__campus.app.state.mode, left: document.querySelector('.nav-left').textContent, step: document.querySelector('.nav-step').textContent,
       ribbon: !!window.__campus.app.scene.getObjectByName('route-ribbon'), way: window.__campus.app.nav.ahead?.length ?? 0 }));
-    assert.equal(told.mode, 'walk'); assert.match(told.left, /^\d+ m · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
+    assert.equal(told.mode, 'walk'); assert.match(told.left, /^(\d+ ft|\d\.\d mi) · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
     assert.ok(told.ribbon && told.way > 1, JSON.stringify(told));
     await page.click('.nav-end');
     assert.deepEqual(await app(() => [document.querySelector('.nav').hidden, document.querySelector('.nav-marker').hidden, !!window.__campus.app.scene.getObjectByName('route-ribbon')]), [true, true, false]);

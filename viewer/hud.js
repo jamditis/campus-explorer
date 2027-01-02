@@ -3,7 +3,7 @@
 // the place when the map first shows.
 import * as THREE from 'three';
 import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } from './geo.js';
-import { metresPerPixel, niceScale, formatScale, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
+import { metresPerPixel, scaleBar, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
 
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -89,7 +89,7 @@ export function createHud(app) {
   map.hidden = !mapOn;
   let canvasH = app.canvas.clientHeight || innerHeight, aspect = camera.aspect;
   let pending = true, lastReadout = -Infinity;
-  const shown = { dial: NaN, bearing: '', where: null, latlon: '', elev: '', scaleOn: null, metres: -1, px: -1, u: NaN, v: NaN, g: NaN, fov: NaN };
+  const shown = { dial: NaN, bearing: '', where: null, latlon: '', elev: '', scaleOn: null, length: '', px: -1, u: NaN, v: NaN, g: NaN, fov: NaN };
   const _f = new THREE.Vector3(), _d = new THREE.Vector3();
 
   /** Metres from the eye to what it looks at, or in the air twice its height over the ground. */
@@ -129,10 +129,10 @@ export function createHud(app) {
     if (on !== shown.scaleOn) { shown.scaleOn = on; scale.hidden = !on; }
     if (!on) return;
     const mpp = metresPerPixel(camera.position.distanceTo(controls.target), camera.fov, canvasH);
-    const { metres, px } = niceScale(mpp);
+    const { text, px } = scaleBar(mpp);
     const w = Math.round(px);
     if (w !== shown.px) { shown.px = w; bar.style.width = `${w}px`; }
-    if (metres !== shown.metres) { shown.metres = metres; scaleText.textContent = formatScale(metres); }
+    setText(scaleText, 'length', text);
   }
   function updateReadout() {
     const mode = app.state.mode;
