@@ -32,26 +32,26 @@ export function gone(ms, from = Infinity) {
 }
 
 const PALETTE = {
-  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 1.55, night: 0, tree: '#ffffff' },
-  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.5, sky: '#3a4a78', ground: '#1d1c22', hemi: 0.75, night: 1, tree: '#39425a' },
+  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, haze: '#b3c6d6', night: 0, tree: '#ffffff' },
+  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, haze: '#2a3049', night: 1, tree: '#434c66' },
 };
 const SEASON = {
   winter: { grass: '#7c7651', wood: '#6b5f4b', leaves: null },
-  summer: { grass: '#62803a', wood: '#466330', leaves: ['#3f6a2a', '#55803a', '#6f9544'] },
-  autumn: { grass: '#7d7a40', wood: '#8a5a30', leaves: ['#b5562a', '#cf8a2e', '#8d6b2c'] },
+  summer: { grass: '#62803a', wood: '#466330', leaves: ['#2c481d', '#41652b', '#5c7f3a'], tones: 0.16 },
+  autumn: { grass: '#7d7a40', wood: '#8a5a30', leaves: ['#8a4320', '#b8672a', '#d29a44'], tones: 0.55 },
 };
 
-/** A mesh in the making: flat faces with a colour and `fin` = [light of its own, 1: grass and gravel, 2: the track's bed]. */
+/** A mesh in the making: flat faces with a colour and `fin` = [light of its own, 1: grass and gravel, 2: the track's bed, 3: inside the car]. */
 function builder(THREE) {
   const pos = [], nor = [], col = [], fin = [], c = new THREE.Color(), u = new THREE.Vector3(), v = new THREE.Vector3();
   const quad = (a, b, d, e, colour, glow = 0, kind = 0) => { // counter-clockwise seen from outside
     u.set(d[0] - a[0], d[1] - a[1], d[2] - a[2]); v.set(e[0] - b[0], e[1] - b[1], e[2] - b[2]); u.cross(v).normalize(); c.set(colour);
     for (const p of [a, b, d, a, d, e]) { pos.push(...p); nor.push(u.x, u.y, u.z); col.push(c.r, c.g, c.b); fin.push(glow, kind); }
   };
-  const box = (x0, x1, y0, y1, z0, z1, colour, glow = 0) => {
-    quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], colour, glow); quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], colour, glow);
-    quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], colour, glow); quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], colour, glow);
-    quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], colour, glow); quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], colour, glow);
+  const box = (x0, x1, y0, y1, z0, z1, colour, glow = 0, kind = 0) => {
+    quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], colour, glow, kind); quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], colour, glow, kind);
+    quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], colour, glow, kind); quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], colour, glow, kind);
+    quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], colour, glow, kind); quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], colour, glow, kind);
   };
   /** A thin bar between two points, seen from every side. */
   const bar = (a, b, r, colour) => {
@@ -127,30 +127,31 @@ function things(THREE, s, random) {
 /** Four trees side by side on a clear sheet, 256 x 512 each: three broad ones and a conifer. */
 function paintTrees(g, season, random) {
   const bark = ['#4d4238', '#5a4f45', '#453b33'];
-  const limb = (x, y, angle, length, width, depth, ink, tips) => {
-    const x1 = x + Math.cos(angle) * length, y1 = y + Math.sin(angle) * length; g.strokeStyle = ink; g.lineWidth = Math.max(0.9, width); g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x1) / 2 + (random() - 0.5) * length * 0.2, (y + y1) / 2, x1, y1); g.stroke();
+  const limb = (x, y, way, length, width, depth, lines, tips) => {
+    const angle = Math.min(-0.42, Math.max(0.42 - Math.PI, way)), x1 = x + Math.cos(angle) * length, y1 = y + Math.sin(angle) * length; lines.push([x, y, (x + x1) / 2 + (random() - 0.5) * length * 0.2, (y + y1) / 2, x1, y1, width]);
     if (depth <= 3) tips.push([x1, y1]);
     if (depth === 0) return;
-    const n = depth > 4 ? 3 : 2 + (random() > 0.55); for (let i = 0; i < n; i++) limb(x1, y1, angle + (i - (n - 1) / 2) * (0.5 + random() * 0.25) + (random() - 0.5) * 0.3 - Math.cos(angle) * 0.06, length * (0.7 + random() * 0.14), width * 0.62, depth - 1, ink, tips);
+    const n = depth > 4 ? 3 : 2 + (random() > 0.55); for (let i = 0; i < n; i++) limb(x1, y1, angle + (i - (n - 1) / 2) * (0.46 + random() * 0.22) + (random() - 0.5) * 0.3 - Math.cos(angle) * 0.1, length * (0.7 + random() * 0.14), width * 0.62, depth - 1, lines, tips);
   };
   for (let k = 0; k < 3; k++) {
-    g.save(); g.beginPath(); g.rect(k * 256 + 2, 0, 252, 512); g.clip(); const tips = [], x = k * 256 + 128;
-    limb(x, 512, -Math.PI / 2, 110 + k * 12, 15, 7, bark[k], tips);
-    if (season.leaves) for (const [tx, ty] of tips) for (let i = 0; i < 3; i++) { // from the shade below to the light above
-      const r = 7 + random() * 9, py = ty + (random() - 0.5) * 34, shade = Math.min(2, Math.floor((1 - py / 400) * 2 + random() * 1.4)); g.fillStyle = season.leaves[Math.max(0, shade)]; g.globalAlpha = 0.95; g.beginPath(); g.ellipse(tx + (random() - 0.5) * 34, py, r, r * 0.7, random() * 3, 0, 7); g.fill(); g.globalAlpha = 1;
+    const tips = [], lines = []; limb(0, 0, -Math.PI / 2, 84 + k * 12, 15, 7, lines, tips);
+    const wide = Math.max(...tips.map(t => Math.abs(t[0]))), high = Math.max(...tips.map(t => -t[1])), room = season.leaves ? 18 : 4, fx = Math.min(1, (126 - room) / wide), fy = Math.min(1, (508 - room) / high), X = x => k * 256 + 128 + x * fx, Y = y => 512 + y * fy; // the whole tree in its cell
+    g.strokeStyle = bark[k]; g.lineCap = 'round';
+    for (const [x0, y0, xm, ym, x1, y1, w] of lines) { g.lineWidth = Math.max(0.9, w * fx); g.beginPath(); g.moveTo(X(x0), Y(y0)); g.quadraticCurveTo(X(xm), Y(ym), X(x1), Y(y1)); g.stroke(); }
+    if (season.leaves) for (const row of [0, 1, 2]) for (const [tx, ty] of tips) { // from the shade below and behind to the light above
+      if (random() < 0.25) continue;
+      const q = 5 + random() * 8 - row, px = X(tx) + (random() - 0.5) * 20, py = Y(ty) + 8 - row * 5 + (random() - 0.5) * 14; g.fillStyle = season.leaves[row]; g.beginPath(); g.ellipse(Math.min(k * 256 + 240, Math.max(k * 256 + 16, px)), Math.max(14, py), q, q * 0.72, random() * 3, 0, 7); g.fill();
     }
-    g.restore();
   }
   const x = 3 * 256 + 128; g.fillStyle = '#4a3d31'; g.fillRect(x - 5, 440, 10, 72);
   for (let y = 24; y < 470; y += 5) { const w = (y - 14) * 0.2 * (0.8 + random() * 0.45); for (let i = 0; i < 9; i++) { const a = (random() * 2 - 1) * w; g.strokeStyle = ['#2c4231', '#37513a', '#223527'][Math.floor(random() * 3)]; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x + a * 0.5, y); g.lineTo(x + a, y + 9 + Math.abs(a) * 0.22); g.stroke(); } }
 }
 /** Trees of one strip, each two sheets that cross, with the day's light in their colour. */
-function trees(THREE, random, tint) {
+function trees(THREE, random, tint, tones = 0) {
   const pos = [], uv = [], col = [], c = new THREE.Color(), base = new THREE.Color(tint);
   const tree = (x, z, h, kind) => {
-    const y = landAt(x, z) - 0.25, w = h * (kind === 3 ? 0.42 : 0.56) / 2, turn = random() * Math.PI, u0 = kind / 4, u1 = u0 + 0.25, bright = 0.72 + random() * 0.4;
-    for (const a of [turn, turn + Math.PI / 2]) { const dx = Math.cos(a) * w, dz = Math.sin(a) * w; for (const [m, v] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { pos.push(x + dx * m, y + v * h, z + dz * m); uv.push(m < 0 ? u0 : u1, v); c.copy(base).multiplyScalar(bright * (0.62 + 0.38 * v)); col.push(c.r, c.g, c.b); } }
+    const y = landAt(x, z) - 0.25, w = h * (kind === 3 ? 0.42 : 0.56) / 2, turn = random() * Math.PI, u0 = kind / 4, u1 = u0 + 0.25, bright = 0.72 + random() * 0.4, red = 1 + (random() - 0.4) * tones, green = 1 + (random() - 0.5) * tones;
+    for (const a of [turn, turn + Math.PI / 2]) { const dx = Math.cos(a) * w, dz = Math.sin(a) * w; for (const [m, v] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { pos.push(x + dx * m, y + v * h, z + dz * m); uv.push(m < 0 ? u0 : u1, v); c.copy(base).multiplyScalar(bright * (0.62 + 0.38 * v)); col.push(c.r * red, c.g * green, c.b); } }
   };
   const kind = () => (random() < 0.14 ? 3 : Math.floor(random() * 3)), row = (n, x0, x1, h0, h1) => { for (let i = 0; i < n; i++) tree(mix(x0, x1, random()), (i + random()) / n * PERIOD, mix(h0, h1, random()), kind()); };
   row(34, 13, 20, 7, 12); row(60, 20, 42, 10, 17); row(70, 42, 80, 12, 18); row(80, 80, 150, 12, 19); row(70, 150, 260, 14, 22); // the wood
@@ -162,20 +163,29 @@ function trees(THREE, random, tint) {
 const DOOR = { half: 0.72, low: 1.295, top: 3.2, wall: -1.45 }; // the doors of the car's inside, in metres (UNVERIFIED)
 /** The inside of a car at its doors: the wall with the doorway and a window on each side, floor, ceiling and grab poles. */
 function inside(THREE) {
-  const s = builder(THREE), { half, low, top, wall: x } = DOOR, E = 3, ceil = 3.5, lit = 0.3, steel = '#a7a8a5', cream = '#d3ccbc';
-  const panel = (z0, z1, y0, y1, colour) => s.box(x - 0.14, x, y0, y1, z0, z1, colour, lit);
-  for (const m of [-1, 1]) { const span = (a, b) => (m > 0 ? [a, b] : [-b, -a]); panel(...span(half, 1.64), low, ceil, cream); panel(...span(2.66, E), low, ceil, cream); panel(...span(1.64, 2.66), low, 2.2, cream); panel(...span(1.64, 2.66), 3.15, ceil, cream); s.box(x, x + 0.02, 2.14, 2.2, ...span(1.6, 2.7), steel, lit); s.box(x, x + 0.02, 3.15, 3.21, ...span(1.6, 2.7), steel, lit); s.box(x, x + 0.03, low, top + 0.05, ...span(half, half + 0.07), steel, lit); }
-  panel(-half, half, top, ceil, cream); s.box(x, x + 0.03, top, top + 0.06, -half, half, steel, lit); s.box(x, x + 0.02, top + 0.11, top + 0.21, -0.34, 0.34, '#17181a', 0); s.box(x + 0.02, x + 0.025, top + 0.135, top + 0.185, -0.3, 0.3, '#ff7a2e', 0.8); // a lit strip over the doors
-  s.quad([x, low, -E], [x, low, E], [1.5, low, E], [1.5, low, -E], '#4f5257', 0.12); s.quad([x, low + 0.003, -half], [x, low + 0.003, half], [x + 0.16, low + 0.003, half], [x + 0.16, low + 0.003, -half], '#d9b32a', 0.25);
-  s.quad([1.5, ceil, -E], [1.5, ceil, E], [x, ceil, E], [x, ceil, -E], '#dcd8cc', 0.4); for (const m of [-1, 1]) s.box(-0.5, -0.2, ceil - 0.04, ceil - 0.01, m * 1.5 - 1.1, m * 1.5 + 1.1, '#fff3dc', 1);
-  for (const m of [-1, 1]) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832, b = (i + 1) / 6 * 6.2832, r = 0.02, px = -0.92, pz = m * 1.02; s.quad([px + Math.cos(b) * r, low, pz + Math.sin(b) * r], [px + Math.cos(a) * r, low, pz + Math.sin(a) * r], [px + Math.cos(a) * r, ceil, pz + Math.sin(a) * r], [px + Math.cos(b) * r, ceil, pz + Math.sin(b) * r], '#d9a92c', lit); }
+  const s = builder(THREE), { half, low, top, wall: x } = DOOR, E = 3, ceil = 3.5, steel = '#b3b4b0', cream = '#d9d0bd', lap = 0.004;
+  const panel = (z0, z1, y0, y1, colour) => s.box(x - 0.14, x, y0 - lap, y1 + lap, z0 - lap, z1 + lap, colour, 0, 3), part = (...a) => s.box(...a, 0, 3);
+  for (const m of [-1, 1]) {
+    const span = (a, b) => (m > 0 ? [a, b] : [-b, -a]);
+    panel(...span(half, 1.64), low, ceil, cream); panel(...span(2.66, E), low, ceil, cream); panel(...span(1.64, 2.66), low, 2.2, cream); panel(...span(1.64, 2.66), 3.15, ceil, cream);
+    part(x, x + 0.03, 2.14, 2.2, ...span(1.58, 2.72), steel); part(x, x + 0.03, 3.15, 3.21, ...span(1.58, 2.72), steel); part(x, x + 0.03, 2.2, 3.15, ...span(1.58, 1.64), steel); part(x, x + 0.03, 2.2, 3.15, ...span(2.66, 2.72), steel); // the window's frame
+    part(x, x + 0.04, low, top + 0.07, ...span(half, half + 0.08), steel); part(x, x + 0.012, low, low + 0.3, ...span(half + 0.08, E), steel); // the doorway's post and the kick plate
+    part(x + 0.05, x + 0.08, 2.0, 2.95, ...span(0.95, 0.98), '#d9a92c'); part(x, x + 0.08, 2.0, 2.03, ...span(0.95, 0.98), '#d9a92c'); part(x, x + 0.08, 2.92, 2.95, ...span(0.95, 0.98), '#d9a92c'); // a grab bar
+    part(x, x + 0.012, 2.35, 2.78, ...span(1.14, 1.44), '#3458a6'); part(x + 0.012, x + 0.016, 2.39, 2.6, ...span(1.17, 1.41), '#e9e5da'); // a notice
+    part(x + 0.06, x + 0.5, 1.68, 1.78, ...span(1.66, E), '#33457c'); part(x + 0.02, x + 0.13, 1.78, 2.12, ...span(1.66, E), '#3b5194'); part(x + 0.1, x + 0.44, low, 1.68, ...span(1.7, 1.78), steel); part(x + 0.02, x + 0.5, low, 2.02, ...span(1.6, 1.64), cream); // a bench and the screen beside it
+  }
+  panel(-half, half, top, ceil, cream); part(x, x + 0.04, top, top + 0.07, -half, half, steel); part(x, x + 0.03, top + 0.11, top + 0.22, -0.36, 0.36, '#17181a'); s.box(x + 0.03, x + 0.034, top + 0.14, top + 0.19, -0.31, 0.31, '#ff7a2e', 0.55); // a lit strip over the doors
+  const flat = (x0, x1, y, z0, z1, colour) => s.quad([x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0], colour, 0, 3);
+  flat(x, 1.5, low, -E, E, '#565a61'); flat(x, x + 0.16, low + 0.004, -half, half, '#d9b32a');
+  s.quad([1.5, ceil, -E], [1.5, ceil, E], [x, ceil, E], [x, ceil, -E], '#e4dfd2', 0, 3); for (const m of [-1, 1]) s.box(-0.55, -0.25, ceil - 0.04, ceil - 0.01, m * 1.5 - 1.25, m * 1.5 + 1.25, '#fff3dc', 1);
+  for (const m of [-1, 1]) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832, b = (i + 1) / 10 * 6.2832, r = 0.018, px = -0.92, pz = m * 1.02; s.quad([px + Math.cos(b) * r, low, pz + Math.sin(b) * r], [px + Math.cos(a) * r, low, pz + Math.sin(a) * r], [px + Math.cos(a) * r, ceil, pz + Math.sin(a) * r], [px + Math.cos(b) * r, ceil, pz + Math.sin(b) * r], '#dfae2e', 0, 3); }
   return s.geometry();
 }
 /** One door leaf, its middle at z 0. It is the same from both sides, so a half turn makes the other. */
 function leaf(THREE) {
-  const s = builder(THREE), w = DOOR.half / 2, { low, top } = DOOR, lit = 0.27, metal = '#b4b5b1', y0 = 2.0, y1 = 3.0, g = 0.13;
-  for (const [a, b, c, d] of [[low, y0, -w, w], [y1, top, -w, w], [y0, y1, -w, -w + g], [y0, y1, w - g, w]]) s.box(-0.02, 0.02, a, b, c, d, metal, lit);
-  for (const [a, b, c, d] of [[y0, y0 + 0.025, -w + g, w - g], [y1 - 0.025, y1, -w + g, w - g], [y0, y1, -w + g, -w + g + 0.02], [y0, y1, w - g - 0.02, w - g], [low, top, -w, -w + 0.018], [low, top, w - 0.018, w]]) s.box(-0.026, 0.026, a, b, c, d, '#1d1e20', 0.02);
+  const s = builder(THREE), w = DOOR.half / 2, { low, top } = DOOR, metal = '#b9bab6', y0 = 2.0, y1 = 3.0, g = 0.13;
+  for (const [a, b, c, d] of [[low, y0, -w, w], [y1, top, -w, w], [y0, y1, -w, -w + g], [y0, y1, w - g, w]]) s.box(-0.02, 0.02, a, b, c, d, metal, 0, 3);
+  for (const [a, b, c, d] of [[y0, y0 + 0.025, -w + g, w - g], [y1 - 0.025, y1, -w + g, w - g], [y0, y1, -w + g, -w + g + 0.02], [y0, y1, w - g - 0.02, w - g], [low, top, -w, -w + 0.018], [low, top, w - 0.018, w]]) s.box(-0.026, 0.026, a, b, c, d, '#1d1e20', 0, 3);
   return s.geometry();
 }
 
@@ -195,8 +205,8 @@ const NOISE = /* glsl */`
 float rlHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float rlNoise( vec2 p, float wrap ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); float a = mod( i.y, wrap ), b = mod( i.y + 1.0, wrap );
   return mix( mix( rlHash( vec2( i.x, a ) ), rlHash( vec2( i.x + 1.0, a ) ), f.x ), mix( rlHash( vec2( i.x, b ) ), rlHash( vec2( i.x + 1.0, b ) ), f.x ), f.y ); }`;
-/** The haze before the change to screen colours, so that far things take the colour of the sky behind them. */
-const hazeFirst = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '').replace('#include <tonemapping_fragment>', '#include <fog_fragment>\n#include <tonemapping_fragment>'); };
+/** The haze before the change to screen colours, so that far things take the colour of the sky behind them. `haze`: its colour, linear (three.js gives its own fog colour for the screen). */
+const hazeFirst = (sh, haze) => { sh.uniforms.rlHaze = haze; sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '').replace('#include <tonemapping_fragment>', '#ifdef USE_FOG\ngl_FragColor.rgb = mix( gl_FragColor.rgb, rlHaze, smoothstep( fogNear, fogFar, vFogDepth ) );\n#endif\n#include <tonemapping_fragment>').replace('#include <common>', '#include <common>\nuniform vec3 rlHaze;'); };
 
 /**
  * The ride on a canvas of its own. Resolves when everything is on the graphics chip and each view was drawn once.
@@ -206,10 +216,10 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const P = PALETTE[light.dark ? 'dark' : 'day'], season = SEASON[light.trees] ?? SEASON.winter, random = seeded(20270102);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = new THREE.Color(P.low), sunAt = new THREE.Vector3(...P.sunAt).normalize();
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = new THREE.Color(P.haze), sunAt = new THREE.Vector3(...P.sunAt).normalize();
   const FAR = { near: 70, far: 460 }; scene.fog = new THREE.Fog(haze.clone(), FAR.near, FAR.far);
   scene.add(new THREE.HemisphereLight(P.sky, P.ground, P.hemi)); const sun = new THREE.DirectionalLight(P.sun, P.sunI); sun.position.copy(sunAt); scene.add(sun);
-  const night = { value: P.night }, white = { value: 0 }, sky = { top: { value: new THREE.Color(P.top) }, low: { value: haze }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
+  const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, sky = { top: { value: new THREE.Color(P.top) }, low: { value: new THREE.Color(P.low) }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
 
   /** A drawn sheet as a texture. */
   const sheet = (w, h, draw, options = {}) => {
@@ -227,7 +237,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
       float fbm( vec2 p ) { return rlNoise( p, 4096.0 ) * 0.55 + rlNoise( p * 2.3, 4096.0 ) * 0.28 + rlNoise( p * 5.1, 4096.0 ) * 0.17; }
       void main() {
         vec3 d = normalize( vDir ); float h = max( d.y, 0.0 ), s = max( dot( d, sunAt ), 0.0 );
-        vec3 c = mix( low, top, 1.0 - exp( -h * 4.2 ) );
+        vec3 c = mix( low, top, 1.0 - exp( -h * 3.2 ) );
         c += sunCol * ( pow( s, 6.0 ) * 0.16 + pow( s, 900.0 ) * 2.5 ) * ( 1.0 - night * 0.8 );
         c += vec3( 0.34, 0.17, 0.08 ) * night * exp( -h * 11.0 ) * 0.5;
         vec2 q = d.xz / ( h + 0.16 ) * 1.5 + 40.0; float cloud = smoothstep( 0.5, 0.82, fbm( q + vec2( fbm( q * 0.7 ), 0.0 ) ) ) * smoothstep( 0.02, 0.22, h );
@@ -243,17 +253,17 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const train = { front: LOCO_M / 2, back: -LOCO_M / 2 - COACHES * COACH_M }, slope = sunAt.x / sunAt.y; // the shadow falls away from the sun
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
   plain.onBeforeCompile = sh => {
-    hazeFirst(sh); sh.uniforms.rlNight = night;
+    hazeFirst(sh, mist); sh.uniforms.rlNight = night; sh.uniforms.rlWhite = white;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fin; varying vec2 vFin; varying vec3 vOwn, vOn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvFin = fin; vOwn = position; vOn = ( modelMatrix * instanceMatrix * vec4( position, 1.0 ) ).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float rlNight, rlWhite; varying vec2 vFin; varying vec3 vOwn, vOn; ${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float rlNear = 1.0 - smoothstep( 25.0, 120.0, length( vViewPosition ) );
-        if ( vFin.y > 0.5 ) {
+        if ( vFin.y > 0.5 && vFin.y < 2.5 ) {
           float big = rlNoise( vOwn.xz * 0.125, ${PERIOD / 8}.0 ), fine = rlNoise( vOwn.xz * 3.0, ${PERIOD * 3}.0 ), mid = rlNoise( vOwn.xz, ${PERIOD}.0 );
-          diffuseColor.rgb *= 0.74 + 0.3 * big + 0.22 * mid + ( fine - 0.5 ) * 0.5 * rlNear;
+          diffuseColor.rgb *= 0.74 + 0.3 * big + 0.22 * mid + ( fine - 0.5 ) * 0.5 * rlNear + ( rlNoise( vOwn.xz * 15.0, ${PERIOD * 15}.0 ) - 0.5 ) * 0.55 * ( 1.0 - smoothstep( 4.0, 22.0, length( vViewPosition ) ) );
         }
-        if ( vFin.y > 1.5 ) { // sleepers, softer with the distance
+        if ( vFin.y > 1.5 && vFin.y < 2.5 ) { // sleepers, softer with the distance
           float off = min( abs( vOwn.x ), abs( vOwn.x - ${TRACK.toFixed(2)} ) ), tie = smoothstep( 0.0, 0.06, 0.13 - abs( fract( vOwn.z / 0.6 ) - 0.5 ) * 0.6 );
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.1, 0.08 ), step( off, 1.3 ) * mix( 0.3, tie * 0.8, rlNear ) );
         }`)
@@ -262,21 +272,32 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
         float rlUnder = ( 1.0 - smoothstep( 1.2, 2.2, abs( vOn.x ) ) ), rlAlong = smoothstep( ${(train.back - 0.6).toFixed(2)}, ${(train.back + 0.6).toFixed(2)}, vOn.z ) * ( 1.0 - smoothstep( ${(train.front - 0.6).toFixed(2)}, ${(train.front + 0.6).toFixed(2)}, vOn.z ) );
         float rlX = vOn.x + ${slope.toFixed(4)} * max( 0.0, 1.1 - vOn.y ), rlX2 = vOn.x + ${slope.toFixed(4)} * max( 0.0, 4.3 - vOn.y ); // along the ray to the sun, at the floor and at the roof
         float rlShade = ( 1.0 - smoothstep( 1.4, 1.7, max( min( rlX, rlX2 ), -max( rlX, rlX2 ) ) ) ) * rlAlong * ( 1.0 - step( 4.3, vOn.y ) ) * step( vFin.x, 0.001 );
-        reflectedLight.directDiffuse *= 1.0 - rlShade; reflectedLight.indirectDiffuse *= 1.0 - 0.72 * rlUnder * rlAlong * step( vOn.y, 0.6 ) * step( vFin.x, 0.001 );`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.x * mix( 0.5, 1.7, rlNight );');
+        reflectedLight.directDiffuse *= 1.0 - rlShade; reflectedLight.indirectDiffuse *= 1.0 - 0.72 * rlUnder * rlAlong * step( vOn.y, 0.6 ) * step( vFin.x, 0.001 );
+        // after dark: light from the train's windows beside it, from its lamps ahead, and under each lamp of the street
+        float rlSide = exp( -max( 0.0, abs( vOn.x ) - 1.5 ) * 0.3 ) * smoothstep( ${train.back.toFixed(1)}, ${(train.back + 6).toFixed(1)}, vOn.z ) * ( 1.0 - smoothstep( ${(-LOCO_M / 2 - 5).toFixed(1)}, ${(-LOCO_M / 2).toFixed(1)}, vOn.z ) );
+        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = step( 0.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -pow( vOn.x / ( 1.6 + max( rlGo, 0.0 ) * 0.16 ), 2.0 ) );
+        vec2 rlPost = vec2( vOwn.x + 18.1, mod( vOwn.z, 40.0 ) - 20.0 ); float rlPool = exp( -dot( rlPost, rlPost ) * 0.016 ) * ( 1.0 - smoothstep( 4.0, 7.0, vOwn.y ) );
+        reflectedLight.directDiffuse += diffuseColor.rgb * rlNight * ( vec3( 1.0, 0.76, 0.46 ) * ( rlSide * 0.5 + rlPool * 1.1 ) + vec3( 1.0, 0.93, 0.8 ) * rlAhead * 1.6 );
+        if ( vFin.y > 2.5 ) { // inside the car: its own lamps along the ceiling, and the light that comes in at the doors
+          float up = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), high = smoothstep( 1.2, 3.5, vOwn.y ), corner = smoothstep( 0.0, 0.5, 3.5 - vOwn.y ) * 0.35 + 0.65;
+          vec3 lamp = vec3( 1.0, 0.93, 0.82 ) * ( up > 0.5 ? 0.5 : up < -0.5 ? 0.62 : mix( 0.42, 0.95, high ) * corner );
+          float spill = exp( -( vOn.x + 1.45 ) * 1.1 ) * exp( -pow( vOn.z / 1.3, 2.0 ) ) * max( up, 0.0 );
+          reflectedLight.directDiffuse = diffuseColor.rgb * ( lamp * 0.92 + vec3( 0.75, 0.85, 1.0 ) * spill * ( 0.5 * ( 1.0 - rlNight ) + rlWhite * 1.8 ) + rlWhite * 0.1 ); reflectedLight.indirectDiffuse = vec3( 0.0 );
+        }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.x * mix( 0.3, 1.7, rlNight );');
   };
   plain.customProgramCacheKey = () => 'ride-land';
   const soil = ground(THREE, season); things(THREE, soil, random);
   const wood = new THREE.MeshBasicMaterial({ map: sheet(1024, 512, g => paintTrees(g, season, seeded(7)), { anisotropy: 4 }), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.35, alphaToCoverage: true,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // a leaf's clear edge decides its samples, and must not make the page show through the canvas
-  wood.onBeforeCompile = hazeFirst; wood.customProgramCacheKey = () => 'ride-trees';
-  const strips = [instanced(soil.geometry(), plain, COPIES.length, 'land'), instanced(trees(THREE, random, P.tree), wood, COPIES.length, 'trees')], at = new THREE.Matrix4();
+  wood.onBeforeCompile = sh => hazeFirst(sh, mist); wood.customProgramCacheKey = () => 'ride-trees';
+  const strips = [instanced(soil.geometry(), plain, COPIES.length, 'land'), instanced(trees(THREE, random, P.tree, season.tones), wood, COPIES.length, 'trees')], at = new THREE.Matrix4();
   for (const m of strips) COPIES.forEach((k, i) => m.setMatrixAt(i, at.makeTranslation(0, 0, k * PERIOD)));
 
   // ---- the train ----
   const shell = new THREE.MeshStandardMaterial({ map: sheet(SHEET.w, SHEET.h, paintTrain, { anisotropy: 8 }), vertexColors: true, roughness: 0.42, metalness: 0.25 });
   shell.onBeforeCompile = sh => {
-    hazeFirst(sh); Object.assign(sh.uniforms, { rlNight: night, rlTop: sky.top, rlLow: sky.low, rlSoil: { value: new THREE.Color(season.grass).multiplyScalar(light.dark ? 0.08 : 0.55) } });
+    hazeFirst(sh, mist); Object.assign(sh.uniforms, { rlNight: night, rlTop: sky.top, rlLow: sky.low, rlSoil: { value: new THREE.Color(season.grass).multiplyScalar(light.dark ? 0.08 : 0.55) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fin; attribute float own; varying vec3 vFin;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = fin.xyz;')
       .replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x += fin.w * own * ${NUMBER_STEP.toFixed(6)};`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float rlNight; uniform vec3 rlTop, rlLow, rlSoil; varying vec3 vFin;')
@@ -325,7 +346,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
     camera.position.set(...view.at(s)); camera.lookAt(target.set(...view.to(s))); dome.position.copy(camera.position);
     for (const m of strips) m.position.z = -(metres % PERIOD);
     for (const m of outside) m.visible = !view.inside; for (const m of inner) m.visible = !!view.inside;
-    white.value = bright; scene.fog.color.copy(haze).lerp(PLAIN_LIGHT, bright); scene.fog.near = mix(FAR.near, 3.4, Math.min(1, bright * 1.6) ** 0.5); scene.fog.far = mix(FAR.far, 5, bright ** 0.35);
+    white.value = bright; mist.value.copy(haze).lerp(PLAIN_LIGHT, bright); scene.fog.near = mix(FAR.near, 3.4, Math.min(1, bright * 1.6) ** 0.5); scene.fog.far = mix(FAR.far, 5, bright ** 0.35);
     if (open !== opened) openDoors(opened = open);
     renderer.render(scene, camera);
   }
