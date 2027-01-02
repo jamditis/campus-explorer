@@ -54,6 +54,17 @@ export const wordsOf = c => [`${c.title}.`, c.what, ...c.facts.map(([label, valu
 /** How large a card's name is, in its text size: a short one fills the line, a long one goes on two or three. */
 export const nameSize = title => Math.min(3, Math.max(1.9, 31 / title.length));
 
+/**
+ * The CSS matrix3d that lays the page's text on the back of a card 1 high. `m`: the card's matrix, column-major, as an eye at the origin sees it;
+ * `f`: pixels from the eye to the screen; `box`: where the text lies flat, `high` pixels high, its middle `x`, `y` pixels from the middle of the view.
+ */
+export function backPose(m, f, { x, y, high }) {
+  const column = (i, k, w) => { const X = m[i] * k, Y = m[i + 1] * k, Z = m[i + 2] * k, W = -Z / f; return [X - x * W, -Y - y * W, Z + w * f, W]; };
+  return [...column(0, -1, 0), ...column(4, -1, 0), ...column(8, -1, 0), ...column(12, high, 1)];
+}
+/** Whether the eye sees the back of the card with that matrix. */
+export const backSeen = m => m[8] * m[12] + m[9] * m[13] + m[10] * m[14] > 0;
+
 /** Metres from its place at which a card in the hand is put away, and how far a walker goes after a stop until it does. */
 const LEFT_AT = 2.4, STEP = 0.4, STOOD_MS = 400;
 /**

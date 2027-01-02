@@ -384,8 +384,8 @@ function faceOpen() {
   }
   app.player.faceToward(p.x + bx, p.z + bz);
 }
-/** Switch between orbit, fly and walk. Walk drops you where the middle of the view points. */
-app.setMode = async (mode, { at = null } = {}) => {
+/** Switch between orbit, fly and walk. Walk drops you where the middle of the view points, or at the spot `at`; `put()`: who asks puts the walker down there, and it resolves as player.teleport. */
+app.setMode = async (mode, { at = null, put = null } = {}) => {
   // a walk to a given spot (a share link on scene:ready) waits for rooms.json, asked on scene:start, before anything
   // changes, so closedDoor below knows the closed buildings (app.rooms starts empty); a later mode change wins
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
@@ -423,12 +423,12 @@ app.setMode = async (mode, { at = null } = {}) => {
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
-    const door = app.away ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
+    const door = app.away || put ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
     if (door) { spot = door; at = door; }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
+    const ok = put ? await put() : await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
     if (ok === false) { app.toast('Nothing to stand on there'); await app.player.respawn(); }
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);

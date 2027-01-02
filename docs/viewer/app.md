@@ -17,7 +17,8 @@ app = {
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
-                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
+                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), passes(x, y, z): a public way under a roof or a bridge,
+                     //   here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   interiors,         // the volumes with the light and the sound of an interior: of `rooms`, and of the small rooms that stand
@@ -33,7 +34,7 @@ app = {
   on(type, fn), off(type, fn), emit(type, detail),
   invalidate(),      // ask for a redraw; the loop draws only when something changed
   redraw(),          // ask for one plain frame (no forced cull, no new shadow map): something that moves by itself, a train. False on a slow GPU that needs a rest first: ask again
-  setMode(mode), setView(view),
+  setMode(mode, { at, put }), setView(view), // at: where a walk begins; put(): who asks puts the walker down there (follow me)
   flyTo(pose, opts), // pose = { position: Vector3, target: Vector3 }; resolves true, or false if interrupted.
                      //   opts.land: on arrival, once the tiles there are in, re-set the height (see "Moving to a place");
                      //   it resolves after that step
@@ -96,7 +97,7 @@ app = {
 | `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
-| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
+| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving, or who was in a pocket of the model, was put back on an open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
 | `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |
