@@ -98,6 +98,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | File | Find here |
 |---|---|
 | `controls.js`, `menu.js`, `ui.js` | The list of controls; the menu; what each control does, start card, share link. A new control is a row and its function in `ui.js` |
+| `phone.js` | The Back of a phone, and the room that its keyboard takes |
 | `sky-bar.js`, `out.js`, `tips.js` | Bar for time, season and weather; what comes out on the view while it is on; names of icon buttons |
 | `hud.js`, `labels.js` | Compass, scale bar, frame of the small map; place labels |
 | `map-draw.js`, `map-math.js`, `card-patch.js`, `patch-math.js` | The small map; its warm patch near a card |

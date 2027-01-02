@@ -36,6 +36,7 @@ import { floorPose } from './viewer/pose-math.js';
 import { BUILT, LAYER, SUNK, TOWN_LAND, landIn, surfacesDown, walkable } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
+import { createPhone } from './viewer/phone.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
@@ -219,6 +220,7 @@ let tall = innerHeight; // kept: to read it in each picture makes the browser la
 function resize() {
   const w = innerWidth, h = tall = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); app.look.resize();
+  if (phone) controls.rotateSpeed = h / Math.max(w, h); // OrbitControls turns by the height: a finger turns the view as far on a phone that is held sideways
   app.emit('resize', { width: w, height: h }); app.invalidate();
 }
 addEventListener('resize', resize);
@@ -388,6 +390,7 @@ app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);
 
 // ---- modes ----
+const LEVEL = -0.26; // radians: as far down as a walker looks who came on foot from above, 15 degrees
 const WIDE_M = 200; // an orbit view this far from its centre is a wide one (the welcome's is about 350 m)
 const NOSE_M = 4; // a walker dropped with a wall this close ahead turns to the most open way
 /** A walker just dropped facing a wall close ahead: turn, level, toward the farthest clear way of 16. */
@@ -435,7 +438,7 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
     camera.getWorldDirection(_v);
     const hit = app.world.raycast(camera.position, _v, 400, { builtOnly: true });
     controls.target.copy(camera.position).addScaledVector(_v, hit ? Math.max(8, hit.distance) : 60);
-  } else app.player.lookFromCamera();
+  } else app.player.lookFromCamera(mode === 'walk' && !at && !put ? LEVEL : undefined); // who comes down from above sees the place, not the ground before the feet
   app.state.mode = mode;
   controls.enabled = mode === 'orbit';
   app.input.setEnabled(mode !== 'orbit'); if (mode !== 'orbit') app.input.setMode(mode);
@@ -718,6 +721,7 @@ app.out = createOut();
 const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
+createPhone(app);
 const offline = startOffline(app, params);
 app.props = createProps(app);
 const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });

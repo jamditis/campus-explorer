@@ -5,6 +5,7 @@
 // (the plans model stair and lift cores as closed blocks). Cheap on the lite profile: one mesh with one small
 // texture; the words change 5 times a second, the arrow and the marker with every frame drawn.
 import * as THREE from 'three';
+import { LIFT as BY_LIFT } from './indoor-math.js';
 import { polyline, progress, pointAt, turns, stepsAhead, landmark, rejoin, easeAngle, roundDistance, arrowAngle, isHop, arrival, sameStep } from './nav-math.js';
 import { createMarker } from './nav-marker.js';
 import { walkMinutes } from './route-math.js';
@@ -182,6 +183,7 @@ export function createNav(app) {
           if (!ok) return;
           ride.done = true; app.toast(`${ride.text}.`);
           nav.s = nav.line.at[ride.to]; nav.seg = ride.to;
+          if (ride.kind === BY_LIFT && !app.follow?.active) { const [x, z] = pointAt(nav.line, Math.min(nav.s + 3, nav.line.length)); player.faceToward(x, z); } // out of the lift, with the way ahead
         });
         return;
       }
