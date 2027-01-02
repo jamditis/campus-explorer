@@ -213,13 +213,19 @@ html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 /* a visit by day with no shared view: the still as it is; the overlay cross-fades into the live view, which is the same picture */
 html.poster #load{transition:opacity 1s ease,visibility 0s 1s}
 html.poster #load::before{inset:0;filter:none}
+/* the picture that was chosen on the start card stands behind the bar */
+html[data-chosen=walk] #load::before{background-image:url(viewer/place-montclair.webp)}
+html[data-chosen=bloomfield] #load::before{background-image:url(viewer/place-bloomfield.webp)}
 /* the start card over the still, sharp or blurred, and a small progress line at the top. A choice on the card ends this look (viewer/ui.js) */
 html.start #load{place-items:start center}
 html.start :is(.load-mark,.load-title){display:none}
 html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.start #load-text{font-size:12px}
 html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
+html.start #load:not(.failed):has(~#welcome:not([hidden])) .load-body{visibility:hidden} /* nothing loads for the visitor until they choose */
 html.start #welcome{z-index:60}
+html.start:has(#welcome:not([hidden])) #menu-call{z-index:60} /* it closes the card from the first paint */
+html.start #load:has(~#welcome:not([hidden])) .load-credit{top:calc(10px + env(safe-area-inset-top));bottom:auto} /* not behind that button */
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease 1s forwards}

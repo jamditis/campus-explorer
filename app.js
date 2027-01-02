@@ -460,7 +460,7 @@ app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 /** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
 Object.defineProperty(app, 'saver', { get: () => navigator.connection?.saveData === true && !params.has('all') });
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
-app.load = async ({ view = null } = {}) => {
+app.load = async ({ view = null, place = null } = {}) => {
   app.state.ready = app.state.complete = false;
   if (app.state.mode !== 'orbit') await app.setMode('orbit');
   if (startup.profile === 'lite') app.hold.close();
@@ -470,20 +470,17 @@ app.load = async ({ view = null } = {}) => {
     await app.world.load({
       limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
       begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
-      profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
+      place, profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
   } catch (e) {
     if (e.name === 'AbortError') return;
     console.error(e); app.emit('scene:error', { error: e });
   }
 };
-app.on('scene:start', async ({ manifest, base }) => {
+app.on('scene:start', async ({ manifest }) => {
   app.manifest = manifest;
   app.look.setLamps(manifest.lamps); // only the site build writes them
   setLimit();
-  // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
-  // `small`): the full sheets take about 180 MB of GPU memory
-  app.look.setPaint((manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
   // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
   app.roomsReady = (async () => {
@@ -494,6 +491,11 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.names = { places, rooms: roomPlaces(app.rooms) }; // of the campus; they can come while another place is shown, which has its own (away.js)
   app.look.setInteriors(app.interiors = app.rooms.volumes);
   if (!app.away) { app.places = places; app.roomPlaces = app.names.rooms; app.emit('places'); }
+});
+app.on('campus:start', ({ base }) => {
+  // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
+  // `small`): the full sheets take about 180 MB of GPU memory
+  app.look.setPaint((app.manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
 });
 app.on('scene:ready', () => {
   app.state.ready = true; setLimit();
@@ -696,7 +698,7 @@ const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.cr
 app.expectBloomfield = () => { const asked = townCode(); asked.then(t => t.know().catch(() => {}), () => { town = null; }); }; // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
 app.toBloomfield = how => travel(async () => {
-  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
+  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.world.rest(false); app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
 app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });

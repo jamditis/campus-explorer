@@ -33,7 +33,7 @@
 // -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
 // Montclair. A shared view, the home screen and a sun lower than 12 degrees (a short form of viewer/sun.js) open on the same still, blurred
 // and dimmed behind the loading bar (style.css): the view that comes is not that picture. After sunset it is darker (data-dark). The card
-// is there from the first paint (`start`) over the sharp still, and on a first visit over the blurred one too. Its trees
+// is there from the first paint (`start`) over the sharp still, and on a first visit over the blurred one too; a check (?live=0) has none. Its trees
 // are those of the day (viewer/season-math.js): green, coloured from 11 October, bare from 18 November to 25 April
 try {
   const sunHeight = t => {
@@ -49,7 +49,7 @@ try {
   let first = false; try { first = localStorage.getItem('campus-welcome') !== '1'; } catch { /* storage is off: as on a later visit */ }
   const plain = !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true;
   if (plain && sun > 12) page.classList.add('poster');
-  if (plain && (sun > 12 || first)) page.classList.add('start');
+  if (plain && !still && (sun > 12 || first)) page.classList.add('start');
   // asked for here, in the order of the first paint and before the style sheet and the scripts: as backgrounds alone they came behind 150 scripts
   const shape = matchMedia('(orientation:portrait)').matches ? 'tall' : 'wide', shown = [`poster-${trees}-${shape}`];
   if (page.classList.contains('start')) shown.push('place-montclair', 'place-bloomfield');
@@ -153,8 +153,9 @@ try {
   if (page.classList.contains('start')) {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
-    for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
-      window.campusAsked = way; $('welcome').hidden = true; page.classList.remove('poster', 'start'); $('load-text').focus();
+    const call = on => { $('menu-call').classList.toggle('on', on); $('menu-call').setAttribute('aria-label', on ? 'Close' : 'Menu'); }; call(true); // the button under the card closes it
+    for (const way of ['walk', 'bloomfield', 'find', 'close']) $(way === 'close' ? 'menu-call' : `welcome-${way}`).onclick = () => {
+      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; call(false); if (way !== 'close') page.classList.remove('poster', 'start'); $('load-text').focus();
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }

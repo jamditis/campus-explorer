@@ -634,11 +634,18 @@ try {
       assert.fail(`phone profile: ${what}; the page: ${await Promise.race([said.catch(e => e.message), new Promise(r => setTimeout(r, 20000, 'no answer in 20 s'))])}`);
     };
     try {
+      // a visit opens on the start card over a still, and nothing of either place loads until the choice
+      await comes(p, PHONE_S, 'phone profile: the start card did not show', () => !!window.__campus?.app.manifest && document.activeElement?.id === 'welcome');
+      assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the start card');
+      assert.equal(await p.evaluate(() => { const b = document.getElementById('menu-call'), r = b.getBoundingClientRect(); return !b.inert && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && b.getAttribute('aria-label'); }), 'Close', 'the button under the start card does not close it');
+      assert.ok(await p.evaluate(() => window.__campus.app.world.tiles.every(t => t.state === 'queued') && !window.__campus.app.state.ready), 'phone profile: the campus loads before the choice');
+      await comes(p, PHONE_S, inVain('the start card does not give the time and the weather'), () => /^3:3\d\spm · fog · 62\s°F$/.test(document.getElementById('welcome-now').textContent)); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
+      await p.tap('#welcome-find');
+      assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.load-body')).visibility === 'visible' && document.getElementById('welcome').hidden), 'phone profile: nothing shows after the choice that the campus loads');
       await viewReady(p); await lighten(p, FAR.lite);
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
-      assert.match(await p.textContent('#welcome-now'), /^3:3\d\spm · fog · 62\s°F$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
       await p.evaluate(() => document.getElementById('do-weather').click()); assert.equal(await p.textContent('#weather-note'), 'Fog, 62 °F');
@@ -647,17 +654,6 @@ try {
       await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
       await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
-      // a first visit (a page of its own) opens on the welcome card, and the button under it closes it
-      await comes(p, PHONE_S, 'phone profile: the welcome card did not show', shows, '#welcome');
-      assert.ok(await p.evaluate(() => { // once the overlay has lifted, Tab leads into the card
-        const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
-        return up || document.activeElement.id === 'welcome';
-      }), 'phone profile: the welcome card does not have the focus after loading');
-      await p.tap('#welcome-find');
-      assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
-        const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
-        return l.hidden || l.classList.contains('lift') || !document.documentElement.classList.contains('poster') && bar;
-      }), 'phone profile: nothing shows after the welcome tap that the campus still loads');
       await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.evaluate(() => document.activeElement.blur());

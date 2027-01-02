@@ -37,7 +37,7 @@ test('the card is there from the first paint with the sharp still, and on a firs
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
   assert.equal(poster(noon, { start: true }), true); assert.equal(poster(noon, { start: true, back: true }), true);
   assert.equal(poster(night, { start: true }), true); assert.equal(poster(night, { start: true, back: true }), false);
-  for (const o of [{ hash: '#v=1' }, { home: true }]) assert.equal(poster(night, { ...o, start: true }), false); assert.equal(poster(night, { chose: 'shut', start: true }), false);
+  for (const o of [{ hash: '#v=1' }, { home: true }, { search: '?live=0' }]) assert.equal(poster(night, { ...o, start: true }), false); assert.equal(poster(noon, { search: '?live=0', start: true }), false, 'the checks open on the campus without a choice'); assert.equal(poster(night, { chose: 'shut', start: true }), false);
 });
 test('every visit has the campus picture behind its loading bar, darker once the sun is down', () => {
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
@@ -78,16 +78,17 @@ test('both opening screens name the university under its crest, whose file stays
 function card({ start = true, dark = false } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
   const names = new Set(start ? ['poster', 'start'] : []), window = {}, dataset = dark ? { dark: '' } : {};
-  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; } }) });
+  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { toggle(c, on) { t[id][c] = on; } }, setAttribute(k, v) { t[id][k] = v; } }) });
   new Function('document', 'window', src)({ documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window);
   return { at, window, names, dataset };
 }
 test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
   for (const way of ['walk', 'bloomfield', 'find']) {
-    const { at, window, names } = card();
+    const { at, window, names, dataset } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
-    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
+    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(dataset.chosen, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
   }
+  const { at, window, names } = card(); assert.deepEqual([at['menu-call'].on, at['menu-call']['aria-label']], [true, 'Close']); at['menu-call'].onclick(); assert.deepEqual([at['menu-call'].on, at['menu-call']['aria-label']], [false, 'Menu']); assert.equal(window.campusAsked, 'close'); assert.equal(at.welcome.hidden, true); assert.equal(names.size, 2, 'from above the campus comes as the still shows it: that stays sharp');
   assert.equal(card({ start: false }).at.welcome.hidden, true);
 });
 test('after sunset the card offers the day from the first paint, and an early tap on it is kept', () => {
