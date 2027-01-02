@@ -218,6 +218,17 @@ export class TopIndex {
     return out;
   }
 
+  /** Whether `test` takes the height of a triangle at plan point (x, y): what all() is asked for most, without its lists. */
+  some(x, y, test = () => true) {
+    const f = this.f, l = this.over(x, y);
+    for (let k = this.from, to = this.to; k < to; k++) {
+      const o = 12 * l[k], d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6];
+      const wa = (f[o] * px + f[o + 1] * py) / d, wb = (f[o + 2] * px + f[o + 3] * py) / d, wc = 1 - wa - wb;
+      if (wa >= 0 && wb >= 0 && wc >= 0 && test(wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9])) return true;
+    }
+    return false;
+  }
+
   /** The triangles, by number and each once, that can lie over a point of triangle a, b, c and whose label `of` takes, with a height between `low` and `high`. */
   beside(a, b, c, of, low, high) {
     const { min, max, floor } = Math, x0 = min(a[0], b[0], c[0]), x1 = max(a[0], b[0], c[0]), y0 = min(a[1], b[1], c[1]), y1 = max(a[1], b[1], c[1]), W = CELL / PARTS, out = [];

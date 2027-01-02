@@ -32,6 +32,18 @@ const SAME = 5e-4; // metres: corners this near each other are one place
 const LYING = 0.05; // up part of a normal: steeper ground is a face, and its edge no edge of the ground
 const PLAIN = { asphalt: 'SW_asphalt_base', soft: 'SW_lawn_base', paving: 'SW_concrete_base' }; // for an edge with a picture on it
 
+const boxes = new Map(); // a part's POSITION -> the ends of its own box
+/** The box [lowest, highest] round a mesh part in the model frame, from the corners of its own box: a little large where the part is turned. */
+function boxOf(w, pos) {
+  if (!boxes.has(pos)) boxes.set(pos, [pos.getMinNormalized([]), pos.getMaxNormalized([])]);
+  const ends = boxes.get(pos);
+  return limits([0, 1, 2, 3, 4, 5, 6, 7].map(k => toModel(w, [ends[k & 1][0], ends[k >> 1 & 1][1], ends[k >> 2][2]])));
+}
+const limits = list => {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of list) for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
+  return [lo, hi];
+};
 function* prims(doc) {
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
@@ -41,7 +53,7 @@ function* prims(doc) {
       if (prim.getMode() !== 4 || !prim.getIndices()) continue;
       const m = prim.getMaterial(), cat = m?.getExtras()?.cat ?? '', pos = prim.getAttribute('POSITION'), p = [0, 0, 0];
       const what = FAR.test(name) ? 'far' : kind(name, m?.getName() ?? '', cat) ?? (LOOSE.test(`${name} ${m?.getName()}`) ? null : 'built');
-      if (what) yield { mat: m, what, plain: PLAIN[cat] ?? PLAIN[what],
+      if (what) yield { mat: m, what, plain: PLAIN[cat] ?? PLAIN[what], box: () => boxOf(w, pos),
         points: () => Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p))), ix: prim.getIndices().getArray() };
     }
   }
@@ -61,7 +73,7 @@ for (const f of files) {
 const asked = new Map(); // sheets lie on each other, so most places are asked for again and again
 const thin = cracks(rims, (x, y, z) => { // corners that lie a little beside another sheet's edge
   const k = `${Math.round(x * 1e3)} ${Math.round(y * 1e3)} ${Math.round(z * 1e2)}`;
-  if (!asked.has(k)) asked.set(k, ground.all(x, y).some(([h]) => Math.abs(h - z) < AS_HIGH));
+  if (!asked.has(k)) asked.set(k, ground.some(x, y, h => Math.abs(h - z) < AS_HIGH));
   return asked.get(k);
 });
 asked.clear(); rims.length = 0; // over a million: their memory is needed below
@@ -75,7 +87,7 @@ const beyond = ([a, b], far, other) => {
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
     const [x, y, z] = at(t, NARROW);
-    if (ground.all(x, y).some(([h]) => h > z - CURB)) continue;
+    if (ground.some(x, y, h => h > z - CURB)) continue;
     for (let d = WALK / 2; d <= far; d += WALK) if (other(...at(t, d))) return true;
   }
   return false;
@@ -88,13 +100,15 @@ for (const [a, b] of bare) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0],
 const built = new TopIndex(0), near = new Map(), far = new Map(), faces9 = { at: new Float64Array(9 << 16), n: 0 }; // the skirt's faces by spot: the largest are wider than an index of all their cells can hold; `near`: every face of the campus, upright ones too, by its place in `faces9`, nine numbers each
 const columns = new Map(), sums = sumCells(spots); // x: the spots' y there
 for (const s of spots) { const x = Math.floor(s / 4e5) - 1e5, y = s - cellId(x, 0); columns.has(x) ? columns.get(x).push(y) : columns.set(x, [y]); }
-for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
+for (const f of files) for (const { what, points, ix, box } of prims(docs.get(f))) {
+  const [lo, hi] = box().map(p => p.map(v => Math.floor(v / CELL)));
+  if (!meet(sums, lo[0] - 1, hi[0] + 1, lo[1] - 1, hi[1] + 1)) continue;
   const P = points();
   for (let t = 0; t < ix.length; t += 3) {
-    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], [a, b, c] = T;
+    const a = P[ix[t]], b = P[ix[t + 1]], c = P[ix[t + 2]];
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL), y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
     if (!meet(sums, x0, x1, y0, y1)) continue;
-    const here = [], column = x => {
+    const T = [a, b, c], here = [], column = x => {
       const list = columns.get(x);
       if (list && y1 - y0 < list.length) { for (let y = y0; y <= y1; y++) if (spots.has(cellId(x, y))) here.push(cellId(x, y)); }
       else if (list) for (const y of list) if (y >= y0 && y <= y1) here.push(cellId(x, y));
@@ -116,10 +130,10 @@ function heightAt([a, b, c], x, y) {
   return d && u >= 0 && v >= 0 && u + v <= 1 ? u * a[2] + v * b[2] + (1 - u - v) * c[2] : null;
 }
 // an edge with a slit beside it: ground again a little further on, or close by the top of a step or a low wall. Else the ground ends there beside a building, or the land does
-const edges = bare.filter(e => beyond(e, ACROSS, (x, y) => ground.all(x, y).length > 0) || beyond(e, WIDE, (x, y, z) => built.all(x, y).some(([h]) => h <= z + LOW && h >= z - STEP)));
+const edges = bare.filter(e => beyond(e, ACROSS, (x, y) => ground.some(x, y)) || beyond(e, WIDE, (x, y, z) => built.some(x, y, h => h <= z + LOW && h >= z - STEP)));
 // where the skirt is as high as the edge it is the ground there, and nothing is open
 const skirtOver = (x, y, z) => (far.get(spot(x, y)) ?? []).some(T => { const h = heightAt(T, x, y); return h !== null && h > z - FLUSH; });
-const meets = reaches((x, y) => ground.all(x, y).map(([z]) => z), (x, y) => built.all(x, y).length > 0);
+const meets = reaches((x, y) => ground.all(x, y).map(([z]) => z), (x, y) => built.some(x, y));
 const found = joined(gapQuads(edges, ground, skirtOver, { meets, least: NARROW, speck: SHORT }));
 
 // 3. each piece in the tile and the material of the ground it runs on from
@@ -140,12 +154,19 @@ for (const q of quads) { ground.add(q[0], q[1], q[2], q.label); ground.add(q[0],
 // where the ground, or a piece laid here, now ends over something lower with nothing upright between, it gets a face down to it
 const HEAD = 2; // metres: what is higher over the ground than this does not stand on it
 const under = most => (x, y, z) => {
-  const h = [...ground.all(x, y), ...built.all(x, y)].map(([z]) => z).filter(h => h < z + HEAD), top = Math.max(...h);
-  return !h.length ? undefined : top < z && z - top <= most ? top : null;
+  let top = -Infinity;
+  const look = h => { if (h < z + HEAD && h > top) top = h; return false; };
+  ground.some(x, y, look); built.some(x, y, look);
+  return top === -Infinity ? undefined : top < z && z - top <= most ? top : null;
 };
 const shut = (p, q) => {
   const look = { from: p, dir: q.map((v, k) => v - p[k]) }, cells = new Set([0, 0.25, 0.5, 0.75, 1].map(t => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
-  return [...cells].some(k => (near.get(k) ?? []).some(i => { const d = meetsLook(look, ...[0, 3, 6].map(o => faces9.at.subarray(9 * i + o, 9 * i + o + 3))); return d !== null && d <= 1; }));
+  const F = faces9.at, lo = [0, 1, 2].map(k => Math.min(p[k], q[k]) - 1e-4), hi = [0, 1, 2].map(k => Math.max(p[k], q[k]) + 1e-4);
+  const aside = o => { for (let k = 0; k < 3; k++) { const a = F[o + k], b = F[o + 3 + k], c = F[o + 6 + k]; if (a < lo[k] && b < lo[k] && c < lo[k] || a > hi[k] && b > hi[k] && c > hi[k]) return true; } return false; };
+  return [...cells].some(k => (near.get(k) ?? []).some(i => {
+    if (aside(9 * i)) return false;
+    const d = meetsLook(look, ...[0, 3, 6].map(o => F.subarray(9 * i + o, 9 * i + o + 3))); return d !== null && d <= 1;
+  }));
 };
 const below = under(STEP), down = risers([...edges, ...quads.map(q => [q[1], q[2]])], below, shut);
 for (const q of quads) { // two pieces beside each other may end at different depths: a side goes down as far as the piece's end, where nothing lies under it
@@ -208,9 +229,9 @@ for (const [a, b] of edges) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / EVERY), u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n, [x, y, z] = a.map((v, k) => v + (b[k] - v) * t + (u[k] ?? 0) * NARROW);
-    if (ground.all(x, y).length || built.all(x, y).length || skirtOver(x, y, z - LEVEL)) continue;
+    if (ground.some(x, y) || built.some(x, y) || skirtOver(x, y, z - LEVEL)) continue;
     let more = false;
-    for (let d = 0.05; d <= ACROSS && !more; d += 0.1) more = ground.all(x + u[0] * d, y + u[1] * d).length > 0;
+    for (let d = 0.05; d <= ACROSS && !more; d += 0.1) more = ground.some(x + u[0] * d, y + u[1] * d);
     if (more) open.push({ x, y, z, u, long: l / n });
   }
 }
@@ -236,23 +257,25 @@ const passes = (i, lo, hi) => {
   }
   return from <= to;
 };
-const limits = list => {
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const p of list) for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
-  return [lo, hi];
-};
-const WAY = 4, way = new Set(), at4 = v => Math.floor(v / WAY); // the cells that a look goes through, and those round them: most faces lie in none
-for (const { from, dir } of rays) {
+const WAY = 4, way = new Map(), at4 = v => Math.floor(v / WAY); // the cells that a look goes through, and those round them, with their looks: most faces lie in none
+for (const [r, { from, dir }] of rays.entries()) {
   const n = Math.ceil(REACH * Math.hypot(dir[0], dir[1]) / WAY);
-  for (let i = 0; i <= n; i++) for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) way.add(cellId(at4(from[0] + REACH * dir[0] * i / (n || 1)) + u, at4(from[1] + REACH * dir[1] * i / (n || 1)) + v));
+  for (let i = 0; i <= n; i++) for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) {
+    const k = cellId(at4(from[0] + REACH * dir[0] * i / (n || 1)) + u, at4(from[1] + REACH * dir[1] * i / (n || 1)) + v), list = way.get(k);
+    if (!list) way.set(k, [r]); else if (list.at(-1) !== r) list.push(r);
+  }
 }
-const ways = sumCells(way);
+const ways = sumCells(way.keys());
 const every = rays.map((_, i) => i);
-if (rays.length) for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
-  const P = points(), [least, most] = limits(P), some = every.filter(i => passes(i, least, most));
+if (rays.length) for (const f of files) for (const { what, points, ix, box: around } of prims(docs.get(f))) {
+  const [least, most] = around(), some = every.filter(i => passes(i, least.map(v => v - 0.01), most.map(v => v + 0.01)));
+  const P = some.length ? points() : [];
   if (some.length) for (let t = 0; t < ix.length; t += 3) {
-    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], [lo, hi] = limits(T);
-    if (meet(ways, at4(lo[0]), at4(hi[0]), at4(lo[1]), at4(hi[1]))) for (const i of some) if (passes(i, lo, hi)) { const d = meetsLook(rays[i], ...T); if (d !== null && d < rays[i].first) { rays[i].first = d; rays[i].what = what; } }
+    const a = P[ix[t]], b = P[ix[t + 1]], c = P[ix[t + 2]];
+    const x0 = at4(Math.min(a[0], b[0], c[0])), x1 = at4(Math.max(a[0], b[0], c[0])), y0 = at4(Math.min(a[1], b[1], c[1])), y1 = at4(Math.max(a[1], b[1], c[1]));
+    if (!meet(ways, x0, x1, y0, y1)) continue;
+    const T = [a, b, c], [lo, hi] = limits(T);
+    for (const i of x0 === x1 && y0 === y1 ? way.get(cellId(x0, y0)) : some) if (passes(i, lo, hi)) { const d = meetsLook(rays[i], ...T); if (d !== null && d < rays[i].first) { rays[i].first = d; rays[i].what = what; } }
   }
 }
 const seen = wide.map(g => ({ ...g, sky: g.looks.filter(r => r.what === 'sky').length, far: g.looks.filter(r => r.what === 'far' && r.first > 1 - 1e-3).length })).filter(g => g.sky || g.far);
