@@ -15,7 +15,6 @@ import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
 import { stillGroup } from './viewer/still.js';
-import { createFallenLeaves } from './viewer/fallen-leaves.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
 
@@ -337,9 +336,13 @@ export function createTrees(app, onChange = () => {}) {
     update(true); return true;
   }
   let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
+  let litter = null; // viewer/fallen-leaves.js, from the first day on which leaves lie (then a promise till it is in)
   /** The leaves that lie under the trees near the eye, on a day in fall without snow. */
-  const litter = createFallenLeaves(scene, () => app.world, () => { layFallen(); onChange(false); });
-  const layFallen = () => (season?.day > 200 && !(bare > 0) ? litter.lay(standing(), season.day) : litter.clear());
+  function layFallen() {
+    const on = season?.day > 200 && season.most > 0 && !(bare > 0);
+    if (on && !litter) litter = import('./viewer/fallen-leaves.js').then(m => { litter = m.createFallenLeaves(scene, () => app.world, () => { layFallen(); onChange(false); }); layFallen(); onChange(false); }, e => { litter = {}; /* the lawns stay as they are until the next visit */ console.warn('fallen leaves:', e); });
+    else if (on) litter.lay?.(standing(), season.day); else litter?.clear?.();
+  }
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
     const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); }
