@@ -24,3 +24,10 @@ step, because no joint shows at their distance.
 
 The scripted build lays each iron cover, grate and plate level. At the end of the ground steps `covers.mjs` leans each as the
 ground under it does, 12 mm over it. Along each of its two ways the gentler side counts, so a curb at one edge does not tip it.
+
+## Grass blades and far streets
+
+On Medium and High the viewer lays grass tufts within 15 m of the camera (`viewer/scenery.js`, `viewer/tuft-math.js`), in both
+towns. The streets past campus are drawn on the lawn itself, from the street map. `viewer/ground-look.js` reads that map once more
+for the page (`readStreets`, `onStreet`), when the first tufts are laid, and no tuft stands on a street. A phone lays no tufts and
+does not read the map. The blades are not in the pass that reckons the soft shadows in corners.

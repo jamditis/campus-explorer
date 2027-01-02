@@ -106,7 +106,7 @@ export function createScenery(app) {
     // drawn by the same land shader as the lawn under it, so a blade has the ground's tone wherever it stands
     const mesh = new THREE.InstancedMesh(g, app.look.lawnGround(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 })), MOST);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3); // from the start, or the first tuft would ask for a new shader
-    mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'grass_tufts'; scene.add(mesh); return mesh;
+    mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'grass_tufts'; mesh.userData.blades = true; scene.add(mesh); return mesh;
   })();
   let grassAt = null, grassJob = null, grassRetry = 0, grassTries = 0, groundY = null; const groundAt = new THREE.Vector3(Infinity, 0, 0); // of the last look down in flight
   const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _from = new THREE.Vector3(), eye = new THREE.Vector3(Infinity, 0, 0);
@@ -114,10 +114,13 @@ export function createScenery(app) {
   // Only ground whose collision is already built is asked, so this never stalls. The ray passes the other meshes, so the lawn that it finds may lie under a plaza's paving (the site
   // build lowers lawn there, #295), and what it finds instead of lawn may have lawn over it: nobody knows until they are built.
   const tufts = createTufts((x, z, top) => {
+    if (app.look.onStreet?.(x, z)) return null; // a street past campus is drawn on the lawn itself
     const hit = app.world.raycast(_from.set(x, top, z), DOWN, 800, { builtOnly: true }), m = hit && [].concat(hit.object.material)[0], lawn = m?.userData.tp === 'grass' && hit.normal.y >= 0.7;
     if (app.world.unbuiltOver(hit?.point ?? _p.set(x, -Infinity, z))) { hidden ||= lawn; return undefined; }
     return lawn ? hit.point.y : null;
   });
+  /** The ground has changed: the tufts are laid anew, also for a visitor who stands still. */
+  const layAnew = () => { tufts.forget(); grassAt = grassJob = null; grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS; };
   const hideGrass = () => { if (grass.visible) { grass.visible = false; app.invalidate(); } };
   /** The height of the built ground straight under the camera, or null. In flight the shadows stand round it (look.js), evened out over the roofs on the way. */
   function lookDown() {
@@ -143,7 +146,7 @@ export function createScenery(app) {
     if (!grass.visible) { grass.visible = true; app.invalidate(); }
     const way = grassAt ? Math.hypot(c.x - grassAt.x, c.z - grassAt.z) : Infinity; if (way < STEP) return;
     if (gone > GRASS_FAST && isFinite(gone) && way < Infinity) { grassRetry = performance.now() + REFRESH_MS; return; }
-    grassAt = c.clone(); hidden = false; tufts.start(c.x, c.z, under + 25);
+    app.look.readStreets?.(layAnew); grassAt = c.clone(); hidden = false; tufts.start(c.x, c.z, under + 25);
     grassJob = { at: grassAt, first: way > 2 * STEP, shown: performance.now() };
   }
   /** The tufts whose ground is known go to the GPU, all in one. */
@@ -195,8 +198,8 @@ export function createScenery(app) {
     const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) { trees.addFar(farRows(b)); app.invalidate(); } }, { wanted }).then(settled);
     if (lite) app.hold.run(load); else load();
   }
-  // another place puts a square in the place of the plain ground that stood there first (away.js add): the tufts on the old ground are laid anew, also for a visitor who stands still
-  app.on('ground', ({ fresh }) => { if (fresh) return; tufts.forget(); grassAt = grassJob = null; grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS; });
+  // another place puts a square in the place of the plain ground that stood there first (away.js add): the tufts on the old ground go
+  app.on('ground', ({ fresh }) => { if (!fresh) layAnew(); });
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
