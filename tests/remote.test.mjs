@@ -43,10 +43,12 @@ test('remote.sh: a run there ends when the script here is stopped', async t => {
   await comes('began'); run.kill('SIGTERM'); await ended; await comes('end');
 });
 
-test('remote.sh: no machine named, no run', async t => {
-  const m = await machine(t, 'true'), run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: '', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
-  assert.equal(await end(run), 2);
-  assert.ok(!existsSync(join(m.dir, 'ssh')));
+test('remote.sh: no machine named: pictures go to Legion, a run that measures time to a4000', async t => {
+  for (const [poses, host] of [['[{"name":"a"}]', 'legion2025'], ['[{"name":"a"},{"name":"b","frametime":true}]', 'a4000']]) {
+    const m = await machine(t, 'mkdir "$3"'); writeFileSync(join(m.dir, 'poses.json'), poses);
+    const run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: '', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+    assert.equal(await end(run), 0); assert.ok(m.read('ssh').includes(` ${host} wsl.exe `), m.read('ssh'));
+  }
 });
 
 test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {

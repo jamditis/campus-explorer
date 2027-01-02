@@ -12,8 +12,8 @@ import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync,
 import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { LOST, ROOT, again, checkChrome, serve } from './lib.mjs';
-import { LOCK, QUIET, SLOTS, hold, pressure, takeSlot } from './slot.mjs';
+import { LOST, ROOT, again, checkChrome, drawsOn, renderNode, serve } from './lib.mjs';
+import { LOCK, QUIET, SLOTS, TURN, hold, othersWait, pressure, takeSlot } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -25,8 +25,9 @@ const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), af
 const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), askedGpu = bool('--gpu'), software = bool('--software'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
 const slow = Number(flag('--slow', '1')), line = flag('--line')?.split(',').map(Number) ?? null; // a slower processor and line, through the debugging protocol
-// on WSL with Windows interop (Legion, a4000) the browser runs on the GPU unless --software; `gpu` is settled after the lock
-let gpu = askedGpu || (!software && existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'));
+// on WSL with Windows interop (Legion, a4000) and on Linux with a graphics card (halo) the browser runs on it unless --software; `gpu` is settled after the
+// lock, for the whole run: a before and its after are always drawn by the same one
+let gpu = askedGpu || (!software && (existsSync('/proc/sys/fs/binfmt_misc/WSLInterop') || Boolean(drawsOn())));
 const minutes = Number(flag('--timeout', '60')), stallMin = Number(flag('--stall', '15')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
 const [posesFile, outArg] = args;
 if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
@@ -134,12 +135,13 @@ function run(cmd, argv, opts = {}) {
 const timing = poses.some(p => p.frametime);
 let workDir = null, gpuDir = null;
 function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
+let giveBack = null, since = 0; // the slot, and when this turn in it began (slot.mjs TURN)
 /** Pictures take one of the machine's slots. A run with a frame time has the machine alone, and starts once nothing else there waits for a processor. */
 async function browserSlot() {
   const what = timing ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
-  clearTimeout(hardStop); await takeSlot({ alone: timing, holders: lockHolders }); startLimit(); clearTimeout(wait);
+  clearTimeout(hardStop); giveBack = await takeSlot({ alone: timing, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
   if (!timing || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
@@ -297,7 +299,6 @@ async function tryLaunch({ cmd, argv, gpu }) {
   if (code !== 0) throw new Error(`the GPU browser does not start (${code}): ${why}`);
 }
 // ---- --gpu on Linux: the local Chrome on the machine's GPU through Vulkan (halo) ----
-const renderNode = () => { try { return readdirSync('/dev/dri').some(f => /^renderD\d+$/.test(f)); } catch { return false; } };
 /**
  * Whether this Windows has the part of NVIDIA's workstation driver (597.16 has it) in which the graphics process of a headless Chrome or Edge 159
  * ends soon after the viewer opens, through Direct3D 11. Through Direct3D 11 on 12 it does not: such a machine takes that.
@@ -306,7 +307,7 @@ const DRIVERS = '/mnt/c/Windows/System32/DriverStore/FileRepository';
 const crashes = () => { try { return readdirSync(DRIVERS).some(d => d.startsWith('nv') && existsSync(join(DRIVERS, d, 'NvMemMapStoragex.dll'))); } catch { return false; } };
 async function gpuRunner() {
   if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) {
-    if (!renderNode()) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
+    if (!renderNode({ env: {} })) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
     console.log('--gpu: the local Chrome through ANGLE on Vulkan');
     return { ...asUser(), gpu: { angle: 'vulkan' } };
   }
@@ -364,17 +365,26 @@ try {
   loadProgress();
 
   /** One browser from its start to its end, for the poses not done yet: the exit code. */
+  let letPast = false; // this browser was ended after a pose, because its turn was over and another worker waits
   const start = async () => {
-    browserStep('starting the browser');
+    browserStep('starting the browser'); letPast = false;
     const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
-    groups.add(child.pid);
+    groups.add(child.pid); const own = [child.pid]; let asked = false;
+    /** After a finished pose: what is done stands in progress.json, so a browser that ends here loses nothing but the next view's settling. */
+    const turnOver = async () => {
+      if (asked || Date.now() - since < TURN || Object.keys(progress.done).length >= progress.total) return;
+      asked = true; if (!await othersWait({ holders: lockHolders })) { asked = false; return; }
+      letPast = true;
+      if (winPid) try { execFileSync('taskkill.exe', ['/F', '/T', '/PID', String(winPid)], { stdio: 'ignore' }); } catch { /* already gone */ }
+      for (const g of own) try { process.kill(-g, 'SIGKILL'); } catch { /* already gone */ }
+    };
     const onMessage = msg => {
       // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
       if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
       if (msg.version) {
         browserVersion = msg.version;
         if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
-        else { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+        else { if (msg.chrome) { groups.add(msg.chrome); own.push(msg.chrome); } else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
       }
       if (msg.frametime) {
         // a pose stopped after its timing and before its picture is timed again on --resume: keep the newer result
@@ -382,7 +392,7 @@ try {
         if (i >= 0) times.splice(i, 1);
         times.push(msg.frametime); writeFrametimes();
       }
-      if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
+      if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); turnOver(); }
       if (msg.renderer) {
         renderers.push(msg);
         if (gpu) console.log(`${msg.page}: ${msg.renderer}`);
@@ -406,12 +416,21 @@ try {
       child.send(job);
     }
     // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
-    return new Promise(done => child.on('close', c => done(c ?? 1)));
+    const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
+    if (letPast) { winPid = null; for (let i = 0; i < 50 && own.some(alive); i++) await new Promise(r => setTimeout(r, 100)); for (const g of own) groups.delete(g); }
+    return code;
   };
-  let code, n = 1;
+  let code, n = 1, turns = 1;
   for (; ; n++) {
-    const kept = [...times]; browsers = n;
+    const kept = [...times]; browsers = n + turns - 1;
     code = await start();
+    if (letPast) {
+      // a pose that this browser timed in every build counts; one that it was at is timed again in one browser
+      const whole = t => kept.includes(t) || builds.every(b => progress.done[`${b.label}/${t.pose}`]);
+      if (times.length) { times.splice(0, times.length, ...again(times, times.filter(whole), progress.done)); writeFrametimes(); saveProgress(); }
+      console.log(`turn ${turns} over after ${Math.round((Date.now() - since) / 1000)} s, ${Object.keys(progress.done).length} of ${progress.total} finished: to the end of the line`);
+      giveBack(); await browserSlot(); turns++; n--; continue;
+    }
     if (code !== LOST) break;
     // what that browser timed does not count: both builds of such a pose are timed again, in one browser
     if (times.length) { times.splice(0, times.length, ...again(times, kept, progress.done)); writeFrametimes(); saveProgress(); }
@@ -419,7 +438,7 @@ try {
     console.log(`starting browser ${n + 1} of ${STARTS}`);
   }
   setStep('finishing');
-  if (gpu) console.log(`browsers this run started: ${n}, of them lost a WebGL context: ${code === LOST ? n : n - 1}`);
+  if (gpu) console.log(`browsers this run started: ${n + turns - 1}, of them lost a WebGL context: ${code === LOST ? n : n - 1}`);
   if (code !== 0) failed = true;
   // a run that ends without a pose's picture failed, whatever the exit codes say
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture

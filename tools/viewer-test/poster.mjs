@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launch, serve, still } from './lib.mjs';
+import { drawsOn, launch, serve, still } from './lib.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const out = arg('--out', 'viewer'), KB = +arg('--kb', 90);
@@ -30,7 +30,7 @@ if (!res.ok || off.length) {
   console.error(res.ok ? `the site is not built from these tiles: ${off.join(', ')}` : 'the site has no models/main/sources.json');
   site?.close(); process.exit(1);
 }
-const browser = await launch({ angle: process.env.CAMPUS_GPU || 'vulkan' });
+const browser = await launch(drawsOn() ?? { angle: 'vulkan' });
 mkdirSync(out, { recursive: true });
 const only = arg('--only')?.split(',') ?? [];
 const TREES = { summer: null, autumn: [9, 24], winter: [11, 22] }; // the month from 0 and the day; summer: the day that the checks open on
