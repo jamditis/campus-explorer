@@ -1,5 +1,5 @@
 {
- "about": "What stands on the campus that the model lacks. `masts`: signal masts at three junctions, `at` the pole and `to` the end of its arm. `lamps`: lamps that photographs show and the model lacks, `turn` degrees anticlockwise from east; `up`: metres over the ground, for a floodlight on a pole of the model. They are read from photographs of December 2026 and of the student paper and from the same aerial pictures, within 1.5 m. UNVERIFIED: the two posts farthest south at Bohn Hall, which stand at the others' distance, and the height and turn of the floodlights. `racks`: bicycle parking that OpenStreetMap maps (ODbL) and the model has no rack for. `lots`: the marked stalls of the campus's surface lots and of the open roofs of its decks, read from New Jersey's 2020 aerial pictures (NJGIN Natural2020, public). The lot names and places are OpenStreetMap's (ODbL). A row runs through the middle of its stalls, from the first stall to the last, in viewer metres. `double`: the row is the painted line between two rows. `accessible`: marked spaces, mostly empty. `turn`: the cars stand this many degrees off square to the row (angled stalls), `step` metres apart. A deck's roof stands off its place in the picture (it leans), so its rows are moved onto the model's roof. Which stall holds a car, and which car, is the tool's choice (UNVERIFIED). The masts come from the same pictures.",
+ "about": "What stands on the campus that the model lacks. `masts`: signal masts at three junctions, `at` the pole and `to` the end of its arm. `lamps`: lamps that photographs show and the model lacks, `turn` degrees anticlockwise from east; `up`: metres over the ground, for a floodlight on a pole of the model. They are read from photographs of December 2026 and of the student paper and from the same aerial pictures, within 1.5 m. UNVERIFIED: the two posts farthest south at Bohn Hall, which stand at the others' distance, the height and turn of the floodlights, and the form of the lamps of Lot 24, of which the aerial pictures show the round shade alone. A pole that stands on paving of the model is moved up to 3 m back from the road. `racks`: bicycle parking that OpenStreetMap maps (ODbL) and the model has no rack for. `lots`: the marked stalls of the campus's surface lots and of the open roofs of its decks, read from New Jersey's 2020 aerial pictures (NJGIN Natural2020, public). The lot names and places are OpenStreetMap's (ODbL). A row runs through the middle of its stalls, from the first stall to the last, in viewer metres. `double`: the row is the painted line between two rows. `accessible`: marked spaces, mostly empty. `turn`: the cars stand this many degrees off square to the row (angled stalls), `step` metres apart. A deck's roof stands off its place in the picture (it leans), so its rows are moved onto the model's roof. Which stall holds a car, and which car, is the tool's choice (UNVERIFIED). The masts come from the same pictures.",
  "masts": [
   {"at": [-43.5, 321.2], "to": [-51.5, 317.8]},
   {"at": [-52.6, 291.5], "to": [-46.7, 295.0]},
@@ -18,7 +18,28 @@
   {"kind": "lamp_campus", "at": [191.7, -399.3]},
   {"kind": "lamp_campus", "at": [200.6, -417.1]},
   {"kind": "flood_on_pole", "at": [46.75, -473.44], "turn": 115, "up": 10.6},
-  {"kind": "flood_on_pole_two", "at": [55.14, -455.77], "turn": 130, "up": 6.5}
+  {"kind": "flood_on_pole_two", "at": [55.14, -455.77], "turn": 130, "up": 6.5},
+  {"kind": "utility_pole_lamp", "at": [-194.0, -869.6], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-205.2, -831.2], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-217.7, -794.0], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-229.7, -757.2], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-242.7, -717.4], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-255.3, -681.0], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-179.4, -920.1], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-175.8, -940.5], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-160.5, -1001.1], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-149.7, -1042.2], "turn": 252},
+  {"kind": "utility_pole_lamp", "at": [-139.6, -1071.5], "turn": 243},
+  {"kind": "utility_pole_lamp", "at": [-53.9, -1171.3], "turn": 65},
+  {"kind": "utility_pole_lamp", "at": [-69.4, -1141.1], "turn": 45},
+  {"kind": "utility_pole_lamp", "at": [-292.6, -569.2], "turn": 251},
+  {"kind": "utility_pole_lamp", "at": [-319.6, -496.2], "turn": 251},
+  {"kind": "utility_pole_lamp", "at": [-314.5, -254.7], "turn": 248},
+  {"kind": "utility_pole_lamp", "at": [-376.9, -64.8], "turn": 256},
+  {"kind": "lamp_disc", "at": [45.1, -687.0]},
+  {"kind": "lamp_disc", "at": [52.9, -712.0]},
+  {"kind": "lamp_disc", "at": [33.1, -667.8]},
+  {"kind": "lamp_disc", "at": [18.7, -727.8]}
  ],
  "lots": [
   {"name": "Lot 45", "rows": [

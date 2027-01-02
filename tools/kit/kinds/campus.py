@@ -89,3 +89,16 @@ def flood_on_pole_two(s, lod):
     for y in (-0.45, 0.45):
         with s.move(0.16, y, 0, turn=18 if y > 0 else -18):
             flood(s, lod, 0.36, 0.4)
+
+
+@prop("lamp_disc", most=(420, 220, 60), solid=(-0.12, -0.12, 0.12, 0.12, 5.6), reach=420)
+def lamp_disc(s, lod):
+    """A grey post of 6 m with one broad round shade, 1.8 m wide, over its lamp: Lot 24. Only its
+    shade and its shadow are known, from above; the rest is a guess."""
+    n = (18, 12, 7)[lod]
+    turned(s, [(0.09, 0), (0.06, 5.75)], "#8d9292", (10, 7, 4)[lod])
+    turned(s, [(0.9, 5.72), (0.86, 5.82), (0.35, 5.98), (0, 6.02)], "#b9c2c0", n)
+    s.lathe([(0.06, 5.66), (0.62, 5.71)], "lens", LENS, n)
+    if lod < 2:  # the rim underneath, seen from below
+        s.lathe([(0.62, 5.71), (0.9, 5.72)], "paint", "#aab2b0", n)
+        block(s, (0, 0, 0.012), (0.34, 0.34, 0.024), "#8d9292")
