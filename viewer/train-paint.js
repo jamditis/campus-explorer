@@ -58,11 +58,14 @@ export const REGION = {
   coachEnd: [8, 8, 622, 392], cabEnd: [646, 8, 622, 392], cabFront: [1284, 8, 480, 496], bay: [1780, 8, 254, 506],
   locoFront: [8, 416, 468, 492], louvre: [492, 416, 144, 506], letters: [652, 416, 512, 100], lettersWhite: [652, 528, 512, 100], lettersLoco: [1692, 904, 340, 66],
   patch: [1180, 548, 256, 64], flag: [1452, 544, 160, 86], leaf: [1692, 540, 129, 300], grille: [1836, 540, 96, 96], plain: [1960, 540, 48, 48],
+  locoPanel: [1836, 644, 196, 124], locoDoor: [1836, 776, 196, 124],
   locoNumber: [652, 640, 1024, 56], coachNumber: [652, 704, 1024, 56], cabNumber: [652, 768, 1024, 56],
   stripe: [652, 840, 1024, 64], locoStripe: [652, 920, 1024, 64],
 };
 /** One of the eight numbers of a row, as a share of the sheet's width: the step from one to the next. */
 export const NUMBER_STEP = REGION.locoNumber[2] / 8 / SHEET.w;
+/** The locomotive's side wall as one panel shows it, and again for a panel with a door: metres along and up, and the door's half-width. */
+export const LOCO_PANEL = { length: 1.6, y: [1.05, PLAN.loco.side.top], door: 0.38 };
 /** What the part of a car past its door is drawn from: metres along the car and up. */
 export const END = { z: [8.65, 12.8], y: [1.03, 3.66] };
 
@@ -116,6 +119,7 @@ export function paintTrain(g) {
     const b = pen('bay', 0, C.pitch, C.sill[0], C.eave), a = (C.pitch - C.window) / 2;
     for (const y of C.seams) { b.seam(y + 0.03); b.seam(y - 0.03); }
     b.glass(a, C.pitch - a, ...C.upper, 0.13); b.glass(a, C.pitch - a, ...C.lower, 0.13);
+    for (const deck of [C.upper, C.lower]) seats(g, b, a + 0.045, C.pitch - a - 0.045, deck[0] + 0.045, deck[1] - 0.045);
     b.seam(1.08); b.box(0.55, 0.82, 0.62, 0.66, T.light); // a reflector at the sill
     b.dust(1.5);
   }
@@ -129,16 +133,39 @@ export function paintTrain(g) {
     b.box(7.3, 7.6, 1.12, 1.16, T.light);
     b.dust(1.5);
   }
+  // the locomotive's side wall, one panel and one panel with a door: lighter toward the roof, where the sky shows in it
+  for (const [name, door] of [['locoPanel', false], ['locoDoor', true]]) {
+    const { length, y: [y0, y1], door: half } = LOCO_PANEL, b = pen(name, 0, length, y0, y1), [rx, ry, rw, rh] = REGION[name];
+    const tone = g.createLinearGradient(0, ry, 0, ry + rh);
+    for (const [at, colour] of [[0, '#94999d'], [0.22, '#82868a'], [0.55, T.loco], [1, '#64676a']]) tone.addColorStop(at, colour);
+    g.fillStyle = tone; g.fillRect(rx - 4, ry - 4, rw + 8, rh + 8);
+    for (const y of [1.8, 2.72]) b.seam(y);
+    b.line([[0.012, y0], [0.012, y1]], 0.02, T.shade); b.line([[0.034, y0], [0.034, y1]], 0.016, T.light);
+    for (let y = y0 + 0.12; y < y1; y += 0.16) b.disc(0.085, y, 0.012, T.shade);
+    if (door) {
+      const m = length / 2;
+      b.ring(m - half, m + half, 1.14, 2.96, '#3f4244', 0.035, 0.08); b.ring(m - half + 0.035, m + half - 0.035, 1.17, 2.93, T.light, 0.014, 0.06);
+      b.glass(m - 0.17, m + 0.17, 2.26, 2.74, 0.07); b.box(m + half - 0.13, m + half - 0.09, 1.88, 2.18, T.black, 0.015); b.box(m - 0.13, m + 0.13, 2.04, 2.14, T.plate);
+    } else {
+      b.ring(0.38, 0.82, 1.86, 2.42, T.shade, 0.012, 0.03); b.box(0.74, 0.77, 2.08, 2.2, '#3f4244'); // a small hatch
+    }
+    b.dust(1.6);
+  }
   // a car's end past the door, drawn as its left end stands in the picture; letters and numbers have cells of their own
   const ends = name => {
     const b = pen(name, ...END.z, ...END.y);
     b.seam(2.97); b.seam(1.96);
+    // the joints between two sheets, with their rivets
+    for (const z of [9.25, 11.25]) { b.line([[z, 1.03], [z, 3.66]], 0.014, T.shade); b.line([[z + 0.018, 1.03], [z + 0.018, 3.66]], 0.012, T.light); for (let y = 1.2; y < 3.6; y += 0.17) b.disc(z - 0.05, y, 0.011, T.shade); }
     for (const z of [9.2, 10.5, 11.6]) b.box(z, z + 0.3, 1.12, 1.16, T.light);
     b.dust(1.5);
     return b;
   };
   {
     const b = ends('coachEnd'); // [P, the 2014 picture's far end: to about 0.3 m]
+    for (const z of [10.55, 10.95]) { b.ring(z, z + 0.24, 1.52, 1.76, T.shade, 0.016, 0.03); b.box(z + 0.09, z + 0.15, 1.6, 1.64, T.black); } // two small hatches
+    b.box(9.45, 9.68, 1.62, 1.72, T.white); b.box(9.45, 9.68, 1.72, 1.76, '#a2332c'); b.box(10.0, 10.22, 2.08, 2.13, T.white); // notices
+    b.box(8.86, 9.1, 2.42, 2.66, '#2456a8', 0.02); b.disc(8.96, 2.6, 0.026, T.white); b.line([[8.96, 2.57], [8.96, 2.5], [9.02, 2.5], [9.04, 2.46]], 0.022, T.white); b.ring(8.92, 9.03, 2.44, 2.55, T.white, 0.016, 0.055); // the wheelchair sign by the door
     b.glass(9.72, 10.3, 2.24, 2.9, 0.1); // one small window at the middle level
     b.box(11.34, 12.1, 1.25, 3.42, T.shade); b.box(11.38, 12.06, 1.27, 3.38, T.light); b.box(11.41, 12.03, 1.27, 3.35, T.metal); b.glass(11.58, 11.86, 2.2, 3.05, 0.09); // the end door, over the steps
     b.box(12.45, 12.47, 1.03, 3.66, T.shade); b.box(10.05, 10.1, 3.08, 3.2, T.sill); // the end frame; the door light
@@ -229,6 +256,19 @@ export function paintTrain(g) {
   }
 }
 
+/**
+ * What is seen through a coach's window, from x0 to x1 and y0 to y1 in the pen's metres: the wall and the seat backs.
+ * Glass that stays thin shines after dark; what is painted over it shines less, so the ceiling lamps stand out at the
+ * top and the seats stand dark against them.
+ */
+function seats(g, b, x0, x1, y0, y1) {
+  const w = x1 - x0, h = y1 - y0;
+  g.save(); g.beginPath(); g.rect(b.X(x0), b.Y(y1), b.X(x1) - b.X(x0), b.Y(y0) - b.Y(y1)); g.clip();
+  g.globalAlpha = 0.22; b.box(x0, x1, y0, y1 - h * 0.2, '#333845');
+  g.globalAlpha = 0.6; for (const at of [0.04, 0.54]) b.box(x0 + w * at, x0 + w * (at + 0.3), y0 - 0.1, y0 + h * 0.46, '#1b2444', 0.08);
+  g.globalAlpha = 0.5; for (const at of [0.34, 0.84]) b.box(x0 + w * at, x0 + w * (at + 0.1), y0 - 0.1, y0 + h * 0.34, '#222a48', 0.05);
+  g.restore();
+}
 function roundRect(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
