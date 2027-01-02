@@ -247,7 +247,7 @@ export function createUI(app) {
   for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
   $('welcome-close').onclick = endWelcome; // the settle goes on into the arrival view
   for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
-  const showPlace = place => { for (const id of ['montclair', 'bloomfield']) menu.set(id, (place ?? 'montclair') === id); };
+  const showPlace = place => { for (const id of ['montclair', 'bloomfield']) { const here = (place ?? 'montclair') === id; menu.set(id, here); menu.button(id).title = here ? 'Walk from the start' : ''; } };
   showPlace(app.away); app.on('away', ({ place }) => showPlace(place));
   function dropStart() {
     if (!start) return;
