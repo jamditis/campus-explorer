@@ -534,7 +534,7 @@
  "buildings": [
   {"name": "st picnic tables", "style": "picnic_tables", "at": [[-51.05, 301.32, 140.5, -20], [-54.72, 298.88, 140.5, -28], [-56.51, 317.41, 140.51, -25]], "colour": "#a3262a", "legs": "#2a2b2c", "evidence": "photos of April 2023 and spring 2026 (red planks on black frames)", "unverified": "movable; their places within a metre, their frames by eye"},
   {"name": "st landing steps", "style": "court_steps", "line": [[-74.6, 294.4], [-74.6, 299.3]], "run": 0.36, "risers": 2, "rise": 0.12, "upper": "landing", "lower": "terrace", "colour": "#c9c5ba", "evidence": "3DEP 2017 LiDAR (140.79 to 140.5 m); photo September 2026 (two steps with pale lips)"},
-  {"name": "st basement stair", "style": "court_steps", "line": [[-4.92, 337.37], [-6.31, 337.97]], "run": 5.95, "risers": 19, "rise": 0.14, "upper": "stair head", "lower": "basement", "colour": "#c9c5ba", "evidence": "3DEP 2017 LiDAR", "unverified": "the number of the risers is read from the slope; the door at its foot stands in the wall of the wing"}
+  {"name": "st basement stair", "style": "court_steps", "line": [[-6.31, 337.97], [-4.92, 337.37]], "run": 5.95, "risers": 19, "rise": 0.14, "upper": "stair head", "lower": "basement", "colour": "#c9c5ba", "evidence": "3DEP 2017 LiDAR", "unverified": "the number of the risers is read from the slope; the door at its foot stands in the wall of the wing"}
  ],
  "points": [
   {

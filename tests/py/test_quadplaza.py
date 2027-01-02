@@ -1,5 +1,6 @@
 """The Student Center Quad's plaza (blender/scripted/quadplaza): its levels and its steps."""
 
+import json
 import re
 import sys
 import unittest
@@ -81,6 +82,30 @@ class Steps(unittest.TestCase):
                 if max(verts[i][0] for i in q) < 8:
                     self.assertLess(n[1], 0)
         self.assertGreater(area, 1.5 * 18)
+
+
+class EveryFlight(unittest.TestCase):
+    def test_each_flight_goes_down_from_its_upper_level_to_its_lower(self):
+        # the two points of a line in the wrong order build the flight backwards, with a hole at both ends
+        def near(q, points):
+            return min(np.hypot(q[0] - p[0], q[1] - p[1]) for p in points)
+
+        seen = 0
+        for path in sorted(SCRIPTED.glob("*/*.json")):
+            plan = json.loads(path.read_text())
+            fields = plan.get("fields", {}) if isinstance(plan, dict) else {}
+            rows = [p for v in plan.values() if isinstance(v, list) for p in v] if fields else []
+            for p in rows:
+                if not isinstance(p, dict) or p.get("style") != "court_steps":
+                    continue
+                up, low = fields[p["upper"]], fields[p["lower"]]
+                lines = court_steps.lines(p)
+                top, foot = lines[0].mean(0), lines[-1].mean(0)
+                with self.subTest(plan=path.name, flight=p["name"]):
+                    self.assertGreaterEqual(float(court_steps.Field(up)(*top)[0]), float(court_steps.Field(low)(*foot)[0]))
+                    self.assertLess(near(top, up) + near(foot, low), near(top, low) + near(foot, up) + 0.5)
+                seen += 1
+        self.assertGreater(seen, 100)
 
 
 class CurbLevel(unittest.TestCase):
