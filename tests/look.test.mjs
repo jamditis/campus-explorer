@@ -180,7 +180,7 @@ test('asphalt with its own paint keeps the tones it was made with', () => {
 });
 
 test('a surface that stands many times takes its picture by the side that it has where it stands', () => {
-  const src = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), from = src.indexOf('vec4 tpW = vec4(transformed, 1.0);'), shader = src.slice(from, src.indexOf('`', from));
+  const src = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8'), from = src.indexOf('vec4 tpW = vec4(transformed, 1.0);'), shader = src.slice(from, src.indexOf('`', from));
   assert.match(shader, /tpW = instanceMatrix \* tpW;/); assert.match(shader, /tpN = mat3\(instanceMatrix\) \* /, 'a trunk that is turned by a quarter showed streaks across it');
   assert.match(shader, /vTpNrm = normalize\(mat3\(modelMatrix\) \* tpN\);/);
 });
@@ -212,7 +212,7 @@ test('a see-through sheet with two sides is drawn once: three.js would draw it b
 });
 
 test('the shader reads only fields that the table of surfaces has: a drawn picture gets no large-scale mix', () => {
-  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  const look = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8');
   const fields = new Set(Object.values(SURFACES).flatMap(Object.keys));
   for (const [, field] of look.matchAll(/\brow\.(\w+)/g)) assert.ok(fields.has(field), `row.${field}`);
   assert.match(look, /tpMacro = row\.drawn \? \{ value: 0 \}/);

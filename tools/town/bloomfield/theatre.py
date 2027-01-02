@@ -5,7 +5,7 @@ tower and the chimney. Places and heights are from the 2023 scan; forms from pho
 tower's taper, the pale ring under its cone and the dark leaded glass are as seen by eye in October
 2026. UNVERIFIED: which pane of a window has which colour, and the tall windows on the far side of
 the tower. The panes are opaque and nearly black by day; the viewer lights
-them from within after dark (look.js churchGlass)."""
+them from within after dark (glass-look.js churchGlass)."""
 
 import math
 import random

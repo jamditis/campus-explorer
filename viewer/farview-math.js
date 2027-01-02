@@ -152,7 +152,7 @@ export function noiseQuantile(u) {
  * Share of a ground pixel drawn as tree crown, 0 to 1. `cover` is the map's canopy share, `n` the crown noise
  * there and `detail` how much of that noise a pixel can still show (0 far, 1 near). Near, crowns are where the
  * noise is above its (1 - cover) quantile, so the covered area matches the map; far, the pixel takes the cover
- * share itself. Mirrors the canopy chunk in look.js.
+ * share itself. Mirrors the canopy chunk in ground-look.js.
  */
 export function crownShare(cover, n, detail) {
   if (cover <= 0) return 0;
