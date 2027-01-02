@@ -4,7 +4,9 @@
  "interiors": [
   {
    "name": "CCOM_F1",
-   "skirting": true,
+   "skirting": "#7d7a75",
+   "skirting_height": 0.13,
+   "door_paint": "#565652",
    "level": 1,
    "floor": 137.53,
    "ceiling": 141.45,
@@ -717,8 +719,8 @@
    "slabs": [
     {
      "name": "SW_CCOM_F1_slab_south_UNVERIFIED",
-     "kind": "stone",
-     "colour": "#dad7d0",
+     "kind": "terrazzo",
+     "colour": "#b6b3a8",
      "ring": [[18.0, -25.2], [20.08, -16.48], [23.82, -17.38], [27.23, -3.09], [-17.03, 7.73], [-17.4, 6.16], [-5.24, 3.19], [-10.19, -17.18], [-10.05, -17.21], [-10.35, -18.44]],
      "z0": 137.15,
      "z1": 137.55,
@@ -729,8 +731,8 @@
     },
     {
      "name": "SW_CCOM_F1_slab_notch_UNVERIFIED",
-     "kind": "stone",
-     "colour": "#dad7d0",
+     "kind": "terrazzo",
+     "colour": "#b6b3a8",
      "ring": [
       [-12.051, -16.727],
       [-10.195, -17.178],
@@ -751,14 +753,14 @@
       "east_bay",
       "newsroom"
      ],
-     "kind": "stone",
-     "colour": "#dad7d0",
+     "kind": "terrazzo",
+     "colour": "#b6b3a8",
      "unverified": "level 137.55 (Joe: one level); open where the Presentation Hall's seats step down"
     },
     {
      "name": "SW_CCOM_F1_slab_stack_UNVERIFIED",
-     "kind": "stone",
-     "colour": "#dad7d0",
+     "kind": "terrazzo",
+     "colour": "#b6b3a8",
      "ring": [
       [-12.487, -15.386],
       [-7.337, -16.638],
@@ -2722,8 +2724,8 @@
      ],
      "z0": 137.55,
      "z1": 137.56,
-     "kind": "stone",
-     "colour": "#dad7d0",
+     "kind": "terrazzo",
+     "colour": "#b6b3a8",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
@@ -6444,8 +6446,8 @@
       "east_bay"
      ],
      "unverified": "floor 2 up to the newsroom's open side, the lobby, the east bay and the stair (floor 2 sign); level from the main model; terrazzo by eye",
-     "kind": "stone",
-     "colour": "#dad7d0"
+     "kind": "terrazzo",
+     "colour": "#b6b3a8"
     },
     {
      "name": "SW_CCOM_F2_bridge_UNVERIFIED",
@@ -6463,8 +6465,8 @@
       "atrium_T1"
      ],
      "ceiling_below": true,
-     "kind": "stone",
-     "colour": "#dad7d0",
+     "kind": "terrazzo",
+     "colour": "#b6b3a8",
      "unverified": "the bridge over the lobby's east side and its floor on to the wood wall, from the level 1 plan and Joe's photographs of the lobby of 26 Dec. 2026"
     },
     {
@@ -6477,8 +6479,8 @@
       "east_bay"
      ],
      "unverified": "floor 2 up to the newsroom's open side, the lobby, the east bay and the stair (floor 2 sign); level from the main model; terrazzo by eye",
-     "kind": "stone",
-     "colour": "#dad7d0"
+     "kind": "terrazzo",
+     "colour": "#b6b3a8"
     }
    ],
    "blocks": [
@@ -8694,7 +8696,9 @@
     }
    ],
    "top": 141.85,
-   "skirting": true,
+   "skirting": "#7d7a75",
+   "skirting_height": 0.13,
+   "door_paint": "#565652",
    "doors": "glass",
    "writing": [
     {

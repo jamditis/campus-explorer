@@ -2,7 +2,9 @@
 glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object per floor and kind.
 A shut door is a wood leaf in a maroon frame; an open one too, or glass in a frame on a floor with
 `"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
-gets a dark base where its walls and piers meet the floor. `rails` are glass guards (handrail.py),
+gets a dark base where its walls and piers meet the floor, one with `"skirting": "#7d7a75"` a base
+of that colour, `"skirting_height"` metres high. `"door_paint": "#565652"` paints a floor's shut and
+wooden doors and their frames. `rails` are glass guards (handrail.py),
 `writing` words on the walls (writing.py), `swing_doors` doors that open for the walker as an
 entrance's do.
 
@@ -32,7 +34,7 @@ FRAME_W = 0.06  # a door frame's jambs and head, metres
 # corridor beside the newsroom
 BARS = ("metal", "interior_6e1d22", "#6e1d22", 0.5)
 STEEL = ("metal", "interior_c9ccce", "#c9ccce", 0.35)
-# a floor's `skirting`: a dark base where its walls meet the floor (UNVERIFIED)
+# a floor's `skirting: true`: a dark base where its walls meet the floor (UNVERIFIED)
 SKIRT = ("paint", "interior_skirting", "#3a3633", 0.6)
 SKIRT_H, SKIRT_PROUD = 0.08, 0.015  # over the finished floor; before the wall
 BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
@@ -66,11 +68,29 @@ def _frame(leaf):
     ]
 
 
+def _paint(colour):
+    return ("paint", "interior_" + colour[1:], colour, 0.6)
+
+
+def _base(f):
+    """The finish of a floor's skirting."""
+    return SKIRT if f["skirting"] is True else _paint(f["skirting"])
+
+
+def _high(f):
+    return f.get("skirting_height", SKIRT_H)
+
+
+def _door(f):
+    """The finishes of a floor's shut and wooden doors: the leaf and the frame."""
+    return (_paint(f["door_paint"]),) * 2 if f.get("door_paint") else (DOOR, FRAME)
+
+
 def _skirt(f, piece):
-    """A floor with `skirting`: a dark base along a wall piece that stands on the floor."""
+    """A floor with `skirting`: a base along a wall piece that stands on the floor."""
     if not f.get("skirting"):
         return []
-    top = min(f.get("top", piece["z0"]) + SKIRT_H, piece["z1"])
+    top = min(f.get("top", piece["z0"]) + _high(f), piece["z1"])
     return [dict(s, t=s["t"] + 2 * SKIRT_PROUD, z1=top) for s in rooms.standing(f, piece)]
 
 
@@ -84,7 +104,7 @@ def _open_doors(b, f, run, keep):
     z0 = f.get("top", f["floor"])
     painted = [o for o in run.get("openings", []) if o.get("paint")]  # its own colour, a knob
     for o in painted:
-        spec = ("paint", "interior_" + o["paint"][1:], o["paint"], 0.6)
+        spec = _paint(o["paint"])
         one = dict(run, openings=[o])
         for leaf in rooms.leaves(one, z0, keep, rooms.shell(f)):
             _boxes(b, [leaf], spec)
@@ -94,15 +114,18 @@ def _open_doors(b, f, run, keep):
     run = dict(run, openings=[o for o in run.get("openings", []) if o not in painted])
     wood = [o for o in run["openings"] if o.get("wood") or f.get("doors") != "glass"]
     glass = [o for o in run["openings"] if o not in wood]
+    leaf_of, frame_of = _door(f)
+    framed = ((wood, frame_of), (glass, FRAME))
     if run.get("glazed") and not run.get("bars"):  # a leaf of the same glass
         _boxes(b, rooms.leaves(run, z0, keep, rooms.shell(f)), GLASS)
         wood = glass = []
-    _boxes(b, rooms.leaves(dict(run, openings=wood), z0, keep, rooms.shell(f)), DOOR)
+    _boxes(b, rooms.leaves(dict(run, openings=wood), z0, keep, rooms.shell(f)), leaf_of)
     for leaf in rooms.leaves(dict(run, openings=glass), z0, keep, rooms.shell(f)):
         for pieces, spec in zip(rooms.glass_leaf(leaf), (GLASS, BARS, STEEL), strict=True):
             _boxes(b, pieces, spec)
-    for hole in rooms.door_frames(run, z0, keep, rooms.shell(f)):
-        _boxes(b, _frame(hole), FRAME)
+    for some, spec in framed:
+        for hole in rooms.door_frames(dict(run, openings=some), z0, keep, rooms.shell(f)):
+            _boxes(b, _frame(hole), spec)
 
 
 def _rails(f):
@@ -187,9 +210,10 @@ def floor(f, ceiling=None):
                 pieces = []
             for piece in pieces:
                 leaf = piece.get("door")  # a shut door's leaf: wood in a frame
-                _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(DOOR) if leaf else m)
+                _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(_door(f)[0]) if leaf else m)
                 edge = _frame(piece) if leaf else _skirt(f, piece)
-                _boxes(b, edge, FRAME if leaf else SKIRT)
+                if edge:
+                    _boxes(b, edge, _door(f)[1] if leaf else _base(f))
             _open_doors(b, f, run, keep)
         if b.mats:
             out.append(b.finish(recalc=False))
@@ -237,7 +261,7 @@ def floor(f, ceiling=None):
             _add(b, *rooms.prism(s["ring"], f["floor"], f["ceiling"]), _mat(WALL))
             if f.get("skirting"):
                 base, top = rooms.pier_base(s["ring"], SKIRT_PROUD), f.get("top", f["floor"])
-                _add(b, *rooms.prism(base, f["floor"], top + SKIRT_H), _mat(SKIRT))
+                _add(b, *rooms.prism(base, f["floor"], top + _high(f)), _mat(_base(f)))
         out.append(b.finish(recalc=False))
     return out
 
