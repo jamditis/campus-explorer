@@ -739,7 +739,7 @@ stateDiagram-v2
 - **What each mode enforces:** the check runs in both. It ends the run with an error only in the build of the whole town (`finish`): first for loose parts (`loose.py`), then for props and trees in the roadway (`Props.in_the_road`), then for closed bodies whose faces point inward (`outward.py`), else for cracks: places where the land outside starts over the town's ground (`seam.py`). Only the build of the whole town draws that land and looks for cracks. `square.py` prints the findings and goes on.
 - **Words on signs** (`boards.py`): both modes fit the words to their boards when all is built, before the surfaces are joined, and print each word that has no room, stands half on a face or lies over another. The build of the whole town then ends with an error that names these signs.
 - **After a failed build** the raw files lie in the output folder, and nothing keeps `town_pack.mjs` from packing them: pack only after exit code 0.
-- **Packing** sets faces that share a plane 8 mm apart (`settle.mjs`): walks, lawns, drives and streets stay, and what lies under them moves. Then a measured part and its guesses of one material become one mesh in each square (`twins.mjs`), whose name says UNVERIFIED.
+- **Packing** sets faces that share a plane 8 mm apart (`settle.mjs`): walks, lawns, drives and streets stay, and what lies under them moves. Then a measured part and its guesses of one material become one mesh in each square (`twins.mjs`), whose name says UNVERIFIED. Twins with many triangles that lie far from each other stay apart, for the viewer picks a mesh's lighter lists by the distance to its box.
 
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
 
