@@ -4,7 +4,7 @@
  "interiors": [
   {
    "name": "CCOM_F1",
-   "skirting": "#7d7a75",
+   "skirting": "#8f8c87",
    "skirting_height": 0.13,
    "door_paint": "#565652",
    "level": 1,
@@ -8698,7 +8698,7 @@
     }
    ],
    "top": 141.85,
-   "skirting": "#7d7a75",
+   "skirting": "#8f8c87",
    "skirting_height": 0.13,
    "door_paint": "#565652",
    "doors": "glass",

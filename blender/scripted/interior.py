@@ -2,7 +2,7 @@
 glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object per floor and kind.
 A shut door is a wood leaf in a maroon frame; an open one too, or glass in a frame on a floor with
 `"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
-gets a dark base where its walls and piers meet the floor, one with `"skirting": "#7d7a75"` a base
+gets a dark base where its walls and piers meet the floor, one with `"skirting": "#8f8c87"` a base
 of that colour, `"skirting_height"` metres high. `"door_paint": "#565652"` paints a floor's shut and
 wooden doors and their frames. `rails` are glass guards (handrail.py),
 `writing` words on the walls (writing.py), `swing_doors` doors that open for the walker as an
@@ -11,6 +11,8 @@ entrance's do.
 Colours are neutral (white walls, grey floors): the source is a floor plan, which gives no
 finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on it).
 """
+
+import math
 
 import building
 import geom
@@ -91,7 +93,13 @@ def _skirt(f, piece):
     if not f.get("skirting"):
         return []
     top = min(f.get("top", piece["z0"]) + _high(f), piece["z1"])
-    return [dict(s, t=s["t"] + 2 * SKIRT_PROUD, z1=top) for s in rooms.standing(f, piece)]
+    out = []
+    for s in rooms.standing(f, piece):  # round the free end of a wall too
+        d = math.dist(s["p"], s["q"]) or 1.0
+        x, y = ((s["q"][i] - s["p"][i]) / d * SKIRT_PROUD for i in (0, 1))
+        p, q = (s["p"][0] - x, s["p"][1] - y), (s["q"][0] + x, s["q"][1] + y)
+        out.append(dict(s, p=p, q=q, t=s["t"] + 2 * SKIRT_PROUD, z1=top))
+    return out
 
 
 def _boxes(b, pieces, spec):
