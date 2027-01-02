@@ -16,7 +16,7 @@ function device(files) {
   const open = n => { const s = stores[n] ??= new Map(); return { async put(u, r) { s.set(key(u), r); }, async match(u) { return s.get(key(u))?.clone(); }, async delete(u) { return s.delete(key(u)); }, async keys() { return [...s.keys()].map(url => ({ url })); } }; };
   d.start = () => {
     const on = {}, box = {
-      Response, Headers, URL, crypto, Uint8Array, setTimeout: fn => timers.push(fn), clearTimeout() {},
+      Response, Headers, URL, crypto, Uint8Array, setTimeout: (fn, ms) => (ms === 1000 ? setTimeout(fn, 0) : timers.push(fn)), clearTimeout() {},
       Request: class { constructor(r, o) { this.url = key(r); this.cache = o?.cache ?? r.cache; } },
       URLPattern: class { constructor({ pathname }) { this.pathname = pathname; } },
       self: { registration: { scope: base }, addEventListener(n, fn) { on[n] = fn; }, skipWaiting() { d.skipped++; }, clients: { async claim() {} } },
@@ -24,7 +24,7 @@ function device(files) {
       async fetch(r) {
         const f = new URL(r.url).href.slice(base.length); net.asked.push([f, r.cache ?? 'default']);
         if (net.off) throw new Error('no network'); if (net.hang) return new Promise(() => {});
-        const text = net.files[f === '' ? 'index.html' : f]; return text === undefined ? new Response('', { status: 404 }) : new Response(text, { headers: { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' } });
+        const text = net.edge?.[f]?.pop() ?? net.files[f === '' ? 'index.html' : f]; return text === undefined ? new Response('', { status: 404 }) : new Response(text, { headers: { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' } });
       },
     };
     box.self.URLPattern = box.URLPattern; runInContext(source, createContext(box));
@@ -43,6 +43,13 @@ test('the page after a release is the new one at once, and only what changed is 
   d.net.files = two; assert.equal(await d.open(), 'page two'); assert.equal(await d.get('app.js'), 'app two'); assert.equal(await d.get('big.js'), 'big');
   assert.deepEqual(d.net.asked.sort(), [['', 'no-cache'], ['app.js', 'no-cache'], ['shell.json', 'no-cache']]);
   await d.keep(); assert.equal(d.stores.shell.size, 3, 'the files of the release before are gone');
+});
+test('a file of the release before that the server still gives beside new ones reaches no page', async () => {
+  const d = device(one); await d.open(); await d.keep(); d.net.files = two; d.net.edge = { 'app.js': ['app one', 'app one'], 'shell.json': [one['shell.json']] };
+  assert.equal(await d.open(), 'page two'); assert.equal(await d.get('app.js'), 'app two'); await d.keep(); d.net.off = true; assert.equal(await d.open(), 'page two'); assert.equal(await d.get('app.js'), 'app two');
+});
+test('a file that a newer release has replaced meanwhile comes as it is now, and is not stored', async () => {
+  const d = device(one); await d.open(); d.net.files = two; assert.equal(await d.get('app.js'), 'app two'); assert.equal(d.stores.shell, undefined);
 });
 test('a page in view keeps its files when a newer release is stored behind it, also for a worker that began again', async () => {
   const d = device(one); await d.open(); await d.keep(); d.net.files = two; await d.keep(); d.start();

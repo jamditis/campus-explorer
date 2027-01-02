@@ -21,11 +21,11 @@ export function offAxis(x, z) {
   return Math.hypot(x - ax - t * dx, z - az - t * dz);
 }
 
-/** Rows of float32 [x, y, z, crown radius, height] in three.js axes, as farRows gives them. */
-export function liteTrees(a) {
+/** Rows of float32 [x, y, z, crown radius, height] in three.js axes, as farRows gives them. `off(x, z)`: metres from where the visitors are. */
+export function liteTrees(a, off = offAxis) {
   const n = Math.floor(a.length / 5), out = [], sets = SHARES.map(() => []);
   const code = i => (spread(Math.round(a[i * 5]) + 32768) | spread(Math.round(a[i * 5 + 2]) + 32768) << 1) >>> 0;
-  for (let i = 0; i < n; i++) sets[SHARES.findIndex(s => offAxis(a[i * 5], a[i * 5 + 2]) < s.reach)].push([code(i), i]);
+  for (let i = 0; i < n; i++) sets[SHARES.findIndex(s => off(a[i * 5], a[i * 5 + 2]) < s.reach)].push([code(i), i]);
   sets.forEach((set, s) => {
     const { keep, wider, higher } = SHARES[s]; set.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
     for (let k = 0; k < set.length; k += keep) {
