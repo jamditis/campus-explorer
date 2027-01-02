@@ -2,7 +2,7 @@
 // and cloth, some leaning, some with a label, the dark of the shelf over them. "carpet": tiles of short loops in streaks, each tile turned
 // a quarter from the next. RGB is made for a material of the colour white in the first and keeps the mid-grey mean (about sRGB 160) in
 // the second; alpha is height, and level. After the photographs of the library's tour; the sizes are UNVERIFIED, by eye.
-// A row of the books is ROW metres high and begins at a multiple of ROW over the sea: blender/scripted/library.py sets its shelves there.
+// A row of the books is ROW metres high and begins at a multiple of ROW over the sea: blender/scripted/library_furniture.py sets its shelves there.
 export const ROW = 0.32;
 export const BOOKS = { size: 6 * ROW, px: 1024, rows: 6, relief: 0 };
 export const CARPET = { size: 2, px: 512, tiles: 4, relief: 0, tone: 160 };

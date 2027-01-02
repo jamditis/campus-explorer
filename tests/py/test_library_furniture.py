@@ -1,5 +1,6 @@
-"""The furniture of the library (blender/scripted/library.py) and the plan of its first level."""
+"""The library's furniture (blender/scripted/library_furniture.py) and its plan."""
 
+import ast
 import json
 import math
 import sys
@@ -12,7 +13,7 @@ sys.path.insert(0, str(SCRIPTED))
 
 import fitout  # noqa: E402
 import geom  # noqa: E402
-import library  # noqa: E402
+import library_furniture as library  # noqa: E402
 import rounded  # noqa: E402
 import writing  # noqa: E402
 
@@ -73,6 +74,25 @@ class Words(unittest.TestCase):
             self.assertAlmostEqual(min(values), low, 1)
             self.assertAlmostEqual(max(values), high, 1)
         self.assertTrue(all(math.isclose(p[1], -writing.PROUD) for p in points))
+
+
+class Names(unittest.TestCase):
+    def test_no_module_behind_layout_has_the_name_of_a_building_in_bloomfield(self):
+        """town/bloomfield/drives.py imports `layout`: a shared name gives the wrong file."""
+        seen, todo = set(), ["layout"]
+        while todo:
+            path = SCRIPTED / f"{(name := todo.pop())}.py"
+            if name in seen or not path.exists():
+                continue
+            seen.add(name)
+            for node in ast.walk(ast.parse(path.read_text())):
+                if isinstance(node, ast.Import):
+                    todo += [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    todo.append(node.module)
+        self.assertIn("library_furniture", seen)
+        town = SCRIPTED.parents[1] / "tools" / "town" / "bloomfield"
+        self.assertEqual(seen & {p.stem for p in town.glob("*.py")}, set())
 
 
 if __name__ == "__main__":
