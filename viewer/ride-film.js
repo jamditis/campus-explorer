@@ -100,7 +100,7 @@ export function createRideFilm(app) {
     if (!opens(0)) { skip = cancel = null; return went; }
     app.view.take('ride'); // the idle film ends here: its cover goes, and the controls are the visitor's again
     app.say(`Going to ${name}.`);
-    const { enabled, maxPolarAngle } = controls, raise = () => { open(); root.classList.add('play'); tell(); };
+    const { maxPolarAngle } = controls, raise = () => { open(); root.classList.add('play'); tell(); };
     controls.enabled = false;
     // while the first shot has to wait for something, the bars answer the press; else they come with its first picture. Under the page's own loading
     // cover (ui.js) that stays instead
@@ -139,7 +139,7 @@ export function createRideFilm(app) {
       }
     } finally {
       ended = true; hold(); skip = cancel = nudge = null; unset();
-      app.view.release('ride'); controls.enabled = enabled; controls.maxPolarAngle = maxPolarAngle;
+      app.view.release('ride'); controls.enabled = app.state.mode === 'orbit'; controls.maxPolarAngle = maxPolarAngle;
     }
     return went;
   }
