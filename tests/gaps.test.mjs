@@ -180,3 +180,10 @@ test('cracks: none where the corner lies on the edge, over the other sheet, fart
   for (const off of [0, 0.001, -0.01, 0.03]) assert.equal(strips(torn(off)).length, 0, `${off}`);
   assert.equal(strips([...torn(0.01), slab(-1, 4, 11, 6, -0.05)]).length, 0);
 });
+
+test('cracks: a strip ends with the sheet beside it, so open ground gets no ledge', () => {
+  const list = strips([slab(0, 0, 10, 5), slab(4, 5.01, 4.2, 6)]), at = list.flat().map(p => p[0]);
+  assert.ok(list.length); assert.ok(Math.min(...at) >= 3.99 && Math.max(...at) <= 4.21, `${Math.min(...at)} ${Math.max(...at)}`);
+  const two = strips([slab(0, 0, 10, 5), slab(1, 5.01, 1.4, 6), slab(7, 5.01, 7.4, 6)]).flat().map(p => p[0]); // and none from the one to the other
+  assert.ok(two.length && two.every(x => x < 1.41 || x > 6.99));
+});
