@@ -33,8 +33,8 @@ function points(line) {
 }
 const trace = (path, pts, close) => { pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z))); if (close) path.closePath(); };
 
-/** The lines of a place, by square, ready to draw. */
-function index(data) {
+/** The lines of a place, by square, ready to draw. `turn()`: waited for before each line, so that the page draws pictures meanwhile. */
+async function index(data, turn) {
   const cells = new Map(), streets = [], halls = []; // halls: the outlines of the public buildings and the named ones
   const cellOf = pts => {
     const x = pts.reduce((s, p) => s + p[0], 0) / pts.length, z = pts.reduce((s, p) => s + p[1], 0) / pts.length, key = `${Math.floor(x / CELL)} ${Math.floor(z / CELL)}`;
@@ -45,17 +45,18 @@ function index(data) {
   };
   const layer = (cell, name) => { let p = cell.layers.get(name); if (!p) cell.layers.set(name, p = new Path2D()); return p; };
   const add = (name, pts, close) => trace(layer(cellOf(pts), name), pts, close);
-  for (const [kind, rings] of data.green) { const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, `green${kind}`), r, true); }
-  for (const rings of data.water) { const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, 'water'), r, true); }
+  for (const [kind, rings] of data.green) { await turn(); const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, `green${kind}`), r, true); }
+  for (const rings of data.water) { await turn(); const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, 'water'), r, true); }
   const widths = new Map(); // of each kind of street in a square: the widest, so one stroke draws them
   for (const [level, wide, name, line] of data.roads) {
+    await turn();
     const pts = points(line), step = Math.round(wide / 3) * 3 || 3, key = `road${level}:${step}`;
     add(key, pts); widths.set(key, { level, wide: step });
     if (name) streets.push({ level, name, pts });
   }
-  for (const line of data.walks) add('walk', points(line));
-  for (const line of data.rail) add('rail', points(line));
-  for (const [own, area, line] of data.buildings) { const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
+  for (const line of data.walks) { await turn(); add('walk', points(line)); }
+  for (const line of data.rail) { await turn(); add('rail', points(line)); }
+  for (const [own, area, line] of data.buildings) { await turn(); const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
   const food = data.food.map(([x, z]) => ({ icon: 'food', p: { x, z, r: 0 } })); // shops have no place of their own in the list, only in the search
   const ground = new Path2D(); for (const ring of data.ground) trace(ground, points(ring), true);
   return { cells: [...cells.values()], ground, streets, halls, food, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
@@ -66,9 +67,9 @@ const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], 
 const shortStreet = name => name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
 const shortName = p => (p.name.length > 16 && p.tags?.short_name) || SHORT.reduce((n, [a, b]) => n.replace(a, b), p.name);
 
-/** The small map of a place from its file's `data`. */
-export function createSmallMap(data) {
-  const D = index(data), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
+/** The small map of a place from its file's `data`, read a little after each `turn()`. */
+export async function createSmallMap(data, turn = async () => {}) {
+  const D = await index(data, turn), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
 
   /**
    * Draws into `ctx`. `at` [x, z]: the visitor; `away`: metres of the eye from what it looks at (orbit) or from the ground
