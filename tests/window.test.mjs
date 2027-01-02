@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { INWARD, KIND, OPENING, USES, openingsOf, roomLights, roomLightsOf, litShare, useAt } from '../viewer/window-math.js';
+import { INWARD, KIND, OPENING, USES, alone, openingsOf, roomLights, roomLightsOf, litShare, useAt } from '../viewer/window-math.js';
 
 /** An upright pane on the wall z = `z`, two triangles without an index: [x, y] its lower left corner. */
 const pane = (x, y, w = 1, h = 1.4, z = 0) => [[x, y], [x + w, y], [x + w, y + h], [x, y], [x + w, y + h], [x, y + h]].flatMap(([a, b]) => [a, b, z]);
@@ -86,6 +86,9 @@ test('a flat dark wall behind an opening stands a little inward, and the glass b
   const dark = { xyz: new Float32Array(pane(0, 0, 20, 3)), index: null, open: true }, glass = { xyz: new Float32Array(pane(0, 5)), index: null };
   const [a, b] = roomLightsOf([dark, glass]); assert.ok(a[0] > 0 && a[0] === a[4]); assert.equal(a[1], OPENING);
   assert.deepEqual([...b], [...roomLightsOf([glass])[0]]); assert.notEqual(b[1], OPENING);
+});
+test('an instanced pane is one window by itself in a detail level: no hall and no stair of a deck stands behind it', () => {
+  const all = Array.from({ length: 300 }, (_, i) => alone(i * 1.7, i % 9, -i)); assert.ok(all.every(([a, b]) => a <= 255 && b >> 6 === KIND.home)); assert.ok(new Set(all.map(r => r[0])).size > 100);
 });
 test('a wide window under a round arch is the hall of a church, not a shop', () => {
   const round = (x, wide, foot, head, z = 7262) => { const r = wide / 2, top = Array.from({ length: 9 }, (_, i) => [x + r + r * Math.cos(i * Math.PI / 8), head - r + r * Math.sin(i * Math.PI / 8)]), ring = [[x, foot], [x + wide, foot], ...top]; return ring.slice(2).flatMap((c, i) => [ring[0], ring[i + 1], c]).flatMap(([a, b]) => [a, b, z]); };

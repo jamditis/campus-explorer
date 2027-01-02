@@ -37,6 +37,9 @@ export function dice(x, y, z) {
   return [h & 255, (h >>> 8) & 255];
 }
 
+/** The two numbers of an instanced pane, by its place, for a detail level that has it as plain glass (tools/web-export/level_tiles.mjs): one window by itself, as look.js takes it, so no room is drawn behind it. */
+export function alone(x, y, z) { const [a, b] = dice(x, y, z); return [a, 64 * KIND.home + (b >> 2)]; }
+
 /** What look.js knows an opening by: a hall's number that no hall has (HALL_LOOK is theirs, and a pane without a room has no such fourth number). */
 export const OPENING = 255;
 export const INWARD = 16; // metres: the depth that an opening's first number reaches at 255
