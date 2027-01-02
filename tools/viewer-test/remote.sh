@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Times or shoots sites that this machine serves on another machine's graphics card, with one command (README.md, "On another machine's graphics card").
 #   bash tools/viewer-test/remote.sh [--on HOST] POSES.json OUTDIR http://127.0.0.1:PORT/ [BEFORE_URL] [options of shots.mjs, not --resume, --compare or --base]
-# HOST: a name that ssh knows, with WSL, Windows Chrome and a graphics card (or SHOTS_HOST in the environment). Left out: runs that measure time (a `frametime` pose)
-# all go to one machine, a4000, so that their numbers compare and no picture waits for them; pictures are drawn by this machine's own card, or there when it has none.
+# HOST: a name that ssh knows, with WSL, Windows Chrome and a graphics card (or SHOTS_HOST in the environment), or `here`. Left out: the script asks Legion, this machine and a4000
+# how many places are free and takes one that has room. Numbers of two machines never compare: name the machine beside each time.
 # When somebody uses HOST, the run does not start there or ends there, and the poses that are left are drawn here.
 # One ssh session does it all: it keeps WSL open, carries the sites through a tunnel between the loopbacks, takes the tool there and brings the output folder back.
 # The run takes a browser slot there (slot.mjs); one with a `frametime` pose has the machine alone. Nothing stays there but Playwright (shots.mjs --gpu).
@@ -12,7 +12,27 @@ host=${SHOTS_HOST:-}; if [ "${1:-}" = --on ]; then host=${2:-}; shift 2 || true;
 poses=$1 out=$2 after=$3; shift 3
 before=; case ${1:-} in http*) before=$1; shift;; esac
 here=$(cd "$(dirname "$0")" && pwd) card=${SHOTS_CARD-none}; [ "$card" != none ] || { card=; for f in /dev/dri/renderD*; do [ ! -w "$f" ] || card=yes; done; } # a graphics card of this machine
-[ -n "$host" ] || if grep -q '"frametime"' "$poses" || [ -z "$card" ]; then host=a4000; else host=here; fi
+# What a machine says when it is asked: "FREE WAITING", its free places and the runs that wait there; nothing when it does not answer or somebody uses it. Read from the line of slot.mjs.
+ask='d=${SHOTS_LINE:-/tmp/campus-shots}; n=$(cat "$d/places" 2>/dev/null || echo 3); g=/mnt/c/ProgramData/jawn-fleet/heavy.json
+if [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] && ! tr -d " \r\n" < "$g" 2>/dev/null | grep -q "\"start\":true"; then exit 0; fi
+run=0 wait=0; for t in "$d"/line/*; do if [ ! -e "$t" ] || flock -n -s "$t" true; then continue; fi; case $t in *.run.*) run=$((run + 1));; *) wait=$((wait + 1));; esac; done
+echo "$((n > run + wait ? n - run - wait : 0)) $wait"'
+says() { if [ "$1" = here ]; then bash -c "$ask"; else printf '%s\n' "$ask" | timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" 'wsl.exe -u root -- bash -s places' 2>/dev/null | tr -d '\r'; fi; }
+# Nobody named a machine: the first with a free place, Legion before this one, so that the checks that only run here find room, and a4000 last, since runs that measure time go there.
+# None free: the one where the fewest wait. Times: a4000, or Legion when somebody uses a4000 or runs work there; then here, beside the others (slot.mjs TIMED_BESIDE).
+choose() {
+  local h list=(legion2025 ${card:+here} a4000) asked free wait least=; if grep -q '"frametime"' "$poses"; then list=(a4000 legion2025 ${card:+here}); fi
+  asked=$(mktemp -d); for h in "${list[@]}"; do says "$h" > "$asked/$h" & done; wait
+  host=
+  for h in "${list[@]}"; do
+    read -r free wait < "$asked/$h" || continue
+    if [ "$free" -gt 0 ]; then host=$h; break; fi
+    if [ -z "$least" ] || [ "$wait" -lt "$least" ]; then least=$wait host=$h; fi
+  done
+  rm -r -- "$asked"; [ -n "$host" ] || host=${card:+here}; [ -n "$host" ] || host=a4000
+  echo "drawn on ${host/#here/this machine}" >&2
+}
+[ -n "$host" ] || choose
 here() { local poses=$1 out=$2; shift 2; node "$here/shots.mjs" "$poses" "$out" --url "$after" ${before:+--before-url "$before"} --gpu "$@"; }
 # nothing stays there to carry on, and there is no checkout there to take a build from
 for o in "$@"; do case $o in --resume|--compare|--base) echo "remote.sh does not take $o: each run is a whole one, and the build before is a second URL" >&2; exit 2;; esac; done

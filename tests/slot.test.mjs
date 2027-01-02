@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MORE, SOFT_SLOTS, TURN, cardSlotsFor, draws, hold, kept, mayStart, next, othersWait, pressure, recordOf, roundDone, runsOf, slotForBrowser, slotsFor, takeSlot, workerOf } from '../tools/viewer-test/slot.mjs';
+import { MORE, SOFT_SLOTS, TURN, cardSlotsFor, chipSlotsFor, draws, hold, kept, load, mayStart, next, othersWait, pressure, recordOf, roundDone, runsOf, slotForBrowser, slotsFor, takeSlot, usedBy, watchStill, workerOf } from '../tools/viewer-test/slot.mjs';
 
 const none = spawnSync('flock', ['--version']).error ? 'flock is not installed' : false;
 const folder = t => { const dir = mkdtempSync(join(tmpdir(), 'slot-')); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
@@ -19,6 +19,27 @@ const now = async (run, t) => { const probe = hold(folder(t)); await probe.got; 
 test('slots: one for 6 threads and 8 GB, and always one', () => {
   assert.deepEqual([[12, 64e9], [32, 128e9], [4, 16e9], [12, 8e9], [2, 2e9]].map(a => slotsFor(...a)), [2, 5, 1, 1, 1]);
   assert.deepEqual([16, 32, 64, 4].map(cardSlotsFor), [3, 5, 5, 1], 'on a graphics card: a4000, Legion, never more than was measured');
+  assert.deepEqual([[32, 128e9], [12, 32e9], [64, 256e9], [2, 4e9]].map(a => chipSlotsFor(...a)), [12, 5, 12, 1], 'on the graphics chip of a Linux machine: halo');
+});
+
+test('a timed run beside the others starts at once, holds nobody up and stands in the record', { skip: none }, async t => {
+  const dir = folder(t), a = await takeSlot({ dir, slots: 1, who: 'a' }), timed = await takeSlot({ dir, slots: 1, who: 'b', alone: true, beside: true });
+  assert.equal(load(dir).runs, 1, 'what else worked there'); const next = takeSlot({ dir, slots: 1, who: 'c' }); a(); (await next)(); timed();
+  assert.deepEqual(runsOf(readFileSync(recordOf(dir), 'utf8')).map(r => [r.who, r.place, r.end !== null]), [['a', 'slot 1', true], ['b', 'timed', true], ['c', 'slot 1', true]]);
+  assert.ok(allFree(dir));
+});
+
+test('watchStill: a run that stands still while another one waits is told once; one that works, or that nobody waits for, is not', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'] }); let seconds = 0, waits = true, told = 0;
+  const stop = watchStill({ pid: 1, every: 1000, still: 3000, least: 0.2, seen: true, waits: () => waits, read: () => new Map([[1, 5], [2, seconds]]), onStill: () => told++ }), run = (n, work) => { for (let i = 0; i < n; i++) { seconds += work; t.mock.timers.tick(1000); } };
+  run(5, 1); assert.equal(told, 0, 'it works'); run(2, 0.1); run(1, 1); run(2, 0.1); assert.equal(told, 0, 'a short rest');
+  waits = false; run(4, 0.1); assert.equal(told, 0, 'nobody waits'); waits = true; run(1, 0.1); assert.equal(told, 1); run(9, 0); assert.equal(told, 1); stop();
+  const other = watchStill({ pid: 1, every: 1000, still: 1000, seen: true, waits: () => true, read: () => new Map(), onStill: () => told++ }); other(); run(5, 0); assert.equal(told, 1, 'a run that ended');
+});
+
+test('usedBy: the processor time of a process and of what it started', { skip: !existsSync('/proc/self/stat') }, async t => {
+  const sh = spawn('sh', ['-c', 'sh -c "i=0; while [ \\$i -lt 200000 ]; do i=\\$((i+1)); done; echo done; exec cat"; true'], { stdio: ['pipe', 'pipe', 'inherit'] }); t.after(() => sh.stdin.end());
+  await new Promise(f => sh.stdout.once('data', f)); const used = usedBy(sh.pid); assert.equal(used.size, 2); assert.ok([...used.values()].reduce((a, b) => a + b) > 0);
 });
 
 test('pictures: as many at the same time as there are slots, and the next one starts when one ends', { skip: none }, async t => {
