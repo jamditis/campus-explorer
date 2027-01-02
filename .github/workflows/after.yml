@@ -1,5 +1,5 @@
 name: after the release
-# The long browser run (tools/viewer-test/smoke.mjs) and the checks of the committed models, on what was just published. It blocks nothing.
+# The browser runs on the live page, and the checks of the site and the models that it was built from. It blocks nothing: a failure is a red run on main.
 # A newer release ends it and begins its own.
 
 on:
@@ -7,39 +7,65 @@ on:
     workflows: [site]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: after-release
   cancel-in-progress: true
 
 jobs:
-  models:
-    name: models
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+  checks:
+    name: checks after the release
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the released commit, as main can be further on
+          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Node tools of the export
-        run: npm ci --prefix tools/web-export
-      - uses: ./.github/actions/site
-      - name: Pack the site for the browser parts
-        run: tar -cf site.tar _site
-      - uses: actions/upload-artifact@v7
+      - name: Node tools of the export, and Playwright for the runner's own Chrome
+        run: |
+          npm ci --prefix tools/web-export
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: The released site
+        uses: actions/download-artifact@v8
         with:
-          name: smoke-site
-          path: site.tar
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
+          name: site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: tar -xf site.tar && rm site.tar
+      - name: The live page has this release
+        # the service worker names a hash of the viewer's files, sources.json those of the campus tiles
+        timeout-minutes: 5
+        run: |
+          for file in sw.js models/main/sources.json; do
+            until curl -sf "https://redhawk.world/$file" | cmp -s - "_site/$file"; do sleep 5; done
+          done
+      - name: Both towns on a phone and a computer
+        if: '!cancelled()'
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/viewer-test/gate.mjs --url https://redhawk.world/
+      - name: The steps that have found faults
+        if: '!cancelled()'
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/viewer-test/smoke.mjs --url https://redhawk.world/
+      - name: A phone loads every tile it stands on
+        if: '!cancelled()'
+        run: node tools/ci/phone_tiles.mjs
+      - name: Curbs, walks, covers and roads agree in height
+        if: '!cancelled()'
+        run: node tools/web-export/curb_check.mjs _site/models/main --limits
       - name: No tree grows through a building
+        if: '!cancelled()'
         run: node tools/web-export/tree_walls.mjs
       - name: Bloomfield has no trees in houses, props in each other or blank street signs
         if: '!cancelled()'
@@ -47,31 +73,7 @@ jobs:
       - name: Bloomfield has no faces that lie in one plane and flicker
         if: '!cancelled()'
         run: node tools/web-export/oneplane.mjs --limit 60
-
-  part:
-    # software rendering makes the steps slow one after the other, so eight parts run at the same time, each with its own page
-    name: browser part ${{ matrix.part }}
-    needs: models
-    if: '!cancelled() && needs.models.result != ''skipped'''
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v8
-        with:
-          name: smoke-site
-      - name: Unpack the site
-        run: tar -xf site.tar && rm site.tar
-      - name: Playwright library (the runner's own Chrome, no browser download)
-        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Smoke test
-        env:
-          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}
+      - name: The export's tools, on small tiles
+        # needs the export's node tools, which the unit test job does not install
+        if: '!cancelled()'
+        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs

@@ -1,7 +1,6 @@
 name: site
-# Publishes each commit of main at Cloudflare (redhawk.world). When the pull request's tests (next.yml) passed on the same files, the site
-# that they kept goes out as it is (tools/ci/merge_next.py tested); else it is built here from the committed files (tools/web-export/site.sh:
-# detail levels, shared images and geometry, tree lists, manifest).
+# Builds each commit of main (tools/web-export/site.sh: detail levels, shared images and geometry, tree lists, manifest) and publishes it at
+# Cloudflare (redhawk.world). Only a build that fails stops it: after.yml looks at the live page.
 
 on:
   push:
@@ -20,36 +19,17 @@ jobs:
     name: site
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
-    outputs:
-      run: ${{ steps.tested.outputs.run || github.run_id }}
-      site: ${{ steps.tested.outputs.site || 'site' }}
     steps:
       - uses: actions/checkout@v7
-      - name: The site that the tests of this commit kept
-        id: tested
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # without an answer the site is built
-        run: python3 tools/ci/merge_next.py tested || echo "No answer"
       - uses: actions/setup-node@v7
-        if: '!steps.tested.outputs.run'
         with:
           node-version: 22
       - name: Node tools of the export
-        if: '!steps.tested.outputs.run'
         run: npm ci --prefix tools/web-export
       - uses: ./.github/actions/site
-        if: '!steps.tested.outputs.run'
       - name: Pack the site
-        if: '!steps.tested.outputs.run'
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
-        if: '!steps.tested.outputs.run'
         with:
           name: site
           path: site.tar
@@ -63,9 +43,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read
     environment:
       name: cloudflare
       url: https://redhawk.world/
@@ -80,9 +57,7 @@ jobs:
         run: npm ci --ignore-scripts --prefix tools/edge
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.build.outputs.site }}
-          run-id: ${{ needs.build.outputs.run }}
-          github-token: ${{ github.token }}
+          name: site
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: The last site and what the releases before it dropped
@@ -101,9 +76,3 @@ jobs:
         with:
           path: .past
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Keep what the tests' build made new, which only the pull request had, for every later build
-        if: hashFiles('.lodcache/**') != ''
-        uses: actions/cache/save@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.run_id }}-${{ github.run_attempt }}
