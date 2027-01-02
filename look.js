@@ -1233,7 +1233,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** `from`: the root whose shops light the pavement; none for a lighter level, which stands far off. */
   function layRooms(panes, { lights, shine }, from) {
-    if (from && shine.length) { shops.set(from, shine); mapLights(); }
+    if (from && shine.length) { shops.set(from, shine); mapLights(); placePools(null); }
     panes.forEach(({ geometry }, i) => geometry.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true)));
   }
   function enlist(root, level) { register(root); if (!level) { decorated.add(root); claim(root); } }
