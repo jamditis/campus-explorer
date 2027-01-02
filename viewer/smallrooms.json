@@ -2,6 +2,57 @@
  "about": "The rooms behind the doors of buildings (tools/town/rooms.py), written by tools/web-export/room_pack.mjs: places in the viewer's metres",
  "rooms": [
   {
+   "id": "montclair_amphitheater_row",
+   "place": "montclair",
+   "door": [
+    -170.6,
+    136.29,
+    -18.45
+   ],
+   "ring": [
+    [
+     -171.41,
+     -17.97
+    ],
+    [
+     -169.66,
+     -18.39
+    ],
+    [
+     -169.79,
+     -18.93
+    ],
+    [
+     -171.54,
+     -18.51
+    ]
+   ],
+   "y0": 136.24,
+   "y1": 137.34,
+   "ceiling": 137.29,
+   "open": true,
+   "card": {
+    "at": [
+     -170.3281,
+     136.291,
+     -18.4741
+    ],
+    "across": [
+     0.91706,
+     0,
+     -0.39875
+    ],
+    "up": [
+     -0.39875,
+     0,
+     -0.91706
+    ]
+   },
+   "file": "amphitheater_row.glb",
+   "bytes": 16056,
+   "sha256": "0b803c0a8493077adcba8c4bf6d1e92f631edab2c400d5d95f657a4ab602d1f1"
+  },
+  {
    "id": "bloomfield_avenue_bench",
    "place": "bloomfield",
    "door": [
@@ -308,6 +359,57 @@
    "sha256": "b46a91fc8e179cecb8765f0af76bcb041761d051668fd9a9de28c9c55960cf3f"
   },
   {
+   "id": "montclair_hall_bench",
+   "place": "montclair",
+   "door": [
+    -144.5,
+    140.04,
+    -210.16
+   ],
+   "ring": [
+    [
+     -145.44,
+     -209.98
+    ],
+    [
+     -143.65,
+     -209.74
+    ],
+    [
+     -143.57,
+     -210.33
+    ],
+    [
+     -145.36,
+     -210.58
+    ]
+   ],
+   "y0": 139.99,
+   "y1": 141.09,
+   "ceiling": 141.04,
+   "open": true,
+   "card": {
+    "at": [
+     -144.587,
+     140.037,
+     -210.149
+    ],
+    "across": [
+     0.99978,
+     0,
+     -0.02094
+    ],
+    "up": [
+     -0.02094,
+     0,
+     -0.99978
+    ]
+   },
+   "file": "hall_bench.glb",
+   "bytes": 33328,
+   "sha256": "b0e75b9ba8abe6d94fb6a332c915d7bc67859f7033e788e832b4f34fd5bd4286"
+  },
+  {
    "id": "bloomfield_liberty_bench",
    "place": "bloomfield",
    "door": [
@@ -458,6 +560,57 @@
    "file": "parkhouse_3.glb",
    "bytes": 265436,
    "sha256": "42e0a131e3badd2fa93678a83b70f45aad6f397f5d02bcf1c6f9869a6ade6c96"
+  },
+  {
+   "id": "montclair_plaza_table",
+   "place": "montclair",
+   "door": [
+    -179.55,
+    130.9,
+    79.9
+   ],
+   "ring": [
+    [
+     -179,
+     80.45
+    ],
+    [
+     -179,
+     79.35
+    ],
+    [
+     -180.1,
+     79.35
+    ],
+    [
+     -180.1,
+     80.45
+    ]
+   ],
+   "y0": 130.85,
+   "y1": 131.95,
+   "ceiling": 131.9,
+   "open": true,
+   "card": {
+    "at": [
+     -179.47,
+     130.902,
+     80.07
+    ],
+    "across": [
+     -0.20791,
+     0,
+     -0.97815
+    ],
+    "up": [
+     -0.97815,
+     0,
+     0.20791
+    ]
+   },
+   "file": "plaza_table.glb",
+   "bytes": 8676,
+   "sha256": "9b1818301970bfadd5539a217b5df0533a0ed09d6a4e85a16e8cc4047baefa4b"
   },
   {
    "id": "bloomfield_ridgewood_bench",

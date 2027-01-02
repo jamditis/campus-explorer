@@ -17,7 +17,8 @@ app = {
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
-                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
+                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), passes(x, y, z): a public way under a roof or a bridge,
+                     //   here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   interiors,         // the volumes with the light and the sound of an interior: of `rooms`, and of the small rooms that stand
@@ -33,7 +34,7 @@ app = {
   on(type, fn), off(type, fn), emit(type, detail),
   invalidate(),      // ask for a redraw; the loop draws only when something changed
   redraw(),          // ask for one plain frame (no forced cull, no new shadow map): something that moves by itself, a train. False on a slow GPU that needs a rest first: ask again
-  setMode(mode), setView(view),
+  setMode(mode, { at, put }), setView(view), // at: where a walk begins; put(): who asks puts the walker down there (follow me)
   flyTo(pose, opts), // pose = { position: Vector3, target: Vector3 }; resolves true, or false if interrupted.
                      //   opts.land: on arrival, once the tiles there are in, re-set the height (see "Moving to a place");
                      //   it resolves after that step
@@ -51,6 +52,7 @@ app = {
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
   say(text),         // tell a screen reader only (a hidden status line): what the screen already shows elsewhere
+  trunksNear(x, z, r), // circles { x, z, r, low, high } of the trunks there that stop a walker, those of the far trees too (trees.js, trunks-math.js)
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
   instead,           // null, or a function that draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   treesIn,           // asked last before the cover lifts (viewer/ui.js): lays out the trees whose lists came, and tells whether the cards' pictures are in, or their load has failed
@@ -96,7 +98,8 @@ app = {
 | `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
-| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
+| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving, or who was in a pocket of the model, was put back on an open spot (`viewer/unstick-math.js`), or a walker in the box of a parked car or another prop was put on the nearest free ground. |
+| `player:walks` | `{}` | In walk mode, each frame in which the user's own keys, touch stick or gamepad move the walker. Follow me stops with it. |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
 | `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |

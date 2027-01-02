@@ -1,4 +1,4 @@
-// The rooms behind the doors of Bloomfield's buildings: each a small model of its own (models/rooms/, tools/town/rooms.py),
+// The small rooms of Montclair and Bloomfield: a room behind a door, or a place outdoors with things on it. Each is a small model of its own (models/rooms/, tools/town/rooms.py),
 // which comes when a walker is near its door and goes when they have left. Its door stays shut until the room stands
 // (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors).
 // A place outdoors with things on it, such as a bench (`open`), is one of them without a door and without that light. What is marked
@@ -17,21 +17,22 @@ const BASE = './models/rooms/';
 const MOVE_FPS = 15; // pictures a second for what moves in a room, in a still view
 const STILL = 0.5; // with reduced motion: how far along its way everything stands
 
-/** `place`: the place whose rooms these are (app.away); `json`: viewer/smallrooms.json. */
-export function createSmallRooms(app, place, json) {
-  const rooms = parseSmallRooms(json, place), here = new Map(); // id -> { stop } on its way, { root, room, movers } when it stands
+/** `json`: viewer/smallrooms.json, the rooms of both campuses. A walker meets those of the place they are in. */
+export function createSmallRooms(app, json) {
+  const rooms = parseSmallRooms(json), here = new Map(); // id -> { stop } on its way, { root, room, movers } when it stands
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), calm = matchMedia('(prefers-reduced-motion: reduce)'), _m = new THREE.Matrix4();
   const lost = new Map(); // id -> { fails, at }: a room whose download failed, and when it is asked for again
   let t = 0;
 
-  const walker = () => (app.away === place && app.state.mode === 'walk' && app.player.placed ? app.player.position : null);
+  const where = () => app.away ?? 'montclair', ofHere = e => e.place === where();
+  const walker = () => (app.state.mode === 'walk' && app.player.placed ? app.player.position : null);
   function check() {
-    if (app.away === place && !walker() && here.size) return; // a look from above in between: what stands stays
-    const want = roomsFor(rooms, walker(), here);
+    if (!walker() && [...here.values()].some(ofHere)) return; // a look from above in between: what stands stays
+    const want = roomsFor(rooms, where(), walker(), here);
     for (const id of [...here.keys()]) if (!want.has(id)) drop(id);
     for (const r of rooms) if (want.has(r.id) && !here.has(r.id) && !(performance.now() < lost.get(r.id)?.at)) bring(r);
   }
-  function bring(room) { const entry = { stop: new AbortController() }; here.set(room.id, entry); entry.done = load(room, entry); }
+  function bring(room) { const entry = { stop: new AbortController(), place: room.place }; here.set(room.id, entry); entry.done = load(room, entry); }
   async function load(room, entry) {
     const { stop } = entry;
     let root = null;
@@ -52,7 +53,7 @@ export function createSmallRooms(app, place, json) {
   }
   /** Before a visitor is put at `p` by a link or a reload: when that is in a room, the room stands first, or there is no floor for them. */
   async function wait(p) {
-    const room = app.away === place && rooms.find(r => !r.open && inVolume(r, p.x, p.y, p.z)); if (!room) return;
+    const room = rooms.find(r => ofHere(r) && !r.open && inVolume(r, p.x, p.y, p.z)); if (!room) return;
     if (!here.has(room.id)) bring(room);
     await here.get(room.id).done;
   }
@@ -89,7 +90,7 @@ export function createSmallRooms(app, place, json) {
   }
   const ask = createAsker(() => app.redraw(), MOVE_FPS);
   function step(dt, now) {
-    if (!here.size || calm.matches || app.away !== place) return;
+    if (!here.size || calm.matches) return;
     const { x, y, z } = app.camera.position;
     let moved = false; const rests = app.rests(); // at rest the parts stand where they are, all together
     if (!rests) for (const e of here.values()) if (e.movers?.length && inVolume(e.room, x, y, z, 1)) { t += dt; moved = move(e) || moved; }
