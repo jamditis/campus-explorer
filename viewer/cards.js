@@ -49,10 +49,11 @@ export async function createCards(app) {
   }
   /** The front of a card as a picture for the graphics chip, painted again when its photograph or the type comes. */
   function sheetOf({ card, set }) {
-    const canvas = document.createElement('canvas'), map = textured(canvas); let picture = null, gone = false;
-    const paint = () => { if (gone) return; paintCard(canvas, card, { picture, sign: set.sign }); map.needsUpdate = true; app.invalidate(); };
-    paint(); pictureOf(card, p => { picture = p; paint(); });
-    return { map, paint, dispose() { gone = true; map.dispose(); } };
+    const canvas = document.createElement('canvas'), map = textured(canvas); let picture = null, gone = false, due = null;
+    /** After a picture of the view, and once for what comes together: the photograph, the type. */
+    const paint = () => due ??= app.world.inTurn(() => { due = null; if (gone) return; paintCard(canvas, card, { picture, sign: set.sign }); map.needsUpdate = true; app.invalidate(); });
+    const painted = paint(); pictureOf(card, p => { picture = p; paint(); });
+    return { map, paint, painted, dispose() { gone = true; map.dispose(); } };
   }
   const show = () => pile.show(foundOf(all, record).map(({ card, set }) => ({
     id: card.id, title: card.title, draw: canvas => { paintCard(canvas, card, { sign: set.sign, share: PILE }); pictureOf(card, picture => paintCard(canvas, card, { picture, sign: set.sign, share: PILE })); },
@@ -147,7 +148,7 @@ export async function createCards(app) {
     glint.name = 'card_glint'; glint.matrix.copy(mesh.matrix).setPosition(_look.copy(at).addScaledVector(z, 0.003)); glint.matrixAutoUpdate = false; glint.visible = false;
     const inv = root.matrixWorld.clone().invert(); for (const o of [mesh, glint]) { o.matrix.premultiply(inv); root.add(o); o.updateMatrixWorld(true); }
     app.look.decorate(mesh); // the room's own light, and its shadows
-    here.set(id, { ...own, room: id, mesh, glint, at, sheet, front: y.y > 0.9 ? z : null }); sight.at = -Infinity; type.load(); held.ready(sheet.map, backOf()).catch(e => console.warn(e)); check();
+    here.set(id, { ...own, room: id, mesh, glint, at, sheet, front: y.y > 0.9 ? z : null }); sight.at = -Infinity; type.load(); sheet.painted.then(() => held.ready(sheet.map, backOf())).catch(e => console.warn(e)); check();
   }
   // one spark for all cards: of one size on the screen, and behind whatever is nearer than its card
   const star = new THREE.CanvasTexture(drawSpark()); star.colorSpace = THREE.SRGBColorSpace;

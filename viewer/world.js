@@ -57,6 +57,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const { renderer, scene, camera, parts, pictures } = app;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const upload = createUpload(app); // the way to the graphics chip, in steps
+  app.pictures.toChip = t => upload.pass([t]);
   // a shared image is decoded once for all the tiles that use it, and no picture stays once the GPU has it (pictures.js)
   let asks = null; // the parse that starts now: { owner, max }
   loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; }).register(parser => wordsIn(parser, () => app.invalidate()));

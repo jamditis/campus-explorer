@@ -63,13 +63,13 @@ export function createScenery(app) {
     // each level brings the list of its square's trees (tools/web-export/levels.mjs), whichever comes first: they stand without the full tiles
     if (level) {
       await turn(() => { root.updateMatrixWorld(true); root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); }); // the light behind a pane (window-math.js), by the loader's name for it
-      await app.look.decorateApart(root, turn, { level, here: true });
+      if (app.covered) await turn(() => app.look.decorate(root, level)); else await app.look.decorateApart(root, turn, { level, here: true }); // under the cover nobody sees a halt, and beside the page a tile would stand in line behind pictures
       await turn(() => { if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); }); return;
     }
     await turn(() => { if (tile.file === 'far_houses.glb') flatNormals(root); root.updateMatrixWorld(true); });
-    const list = root.userData.treeList, listed = list ? await aside('trees', { list }) : null;
+    const list = !app.covered && root.userData.treeList, listed = list ? await aside('trees', { list }) : null;
     await turn(() => trees.prepare(root, listed)); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
-    await app.look.decorateApart(root, turn, { here: true });
+    if (app.covered) await turn(() => app.look.decorate(root)); else await app.look.decorateApart(root, turn, { here: true });
     if (standIn) return;
     await turn(() => {
       if (drawBeds(root)) beds.add(root);
