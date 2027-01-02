@@ -17,6 +17,10 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
            a phone <name>-small.webp when there is one
   open     optional: it is a place outdoors, such as a bench (things.py): no light of a room, no
            door, and `floor` is the height that its things lie on
+  ways     optional: its named rooms and how one walks to them, for the search, the labels and the
+           directions: `building` (the name of its place on the map), `points` {name: (x, y)},
+           `walks` (pairs of them), `rooms` {name of a room: its point}, `street` (the point
+           before the door) and `inside` (the point behind it)
   draw(m)  draws it
 Writes OUT_DIR/<name>.glb with what viewer/smallrooms.json needs in the scene's extras;
 tools/web-export/room_pack.mjs packs them. Ends with an error when a part hangs in the air or is
@@ -77,6 +81,20 @@ def facts(module, room, where):
 
     if q := room.get("card"):
         out["card"] = stand(q)
+    if ways := room.get("ways"):
+        names = list(ways["points"])
+        spot = {name: at(*p, low) for name, p in ways["points"].items()}
+        out["ways"] = {
+            "building": ways["building"],
+            "levels": [{"floor": 1, "y": round(low, 2)}],
+            "nodes": [v for x, _, z in spot.values() for v in (x, z, 1)],
+            "edges": [[names.index(a), names.index(b), 0] for a, b in ways["walks"]],
+            "entrance": [names.index(ways["inside"]), *at(*ways["street"], low)[::2]],
+            "rooms": [
+                {"name": name, "node": names.index(p), "x": spot[p][0], "z": spot[p][2]}
+                for name, p in ways["rooms"].items()
+            ],
+        }
     if hung := room.get("pictures"):
         out["pictures"] = [stand(q) | {"size": [w, h], "name": name} for q, w, h, name in hung]
     return out

@@ -27,7 +27,7 @@ export function createAway(app, { trees, props }) {
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `arrival`: its start, for who arrives, the button of the place and a walk from above; without one `spawn`) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands there, or where `stand` puts them; `level(x, z)`: the height of its land, and `usual` the one of most of it; `land`: its rectangle in the far country (horizon.js); `squares`: which of it is in (town-squares.js). */
   async function enter({ id, bounds, usual, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, land = null, stand = null, modelDate = null }, list) {
-    saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, land: app.land, places: app.places, rooms: app.roomPlaces };
+    saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, land: app.land, places: app.places };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
     app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares, land });
     app.away = id; app.land = usual; app.modelDate = modelDate; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
@@ -36,7 +36,7 @@ export function createAway(app, { trees, props }) {
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
     app.limit = { ...limit, y1: ceilingOver(bounds.min[1], Math.max(bounds.max[0] - bounds.min[0], bounds.max[2] - bounds.min[2])) }; app.home = { x: arrival.x, y: arrival.y, z: arrival.z }; // is in from the first moment; the start can still be on its way
     app.spawn = () => ({ ...arrival, face: arrival.lookAt });
-    name(places, []);
+    name(places, app.roomPlaces);
     app.emit('ground', { fresh: true }); // the map is of this place now
     equip();
     if (stand) { await stand(); return; }
@@ -46,8 +46,8 @@ export function createAway(app, { trees, props }) {
     app.player.pitch = Math.atan2(lookAt.y - y - 1.65, Math.hypot(lookAt.x - x, lookAt.z - z));
     app.player.refresh();
   }
-  /** What they know of the campus: at once, or when the visitor is back there. */
-  function nameCampus(places, rooms) { if (saved) Object.assign(saved, { places, rooms }); else name(places, rooms); }
+  /** What they know of the campus: its places at once, or when the visitor is back there; the rooms are of both. */
+  function nameCampus(places, rooms) { if (saved) saved.places = places; name(saved ? app.places : places, rooms); }
   /** What the labels and the search know. */
   function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
   function take(root) {
@@ -84,7 +84,7 @@ export function createAway(app, { trees, props }) {
     app.scene.remove(ground); roots = []; bare = []; planted.clear(); app.away = null; app.modelDate = null; if (saved) app.land = saved.land; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
-      name(saved.places, saved.rooms); saved = null; // with what came while the campus was away (nameCampus)
+      name(saved.places, app.roomPlaces); saved = null; // with what came while the campus was away (nameCampus)
     }
     look(stop); for (const [o, v] of held) o.visible = v;
     held = []; app.world.holdCampus(false); trees.leave(); props.visit(null); app.emit('ground', { fresh: true });

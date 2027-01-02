@@ -511,7 +511,7 @@ app.on('scene:start', async ({ manifest }) => {
   const wanted = () => app.manifest === manifest, none = parseRooms(null); let rooms = none, places = [], begun = false;
   const show = () => {
     if (!begun) return; const was = app.rooms.volumes; app.rooms = rooms;
-    app.look.setInteriors(app.interiors = [...rooms.volumes, ...(app.interiors ?? []).filter(v => !was.includes(v))]); // the small rooms that stand keep theirs
+    app.look.setInteriors(app.interiors = [...rooms.volumes.filter(v => !v.small), ...(app.interiors ?? []).filter(v => !was.includes(v))]); // the small rooms that stand keep theirs
     elsewhere.nameCampus(places.filter(p => app.world.tileAt(p.x, p.z)), roomPlaces(rooms)); app.invalidate();
   };
   app.roomsReady = (params.get('interiors') === '0' ? Promise.resolve() : bringOr(async () => parseRooms(await fetchJson('./viewer/rooms.json')), got => { rooms = app.roomsLoaded = got; show(); }, { wanted }))

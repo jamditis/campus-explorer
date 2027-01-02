@@ -25,6 +25,7 @@ BEAM, COVE = 2.86, 44.35  # over the floor: a beam's foot; over the sea: the hal
 OVER, ROOF = 44.8, 48.2  # the floor over the hall and its ceiling
 HALL = (7.6, 14.62, 7.54, 30.2)  # the coved ceiling: west, east, south, north
 WELL = (9.1, 12.1, 10.3, 28.0)  # the opening in it
+WELL_E, WELL_TOP = 5.5, 3.96  # the stair's higher ceiling: its east end, over the floor
 T = 0.16
 
 # the inside, anticlockwise from the south-west corner of the room behind the glass wall, with what
@@ -200,7 +201,8 @@ def ceilings():
         (2.9, 7.3, 7.5, 24.2, 90),
         (-0.16, 2.9, 10.2, 13.2, 90),
         (-0.16, 2.9, 13.26, 16.7, 90),
-        (1.5, 7.4, 24.2, 28.3, 90),
+        (1.5, WELL_E, 24.2, 28.3, 90),
+        (WELL_E, 7.4, 24.2, 28.3, 90),
         (7.4, 14.9, -0.27, 7.5, 90),
         (14.82, 23.67, -1.52, 7.4, 90),
         (14.7, 22.57, 7.4, 15.95, 90),
@@ -212,8 +214,9 @@ def ceilings():
     ):
         size = dict(width=e1 - e0, depth=n1 - n0)
         mid = ((e0 + e1) / 2, (n0 + n1) / 2)
-        out.append(put("false_ceiling", *mid, face, height=3.2, **size))
-        out.append(put("ceiling", *mid, face, height=3.198, troffers=[], lights=[],
+        top = WELL_TOP if e1 == WELL_E else 3.2
+        out.append(put("false_ceiling", *mid, face, height=top, **size))
+        out.append(put("ceiling", *mid, face, height=top - 0.002, troffers=[], lights=[],
                        supply=[[2, 2]] if e1 - e0 > 4 else [], **size))  # fmt: skip
     hang = lambda e, n, long, face: out.append(  # noqa: E731
         put("pendant", e, n, face, length=long, height=2.62, ceiling=3.2)
@@ -365,9 +368,12 @@ def items():
     out.append(box(1.62, 2.79, 24.32, 28.18, 1.5, 1.7, "#4c4a45", "concrete"))
     yellow = ("#d9bd6c", "plaster")
     out += [box(1.62, 2.75, 24.32, 26.5, 0.0, 1.5, *yellow),
-            box(1.6, 1.62, 24.3, 28.2, 1.7, 3.18, *yellow),
-            box(1.6, 7.29, 24.3, 24.32, 0.0, 3.18, *yellow),
-            box(1.6, 7.29, 28.18, 28.2, 0.0, 3.18, *yellow)]  # fmt: skip
+            box(1.6, 1.62, 24.3, 28.2, 1.7, WELL_TOP, *yellow),
+            box(1.6, WELL_E, 24.3, 24.32, 0.0, WELL_TOP, *yellow),
+            box(1.6, WELL_E, 28.18, 28.2, 0.0, WELL_TOP, *yellow),
+            box(WELL_E, 7.29, 24.3, 24.32, 0.0, 3.18, *yellow),
+            box(WELL_E, 7.29, 28.18, 28.2, 0.0, 3.18, *yellow),
+            box(WELL_E, WELL_E + 0.02, 24.32, 28.18, 3.19, WELL_TOP, *yellow)]  # fmt: skip
     return out
 
 
@@ -492,6 +498,38 @@ def draw(m):
     blinds(m)
 
 
+def ways():
+    """Where one walks on this floor, and its rooms for the search. The middles of the gaps between
+    the furniture, from the plan above; the names are what stands in each room, not its sign."""
+    points = {
+        "vestibule": (21.6, 26.4), "passage": (16.2, 26.4), "hall": (13.9, 26.7),
+        "hall_west": (8.75, 26.9), "west_mid": (8.5, 14.4), "west_low": (8.35, 12.0),
+        "west_south": (8.25, 9.2), "south_door": (8.25, 6.9), "south": (8.5, 4.6),
+        "south_east": (13.6, 2.95), "art": (15.6, 2.95),
+        "east_lab": (13.9, 19.28), "lab": (16.0, 19.35), "east_mid": (13.9, 12.35),
+        "reading": (16.2, 12.35), "lounge": (6.6, 12.0), "lounge_north": (5.9, 14.35),
+        "study_rooms": (2.1, 14.35), "desk": (12.3, 30.4), "study": (11.4, 33.5),
+        "hall_north": (12.3, 26.9),
+    }  # fmt: skip
+    walks = [
+        ("vestibule", "passage"), ("passage", "hall"), ("hall", "hall_north"),
+        ("hall_north", "hall_west"), ("hall_north", "desk"), ("desk", "study"),
+        ("hall_west", "west_mid"), ("west_mid", "west_low"), ("west_low", "west_south"),
+        ("west_south", "south_door"), ("south_door", "south"), ("south", "south_east"),
+        ("south_east", "art"), ("hall", "east_lab"), ("east_lab", "lab"),
+        ("east_lab", "east_mid"), ("east_mid", "reading"), ("west_low", "lounge"),
+        ("west_mid", "lounge_north"), ("lounge_north", "study_rooms"),
+    ]  # fmt: skip
+    return {
+        "building": "College library", "walks": walks,
+        "points": {name: at(*p) for name, p in points.items()},
+        "street": at(23.9, outside.DORMER[1]), "inside": "vestibule",
+        "rooms": {"Front desk": "desk", "Study space": "study", "Lounge": "lounge",
+                  "Study rooms": "study_rooms", "Reading room": "reading",
+                  "Computing lab": "lab", "Art room": "art"},
+    }  # fmt: skip
+
+
 def room(p):
     return {
         "door": (*at(22.45, outside.DORMER[1]), FLOOR),
@@ -499,5 +537,6 @@ def room(p):
         "ceiling": ROOF + 0.5,  # the light of a room ends half a metre under the top
         "ring": [at(*q) for q in RING],
         "edge": 0.02,
+        "ways": ways(),
         "draw": draw,
     }

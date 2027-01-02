@@ -195,7 +195,9 @@ class Exported(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as empty:
             out = build_rooms.build(tiles=empty)
-        self.assertEqual((out["volumes"], out["rooms"]), ([], []))
+        # the small rooms have files of their own
+        self.assertEqual([v for v in out["volumes"] if not v.get("small")], [])
+        self.assertEqual([r for r in out["rooms"] if "map" not in r], [])
 
 
 if __name__ == "__main__":

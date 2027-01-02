@@ -8,8 +8,8 @@ import { ofRelease } from './fetching.js';
 const TOWN = 'bloomfield';
 
 export function createFinder(app) {
-  let index = null, town = [], loading = null, campus = { places: [], rooms: [] };
-  app.on('places', () => { if (!app.away) campus = { places: app.places, rooms: app.roomPlaces ?? [] }; });
+  let index = null, town = [], loading = null, campus = [];
+  app.on('places', () => { if (!app.away) campus = app.places; });
   const get = f => fetch(ofRelease(`./viewer/${f}.json`)).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
   /** The files, once. One that did not come is asked for again at the next search; until then the names of the place shown are found. */
   const load = () => loading ??= Promise.all([get('search'), get('bloomfield')])
@@ -23,7 +23,8 @@ export function createFinder(app) {
   function find(query, { limit = 8, more = [], only } = {}) {
     const asked = query.trim(), here = app.away ?? null; if (!asked) return { results: [], note: '' };
     const maps = new Map(), put = (list, map) => { for (const p of list) maps.set(p, map); return list; };
-    const named = [...put(more, here), ...put(searchPool(campus.places, campus.rooms, asked), null), ...put(here ? app.places : town, TOWN)];
+    const rooms = app.roomPlaces ?? [], of = (places, map) => put(searchPool(places, rooms.filter(r => r.map === map), asked), map);
+    const named = [...put(more, here), ...of(campus, null), ...of(here ? app.places : town, TOWN)];
     const mapOf = p => maps.has(p) ? maps.get(p) : p.map, fits = p => only === undefined || mapOf(p) === only;
     const say = hits => hits.map(({ place }) => ({ place, map: mapOf(place) }));
     const { hits, near } = findAny(index, named.filter(fits), asked, { here, limit, mapOf, fits });

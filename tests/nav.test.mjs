@@ -130,6 +130,7 @@ test('a turn is told by the nearest building, by a parking lot only when nothing
   assert.equal(landmark([lot, hall], 25, 0), 'Hall');
   assert.equal(landmark([lot], 25, 0), 'Lot 60');
   assert.equal(landmark([lot, hall], 25, 0, hall), 'Lot 60');
+  assert.equal(landmark([lot, hall], 25, 0, { name: 'Room 1, Hall', kind: 'room', building: 'Hall' }), 'Lot 60');
   assert.equal(landmark([hall], 60, 0), null);
 });
 

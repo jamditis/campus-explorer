@@ -12,6 +12,7 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield"), str(Path(__file__).parent)]
     import collegehall as hall
     import mesh
+    import signs
     from shapely.geometry import Point, Polygon
     from town_rays import seen_into, top_at
 
@@ -47,6 +48,12 @@ class CollegeHall(unittest.TestCase):
             (384, -77, 51.33),  # over the stair
         ):
             self.assertAlmostEqual(top_at(self.m, x, y), z, delta=0.12, msg=f"{x}, {y}")
+
+    def test_its_name_stands_over_the_middle_of_its_steps(self):
+        board = [p for key, part in self.m.parts.items() if key[0] == signs.CREAM for p in part[0]]
+        middle = hall.at(sum(hall.STEPS) / 2, -2.6)
+        for k in (0, 1):
+            self.assertAlmostEqual(sum(p[k] for p in board) / len(board), middle[k], delta=0.05)
 
     def test_the_ground_makes_room_for_the_court(self):
         self.assertTrue(hall.footprint().contains(Point(354, -126)))

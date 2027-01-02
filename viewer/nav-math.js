@@ -131,12 +131,12 @@ export const sameStep = (told, next) => !!told && told.text === next.text && Mat
 /**
  * What a turn at (x, z) is told by: the name of the building, landmark or field whose edge is nearest (`r` is a place's
  * radius), within `reach` metres; a parking lot only when nothing else is. Null when nothing stands there. `goal`, the
- * place walked to, is left out: "by Cole Hall" on the way to Cole Hall says nothing.
+ * place walked to, and the building of a room are left out: "by Cole Hall" on the way to Cole Hall says nothing.
  */
 export function landmark(places, x, z, goal = null, reach = 15) {
   let best = null, least = Infinity;
   for (const p of places) {
-    if (p === goal || p.name === goal?.name || p.kind === 'room') continue;
+    if (p === goal || p.name === goal?.name || p.name === goal?.building || p.kind === 'room') continue;
     const gap = Math.max(0, Math.hypot(x - p.x, z - p.z) - (p.r || 10));
     if (gap > reach) continue;
     // inside two circles at once: the one whose middle is nearer for its size

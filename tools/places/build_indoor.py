@@ -532,10 +532,26 @@ def building(name, plan, doors, places, parts=()):
     )
 
 
+def town(small):
+    """The walks in the small rooms that give them (`ways` in viewer/smallrooms.json)."""
+    out = []
+    for one in json.loads(Path(small).read_text())["rooms"]:
+        if ways := one.get("ways"):
+            node, x, z = ways["entrance"]
+            out.append(
+                {key: ways[key] for key in ("building", "levels", "nodes", "edges")}
+                | dict(id=one["id"], short="", osm="")
+                | dict(entrances=[dict(name=one["id"], node=node, x=x, z=z, cut=True)])
+                | dict(rooms=[dict(name=r["name"], node=r["node"]) for r in ways["rooms"]])
+            )
+    return out
+
+
 def build(
     scripted=build_rooms.SCRIPTED,
     places_file=ROOT / "viewer" / "places.json",
     tiles=ROOT / "models" / "main",
+    small=ROOT / "viewer" / "smallrooms.json",
 ):
     """The indoor graphs of every interior plan the tiles carry (as build_rooms.build)."""
     places = json.loads(Path(places_file).read_text())["places"]
@@ -569,6 +585,7 @@ def build(
         one = building(area, plan, doors, places, parts.get(area, ()))
         if one:
             out["buildings"].append(one)
+    out["buildings"] += town(small)
     return out
 
 
