@@ -121,7 +121,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let townViews = [];                    // the same in another place, whose squares come by themselves: these only say which come first
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
-  let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
+  let bringStart = null, aimAt = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
   let landings = new Set(), beside = new Set(); // landings: told of each file that is here. beside: squares of the walk's start that lie outside its first picture: nobody waits for them while the cover is on
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
@@ -165,7 +165,7 @@ export function createWorld(app, prepare, release = () => {}) {
     freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); free(horizon.clear()); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
-    floorWanted = viewing = hurried = false; landings.clear(); beside.clear(); bringStart = wake = null; opening = []; levels.stop(); land.stop();
+    floorWanted = viewing = hurried = false; landings.clear(); beside.clear(); bringStart = aimAt = wake = null; opening = []; levels.stop(); land.stop();
     tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; gaps.clear(); campusHeld = farWanted = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -612,7 +612,7 @@ export function createWorld(app, prepare, release = () => {}) {
   app.on('quality', () => { updateLevels(); ask(token, true); }); // another resolution, other levels
 
   function nextTile() {
-    const named = asked.find(t => t.state === 'queued'); if (named) return named; // it stays asked for through failures and retries (letGo)
+    const named = asked.find(t => t.state === 'queued'); if (named || hurried) return named ?? null; // it stays asked for through failures and retries (letGo)
     if (farWanted && !paused) return tiles.find(t => t.state === 'queued' && horizon.in(t.file)) ?? null;
     if (paused || away()) return null; // data saver: only tiles someone asked for by name load
     const { want, rank } = choose() ?? {}, pending = tiles.filter(t => t.state === 'queued' && (!want || !t.center || want.has(t)));
@@ -667,14 +667,15 @@ export function createWorld(app, prepare, release = () => {}) {
 
     // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
     // (a shared view can look down on that square, so nothing is left out for one)
-    const first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream || !begin });
+    let first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream || !begin });
     // but the opening view from above draws none of the walk's squares in full: there the ground opens the scene, the levels
     // in view come next, and then those squares, or ahead of the levels for a visitor who asks to walk (startIn)
-    const start0 = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !start0.includes(t));
+    let start0 = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], walk = start0; const ground = first.filter(t => !start0.includes(t));
     // whoever walks in sees what stands before them: the rest of those squares comes over the line beside the last steps, and into the scene once the cover is off
-    const half = Math.atan(Math.tan((begin?.lens ?? 60) * Math.PI / 360) * camera.aspect) + 0.17, walk = start0.filter(t => inFront(t, begin, half)); beside = new Set(start0.filter(t => !walk.includes(t)));
+    const half = Math.atan(Math.tan((begin?.lens ?? 60) * Math.PI / 360) * camera.aspect) + 0.17, split = from => { walk = start0.filter(t => inFront(t, from, half)); beside = new Set(start0.filter(t => !walk.includes(t))); };
+    split(begin ?? at);
     // the heights of the start, which the floor, the frustum of a view and the flight limit go by, are known before its tiles are in
-    for (const { box } of new Set(start0.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
+    const rise = () => { for (const { box } of new Set(start0.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); } }; rise();
     const weigh = list => list.reduce((s, t) => s + t.bytes, 0) + sharedBytes(list, texSizes); progress.first = weigh(ground);
     const bring = async (list, fetched = () => {}) => { // fetched: once the files of all of them are here
       const wait = new Set(list); landings.add(t => { if (wait.delete(t) && !wait.size) fetched(); });
@@ -683,6 +684,8 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my === token) for (const t of list) asked.delete(t);
     };
     let walked = null; bringStart = () => (walked ??= (progress.first = weigh([...ground, ...walk]), bring(walk, () => { for (const t of beside) if (t.state === 'queued') t.came ??= fetchBytes(base + t.file, { signal: abort.signal }).catch(() => { t.came = null; return null; }); })).then(() => { if (my === token) bringStart = null; }));
+    // who found a place on the start card begins there and not at the walk's start: the squares round it, all of them, for nobody knows yet which way the walker will look
+    aimAt = goal => { if (walked || !start0.length) return; first = [...ground, ...firstBatch(tiles, goal, FIRST_TILES, { stay: true }).filter(t => t.center)]; start0 = first.filter(t => t.center); split({ x: goal.x, z: goal.z }); rise(); if (begins) begins = { ...begins, x: goal.x, z: goal.z, face: undefined }; };
     app.emit('scene:start', { manifest: man, focus: at, base }); warmFloor();
     // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
     // the town gets the campus with the way back
@@ -725,9 +728,10 @@ export function createWorld(app, prepare, release = () => {}) {
   function runOff() { if (viewing && !bringStart) { flowing = true; pump(token); } }
   /** When the loading cover is off the view, or a walk is given up for a view that needs more. Until then the last steps to the walk have the processor alone: levels and farther tiles wait. */
   const uncovered = () => new Promise(done => { if (!app.covered) { done(); return; } const offs = [app.on('cover', on => { if (!on) end(); }), app.on('mode', ({ mode }) => { if (mode !== 'walk') end(); })], end = () => { for (const off of offs) off(); done(); }; });
-  /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
-  async function startIn() {
+  /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start, or round the place `goal` that they found, come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
+  async function startIn(goal = null) {
     if (!bringStart) return;
+    if (goal) aimAt?.(goal);
     const my = token; hurried = true; await bringStart();
     uncovered().then(() => { if (my === token) { hurried = false; levels.pump(); runOff(); } });
   }
@@ -1016,7 +1020,7 @@ export function createWorld(app, prepare, release = () => {}) {
     // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one
     // that is in stays in
     let out = false; for (const t of tilesAt(x, z)) { asked.add(t, performance.now()); out ||= t.state !== 'ready'; }
-    if (out && (paused || flowing)) pump(token);
+    if (out && (paused || flowing || hurried && !bringStart)) pump(token); // hurried: the spot before a building can lie in the next square
   }
 
   // ---- the campus leaves the graphics chip while another place is shown, on a phone, and is back before the way home ends ----
