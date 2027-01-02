@@ -683,7 +683,7 @@ export function createWorld(app, prepare, release = () => {}) {
     let rest = [];
     if (stream && !elsewhere) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
-      viewing = true; if (hurried) await bringStart?.(); if (my === token) runOff();
+      viewing = true; if (hurried) { await bringStart?.(); await uncovered(); } if (my === token) runOff();
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
       // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
       const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) && stillNear(t) : !t.stand)).map(t => loadTile(t, my)); };
@@ -707,11 +707,13 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** Whoever stands at the start can run off at once: what lies ahead of them comes beside the levels of the view. */
   function runOff() { if (viewing && !bringStart) { flowing = true; pump(token); } }
+  /** When the loading cover is off the view, or a walk is given up for a view that needs more. Until then the last steps to the walk have the processor alone: levels and farther tiles wait. */
+  const uncovered = () => new Promise(done => { if (!app.covered) { done(); return; } const offs = [app.on('cover', on => { if (!on) end(); }), app.on('mode', ({ mode }) => { if (mode !== 'walk') end(); })], end = () => { for (const off of offs) off(); done(); }; });
   /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
   async function startIn() {
     if (!bringStart) return;
     const my = token; hurried = true; await bringStart();
-    if (my === token) { hurried = false; levels.pump(); runOff(); }
+    uncovered().then(() => { if (my === token) { hurried = false; levels.pump(); runOff(); } });
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, cells: undefined, levels: undefined, full: t });

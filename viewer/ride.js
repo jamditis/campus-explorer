@@ -2,7 +2,6 @@
 // stations back to the stop the visitor chooses (ride-home.js). Loaded after the trains (app.js). A film of the train
 // (ride-film.js) stands for the way, and the other place loads while it plays (bloomfield.js).
 import { boardingTrain, watchedTrain, berths, STOPS } from './ride-math.js';
-import { SCENES } from './ride-scenes.js';
 import { createRideHome } from './ride-home.js';
 import { carPose, consist } from './trains-math.js';
 
@@ -66,7 +65,7 @@ export function createRide(app) {
   async function board() {
     const t = riding || app.away ? null : standing();
     if (!t) return;
-    await trip(() => app.toBloomfield({ shots: SCENES[t.at] })); // the visitor is back here if the town does not load
+    await trip(() => app.toBloomfield()); // the visitor is back here if the town does not load
   }
 
   /** From Bloomfield to a stop of STOPS. */

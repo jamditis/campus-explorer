@@ -15,7 +15,8 @@ import { createStickHint } from './stick-hint.js';
 import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
 import { bring } from './fetching.js';
-import { createRide } from './ride-host.js';
+import { createRide, steady } from './ride-host.js';
+import { bringAhead } from './ahead.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -108,24 +109,18 @@ export function createUI(app) {
   }
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
-    app.covered = on;
+    app.covered = on; app.emit('cover', on);
     for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   // the train (ride-host.js) runs over the loading screen from the choice until the view can be used
   let ride = null, boarded = 0, landed; const there = new Promise(r => { landed = r; }); // boarded: when the train came into view; there: the first view has nothing over it
-  const RIDE_MS = 4000, STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the shortest ride; the pictures in a row that come in time before the doors open, and how long that is waited for at most
+  const RIDE_MS = 4000; // the shortest ride
   async function board() { if (ride && await ride.ready && app.covered) { boarded = performance.now(); ride.play(); } }
   function leave() { ride?.end(); ride = null; }
-  /** Resolves when the view under the train is drawn without stops. */
-  const steady = () => new Promise(done => {
-    const from = performance.now(); let last = from, good = 0;
-    const look = () => { const t = performance.now(); good = t - last < STEADY_MS ? good + 1 : 0; last = t; if (good >= STEADY || t - from > STEADY_LIMIT) done(); else { app.invalidate(); requestAnimationFrame(look); } };
-    requestAnimationFrame(look);
-  });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
+    if (boarded) { await steady(app); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
@@ -153,7 +148,6 @@ export function createUI(app) {
   app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
-  app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
   // A level that failed can settle and move the bar, but only one that is in counts as new data.
@@ -550,6 +544,7 @@ export function createUI(app) {
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       if (start0?.place) app.expectBloomfield();
       if (start) { ride = createRide(app, { box: load }); if (asked) board(); } // the train gets ready while the visitor chooses
+      if (decide) ride.ready.then(() => bringAhead(app, { chosen: () => !decide })); // then what both places need
       app.load({ view: start0?.place ? null : start0, place });
     },
   };

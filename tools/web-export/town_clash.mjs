@@ -74,7 +74,7 @@ faults += say('trunks in props', trees.flatMap(t => near(t.base[0], -t.base[2]).
 // a seat or a bin under a roof without walls, as on a station platform, stands where it should
 const SEAT = /^(bench|bin_town)$/, sheltered = p => SEAT.test(p.kind) && openSided(p.x, -p.z, p.y, walls);
 faults += say('props in houses', boxes.filter(b => !sheltered(b.p) && shareUnderRoof([...b.ring, [b.p.x, -b.p.z]].map(q => [...q, b.p.y + 0.3]), b.p.y + UP - 2.5, top).share > 0.5).map(b => `${b.p.kind} at ${spot(b.p.x, -b.p.z)}`));
-faults += say('street signs without their names', props.filter(p => p.kind === 'sign_street_name' && !(p.says?.own && p.says?.cross)).map(p => spot(p.x, -p.z)));
+faults += say('street signs without their names', props.filter(p => p.kind.startsWith('sign_street_name') && !(p.says?.own && p.says?.cross)).map(p => spot(p.x, -p.z)));
 for (const p of props) { const f = p.kind.replace(/^(shrub|car|lamp|utility|sign|meter|fence|hydrant|cart|signal|beacon).*/, '$1'); (shapes[f] ??= {})[p.kind] = (shapes[f][p.kind] ?? 0) + 1; }
 for (const t of trees) (shapes.tree ??= {})[t.kind] = (shapes.tree[t.kind] ?? 0) + 1;
 const most = Object.entries(shapes).map(([f, k]) => [f, Object.values(k).reduce((a, b) => a + b), Object.keys(k).length, Object.entries(k).sort((a, b) => b[1] - a[1])[0]]).sort((a, b) => b[1] - a[1]);
