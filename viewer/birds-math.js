@@ -54,11 +54,11 @@ export function openSky(from, ahead, crowns) {
   for (const far of FARS) for (const aside of [-0.4, -0.2, 0, 0.2, 0.4]) for (const steep of STEEP) {
     const k = Math.max(0.5, far / 21), r = 3 * k, cos = Math.cos(aside), sin = Math.sin(aside), dx = far * (ahead.x * cos - ahead.z * sin), dz = far * (ahead.z * cos + ahead.x * sin), y = far * steep;
     let cost = 0.4 * (21 - far) + 12 * Math.abs(aside) + 20 * Math.abs(steep - 0.22);
-    for (const u of [-0.7, 0, 0.7]) for (const v of [-0.5, 0.5]) { // six looks at it: how much of each goes through leaves
+    for (const u of [-0.7, 0, 0.7]) for (const v of [-0.5, 0, 0.5]) { // nine looks at it: how much of each goes through leaves
       const tx = dx - dz / far * u * (r + 2 * k), tz = dz + dx / far * u * (r + 2 * k), ty = y + v * 3 * k;
       for (const { c, s } of crowns) {
         const a = (tx / s.x) ** 2 + (ty / s.y) ** 2 + (tz / s.z) ** 2, ex = (eye.x - c.x) / s.x, ey = (eye.y - c.y) / s.y, ez = (eye.z - c.z) / s.z, b = ex * tx / s.x + ey * ty / s.y + ez * tz / s.z, q = b * b - a * (ex * ex + ey * ey + ez * ez - 1);
-        if (q > 0 && (-b + Math.sqrt(q)) / a > 0 && (-b - Math.sqrt(q)) / a < 1) cost += 6;
+        if (q > 0 && (-b + Math.sqrt(q)) / a > 0 && (-b - Math.sqrt(q)) / a < 1) cost += 4;
       }
     }
     if (cost < least) { least = cost; best = { at: [eye.x + dx, eye.y + y, eye.z + dz], r, k }; }
