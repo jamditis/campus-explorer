@@ -99,7 +99,7 @@ draw() {
   } > "$dir/run.sh"
   mkfifo "$dir/in"
   setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" "$(bash_on "$host")" < "$dir/in" > "$dir/back" 2> >(tr -d '\r' | tee "$dir/said" >&2) & session=$!
-  exec 3> "$dir/in"; cat "$dir/run.sh" >&3
+  exec 3> "$dir/in"; { cat "$dir/run.sh" >&3; } 2> /dev/null || true
   attend "$session" "$dir" || true
   exec 3>&- # the run there is over, or it ends now
   wait "$session" || code=$?
