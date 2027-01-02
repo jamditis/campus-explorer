@@ -3,7 +3,7 @@
 // a pixel. The first file that has words brings it, and waits for it.
 import * as THREE from 'three';
 import { aside } from './aside.js';
-import { fetchBytes } from './fetching.js';
+import { fetchBytes, retryWait } from './fetching.js';
 import { resolveUri } from './texshare.js';
 import { readTarget, TARGET } from './treecards.js';
 
@@ -18,8 +18,12 @@ async function bring(url) {
   const { w, h, alpha } = await aside('alpha', { image }), t = new THREE.DataTexture(alpha, w, h, THREE.RedFormat);
   Object.assign(t, { name: 'sign_words', minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true }); SHEET.value = t;
 }
-/** The sheet, once. Without it the words are not drawn; the next file with words asks again. */
-const sheet = url => (asked ??= bring(url).catch(e => { asked = null; console.warn('words on signs:', e); }));
+/** Tries the sheet again, later after each failure, until it is here. */
+function again(url, fails, late) {
+  setTimeout(() => bring(url).then(late, () => again(url, fails + 1, late)), retryWait(fails));
+}
+/** The sheet, once. A file does not wait for it after its first failure: its words are drawn when the sheet comes, and `late` is called then. */
+const sheet = (url, late) => (asked ??= bring(url).catch(e => { console.warn('words on signs:', e); again(url, 1, late); }));
 
 /** Make `m` draw the letters of the sheet in the colours of its points. Edges are as smooth as the target's samples allow; a letter of a few pixels becomes an even tone. */
 function dress(m) {
@@ -44,12 +48,12 @@ function dress(m) {
   m.customProgramCacheKey = () => `${key}_words`;
 }
 
-/** For GLTFLoader.register: the words of a file wear the sheet, which is asked for as soon as the file is here. */
-export function wordsIn(parser) {
+/** For GLTFLoader.register: the words of a file wear the sheet, which is asked for as soon as the file is here. `late` makes the page draw when the sheet comes after its files. */
+export function wordsIn(parser, late = () => {}) {
   const { json, options } = parser, of = json.materials?.find(m => isWords(m.name))?.pbrMetallicRoughness?.baseColorTexture, t = json.textures?.[of?.index], uri = json.images?.[t?.extensions?.EXT_texture_webp?.source ?? t?.source]?.uri;
   if (!uri) return { name: 'words' }; // none, or a file with a sheet of its own: three.js draws that as any picture with holes
   for (const m of json.materials) if (isWords(m.name)) delete m.pbrMetallicRoughness.baseColorTexture;
-  const here = sheet(resolveUri(options.path, uri));
+  const here = sheet(resolveUri(options.path, uri), late);
   return { name: 'words', async afterRoot({ scene }) {
     const done = new Set();
     scene.traverse(o => { if (!o.isMesh || !isWords(o.material.name)) return; o.userData.words = true; o.onBeforeRender = readTarget; if (!done.has(o.material)) { done.add(o.material); dress(o.material); } });

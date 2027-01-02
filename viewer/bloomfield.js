@@ -25,7 +25,7 @@ const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles
 /** `away`: another place in the campus's scene (away.js). */
 export function createBloomfield(app, { away }) {
   const film = createRideFilm(app);
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(wordsIn);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(parser => wordsIn(parser, () => app.invalidate()));
   let meta = null, line = null, trip = 0, busy = false, back = null, halt = null, more = null; // more: fills the lines of the squares that are still to come; trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
   const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16)), soon = () => new Promise(r => setTimeout(r));

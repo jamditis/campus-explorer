@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from './world-rig.mjs';
 const { wordsIn } = await import('../viewer/words.js'), { JOBS } = await import('../viewer/aside-jobs.js'), { canBePart } = await import('../viewer/parts.js');
+const { retryWait } = await import('../viewer/fetching.js');
 const { readTarget } = await import('../viewer/treecards.js'), { drawnAs } = await import('../viewer/land-math.js');
 
 const file = image => ({ materials: [{ name: 'brick', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }, { name: 'sign_words', pbrMetallicRoughness: { baseColorTexture: { index: 1 } } }], textures: [{ source: 1 }, { extensions: { EXT_texture_webp: { source: 0 } } }], images: [image, { uri: 'brick.webp' }] });
@@ -23,6 +24,16 @@ test('the words of every file wear one sheet, which is asked for once', async t 
   assert.match(a.sh.fragmentShader, /wordSheet/); assert.doesNotMatch(a.sh.fragmentShader, /alphatest_fragment/);
   assert.deepEqual([a.o.material.alphaTest, a.o.userData.words, a.o.onBeforeRender], [0, true, readTarget], 'no leaf (look.js), and it reads what it is drawn into'); assert.equal(drawnAs(2, a.o.userData).casts, false);
   a.o.receiveShadow = true; a.o.updateMatrixWorld(); assert.ok(canBePart(a.o), 'the words of all tiles are drawn together');
+});
+test('a sheet that fails is tried again without another file, and the page draws when it is here', async t => {
+  const { fetch, createImageBitmap, OffscreenCanvas } = globalThis, { warn } = console; t.after(() => { Object.assign(globalThis, { fetch, createImageBitmap, OffscreenCanvas }); console.warn = warn; }); console.warn = () => {};
+  t.mock.timers.enable({ apis: ['setTimeout'] }); let asks = 0, drawn = 0; const settled = async () => { for (let k = 0; k < 50; k++) await new Promise(r => setImmediate(r)); };
+  Object.assign(globalThis, { fetch: async () => { if (++asks <= 3) throw new Error('no connection'); return new Response(new Uint8Array(4)); }, createImageBitmap: async () => ({ width: 1, height: 1, close() {} }),
+    OffscreenCanvas: class { getContext() { return { drawImage() {}, getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 90]) }) }; } } });
+  const { wordsIn: fresh } = await import('../viewer/words.js?fresh'), o = sign();
+  await fresh({ json: file({ uri: 'tex/a.webp' }), options: { path: '' } }, () => drawn++).afterRoot({ scene: new THREE.Group().add(o) }); assert.deepEqual([asks, drawn], [2, 0], 'the file does not wait for the next try');
+  const sh = { uniforms: {}, vertexShader: '', fragmentShader: '' }; o.material.onBeforeCompile(sh);
+  t.mock.timers.tick(retryWait(1)); await settled(); assert.deepEqual([asks, drawn], [4, 1]); assert.deepEqual([...sh.uniforms.wordSheet.value.image.data], [90]);
 });
 test('a file with a sheet of its own, or without words, stays as it is', () => {
   const own = file({ bufferView: 0 }); wordsIn({ json: own, options: { path: '' } }); assert.ok(own.materials[1].pbrMetallicRoughness.baseColorTexture); assert.doesNotThrow(() => wordsIn({ json: {}, options: { path: '' } }));
