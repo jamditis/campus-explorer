@@ -11,7 +11,11 @@ on:
         type: boolean
         default: false
       tested:
-        description: The artifact of this run that holds the tested site (site.tar). Empty builds the site here
+        description: The artifact that holds the tested site (site.tar). Empty builds the site here
+        type: string
+        default: ''
+      run:
+        description: The run of the pull request that holds that artifact. Empty is this run
         type: string
         default: ''
     secrets:
@@ -58,6 +62,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
     environment:
       name: cloudflare
       url: https://redhawk.world/
@@ -73,6 +80,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.tested || 'site' }}
+          # the run of a pull request is another run, which needs a token that may read it
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: The last site and what the releases before it dropped

@@ -20,11 +20,14 @@ jobs:
   affected:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       checks: read
       pull-requests: read
     outputs:
       passed: ${{ steps.passed.outputs.passed }}
+      site: ${{ steps.passed.outputs.site }}
+      site-run: ${{ steps.passed.outputs.site-run }}
       docs-only: ${{ steps.scope.outputs.docs-only }}
       skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
     steps:
@@ -54,6 +57,11 @@ jobs:
             test "$state" = success
           done
           echo 'passed=true' >> "$GITHUB_OUTPUT"
+          # the site that those checks tested has the tree in its name: it is published as it is. Only from that commit's own run, and never
+          # from a fork. An artifact lives three days; without it the site is built again
+          run=$(gh api "$repo/actions/artifacts?name=site-$here&per_page=100" --jq "[.artifacts[] | select((.expired | not) and .workflow_run.head_sha == \"$head\" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty")
+          test -n "$run"
+          { echo "site=site-$here"; echo "site-run=$run"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         id: checkout
         if: github.event_name == 'pull_request'
@@ -198,8 +206,13 @@ jobs:
     if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      name: ${{ steps.name.outputs.name }}
     steps:
       - uses: actions/checkout@v7
+      - name: Name the site by the files that it is built from
+        id: name
+        run: echo "name=site-$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -226,11 +239,12 @@ jobs:
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
         with:
-          name: smoke-site
+          name: ${{ steps.name.outputs.name }}
           path: site.tar
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          # as long as a pull request waits for its merge: a merge of the same files publishes this site
+          retention-days: 3
 
   viewer-smoke-part:
     # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
@@ -252,7 +266,7 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v8
         with:
-          name: smoke-site
+          name: ${{ needs.viewer-smoke-site.outputs.name }}
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: Playwright library (the runner's own Chrome, no browser download)
@@ -299,9 +313,11 @@ jobs:
     uses: ./.github/workflows/pages.yml
     with:
       deploy: true
-      # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
-      tested: ${{ needs.viewer-smoke-site.result == 'success' && 'smoke-site' || '' }}
+      # the site that the browser parts tested, in this run or in the pull request's own; without one pages.yml builds it
+      tested: ${{ needs.viewer-smoke-site.outputs.name || needs.affected.outputs.site }}
+      run: ${{ needs.affected.outputs.site-run }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:
+      actions: read
       contents: read

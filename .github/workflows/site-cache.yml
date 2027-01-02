@@ -1,11 +1,16 @@
 name: site cache
-# What the site builds keep for each other (.lodcache, .github/actions/site). Each week the whole site is built once without it and compared
+# What the site builds keep for each other (.lodcache, .github/actions/site). A merge publishes the site that its pull request tested and
+# builds nothing (ci.yml), so after it the site of main is built here, for its cache: pull requests read that one. Each week the whole site is built once without it and compared
 # with the one built from it, so a key that misses an input (tools/web-export/tool_files.mjs, site.sh) shows by itself.
 # The caches of a closed pull request go: no other run can read them, and they push out those of main.
 
 on:
   pull_request:
     types: [closed]
+  workflow_run:
+    workflows: [checks]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '20 9 * * 0'
   workflow_dispatch:
@@ -17,7 +22,7 @@ jobs:
   closed:
     name: Drop the caches of closed pull requests
     # a pull request from a fork has no right to delete; the weekly run takes its caches
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'workflow_run' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,9 +45,28 @@ jobs:
             done
           done
 
+  main:
+    name: Build main for its cache
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: site-cache-main
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Node tools of the export
+        run: npm ci --prefix tools/web-export
+      - uses: ./.github/actions/site
+
   whole:
     name: The site from the cache equals the whole build
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
