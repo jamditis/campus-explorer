@@ -21,6 +21,8 @@ SINK = 0.25  # the radius round a trunk that must not show air under it on a slo
 def under(m, p):
     """[(material, height, slope) or None] of the drawn ground under each tree of the plan."""
     trees = p.d["trees"]
+    if not trees:
+        return []  # off() can take out the last one
     spots = shapely.STRtree(shapely.points([t[:2] for t in trees]))
     best = [None] * len(trees)
     for key, (pos, _, idx, *_) in m.parts.items():

@@ -105,12 +105,17 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("bench", (12.0, -222.0), 0.95, 0),
     # before the parking deck on Lackawanna Place, as in street photographs of July 2018; how far
     # along the wall each one stands is UNVERIFIED by a few metres
-    ("lamp_goose_banner", (-184.3, -423.1), 0.75, 0),
-    ("lamp_goose_banner", (-189.1, -406.9), 0.75, 0),
+    ("lamp_goose_banner", (-182.7, -428.5), 0.75, 0),
+    ("hydrant", (-184.5, -422.7), 0.65, 0),
+    ("lamp_goose_banner", (-187.2, -413.5), 0.75, 0),
+    # the two at the corners of the passage to the court, which light its mouth
+    ("lamp_goose", (-191.7, -398.6), 0.75, 0),
+    ("lamp_goose", (-197.2, -380.3), 0.75, 0),
 ]
-# that wall, which has no other lamps, and the two young trees on both sides of its second lamp
-DECK = box(-200, -434, -178, -397)
-DECK_TREES = [(-187.9, -411.2), (-190.3, -403.0)]
+# that wall and the passage beside it, where no other lamp stands, and the two young trees on both
+# sides of the wall's second lamp
+DECK, CORNER = box(-200, -434, -178, -397), box(-212, -434, -178, -366)
+DECK_TREES = [(-185.6, -418.9), (-188.9, -407.9)]
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
 # stops whose shelter is drawn by hand; the last two have none (seen in October 2026)
 OWN_SHELTERS = [streetpark.SHELTER, (-345, 262), (116, -538.7)]
@@ -180,7 +185,7 @@ def lamp(name, q, out):
     if name == "Farrand Street":
         return ["lamp_cobra"], 36
     if name == "Lackawanna Place":
-        return (GOOSE[:3], 20) if out[0] > 0.3 and not DECK.contains(Point(q)) else None
+        return (GOOSE[:3], 20) if out[0] > 0.3 and not CORNER.contains(Point(q)) else None
     if name == "Broad Street" and broadstreet.lamp_here(q):
         return None
     if name == "Broad Street" and -90 < q[1] < 350:  # the side of the green
