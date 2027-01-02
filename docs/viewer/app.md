@@ -66,7 +66,7 @@ app = {
   stillFor(),        // seconds since the last input or move of the camera: a stick that is held moves it without a new input
   rests({ saving }), // whether what moves by itself rests now: the one rule (pace.js atRest). `saving: false`: a low battery alone does not count
   finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, here }
-  trains,            // viewer/trains.js, set once it loads after `scene:ready` (null if its data failed): { now, plan, clock(), watch(), setClock(text), film(second, { held }) }
+  trains,            // viewer/trains.js, set once it loads after `scene:ready` (null if its data failed): { now, plan, clock(), watch(), setClock(text), film(second, { held, clock }) }
   batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
 }
 ```

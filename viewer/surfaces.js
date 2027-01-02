@@ -56,6 +56,8 @@ const ROWS = {
   siding: { picture: 'siding', drawn: true, k: 0.8, relief: 1, rough: 0.7, env: 0.4, weather: [0.80, 0.50, 2, 0.85] },
   stone: { picture: 'stone', size: 1.8, k: 0.6, first: true, rough: 0.7, env: 0.4, weather: [0.65, 0.30, 2, 0.70] },
   terrazzo: { picture: 'terrazzo', drawn: true, k: 0.55, rough: 0.28, env: 0.5, weather: [1, 0.28, 2, 0] }, // the floors inside the college: polished, and always dry
+  books: { picture: 'books', drawn: true, k: 1, rough: 0.8, spec: 0.4, env: 0.25, weather: [1, 0.8, 2, 0] }, // the shelves of the library: rows of books
+  carpet: { picture: 'carpet', drawn: true, k: 0.9, rough: 1, spec: 0.15, env: 0.15, weather: [1, 1, 2, 0] },
   rubble: { picture: 'rubble', drawn: true, k: 0.9, relief: 1, rough: 0.9, env: 0.3, weather: [0.65, 0.50, 2, 0.80] },
   metal: { picture: 'metal', size: 1, k: 0.35, rough: 0.45, env: 1, weather: [1, 0.45, 2, 0.60] },
   wood: { picture: 'wood', size: 1.2, k: 0.7, relief: 0.7, rough: 0.8, env: 0.45, weather: [0.65, 0.45, 2, 0.70] },
@@ -82,7 +84,7 @@ export const weatherOf = (name, { base, weather: [dark, shine, pools, holds] }) 
 /** The names that say more than their category: [category, name, kind], the first that fits counts. */
 const NAMES = [
   ['pavers', /herringbone/i, 'herringbone'], ['pavers', /flagstone/i, 'flagstone'], ['pavers', /octagon/i, 'octagon'], ['brick', /square_block/i, 'square_block'],
-  ['gravel', /river/i, 'river'], ['stone', /terrazzo/i, 'terrazzo'],
+  ['gravel', /river/i, 'river'], ['stone', /terrazzo/i, 'terrazzo'], ['stone', /books/i, 'books'], ['stone', /carpet/i, 'carpet'],
   ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
   ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p|^fn_lot_/, 'lot'], ['asphalt', /^(?!.*roof)/i, 'road'],
   ...['plaster', 'concrete', 'metal', 'ribbed', 'shingle'].map(category => [category, /^roof_/, `${category}_roof`]),

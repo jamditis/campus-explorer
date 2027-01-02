@@ -17,8 +17,8 @@ const FLARE_M = 0.7, MIDDLE = 0.95; // m over the ground where a glider on its w
 const BEATS = 2, PAUSE = [3.5, 4]; // beats of the wings as they open; s between two later ones: at least, and up to so much more
 const REST = 1e-3; // what is left of a movement that no one sees
 
-/** `group`: where the character stands in the scene (player.js). */
-export function createAvatar(app, group) {
+/** `group`: where the character stands in the scene (player.js). `walks` false: one that only flies through a shot of the film (flier.js), so the ground is not lit for it. */
+export function createAvatar(app, group, { walks = true } = {}) {
   const fade = { value: 1 }, inner = new THREE.Group(); inner.rotation.order = 'YXZ'; group.add(inner);
   let body = null, asked = 0; // body: { id, root, mixer, clips, strides, bone, laid, own: what only Screech does }
   let soar = 0, flare = 0, flap = 0, bank = 0; // on open wings: how far they are open, how far they brake, the time of their clip, the lean into a curve (rad)
@@ -203,7 +203,7 @@ export function createAvatar(app, group) {
     for (const s of SIDES) { put(`heel${s}`, bone[`foot${s}`], ANKLE); put(`toe${s}`, bone[`toe${s}`], BALL); }
     at[FOOTING.toeL].w = floor; return true;
   }
-  app.look.setWalker(group, footing);
+  if (walks) app.look.setWalker(group, footing);
 
   return { wear, step, set solid(v) { fade.value = v; inner.visible = v > 0; }, get still() { return still; }, get heading() { return heading; } };
 }

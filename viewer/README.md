@@ -47,6 +47,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `ground-look.js`, `walk-math.js`, `mix-math.js`, `wear-math.js` | Ground and every surface with a picture; joints of walks and kerbs; asphalt and paint; wear of lawns, streets and roofs |
 | `glass-look.js`, `house-windows.js`, `house-math.js` | Window glass and the rooms drawn in it; windows of far houses |
 | `cladding-math.js`, `pavers-math.js`, `ribs-math.js`, `roof-math.js`, `terrazzo-math.js`, `relief-math.js` | Pictures drawn in code: boards and shingles, pavers, ribbed concrete, clay tiles, polished floors, and their relief |
+| `library-math.js` | The pictures of the library: books and carpet |
 | `triplanar-math.js`, `noise-math.js` | Sides from which a shader reads a picture; the one random number of all shader noise (a sine shows as lines on some phones) |
 | `words.js` | Words on signs in both places, from one sheet of letter shapes |
 
@@ -83,6 +84,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `player.js`, `unstick-math.js`, `ground-math.js` | Fly and walk, collision; out of a pocket of the model; walkable ground |
 | `landing.js` | Where a walker is put down, for every way to get there |
 | `wings-math.js`, `flight-math.js` | The glide of each character; the soft limit round the campus |
+| `flier.js` | The character that flies through a shot of the film |
 | `avatar.js`, `screech.js`, `footing-math.js` | The character of third person; what only Screech does; shadow and patch under the feet |
 | `input.js`, `stick-hint.js` | Keys, mouse, touch, gamepad; the hint of the move stick |
 | `doors.js` | Entrance doors that open for a walker |
