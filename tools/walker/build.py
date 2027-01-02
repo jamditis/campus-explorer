@@ -14,10 +14,10 @@ from mathutils import Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
-from glide import flare, glide, loop
+from glide import beat, flare, glide, loop
 from hawk import hawk
 from hawkette import hawkette
-from rig import BONES, JOINT, PARENT, Clips, first_step, ground, local, stride
+from rig import ALL, BONES, JOINT, PARENT, Clips, first_step, ground, local, stride
 from screech import JOINTS, SKELETON, clips, screech
 
 CREASE = math.radians(48)
@@ -59,7 +59,7 @@ def painted(faces, colours):
     return [(part, linear(colours[m]), pts, ws) for part, m, pts, ws in faces]
 
 
-def finish(faces, bones=BONES):
+def finish(faces, bones=ALL):
     """One mesh: normals smooth but for real edges, and how much sky each corner sees laid into its
     colour. A face: part, colour (or one for each corner), corners, weights, and perhaps
     its corners' normals.
@@ -143,10 +143,16 @@ def turned(p):
 
 
 def motion(poses, seconds):
-    turns, moves = {b: [] for b in BONES}, []
-    for p in poses:
-        q, m = local(*p)
-        for b in BONES:
+    """A clip for the hawks. A pose: the turns of BONES in the world, where the hips go and, on open
+    wings, the turn and the place of each feather bone in its parent's axes."""
+    names = BONES + [b for p in poses[:1] for f in p[2:] for b in f]
+    turns, moves, drawn = {b: [] for b in names}, [], {b: [] for b in names[len(BONES) :]}
+    for turned_, hips, *feathers in poses:
+        q, m = local(turned_, hips)
+        for b, (turn, out) in (feathers[0] if feathers else {}).items():
+            q[b] = turn
+            drawn[b] += turned(JOINT[b] - JOINT[PARENT[b]] + Vector(out))
+        for b in names:
             t = q[b]
             if (
                 turns[b]
@@ -156,7 +162,8 @@ def motion(poses, seconds):
                 t = -t
             turns[b] += [round(v, 5) for v in (-t.x, t.z, t.y, t.w)]
         moves += turned(JOINT["hips"] + m)
-    return {"seconds": round(seconds, 4), "turns": turns, "hips": moves}
+    drawn = {b: v for b, v in drawn.items() if not b.startswith("fan")}
+    return {"seconds": round(seconds, 4), "turns": turns, "hips": moves, "moves": drawn}
 
 
 def bones_of(parent, joint):
@@ -222,6 +229,7 @@ def main():
     made["air"] = motion(*library.sample("Jump_Loop", 12))
     made["land"] = motion(*library.sample("Jump_Land", 20))
     made["glide"], made["flare"] = motion(loop(glide), 2.4), motion(loop(flare), 0.5)
+    made["beat"] = motion(loop(beat, 14), 0.62)
     bodies = {"hawk": painted(hawk(), PLUMAGE), "hawkette": painted(hawkette(), PLUMAGE)}
     for name, faces in bodies.items():
         write(out, name, bones_of(PARENT, JOINT), made, finish(faces))

@@ -67,7 +67,7 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the pag
     ground a glide is about 10 m long. There is one beat for each time off the ground, so no one climbs by pressing again and again.
   - *Turns:* a push to a side turns it by up to 1.3 rad/s, and the view comes round behind it, unless the visitor turned the view less than a second ago. A push back brakes.
   - *Walls:* the walker stays as slim as on foot. Where there is room, it moves off what the open wings would touch (`aside`).
-  - *Pose:* `glide` lies flat; `flare` stands up against the air from 1.3 m over the ground (`tools/walker/glide.py`). The body leans into a curve round its middle.
+  - *Pose* (`tools/walker/glide.py`): `glide` lies level, the head up, the legs folded under a fanned tail, the wings in a shallow V with their wrists ahead. The long feathers, the tail and the finger feathers have bones of their own, which draw them out only on open wings. `beat` is one beat of the wings: two as they open, later one each 3.5 to 7.5 s, none with reduced motion. `flare` rears up with the feet ahead, on the way down, in the last 0.7 m over the ground. The body leans into a curve round its middle. Screech has no wings: they swim on their belly with arms that flap and feet that kick.
   - *Camera:* 5.2 m back. With reduced motion, the camera keeps its distance and does not turn by itself.
   - *Screech* holds their breath, and with it their screech: belly and cheeks fill, the mouth is shut, the eye is wide (`breathe` in `screech.js`). They float at 3 to 4.5 m/s and sway from side to side.
     On the ground the air and the screech come out together (the sound only with sound on). With reduced motion they are round at once, and do not sway.
