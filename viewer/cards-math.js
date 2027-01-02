@@ -7,14 +7,15 @@ export const KEY = 'campus-cards';
 export const FOUND_AT = 1.8, FACING = 0.6;
 /** Metres from a walker's eye within which a card that lies in sight is noticed (a spark over it, and the character's head turns to it), within which it is heard, and within which light runs over it in place of the spark. */
 export const NOTICED_AT = 12, HEARD_AT = 5, GLINT_AT = 3;
-/** Metres over a card, so that a line to it meets one that lies flat. */
+/** Metres over a card, or before one that hangs, so that a line to it meets one that lies flat. */
 export const RAISED = 0.06;
 /**
  * The line that says whether a walker sees the card at `at` from `eye` (both { x, y, z }): { from, dir, far }. It runs from the card to the eye, because to a walker
- * a bench is one solid box up to the top of its back, and a ray that begins in a box leaves it freely.
+ * a bench is one solid box up to the top of its back, and a ray that begins in a box leaves it freely. `front`: the way out of the wall that a card hangs on. Its line
+ * begins that way off it, clear of its tack.
  */
-export function sightLine(at, eye) {
-  const from = { x: at.x, y: at.y + RAISED, z: at.z }, d = [eye.x - from.x, eye.y - from.y, eye.z - from.z], far = Math.hypot(...d) || 1;
+export function sightLine(at, eye, front = { x: 0, y: 1, z: 0 }) {
+  const from = { x: at.x + front.x * RAISED, y: at.y + front.y * RAISED, z: at.z + front.z * RAISED }, d = [eye.x - from.x, eye.y - from.y, eye.z - from.z], far = Math.hypot(...d) || 1;
   return { from, dir: { x: d[0] / far, y: d[1] / far, z: d[2] / far }, far };
 }
 /** A glint lasts `GLINT` seconds, once in `EVERY`. */
@@ -60,10 +61,10 @@ export const dayOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStar
 /** Of the cards `all`, [{ card, ... }], those that are found, the newest first; of one day the later in the list first. */
 export const foundOf = (all, record) => all.filter(e => hasCard(record, e.card.id)).reverse().sort((a, b) => record.found[b.card.id].localeCompare(record.found[a.card.id]));
 
-/** Whether a walker whose eye is at `eye` and who looks along `look` (one metre long) can pick up the card at `at`. Points are { x, y, z }. */
-export function finds(at, eye, look) {
+/** Whether a walker whose eye is at `eye` and who looks along `look` (one metre long) can pick up the card at `at`. Points are { x, y, z }. `front`: the way out of the wall that the card hangs on, which nobody reaches through. */
+export function finds(at, eye, look, front = null) {
   const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, d = Math.hypot(x, y, z);
-  return d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
+  return !(front && x * front.x + y * front.y + z * front.z >= 0) && d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
 }
 /** What follows the title of a picture in its record. A picture without `author` or `license` has none to name. */
 export const creditOf = ({ author, license, changes }) => `${author ? ` by ${author}` : ''}.${[license && `${license}.`, changes].filter(Boolean).map(s => ` ${s}`).join('')}`;

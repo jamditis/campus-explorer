@@ -80,6 +80,21 @@ test('each card outdoors can be seen from 4 m, also over the solid box of the be
   assert.deepEqual(wrong, []);
 });
 
-test('no card lies in sight of another', () => {
-  for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) { const d = Math.hypot(a.card.at[0] - b.card.at[0], a.card.at[2] - b.card.at[2]); assert.ok(d > 40, `${a.id} and ${b.id}: ${d.toFixed(0)} m`); }
+test('the tack of a card that hangs does not cover the line to a walker before it', async () => {
+  const wrong = [], hung = rooms.filter(r => r.card.up[1] > 0.9); assert.ok(hung.length);
+  for (const { id, file, card: { at, across, up } } of hung) {
+    const u = new THREE.Vector3(...up), front = new THREE.Vector3(...across).cross(u), mid = new THREE.Vector3(...at).addScaledVector(u, 0.06), { scene } = await square(`rooms/${file}`);
+    for (const rise of [-0.5, 0, 0.25, 0.5]) { const { from, dir, far } = sightLine(mid, mid.clone().addScaledVector(front, 1).add({ x: 0, y: rise, z: 0 }), front); if (new THREE.Raycaster(new THREE.Vector3().copy(from), new THREE.Vector3().copy(dir), 0, far).intersectObject(scene, true).length) wrong.push(`${id}: an eye ${rise} m higher`); }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('no card lies in sight of another: they are far apart, or a wall stands between them', async () => {
+  const wrong = [], eye = ({ card: { at, across, up } }) => { const u = new THREE.Vector3(...up); return new THREE.Vector3(...at).addScaledVector(u, 0.06).addScaledVector(new THREE.Vector3(...across).cross(u), 0.1); }; // a hand's width before its middle
+  for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) {
+    const d = Math.hypot(a.card.at[0] - b.card.at[0], a.card.at[2] - b.card.at[2]); if (d > 40) continue;
+    const from = eye(a), way = eye(b).sub(from), far = way.length(), wall = new THREE.Raycaster(from, way.normalize(), 0, far).intersectObjects((await around(a)).map(s => s.scene), true).find(h => !/glass/i.test(h.object.material.name));
+    if (!wall) wrong.push(`${a.id} and ${b.id}: ${d.toFixed(0)} m`);
+  }
+  assert.deepEqual(wrong, []);
 });

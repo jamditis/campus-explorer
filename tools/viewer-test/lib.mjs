@@ -122,7 +122,7 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   await page.addInitScript(pageClock);
-  if (init) await page.addInitScript(init);
+  for (const script of [init].flat().filter(Boolean)) await page.addInitScript(script);
   let asked = 0;
   if (now) {
     await page.addInitScript(at => { const D = Date, gone = Date.parse(at) - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + gone])); } static now() { return D.now() + gone; } }; }, now);
@@ -211,7 +211,8 @@ export function viewTools() {
   let polar = null;
   const comes = () => { if (app.away) return false; const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
   // from high up the viewer leaves the square at the focus to its detail level, and it never comes in full
-  const left = () => { const near = !app.away && w.near, t = near && w.tileAt(focus.x, focus.z); return !!t && t.state === 'queued' && !near.waiting.includes(t.file); };
+  // (several can lie there, one of them in and another not): then none waits, none loads and none is asked for again after a failure
+  const left = () => !app.away && !!w.near && !comes() && !w.tiles.some(t => t.state === 'loading' || (t.state !== 'ready' && t.fails && t.fails < 3));
   const grows = () => (c.trees?.settled === undefined ? c.trees?.stats?.grown?.waiting > 0 : !c.trees.settled); // a build from before `settled` tells only of the growing, not of a season on its way
   const busy = () => { app.focus(focus); return grows() || comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !(w.isLoaded(focus.x, focus.z) || left()); };
   window.__view = {

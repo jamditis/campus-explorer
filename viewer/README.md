@@ -6,6 +6,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | File | What it does |
 |---|---|
 | `app.js` | Entry. Renderer, the shared `app` object, frame loop (draws on demand), modes, sun |
+| `viewer/areas.js` | The parts that come after the campus (finds, small rooms, cards, trains, ride): one row each, and each starts by itself (tested) |
 | `viewer/events.js` | The events of the page (`app.on`, `app.emit`); a listener that fails stops no other one (pure, tested) |
 | `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
@@ -62,6 +63,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/away.js` | Another place in the campus's scene (Bloomfield): the campus hidden and held, the other place's ground, trees, lamps, clocks and limits, and the way back |
 | `viewer/horizon.js`, `horizon-math.js` (pure), `horizon.json` | The far country that Montclair and Bloomfield share: the land out to 29 km, the plain before New York and the city's towers, in a group that neither place hides; the land of the town is left out of it. The JSON file is a net of heights for the land past the far land's edge (`tools/town/horizon.py`) |
 | `viewer/far-lists.js` | Lighter triangle lists for what is far away in Bloomfield: a mesh is drawn with the lightest list whose error is under a pixel (`tools/web-export/town_levels.mjs` makes them) |
+| `viewer/loan.js` | The points of a town square leave the page of a phone while the graphics chip has them, and come back from the same file |
 | `viewer/town-squares.js` | Pure: which squares of Bloomfield are in, which comes next, and the lines that bring them, with their waits after a failure |
 | `viewer/bloomfield.js`, `bloomfield-math.js`, `town-trains.js` (pure), `bloomfield.json`, `bloomfield-trains.json`, `models/bloomfield/` | Bloomfield: from the pictures in the menu, the start card or the search; squares of the map, those round the visitor first; NJ Transit's trains of the day at its two stations |
 | `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings and the places outdoors with things on them in both places: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
@@ -78,7 +80,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/ui.js` | What the controls do, the search box, the start card, share link, loading display |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
-| `index.html`, `style.css` | The static page (canvas, menu, import map) and all styles (one file) |
+| `index.html`, `style.css`, `styles/` | The static page (canvas, menu, import map) and its styles: one sheet per area, in the order of `style.css` |
 | `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |

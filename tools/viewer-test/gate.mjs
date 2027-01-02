@@ -1,4 +1,4 @@
-// The browser check before a merge, in 5 minutes: both towns open on a phone and on a computer, and what a visitor does first works, without an error.
+// The first browser check after a release, in 5 minutes: both towns open on a phone and on a computer, and what a visitor does first works, without an error.
 //   node tools/viewer-test/gate.mjs [--url URL]
 // The computer begins in Montclair and travels to Bloomfield, the phone the other way round, both at the same time. Each place is drawn once on each;
 // between, nothing is drawn (`drawNothing`), as a picture takes seconds in software. The other steps are in smoke.mjs.

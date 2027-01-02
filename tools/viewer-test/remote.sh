@@ -39,16 +39,19 @@ mkdir -p "$pack/tool/tools/viewer-test" "$out"; cp "$here"/{lib,shots,shots-run,
 {
   echo '{ set -u; dir=$(mktemp -d /tmp/campus-remote-XXXXXX); trap "rm -r -- \"$dir\"" EXIT; exec 4<&0; base64 -d <<"PACK" | tar -xz -C "$dir"'
   tar -cz -C "$pack" tool poses.json | base64; echo PACK
-  printf 'SHOTS_WORKER=%q node "$dir/tool/tools/viewer-test/shots.mjs" "$dir/poses.json" "$dir/out" --gpu' "$who"
+  # the guard there ends it when somebody uses the machine
+  printf 'SHOTS_WORKER=%q PATH=/root/.local/lib/jawn-ops/current:$PATH jawn-ops heavy run --end --worker %q -- node "$dir/tool/tools/viewer-test/shots.mjs" "$dir/poses.json" "$dir/out" --gpu' "$who" "$who"
   printf ' %q' "${there[@]}" "$@"; echo ' < /dev/null >&2 & run=$!'
   echo '{ cat > /dev/null; kill -TERM $run; } <&4 2> /dev/null & line=$!'
-  echo 'wait $run; code=$?; [ ! -d "$dir/out" ] || tar -cz -C "$dir" out | base64; kill $line 2> /dev/null; exit $code; }'
+  echo 'wait $run; code=$?; [ ! -d "$dir/out" ] || tar -cz -C "$dir" out | base64; echo "exit $code"; kill $line 2> /dev/null; exit $code; }'
 } > "$pack/run.sh"
 mkfifo "$pack/in"
 setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" 'wsl.exe -u root -- bash -s' < "$pack/in" > "$pack/back" & session=$!
 exec 3> "$pack/in"; cat "$pack/run.sh" >&3
 code=0; wait "$session" || code=$?
-[ ! -s "$pack/back" ] || tr -d '\r' < "$pack/back" | base64 -d | { mkdir "$pack/now" && tar -xz -C "$pack/now" --strip-components=1 && cp -R "$pack/now/." "$out/"; }
+# PowerShell, the ssh shell of a4000, makes 1 of every exit code that is not 0, so the code also comes as the last line
+tr -d '\r' < "$pack/back" > "$pack/text"; said=$(sed -n 's/^exit \([0-9]*\)$/\1/p' "$pack/text"); code=${said:-$code}; sed -i '/^exit /d' "$pack/text"
+[ ! -s "$pack/text" ] || base64 -d "$pack/text" | { mkdir "$pack/now" && tar -xz -C "$pack/now" --strip-components=1 && cp -R "$pack/now/." "$out/"; }
 # 69 (slot.mjs BUSY) or 143 (stopped there): somebody uses that machine. What is finished stays; the poses that are not go to this machine's own card, each with both of its
 # builds, since two cards never draw one pair. Frame times do not move: they compare only on one machine.
 if [[ $code = 69 || $code = 143 ]] && [ -n "$card" ] && ! grep -q '"frametime"' "$poses"; then

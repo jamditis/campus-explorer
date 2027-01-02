@@ -105,12 +105,13 @@ test('another place has solids of its own while it is shown, and a tile that com
 
 test('in a town a view asks for the squares that it shows, before those of the next one, and is ready when they stand or will not come', async () => {
   const { app, world, close } = await campus(row(2)), at = (x, z) => ({ at: [x, z], file: `${x}_${z}` }), list = [{ wide: true, file: 'far' }, at(0, 7000), at(320, 7000), at(640, 7000), at(0, 7480)], [, here, next, last] = list;
-  const squares = createSquares(list, (s, x, z) => Math.abs(x - s.at[0]) <= 80 && Math.abs(z - s.at[1]) <= 80, () => 0), eye = { x: 0, z: 7480 }, view = (x, more) => ({ position: [x, 40, 7060], target: [x, 0, 7000], fov: 30, ...more });
+  const squares = createSquares(list, (s, x, z) => Math.hypot(Math.max(0, Math.abs(x - s.at[0]) - 80), Math.max(0, Math.abs(z - s.at[1]) - 80)), () => 0), eye = { x: 0, z: 7480 }, view = (x, more) => ({ position: [x, 40, 7060], target: [x, 0, 7000], fov: 30, ...more });
   try {
     app.bounds.min.set(-80, 0, 6920); app.bounds.max.set(720, 50, 7560); world.holdCampus(true); world.useGuest({ squares });
     assert.equal(world.foreseen(), true, 'nothing is foreseen'); world.foresee([view(320), view(640, { later: 1 })], { only: true }); assert.equal(world.foreseen(), false);
     assert.deepEqual([squares.next(eye), squares.next(eye)], [next, last]); squares.came(next); assert.equal(world.foreseen(), true, 'the next view does not hold this one');
     world.foresee([view(0)]); assert.equal(squares.next(eye), here); for (let i = 0; i < 3; i++) squares.failed(here); assert.equal(world.foreseen(), true, 'it will not come');
+    squares.lend(next); world.foresee([view(320)]); assert.equal(world.foreseen(), true, 'one that is out is drawn as before'); assert.equal(squares.next(eye, 0)?.file, undefined, 'and is not asked for');
     world.clearGuest(); world.holdCampus(false); assert.equal(world.foreseen(), true);
   } finally { close(); }
 });

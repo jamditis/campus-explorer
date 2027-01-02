@@ -8,12 +8,12 @@
 // with SIGKILL, and checks that nothing is left.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { LOST, ROOT, again, checkChrome, drawsOn, renderNode, serve, shot } from './lib.mjs';
-import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, TURN, hold, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
+import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, STALLED, TURN, hold, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -92,15 +92,20 @@ function loadProgress() {
 // ---- process groups, the time limit and the signals ----
 // what the run is doing now, for the time-limit and stall messages; a browser step that does not change for --stall
 // minutes ends the run (a page that hangs still answers nothing, so nothing else would say so before --timeout)
-let step = 'starting', stepKey, stallTimer = null;
+let step = 'starting', stepKey, stallTimer = null, card = null; // card: what shots-run says when it asks the graphics card for a pixel, shortly before the limit of a step
 function setStep(text) { step = text; clearTimeout(stallTimer); }
 function browserStep(text, wait = 0) {
   setStep(text);
-  stallTimer = setTimeout(() => killAll(`stalled: no progress for ${stallMin} min in step "${step}"; killed the browser and everything this run started`, 124), stallMin * 60000 + wait);
+  stallTimer = setTimeout(() => {
+    const dead = card?.card === `${step} ${stepKey ?? ''}` && !card.answers; // asked in this step
+    killAll(`stalled: no progress for ${stallMin} min in step "${step}"${dead ? ', and the graphics card does not answer' : ''}; killed the browser and everything this run started`, dead ? STALLED : 124);
+  }, stallMin * 60000 + wait);
 }
 const groups = new Set(); // process group ids this run started, except the lock holder
 const lockHolders = []; // killed last, so the next run starts only after this run's browser is gone
 let winPid = null; // --gpu: the Windows node.exe that drives the browser (taskkill /T stops it and its browser)
+/** Keep the number, and give it with its start to the guard of a desktop (`jawn-ops heavy run`): only what is registered there counts as ours. */
+function windowsProcess({ winPid: pid, winStart }) { winPid = pid; if (process.env.JAWN_HEAVY_PIDS) appendFileSync(process.env.JAWN_HEAVY_PIDS, `${pid} ${winStart}\n`); }
 const alive = pgid => { try { process.kill(-pgid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 let ending = false;
 async function killAll(why, code) {
@@ -258,7 +263,7 @@ function asUser() {
 // WSL has no GPU for Chrome, so shots-run.mjs runs under Windows node.exe and drives a Windows Chrome (or Edge) with
 // Direct3D 11. WSL's NAT network lets Windows reach this side's local server, not the other way round, so the
 // messages travel on node.exe's stdin and stdout. Playwright for Windows is kept in %LOCALAPPDATA%\campus-shots\pw.
-const GPU_PLAYWRIGHT = '1.65.1'; // the version CI's viewer-smoke job uses
+const GPU_PLAYWRIGHT = '1.65.1'; // the version of .github/workflows/after.yml
 const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
 /** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
@@ -267,7 +272,7 @@ async function tryLaunch({ cmd, argv, opts = {}, gpu }) {
   groups.add(child.pid);
   let why = 'it ended without a message', timer = null;
   createInterface({ input: child.stdout }).on('line', line => {
-    try { const m = JSON.parse(line); if (m.winPid) winPid = m.winPid; if (m.problems) why = m.problems[0].split('\n')[0]; } catch { /* not a message */ }
+    try { const m = JSON.parse(line); if (m.winPid) windowsProcess(m); if (m.problems) why = m.problems[0].split('\n')[0]; } catch { /* not a message */ }
   });
   child.stdin.on('error', () => { /* it ended first: its exit code says so */ });
   child.stdin.write(`${JSON.stringify({ probe: true, gpu })}\n`);
@@ -375,9 +380,10 @@ try {
     const onMessage = msg => {
       // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
       if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
+      if (msg.card !== undefined) { if (msg.answers === false || msg.card === card?.card) card = msg; return; }
       if (msg.version) {
         browserVersion = msg.version;
-        if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
+        if (msg.winPid) { windowsProcess(msg); console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
         else { if (msg.chrome) { groups.add(msg.chrome); own.push(msg.chrome); } else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
       }
       if (msg.frametime) {
@@ -401,7 +407,7 @@ try {
     // the pictures of finished poses, for the compare sheets this run still has to draw
     const have = {};
     if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
-    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), timed: poses.map(p => p.name).filter(timed), have };
+    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, stallMs: stallMin * 60000, gpu: runner.gpu ?? null, done: Object.keys(progress.done), timed: poses.map(p => p.name).filter(timed), have };
     if (runner.pipe) {
       // one JSON message a line; anything else on node.exe's stdout is passed through
       createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });

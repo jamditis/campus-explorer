@@ -28,7 +28,7 @@ import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
-import { bring, bringOr, fetchJson } from './viewer/fetching.js';
+import { bringOr, fetchJson } from './viewer/fetching.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
@@ -49,6 +49,7 @@ import { FOG_Y } from './viewer/weather-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 import { createEvents } from './viewer/events.js';
+import { createAreas } from './viewer/areas.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -119,7 +120,8 @@ const app = {
   covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
   instead: null, // draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   isIdle: () => performance.now() - lastMove > 400,
-  toast(text) { app.emit('toast', { text }); },
+  /** `hold`: until the next one, or until toast('', { ends: text }), which leaves any other. */
+  toast(text, { hold = false, ends = null } = {}) { app.emit('toast', { text, hold, ends }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
   say(text) { app.emit('say', { text }); },
 };
@@ -403,10 +405,16 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
   }
   const from = app.state.mode;
   if (mode === from && !at) return;
+  const middle = () => { const r = canvas.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; let met = null;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
   // off: walk in at the spawn instead, as Montclair on the start card does
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
     && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
+  if (mode === 'walk' && app.away && from !== 'walk') { // in a town what the visitor will stand on has to be in the page first: else the view stays as it is
+    met = !at && from === 'orbit' && !landing.here(controls.target) ? await app.world.pickSure(...middle()) : null; if (met === false && ask === app.modeAsk) { app.player.sayMissing(); return; }
+    const to = at ?? met?.point ?? (from === 'orbit' ? controls.target : camera.position);
+    if (ask !== app.modeAsk || !app.away || !await app.player.bringHere(to.x, to.z, true) || ask !== app.modeAsk) return;
+  }
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
   if (mode === 'orbit') {
@@ -424,8 +432,7 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
   if (mode === 'walk') {
     let spot = at;
     if (!spot) {
-      const r = canvas.getBoundingClientRect();
-      const hit = from === 'orbit' && !landing.here(controls.target) ? app.world.pick(r.left + r.width / 2, r.top + r.height / 2) : null;
+      const hit = app.away ? met : from === 'orbit' && !landing.here(controls.target) ? app.world.pick(...middle()) : null;
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
@@ -549,7 +556,7 @@ function groundUnder(x, z, y) {
     if (!(near.at(-1) <= y + SUNK)) near = sheets(app.bounds.max.y + 50); // sunk under all the land there
     const land = landIn(near, y);
     if (land !== null) return land;
-    low = w.groundsAt(x, z).at(-1) ?? null;
+    low = w.groundsAt(x, z).at(-1) ?? w.roughGroundAt(x, z);
     return app.away || low <= y + LAYER ? low : null;
   }
   low = w.roughGroundAt(x, z); // the highest surface of the last level, a roof as well as the land
@@ -692,14 +699,10 @@ app.route = createRoute(app, { picked: ui.shut });
 const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
-// places that answer a walker (viewer/finds.js): loaded once, after the campus
-const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => bring(n => (n ? import(`./viewer/finds.js?${n}`) : import('./viewer/finds.js'))).then(m => m.createFinds(app)).then(f => { app.finds = f; app.invalidate(); }).catch(e => console.warn(e))); });
-/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. */
-let roomList = null;
-app.bringSmallRooms = () => (roomList ??= bring(async n => [await (n ? import(`./viewer/smallrooms.js?${n}`) : import('./viewer/smallrooms.js')), await fetchJson('./viewer/smallrooms.json')]).then(([m, list]) => { app.smallRooms = m.createSmallRooms(app, list); app.invalidate(); }).catch(e => console.warn(e)));
-const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
-// cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; app.invalidate(); return bring(n => (n ? import(`./viewer/card-patch.js?${n}`) : import('./viewer/card-patch.js'))); }).then(m => m.createCardPatch(app)).catch(e => console.warn(e))); });
+// what comes after the campus: finds, small rooms, cards, trains, the ride (viewer/areas.js)
+const areas = createAreas(app, params), offAreas = app.on('scene:ready', () => { offAreas(); areas.all(); });
+/** The small rooms, after the campus, or sooner for a trip. */
+app.bringSmallRooms = () => areas.begin('smallRooms');
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null, townFails = 0;
 const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
@@ -717,13 +720,6 @@ function travel(go) {
   if (app.travelling) return Promise.resolve(true);
   app.travelling = true; trip = go().finally(() => { app.travelling = false; app.emit('travel'); }); return trip;
 }
-// NJ Transit trains by the real timetable (viewer/trains.js), in the same way
-const trainsLate = () => { if (!app.trains) app.trainsLost = true; }; // nothing waits for them; they can still come
-const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => bring(n => (n ? import(`./viewer/trains.js?${n}`) : import('./viewer/trains.js')), { failed: trainsLate }).then(m => m.createTrains(app, params, trainsLate)).then(t => {
-  app.trains = t; app.trainsLost = false; app.emit('trains:there'); app.invalidate(); // Bloomfield can be on the screen before them
-  // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return bring(n => (n ? import(`./viewer/ride.js?${n}`) : import('./viewer/ride.js'))).then(m => m.createRide(app)).then(r => { app.ride = r; });
-}).catch(e => { trainsLate(); console.warn(e); })); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();

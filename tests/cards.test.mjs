@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { creditOf, sparkAt, sparkScale, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
+import { joinedStyles } from '../tools/web-export/join_styles.mjs';
+import { fileURLToPath } from 'node:url';
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
 const set = { id: 's', sign: 'M1 1' }, kinds = [{ id: 'k', name: 'Kind', icon: 'M2 2' }];
@@ -39,6 +41,7 @@ test('a card can be picked up from near by one who looks its way', () => {
   const eye = { x: 0, y: 1.6, z: 0 }, at = d => ({ x: 0, y: 1.6, z: -d }), ahead = { x: 0, y: 0, z: -1 };
   assert.ok(finds(at(FOUND_AT - 0.1), eye, ahead)); assert.ok(!finds(at(FOUND_AT + 0.1), eye, ahead)); assert.ok(!finds(at(1), eye, { x: 0, y: 0, z: 1 }));
   assert.ok(finds({ x: 0, y: 1, z: -1 }, eye, ahead), 'it lies lower than the eye');
+  assert.ok(finds(at(1), eye, ahead, { x: 0, y: 0, z: 1 })); assert.ok(!finds(at(1), eye, ahead, { x: 0, y: 0, z: -1 }), 'it hangs on the other side of a wall');
 });
 
 test('a card in the hand stays for one who still walks up to its place, and is put away for one who walks on', () => {
@@ -101,7 +104,7 @@ test('a short name is large, a long one never smaller than the limit', () => {
 });
 
 test('beside a train, "Pick up" has its own place and its own key', () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), js = readFileSync(new URL('../viewer/cards.js', import.meta.url), 'utf8'), at = 'body:has(#card-near:not([hidden])) ';
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), js = readFileSync(new URL('../viewer/cards.js', import.meta.url), 'utf8'), at = 'body:has(#card-near:not([hidden])) ';
   const lift = css.match(/body:has\(#card-near:not\(\[hidden\]\)\) #ride-next\{margin-bottom:(\d+)px\}/); assert.ok(+lift?.[1] >= 52 + 8, 'the line about the next train stands over the button, which is 52 px high on a phone');
   assert.ok(css.includes(`${at}:is(#ride-board,#ride-near){display:none}`)); assert.match(js, /stopPropagation\(\); pick\(\); \} \}, \{ capture: true \}/);
 });
