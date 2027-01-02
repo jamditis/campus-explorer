@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ROAD_ASPHALT, asphaltTone, sheetGain } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
-import { CANOPY, FARCOVER, FAR_PAST, farPast, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
+import { FAR_CLOSE, crownsSeen, CANOPY, FARCOVER, FAR_PAST, farPast, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -127,4 +127,9 @@ test('past the edge of its maps the far ground goes on softly, and well inside i
   assert.equal(at(0), 0); assert.equal(at(-9000), 0); assert.equal(at(-12000), 1); assert.equal(at(-30000), 1);
   for (let x = -9000; x > -12000; x -= 50) assert.ok(at(x - 50) >= at(x) && at(x - 50) - at(x) < 0.03, 'no line at the edge');
   assert.ok(FARCOVER.box.every((v, i) => Math.abs(v - CANOPY.box[i]) < 100) && 120 * 2 ** FAR_PAST.blur.built === 60 * 2 ** FAR_PAST.blur.woods, 'both maps alike');
+});
+
+test('from straight above the map\'s share of crowns shows, and from a flat angle they close', () => {
+  assert.ok(Math.abs(crownsSeen(0.3, 0) - 0.3) < 1e-9); assert.equal(crownsSeen(0, 20), 0); assert.ok(crownsSeen(0.3, 20) > 0.8 && crownsSeen(0.05, 20) < 0.3, 'a wooded suburb is a wood, a city is not');
+  for (let f = 0; f < 6; f += 0.5) assert.ok(crownsSeen(0.3, f + 0.5) >= crownsSeen(0.3, f)); assert.equal(crownsSeen(0.3, FAR_CLOSE.most), crownsSeen(0.3, 99));
 });

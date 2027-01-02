@@ -45,6 +45,32 @@ class KnownDoor(unittest.TestCase):
         hand = bpaths.door_entrance("way/1", 7, door | {"from": [1.0, 8.0]})
         self.assertEqual(hand["from"], [1.0, 8.0])
 
+    def test_a_door_for_the_visitor_alone_changes_no_route(self):
+        nodes = [(0.0, 0.0), (50.0, 0.0)]
+        entrances = [{"osm": "way/1", "node": n, "mapped": False} for n in (0, 1)]
+        door = {"osm": "way/1", "x": 48.0, "z": 1.0, "out": [0.0, 1.0], "front_only": True}
+        bpaths.mark_front(entrances, nodes, door)
+        self.assertEqual(entrances[0], {"osm": "way/1", "node": 0, "mapped": False})
+        self.assertEqual(entrances[1]["door"], [48.0, 1.0])
+        self.assertEqual((entrances[1]["node"], entrances[1]["mapped"]), (1, False))
+
+    def test_the_viewer_has_every_front_door_of_both_lists(self):
+        for doors, paths in (
+            ("known_doors.json", "paths.json"),
+            ("known_doors_bloomfield.json", "paths-bloomfield.json"),
+        ):
+            listed = json.loads((ROOT / "tools" / "places" / doors).read_text())["doors"]
+            ends = json.loads((ROOT / "viewer" / paths).read_text())["entrances"]
+            fronts = [d for d in listed if "out" in d]
+            self.assertEqual(len(fronts), len({d["osm"] for d in fronts}), "one front a building")
+            for d in fronts:
+                got = [e for e in ends if e["osm"] == d["osm"] and "out" in e]
+                self.assertEqual(
+                    [(e["door"], e["out"], e.get("from")) for e in got],
+                    [([d["x"], d["z"]], d["out"], d.get("from"))],
+                    d["name"],
+                )
+
     def test_the_town_list_has_one_door_a_building(self):
         doors = json.loads((ROOT / "tools" / "places" / "known_doors_bloomfield.json").read_text())
         places = json.loads((ROOT / "viewer" / "bloomfield.json").read_text())["places"]
@@ -367,7 +393,7 @@ class Published(unittest.TestCase):
         # the DEM under a building is filled in, so a level plaza before a door can read as steep
         d = json.loads((ROOT / "viewer" / "paths.json").read_text())
         known = json.loads((ROOT / "tools" / "places" / "known_doors.json").read_text())["doors"]
-        for door in known:
+        for door in (door for door in known if not door.get("front_only")):
             ends = {e["node"] for e in d["entrances"] if e["mapped"] and e["osm"] == door["osm"]}
             self.assertTrue(ends, door["name"])
             free = [e for e in d["edges"] if ends & set(e[:2]) and not e[2] & 3]

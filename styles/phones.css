@@ -11,7 +11,6 @@
   /* what a walker can do here, and when the next train comes, stand over the place of the stick and its hint */
   :is(.ride-board,#ride-near,#card-near){bottom:calc(236px + env(safe-area-inset-bottom))}
   body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
-  body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
 }
 @media (max-height:520px) and (max-width:639px){body:has(.nav:not([hidden]),.route-card:not([hidden])) .hud{display:none}} /* no room for both */
 /* a low screen has its cards on the left: the map goes to the other side */

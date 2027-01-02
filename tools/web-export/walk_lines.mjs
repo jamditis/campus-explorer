@@ -103,7 +103,7 @@ export function createWalks(tris, lines) {
   // where the walks of two ways meet, each ends at its last joint before the place. knots: [line, x, z, from, to], in its slabs along it; what lies between is one slab
   const unit = ways.map(a => { const d = Math.round(a * 180 / Math.PI / STEP) * STEP * Math.PI / 180; return [Math.cos(d), -Math.sin(d)]; }), slabAt = (q, x, z) => (x * unit[q][0] + z * unit[q][1]) / SLAB;
   const knots = [], tile = new Map(), arms = new Map();
-  const knot = (q, x, z, from, to) => { const k = [q, x, z, from, to]; knots.push(k); for (const u of [-8, 0, 8]) for (const v of [-8, 0, 8]) { const g = key(x + u, z + v); if (!tile.has(g)) tile.set(g, []); tile.get(g).push(k); } };
+  const knot = (q, x, z, from, to) => { const k = [q, x, z, from, to]; knots.push(k); for (const u of [-8, 0, 8]) for (const v of [-8, 0, 8]) { const g = key(x + u, z + v); if (!tile.has(g)) tile.set(g, []); tile.get(g).push(k); } return k; };
   lines.forEach((l, q) => { for (const [x, z, a, b] of [l, [l[2], l[3], l[0], l[1]]]) { const k = `${x},${z}`; if (!arms.has(k)) arms.set(k, { x, z, of: [] }); arms.get(k).of.push([kin[q], Math.atan2(b - z, a - x)]); } });
   for (const { x, z, of } of arms.values()) for (const q of new Set(of.map(a => a[0]))) {
     let r = -1; const mine = of.filter(a => a[0] === q);
@@ -113,15 +113,23 @@ export function createWalks(tris, lines) {
     }
     if (r >= 0) { const t = slabAt(q, x, z); r = Math.min(r, 5) / SLAB; knot(q, x, z, Math.floor(t - r), Math.ceil(t + r)); }
   }
-  // a walk that comes to broad paving ends there at a joint too
-  lines.forEach((l, q) => { let was = null; steps(l, (x, z) => { const c = cell(x, z), is = part[c] ? wide[c] > 0 : null; if (is !== null && was !== null && is !== was) { const t = Math.round(slabAt(kin[q], x, z)); knot(kin[q], x, z, t, t); } was = is ?? was; }); });
+  // a walk that comes to broad paving ends at its last whole joint before it, and what lies past that joint is broad already: mouths, `side` 1 where the paving lies up the line
+  const mouths = new Map();
+  lines.forEach((l, q) => { let was = null; steps(l, (x, z) => {
+    const c = cell(x, z), is = part[c] ? wide[c] : null; if (is === null || was?.of !== part[c]) was = null; // a band of brick between them parts them
+    if (is !== null && was !== null && !is !== !was.is) { const t = slabAt(kin[q], x, z), side = Math.sign(slabAt(kin[q], l[2], l[3]) - slabAt(kin[q], l[0], l[1])) * (is ? 1 : -1), at = side > 0 ? Math.floor(t) : Math.ceil(t), k = knot(kin[q], x, z, at, at); mouths.set(k, { side, id: is || was.is, of: part[c] }); }
+    was = is === null ? null : { is, of: part[c] };
+  }); });
+  const MOUTH = 1.2; // slabs past that joint in which it decides
+  /** The mouth of a walk that decides at (x, z), in the cell `c`: [whether the paving has the place, its line, the paving]. */
+  const mouthAt = (x, z, c) => { for (const k of knotsBy(x, z)) { const m = mouths.get(k); if (m?.of !== part[c]) continue; const [q, kx, kz, at] = k, t = (slabAt(q, x, z) - at) * m.side, [ux, uz] = unit[q], b = Math.abs((x - kx) * -uz + (z - kz) * ux); if (b < 2 * half[q] + 2 * CELL && Math.abs(t) < MOUTH && t > INSIDE / SLAB === !wide[c]) return [!wide[c], q, m.id]; } return null; };
   const knotsBy = (x, z) => tile.get(key(x, z)) ?? [], within = ([q, kx, kz, from, to], x, z) => { const t = slabAt(q, x, z); return t > from + INSIDE / SLAB && t < to - INSIDE / SLAB && Math.hypot(x - kx, z - kz) < (to - from) * SLAB + 3; };
 
   return {
     pieces: size.length - 1, places: places.length - 1,
     /** The number of the way at (x, z). */
     wayAt(x, z) {
-      const c = on(x, z); if (c < 0 || size[part[c]] * CELL * CELL < LEAST || plate[part[c]]) return NONE; if (wide[c]) return grids[wide[c]];
+      const c = on(x, z); if (c < 0 || size[part[c]] * CELL * CELL < LEAST || plate[part[c]]) return NONE; const mouth = mouthAt(x, z, c); if (mouth) return mouth[0] ? grids[mouth[2]] : code(ways[mouth[1]], false); if (wide[c]) return grids[wide[c]];
       const { turn, straight, alike } = own[part[c]], [length, breadth] = runs[part[c]], few = Math.min(length, breadth) < 0.3 * (length + breadth); // an arm that is little of a straight piece goes with it
       const broad = straight && most[part[c]] > 0, q = broad || (straight && few) ? -1 : lineAt(x, z, part[c]);
       if (q >= 0) return knotsBy(x, z).some(k => k[0] === q && within(k, x, z)) ? NONE : code(ways[q], false);
@@ -133,7 +141,7 @@ export function createWalks(tris, lines) {
       const out = [], seen = new Set(), lo = [0, 1].map(k => Math.min(...p.map(c => c[k]))), hi = [0, 1].map(k => Math.max(...p.map(c => c[k])));
       for (let x = lo[0]; x < hi[0] + 8; x += 8) for (let z = lo[1]; z < hi[1] + 8; z += 8) for (const k of knotsBy(Math.min(x, hi[0]), Math.min(z, hi[1]))) {
         if (seen.has(k)) continue; seen.add(k); const [q, kx, kz, from, to] = k, far = (to - from) * SLAB + 3; if (kx < lo[0] - far || kx > hi[0] + far || kz < lo[1] - far || kz > hi[1] + far) continue;
-        for (const c of from === to ? [from * SLAB] : [from * SLAB + INSIDE, to * SLAB - INSIDE]) out.push([...unit[q], c]);
+        for (const c of mouths.has(k) ? [from * SLAB + mouths.get(k).side * INSIDE] : [from * SLAB + INSIDE, to * SLAB - INSIDE]) out.push([...unit[q], c]);
       }
       return out;
     },

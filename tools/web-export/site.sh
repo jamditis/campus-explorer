@@ -110,6 +110,7 @@ ground_steps() {
   # 2h. ground that stops a little short of its neighbour, a wall or a flight of steps runs on to it; what stays open is listed.
   # It holds all tiles at once: with 3 GB a fifth of its time went into the search for free memory
   node --max-old-space-size=6000 ground_seams.mjs "$S" | grep '^ground seams: '
+  node covers.mjs "$S" | grep '^covers: '  # 2h2. iron covers and grates lean as the ground they lie in
 }
 # shellcheck disable=SC2046 # a list of file names
 ground_tools=$(tool_files $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))

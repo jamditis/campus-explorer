@@ -20,6 +20,9 @@ campus. They keep the haze, the light and the night of the campus.
   heights from the USGS 3D Elevation Program: 300 m wide near the two places, 600 m over the hills round Paterson, 2 km far out, and past the distance at which the haze hides all land (`HAZE_END`), from wherever a visitor flies (`tools/town/horizon.py`). It wears the material of the far land, comes once
   that land is in, stays for the whole visit, and lies 6 m lower, under the edges of what is there. Round the campus it keeps out of the campus's own ground (`SKIRT`, `viewer/horizon-math.js`), or its wide steps would
   come up through the ridge; round the town it also lies where the campus stands, as land without buildings. No houses or trees stand on it; its lamps are in `plain.glb` ("Lights round the plain" in [skyline.md](skyline.md)).
+- **Woods round the town.** The trees on the town's own land come from the same laser scan as those round the campus (`tools/town/woods.py`; scan of 2014, so a tree can be gone since; kinds are UNVERIFIED).
+  Near the town they stand in its own list and grow; from 60 m on they are cards (`woods.bin`, a phone has a share, `woods_lite.bin`) and come with the trip (`bringWoods`, `viewer/bloomfield.js`).
+  `trees.js` keeps one list for the campus and one for the other place, and shows that of the place where the visitor is. When the file fails, the trip goes on without these trees, and the next trip asks again.
 - **Picks.** The far land of `context.glb` is filed with the campus's solids before a place cuts its box out, so a double click or the measuring tool finds the whole of it on the campus. The net is not filed.
 - **Coming in.** Who opens a link into the town can be there before the far country: `world.bringHorizon()` asks for its three files when the town's squares are in or have failed three times, and for nothing else of the campus. A file that fails is asked for again after its wait, and the net on the next trip.
   With data saver on, such a visitor sees the town without the far country: loading rests there.
@@ -128,6 +131,8 @@ and of the far houses:
 - The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
   built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each
   share, where a patch lies is UNVERIFIED. It costs one texture read and no file.
+- **Crowns close at a flat angle** (`crownsSeen`, `FAR_CLOSE` in `viewer/farview-math.js`): from above the far ground shows the map's share of crowns, and the flatter the look, the less of the ground between them. They lean away from the sun less than
+  walls do, for leaves let light through. So the far land goes on in the colour of the trees that are drawn before it, in each season. The strengths are UNVERIFIED, set by eye.
 - It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
   the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`spec` in `viewer/surfaces.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn

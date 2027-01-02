@@ -26,9 +26,11 @@ const LOOSE = /^(Tree|Shrub|Bush)|leaf|bark|(^|[_ ])(hand|guard)?rails?([_ ]|$)|
 const ACROSS = 3; // metres: ground again this near on the other side, or it is the edge of the ground beside a building or the land, no gap in it
 const NARROW = 0.02; // metres: a thinner slit is under two pixels wide from 3 m off (a choice: UNVERIFIED)
 const SHORT = 0.2; // metres: the shortest slit closed
+const HEAD = 2; // metres: what is higher over the ground than this does not stand on it
 const LOW = 0.02; // metres: a step's top this little over the ground is still level with it
 const CURB = 0.2; // metres: ground this little lower lies beside a curb, which has its own face (level_curbs.mjs)
 const SAME = 5e-4; // metres: corners this near each other are one place
+const NONE = 1e-3; // square metres, twice a triangle's area on the plan: less is no ground
 const LYING = 0.05; // up part of a normal: steeper ground is a face, and its edge no edge of the ground
 const PLAIN = { asphalt: 'SW_asphalt_base', soft: 'SW_lawn_base', paving: 'SW_concrete_base' }; // for an edge with a picture on it
 
@@ -81,8 +83,17 @@ const beyond = ([a, b], far, other) => {
   return false;
 };
 const bare = all.filter(e => beyond(e, WALK, () => true)); // no ground as high right beside them
+// an edge with ground a little lower right beside it (a walk over a lawn, two areas' sheets at two heights): a visitor on the lower side looks in under it, unless that ground goes on under it
+const LEDGE = 0.02, IN = 0.3; // metres: the lowest such step that gets a face, and how far in the lower ground is looked for
+const ledge = ([a, b]) => {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / CELL); if (l < 1e-6) return false;
+  const u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], lower = (t, d) => { const z = a[2] + (b[2] - a[2]) * t, h = ground.all(a[0] + (b[0] - a[0]) * t + u[0] * d, a[1] + (b[1] - a[1]) * t + u[1] * d).map(([h]) => h); return !h.some(h => h > z - LEDGE && h < z + HEAD && d > 0) && h.some(h => h >= z - CURB && h <= z - LEDGE); };
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; if (lower(t, NARROW) && !lower(t, -IN)) return true; }
+  return false;
+};
+const known = new Set(bare), ledges = all.filter(e => !known.has(e) && ledge(e)); known.clear();
 all.length = 0;
-for (const [a, b] of bare) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL); i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
+for (const [a, b] of [...bare, ...ledges]) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL); i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
 
 // 2. what is built at those edges, and the skirt there
 const built = new TopIndex(0), near = new Map(), far = new Map(), faces9 = { at: new Float64Array(9 << 16), n: 0 }; // the skirt's faces by spot: the largest are wider than an index of all their cells can hold; `near`: every face of the campus, upright ones too, by its place in `faces9`, nine numbers each
@@ -138,7 +149,6 @@ const behind = (q, ends) => ends.flatMap(([i, j]) => [0, 0.03].map(d => {
 const quads = keep(found, q => behind(q, [[0, 1], [3, 2], [1, 0], [2, 3]]));
 for (const q of quads) { ground.add(q[0], q[1], q[2], q.label); ground.add(q[0], q[2], q[3], q.label); }
 // where the ground, or a piece laid here, now ends over something lower with nothing upright between, it gets a face down to it
-const HEAD = 2; // metres: what is higher over the ground than this does not stand on it
 const under = most => (x, y, z) => {
   const h = [...ground.all(x, y), ...built.all(x, y)].map(([z]) => z).filter(h => h < z + HEAD), top = Math.max(...h);
   return !h.length ? undefined : top < z && z - top <= most ? top : null;
@@ -147,7 +157,7 @@ const shut = (p, q) => {
   const look = { from: p, dir: q.map((v, k) => v - p[k]) }, cells = new Set([0, 0.25, 0.5, 0.75, 1].map(t => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
   return [...cells].some(k => (near.get(k) ?? []).some(i => { const d = meetsLook(look, ...[0, 3, 6].map(o => faces9.at.subarray(9 * i + o, 9 * i + o + 3))); return d !== null && d <= 1; }));
 };
-const below = under(STEP), down = risers([...edges, ...quads.map(q => [q[1], q[2]])], below, shut);
+const below = under(STEP), down = risers([...edges, ...ledges, ...quads.map(q => [q[1], q[2]])], below, shut);
 for (const q of quads) { // two pieces beside each other may end at different depths: a side goes down as far as the piece's end, where nothing lies under it
   const [p, r] = [q[1], q[2]], l = Math.hypot(r[0] - p[0], r[1] - p[1]), x = (p[0] + r[0]) / 2 + (r[1] - p[1]) / l * 0.02, y = (p[1] + r[1]) / 2 - (r[0] - p[0]) / l * 0.02;
   const foot = l > 1e-6 ? below(x, y, (p[2] + r[2]) / 2) ?? null : null;
@@ -183,14 +193,17 @@ for (const [k, list] of into) {
 // the skirt is made of sheets too, and where two meet a little apart in height the sky showed as a white line in the grass
 const steps = [];
 if (docs.has('skirt.glb')) {
-  const doc = docs.get('skirt.glb'), sheets = [];
+  const doc = docs.get('skirt.glb'), sheets = [], lying = []; // lying: without the triangles of no breadth that the cuts left along the edges, which turn an edge round
   let like = null;
   for (const { mat, what, points, ix } of prims(doc)) if (what === 'far') {
     like ??= mat;
     const P = points();
     for (const i of ix) sheets.push(P[i]);
+    for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]]; if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > NONE) lying.push(a, b, c); }
   }
   for (const q of joined(lips(openEdges(sheets, Uint32Array.from(sheets, (_, i) => i))))) steps.push(q);
+  // and where it ends a little over the campus's own ground, which a visitor there looks in under
+  for (const q of joined(risers(openEdges(lying, Uint32Array.from(lying, (_, i) => i)).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6), below, shut))) steps.push(q);
   if (steps.length) { lay(doc, 'Context_skirt_seams_UNVERIFIED', like, steps); changed.add('skirt.glb'); }
 }
 for (const f of changed) {
