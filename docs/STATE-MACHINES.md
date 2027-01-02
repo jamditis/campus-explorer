@@ -91,7 +91,7 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> off
   off --> starting: tap (iOS asks for motion access)
-  starting --> off: tap, or walk mode left (gen changed)
+  starting --> off: tap, a step of the visitor's own (player:walks), or walk mode left (gen changed)
   starting --> waiting: prompt answered, still in walk
   off --> waiting: tap (no prompt)
   waiting --> placing: first fix in the place that is shown, accuracy 80 m or better
@@ -102,9 +102,9 @@ stateDiagram-v2
   going --> off: tap, or walk mode left
   placing --> following: on a building with no interior or shut in (landing.aim), the walk before it, unless the spot is on a public way under a platform's roof or a bridge (landing.passes: it stays) or a walk within 8 m that passes under the roof there is nearer (walkNear), or a good altitude picks the top surface (a deck); then the level nearest a good altitude (pickLevel), else standY inside an interior, else the lowest walkable surface there with 2 m of free height
   following --> following: fix (guide.x, guide.z; guide.y the level at the walker's own point nearest the floor under a good altitude, else null: the walker's own level)
-  placing --> off: tap or walk mode left (cancelMove of its own teleport)
-  following --> off: tap or walk mode left
-  waiting --> off: tap, walk mode left, or location refused
+  placing --> off: tap, a step of the visitor's own or walk mode left (cancelMove of its own teleport)
+  following --> off: tap, a step of the visitor's own or walk mode left
+  waiting --> off: tap, a step of the visitor's own, walk mode left, or location refused
 ```
 
 A late answer never starts anything: each await is followed by a `gen` check, in an offered trip by a `trip` check.
@@ -195,7 +195,7 @@ stateDiagram-v2
   tour --> user: release (input, Esc, last stop) / a move by another / a mode switch
   measure --> user: release (Done, Esc) / a mode switch
   film --> user: release (input, stop, limit) / a move by another / a mode switch
-  follow --> user: release (tap) / a move by another / leaving walk mode
+  follow --> user: release (tap, a step of the visitor's own) / a move by another / leaving walk mode
 ```
 
 Every owner can take the view from every other; the diagram shows a few of the pairs.
@@ -205,7 +205,7 @@ Every owner can take the view from every other; the diagram shows a few of the p
 | Tour (`viewer/tour.js`) | `start` (`:105`), then orbit | Esc or a movement key (`:152`); input on the view (`app.view.input`); an interrupted flight; after the last stop, at the overview (`finish`, `:124`) | stops where it is (`:166`) |
 | Measure (`viewer/measure.js`) | `setActive(true)` (`:248`), then orbit | Done (`:106`); Esc with no points (`:223`) | clears the path (`:245`); the user's input and moves leave it running |
 | Film (`viewer/cinema.js`) | `start`, before it waits for a walker to land | any pointer press, wheel, touch or key but N; a pointer move past 12 px after 2 s; a gamepad (`onFrame`); N or the button; a hidden tab; the end of a programme past the 20 minute limit (`run`). It gives back the pose, mode, lens, time, weather and trains | input: gives back all of it; another owner, a move or a mode switch: all but the pose and mode, the view stays with the new owner (`keepView`) |
-| Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`) | stops following; the user dragging to look leaves it running (`:159`) |
+| Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`); a movement key, the touch stick or a gamepad's stick (`player:walks`) | stops following; the user dragging to look leaves it running (`:159`) |
 
 The buttons and keys only start or stop their own tool (`viewer/ui.js:238`). The route and its guidance draw the walking directions and do not move the camera; they belong to walk mode (`viewer/route.js` clears on leaving it). The film's idle start waits while anyone owns the view (`idleBlock`, facts from `viewer/ui.js:271`).
 
