@@ -201,8 +201,8 @@ export function createHeld(app, calm) {
     away(AWAY); state = 'out'; last = performance.now(); stir();
   }
   /** Before a card can be picked up: its programs and pictures go to the graphics chip, so that the pick-up does not wait for them. */
-  async function ready(...textures) {
-    await take(app.walker); for (const x of textures) { await app.pictures.toChip?.(x); renderer.initTexture(x); } // one after a picture (world.js)
+  async function ready(textures, wanted) {
+    await take(app.walker); for (const x of textures) { await app.pictures.toChip?.(x, wanted); if (!wanted()) return; renderer.initTexture(x); } // one after a picture (world.js)
     face.uniforms.front.value ??= textures[0]; face.uniforms.back.value ??= textures[1];
     await Promise.all([renderer.compileAsync(scene, eye), renderer.compileAsync(passScene, eye)]);
   }

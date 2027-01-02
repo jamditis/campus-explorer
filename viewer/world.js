@@ -57,7 +57,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const { renderer, scene, camera, parts, pictures } = app;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const upload = createUpload(app); // the way to the graphics chip, in steps
-  app.pictures.toChip = t => upload.pass([t]);
+  app.pictures.toChip = (t, wanted) => upload.pass([t], wanted);
   // a shared image is decoded once for all the tiles that use it, and no picture stays once the GPU has it (pictures.js)
   let asks = null; // the parse that starts now: { owner, max }
   loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; }).register(parser => wordsIn(parser, () => app.invalidate()));
@@ -276,10 +276,10 @@ export function createWorld(app, prepare, release = () => {}) {
       }
       far = await turn(() => horizon.from(root));
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
-      // what is solid first, in a turn of its own: the squares that stand here are left alone by it
-      if (wanted()) await turn(() => { if (far && far !== root) collect(far, tile); collect(root, tile); }); // before a place cuts its box out of it: the tree for picks is of the whole land
-      const box = wanted() ? await turn(() => campusBox(root)) : null;
+      const box = await turn(() => campusBox(root));
       if (!wanted()) throw GONE;
+      // solid and in view in one go: nobody walks into what does not show
+      if (far && far !== root) collect(far, tile); collect(root, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
       if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); stood = true; tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
@@ -601,7 +601,7 @@ export function createWorld(app, prepare, release = () => {}) {
     if (looks()) camera.getWorldDirection(_aim).divideScalar(Math.tan(camera.fov * Math.PI / 360)); else _aim.set(0, 0, 0);
     if (!now && _aim.distanceTo(_aimed) < 0.5 && p.distanceTo(_last) < ASK_M && camera.position.distanceTo(_eye) < ASK_M && Math.hypot(x - _lead.x, z - _lead.z) < ASK_M && Math.abs(r - _ring) < ASK_M) return;
     _last.copy(p); _eye.copy(camera.position); _lead.set(x, 0, z); _ring = r; _aimed.copy(_aim);
-    pump(my); thin(my);
+    pump(my); levels.pump(); thin(my); // the levels too: a full tile goes only once one stands for it
   }
   const letGo = () => asked.letGo(performance.now(), near.cap, { isIn: t => t.state === 'ready', gaveUp: t => t.fails >= SETTLE_FAILS, bytes: list => bytesOf(list, holds) });
   app.on('camera', () => ask(token)); app.on('level', () => { trimFloor(); thin(token); }); // full tiles that stayed until a level could stand for them may go

@@ -27,7 +27,7 @@ test('equal materials of all tiles are one, those that look.js lights by tile ar
     assert.equal(mat(next.root, 'Wall'), brick); assert.equal(last(next), last(first), 'and those of the levels'); assert.notEqual(last(first), brick); assert.notEqual(mat(next.root, 'Roof'), brick); assert.notEqual(mat(next.root, 'Lamp'), lamp);
     app.camera.position.x = 2 * TILE_SIZE; await until(() => !first.root && world.tiles[3].root);
     assert.ok(freed.has(lamp)); assert.ok(!freed.has(brick), 'its own tile has gone, the others wear it still'); assert.equal(mat(world.tiles[3].root, 'Wall'), brick);
-    world.dispose(); assert.ok(freed.has(brick)); assert.ok(roots.every(r => freed.has(mat(r, 'Lamp'))));
+    world.dispose(); assert.ok(freed.has(brick)); await until(() => roots.every(r => freed.has(mat(r, 'Lamp')))); // one that was being dressed goes at its next turn
   } finally { close(); }
 });
 
