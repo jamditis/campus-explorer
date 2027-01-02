@@ -12,7 +12,7 @@ export const SIGNAL = /^(signal_mast|beacon_head)/;
  * The lenses among some triangles of one colour.
  * @param {ArrayLike<number>} xyz @param {number[]} index
  * @param {boolean} whole all of it is one thing (a hand has a palm and five fingers)
- * @returns {{ at: number[], way: number[], r: number }[]} the middle of each one's front, the unit vector it looks along, half its height
+ * @returns {{ at: number[], way: number[], r: number, twin?: true }[]} the middle of each one's front, the unit vector it looks along, half its height; `twin`: one side of a box, of which one is hidden
  */
 export function lensesOf(xyz, index, whole = false) {
   const { of } = parts(xyz, index), found = new Map();
@@ -27,7 +27,7 @@ export function lensesOf(xyz, index, whole = false) {
     return (disc ? [sum] : [broad, broad.map(v => -v)]).map(n => {
       const long = Math.hypot(...n), way = n.map(v => v / long), lo = [0, 1, 2].map(c => Math.min(...points.map(p => p[c]))), hi = [0, 1, 2].map(c => Math.max(...points.map(p => p[c]))), mid = lo.map((v, c) => (v + hi[c]) / 2);
       const ahead = Math.max(...points.map(p => p.reduce((s, v, c) => s + (v - mid[c]) * way[c], 0)));
-      return { at: mid.map((v, c) => v + way[c] * ahead), way, r: (hi[1] - lo[1]) / 2 };
+      return { at: mid.map((v, c) => v + way[c] * ahead), way, r: (hi[1] - lo[1]) / 2, ...(!disc && { twin: true }) };
     });
   });
 }
@@ -69,10 +69,10 @@ const HALO = [[1, 0.5], [1.8, 0.2], [3.2, 0.06], [5.5, 0]], SIDES = 10; // how f
 /** Light of each, linear. More than this and the tone mapping turns it white. UNVERIFIED, set by eye. */
 export const SHINE = { red: [0.95, 0.012, 0.008], green: [0.004, 0.6, 0.27], amber: [0.95, 0.4, 0.01], hand: [0.95, 0.2, 0.008], off: [0.004, 0.012, 0.009] };
 
-/** The lit lenses that look toward `eye`, each with its colour and how far it does, 0 to 1. */
-export const facing = (lenses, { x, y, z }) => lenses.flatMap(({ at, way, lit }) => {
+/** The lit lenses that look toward `eye`, each with its colour and how far it does, 0 to 1. No sides of a box: one of them looks into its housing, and only the picture knows which. */
+export const facing = (lenses, { x, y, z }) => lenses.flatMap(({ at, way, lit, twin }) => {
   const to = [x - at[0], y - at[1], z - at[2]], k = Math.min(1, (to.reduce((s, v, c) => s + v * way[c], 0) / (Math.hypot(...to) || 1) - 0.2) * 2.5);
-  return lit !== 'off' && k > 0 ? [{ at, rgb: SHINE[lit], k }] : [];
+  return lit !== 'off' && !twin && k > 0 ? [{ at, rgb: SHINE[lit], k }] : [];
 });
 
 /** All lenses as one body. `position`: the middle of the lens; `spread`: from there to the point; `way`: where it looks, and its radius; `color` with its share of the light. */

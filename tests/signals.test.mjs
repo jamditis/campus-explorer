@@ -51,5 +51,6 @@ test('the body of a lens faces where it looks, its glass is drawn over its halo,
 test('wet ground shows the lights that look toward the eye, and none that is out', () => {
   const l = (way, lit = 'green') => ({ at: [0, 5, 0], way, r: 0.14, lit }), eye = { x: 20, y: 1.65, z: 0 };
   assert.deepEqual(facing([l([1, 0, 0]), l([-1, 0, 0]), l([0, 0, 1]), l([1, 0, 0], 'off')], eye), [{ at: [0, 5, 0], rgb: SHINE.green, k: 1 }]);
+  assert.deepEqual(facing([{ ...l([1, 0, 0]), twin: true }], eye), [], 'the back of a walk signal throws no light on the street behind it');
   const [side] = facing([l([0.5, 0, Math.sqrt(0.75)])], eye); assert.ok(side.k > 0 && side.k < 1, `${side.k}`);
 });
