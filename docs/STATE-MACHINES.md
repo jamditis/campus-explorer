@@ -452,11 +452,12 @@ stateDiagram-v2
 
 ```
   none --> wait: it is picked up (the mesh leaves the world), or chosen in the pile; the world is drawn once more
-  wait --> in:   that picture is kept as the background, and the card flies to the eye (0.45 s), where the hand takes it, and stays
-  in   --> out:  Escape, the X or a click beside it; it flies to the button of the pile (0.28 s)
+  wait --> in:   that picture is kept as the background, the hand comes to the card where it lies (0.16 s) and brings it to the eye (0.45 s). One from the pile comes in the hand from under the view
+  in   --> out:  Escape, the X or a click beside it; the hand takes it out of the view, down on the side of the button of the pile (0.28 s)
   out  --> none: the world is drawn again. Walking on (`walkedOn`: 2.4 m from its place, or 0.4 m after a stop), the end of walk mode, a camera that leaves and reduced motion go from `in` to `none` at once
 ```
 
+- **The turn** (`turnWrist` in `cards-math.js`): front, back, and on the way to one of them. The wrist is a spring on one angle, 0 to half a turn. A new turn in the middle goes back from where the card is. The hand never lets go; with reduced motion the other side is there at once, still held.
 - **The page's part** (`viewer/card-view.js`): hidden, front, back. `body.holding` hides the rest of the interface, and the mouse is let go. The text of the back (`.ticket`) lies on the card: each picture of the card gives it the card's own pose, and it shows while the back faces the eye, also on the way out. From the moment the card is put away this part is `inert`, and it is hidden when the card is gone. A card from the pile goes back to it: the pile opens again with the keyboard on that card.
 - **The type** (`viewer/card-type.js`): none, on its way, held, in. It is asked for when a card is laid or opens, or with the pile. What arrives while a card is in the hand waits (held) until it is put away. Then the cards are painted again. A load that fails leaves the fallback type, and the next request tries again.
 
