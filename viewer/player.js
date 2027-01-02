@@ -284,16 +284,20 @@ export function createPlayer(app) {
 
   /** The town's land at (x, z) where nothing stands over it, or null: a roof is none. */
   const openLand = (x, z) => { const top = world.topAt(x, z); return top && TOWN_LAND.test(top.name) ? top.y : null; };
+  let latest = null; // the move that may speak (telling)
   /** A part of a town that left the page does not come back: the visitor is told why they stay. */
   function sayMissing() { app.toast(globalThis.navigator?.onLine === false ? 'You are offline, and that place is not on this device.' : 'That place did not load. Try again.'); }
   /** Runs `job`, a move that can wait for its place: one that takes long says so until it ends. Not when `quiet`, nor behind a film or the loading cover. */
   async function telling(quiet, job) {
-    let said = false; const late = quiet ? 0 : setTimeout(() => { if (app.covered || app.view?.owner === 'ride') return; said = true; app.toast(GOING, { hold: true }); }, GOING_MS);
-    try { return await job(); } finally { clearTimeout(late); if (said) app.toast('', { ends: GOING }); }
+    hush(); const me = latest = { said: false }, still = () => latest === me;
+    const late = quiet ? 0 : setTimeout(() => { if (!still() || app.covered || app.view?.owner === 'ride') return; me.said = true; app.toast(GOING, { hold: true }); }, GOING_MS);
+    try { return await job(still); } finally { clearTimeout(late); if (still()) hush(); }
   }
+  /** The move that `telling` runs is over, or another one takes its place: it says nothing any more, and its words go. */
+  function hush() { if (latest?.said) app.toast('', { ends: GOING }); latest = null; }
   /** What a walk at (x, z) needs of a town is in the page; `look`: also for a place to stand near there. False, and the visitor is told, when it does not come, and null when they leave the town: then nobody goes there. */
-  async function bring(x, z, look, quiet = false, repeat = false) {
-    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M, false, repeat); if (ok === false && !quiet) sayMissing(); return ok;
+  async function bring(x, z, look, still, { quiet = false, repeat = false } = {}) {
+    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M, false, repeat); if (ok === false && !quiet && still()) sayMissing(); return ok;
   }
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.
@@ -302,14 +306,14 @@ export function createPlayer(app) {
    * `raised`: where all the ground is higher than `y`, the town's open land. `quiet`: no message, who asks tells the visitor. `repeat`: asked for again by itself, and no wait for a place that failed.
    * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it or the place does not load: the visitor stays.
    */
-  const teleport = (x, z, y = null, how = {}) => telling(how.quiet || how.raised, () => move(x, z, y, how));
-  async function move(x, z, y, { outside = null, raised = false, quiet = false, repeat = false }) {
+  const teleport = (x, z, y = null, how = {}) => telling(how.quiet || how.raised, still => move(x, z, y, still, how));
+  async function move(x, z, y, still, { outside = null, raised = false, quiet = false, repeat = false }) {
     const my = ++seq; busy = true;
     const cancelled = () => my !== seq || app.state.mode !== 'walk';
     /** The tile at (x, z) in and its collision built: false when the walk was cancelled meanwhile. */
     const ready = async () => {
       going.set(x, y ?? 0, z);
-      if (app.away && (!await bring(x, z, !!outside && !raised, quiet, repeat) || cancelled())) return false;
+      if (app.away && (!await bring(x, z, !!outside && !raised, still, { quiet, repeat }) || cancelled())) return false;
       if (!world.isLoaded(x, z)) {
         world.prioritize(x, z);
         while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }
@@ -359,12 +363,12 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, bringHere: (x, z, look) => telling(false, () => bring(x, z, look)), sayMissing, settle, respawn, lookFromCamera, faceToward,
+    position, step, teleport, bringHere: (x, z, look) => telling(false, still => bring(x, z, look, still)), sayMissing, settle, respawn, lookFromCamera, faceToward,
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */
-    cancelMove(n) { if (n === seq) { seq++; busy = false; } },
-    stop() { vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; },
+    cancelMove(n) { if (n === seq) { seq++; busy = false; hush(); } },
+    stop() { vel.set(0, 0, 0); flyVel.set(0, 0, 0); seq++; busy = false; placed = false; hush(); },
     refresh() { basis(); if (app.state.mode === 'walk') place(0); },
     get guide() { return guide; }, set guide(g) { guide = g; if (!g) vel.set(0, 0, 0); },
     get yaw() { return yaw; }, set yaw(v) { yaw = v; },

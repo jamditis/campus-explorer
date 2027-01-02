@@ -95,6 +95,13 @@ test('an errand waits for the square under its spot and for those round it that 
   const b = bring(960, 0); assert.equal(s.next(EYE), list[6]); s.failed(list[6]); await settle(); assert.equal(told[b], undefined, 'it is tried again'); s.came(list[6]); await settle(); assert.equal(told[b], true);
 });
 
+test('what an errand has so far stays until the rest of it is there, also when another one begins', async () => {
+  const list = row(7), s = createSquares(list, on, () => 0); for (const q of list) s.came(q); for (const i of [4, 5]) s.lend(list[i]);
+  let said; s.bring(800, 0, 100).then(ok => { said = ok; }); assert.equal(s.next(EYE), list[5]); s.came(list[5]); await settle(); assert.equal(said, undefined);
+  await s.bring(0, 0); assert.ok(!s.idle(EYE).some(q => [list[4], list[5], list[6]].includes(q)), 'the first errand still needs them'); assert.equal(s.next(EYE), list[4]); s.came(list[4]); await settle(); assert.equal(said, true);
+  assert.ok(s.idle(EYE).includes(list[5]), 'it is over');
+});
+
 test('an errand to a place that does not come ends: at once without a network, else after the second failure', async () => {
   let t = 0; const [a, b] = row(2), s = createSquares([a, b], on, () => t), fail = () => { t += 5000; s.failed(s.next(EYE)); }; s.came(a); s.lend(a); let said;
   s.bring(0, 0).then(ok => { said = ok; }); fail(); await settle(); assert.equal(said, undefined); fail(); await settle(); assert.equal(said, false); assert.ok(s.stands(a));

@@ -100,3 +100,11 @@ test('a move that waits long for its place says so until it ends, in both places
     assert.equal(await go(5000), true); assert.deepEqual(said, [['Going there', { hold: true }], ['', { ends: 'Going there' }]], String(away));
   }
 });
+
+test('a move that is called off or replaced says nothing any more, and its words go at once', async t => {
+  const { app, player } = await start('walk'), said = [], waits = []; app.away = 'bloomfield'; app.toast = (text, how) => said.push(how?.ends ? `no ${how.ends}` : text); app.world.bringRound = () => new Promise(r => waits.push(r));
+  t.mock.timers.reset(); t.mock.timers.enable({ apis: ['setTimeout'] });
+  const a = player.teleport(50, 0); t.mock.timers.tick(1500); assert.deepEqual(said, ['Going there']); player.stop(); assert.deepEqual(said.splice(0), ['Going there', 'no Going there']); waits.pop()(false); assert.equal(await a, null); assert.deepEqual(said, [], 'nor that the place did not load');
+  const b = player.teleport(50, 0); t.mock.timers.tick(900); const c = player.teleport(60, 0); t.mock.timers.tick(900); assert.deepEqual(said, [], 'the second one has its own second'); t.mock.timers.tick(200); assert.deepEqual(said, ['Going there']);
+  waits[0](false); assert.equal(await b, null); assert.deepEqual(said, ['Going there'], 'the words of the second one stay'); waits[1](false); assert.equal(await c, null); assert.equal(said.length, 3); assert.match(said.find(x => /load|device/.test(x)), /did not load|not on this device/); assert.ok(said.includes('no Going there'));
+});

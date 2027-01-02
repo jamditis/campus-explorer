@@ -30,7 +30,7 @@ export function createSquares(list, off, now = () => performance.now()) {
       const was = new Map(out.map(s => [s, s.fails])), lost = s => { const n = s.fails - was.get(s); return !ready(s) && (n > 0 && offline() || s.stands && (n >= TRIES || repeat && s.fails > 0 && s.due > now())); };
       return new Promise(done => {
         const look = () => { if (over) { waits.delete(look); done(null); return; } const no = own.some(s => was.has(s) && lost(s)); if (no || out.every(s => ready(s) || given(s) || lost(s))) { waits.delete(look); done(!no); } };
-        waits.add(look); look(); if (waits.has(look)) wake();
+        look.needs = new Set(within(x, z, r).map(s => all.get(s))); waits.add(look); look(); if (waits.has(look)) wake();
       });
     },
     /** The visitor has left the town: nobody waits for it any longer. */
@@ -55,8 +55,8 @@ export function createSquares(list, off, now = () => performance.now()) {
     /** The network is back: no square waits any longer after its failures. */
     again() { for (const s of all.values()) s.due = -Infinity; },
     lend(square) { Object.assign(all.get(square), { state: 'out', fails: 0, due: -Infinity }); },
-    /** The squares whose points nobody near one of the `eyes` needs. */
-    idle: (...eyes) => [...all].filter(([q, s]) => ready(s) && !(want && s.want === want) && !q.wide && eyes.every(eye => off(q, eye.x, eye.z) > LET)).map(([q]) => q),
+    /** The squares whose points nobody near one of the `eyes` needs, nor an errand that still waits for its others. */
+    idle: (...eyes) => [...all].filter(([q, s]) => ready(s) && !(want && s.want === want) && ![...waits].some(w => w.needs.has(s)) && !q.wide && eyes.every(eye => off(q, eye.x, eye.z) > LET)).map(([q]) => q),
     /** The graphics context is lost, and with it what only the chip had: the squares that are out, and those that are not `whole(square)` in the page, have to come again. Returns them. */
     fell(whole = () => true) { const gone = [...all].filter(([q, s]) => s.stands && !(ready(s) && whole(q))); for (const [, s] of gone) Object.assign(s, { state: s.state === 'loading' ? 'loading' : 'queued', stands: false, due: -Infinity }); return gone.map(([q]) => q); },
     /** Whether each square stands, or has failed so often that nobody waits for it any more. */
