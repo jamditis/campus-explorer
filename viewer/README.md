@@ -107,6 +107,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/tree-chart-math.js` | Pure. The chart of the trees that are drawn: where leaves lie, and where the ground needs no painted crowns |
 | `viewer/trees-math.js` | Pure. What a tile's file says of a tree as one record; far-field trees grouped in ground cells |
 | `viewer/pick-math.js` | Pure. How far past the edges of the picture a pick of trees looks, more the way the camera turns, and until when it holds |
+| `viewer/street-math.js` | Pure. The street map of the land past campus, read for a point of the ground, so that no grass stands on a street |
 | `viewer/tuft-math.js` | Pure. The grass tufts near the camera: each at a place of its own in the world, what is known of the ground there |
 | `viewer/footing-math.js` (pure), `viewer/footing-glsl.js` | What ties a walking character to the ground: the patch under its feet and the shadow that the lamps, and on Low the sun, throw of it; shader text in every Standard material, no map and no light |
 | `viewer/shadow-math.js` | Pure. Where the box of the shadow map lies, how wide it is, when it moves; what stands in the scene, when a view rests |
