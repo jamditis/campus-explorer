@@ -1,11 +1,11 @@
 // The numbers of the walking character and of the camera behind it: no three.js, no page (tests/avatar.test.mjs).
 
 /** The characters a visitor can walk as (models/walkers/<id>.glb), the first one unless they chose another. */
-const WALKERS = ['hawk', 'screech'];
+const WALKERS = ['hawk', 'hawkette', 'screech'];
 /** m from the middle of each to its hands as it runs, or stands if that is more: so far from a wall it is drawn (`beside` in avatar.js). */
-export const GIRTH = { hawk: 0.55, screech: 0.65 };
+export const GIRTH = { hawk: 0.55, hawkette: 0.55, screech: 0.65 };
 /** m: half the width of each one's trunk, for the shadow that lamps throw of it (footing-glsl.js). By eye. */
-export const TRUNK = { hawk: 0.24, screech: 0.3 };
+export const TRUNK = { hawk: 0.24, hawkette: 0.23, screech: 0.3 };
 export const walkerOf = id => (WALKERS.includes(id) ? id : WALKERS[0]);
 
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
