@@ -131,7 +131,7 @@ export async function createTrains(app, params, late) {
   function trackBeyond(routes) {
     const m = new THREE.Mesh(model.track(bareTrack({ routes })), bed);
     m.name = 'track_beyond_the_modelled_rails_UNVERIFIED'; m.receiveShadow = true; m.matrixAutoUpdate = false;
-    app.scene.add(m); app.invalidate(true); return m;
+    app.scene.add(m); app.look.arrive([m]); return m;
   }
   const beyond = trackBeyond(tracks.routes);
 

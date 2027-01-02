@@ -85,7 +85,7 @@ const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
-  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], names: { places: [], rooms: [] }, land: FOG_Y,
+  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], land: FOG_Y,
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
@@ -655,7 +655,7 @@ function run(now, woken) {
   clampView();
   holdOverGround();
   const want = lens ?? FOV[mode];
-  if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
+  if (fov !== want) { fov = Math.abs(fov - want) > 0.05 ? fov + (want - fov) * (1 - Math.exp(-dt * 6)) : want; camera.fov = fov; camera.updateProjectionMatrix(); } // it ends at `want`, so that a view at rest is the same whatever its frames took (#938)
   const changed = cameraChanged();
   if (changed) { lastMove = now; app.emit('camera'); }
   // the sway clock runs with every drawn frame (the skyline's red lights pulse with it too); in a storm a slow idle

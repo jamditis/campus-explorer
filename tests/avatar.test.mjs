@@ -15,7 +15,7 @@ globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b
 /** `ground(x, z)`: its height there. */
 async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 }; let footing = null;
-  const app = { player: {}, invalidate() { seen.draws++; }, look: { invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { player: {}, invalidate() { seen.draws++; }, look: { arrive: async () => {}, invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
@@ -81,6 +81,12 @@ test('a file that fails leaves the one that is there, and the next try puts the 
   let asks = 0; globalThis.fetch = (...a) => { asks++; return real(...a); };
   await Promise.all([avatar.wear('screech'), avatar.wear('screech')]); globalThis.fetch = real; assert.equal(asks, 1, 'the press and the change of the view ask for the same one');
   assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
+});
+
+test('the one who is there stays until the shaders of the next are built, and for good when the visitor goes back to it meanwhile', async () => {
+  const { avatar, group, app: { look } } = await stand(), meshes = () => group.getObjectsByProperty('isSkinnedMesh', true), was = meshes()[0]; let built, asked; const begun = new Promise(r => { asked = r; });
+  look.arrive = () => { asked(); return new Promise(r => { built = r; }); }; const next = avatar.wear('screech'); await begun; assert.deepEqual(meshes(), [was]);
+  await avatar.wear('hawk'); built(); await next; assert.deepEqual(meshes(), [was]);
 });
 
 test("Screech's foot stands still too, with no knees, and on a stair they stand between their feet", async () => {
