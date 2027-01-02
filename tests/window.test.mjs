@@ -86,3 +86,8 @@ test('a flat dark wall behind an opening stands a little inward, and the glass b
   const [a, b] = roomLightsOf([dark, glass]); assert.ok(a[0] > 0 && a[0] === a[4]); assert.equal(a[1], OPENING);
   assert.deepEqual([...b], [...roomLightsOf([glass])[0]]); assert.notEqual(b[1], OPENING);
 });
+test('a wide window under a round arch is the hall of a church, not a shop', () => {
+  const round = (x, wide, foot, head) => { const r = wide / 2, top = Array.from({ length: 9 }, (_, i) => [x + r + r * Math.cos(i * Math.PI / 8), head - r + r * Math.sin(i * Math.PI / 8)]), ring = [[x, foot], [x + wide, foot], ...top]; return ring.slice(2).flatMap((c, i) => [ring[0], ring[i + 1], c]).flatMap(([a, b]) => [a, b, 0]); };
+  const [church, shop] = roomLightsOf([{ xyz: new Float32Array(round(0, 2, 1, 5)), index: null }, { xyz: new Float32Array(pane(20, 1, 3, 3)), index: null }]); assert.equal(church[1] >> 6, KIND.hall); assert.ok((church[1] & 63) < 32); assert.equal(shop[1] >> 6, KIND.shop);
+  const night = church[0] / 255; assert.ok(night < litShare(20) && night > litShare(2), 'lit in the evening and dark after midnight');
+});
