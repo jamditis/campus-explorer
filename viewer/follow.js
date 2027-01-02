@@ -39,7 +39,8 @@ export function createFollow(app) {
   const track = createTrack();
   let course = createCourseCheck(), correction = 0; // #271: degrees taken off the compass, eased toward course.target
   const here = () => app.away ?? 'campus'; // `shown`: the place in which the view was at the visitor's own position, until it moves on there
-  let active = false, starting = false, shown = null, gen = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
+  let active = false, starting = false, shown = null, gen = 0, trip = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
+  // `trip`: the offered trip that is under way, until the visitor presses a button here. A stop does not end it: each trip begins with one (bloomfield.js)
   let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0, altitude = null, altAccuracy = null;
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
@@ -89,10 +90,10 @@ export function createFollow(app) {
     go.hidden = !at; if (!at) return;
     const text = at.to === 'campus' ? 'Go to the campus' : 'Go to Bloomfield'; if (go.textContent !== text) go.textContent = text;
     go.onclick = async () => {
-      stop();
-      const { to, x, z } = at, my = gen, stand = async () => { await app.setMode('walk', { at: { x, y: null, z }, put: () => putDown(x, z, () => my === gen) }); shown = to; }; // the view is at the visitor's position before the first fix there
+      const { to, x, z } = at, my = ++trip; stop();
+      const stand = async () => { await app.setMode('walk', { at: { x, y: null, z }, put: () => putDown(x, z, () => my === trip) }); shown = to; }; // the view is at the visitor's position before the first fix there
       try { await (to === 'campus' ? app.toMontclair(undefined, stand, { x, z }) : app.toBloomfield({ at: { x, z }, stand })); }
-      finally { if (my === gen && app.state.mode === 'walk') await start(); } // there, or here again after a trip that was called off or failed
+      finally { if (my === trip && app.state.mode === 'walk') await start(); } // there, or here again after a trip that was called off or failed
     };
   }
 
@@ -195,7 +196,7 @@ export function createFollow(app) {
     say(''); offer(null); app.invalidate();
   }
 
-  button.onclick = () => (active || starting ? stop() : start());
+  button.onclick = () => { trip++; return active || starting ? stop() : start(); };
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
   app.on('fly', () => { if (!active && shown === here()) shown = null; });

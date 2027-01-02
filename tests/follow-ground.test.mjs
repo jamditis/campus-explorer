@@ -21,7 +21,7 @@ const TOWN = { bounds: [-720, 6480, 560, 7600], graph: graph('paths-bloomfield.j
 async function page(away, x, z, files) {
   const bytes = Object.fromEntries(files.map((f, i) => [`t_${i}_0.glb`, plain(read(`models/${f}`))])), { app, close } = await campus({ files: bytes, tiles: Object.keys(bytes).map(file => ({ file, center: [x, z] })), at: { x, z }, whole: true }); made = []; on = null;
   const set = place => { const p = place ? TOWN : CAMPUS, [x0, z0, x1, z1] = p.bounds; app.away = place; app.bounds = new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 300, z1)); app.route = { graph: p.graph, async loadGraph() {} }; };
-  const go = (to, show) => async () => { set(to); await show(); };
+  const go = (to, show) => async () => { app.follow.stop(); set(to); await show(); }; // viewer/bloomfield.js go and leave stop it first
   Object.assign(app, { state: { mode: 'walk', view: 'first' }, scene: new THREE.Group(), rooms: { volumes: [] }, view: { take() {}, release() {}, define() {} }, toast() {}, home: { x, z }, async setMode(mode, { put }) { app.state.mode = mode; assert.equal(await put(), true); },
     toBloomfield: ({ stand }) => go('bloomfield', stand)(), toMontclair: (_, stand) => go(null, stand)() });
   set(away); app.player = createPlayer(app); app.landing = createLanding(app); app.follow = createFollow(app); const offer = made[3]; let t = 0;
