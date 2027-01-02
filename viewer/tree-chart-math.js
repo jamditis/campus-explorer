@@ -4,8 +4,8 @@
 
 /** Numbers along a side of the chart: of a computer, and of the light profile. */
 export const CHART = { full: 1024, lite: 512 };
-/** Leaves fall wider than the crown: times its radius. UNVERIFIED, by eye. */
-const FALL = 1.45;
+/** The wind carries leaves past the crown: times its radius, and metres; and how thick they lie by the trunk of a tree that stands alone. UNVERIFIED, by eye. */
+const FALL = 1.45, DRIFT = 9, LONE = 0.42;
 /** Metres round a drawn tree in which every tree is drawn, and over which that ends. The cells of the canopy map are 60 m wide. */
 const KNOWN = 70, FADE = 50, CELL = 20, ROUND = 500;
 
@@ -21,9 +21,9 @@ export function treeChart(trees, beside = null, size = CHART.full) {
   x0 -= pad; z0 -= pad; const w = Math.max(x1 - x0, z1 - z0) + pad, step = w / size, lay = new Float32Array(size * size), cells = Math.ceil(w / CELL) + 1, near = new Uint8Array(cells * cells), rim = beside ? KNOWN + FADE + CELL : 0;
   for (const [x, z, r] of beside ? [...trees, ...beside] : trees) {
     if (x < x0 + rim || z < z0 + rim || x > x0 + w - rim || z > z0 + w - rim) continue; // the chart ends before its picture does
-    const reach = Math.max(r * FALL, 1.2 * step), cx = (x - x0) / step - 0.5, cz = (z - z0) / step - 0.5, k = reach / step;
+    const reach = Math.max(r * FALL + DRIFT, 1.2 * step), high = LONE * Math.min(1, r / 4), cx = (x - x0) / step - 0.5, cz = (z - z0) / step - 0.5, k = reach / step;
     for (let j = Math.max(0, Math.ceil(cz - k)); j <= Math.min(size - 1, cz + k); j++) for (let i = Math.max(0, Math.ceil(cx - k)); i <= Math.min(size - 1, cx + k); i++) {
-      const d = 1 - ((i - cx) ** 2 + (j - cz) ** 2) / (k * k); if (d > 0) lay[j * size + i] += 0.48 * d;
+      const d = 1 - ((i - cx) ** 2 + (j - cz) ** 2) / (k * k); if (d > 0) lay[j * size + i] += high * d;
     }
     near[Math.floor((z - z0) / CELL) * cells + Math.floor((x - x0) / CELL)] = 1;
   }

@@ -10,7 +10,7 @@ test('the floor of a wood is covered, that of a lone tree less than half, and a 
   const c = treeChart([...wood, [300, 60, 5]], null, 512);
   assert.equal(at(c, 60, 60, 0), 255);
   const lone = at(c, 300, 60, 0); assert.ok(lone > 60 && lone < 128, `${lone}`);
-  assert.equal(at(c, 315, 60, 0), 0); assert.equal(at(c, 220, 60, 0), 0);
+  assert.equal(at(c, 320, 60, 0), 0); assert.equal(at(c, 220, 60, 0), 0);
 });
 
 test('round the drawn trees all are known to be drawn; that ends softly and before the chart does', () => {

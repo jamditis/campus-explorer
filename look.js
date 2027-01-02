@@ -1110,7 +1110,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               float px = max(caPx.x, caPx.y);
               leaf = mix(caNoise(mat2(0.8, 0.6, -0.6, 0.8) * vCaPos.xz / 0.43), 0.5, smoothstep(0.15, 0.5, px));
               float drift = 0.55 * (caNoise(mat2(0.6, -0.8, 0.8, 0.6) * vCaPos.xz / 2.3) - 0.5) * (1.0 - smoothstep(0.8, 2.5, px)) + 0.45 * (caNoise(vCaPos.xz / 9.1 + 5.0) - 0.5) + 0.5 * (leaf - 0.5);
-              lie = smoothstep(0.35, 0.95, lie + drift);
+              lie = smoothstep(0.3, 0.85, lie + drift);
             }` : ''}
             lie = max(lie * step(0.001, bare), smoothstep(0.35, 0.8, cover) * caNear);
             if (bare > 0.0 && lie > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * leaf), 0.85 * lie * bare * (1.0 - caWet));`}

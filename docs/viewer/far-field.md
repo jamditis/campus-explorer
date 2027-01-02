@@ -78,7 +78,7 @@ and of the far houses:
   charts the trees that stand, of the campus or of the town that is shown, in one picture of two numbers a spot (1024 to a side, 512 on the lite profile): how closely
   the crowns stand, and how far all trees there are drawn. That ends over 50 m, from 70 m past the last tree on, and there the painted crowns come in. On the full profile the trees of the land round
   the campus count too, on lite they do not: it draws a share of them. `trees.js` asks for a new chart when other trees stand.
-  **Leaves on the ground** lie under those trees, 1.45 times as wide as their crowns (UNVERIFIED). Under a closed wood they cover the floor, round a tree that stands alone
+  **Leaves on the ground** lie under those trees and as far as the wind takes them, 9 m past 1.45 times the crown (UNVERIFIED). Under a closed wood they cover the floor, round a tree that stands alone
   they are thin. Their edge is broken by noise of 9, 2.3 and 0.4 m, each gone before a pixel is as wide as it.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
