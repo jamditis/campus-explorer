@@ -127,6 +127,10 @@ def raised():
     return station.raised().union(glenridge.raised())
 
 
+def creases():
+    return station.creases()
+
+
 def level(x, y, z):
     return parkway.level(x, y, glenridge.level(x, y, station.level(x, y, z)))
 

@@ -74,6 +74,11 @@ class Shapes(unittest.TestCase):
         self.assertEqual((lost, scraps.is_empty), (0, True))
         self.assertLess((yard | new).distance(walk), 0.01)
 
+    def test_a_tuft_of_lawn_in_a_walk_is_found_and_a_verge_is_not(self):
+        walk, tuft, verge = box(0, 0, 9, 4), box(4, 1, 5, 2), box(0, 4, 9, 5)
+        found = paving.tufts(unary_union([tuft, verge]), walk.difference(tuft))
+        self.assertEqual([round(g.area, 2) for g in found], [1.0])
+
     def test_slits_blots_and_lone_stalls(self):
         self.assertEqual(
             len(paving.slits(box(0, 0, 10, 0.3), box(0, -2, 10, 0) | box(0, 0.3, 10, 2))), 1

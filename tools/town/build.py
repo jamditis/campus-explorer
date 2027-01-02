@@ -29,6 +29,7 @@ import driveways
 import facade
 import fronts
 import frontwalks
+import gaps
 import grades
 import houses
 import letters
@@ -260,6 +261,7 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
         p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB,
                           p.gates)  # fmt: skip
     creases = [*p.dip.lines()] if p.dip else []
+    creases += p.own.creases() if hasattr(p.own, "creases") else []
     if "kerb" in getattr(p.own, "GROUND", {}):  # a place that knows its stone has the top too
         stone = lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower)
         stone = areas(stone.intersection(box(p.x0, p.y0, p.x1, p.y1)))  # none across a street's end
@@ -887,6 +889,15 @@ def main(folder, out, window=None):
     print(f"boards that nobody read: {len(letters.drawn)}, {known} with the map's trade")
     for at, area in skyholes.town(m, p.window.bounds):
         print(f"no surface under the sky: {area} m2 round {at[0]}, {at[1]}")
+    new = []
+    if not window:
+        cut = unary_union([holes, p.own.raised()])
+        solid = unary_union([Polygon(b["body"][0][0]).buffer(0.2) for b in p.d["buildings"]])
+        seen = gaps.town(m, cut, p.top, solid, p.window.bounds)
+        new = gaps.unknown(seen, read(folder, "gaps").get("known", ()))
+        print(f"gaps at the foot of what stands on a cut: {len(seen)}, {len(new)} of them new")
+        for x, y, low, high, n in new:
+            print(f"gap: {x}, {y}, {low} to {high} m over the ground, {n} looks")
     for text, x, y in letters.past:
         print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
@@ -936,10 +947,10 @@ def main(folder, out, window=None):
         extras |= {"propList": props.listed(things, where["origin"])} if things else {}
         mesh_math.write_glb(shifted, path, extras, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free, astray, turned, split)
+    finish(free, astray, turned, split, new)
 
 
-def finish(free, astray, turned=(), split=()):
+def finish(free, astray, turned=(), split=(), gap=()):
     """A town with parts that hang in the air or with a pole in the roadway is not done."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
@@ -949,6 +960,8 @@ def finish(free, astray, turned=(), split=()):
         sys.exit(f"{len(turned)} closed bodies are inside out (outward.py)")
     if split:
         sys.exit(f"{len(split)} cracks between the town and the land round it (seam.py)")
+    if gap:
+        sys.exit(f"{len(gap)} gaps at the foot of buildings that gaps.json does not have (gaps.py)")
 
 
 def squared(trees, i, j, cell, origin):

@@ -8,11 +8,12 @@ import math
 
 import garden
 import looks
+import numpy as np
 import stationbridge
 import strips
 from frame import Frame
 from openings import Face
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 # s runs south along the tracks, v to the street
@@ -99,11 +100,53 @@ def raised():
     return unary_union([out, *stationbridge.raised()])
 
 
+# the bank at both ends of the terrace, from the scan of 2023: s, the height beside the platform,
+# how far from it the path's level begins, that level, where it ends, the foot at the street's walk
+# (the place of the foot is the plan's walk) and its height
+BANK = [(-82, 39.3, 5.0, 37.4, 9.5, 10.8, 37.3), (-68, 39.6, 4.0, 38.68, 9.2, 10.9, 37.55),
+        (-60, 39.95, 3.5, 39.42, 8.2, 10.9, 37.66), (-52, 40.6, 3.0, 40.2, 7.8, 11.0, 37.75),
+        (-45, 40.87, 1.7, 40.82, 7.5, 11.0, 37.85), (-40, 41.28, 1.7, 41.27, 6.2, 11.0, 37.88),
+        (-35, 41.7, 1.7, 41.68, 5.8, 11.1, 37.9), (-31, 41.95, 1.7, 41.92, 5.5, 11.1, 37.95),
+        (-24, DECK, 1.7, DECK, 5.3, 11.2, 38.0), (29, DECK, 1.7, DECK, 5.8, 12.0, 38.0),
+        (33, 41.95, 1.7, 41.89, 6.3, 12.1, 38.0), (36, 41.85, 1.7, 41.64, 7.3, 12.2, 37.93),
+        (40, 41.8, 1.8, 41.37, 7.5, 12.3, 37.9), (45, 41.65, 3.0, 41.06, 8.3, 12.4, 37.83),
+        (50, 41.55, 3.7, 40.69, 8.8, 12.5, 37.78), (56, 41.4, 4.0, 40.24, 9.3, 12.6, 37.72),
+        (62, 41.3, 4.8, 39.76, 10.0, 12.7, 37.66), (70, 41.1, 5.5, 39.13, 11.0, 12.8, 37.55),
+        (80, 41.0, 6.8, 38.35, 12.0, 12.9, 37.4), (100, 40.8, 7.7, 37.3, 12.0, 12.8, 37.1)]
+
+
+def bank(s, v):
+    """The height of that bank at a place beside the eastern platform."""
+    side, a, path, b, foot, low = (np.interp(s, [q[0] for q in BANK], c)
+                                   for c in list(zip(*BANK, strict=True))[1:])  # fmt: skip
+    return float(np.interp(v, (1.6, max(a, 1.65), b, foot), (side, path, path, low)))
+
+
+def creases():
+    """Lines on which the ground has points, so that it has the bank's form."""
+    f = Frame(None, ORIGIN, TURN)
+    rows = [q for q in BANK if not BASE[0] < q[0] < BASE[1]]
+    out = [[(q[0], -3.0), (q[0], q[5])] for q in rows]
+    for way in (-1, 1):  # on past the terrace's edge, so that they meet it
+        part = [q for q in rows if q[0] * way > 0]
+        for k in (2, 4):
+            line = [(q[0], q[k]) for q in part]
+            s, v = line[-1 if way < 0 else 0]
+            out.append([*line, (s + 1, v)] if way < 0 else [(s - 1, v), *line])
+    return [LineString([f.xy(*q) for q in line]) for line in out]
+
+
 def level(x, y, z):
-    """The ground before the retaining walls, which the plan's coarse net smooths away."""
+    """The ground before the retaining walls and the bank at both their ends, which the plan's
+    coarse net smooths away."""
     s, v = Frame(None, ORIGIN, TURN).back(x, y)
+    a, b = BASE[:2]
+    if BANK[0][0] < s < BANK[-1][0] and -4 < v < 13 and not a + 1 < s < b - 1:
+        if v < np.interp(s, [q[0] for q in BANK], [q[5] for q in BANK]):
+            t = min(1.0, (s - BANK[0][0]) / 6, (BANK[-1][0] - s) / 6)
+            z += (bank(s, v) - z) * t
     if -40 < s < 45 and 9.9 < v < 26:
-        return min(z, STREET + 0.45 * max(0.0, BASE[0] - 1 - s, s - BASE[1] - 1))
+        return min(z, STREET + 1.2 * max(0.0, a - 0.3 - s, s - b - 0.3))
     if -4 < s < 32 and -45 < v < -22.9:
         return min(z, 38.6 + 0.45 * max(0.0, -s, s - 26))
     return z
@@ -184,13 +227,6 @@ def base(f):
     s0, s1, v0, v1 = BASE
     top = DECK + 1.0
     f.sheet(WORN, box(s0, v0, s1, v1 - 0.3), lambda s, v: DECK)
-    for k in range(26):  # moss and weeds in the cracks
-        s, v = s0 + 1 + (k * 7.3) % (s1 - s0 - 2), 7.4 + 1.9 * abs(math.sin(k * 2.1))
-        if not -7.6 < s < 10.6 or v > 10.2:
-            wide = 0.12 + 0.1 * abs(math.sin(k * 1.3))
-            long = 0.5 + abs(math.sin(k * 3.1))
-            f.face(garden.BODY, (s, v, DECK + 0.02), (s + long, v + 0.2, DECK + 0.02),
-                   (s + long, v + 0.2 + wide, DECK + 0.02), (s, v + wide, DECK + 0.02))  # fmt: skip
     for a, b in (((s1, v1), (s0, v1)), ((s0, v1), (s0, v1 - 5)), ((s1, v1 - 5), (s1, v1))):
         w = f.wall(a, b, MATS)
         w.flat(0, w.len, STREET - 0.6, top, "wall")

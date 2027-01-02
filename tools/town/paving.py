@@ -323,6 +323,17 @@ def blots(lawn, asphalt):
     return out
 
 
+def tufts(lawn, pave, least=1.5):
+    """Lawns of less than `least` m2 that lie in a walk: what the mending has left of a drive."""
+    out, pave = [], near(pave)
+    for g in polygons(lawn):
+        if g.area < least:
+            at = g.exterior.intersection(pave(g).buffer(0.05)).length
+            if at > 0.6 * g.exterior.length:
+                out.append(g)
+    return out
+
+
 def straight(yard, lawn):
     """(drives, lawn) with straight edges between them; walls, walks and streets keep theirs."""
     spots = jags(yard, lawn)
@@ -618,7 +629,9 @@ def mend(p, d, walls=(), gates=(), civic=()):
     spots = [g for g in blots(d["lawn"], asphalt) if no_island(g)]
     thin = slits(d["lawn"], unary_union([asphalt, d["pave"]]))
     say.append(f"blots of lawn in asphalt: {len(spots)}, slits between pavings: {len(thin)}")
-    share_out(d, [("lawn", g) for g in [*spots, *thin]])
+    tuft = tufts(d["lawn"], d["pave"])
+    say.append(f"tufts of lawn in walks: {len(tuft)}")
+    share_out(d, [("lawn", g) for g in [*spots, *thin, *tuft]])
     alone = unary_union(lone(d["stall"]))
     d["stall"] = whole(d["stall"].difference(alone))
     d["lot"] = whole(d["lot"] | alone)

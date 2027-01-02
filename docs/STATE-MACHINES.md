@@ -710,7 +710,7 @@ stateDiagram-v2
   drawing --> stopped: a rule or a module places a prop that the kit does not have (KeyError from Props.put), no file written
   drawing --> dressing: ground, buildings and the modules by hand are drawn
   dressing --> checking: plain walls and bare flat roofs have their usual parts, the props are laid, small draws are put together
-  checking --> writing: each part that hangs in the air, prop or tree in the roadway, closed body inside out and crack at the town's edge is printed
+  checking --> writing: each part that hangs in the air, prop or tree in the roadway, closed body inside out, crack at the town's edge and gap at the foot of a building that gaps.json does not list is printed
   writing --> done: one square (square.py), whatever the check found
   writing --> done: the whole town, and the check found nothing
   writing --> failed: the whole town, and the check found something; all files are written, the exit code is 1
