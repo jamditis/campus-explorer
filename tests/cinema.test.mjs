@@ -7,7 +7,7 @@ import {
   ease, glide, subjects, moveFor, walksFor, insideFor, poseAt, pathOf, spotsOf, viewsOf, idleBlock, restoreOf,
   resample, smooth, frameWalk, lightInstant, railFor,
 } from '../viewer/cinema-math.js';
-import { SHOTS } from '../viewer/film-shots.js';
+import { SHOTS, MONTCLAIR } from '../viewer/film-shots.js';
 import { shotPose } from '../viewer/shot-math.js';
 import { parsePaths, STREET, STEPS } from '../viewer/route-math.js';
 import { parseRooms } from '../viewer/rooms-math.js';
@@ -52,13 +52,13 @@ test('glide: eased, with some speed left at each end for the cross-fade', () => 
 });
 
 test('the train of the film: the through train from New York nearest to 45 minutes before sunset, shot by shot', () => {
-  const rail = railFor(RUNS, clock(18, 54)); // September 22
+  const rail = railFor(RUNS, clock(18, 54), MONTCLAIR.rail); // September 22
   assert.equal(clockText(rail.at / 60), '5:48 PM', 'not the 6:30: with the sun 5 degrees high the level ground gets hardly any of it');
-  assert.equal(clockText(railFor(RUNS, clock(16, 50)).at / 60), '4:18 PM'); // January 12
-  assert.equal(clockText(railFor(RUNS, clock(20, 32)).at / 60), '8:09 PM'); // June 21
-  const late = railFor(RUNS, clock(16, 29)); // December 7: the 4:18 comes 11 minutes before sunset
+  assert.equal(clockText(railFor(RUNS, clock(16, 50), MONTCLAIR.rail).at / 60), '4:18 PM'); // January 12
+  assert.equal(clockText(railFor(RUNS, clock(20, 32), MONTCLAIR.rail).at / 60), '8:09 PM'); // June 21
+  const late = railFor(RUNS, clock(16, 29), MONTCLAIR.rail); // December 7: the 4:18 comes 11 minutes before sunset
   assert.deepEqual([clockText(late.at / 60), late.light], ['4:18 PM', ['set', -14.2]], 'its light no later than shadows allow');
-  assert.equal(railFor([], clock(18, 54)), null); assert.equal(railFor(null, clock(18, 54)), null);
+  assert.equal(railFor([], clock(18, 54), MONTCLAIR.rail), null); assert.equal(railFor(null, clock(18, 54), MONTCLAIR.rail), null);
   const on = t => trainsOn(RUNS, t).find(q => q.dir === 'west' && q.run.stops.some(s => s.name === 'msu' && s.from === rail.at));
   for (const id of ['line', 'approach']) for (const k of [0.1, 0.5, 0.9]) assert.ok(on(rail.at + SHOTS[id].train + k * SHOTS[id].seconds)?.speed > 2, `${id}: it runs`);
   for (const k of [1, SHOTS.platform.still]) {
