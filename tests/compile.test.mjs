@@ -114,8 +114,12 @@ test('shaders are built side by side, a few at a time: the next are asked for wh
   const rest = { pause: async () => {}, now: () => 0, most: 2, flight: 4 };
   let done = false; const job = compileGently(renderer, root, {}, { traverseVisible() {} }, rest).then(() => { done = true; });
   await turn(); assert.deepEqual(asked, ['a', 'b', 'c', 'd'], 'the fifth waits for one of the four');
-  ready.add('b'); await turn(); assert.deepEqual(asked, names); for (const n of ['a', 'c', 'd', 'e']) ready.add(n); await turn(); assert.equal(done, false, 'f is not built yet');
+  ready.add('b'); await turn(); assert.deepEqual(asked, ['a', 'b', 'c', 'd', 'e'], 'one place, one more'); for (const n of ['a', 'c', 'd', 'e']) ready.add(n); await turn(); assert.deepEqual(asked, names); assert.equal(done, false, 'f is not built yet');
   ready.add('f'); await job;
   const flying = new Set(); ready.clear(); await compileGently(renderer, root, {}, { traverseVisible() {} }, { ...rest, flight: 9, flying }); assert.equal(flying.size, 6, 'the caller waits for them');
   for (const n of names) ready.add(n); await Promise.all(flying); assert.equal(flying.size, 0);
+  // roots that share the list, one new kind each: together they keep to the limit
+  ready.clear(); programs.length = asked.length = 0; const one = name => compileGently(renderer, { traverse: f => f({ material: { type: 'MeshStandardMaterial', name } }) }, {}, { traverseVisible() {} }, { ...rest, flight: 2, flying });
+  await one('a'); await one('b'); const third = one('c'); await turn(); assert.deepEqual(asked, ['a', 'b']); assert.equal(flying.size, 2);
+  ready.add('a'); await third; assert.deepEqual(asked, ['a', 'b', 'c']); ready.add('b').add('c'); await Promise.all(flying);
 });

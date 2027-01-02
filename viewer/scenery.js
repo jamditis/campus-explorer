@@ -206,8 +206,8 @@ export function createScenery(app) {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });
   // the blades' shader, once for each quality, before a visitor comes down to a lawn: no picture from above asks for it
-  const warmGrass = () => { if (app.state.ready && app.world.profile !== 'lite' && app.look.quality !== 'low') app.look.warm([grass]); };
-  app.on('scene:ready', warmGrass);
+  let campus = false; const warmGrass = () => { if (campus && app.world.profile !== 'lite' && app.look.quality !== 'low') app.look.warm([grass]); };
+  app.on('scene:ready', () => { campus = true; warmGrass(); }); // app.js sets state.ready after this
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; warmGrass(); });
   app.on('profile', ({ profile }) => { trees.setLite(profile === 'lite'); warmGrass(); }); // Load full campus: lite to full
   /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/away.js) has none of them. */

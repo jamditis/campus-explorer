@@ -58,14 +58,14 @@ export async function compileGently(renderer, root, camera, target, { into, know
   };
   const walk = target?.traverseVisible, lit = () => { const list = []; target?.traverseVisible(o => { if (o.isLight) list.push(o); }); return list; };
   const under = flying ?? new Set(), ask = meshes => { const job = compile(meshes).then(() => under.delete(job)); under.add(job); };
+  const room = async () => { if (under.size < flight) return; while (under.size >= flight) await Promise.race(under); lights = lit(); };
   let had = count(), began = now(), slice = sliceFor(0), lights = lit();
   for (const [kind, meshes] of fresh) {
-    ask(meshes); known.add(kind);
+    await room(); ask(meshes); known.add(kind);
     if (count() - had < most + Math.floor(slice / 20) && now() - began < slice) continue;
-    while (under.size >= flight) await Promise.race(under);
     const from = now(); await pause(); had = count(); began = now(); slice = sliceFor(began - from); lights = lit();
   }
-  if (old.length) ask(old);
+  if (old.length) { await room(); ask(old); }
   if (!flying) await Promise.all(under);
 }
 /** What renderer.compile reads of an object: the meshes stay where they are. */

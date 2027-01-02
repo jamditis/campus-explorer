@@ -59,7 +59,8 @@ test('in flight the shadows stand on the ground under the eye, evened out over r
 });
 
 test('the shader of the grass blades is built when the campus is in and for each new quality, and not where no blade is drawn', () => {
-  const p = page(); p.app.emit('scene:ready'); assert.deepEqual(p.n.warmed, ['grass_tufts']);
+  const p = page(); p.app.state.ready = false; p.app.emit('quality', { name: 'medium' }); assert.deepEqual(p.n.warmed, [], 'the lights are not known yet');
+  p.app.emit('scene:ready'); assert.deepEqual(p.n.warmed, ['grass_tufts'], 'app.js sets `ready` only after this listener'); p.app.state.ready = true;
   p.app.emit('quality', { name: 'high' }); assert.equal(p.n.warmed.length, 2);
   p.app.look.quality = 'low'; p.app.emit('quality', { name: 'low' }); p.app.look.quality = 'medium'; p.world.profile = 'lite'; p.app.emit('scene:ready'); assert.equal(p.n.warmed.length, 2);
 });
