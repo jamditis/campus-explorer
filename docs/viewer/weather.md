@@ -66,6 +66,7 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   twice a second, and only while something falls or lies.
 - **Fog** is a layer 45 m deep over the lower campus, not a distance: from the air the roofs and Manhattan's towers stand
   out of it, and the sky over an eye above it stays open (`low` in `STATES`). After rain a thinner one lies in the valley.
+  The heights are set for the campus plaza; in another place the layer moves by the height of its ground (`app.place`).
 - **What falls** (`viewer/precip.js`, loaded with the first rain or snow): instanced draws. Rain and snow have two boxes round
   the eye each: a small one with drops you can follow, and behind it a wide one that makes the curtain; splashes have a third.
   The shader keeps each drop at its place in the world while the box moves with the eye. In a lens longer than the usual

@@ -140,7 +140,7 @@ export function createLanding(app) {
     let look = null; const wanted = pressed ? null : here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });
-    if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
+    if (wanted?.kind === 'building' && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
     if (y === null && !wanted && volumes().some(v => inRing(v.ring, x, z))) return there; // a stair or lift core of a building with rooms: its top (standY)
     if (!roof && floor !== null && floor <= below && wanted?.kind !== 'building' && !(yield* shutInSteps(x, floor, z, solid))) return there; // a lot, a field, a green, a deck, the open ground: in it
     const way = yield* front(x, z, { below, want: wanted?.foot ? NEAR_M : undefined }); if (look && !way?.shows) return look; // neither shows its front: then the walk of its own street

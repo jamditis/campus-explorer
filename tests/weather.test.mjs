@@ -182,3 +182,9 @@ test('gusts swell to what the report names and fall off no further than a third 
   for (let t = 0; t < 600; t += 0.05) { const { speed, turn } = W.windAt(t, 4, 10); lo = Math.min(lo, speed); hi = Math.max(hi, speed); sum += speed; n++; assert.ok(Math.abs(speed - was) < 0.25, 'a gust comes on, it does not jump'); was = speed; assert.ok(Math.abs(turn) <= 11); }
   assert.ok(lo > 2.6 && hi > 8.5 && hi <= 10, `${lo} to ${hi}`); assert.ok(sum / n > 3.6 && sum / n < 5.5, `${sum / n}`); assert.equal(W.windAt(5, 0, 0).speed, 0);
 });
+
+test('fog and mist lie by the ground of the place that is shown', () => {
+  const town = 42, up = 1.65, far = 200, seen = ground => W.layerDepth(ground + up, ground + up, far, W.layerOf(W.STATES.rain, 1, ground));
+  assert.ok(Math.abs(seen(town) - seen(W.CAMPUS_GROUND)) < 1e-9);
+  assert.deepEqual(W.layerOf(W.STATES.fog, 0, town).y, W.FOG_Y - (W.CAMPUS_GROUND - town));
+});

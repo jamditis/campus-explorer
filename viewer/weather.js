@@ -102,7 +102,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     const el = app.sun?.elevation ?? 40, warm = (1 - smooth(1, 14, el)) * s.sun; // a low sun lights the leaving clouds
     const far = held === null ? run.cloud : run.way.map(v => v * held * s.drift), flash = strikes && s.bolts > 0.5 && !calm.matches ? strikes.at(held ?? since) : null;
     Object.assign(live, {
-      cover: coverOf(s, leaving(), eye.y), front, wet: g.wet, white: g.white, bare, layer: layerOf(s, g.air), bow: bowOf(s, g.air, el),
+      cover: coverOf(s, leaving(), eye.y), front, wet: g.wet, white: g.white, bare, layer: layerOf(s, g.air, app.place?.ground), bow: bowOf(s, g.air, el),
       tint: [1 + 0.7 * warm, 1 + 0.2 * warm, 1 - 0.05 * warm], zen: [sheet.zr, sheet.zg, sheet.zb], hor: [sheet.hr, sheet.hg, sheet.hb], tex: sheet.tex,
       drift: [...far], flash: flash?.light ?? 0, bolt: flash?.strike ?? null,
     });
@@ -172,6 +172,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
   app.on('drawn', () => { drawn++; if (frameAt - drawnAt > 1000 / SLOW_FPS) late++; drawnAt = frameAt; });
   for (const e of ['tile', 'level', 'tile:gone', 'scene:complete']) app.on(e, () => app.look.mapChanged()); // after it joined the scene
   app.on('quality', () => { tooSlow = false; fallAt = 0; });
+  app.on('away', () => { push(true); app.invalidate(); }); // the fog lies by the ground of the place that is shown
   calm.addEventListener?.('change', () => { push(true); app.invalidate(); }); // the falling goes, or comes back, at once
   app.on('sun', () => { if (name !== 'clear' || g.wet || g.white || g.air) push(false); });
 

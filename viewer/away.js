@@ -29,6 +29,7 @@ export function createAway(app, { trees, props }) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
     app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares });
+    app.place = { id, ground: arrival.y }; // what a module needs to know of the place that is shown; null: the campus
     app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
@@ -62,7 +63,7 @@ export function createAway(app, { trees, props }) {
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    app.scene.remove(ground); roots = []; bare = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
+    app.scene.remove(ground); roots = []; bare = []; app.away = app.place = null; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
       name(saved.places, saved.rooms); saved = null;
