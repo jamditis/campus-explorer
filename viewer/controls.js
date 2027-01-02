@@ -14,7 +14,7 @@
  */
 export const CONTROLS = [
   // where am I
-  { id: 'weather', words: 'Weather', part: 'now', state: ['sky', 'open'], opens: 'sky', icon: '<path d="M9 3v1.5M3 9h1.5M4.8 4.8l1 1M13.2 4.8l-1 1M6 11.3a3.4 3.4 0 1 1 6-3.1" class="by-day"/><path d="M10.8 3.2a5 5 0 1 0-4.6 8.1" class="by-night"/><path d="M9 19.5a3.3 3.3 0 0 1-.2-6.6 4.7 4.7 0 0 1 9-.5 3.6 3.6 0 0 1 .3 7.1z"/>' },
+  { id: 'weather', words: 'Weather', part: 'now', state: ['sky', 'open'], opens: 'sky', icon: '<path d="M9 3v1.5M3 9h1.5M4.8 4.8l1 1M13.2 4.8l-1 1M6 11.3a3.4 3.4 0 1 1 6-3.1" class="by-day"/><path d="M11.3 6.8A4.5 4.5 0 1 1 6.4 1.9a3.5 3.5 0 0 0 4.9 4.9z" class="by-night"/><path d="M9 19.5a3.3 3.3 0 0 1-.2-6.6 4.7 4.7 0 0 1 9-.5 3.6 3.6 0 0 1 .3 7.1z"/>' },
   // where do I want to go
   { id: 'montclair', words: 'Montclair', part: 'place' },
   { id: 'bloomfield', words: 'Bloomfield', part: 'place' },
