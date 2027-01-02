@@ -172,7 +172,7 @@ node land_levels.mjs "$S"
 rm -rf "$S/levels"; mkdir -p "$S/levels"
 node levels.mjs "$S" --squares > "$S/levels/squares.txt"
 level_tools() {
-  cat level*.mjs mat4.mjs pack.mjs tex.mjs package-lock.json "$R"/viewer/{cat,tone,noise-math,farview-math,lamp-math,window-math,surfaces}.js
+  cat level*.mjs mat4.mjs pack.mjs tex.mjs package-lock.json "$R"/viewer/{cat,tone,noise-math,farview-math,lamp-math,window-math,surfaces,winter-props}.js
   cat "$R"/vendor/{three,three-mesh-bvh}.module.js "$R/tests/three-hook.mjs"
   cat "$S/hide.json" 2>/dev/null || true
 }
