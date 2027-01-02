@@ -28,10 +28,14 @@ export function createFinder(app) {
     const say = hits => hits.map(({ place }) => ({ place, map: mapOf(place) }));
     const { hits, near } = findAny(index, named.filter(fits), asked, { here, limit, mapOf, fits });
     if (near) return { results: say(hits), note: `Number ${near.number} is not on the map. The nearest on ${near.street}:` };
-    if (hits.length) return { results: say(hits), note: '' };
+    const same = h => h.place.name.toLowerCase() === asked.toLowerCase(); // the very name that was typed comes first: "College Hall" is not Susan A. Cole Hall
+    if (hits.length) return { results: say([...hits.filter(same), ...hits.filter(h => !same(h))]), note: '' };
     const close = nearPlaces([...named, ...(index?.shops ?? []), ...streetPlaces(index)].filter(fits), asked, 3);
     const where = only === undefined && index ? 'Not on the map of the campus or of Bloomfield' : `Not on the map of ${here ? 'Bloomfield' : 'the campus'}`;
     return { results: say(close), note: `${where}: “${asked}”.${close.length ? ' Close to it:' : ''}` };
   }
-  return { load, find };
+  /** The buildings of both places by name, for a search with nothing typed yet; those that begin with a number last. */
+  const all = () => [[campus.places, null], [app.away ? app.places : town, TOWN]].flatMap(([list, map]) => list.filter(p => p.kind === 'building').map(place => ({ place, map })))
+    .sort((a, b) => /^\d/.test(a.place.name) - /^\d/.test(b.place.name) || a.place.name.localeCompare(b.place.name));
+  return { load, find, all, get ready() { return !!index; } };
 }
