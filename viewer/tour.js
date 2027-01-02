@@ -79,7 +79,7 @@ export function createTour(app) {
   }
 
   /** The view of a place as the tour shows it, for pictures (tools/viewer-test/shots.mjs `stop`). */
-  const viewOf = async (place, framed = TOURS[app.away ?? 'montclair'].framed) => (framed && (await import('./tour-view.js')).frameStop(app, place)) || guess(place);
+  const viewOf = async (place, framed = TOURS[app.away ?? 'montclair'].framed) => (framed && await (await import('./tour-view.js')).frameStop(app, place)) || guess(place);
 
   /** What the camera looks at while it circles a place seen in this pose, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
   function viewsAt({ position, target }, later) {
