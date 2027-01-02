@@ -54,13 +54,13 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   cloud's laid over them in JavaScript (`mixHorizon`), so nothing is read back from the GPU while the weather moves. Cloud,
   drops and flakes grey the haze (`hazeBlue`): a ridge that is blue on a clear day is grey in rain.
 - **Wet and white ground.** One block at the top of three's `lights_physical_fragment` darkens and glosses what is wet, stands
-  puddles on level paving and lays snow on what faces up. How each surface takes it is in `SURFACE`, by texture category. A roof
+  puddles on level paving and lays snow on what faces up. Wet ground mirrors the sky alone, so a low ray shows less of it than a steep one (`MAPS_TAIL`): houses and trees would stand there, and at full strength a puddle reads as ice on a clear day (UNVERIFIED, by eye). How each surface takes it is in `SURFACE`, by texture category. A roof
   or membrane holds its snow, unless it is of metal (`weatherOf` in `viewer/surfaces.js`, by its name and kind);
   in a lighter version of a square its vertices say so (`WX_ROOFS`). Soft ground
   takes snow whatever its normal says, so the low steps of a lawn drift over, and near the eye the snow lies in low drifts.
 - **Lamps on wet ground.** After dark, wet ground mirrors the 8 lamps (4 on Medium) nearest to a point 30 m ahead of the eye (`mirrorLamps`, `look.js`; `MAPS_TAIL`, `viewer/weather-glsl.js`; `QUALITY.mirrors`), up to
   110 m away, and the 3 nearest traffic lights that look toward the eye. Each makes one highlight, which low rays draw out to a streak, at half of what the lamp's light on the ground would give (UNVERIFIED, by eye).
-  It knows no walls, so a lamp behind a house shows too. The floodlights of the sports fields are left out: they stand in the lamp list at a height made for the map. Dry ground and daylight skip it. Low leaves it out,
+  The shader knows no walls, so `viewer/mirror-sight.js` asks the world first: a lamp is left out when a house stands between it and the spot that mirrors it, or before both as the eye sees them. Poles hide none. Traffic lights are not asked about. The floodlights of the sports fields are left out: they stand in the lamp list at a height made for the map. Dry ground and daylight skip it. Low leaves it out,
   and the shaders of a phone do not have it on any quality (`WET_LAMPS`, `viewer/lamp-glsl.js`). Pavement before a lit shop mirrors its window as a soft patch (`WET_SHOP`, same file).
 - **Leaves.** Between a tenth and half white (`bareOf`) the trees that shed lose their leaves, each leaf by a number
   of its own, the far cards texel by texel. From the first one on, branches grown for that day stand inside the leaves

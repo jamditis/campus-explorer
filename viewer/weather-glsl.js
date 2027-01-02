@@ -153,9 +153,9 @@ export const SUN_SHADE = `${SUN_LINE}
     #endif`;
 export const MAPS_TAIL = `
 #if defined( WX_GROUND ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
-  if ( wxGloss > 0.0 ) { // wet ground mirrors the sky in full; a low ray meets walls and trees before it meets sky
+  if ( wxGloss > 0.0 ) { // wet ground mirrors the sky in full; a low ray meets walls, trees and cars before it meets sky, or a puddle after the rain reads as ice
     float wxR = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).y;
-    radiance *= mix( 1.0, wxGround.z * mix( 0.45, 1.0, smoothstep( 0.05, 0.35, wxR ) ), wxGloss );
+    radiance *= mix( 1.0, wxGround.z * mix( 0.25, 1.0, smoothstep( 0.06, 0.7, wxR ) ), wxGloss );
     #if WET_LAMPS > 0
     if ( wetLamps[ 0 ].w > 0.0 ) { // and the lamps, drawn out toward the eye; the film of water is smoother than the stones under it
       // three.js's BRDF_GGX in the world's own axes, with what is the same for all lamps worked out once
