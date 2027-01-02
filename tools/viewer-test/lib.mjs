@@ -1,7 +1,7 @@
 // Shared helpers for the headless viewer checks: a static file server for the checkout and a
 // Chromium launch: on the graphics card of a Linux machine that has one (halo), else in software, so the checks run on a machine with no GPU.
 import { createServer } from 'node:http';
-import { accessSync, constants, createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
+import { accessSync, constants, createReadStream, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +38,12 @@ export async function playwright(path = null) {
   try { return require('playwright'); } catch { return require('playwright-core'); }
 }
 
+/** The version of the Playwright that `playwright()` gives: the two ends of a line to a browser elsewhere must be of one version. */
+function playwrightVersion() {
+  for (const from of [import.meta.url, join(process.env.PLAYWRIGHT_PATH ?? '/opt/node-tools/node_modules', 'x.js')]) for (const name of ['playwright', 'playwright-core']) try { return createRequire(from)(`${name}/package.json`).version; } catch { /* not there */ }
+  return null;
+}
+
 /** The exit code of shots-run.mjs when a page on the GPU lost its WebGL context. */
 export const LOST = 76;
 /** The frame times that still count after such an end: those in `kept`, from before that browser, but for the poses it timed. These leave `done` too, so that the next browser times both builds of them. */
@@ -68,11 +74,21 @@ export const drawsOn = ({ env = process.env, card = renderNode({ env }) } = {}) 
  * `gpu` ({ browser, playwright }: Windows paths, from shots.mjs --gpu): that Chrome or Edge on the machine's GPU
  * through Direct3D 11 instead, or with `angle: 'd3d11on12'` through Direct3D 11 on 12. `gpu` { angle: 'vulkan' } (on Linux with a render node): this
  * Chrome on the machine's GPU through Vulkan.
+ * From halo and the other Linux machines of the fleet the browser comes from Legion or a4000 when one has a free place (far.mjs); the script and its local servers stay here.
+ * `here`: this machine, whatever is free elsewhere, for a script that measures time or needs the browser's files. CAMPUS_HERE=1 says the same for a whole run.
  */
-export async function launch(gpu = drawsOn()) {
+export async function launch(asked, { here = false } = {}) {
+  const held = process.env.SHOTS_SLOT, inRun = Boolean(held && existsSync(held)), gpu = asked === undefined ? drawsOn() : asked;
   const { chromium } = await playwright(gpu?.playwright);
+  if (!here && process.platform === 'linux') {
+    const { farBrowser, mayGo } = await import('./far.mjs').catch(() => ({ mayGo: () => false })), version = playwrightVersion(); // shots.mjs carries only some files of the tool elsewhere
+    if (version && mayGo({ gpu: asked, windows: existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), held: inRun })) {
+      const browser = await farBrowser({ chromium, version, who: (await import('./slot.mjs')).workerOf() });
+      if (browser) { if (inRun) writeFileSync(process.env.SHOTS_RELEASE, ''); return browser; } // the place here goes to the next one
+    }
+  }
   // every browser on a shared Linux machine has a place in its line (slot.mjs): that of the run that starts it, else one of its own
-  const held = process.env.SHOTS_SLOT, placed = process.platform !== 'linux' || process.env.CI || (held && existsSync(held));
+  const placed = process.platform !== 'linux' || process.env.CI || inRun;
   const back = placed ? null : await (await import('./slot.mjs')).slotForBrowser();
   let browser; try { browser = await chromium.launch(optionsFor(gpu)); } catch (e) { back?.(); throw e; }
   if (back) browser.on('disconnected', back);

@@ -1,6 +1,7 @@
 // Screenshots of the viewer from a list of poses, for before/after comparison and visual checks. Every worker uses
 // this one tool; see tools/viewer-test/README.md for the pose file and the options.
 //   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
+//   node tools/viewer-test/shots.mjs --lend PORT --gpu    a browser for a script on another machine (far.mjs), on a desktop: it waits for a place, says where the browser listens and holds it until it is stopped
 //        [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]
 // This process never starts a browser. It takes one of the machine's browser slots (slot.mjs),
 // builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
@@ -21,6 +22,7 @@ const flag = (name, fallback = null) => { const i = args.indexOf(name); return i
 const bool = name => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const fail = (text, code = 2) => { console.error(text); process.exit(code); };
 
+const lend = Number(flag('--lend', '0'));
 const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), afterUrl = flag('--url');
 const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), askedGpu = bool('--gpu'), software = bool('--software'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
@@ -29,6 +31,7 @@ const slow = Number(flag('--slow', '1')), line = flag('--line')?.split(',').map(
 // lock, for the whole run: a before and its after are always drawn by the same one
 let gpu = askedGpu || (!software && (existsSync('/proc/sys/fs/binfmt_misc/WSLInterop') || Boolean(drawsOn())));
 const minutes = Number(flag('--timeout', '60')), stallMin = Number(flag('--stall', '15')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
+if (lend) args.push('-', mkdtempSync('/tmp/campus-lent-'));
 const [posesFile, outArg] = args;
 if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
 if (!(minutes > 0 && stallMin >= 1)) fail('--timeout and --stall take minutes, for example --timeout 30; --stall is 1 or more (a load reports every 10 s)');
@@ -38,9 +41,9 @@ if (!(width > 0 && height > 0 && scale > 0)) fail('--size takes WIDTHxHEIGHT, wi
 if (!(slow >= 1)) fail('--slow takes how many times slower the processor is, for example --slow 4');
 if (line && !(line.length <= 2 && line[0] > 0 && (line[1] ?? 0) >= 0)) fail('--line takes megabits a second and, after a comma, the delay in ms, for example --line 10,50');
 
-let poses = JSON.parse(readFileSync(posesFile, 'utf8'));
+let poses = lend ? [] : JSON.parse(readFileSync(posesFile, 'utf8'));
 if (only) poses = poses.filter(p => only.includes(p.name));
-if (!poses.length) fail(`no poses to shoot in ${posesFile}${only ? ` named ${only.join(', ')}` : ''}`);
+if (!poses.length && !lend) fail(`no poses to shoot in ${posesFile}${only ? ` named ${only.join(', ')}` : ''}`);
 for (const p of poses) {
   const vec = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
   if (!p.name || !/^[\w.-]+$/.test(p.name) || (!p.strip?.film && !p.stop && (!vec(p.camera, 3) || !vec(p.target, 3))) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z] (neither for a film strip or a stop), optional ground [x, z]`);
@@ -139,7 +142,7 @@ function run(cmd, argv, opts = {}) {
 // ---- the machine's browsers (slot.mjs) ----
 const timing = poses.some(p => p.frametime);
 let workDir = null, gpuDir = null;
-function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
+function cleanup() { for (const d of [workDir, gpuDir, lend ? out : null]) if (d) rmSync(d, { recursive: true, force: true }); }
 let giveBack = null, since = 0; // the slot, and when this turn in it began (slot.mjs TURN)
 /** Pictures take one of the machine's slots. A run with a frame time has the machine alone, and starts once nothing else there waits for a processor. */
 async function browserSlot(alone = timing) {
@@ -263,7 +266,7 @@ function asUser() {
 // WSL has no GPU for Chrome, so shots-run.mjs runs under Windows node.exe and drives a Windows Chrome (or Edge) with
 // Direct3D 11. WSL's NAT network lets Windows reach this side's local server, not the other way round, so the
 // messages travel on node.exe's stdin and stdout. Playwright for Windows is kept in %LOCALAPPDATA%\campus-shots\pw.
-const GPU_PLAYWRIGHT = '1.65.1'; // the version of .github/workflows/after.yml
+const GPU_PLAYWRIGHT = /^\d+\.\d+\.\d+$/.test(process.env.SHOTS_PLAYWRIGHT ?? '') ? process.env.SHOTS_PLAYWRIGHT : '1.65.1'; // the version of .github/workflows/after.yml, or the one that a borrowing script has
 const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
 /** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
@@ -307,7 +310,7 @@ async function gpuRunner() {
   }
   const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }).replace(/\r/g, '').trim();
   const local = windowsSession(() => out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%'])), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
-  const home = toWsl(`${local}\\campus-shots`), pw = join(home, 'pw');
+  const home = toWsl(`${local}\\campus-shots`), pw = join(home, GPU_PLAYWRIGHT === '1.65.1' ? 'pw' : `pw-${GPU_PLAYWRIGHT}`);
   mkdirSync(pw, { recursive: true });
   const have = (() => { try { return JSON.parse(readFileSync(join(pw, 'node_modules/playwright-core/package.json'), 'utf8')).version; } catch { return null; } })();
   if (have !== GPU_PLAYWRIGHT) {
@@ -322,7 +325,7 @@ async function gpuRunner() {
   gpuDir = mkdtempSync(join(home, 'run-'));
   for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
   const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, pipe: true, gpu: { browser, playwright: `${toWin(pw)}\\node_modules`, ...(crashes() && { angle: 'd3d11on12' }) } };
-  await tryLaunch(runner);
+  if (!lend) await tryLaunch(runner);
   // Windows' own programs use the card too, and no lock knows them
   if (timing) try { console.log(`the graphics card before the run: ${out('nvidia-smi.exe', ['--query-gpu=utilization.gpu,memory.used', '--format=csv,noheader'])}`); } catch { /* another maker's card */ }
   console.log(`--gpu: ${browser} through Windows node.exe, ANGLE on ${runner.gpu.angle ?? 'd3d11'}`);
@@ -336,15 +339,38 @@ const SOFTWARE = /SwiftShader|Basic Render|llvmpipe|software/i;
 let failed = false;
 const written = new Set(); // pictures in the output folder, from this run or a resumed one
 const renderers = []; // { renderer, page } for every page loaded
+/** --lend: one browser in a place of this desktop, for the script at the other end of the line. */
+async function lendBrowser() {
+  await browserSlot(false); setStep('a browser for another machine');
+  const runner = await gpuRunner(); if (!runner.pipe) throw new Error('--lend needs a Windows machine with WSL');
+  const child = spawn(runner.cmd, runner.argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true }); groups.add(child.pid);
+  createInterface({ input: child.stdout }).on('line', line => { let m; try { m = JSON.parse(line); } catch { console.log(line); return; } if (m.winPid) windowsProcess(m); if (m.lend) console.log(`LEND ${JSON.stringify(m.lend)}`); if (m.problems) console.error(m.problems.join('\n')); });
+  child.stdin.write(`${JSON.stringify({ lend, gpu: runner.gpu })}\n`);
+  return new Promise(done => child.on('close', code => done(code ?? 1)));
+}
+/**
+ * On halo a run that names no card is given to remote.sh, which draws it on the machine with a free place, this one among them. The sites stay here. Returns its exit code.
+ * A signal goes on to it: it ends the run elsewhere before it ends itself.
+ */
+async function wherever(urls) {
+  clearTimeout(hardStop); setStep('drawing on the machine with a free place');
+  const options = ['--quality', quality, '--size', size, '--timeout', String(minutes), '--stall', String(stallMin), ...(only ? ['--only', only.join(',')] : []), ...(slow > 1 ? ['--slow', String(slow)] : []), ...(line ? ['--line', line.join(',')] : []), ...(ui ? ['--ui'] : [])];
+  const child = spawn('bash', [join(ROOT, 'tools/viewer-test/remote.sh'), posesFile, out, ...urls, ...options], { stdio: ['ignore', 'inherit', 'inherit'], detached: true });
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) { process.removeAllListeners(sig); process.on(sig, () => child.kill('SIGTERM')); }
+  return new Promise((done, no) => { child.on('error', no); child.on('close', code => done(code ?? 1)); });
+}
 let browserVersion = null;
 let browsers = 1; // how many this run started, one after another
 const STARTS = 3; // browsers one after another when a page loses its WebGL context
+if (lend) { let code = 1; try { code = await lendBrowser(); } catch (e) { console.error(e.message ?? e); } await killAll(null, code); }
 try {
   // the sites first, without a browser slot: a cold build takes minutes, and another run can shoot in them
   const servers = [];
   const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
-  const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
-  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base))) });
+  const urls = [afterUrl ?? await urlOf(await afterSite())]; if (compare) urls.push(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base)));
+  if (gpu && !askedGpu && !resume && !process.env.CAMPUS_HERE && !process.env.CI && !existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) { const code = await wherever(urls); cleanup(); process.exit(code); }
+  const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(urls[0]) }];
+  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(urls[1]) });
   await lock(out, 'this output folder'); // two runs would write one progress.json
   await browserSlot();
   let runner = null;
