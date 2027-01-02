@@ -103,6 +103,7 @@ def pave(lay):
             continue
         drive = max(met, key=lambda m: m[0])[1]
         keep = {k: v for k, v in drive.items() if k not in ("holes", "evidence")}
+        keep["unverified"] = "the last metres of the drive, drawn to the whole width of the door"
         ring = [point(door, *q) for q in ((-0.5, -BACK), (0.5, -BACK), (0.5, far + LAP),
                                           (-0.5, far + LAP))]  # fmt: skip
         new.append(dict(keep, name=f"{door['name']} sill", ring=ring, holes=[]))
