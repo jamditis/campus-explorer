@@ -228,23 +228,14 @@ html[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
 #load::before{content:"";position:absolute;inset:-24px;background:var(--still) center/cover no-repeat,var(--tiny) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);filter:blur(5px) brightness(.5)}
 html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 #load.lift{opacity:0;visibility:hidden;pointer-events:none}
-/* a visit by day with no shared view: the still as it is; the overlay cross-fades into the live view, which is the same picture */
-html.poster #load{transition:opacity 1s ease,visibility 0s 1s}
-html.poster #load::before{inset:0;filter:none}
-/* the picture that was chosen on the start card stands behind the bar */
-html[data-chosen=walk] #load::before{background-image:url(viewer/place-montclair.webp)}
-html[data-chosen=bloomfield] #load::before{background-image:url(viewer/place-bloomfield.webp)}
-/* the start card over the still, sharp or blurred, and a small progress line at the top. A choice on the card ends this look (viewer/ui.js) */
-html.start #load{place-items:start center}
-html.start :is(.load-mark,.load-title){display:none}
-html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
-html.start #load-text{font-size:12px}
-html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
-html.start #load:not(.failed):has(~#welcome:not([hidden])) .load-body{visibility:hidden} /* nothing loads for the visitor until they choose */
-html.start #welcome{z-index:60;animation-delay:calc(.25s - var(--load-ran,0ms))}
-html.start:has(#welcome:not([hidden])) #menu-call{z-index:60} /* it closes the card from the first paint */
-html.start #load:has(~#welcome:not([hidden])) .load-credit{top:calc(10px + env(safe-area-inset-top));bottom:auto} /* not behind that button */
-@media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
+/* the crest and the name keep their place from the first paint to the train: the bar and the two places (#welcome) take turns in the room under them */
+.load-run,#welcome{grid-column:1;justify-self:stretch}
+.load-run{display:grid;gap:14px;justify-items:center}
+#load:has(#welcome:not([hidden])) .load-run{display:none}
+html.start .load-body{opacity:1;animation:none;align-self:start;margin:max(calc(24px + env(safe-area-inset-top)),calc(44dvh - 250px)) 0 0}
+canvas.ride{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
+canvas.ride.on{opacity:1}
+#load.lift canvas.ride.on{transition:none}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease calc(1s - var(--load-ran,0ms)) forwards}
 /* the crest, the title, the bar and the words come only when loading takes longer than a moment: a quick reload shows the
@@ -258,7 +249,7 @@ html.start #load:has(~#welcome:not([hidden])) .load-credit{top:calc(10px + env(s
    so that they come together. Not after a reload for a new version (`again`): there they are in view already */
 html:not(.again) .load-mark:not(.in){opacity:0}
 .load-body>*{transition:opacity .3s}
-html:not(.start,.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*{opacity:0}
+html:not(.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*{opacity:0}
 .load-mark img{display:block;width:100%;height:100%;border-radius:inherit}
 /* the glow pulses by opacity (compositor only), not by animating the shadow */
 .load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;
@@ -281,13 +272,10 @@ html:not(.start,.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*
   #load.lift .load-body{transform:none}
 }
 
-/* ---- welcome: the start card over the opening view (viewer/ui.js): the two campuses by their pictures, and the search ---- */
-/* opaque, unlike the other panels: the crest's file has a white ground, which would show as a square */
-#welcome{outline:0;background:#fff;position:fixed;z-index:15;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom) + 6px) + 66px);transform:translateX(-50%);display:grid;gap:10px;width:min(440px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow:auto;padding:16px;animation:welcome-in .9s ease-out .25s both}
-.welcome-head{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;margin-bottom:4px}
-.welcome-head img,.welcome-head:has([hidden]) h2{grid-row:1/3}
-#welcome h2{margin:0;font-size:clamp(17px,4.8vw,19px);line-height:1.25;font-weight:650}
-#welcome p{margin:0;min-height:1.4em;line-height:1.4;color:var(--muted);font-size:14px} /* a line kept free: the time and the weather come with the scripts */
+/* ---- welcome: the choice at the start, under the crest and the name of the loading screen (viewer/ui.js): the two places by their pictures, and the search ---- */
+#welcome{outline:0;display:grid;gap:10px;width:min(440px,calc(100vw - 2*var(--gap)));justify-self:center;text-align:left}
+#welcome[hidden]{display:none}
+#welcome p{margin:0;min-height:1.4em;line-height:1.4;color:rgba(244,239,233,.82);font-size:14px;text-align:center} /* a line kept free: the time and the weather come with the scripts */
 .welcome-places{display:flex;flex-wrap:wrap;gap:10px} /* side by side, and one under the other when a name in large text needs more than half */
 .welcome-places button{position:relative;flex:1 1 calc(50% - 5px);min-width:min-content;display:flex;align-items:flex-end;height:156px;padding:0;border:0;border-radius:9px;overflow:hidden;background:#565b60;color:#fff;text-align:left}
 .welcome-places button::before{content:"";position:absolute;inset:0;background:center/cover no-repeat;transition:scale .3s ease}
@@ -297,20 +285,13 @@ html:not(.start,.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*
 .welcome-places button>span{position:relative;flex:1;padding:36px 12px 10px;font-size:17px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 34px,rgba(0,0,0,.74))} /* behind the words dark enough for 4.5:1 over a white picture */
 .welcome-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:9px;font-size:15px;text-align:left}
 .welcome-row svg{flex:none}
-/* a low window (a phone held sideways): the pictures beside the rest, so the card leaves the picture behind it free */
-@media (max-height:560px) and (min-width:560px){
-  #welcome{width:min(680px,calc(100vw - 2*var(--gap)));grid-template:1fr auto auto/1fr 1.15fr;column-gap:14px}
-  #welcome h2{font-size:17px}
-  .welcome-places{grid-row:1/4}.welcome-head,.welcome-row{grid-column:2}.welcome-head{align-content:center}
-  .welcome-places button{height:auto;min-height:144px}
+/* a low window (a phone held sideways) */
+@media (max-height:560px){
+  html.start .load-body{gap:8px;margin-top:max(10px,env(safe-area-inset-top))}.load-mark{width:48px;height:48px}
+  .welcome-places button{height:min(156px,32dvh)}
+  #welcome{grid-template-columns:1fr 1fr;width:min(560px,calc(100vw - 2*var(--gap)))}.welcome-places,#welcome p{grid-column:1/3}
 }
-@keyframes welcome-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){#welcome{animation:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
-/* while the card is up the view is a picture with only the card: the header, panel, map and
-   labels come with the first move (the labels keep their layout, so their sizes stay measured). The credit stays. */
-body:has(#welcome:not([hidden])) :is(#top,.hud,.touch-buttons){display:none}
-/* hidden, not just faded: no label takes a tab or a tap under the card (visibility keeps their layout measured) */
-body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){canvas.ride{transition:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
 /* ---- info, and the credit at the bottom right, which shows on load and folds away into the menu (viewer/ui.js) ---- */
 #credit{position:fixed;z-index:5;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));margin:0;font-size:11px;color:#2c2f33;background:rgba(255,255,255,.78);padding:2px 7px;border-radius:6px;white-space:nowrap}
 #credit a{color:inherit}
