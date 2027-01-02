@@ -170,7 +170,7 @@ export function createFollow(app) {
     active = true; placed = false; aim = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Stop following';
-    say('Finding you…');
+    say('Finding you…'); app.route.loadGraph(); // the walks, for the first fix (place)
     sensors?.start();
     addEventListener(orientEvent, onOrient);
     watch = navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
