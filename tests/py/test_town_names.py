@@ -35,6 +35,9 @@ class Names(unittest.TestCase):
         self.assertEqual((got[0]["x"], got[0]["z"]), (5.0, 7033.0))
         self.assertEqual((got[0]["floor"], got[2]["floor"]), (40.0, 41.5))
         self.assertAlmostEqual(got[2]["r"], 8.0, delta=0.1)
+        library = {"id": "5", "name": "Library", "use": "college", "low": 41.5, "body": [ring]}
+        (got,) = kit.places([library], [], (0.0, -7040.0))
+        self.assertEqual((got["name"], got["use"]), ("College library", "library"))
         church = {"id": "1071175226", "name": "A Church", "use": "yes", "low": 42.0, "body": [ring]}
         (got,) = kit.places([church], [], (0.0, -7040.0))
         self.assertEqual(got["foot"], {"x": 84.3, "z": 6813.5})

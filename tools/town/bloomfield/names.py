@@ -21,12 +21,13 @@ NAMED = {  # buildings whose name stands on the map's point or grounds, not on t
 MIDDLE = {  # where the outline on the map takes in more than the building of that name
     "1202455691": (156.0, -550.0),  # the police headquarters too
 }
-# What a place is, for the viewer's table of kinds (viewer/labels-math.js): a word in its name, else
-# the map's own, but for church and school: on the map a parish hall and an office are that too.
+# What a place is, for the viewer's table of kinds (viewer/labels-math.js): a word in its name,
+# written large or small, else the map's own, but for church and school: on the map a parish hall
+# and an office are that too.
 USE = {"college": "college", "library": "library", "fire_station": "firehouse",
        "government": "townhall"}  # fmt: skip
-USES = (("Church", "church"), ("School", "school"), ("Library", "library"), ("College", "college"),
-        ("Municipal Building", "townhall"))  # fmt: skip
+USES = (("church", "church"), ("school", "school"), ("library", "library"), ("college", "college"),
+        ("municipal building", "townhall"))  # fmt: skip
 # The point of the street or walk before the main front, in the plan's frame, after the module that
 # draws the front.
 FOOT = {
@@ -77,7 +78,7 @@ def places(buildings, stations, move, crossings=(), parks=()):
         known = b["id"] in NAMED or b.get("use") in CIVIC
         if not name or not (known or WORDS.search(name)):
             continue
-        use = next((u for w, u in USES if w in name), None) or USE.get(b.get("use"))
+        use = next((u for w, u in USES if w in name.lower()), None) or USE.get(b.get("use"))
         size, x, y = area_and_middle([tuple(q) for q in b["body"][0][0]])
         x, y = MIDDLE.get(b["id"], (x, y))
         out.append({"name": name, "kind": "building", "x": round(x + move[0], 1),
