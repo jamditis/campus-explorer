@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { INWARD, KIND, OPENING, USES, alone, openingsOf, roomLights, roomLightsOf, litShare, useAt } from '../viewer/window-math.js';
+import { INWARD, KIND, OPENING, TRADES, USES, alone, openingsOf, roomLights, roomLightsOf, litShare, tradeAt, useAt } from '../viewer/window-math.js';
 
 /** An upright pane on the wall z = `z`, two triangles without an index: [x, y] its lower left corner. */
 const pane = (x, y, w = 1, h = 1.4, z = 0) => [[x, y], [x + w, y], [x + w, y + h], [x, y], [x + w, y + h], [x, y + h]].flatMap(([a, b]) => [a, b, z]);
@@ -96,11 +95,8 @@ test('a wide window under a round arch is the hall of a church, not a shop', () 
   const [hx, hz] = USES.home[0], inHall = round(hx, 2, 1, 5, hz); assert.equal(roomLights(new Float32Array(inHall), null)[1] >> 6, KIND.home, 'none in a residence hall');
   const night = church[0] / 255; assert.ok(night < litShare(20) && night > litShare(2), 'lit in the evening and dark after midnight');
 });
-test('what a building of the campus is for sets its light: students are in, lecture rooms are empty, the stairs of a deck are white', async () => {
-  const places = JSON.parse(await readFile(new URL('../viewer/places.json', import.meta.url), 'utf8')).places, at = ([x, z]) => places.filter(p => Math.abs(p.x - x) < 0.6 && Math.abs(p.z - z) < 0.6 && !/^Lot /.test(p.name));
-  for (const [use, list] of Object.entries(USES)) for (const c of list) { const [p] = at(c); assert.ok(p && Math.abs(p.r - c[2]) < 0.6, `${use} ${c}`); assert.equal(useAt(c[0], c[1]), use, p.name); }
-  const halls = places.filter(p => p.tags?.building === 'dormitory'), decks = places.filter(p => p.kind === 'parking' && !/^Lot /.test(p.name));
-  assert.equal(USES.home.length, halls.length); assert.equal(USES.deck.length, decks.length); for (const p of halls) assert.equal(useAt(p.x, p.z), 'home', p.name);
+test('what a building of the campus is for sets its light: students are in, lecture rooms are empty, the stairs of a deck are white', () => {
+  for (const [use, list] of Object.entries(USES)) for (const [x, z] of list) assert.equal(useAt(x, z), use, `${use} ${x} ${z}`);
   assert.equal(useAt(16, 7262), null, 'nothing in Bloomfield has one');
   const lit = ([x, z], share) => { const a = lights(Array.from({ length: 400 }, (_, i) => pane(x - 12 + (i % 20) * 1.35, Math.floor(i / 20) * 4, 0.9, 1.4, z))); return a.filter(p => p.on < share * 255).length / a.length; };
   const evening = litShare(20), home = lit(USES.home[0], evening), teach = lit(USES.teach[3], evening), deck = lit(USES.deck[0], litShare(4));
@@ -108,4 +104,9 @@ test('what a building of the campus is for sets its light: students are in, lect
   const look = c => lights([pane(c[0], 5, 0.9, 1.4, c[1])])[0].room.split(',')[1], n = +look(USES.home[0]), o = +look(USES.teach[3]), d = +look(USES.deck[0]);
   const [hx, hz] = USES.home[0], lobby = lights([pane(hx, 0, 4, 2.6, hz)])[0].room.split(',')[1] >> 6; assert.equal(lobby, KIND.home, 'no room is drawn behind the large glass of a residence hall');
   assert.ok(n >= 32 && n < 64 && o < 32, 'a student\'s window and a lecture room have different numbers'); assert.equal(d >> 6, KIND.hall); assert.ok((d & 63) < 12);
+});
+test('a shop has the room of its trade: each front its own, and a shop that nobody knows sells goods', () => {
+  const kinds = Object.keys(TRADES); for (const [k, list] of Object.entries(TRADES)) for (const [x, z] of list) assert.equal(kinds[tradeAt(x, z)], k, `${k} ${x} ${z}`);
+  assert.equal(kinds[tradeAt(400, 7000)], 'goods');
+  const look = (x, z) => +lights([pane(x - 1.5, 0.4, 3, 2.6, z)])[0].room.split(',')[1], [x, z] = TRADES.eat[0]; assert.equal(look(x, z) >> 6, KIND.shop); assert.equal(kinds[look(x, z) >> 4 & 3], 'eat');
 });

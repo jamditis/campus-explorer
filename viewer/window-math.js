@@ -28,6 +28,23 @@ export function useAt(x, z) {
 }
 /** The dice of a room's light, moved so that `busy` of the rooms are lit while EVENING of all are. */
 const busier = (on, busy) => { const v = on / 255; return Math.round(255 * (v < busy ? v * EVENING / busy : EVENING + (1 - EVENING) * (v - busy) / (1 - busy))); };
+/**
+ * What the shops of Bloomfield sell, each by the middle of its front (x and z in whole metres, on the glass), in four kinds: food and drink; hair, nails, teeth and doctors; goods on shelves; and what is done over a
+ * desk or a counter. First by the signs over the doors (tools/town/bloomfield/avenuesigns.py), then by viewer/search.json and the map (trades.json), as of January 2, 2027.
+ */
+export const TRADES = {
+  eat: [[-314, 6940], [-245, 7592], [-186, 7145], [-132, 7542], [-129, 7374], [-121, 7527], [-118, 7377], [-106, 7508], [-98, 7498], [-95, 7139], [-91, 7387], [-57, 7444], [-56, 7357], [-53, 7362], [-47, 7373], [-16, 7431], [-8, 7160], [44, 6663], [44, 7488], [46, 7492], [52, 6631], [456, 7522]],
+  care: [[-275, 6895], [-219, 6934], [-131, 7540], [-117, 7521], [-116, 7194], [-113, 7198], [-85, 7482], [-84, 7479], [-80, 7475], [-72, 7275], [-72, 7416], [-68, 7282], [-61, 7346], [-50, 7367], [-40, 7421], [-14, 7265]],
+  goods: [[-240, 7587], [-165, 7199], [-139, 7371], [-113, 7483], [-92, 7489], [-90, 7296], [-89, 7242], [-85, 7446], [-82, 7309], [-80, 7312], [-78, 7264], [-67, 7335], [-48, 7431], [-16, 7307], [-10, 7440], [5, 7417], [12, 7481]],
+  desk: [[-638, 6649], [-322, 6899], [-244, 6928], [-236, 7581], [-231, 7574], [-117, 7192], [-86, 7247], [-77, 7469], [-69, 7429], [-64, 7341], [-60, 7349], [-46, 7322], [-42, 7381], [-24, 7425], [-17, 7317], [3, 7353], [8, 7474], [20, 7503], [24, 7503], [41, 7482], [504, 6910], [506, 6912], [555, 7537]],
+};
+const KINDS = Object.keys(TRADES), NEAR = 7; // metres: how far a pane may be from the middle of its shop's front
+/** The number of a shop's trade (0 to 3, the order of TRADES) by the middle of its glass. A shop that the map does not have sells goods. */
+export function tradeAt(x, z) {
+  let trade = 2, best = NEAR;
+  for (const k in TRADES) for (const [a, b] of TRADES[k]) { const d = Math.hypot(x - a, z - b); if (d < best) { best = d; trade = KINDS.indexOf(k); } }
+  return trade;
+}
 const GAP = 0.3, CELL = [4.6, 3.9]; // metres: the frame between two panes of one window; the rooms behind a glass wall, along it and up
 
 /** Two numbers from 0 to 255 for a place, the same in every version of a tile. */
@@ -118,8 +135,8 @@ export function roomLightsOf(meshes) {
     const kind = shop ? KIND.shop : hall ? KIND.hall : one ? KIND.home : KIND.office, k = w[3] - w[0] > w[5] - w[2] ? 0 : 2; // k: the axis the wall runs along
     const [a, b] = dice(w[0] + x * CELL[0], foot, w[2] + z * CELL[0]);
     const on = use === 'deck' || (hall && use !== 'teach') ? 0 : hall ? TEACH_HALL : BUSY[use] ? busier(a, BUSY[use]) : a;
-    // all glass of a residence hall has the upper half of a single window's numbers (nothing is looked into there), a single window of another known building the lower half (look.js PANE_ROOM)
-    const look = use === 'deck' ? 64 * KIND.hall + DECK_LOOK : use === 'home' ? 64 * KIND.home + 32 + (b >> 3) : 64 * kind + (hall ? HALL_LOOK : use && kind === KIND.home ? b >> 3 : b >> 2);
+    // a shop has its trade in the upper two bits of its six; all glass of a residence hall has the upper half of a single window's numbers (nothing is looked into there), a single window of another known building the lower half (look.js PANE_ROOM)
+    const look = use === 'deck' ? 64 * KIND.hall + DECK_LOOK : use === 'home' ? 64 * KIND.home + 32 + (b >> 3) : 64 * kind + (hall ? HALL_LOOK : kind === KIND.shop ? 16 * tradeAt((w[0] + w[3]) / 2, (w[2] + w[5]) / 2) + (b >> 4) : use && kind === KIND.home ? b >> 3 : b >> 2);
     return { on, look, foot, high: one ? high : CELL[1], k, from: one ? w[k] : w[k] + (k ? z : x) * CELL[0], wide: one ? w[k + 3] - w[k] : CELL[0] };
   });
   let first = 0;
