@@ -14,6 +14,7 @@ import math
 import auditorium
 import broadcast
 import library_furniture
+import library_hall
 import lounge
 import office
 import restroom
@@ -392,6 +393,7 @@ KINDS = {
     "u_desk": u_desk,
     "rug": rug,
     **library_furniture.KINDS,
+    **library_hall.KINDS,
     **lounge.KINDS,
     **room_fittings.KINDS,
     **restroom.KINDS,

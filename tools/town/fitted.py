@@ -25,7 +25,12 @@ CATS = {
     "asphalt": "asphalt", "brick": "brick", "concrete": "concrete", "glass": "glass",
     "metal": "metal", "plaster": "plaster", "stone": "stone", "wood": "wood",
 }  # fmt: skip
-NAMED = {"books": "stone_books", "carpet": "stone_carpet", "terrazzo": "stone_terrazzo"}
+NAMED = {
+    "books": "stone_books",
+    "carpet": "stone_carpet",
+    "loops": "stone_loops",
+    "terrazzo": "stone_terrazzo",
+}
 LAMP = "#f6f7fb"  # lit at all hours: viewer/lamp-math.js alwaysLit knows it by its name
 
 

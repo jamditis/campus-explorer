@@ -16,6 +16,7 @@ OAK, BEIGE, DARK, STEEL = "#c2925a", "#cbc4b3", "#2b2d31", "#a9abad"
 TEAL, WHITE, LAMP = "#1f5a5c", "#e9e8e4", "#f6f7fb"
 PAPER = "#a4a4a4"  # under the picture of the books: each has the colour of its own cloth
 WOOD, SHELF = ("oak", "wood", OAK), ("shelf", "metal", BEIGE)
+BIRCH = ("birch", "wood", "#dac197")
 
 
 def bookcase(f, e):
@@ -117,19 +118,19 @@ def carrel(f, e):
 
 
 def pod(f, e):
-    """A glass room in the room, `width` by `depth` round `at`, open at the top under grey fins: oak
-    posts and beams, a white back wall with a screen on oak, a grey side, a door of glass that
+    """A glass room in the room, `width` by `depth` round `at`, open at the top under grey fins: birch
+    posts and beams, a white back wall with a screen on birch, a grey side, a door of glass that
     stands open, and a long round table with its chairs. It is entered from the near side."""
     w, deep, h = e.get("width", 4.4) / 2, e.get("depth", 4.2) / 2, 2.45
     t, glass = 0.012, ("pod_glass", "glass", "#9fb3bd")
     out = []
     for s in (-w, w - 0.16):
         for d in (-deep, deep - 0.16):
-            out.append(f.box(s, s + 0.16, d, d + 0.16, 0.0, h, *WOOD))
+            out.append(f.box(s, s + 0.16, d, d + 0.16, 0.0, h, *BIRCH))
     for d in (-deep, deep - 0.12):
-        out.append(f.box(-w + 0.16, w - 0.16, d, d + 0.12, h - 0.24, h, *WOOD))
+        out.append(f.box(-w + 0.16, w - 0.16, d, d + 0.12, h - 0.24, h, *BIRCH))
     for s in (-w, w - 0.12):
-        out.append(f.box(s, s + 0.12, -deep + 0.16, deep - 0.16, h - 0.24, h, *WOOD))
+        out.append(f.box(s, s + 0.12, -deep + 0.16, deep - 0.16, h - 0.24, h, *BIRCH))
     low, top, door = 0.05, h - 0.24, -w + 0.16 + 0.95
     out.append(f.box(door, w - 0.16, -deep + 0.05, -deep + 0.05 + t, low, top, *glass))
     for z0, z1 in ((0.0, low), (top - 0.04, top)):
@@ -151,11 +152,16 @@ def pod(f, e):
             -w + 0.16, w - 0.16, deep - 0.11, deep - 0.06, 0.0, top, "white", "plastic", "#e4e4e1"
         )
     )
-    out.append(f.box(-0.85, 0.85, deep - 0.13, deep - 0.11, 0.0, top, *WOOD))
+    out.append(f.box(-0.85, 0.85, deep - 0.13, deep - 0.11, 0.0, top, *BIRCH))
     out.append(f.box(-0.72, 0.72, deep - 0.18, deep - 0.13, 1.12, 1.95, "dark", "metal", DARK))
     out.append(
         f.box(-0.70, 0.70, deep - 0.185, deep - 0.18, 1.14, 1.93, "screens", "paint", "#1a2333")
     )
+    for side in (  # the boards outside, on the closed side and on the back
+        (-w + 0.01, -w + 0.05, -deep + 0.16, deep - 0.16),
+        (-w + 0.16, w - 0.16, deep - 0.06, deep - 0.02),
+    ):
+        out.append(f.box(*side, 0.0, top, *BIRCH))
     n = int((2 * w - 0.3) / 0.3)
     for i in range(1, n):
         s = -w + 0.15 + i * (2 * w - 0.3) / n

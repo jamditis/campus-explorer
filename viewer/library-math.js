@@ -1,11 +1,14 @@
-// Two textures of the library, drawn in code. "books": shelves full of books seen from the front, each with a back of its own width, height
+// Four textures of the library, drawn in code. "books": shelves full of books seen from the front, each with a back of its own width, height
 // and cloth, some leaning, some with a label, the dark of the shelf over them. "carpet": tiles of short loops in streaks, each tile turned
-// a quarter from the next. RGB is made for a material of the colour white in the first and keeps the mid-grey mean (about sRGB 160) in
-// the second; alpha is height, and level. After the photographs of the library's tour; the sizes are UNVERIFIED, by eye.
+// a quarter from the next. "loops": a carpet of one colour, its loops darker and lighter in small clouds, for a mat too. "vinyl": a polished
+// floor of pale tiles, marbled with short strokes. RGB is made for a material of the colour white in the first and keeps the mid-grey mean (about sRGB 160) in
+// the others; alpha is height, and level. After the photographs of the library's tour; the sizes are UNVERIFIED, by eye.
 // A row of the books is ROW metres high and begins at a multiple of ROW over the sea: blender/scripted/library_furniture.py sets its shelves there.
 export const ROW = 0.32;
 export const BOOKS = { size: 6 * ROW, px: 1024, rows: 6, relief: 0 };
 export const CARPET = { size: 2, px: 512, tiles: 4, relief: 0, tone: 160 };
+export const LOOPS = { size: 1.5, px: 512, relief: 0, tone: 160 };
+export const VINYL = { size: 2.4, px: 512, strokes: 5200, relief: 0, tone: 160 };
 
 /** Numbers from 0 to 1, always the same ones. */
 function* dice(seed) {
@@ -53,5 +56,29 @@ export function carpetPixels({ px, tiles, tone } = CARPET) {
     const loop = 20 * (roll() - 0.5) + (((x + y) & 1) ? 9 : -9), own = tone + line[Math.floor(turned ? y - j * one : x - i * one)] + loop, k = (y * px + x) * 4;
     out[k] = out[k + 1] = out[k + 2] = Math.max(0, Math.min(255, own)); out[k + 3] = 200;
   }
+  return out;
+}
+
+/** RGBA pixels of a carpet of loops, a loop each 6 mm, with soft clouds of wear. Seamless. */
+export function loopsPixels({ px, tone } = LOOPS) {
+  const out = new Uint8Array(px * px * 4), next = dice(31), roll = () => next.next().value, n = 8, cloud = Array.from({ length: n * n }, () => roll() - 0.5), ease = t => t * t * (3 - 2 * t);
+  const soft = (x, y) => { const u = x * n / px, v = y * n / px, i = Math.floor(u), j = Math.floor(v), a = ease(u - i), b = ease(v - j), at = (p, q) => cloud[((q % n) * n) + (p % n)]; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
+  const loops = Array.from({ length: (px / 2) ** 2 }, () => roll());
+  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+    const own = loops[(y >> 1) * (px / 2) + (x >> 1)], dark = own < 0.16 ? -44 : own > 0.9 ? 26 : 30 * (own - 0.5), k = (y * px + x) * 4; // a dark gap between loops now and then
+    out[k] = out[k + 1] = out[k + 2] = Math.max(0, Math.min(255, tone + 3 + dark + 14 * soft(x, y) + (((x ^ y) & 1) ? 5 : -5))); out[k + 3] = 200;
+  }
+  return out;
+}
+
+/** RGBA pixels of the polished floor: short soft strokes, a little darker or lighter than the ground. Seamless. */
+export function vinylPixels({ size, px, strokes, tone } = VINYL) {
+  const sum = new Float32Array(px * px).fill(tone), next = dice(53), roll = () => next.next().value;
+  for (let i = 0; i < strokes; i++) {
+    const x = roll() * px, y = roll() * px, turn = roll() * Math.PI, long = (0.015 + 0.05 * roll()) * px / size, own = (roll() < 0.6 ? -1 : 0.7) * (5 + 11 * roll() ** 2);
+    for (let t = -long; t <= long; t += 0.7) { const u = Math.round(x + t * Math.cos(turn)), v = Math.round(y + t * Math.sin(turn) + 1.5 * Math.sin(t * 0.3)), k = ((v % px + px) % px) * px + (u % px + px) % px; sum[k] += (tone + own - sum[k]) * 0.6; }
+  }
+  const out = new Uint8Array(px * px * 4);
+  for (let k = 0; k < sum.length; k++) { out[4 * k] = out[4 * k + 1] = sum[k] + 0.5; out[4 * k + 2] = sum[k] - 1; out[4 * k + 3] = 200; }
   return out;
 }

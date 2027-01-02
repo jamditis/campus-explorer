@@ -75,6 +75,14 @@ def _speaker(f, s, d, h):
     return [rounded.turned(f, (s, d, h), profile, *SPEAKER, n=16)]
 
 
+def _downlight(f, s, d, h):
+    """A round lamp let into a tile: its lens in a white ring."""
+    ring = [(0.0, 0.11), (-0.008, 0.105), (-0.01, 0.085)]
+    out = [rounded.turned(f, (s, d, h), ring, *TRIM, n=14)]
+    lens = [(-0.01, 0.083), (-0.012, 0.08)]
+    return [*out, rounded.turned(f, (s, d, h), lens, *LENS, n=14)]
+
+
 def _detector(f, s, d, h):
     """A smoke detector: a round box on its plate."""
     profile = [(0.0, 0.06), (-0.012, 0.06), (-0.016, 0.05), (-0.04, 0.046), (-0.048, 0.03)]
@@ -131,15 +139,20 @@ def layout(w, deep):
     return out
 
 
-ROUND = {"sprinklers": _sprinkler, "speakers": _speaker, "detectors": _detector}
+ROUND = {
+    "downlights": _downlight,
+    "sprinklers": _sprinkler,
+    "speakers": _speaker,
+    "detectors": _detector,
+}
 PARTS = ("lights", "troffers", "supply", "returns", "lines", *ROUND)
 
 
 def ceiling(f, e):
     """The ceiling of a room of `width` by `depth` round `at`, `height` over the floor: tiles of 2
     by 4 feet, their length along `face`. `lights` (2 by 2 feet), `troffers` (2 by 4, named by their
-    near half), `supply`, `returns`, `sprinklers`, `speakers` and `detectors` are places [i, j] in
-    modules, from the left and from the near end; the round ones may have halves, and hang in the
+    near half), `supply`, `returns`, `sprinklers`, `speakers`, `detectors` and `downlights` are
+    places [i, j] in modules, from the left and from the near end; the round ones may have halves, and hang in the
     middle of a module at a whole number. `lines` are the joints, counted from the left, that are a
     line of light from wall to wall. With `bond` each second row of tiles is moved by half a tile.
     A ceiling that names none of these gets those of `layout`."""
