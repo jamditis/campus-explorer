@@ -10,18 +10,18 @@ const trainsLate = app => { if (!app.trains) app.trainsLost = true; }; // nothin
  */
 export const AREAS = [
   // places that answer a walker
-  { name: 'finds', code: n => (n ? import(`./finds.js?${n}`) : import('./finds.js')), start: (m, app) => m.createFinds(app) },
+  { name: 'finds', code: n => (n ? import(`${import.meta.resolve('./finds.js')}?${n}`) : import('./finds.js')), start: (m, app) => m.createFinds(app) },
   // what answers a curious visitor, one in each place; its code comes near the spot
-  { name: 'surprises', after: 'finds', code: n => (n ? import(`./surprises.js?${n}`) : import('./surprises.js')), start: (m, app) => m.createSurprises(app) },
+  { name: 'surprises', after: 'finds', code: n => (n ? import(`${import.meta.resolve('./surprises.js')}?${n}`) : import('./surprises.js')), start: (m, app) => m.createSurprises(app) },
   // the small rooms of both campuses and what lies in them; a trip asks for them sooner (app.bringSmallRooms)
-  { name: 'smallRooms', code: async n => [await (n ? import(`./smallrooms.js?${n}`) : import('./smallrooms.js')), await fetchJson('./viewer/smallrooms.json')], start: ([m, list], app) => m.createSmallRooms(app, list) },
+  { name: 'smallRooms', code: async n => [await (n ? import(`${import.meta.resolve('./smallrooms.js')}?${n}`) : import('./smallrooms.js')), await fetchJson('./viewer/smallrooms.json')], start: ([m, list], app) => m.createSmallRooms(app, list) },
   // cards that lie about in both campuses and those that were picked up, and the warm patch on the small map near one
-  { name: 'cards', code: n => (n ? import(`./cards.js?${n}`) : import('./cards.js')), start: (m, app) => m.createCards(app) },
-  { name: 'cardPatch', after: 'cards', code: n => (n ? import(`./card-patch.js?${n}`) : import('./card-patch.js')), start: (m, app) => m.createCardPatch(app) },
+  { name: 'cards', code: n => (n ? import(`${import.meta.resolve('./cards.js')}?${n}`) : import('./cards.js')), start: (m, app) => m.createCards(app) },
+  { name: 'cardPatch', after: 'cards', code: n => (n ? import(`${import.meta.resolve('./card-patch.js')}?${n}`) : import('./card-patch.js')), start: (m, app) => m.createCardPatch(app) },
   // NJ Transit trains by the real timetable; Bloomfield can be on the screen before them
-  { name: 'trains', code: n => (n ? import(`./trains.js?${n}`) : import('./trains.js')), start: (m, app, params) => m.createTrains(app, params, () => trainsLate(app)), late: trainsLate, there: app => { app.trainsLost = false; app.emit('trains:there'); } },
+  { name: 'trains', code: n => (n ? import(`${import.meta.resolve('./trains.js')}?${n}`) : import('./trains.js')), start: (m, app, params) => m.createTrains(app, params, () => trainsLate(app)), late: trainsLate, there: app => { app.trainsLost = false; app.emit('trains:there'); } },
   // the hidden ride: boarding needs a train standing at the campus station
-  { name: 'ride', after: 'trains', code: n => (n ? import(`./ride.js?${n}`) : import('./ride.js')), start: (m, app) => m.createRide(app) },
+  { name: 'ride', after: 'trains', code: n => (n ? import(`${import.meta.resolve('./ride.js')}?${n}`) : import('./ride.js')), start: (m, app) => m.createRide(app) },
 ];
 
 /** `begin(name)`: that part now, once, and the one it comes after; resolves to whether it is there. `all()`: each part, in the order of the list, when `app.hold` lets it. */

@@ -2,15 +2,7 @@
 // worker draws on, so that the page's own work does not stop it. Where the browser has no such canvas the page draws it itself.
 import { createRun } from './ride-run.js';
 
-const STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the pictures of the page in a row that come in time before the doors open on it, and how long that is waited for at most
 const SHARP = 1.5; // pixels of the picture for one of the page, at most: it moves, and a phone pays for each
-
-/** Resolves when the view under the train is drawn without stops. */
-export const steady = app => new Promise(done => {
-  const from = performance.now(); let last = from, good = 0;
-  const look = () => { const t = performance.now(); good = t - last < STEADY_MS ? good + 1 : 0; last = t; if (good >= STEADY || t - from > STEADY_LIMIT) done(); else { app.invalidate(); requestAnimationFrame(look); } };
-  requestAnimationFrame(look);
-});
 
 /** `app`: for the light of its sun and sky; null while it is not in yet: then the light is that of the loading screen. */
 export function createRide(app, { box }) {
@@ -22,7 +14,7 @@ export function createRide(app, { box }) {
   const fault = () => { lost = true; for (const go of waits.values()) go(null); };
 
   async function inWorker() {
-    const worker = new Worker(new URL('./ride-worker.js', import.meta.url), { type: 'module' }), own = canvas.transferControlToOffscreen();
+    const worker = new Worker(import.meta.resolve('./ride-worker.js'), { type: 'module' }), own = canvas.transferControlToOffscreen();
     return new Promise((done, fail) => {
       worker.onmessage = ({ data }) => { if (data.type === 'failed') { fail(new Error(data.text)); fault(); } else if (data.type === 'ready') done(); else waits.get(data.type)?.(data.stats); };
       worker.onerror = e => { fail(new Error(e.message || 'the worker did not start')); fault(); };

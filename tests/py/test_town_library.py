@@ -54,6 +54,29 @@ class Library(unittest.TestCase):
                 top_at(self.m, *library.at(e, n)), z, delta=0.15, msg=f"{e}, {n}"
             )
 
+    def test_its_street_door_opens(self):
+        doors = [(json.loads(k[3][1])["door"], k[0][0], v[0])
+                 for k, v in self.m.parts.items() if k[3]]  # fmt: skip
+        self.assertEqual({d["id"] for d, _, _ in doors}, {library.KEY})
+        self.assertEqual({d["open"] for d, _, _ in doors}, {100, -100})
+        self.assertIn("glass", {cat for _, cat, _ in doors})
+        points = [q for _, _, pos in doors for q in pos]
+        middle = [(min(q[i] for q in points) + max(q[i] for q in points)) / 2 for i in (0, 1)]
+        front = library.at(library.RING[library.STREET][0], library.DORMER[1])
+        self.assertLess(Point(middle).distance(Point(front)), 0.5)
+        self.assertAlmostEqual(min(q[2] for q in points), library.DOOR, delta=0.05)
+        e, n = library.RING[library.STREET][0], library.DORMER[1]
+        way = Polygon([library.at(*q) for q in library.flat(e - 0.6, e + 0.3, n - 0.7, n + 0.7)])
+        still = [
+            k[0][1]
+            for k, (pos, _, idx) in self.m.parts.items()
+            if not k[3]
+            for i in range(0, len(idx), 3)
+            if all(41.0 < pos[j][2] < 42.5 for j in idx[i : i + 3])
+            and Polygon([pos[j][:2] for j in idx[i : i + 3]]).buffer(0.01).intersects(way)
+        ]
+        self.assertEqual(still, [], "something stands in the way")
+
     def test_nothing_stands_far_from_it(self):
         near = library.footprint().buffer(0.5)
         points = [p for pos, _, _ in self.m.parts.values() for p in pos]

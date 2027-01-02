@@ -20,7 +20,7 @@ export function createStickHint(app, busy) {
   input.onHintOver(still);
   for (const type of ['pointerdown', 'keydown']) addEventListener(type, still, true); // it goes at once, and the stick under it has this touch already
   const offs = [app.on('mode', still), app.on('view', still), app.on('player:walks', () => {
-    if (input.kind !== 'touch') return;
+    if (input.kind !== 'touch' || !input.sticks) return; // a walk that a tap began teaches nothing of the stick
     try { localStorage.setItem(STORE, '1'); } catch { /* private mode */ }
     clearInterval(look); for (const type of ['pointerdown', 'keydown']) removeEventListener(type, still, true); for (const off of offs) off();
   })];

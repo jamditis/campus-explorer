@@ -6,6 +6,7 @@ import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } fro
 import { NORTH_PX, metresPerPixel, scaleBar, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
 import { glowAt, breathes } from './patch-math.js';
 import { sharing } from './bloomfield-math.js';
+import { ofRelease } from './fetching.js';
 
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -183,8 +184,8 @@ export function createHud(app) {
     const have = maps[place];
     if (have?.draw) return have;
     if (!have || (have.failed && performance.now() - have.failed > AGAIN_MS)) {
-      const file = name => fetch(`./viewer/${name}.json`).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
-      maps[place] = Promise.all([(mapFails ? import(`./map-draw.js?${mapFails}`) : import('./map-draw.js')), file(`map-${place}`)])
+      const file = name => fetch(ofRelease(`./viewer/${name}.json`)).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
+      maps[place] = Promise.all([(mapFails ? import(`${import.meta.resolve('./map-draw.js')}?${mapFails}`) : import('./map-draw.js')), file(`map-${place}`)])
         .then(async ([m, lines]) => { maps[place] = await m.createSmallMap(lines, sharing(() => app.world.turn())); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { mapFails++; maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
     }
     return null;
