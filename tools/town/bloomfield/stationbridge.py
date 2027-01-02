@@ -12,7 +12,7 @@ from frame import Frame
 from shapely.geometry import Polygon
 
 ORIGIN, TURN = (-212.0, -425.0), (0.2726, -0.9621)
-WALL = ("concrete", "station_concrete", "#8a8276")
+WALL = ("concrete", "station_aggregate", "#8a8276")
 DARK = ("concrete", "station_streak", "#6b645b")
 PALE = ("concrete", "station_bleached", "#a59e93")
 SHADE = ("", "station_pierced", "#24231f")

@@ -7,6 +7,7 @@ platforms, and the doors and windows toward the tracks."""
 import math
 
 import garden
+import letters
 import looks
 import numpy as np
 import stationbridge
@@ -26,7 +27,7 @@ BLOCK = (-2.7, 5.7, -1.9, 9.8)
 RIDGE, HIGH = 6.6, 51.7
 SHELTER = (1.0, 25.0, -23.2, -16.1)
 
-WALL = ("concrete", "station_concrete", "#8a8276")  # raw, with dark pebbles, never painted
+WALL = ("concrete", "station_aggregate", "#8a8276")  # raw, its dark pebbles show, never painted
 TRIM = ("concrete", "station_trim", "#968e82")
 DARK = ("concrete", "station_streak", "#6b645b")
 PALE = ("concrete", "station_bleached", "#a59e93")
@@ -41,11 +42,18 @@ WHITE = ("metal", "station_white", "#dcdad2")
 BOARD = ("wood", "station_boards", "#a8906c")
 BLACK = ("metal", "station_fence", "#232527")
 RUST = ("metal", "station_gantry", "#6d3f38")
-CANOPY = ("concrete", "station_canopy", "#b3a084")  # the platform roofs, a warmer concrete
+CANOPY = ("plaster", "station_canopy", "#b3a084")  # the platform roofs, smooth warm concrete
+SLOT = ("plaster", "station_slots", "#8f7f68")  # in the shade of their own edges
+EDGE = ("metal", "station_edge", "#4d4a45")
 SHINGLE = ("rooftile", "roof_5e7a5f", "#5e7a5f")
 EAVE = ("wood", "trim_8f3f35", "#8f3f35")
 LAMP = ("glass", "lamp_globe", "#f3eedf")
+CEILING = ("plaster", "station_ceiling", "#c7b28c")  # lit from the pale floor under it
 PAVED = ("asphalt", "platform_asphalt", "#5a5958")
+# under the roofs: a strip of slabs beside the yellow edge, each bay cast by itself, and the older
+# concrete behind it
+SLABS = [("plaster", f"platform_concrete_{c[1:]}", c) for c in ("#a8a195", "#b0a797", "#a09a90")]
+OLD = ("plaster", "platform_concrete_old", "#817b70")
 WORN = ("concrete", "station_terrace", "#837e73")
 STONES = ("gravel", "station_stones", "#b5b1a8")
 CREEPER = ("", "BF_shrub_mass_creeper", "#7a2f27")
@@ -58,6 +66,7 @@ MATS = looks.mats("concrete", "#8a8276", "#968e82", "#968e82", "#3b4a40") | {
     "blue": ("concrete", "station_ornament", "#7d93a3"), "red": ("", "trim_b3262b", "#b3262b"),
     "eave": EAVE,
     "stone": ("concrete", "station_step", "#8d877d")}  # fmt: skip
+ROOFS = {-1: (-56.0, 64.0, 25), 1: (-24.5, 28.6, 11)}  # of both platforms: from, to and its bays
 MIDDLE = 1.5  # the street door, in the pavilion's axis
 
 
@@ -165,8 +174,8 @@ def build(m, p):
         side(f, s0, wing)
     f.box((5.75, 6.45), (0.5, 1.2), (46.4, 50.15), WALL)
     f.box((5.67, 6.53), (0.42, 1.28), (50.15, 50.33), TRIM, True)
-    canopy(f, -56.0, 64.0, 25, -16.2, 45.0, -11.1, 46.65)
-    canopy(f, -24.5, 28.6, 11, 1.7, 45.05, -3.1, 46.25)
+    canopy(f, *ROOFS[-1], -16.2, 45.0, -11.1, 46.65)
+    canopy(f, *ROOFS[1], 1.7, 45.05, -3.1, 46.25)
     seats(f, p, -56.0, 64.0, 25, -16.2, -11.1)
     seats(f, p, -24.5, 28.6, 11, 1.7, -3.1)
     shelter(f)
@@ -181,9 +190,18 @@ def platforms(f, p):
         poly = Polygon(pts).buffer(0)
         line = [(s, v + 0.62 * inner) for s, v in run(inner, -90, 120)]  # yellow on one side only
         paved = poly.intersection(Polygon([*line, (120, 25 * inner - 5), (-90, 25 * inner - 5)]))
+        s0, s1, n = ROOFS[inner]
+        roofed = box(s0, -30, s1, 20)
+        for i in range(n):  # the floor under the roof, a bay at a time
+            a, b = s0 + i * (s1 - s0) / n, s0 + (i + 1) * (s1 - s0) / n
+            bay = paved.intersection(box(a, -30, b, 20))
+            slab = Polygon([(a, edge(inner, a)), (b, edge(inner, b)),
+                            (b, edge(inner, b) + 2.7 * inner), (a, edge(inner, a) + 2.7 * inner)])
+            f.sheet(SLABS[(i * 7 // 3) % 3], bay.intersection(slab), lambda s, v: FLOOR)
+            f.sheet(OLD, bay.difference(slab), lambda s, v: FLOOR)
         for s0 in range(-90, 120, 15):  # a square of the map takes what lies in it
             cut = box(s0, -30, s0 + 15, 20)
-            f.sheet(PAVED, paved.intersection(cut), lambda s, v: FLOOR)
+            f.sheet(PAVED, paved.intersection(cut).difference(roofed), lambda s, v: FLOOR)
             f.sheet(YELLOW, poly.difference(paved).intersection(cut), lambda s, v: FLOOR)
         ring = list(Polygon(pts).exterior.coords)
         if not Polygon(pts).exterior.is_ccw:
@@ -204,9 +222,7 @@ def lamp(f, s, v):
     way = 1 if v < -8 else -1
     f.bar((s, v, FLOOR + 4.1), (s, v + way * 0.8, FLOOR + 4.1), 0.03, BLACK)
     c = v + way * 0.8
-    f.box((s - 0.16, s + 0.16), (c - 0.16, c + 0.16), (FLOOR + 3.55, FLOOR + 3.95),
-          LAMP, True)  # fmt: skip
-    f.box((s - 0.22, s + 0.22), (c - 0.22, c + 0.22), (FLOOR + 3.95, FLOOR + 4.08), BLACK, True)
+    shade(f, s, c, FLOOR + 4.1, 0.2)
 
 
 def bays():
@@ -454,56 +470,126 @@ def side(f, s, way):
 
 
 def canopy(f, s0, s1, bays, v0, z0, v1, z1):
-    """Half a butterfly: a roof that rises toward the track on rafters, on piers with a balustrade
-    between them at its back."""
+    """Half a butterfly: a roof of smooth concrete that rises toward the track on rafters, on piers
+    with a beam over them and a slotted balustrade between them, as photographs from the platform
+    show it (subwaynut.com)."""
     k = 1 if v1 > v0 else -1  # the way to the track
-    at = lambda v: z0 + (z1 - z0) * (v - v0) / (v1 - v0)  # noqa: E731
+    at = lambda v: z0 + (z1 - z0) * (v - v0) / (v1 - v0) - 0.3  # its underside  # noqa: E731
     step = (s1 - s0) / bays
-    pier = v0 + k * 0.95
+    pier, purlin = v0 + k * 0.95, v0 + k * (0.95 + 0.58 * (abs(v1 - v0) - 0.95))
+
+    def side(s, turn, mat, pts):
+        """An upright face across the tracks at `s`, of (v, z); turn 1: it looks south."""
+        pts = pts if turn * k > 0 else pts[::-1]
+        f.face(mat, *((s, v, z) for v, z in pts))
+
     for i in range(bays):  # in bays, so that each square of the map has its own
         a, b = s0 + i * step, s0 + (i + 1) * step
+        for mat, low, high in ((CANOPY, 0.0, 0.22), (EDGE, 0.22, 0.3)):  # the edge's dark metal
+            for v, turn in ((v0, 1), (v1, -1)):
+                q = [(a, v, at(v) + low), (b, v, at(v) + low), (b, v, at(v) + high),
+                     (a, v, at(v) + high)]  # fmt: skip
+                f.face(mat, *(q if k * turn > 0 else q[::-1]))
         top = [(a, v0, z0), (b, v0, z0), (b, v1, z1), (a, v1, z1)]
-        low = [(x, y, z - 0.22) for x, y, z in top]
         f.face(FELT, *(top if k > 0 else top[::-1]))
-        f.face(CANOPY, *(low[::-1] if k > 0 else low))
-        for j, turn in ((0, 1), (2, 1)):
-            q = [low[j], low[j + 1], top[j + 1], top[j]]
-            f.face(CANOPY, *(q if k * turn > 0 else q[::-1]))
+        low = [(x, y, z - 0.3) for x, y, z in top]
+        f.face(CEILING, *(low[::-1] if k > 0 else low))
+        if i in (1, bays - 2):
+            board(f, (a + b) / 2, pier + k * 0.62)
+        f.box((a + 0.2, b - 0.2), (pier - 0.14, pier + 0.14), (at(pier) - 0.5, at(pier) + 0.05),
+              CANOPY, True, False)  # fmt: skip
+        f.box((a + 0.13, b - 0.13), (purlin - 0.1, purlin + 0.1),
+              (at(purlin) - 0.26, at(purlin) + 0.05), CANOPY, True, False)  # fmt: skip
         if not (BLOCK[0] - 5 < (a + b) / 2 < BLOCK[1] + 5 and v0 > 0):
-            f.box((a, b), (pier - 0.12, pier + 0.12), (FLOOR - 0.35, FLOOR + 1.0), CANOPY)
+            balustrade(f, a + 0.2, b - 0.2, pier)
     for i in range(bays + 1):
         s = min(max(s0 + i * step, s0 + 0.2), s1 - 0.2)
         if i in (0, bays):
-            e = s0 if i == 0 else s1
-            q = [(e, v0, z0 - 0.22), (e, v1, z1 - 0.22), (e, v1, z1), (e, v0, z0)]
-            f.face(CANOPY, *(q if (i > 0) == (k > 0) else q[::-1]))
-        f.box(
-            (s - 0.2, s + 0.2), (pier - 0.28, pier + 0.28), (FLOOR - 0.35, at(pier) - 0.2), CANOPY
-        )
-        f.bar((s, v0 + k * 0.1, at(v0) - 0.34), (s, v1 - k * 0.1, at(v1) - 0.34), 0.13, CANOPY)
-        bracket(f, s, pier, k, at)
-        lantern(f, s, v1 - k * 0.3, at(v1 - k * 0.3) - 0.45)
+            e, turn = (s0, -1) if i == 0 else (s1, 1)
+            for mat, low, high in ((CANOPY, 0.0, 0.22), (EDGE, 0.22, 0.3)):
+                side(e, turn, mat, [(v0, at(v0) + low), (v1, at(v1) + low), (v1, at(v1) + high),
+                                    (v0, at(v0) + high)])  # fmt: skip
+        f.box((s - 0.2, s + 0.2), (pier - 0.28, pier + 0.28), (FLOOR - 0.35, at(pier) + 0.02),
+              CANOPY, False, False)  # fmt: skip
+        rafter(f, s, pier, v0, v1, at, side)
+        lantern(f, s, v1 - k * 0.3, at(v1 - k * 0.3) - 0.17)
 
 
-def bracket(f, s, pier, k, at):
-    """The curved foot of a beam on its pier."""
-    foot, knee = (pier, at(pier) - 1.25), (pier + k * 0.3, at(pier) - 0.45)
-    tip = (pier + k * 1.8, at(pier + k * 1.8) - 0.4)
-    pts = [
-        tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c for a, b, c in zip(foot, knee, tip,
-              strict=True))
-        for t in (0, 1 / 3, 2 / 3, 1)
-    ]  # fmt: skip
-    for (a, za), (b, zb) in zip(pts, pts[1:], strict=False):
-        f.bar((s, a, za), (s, b, zb), 0.1, CANOPY)
+def rafter(f, s, pier, v0, v1, at, side):
+    """A beam across a platform roof: deep at its pier, where its foot is round, and shallow at the
+    track."""
+    k = 1 if v1 > v0 else -1
+    face, tip = pier + k * 0.28, v1 - k * 0.08
+    knee = [(face + k * 0.42 * (1 - math.cos(t)), at(face) - 1.05 + 0.42 * math.sin(t))
+            for t in (0, 0.55, 1.1, 1.5)]  # fmt: skip
+    under = [*knee, (tip, at(tip) - 0.2)]
+    for (a, za), (b, zb) in zip(under, under[1:], strict=False):
+        for turn in (1, -1):
+            side(s + 0.13 * turn, turn, CANOPY, [(a, za), (b, zb), (b, at(b)), (a, at(a))])
+        q = [(s + 0.13, a, za), (s - 0.13, a, za), (s - 0.13, b, zb), (s + 0.13, b, zb)]
+        f.face(CANOPY, *(q if k < 0 else q[::-1]))
+    q = [(s - 0.13, tip, at(tip) - 0.2), (s + 0.13, tip, at(tip) - 0.2), (s + 0.13, tip, at(tip)),
+         (s - 0.13, tip, at(tip))]  # fmt: skip
+    f.face(CANOPY, *(q if k < 0 else q[::-1]))
+    back = v0 + k * 0.08, pier - k * 0.28
+    f.bar((s, back[0], at(back[0]) - 0.1), (s, back[1], at(back[1]) - 0.1), 0.13, CANOPY)
+
+
+def balustrade(f, a, b, v):
+    """A parapet between two piers, with ten upright slots in both its faces."""
+    low, high, half, deep = FLOOR - 0.35, FLOOR + 1.0, 0.12, 0.05
+    z0, z1, n, wide = FLOOR + 0.14, FLOOR + 0.78, 10, 0.13
+    gap = (b - a - n * wide) / (n + 1)
+    cuts = [a + gap + i * (gap + wide) for i in range(n)]
+    for turn in (1, -1):
+        out, back = v + turn * half, v + turn * (half - deep)
+
+        def flat(x0, x1, y0, y1, w, mat=CANOPY, turn=turn):
+            q = [(x0, w, y0), (x1, w, y0), (x1, w, y1), (x0, w, y1)]
+            f.face(mat, *(q if turn < 0 else q[::-1]))
+
+        flat(a, b, low, z0, out)
+        flat(a, b, z1, high, out)
+        for x0, x1 in zip([a, *(c + wide for c in cuts)], [*cuts, b], strict=True):
+            flat(x0, x1, z0, z1, out)
+        flat(a, b, z0, z1, back, SLOT)
+        for c in cuts:  # the sides of a slot, which are what shows its depth
+            for x, way in ((c, 1), (c + wide, -1)):
+                q = [(x, out, z0), (x, back, z0), (x, back, z1), (x, out, z1)]
+                f.face(CANOPY, *(q if turn * way > 0 else q[::-1]))
+        q = [(a, v, high), (b, v, high), (b, out, high), (a, out, high)]
+        f.face(CANOPY, *(q if turn > 0 else q[::-1]))
+
+
+def board(f, s, v):
+    """The station's name on a black board between two posts, to be read from the tracks."""
+    for x in (s - 0.78, s + 0.78):
+        f.box((x - 0.04, x + 0.04), (v - 0.04, v + 0.04), (FLOOR, FLOOR + 2.4), BLACK)
+    f.box((s - 0.74, s + 0.74), (v - 0.03, v + 0.03), (FLOOR + 1.96, FLOOR + 2.36), BLACK, True)
+    for turn in (1, -1):
+        w = f.wall((s + 0.74 * turn, v + 0.03 * turn), (s - 0.74 * turn, v + 0.03 * turn), MATS)
+        letters.write(w, "BLOOMFIELD", 0.13, w.len / 2, FLOOR + 2.1, "white", 0.008,
+                      face="DejaVu Serif")  # fmt: skip
 
 
 def lantern(f, s, v, top):
-    """A black lantern that hangs from a beam."""
+    """A black lantern that hangs from a beam: a hood, four glasses between black bars."""
     f.box((s - 0.03, s + 0.03), (v - 0.03, v + 0.03), (top - 0.14, top), BLACK)
-    f.box((s - 0.17, s + 0.17), (v - 0.17, v + 0.17), (top - 0.22, top - 0.14), BLACK, True)
-    f.box((s - 0.12, s + 0.12), (v - 0.12, v + 0.12), (top - 0.52, top - 0.22), LAMP, True)
-    f.box((s - 0.15, s + 0.15), (v - 0.15, v + 0.15), (top - 0.57, top - 0.52), BLACK, True)
+    shade(f, s, v, top - 0.14, 0.16)
+
+
+def shade(f, s, v, top, half):
+    """The lantern itself, `half` as wide as its hood."""
+    f.box((s - 0.07, s + 0.07), (v - 0.07, v + 0.07), (top - 0.07, top), BLACK)
+    f.box((s - half, s + half), (v - half, v + half), (top - 0.13, top - 0.07), BLACK, True)
+    g = half - 0.05
+    f.box((s - g, s + g), (v - g, v + g), (top - 0.45, top - 0.13), LAMP, False, False)
+    for a in (-g, g):
+        for b in (-g, g):
+            f.box((s + a - 0.014, s + a + 0.014), (v + b - 0.014, v + b + 0.014),
+                  (top - 0.45, top - 0.13), BLACK, False, False)  # fmt: skip
+    f.box((s - g - 0.02, s + g + 0.02), (v - g - 0.02, v + g + 0.02), (top - 0.5, top - 0.45),
+          BLACK, True)  # fmt: skip
 
 
 def seats(f, p, s0, s1, bays, v0, v1):
