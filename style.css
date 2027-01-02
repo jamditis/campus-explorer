@@ -560,7 +560,7 @@ body.following .touch-jump{display:none}
   body.walking .route-open{grid-column:3;justify-self:start}
   body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
   body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
-  body.walking .follow-btn.follow-save{grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
+  body.walking .follow-btn:is(.follow-save,.follow-go){grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
   body.walking .hud-map{--size:130px} /* the compass over it ends under the buttons beside a train or a card (.ride-board) */
   body.walking .touch-jump{min-width:56px;min-height:56px}
 }
@@ -610,7 +610,7 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
 @media (prefers-reduced-motion:reduce){.ride-still.drift,.ride-picture{animation:none}.ride-fact{animation-name:ride-hold}}
 .ride-button{min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
 /* In another place (viewer/away.js) what works only on the campus goes. */
-body.away :is(#load-rest,.follow-btn:not(.route-open),#tool-tour,#tool-cinema){display:none}
+body.away :is(#load-rest,#tool-tour,#tool-cinema){display:none}
 .ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .ride-choice p{margin:0;font-size:13px;color:var(--muted)}
 .ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}
