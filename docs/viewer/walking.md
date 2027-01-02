@@ -20,7 +20,7 @@ To build the files again after a building or a street changes: `python tools/pla
 ## Walking character
 
 `viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
-and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the page's start.
+and the chosen character (`models/walkers/<id>.glb`, 125 and 162 KB), not the page's start.
 
 - **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
   a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by

@@ -1,18 +1,18 @@
 # The walkers
 
-The characters of third person: `models/walkers/hawk.glb`, `hoodie.glb`, `tee.glb` and `screech.glb`, each one skinned mesh with one material,
+The characters of third person: `models/walkers/hawk.glb` and `screech.glb`, each one skinned mesh with one material,
 colours on its points and its clips. The viewer shows them with `viewer/avatar.js`.
 
 | File | What it does |
 |---|---|
-| `rig.py` | The skeleton they share; brings the library's clips and the bodies of Quaternius's packs onto it; a clip's stride |
+| `rig.py` | The hawk's skeleton; brings the library's clips onto it; a clip's stride |
 | `hawk.py` | The red hawk, from simple shapes and feathers |
 | `screech.py` | Screech, the cyclops: shapes that flow into each other, with a skeleton and clips of his own (`stop` and `fidget` too), no download needed |
 | `build.py` | Bodies, colours, normals, shade in the folds, clips: one raw file for each character |
 | `../web-export/walker_pack.mjs` | The raw files as the `.glb` that the viewer loads |
 
 ```sh
-blender --background --python tools/walker/build.py -- ASSETS /tmp/walkers     # ASSETS: the downloads of CREDITS.md
+blender --background --python tools/walker/build.py -- ASSETS /tmp/walkers     # ASSETS: the download of CREDITS.md
 node tools/web-export/walker_pack.mjs /tmp/walkers models/walkers
 ```
 
