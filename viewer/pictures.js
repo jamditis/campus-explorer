@@ -78,9 +78,9 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       }
     }
   }
-  /** One that did not come back after a lost context: the page goes on with its stand-in and asks for it again when that is due. */
-  async function later(t) {
-    for (let fails = SETTLE_FAILS; sent.has(t); fails++) { await due(null, fails); if (sent.delete(t)) await back(t); }
+  /** The same for `list`, PARALLEL at a time. Gives those that did not come back. */
+  async function round(list) {
+    const lost = []; await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) if (!await back(t) && sent.has(t)) lost.push(t); })); return lost;
   }
 
   return {
@@ -126,11 +126,13 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       for (const e of fresh) if (stays(e)) { kept.add(e[0]); if (e[0].image) kept.add(e[0].image); }
       for (const [t, o] of fresh) if (!kept.has(t) && !kept.has(t.image) && !from.has(t)) { from.set(t, { ...o, max }); t.addEventListener('dispose', forget); watch(t); }
     },
-    /** The WebGL context is back, and empty: every texture is sent again, so bring the pictures of those that have none, and count anew for the rest. */
-    async restore() {
+    /** The WebGL context is back, and empty: every texture is sent again, so bring the pictures of those that have none, and count anew for the rest.
+     * The page goes on with the stand-ins of those that do not come, and they are asked for again when that is due. `shown` runs after each round. */
+    async restore(shown = () => {}) {
       const list = [...sent]; sent.clear();
       for (const t of from.keys()) if (!gone(t.image)) watch(t);
-      await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) if (!await back(t)) later(t); }));
+      let lost = await round(list); shown();
+      (async () => { for (let fails = SETTLE_FAILS; lost.length; fails++) { await due(null, fails); lost = await round(lost.filter(t => sent.delete(t))); shown(); } })();
     },
     /**
      * Read the packed file of each of `textures`, one file after the other and each once, and keep it in the page (encoded, a picture is few bytes). Gives those that can now leave

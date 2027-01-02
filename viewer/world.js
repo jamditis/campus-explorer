@@ -57,8 +57,7 @@ export function createWorld(app, prepare, release = () => {}) {
   renderer.domElement.addEventListener('webglcontextrestored', async () => {
     levels.restore(); // before the first picture: it cannot send a shape that has left the page
     parts.restore();
-    await pictures.restore();
-    app.look?.invalidateShadows(); app.invalidate(true); // leaves throw their shadow by their picture, and those drawn at once had none
+    await pictures.restore(() => { app.look?.invalidateShadows(); app.invalidate(true); }); // leaves throw their shadow by their picture, and those drawn at once had none
   });
   // geometry decoding off the main thread keeps orbiting smooth while tiles stream in
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
