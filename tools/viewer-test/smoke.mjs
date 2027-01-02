@@ -598,9 +598,10 @@ try {
       await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'menu-go' : 'top').contains(document.getElementById('search')), width);
       if (!await page.isVisible('#menu:not([hidden])')) { await comes(page, 120, `the button of the menu takes no click at ${width} px`, taps, '#menu-call'); }
       await comes(page, 120, `the menu did not open at ${width} px`, shows, '#menu:not([hidden]) #do-weather');
+      // offsetHeight: while the card slides in, the rectangle of a 44 px button measures 43.99998
       const faults = () => app(() => {
         const edge = document.getElementById('menu').getBoundingClientRect().right + 0.5;
-        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.id !== 'do-info' && b.getBoundingClientRect().height < 44)).map(b => b.id || b.textContent);
+        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.id !== 'do-info' && b.offsetHeight < 44)).map(b => b.id || b.textContent);
       });
       for (const id of [null, 'way', 'trains', 'settings']) {
         if (id) await page.click(`#do-${id}`);
