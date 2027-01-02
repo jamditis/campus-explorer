@@ -48,8 +48,8 @@ export function createLabels(app) {
 
   function build() {
     for (const l of labels) l.el.remove();
-    const rooms = app.roomPlaces || [];
-    labels = (app.places || []).concat(rooms).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.z) && p.name).map(place => {
+    const rooms = app.roomPlaces || [], ofHere = rooms.filter(r => (r.map ?? null) === (app.away ?? null)); // both places' rooms are in the list
+    labels = (app.places || []).concat(ofHere).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.z) && p.name).map(place => {
       const room = place.kind === 'room';
       const el = document.createElement('button');
       el.type = 'button';

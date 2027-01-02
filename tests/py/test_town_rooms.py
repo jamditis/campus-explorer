@@ -20,7 +20,8 @@ if HAS_LIBS:
     import mesh
     import own
     import rooms
-    from shapely.geometry import Point, Polygon
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
 
 MOST = 60000  # triangles of a room
 
@@ -62,6 +63,28 @@ class Rooms(unittest.TestCase):
             self.assertLess(
                 math.dist((x, y, ground + 1.65), room["card"].at(0, 0, 0)), reach - 0.1, name
             )
+
+    def test_the_ways_in_a_room_go_through_its_doors_to_every_named_room(self):
+        for name, module in self.rooms.items():
+            ways = module.room(self.p).get("ways")
+            if not ways:
+                continue
+            spots, near = ways["points"], {ways["inside"]}
+            for _ in spots:
+                near |= {q for w in ways["walks"] if near & set(w) for q in w}
+            self.assertEqual(set(ways["rooms"].values()) - near, set(), name)
+            walks = [LineString([spots[a], spots[b]]) for a, b in ways["walks"]]
+            walks.append(LineString([ways["street"], spots[ways["inside"]]]))
+            for one in module.walls():
+                path = [module.at(*q) for q in one["path"]]
+                gaps = [
+                    LineString([module.at(*o["at"]), module.at(*o["to"])]).buffer(0.05)
+                    for o in one["openings"]
+                    if not o.get("shut") and o.get("sill", 0) < 0.3
+                ]
+                solid = LineString(path).difference(unary_union(gaps))
+                for walk in walks:
+                    self.assertGreater(walk.distance(solid), 0.3, f"{name}: {walk} {path}")
 
     def test_the_building_hangs_the_rooms_door_where_the_room_says(self):
         for name, module in self.rooms.items():

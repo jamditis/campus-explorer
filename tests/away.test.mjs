@@ -36,7 +36,7 @@ test('a place brings the height of its land and a ceiling over its whole width, 
 
 test('names of the campus that come while the visitor is away do not go over those of the town, and are there on the way back', async () => {
   const { app, away } = page(); away.nameCampus([], []); assert.deepEqual(app.places, []); await away.enter({ ...place, id: 'bloomfield', places: ['town'] }, [root()]);
-  away.nameCampus(['hall'], ['room 1']); assert.deepEqual([app.places, app.roomPlaces], [['town'], []]); away.leave(stop); assert.deepEqual([app.places, app.roomPlaces], [['hall'], ['room 1']]);
+  away.nameCampus(['hall'], ['room 1']); assert.deepEqual([app.places, app.roomPlaces], [['town'], ['room 1']]); away.leave(stop); assert.deepEqual([app.places, app.roomPlaces], [['hall'], ['room 1']]);
 });
 
 test('the street kit that comes after the squares gets its props beside them, once', async () => {

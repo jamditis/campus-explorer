@@ -226,7 +226,11 @@ def front(w):
             w.flat(
                 s + pitch / 2 - 0.04, s + pitch / 2 + 0.04, COURT + 0.75, DOOR - 0.5, "sash", 0.04
             )
-    for k, s in enumerate(ways):  # dark doors outside, the two in the middle under red film
+    # one leaf between two piers each, hung at the left, as the walk of 2024 shows; dark doors
+    # outside, the two in the middle under red film and a red notice on the pier between them
+    between = (ways[len(ways) // 2 - 1] + ways[len(ways) // 2]) / 2
+    w.slab(between - 0.14, between + 0.14, 42.25, 42.7, 0.53, "leaf", back=0.5)
+    for k, s in enumerate(ways):
         half = (pitch - 0.58) / 2
         w.flat(s - half, s + half, DOOR + 0.02, 43.3, "sash", 0.012)
         w.slab(s - half + 0.05, s + half - 0.05, DOOR + 0.04, 43.1, 0.05, "sash")
@@ -422,8 +426,8 @@ def entrance(m):
         rim = [(c[0] + 0.13 * math.cos(t), c[1] + 0.13 * math.sin(t))
                for t in (-math.pi * i / 4 for i in range(8))]  # fmt: skip
         m.poly([(*p, 43.29) for p in rim], LIGHT)
-    mid = (e0 + e1) / 2 + 0.6
-    plate(Wall(m, at(mid - 1, -2.56), at(mid + 1, -2.56), HALL), 1.0, 43.62,
+    mid = (e0 + e1) / 2  # over the pier between the two red doors
+    plate(Wall(m, at(mid - 1, -2.56), at(mid + 1, -2.56), HALL), 1.0, 43.34,
           ("COLLEGE HALL", "171 LIBERTY STREET"), 1.35, 0.55, 0.11)  # fmt: skip
     side = Wall(m, at(e0 - 0.22, 0.0), at(e0 - 0.22, -3.0), HALL)  # the door under the landing
     side.flat(0.5, 1.5, COURT + 0.02, COURT + 2.15, "sash", 0.012)

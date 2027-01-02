@@ -200,8 +200,36 @@ def plans(scripted=SCRIPTED):
     return sorted(found, key=lambda one: ("part_of" in one[1], one[0]))
 
 
+def town(small):
+    """The volumes and the rooms of the small rooms that say where one walks in them (viewer/
+    smallrooms.json, tools/town/rooms.py). `map`: the place they are in; it is missing for
+    Montclair. Their volumes give no light: a small room has its light while it stands."""
+    volumes, rooms = [], []
+    for one in json.loads(Path(small).read_text())["rooms"]:
+        if "ways" not in one:
+            continue
+        ways, where = one["ways"], {} if one["place"] == "montclair" else {"map": one["place"]}
+        level = ways["levels"][0]
+        volumes.append(
+            dict(id=one["id"], building=ways["building"], short="", levels=ways["levels"])
+            | {key: one[key] for key in ("ring", "y0", "y1", "ceiling", "edge") if key in one}
+            | {"blocks": [], "small": True}
+            | where
+        )
+        rooms += [
+            dict(name=r["name"], x=r["x"], z=r["z"], y=level["y"], floor=level["floor"])
+            | dict(building=ways["building"], unverified=True)
+            | where
+            for r in ways["rooms"]
+        ]
+    return volumes, rooms
+
+
 def build(
-    scripted=SCRIPTED, places_file=ROOT / "viewer" / "places.json", tiles=ROOT / "models" / "main"
+    scripted=SCRIPTED,
+    places_file=ROOT / "viewer" / "places.json",
+    tiles=ROOT / "models" / "main",
+    small=ROOT / "viewer" / "smallrooms.json",
 ):
     """Volumes and rooms of every interior plan whose objects the tiles carry: a plan not yet built
     and exported gives no volume and no room, so the viewer never names an interior it cannot
@@ -251,6 +279,9 @@ def build(
         named[plan.parent.name] = one["volumes"][0]["building"]
         out["volumes"] += one["volumes"]
         out["rooms"] += one["rooms"]
+    volumes, rooms = town(small)
+    out["volumes"] += volumes
+    out["rooms"] += rooms
     return out
 
 

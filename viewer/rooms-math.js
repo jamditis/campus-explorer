@@ -20,11 +20,11 @@ export function parseRooms(data) {
     const levels = (Array.isArray(v.levels) ? v.levels : []).filter(l => l && num(l.floor) && num(l.y)).sort((a, b) => a.y - b.y);
     const blocks = (Array.isArray(v.blocks) ? v.blocks : []).filter(b => b && Array.isArray(b.ring) && b.ring.length >= 3 && b.ring.every(point) && num(b.y0) && num(b.y1))
       .map(b => ({ ring: b.ring.map(p => [p[0], p[1]]), y0: b.y0, y1: b.y1 }));
-    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, edge: num(v.edge) && v.edge > 0 ? v.edge : EDGE, rough: v.rough === true, levels, blocks });
+    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, edge: num(v.edge) && v.edge > 0 ? v.edge : EDGE, rough: v.rough === true, map: typeof v.map === 'string' ? v.map : null, small: v.small === true, levels, blocks });
   }
   for (const r of Array.isArray(data?.rooms) ? data.rooms : []) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
-    rooms.push({ name: r.name, x: r.x, y: r.y, z: r.z, floor: r.floor, building: String(r.building ?? ''), unverified: r.unverified !== false, face: Array.isArray(r.face) && point(r.face) ? r.face : null });
+    rooms.push({ name: r.name, x: r.x, y: r.y, z: r.z, floor: r.floor, building: String(r.building ?? ''), unverified: r.unverified !== false, face: Array.isArray(r.face) && point(r.face) ? r.face : null, map: typeof r.map === 'string' ? r.map : null });
   }
   // closed buildings (blender/scripted/closed.json): an outline to keep the walker out of, and its door
   const closed = [];
@@ -140,12 +140,13 @@ export function visibleRooms(data, cam, mode, { reach = ROOM_REACH } = {}) {
   return out;
 }
 
-/** Rooms as places for search and app.goToPlace: "CCOM 2007", kind `room`, with their floor height. */
+/** Rooms as places for search and app.goToPlace: "CCOM 2007", or "Reading room, College library" for one with a name alone, kind `room`, with their floor height. `map`: the place they are in, null the campus. */
 export function roomPlaces(data) {
   const short = new Map(data.volumes.map(v => [v.building, v.short || v.building]));
+  const named = (of, name) => /\d/.test(name) ? `${of} ${name}` : `${name}, ${of}`;
   return data.rooms.map(r => ({
-    name: `${short.get(r.building) ?? r.building} ${r.name}`, kind: 'room', x: r.x, z: r.z, y: r.y, r: 3,
-    face: r.face, floor: r.floor, building: r.building, number: r.name, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },
+    name: named(short.get(r.building) ?? r.building, r.name), kind: 'room', x: r.x, z: r.z, y: r.y, r: 3,
+    face: r.face, floor: r.floor, building: r.building, number: r.name, map: r.map ?? null, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },
   }));
 }
 

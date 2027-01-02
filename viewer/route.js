@@ -126,8 +126,8 @@ export function createRoute(app, { picked }) {
     ask++; current = null; card.hidden = true; card.replaceChildren(); app.emit('route', null);
   }
 
-  app.on('away', ({ place }) => { // the paths and the names there are others, and the town's search has no rooms
-    clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
+  app.on('away', () => { // the paths and the names there are others
+    clear(); last = [];
     if (pick.offsetParent) picked(); // the picker shows the names of the other place
   });
   app.on('mode', ({ mode }) => { if (mode !== 'walk') clear(); });
