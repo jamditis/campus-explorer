@@ -40,6 +40,7 @@ export function labelText(name) {
 
 const KIND_TEXT = {
   building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', intersection: 'Intersection',
+  room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner',
   // what a building or a landmark is used for, where the place says so (`use`, tools/town/bloomfield/names.py)
   church: 'Church', college: 'College building', school: 'School', library: 'Library', townhall: 'Town hall', firehouse: 'Fire station', park: 'Park',
 };

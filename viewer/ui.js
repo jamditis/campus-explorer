@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { kindOf } from './labels-math.js';
 import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
@@ -13,7 +14,6 @@ import { detailWords, downloadOf } from './near-math.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner', intersection: 'Intersection' };
 const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
@@ -313,7 +313,7 @@ export function createUI(app) {
     results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
+      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';

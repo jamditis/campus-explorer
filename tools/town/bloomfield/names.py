@@ -22,7 +22,8 @@ NAMED = {  # buildings whose name stands on the map's point or grounds, not on t
 # the map's own, but for church and school: on the map a parish hall and an office are that too.
 USE = {"college": "college", "library": "library", "fire_station": "firehouse",
        "government": "townhall"}  # fmt: skip
-USES = (("Church", "church"), ("School", "school"), ("Library", "library"), ("College", "college"))
+USES = (("Church", "church"), ("School", "school"), ("Library", "library"), ("College", "college"),
+        ("Municipal Building", "townhall"))  # fmt: skip
 # The point of the street or walk before the main front, in the plan's frame, after the module that
 # draws the front.
 FOOT = {
@@ -69,7 +70,8 @@ def places(buildings, stations, move, crossings=(), parks=()):
     out = []
     for b in buildings:
         name = NAMED.get(b["id"]) or SPELLED.get(b.get("name"), b.get("name"))
-        if not name or not (b.get("use") in CIVIC or WORDS.search(name)):
+        known = b["id"] in NAMED or b.get("use") in CIVIC
+        if not name or not (known or WORDS.search(name)):
             continue
         use = next((u for w, u in USES if w in name), None) or USE.get(b.get("use"))
         size, x, y = area_and_middle([tuple(q) for q in b["body"][0][0]])

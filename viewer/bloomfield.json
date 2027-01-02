@@ -75,6 +75,20 @@
    }
   },
   {
+   "name": "Bloomfield Municipal Building",
+   "kind": "building",
+   "x": 182.5,
+   "z": 7587.9,
+   "floor": 36.97,
+   "r": 29,
+   "osm": "way/1202455691",
+   "use": "townhall",
+   "foot": {
+    "x": 144.7,
+    "z": 7557
+   }
+  },
+  {
    "name": "Bloomfield Presbyterian Church",
    "kind": "building",
    "x": 100.3,

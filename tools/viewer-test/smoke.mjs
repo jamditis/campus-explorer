@@ -84,6 +84,16 @@ const drawNothing = () => {
   still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
   window.__campus?.app.renderer.getContext().getExtension('WEBGL_multi_draw'); // the one that the page holds already
 };
+/** The tour of the place on screen goes to its first two stops, and ends after the last over the same place (`place`: null for the campus). */
+const tourStays = async (pg, place) => {
+  await pg.evaluate(() => { const { app, tools } = window.__campus; window.__stops = []; app.on('tour', e => { if (e.place) window.__stops.push(e.place); }); tools.tour.start(); });
+  for (const n of [1, 2]) {
+    await comes(pg, 60, `the tour did not come to stop ${n}`, k => { const { app: a, controls: { target: t }, tools } = window.__campus, s = window.__stops[k - 1]; return tools.tour.running && s && a.camera.position.distanceTo(t) < 200 && Math.hypot(t.x - s.x, t.z - s.z) < 1; }, n);
+    await pg.evaluate(() => window.__campus.tools.tour.next());
+  }
+  const end = await pg.evaluate(() => { const { app: a, tools } = window.__campus; while (tools.tour.running) tools.tour.next(); return { away: a.away ?? null, owner: a.view.owner, travelling: !!a.travelling, names: new Set(window.__stops.map(s => s.name)).size }; });
+  assert.deepEqual({ ...end, names: end.names > 2 }, { away: place, owner: null, travelling: false, names: true }, 'the tour left its place');
+};
 /** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
 const beginPart = async n => {
   at = n;
@@ -410,6 +420,7 @@ try {
         return out;
       });
       assert.deepEqual(high, [], 'a walk begins on a roof or far off');
+      await tourStays(p, 'bloomfield');
       // the switch plays the station's scenes each way; "Skip" shows once the place is ready, on the way back at once
       const back = async () => { await p.click('#do-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
@@ -501,6 +512,7 @@ try {
     let s = await state();
     assert.deepEqual([s.owner, s.film, s.tour], ['tour', 'off', true], 'the tour takes the view from the film');
     await app(() => window.__campus.tools.tour.stop());
+    await tourStays(page, null);
     // input during a landing: a lite page (the tiles near the view in memory) flies to the place farthest from its view with every
     // tile download held 5 s, so once the camera is there the landing waits for its tiles
     // The harness uses SwiftShader: a desktop visit without an override should start lite.

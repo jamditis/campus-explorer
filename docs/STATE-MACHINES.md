@@ -175,7 +175,7 @@ One module at a time drives the view: `app.view.owner` (`viewer/view-owner.js`, 
 ```mermaid
 stateDiagram-v2
   [*] --> user
-  user --> tour: G / button (take)
+  user --> tour: G / button / ?tour (take)
   user --> measure: R / button (take)
   user --> film: N / button / idle 30 s (take)
   user --> follow: Use my location in walk mode (take)
@@ -194,14 +194,14 @@ Every owner can take the view from every other; the diagram shows a few of the p
 
 | Owner | Takes the view | Ends by itself (release) | Ended by `take` |
 |---|---|---|---|
-| Tour (`viewer/tour.js`) | `start` (`:105`), then orbit | Esc or a movement key (`:152`); input on the view (`app.view.input`); an interrupted flight; after the last stop, at the overview (`finish`, `:124`) | stops where it is (`:166`) |
+| Tour (`viewer/tour.js`) | `start`, then orbit | Esc or a movement key (`onKey`); input on the view (`app.view.input`); an interrupted flight; a change of place (`away`); after the last stop, at the overview of the same place (`finish`) | stops where it is |
 | Measure (`viewer/measure.js`) | `setActive(true)` (`:248`), then orbit | Done (`:106`); Esc with no points (`:223`) | clears the path (`:245`); the user's input and moves leave it running |
 | Film (`viewer/cinema.js`) | `start`, before it waits for a walker to land | any pointer press, wheel, touch or key but N; a pointer move past 12 px after 2 s; a gamepad (`onFrame`); N or the button; a hidden tab; the end of a programme past the 20 minute limit (`run`). It gives back the pose, mode, lens, time, weather and trains | input: gives back all of it; another owner, a move or a mode switch: all but the pose and mode, the view stays with the new owner (`keepView`) |
 | Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`) | stops following; the user dragging to look leaves it running (`:159`) |
 
 The buttons and keys only start or stop their own tool (`viewer/ui.js:238`). The route and its guidance draw the walking directions and do not move the camera; they belong to walk mode (`viewer/route.js` clears on leaving it). The film's idle start waits while anyone owns the view (`idleBlock`, facts from `viewer/ui.js:271`).
 
-Tour per stop: emit `place`, ask for its tiles and for what the camera sees there and at the next stop (`world.foresee`), fly with `land` (`by: 'tour'`, so the owner's own moves keep the view), hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` with `land` resolves after the landing step, so the hold starts with the camera already landed. With no stops loaded it shows a toast and stays off (`:109`).
+Each place has a tour of its own, a list of names in `TOURS` (`viewer/labels-math.js`); `start` takes the list of the place on screen, and does nothing during a trip. Per stop (`run`): emit `place`, ask for its tiles and for what the camera sees there and at the next stop (`world.foresee`), fly with `land` (`by: 'tour'`, so the owner's own moves keep the view), hold (circle 7 s, or 5 s still with reduced motion), next. `app.flyTo` with `land` resolves after the landing step, so the hold starts with the camera already landed. With no stops loaded it shows a toast and stays off. Montclair's stops are seen from the south-west. Bloomfield's tour is `framed`: `frameStop` (`viewer/tour-view.js`, loaded with the first such stop) looks at a building from the side of its street (`foot` in `viewer/bloomfield.json`), as far off as its size and height ask for, and takes the lowest view that little hides, by rays through the model and the crowns of the trees. It works out the next stop's view during a hold. Where the ground of a stop is not in yet, the camera flies to a first guess and moves on to the view when the ground has come. `?tour` in the address starts the tour of the place that the link opens, once the cover has lifted. The menu offers the tour in Montclair alone.
 
 **Film.** `phase` names the state: `off`, `starting` (a walker still landing has no place to come back to yet), `joining` (a frozen frame on screen while the next shot loads; nothing is drawn behind it, `app.covered`) and `playing` (`onFrame` puts the camera on the shot's pose every frame). `row` is what plays: its shot, light, weather, train and floodlights (`planPlay`, `viewer/film-plan.js`). The idle start runs beside it: a one-second check starts the film when `phase` is `off`, the start is armed, `idleSeconds` have passed since the last input and `idleBlock` (`viewer/cinema-math.js`) finds nothing going on. Input re-arms it and restarts the wait. Camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it, so the restore after the play limit, which moves the camera, cannot start it again. `?film=<programme>` leaves the address and starts the film once the first view is drawn (`viewer/ui.js`).
 
