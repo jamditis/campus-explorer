@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -960,10 +960,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function canopy(m, kind = 'terrain') {
     if (!m || m.userData.canopy) return;
-    const houses = kind === 'houses', far = kind === 'far', land = kind === 'terrain';
+    const houses = kind === 'houses', far = kind === 'far', land = kind === 'terrain', suburb = land && /far_lawn/.test(m.name); // suburb: the land round a town that is modelled
     m.userData.canopy = true; hold.run(() => {
       const crowns = loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
-      return far ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
+      return far || suburb ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
     }, true);
     if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
@@ -1036,7 +1036,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
               vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
               diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
-            }`}
+            }`}${suburb ? `
+            float suFar = farOn * smoothstep(${SUBURB.reach.map(v => v.toFixed(1)).join(', ')}, caDist);
+            if (suFar > 0.0) { // what no model shows from there: roofs, streets and yards, as many as the land cover map has (farview-math.js SUBURB)
+              float built = texture2D(farMap, (vCaPos.xz - farBox.xy) / farBox.zw).r;
+              vec2 sq = vCaPos.xz / ${SUBURB.cell.toFixed(1)};
+              float n = 0.65 * caNoise(sq + 31.0) + 0.35 * caNoise(sq * 2.7 + 7.3), fine = 1.0 - smoothstep(0.6, 2.5, length(fwidth(sq)));
+              float share = mix(built, smoothstep(-0.05, 0.05, n - caQuantile(1.0 - built)), fine) * suFar;
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_BUILT.join(', ')}) * (1.0 + ${SUBURB.vary.toFixed(2)} * fine * (caHash(floor(sq)) - 0.5)), share);
+              caGlow = pow(built, 1.5) * suFar; // the lamps between the houses, as farGlow
+            }` : ''}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1132,7 +1141,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // so do the far streets, which shine as the model's roads do
         .replace('/*caWet*/', ` + (1.0 - tpSpec) * ${land ? 'max(caWet, caRoad)' : 'caWet'}`);
     };
-    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT' }[kind];
+    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: suburb ? '_canopyS' : '_canopyT' }[kind];
     m.needsUpdate = true;
   }
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */

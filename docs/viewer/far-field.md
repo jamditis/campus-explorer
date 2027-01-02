@@ -100,6 +100,9 @@ and of the far houses:
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
+- The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
+  built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each
+  share, where a patch lies is UNVERIFIED. It costs one texture read and no file.
 - It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
   the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`spec` in `viewer/surfaces.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn
