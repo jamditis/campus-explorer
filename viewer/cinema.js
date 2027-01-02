@@ -305,7 +305,7 @@ export function createCinema(app) {
       c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate(); expect(c, next);
       const missing = await tilesOf(c, my, c === made); if (my !== token) return null;
       if (c.fly && !await brings()) { skip(c, 'nobody to fly'); continue; } if (my !== token) return null;
-      if (missing) { skip(c, 'tiles not in'); continue; }
+      if (missing) { skip(c, 'tiles not in'); break; } // its alternates show the same place
       if (c === made && c.kind !== 'keys') { /* getReady has checked it */ } else if (c.kind !== 'keys') { // the library's own shots are checked in CI: no collision is built for them
         for (const e of areas(c)) { await app.world.warm(e.x, e.z, e.r); if (my !== token) return null; }
         const why = settle(c);
