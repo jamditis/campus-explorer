@@ -14,7 +14,7 @@ Bloomfield lies 7 km south of the campus in the same frame, so New York, the pla
 tiles (`skyline.glb`, `plain.glb`, and `BD_farfield_3DEP_ortho` out of `context.glb`) and hang in a group of their own, `horizon` (`viewer/horizon.js`), which stays in view when `away.js` hides the
 campus. They keep the haze, the light and the night of the campus.
 
-- **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that box are left out while the town is shown. The far land goes on a
+- **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that land (a box with round corners) are left out while the town is shown. The far land goes on a
   cell under the town's edge: it lies 1 to 8 m lower there, so no gap opens and none of it comes through. Back on the campus the lists of corners are those of the files.
 - **Land that only the town sees.** The far land ends 1.4 km west of the campus and has a hole where the campus stands. `viewer/horizon-bloomfield.json` (15 kB) closes both with a net of
   heights from the USGS 3D Elevation Program, 300 m wide near the two places and 2 km far out, with the Watchung ridges west of the town (`tools/town/horizon.py`). It wears the material of the far land, comes with the first trip, and lies 6 m lower,
