@@ -8,6 +8,20 @@ What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile load
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
 without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
+## One far country for both places
+
+Bloomfield lies 7 km south of the campus in the same frame, so New York, the plain and the far land are the same for both places. They come with the campus's
+tiles (`skyline.glb`, `plain.glb`, and `BD_farfield_3DEP_ortho` out of `context.glb`) and hang in a group of their own, `horizon` (`viewer/horizon.js`), which stays in view when `away.js` hides the
+campus. They keep the haze, the light and the night of the campus.
+
+- **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that box are left out while the town is shown. The far land goes on a
+  cell under the town's edge: it lies 1 to 8 m lower there, so no gap opens and none of it comes through. Back on the campus the lists of corners are those of the files.
+- **Land that only the town sees.** The far land ends 1.4 km west of the campus and has a hole where the campus stands. `viewer/horizon-bloomfield.json` (15 kB) closes both with a net of
+  heights from the USGS 3D Elevation Program, 300 m wide near the two places and 2 km far out, with the Watchung ridges west of the town (`tools/town/horizon.py`). It wears the material of the far land, comes with the first trip, and lies 6 m lower,
+  under the edges of what is there. The campus itself is land without its buildings in that view.
+- **Coming in.** Who opens a link into the town can be there before the far country: `world.bringHorizon()` asks for its three files when the town's squares are in, and for nothing else of the campus.
+- **Limits.** The rows and buildings of the plain were chosen for the eye on the campus (`tools/skyline/plain.py`, `EYES`), so the plain has fewer of them as seen from the town.
+
 ## The town's lakes
 
 `tools/web-export/lakes.json` holds Cedar Grove Reservoir and the pond west of Clove Road: their outlines from OpenStreetMap, their levels from

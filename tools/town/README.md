@@ -28,6 +28,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
 | `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
+| `horizon.py` | The land farther out that the campus's far land leaves open, as a net of heights (`viewer/horizon-bloomfield.json`; needs numpy, pillow, pyproj and the network) |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |

@@ -1,0 +1,32 @@
+// What of the far country stands outside the box of a place (horizon.js). Pure.
+
+/**
+ * The corners `index`, `n` to a face, less the faces that reach into `box` { x0, z0, x1, z1 }, or with `over` less those that lie in it altogether, in
+ * the same order; `at(i)`: { x, z } of corner i.
+ */
+export function outside(index, n, at, box, { over = false } = {}) {
+  const seen = new Map(), out = new index.constructor(index.length); let k = 0;
+  const isIn = i => { let v = seen.get(i); if (v === undefined) { const { x, z } = at(i); seen.set(i, v = x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1); } return v; };
+  for (let i = 0; i + n <= index.length; i += n) {
+    let c = 0; for (let q = 0; q < n; q++) if (isIn(index[i + q])) c++; if (over ? c === n : c) continue;
+    for (let q = 0; q < n; q++) out[k++] = index[i + q];
+  }
+  return out.slice(0, k);
+}
+
+/** Where the model's far land lies (context.glb, BD_farfield_3DEP_ortho), and the hole in it where the campus stands: metres of the campus's frame. */
+export const LAND = { x0: -1414, z0: -3330, x1: 23336, z1: 17910 }, CAMPUS = { x0: -1950, z0: -1950, x1: 1950, z1: 1950 };
+const holds = (b, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
+/**
+ * The net of heights `{ xs, zs, y }` (rows from the north, tools/town/horizon.py) as points and faces, for what the far land leaves open round a place with land of its own
+ * in `box`: a cell that lies in the box, or on the far land, has no faces. It lies `under` metres lower, so that it goes on below the edges of both.
+ */
+export function netOf({ xs, zs, y }, box, under = 6) {
+  const W = xs.length, position = new Float32Array(3 * y.length), index = [], there = (x, z) => holds(LAND, x, z) && !holds(CAMPUS, x, z);
+  y.forEach((h, k) => position.set([xs[k % W], h - under, zs[Math.floor(k / W)]], 3 * k));
+  for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < W; i++) {
+    const at = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].map(([a, b]) => [xs[a], zs[b]]); if (at.every(p => holds(box, ...p)) || at.every(p => there(...p))) continue;
+    const a = j * W + i, c = a + W; index.push(a, c, a + 1, a + 1, c, c + 1); // seen from above
+  }
+  return { position, index: new Uint16Array(index) };
+}
