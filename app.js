@@ -724,7 +724,7 @@ app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();
 loop.start();
-offline.catch(e => console.warn(e)).then(() => ui.start()); // the campus loads once a new offline version had its chance to take over
+offline.catch(e => console.warn(e)); ui.start();
 
 // test hook for headless screenshots and the smoke test
 window.__campus = {

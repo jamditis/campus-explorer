@@ -136,7 +136,7 @@ def attic(w, columns, pairs=True):
 
 def base(w):
     w.flat(-0.08, w.len + 0.08, LOW, FLOOR - 0.12, "trim", 0.08)
-    w.slab(-0.14, w.len + 0.14, FLOOR - 0.12, FLOOR, 0.16, "trim", ends=False)
+    w.slab(-0.16, w.len + 0.16, FLOOR - 0.12, FLOOR, 0.16, "trim", ends=False)
 
 
 def front(m, ground):

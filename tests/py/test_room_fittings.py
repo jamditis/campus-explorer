@@ -144,6 +144,22 @@ class RoomFittings(unittest.TestCase):
             s0, s1 = self.span(plate, 0)
             self.assertAlmostEqual(s1 - s0, 0.07)
 
+    def test_floor_tiles_fill_their_rectangle_and_look_up(self):
+        for ring in (
+            [[1, 1], [2.8, 1], [2.8, 3.5], [1, 3.5]],
+            [[1, 1], [1, 3.5], [2.8, 3.5], [2.8, 1]],
+        ):
+            made = rf.tiles(self.f, dict(ring=ring))
+            long, deep = (1.8, 2.5) if ring[1][1] == 1 else (2.5, 1.8)
+            joints = self.parts(made, "floor_joints")
+            count = [-(-round(a / b, 6) // 1) - 1 for a, b in ((long, 0.45), (deep, 0.3))]
+            self.assertEqual(len(joints), sum(count))
+            for *_, z0, top, (up, _, [face]) in made:
+                self.assertGreater(top, z0)
+                (ax, ay, _), (bx, by, _), (cx, cy, _) = (up[i] for i in face[:3])
+                self.assertGreater((bx - ax) * (cy - by) - (by - ay) * (cx - bx), 0)
+                self.assertTrue(all(0.999 <= x <= 2.801 and 0.999 <= y <= 3.501 for x, y, _ in up))
+
 
 if __name__ == "__main__":
     unittest.main()

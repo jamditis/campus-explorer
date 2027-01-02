@@ -29,12 +29,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
 <script>
-// a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
-// -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
-// Montclair. A shared view, the home screen and a sun lower than 12 degrees (a short form of viewer/sun.js) open on the same still, blurred
-// and dimmed behind the loading bar (style.css): the view that comes is not that picture. After sunset it is darker (data-dark). The card
-// is there from the first paint (`start`) over the sharp still, and on a first visit over the blurred one too; a check (?live=0) has none. Its trees
-// are those of the day (viewer/season-math.js): green, coloured from 11 October, bare from 18 November to 25 April
+// The first paint: the crest, the name and, on a visit with no shared view, the two places to choose from (`start`), over a blurred and
+// dimmed still of the campus (style.css). They stay where they are until the train of the chosen place comes (viewer/ui.js). After sunset
+// the still is darker (data-dark). A check (?live=0) has no choice. The still's trees are those of the day
+// (viewer/season-math.js): green, coloured from 11 October, bare from 18 November to 25 April
 try {
   const sunHeight = t => {
     const r = Math.PI / 180, d = (t - Date.UTC(2026, 0, 1)) / 864e5, b = 2 * Math.PI * (d - 80) / 365.24, dec = Math.asin(0.3978 * Math.sin(b + 0.0334 * Math.sin(b + 77 * r) - 0.01));
@@ -46,18 +44,13 @@ try {
   const trees = summer ? 'summer' : day < 114 || day > 320 ? 'winter' : day > 282 ? 'autumn' : 'summer';
   const sun = still ? 90 : sunHeight(Date.now());
   page.dataset.trees = trees; if (sun < 0) page.dataset.dark = '';
-  let first = false; try { first = localStorage.getItem('campus-welcome') !== '1'; } catch { /* storage is off: as on a later visit */ }
-  const plain = !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true;
-  // the page reloaded itself for a new version (viewer/offline.js) under this screen, which goes on where it was: the crest, the bar
-  // and the words do not go and come again, and what was chosen on the card stays chosen. Who closed the card keeps the still, sharp as the view that comes
+  // the page was loaded again (`again` below): what was chosen stays chosen
   let on = null; try { on = JSON.parse(sessionStorage.getItem('campus-reload')); sessionStorage.removeItem('campus-reload'); } catch { /* storage is off */ }
   if (on) { page.classList.add('again'); page.style.setProperty('--load-ran', `${on.ran}ms`); if (on.way) window.campusAsked = page.dataset.chosen = on.way; if (on.day) { window.campusDay = true; delete page.dataset.dark; } }
-  const same = plain && (!on?.way || on.way === 'close');
-  if (same && sun > 12) page.classList.add('poster');
-  if (same && !still && (sun > 12 || first)) page.classList.add('start');
+  if (!location.hash.slice(1) && !still) page.classList.add('start');
   // asked for here, in the order of the first paint and before the style sheet and the scripts: as backgrounds alone they came behind 150 scripts
   const shape = matchMedia('(orientation:portrait)').matches ? 'tall' : 'wide', shown = [`poster-${trees}-${shape}`];
-  if (page.classList.contains('start')) shown.push('place-montclair', 'place-bloomfield');
+  if (page.classList.contains('start') && !on?.way) shown.push('place-montclair', 'place-bloomfield');
   for (const name of shown) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: `./viewer/${name}.webp` }));
 } catch { /* no still: the plain loading screen */ }
 </script>
@@ -72,8 +65,19 @@ try {
   <div class="load-body">
     <div class="load-mark"><img src="./viewer/crest.svg" alt="" width="72" height="72" fetchpriority="high" onload="this.parentNode.classList.add('in')" onerror="this.parentNode.remove()"></div>
     <h2 class="load-title">Montclair State University</h2>
-    <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
-    <p id="load-text" role="status" aria-live="polite" tabindex="-1">Preparing campus…</p>
+    <div class="load-run">
+      <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
+      <p id="load-text" role="status" aria-live="polite" tabindex="-1">Preparing campus…</p>
+    </div>
+    <section id="welcome" tabindex="-1" aria-label="Where to begin" hidden>
+      <div class="welcome-places">
+        <button type="button" id="welcome-walk"><span><span class="sr-only">Walk in </span>Montclair</span></button>
+        <button type="button" id="welcome-bloomfield"><span><span class="sr-only">Walk in </span>Bloomfield</span></button>
+      </div>
+      <button type="button" id="welcome-find" class="welcome-row"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 .01 0M12.6 12.6 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find a building or room</span></button>
+      <button type="button" id="welcome-day" class="welcome-row" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 .01 0M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M15.8 4.2l-1.2 1.2M5.4 14.6l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>See it by day</span></button>
+      <p id="welcome-now"></p>
+    </section>
   </div>
   <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
 </div>
@@ -134,19 +138,6 @@ try {
     <button type="button" id="sky-close" aria-label="Close sun and weather" title="Close (Esc)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 </section>
-<section id="welcome" class="card" tabindex="-1" aria-labelledby="welcome-title" hidden>
-  <div class="welcome-head">
-    <img src="./viewer/crest.svg" alt="" width="44" height="44">
-    <h2 id="welcome-title">Montclair State University</h2>
-    <p id="welcome-now"></p>
-  </div>
-  <div class="welcome-places">
-    <button type="button" id="welcome-walk"><span><span class="sr-only">Walk in </span>Montclair</span></button>
-    <button type="button" id="welcome-bloomfield"><span><span class="sr-only">Walk in </span>Bloomfield</span></button>
-  </div>
-  <button type="button" id="welcome-find" class="welcome-row"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 .01 0M12.6 12.6 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find a building or room</span></button>
-  <button type="button" id="welcome-day" class="welcome-row" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 .01 0M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M15.8 4.2l-1.2 1.2M5.4 14.6l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>See it by day</span></button>
-</section>
 <script>
 {
   const $ = id => document.getElementById(id), page = document.documentElement;
@@ -154,9 +145,8 @@ try {
   if (page.classList.contains('start') && !window.campusAsked) {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
-    const call = on => { $('menu-call').classList.toggle('on', on); $('menu-call').setAttribute('aria-label', on ? 'Close' : 'Menu'); }; call(true); // the button under the card closes it
-    for (const way of ['walk', 'bloomfield', 'find', 'close']) $(way === 'close' ? 'menu-call' : `welcome-${way}`).onclick = () => {
-      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; call(false); if (way !== 'close') page.classList.remove('poster', 'start'); $('load-text').focus();
+    for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
+      if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus();
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
@@ -164,7 +154,7 @@ try {
   // For one that only hangs it tells nothing for minutes, so what counts is the time since a file of the page last came in
   const WORDS_MS = 15000, CARD_MS = 30000, SLOW = 'The campus is still loading. You can wait or try again.'; // the words as in viewer/ui.js (STALL_MS), then a way on
   const error = (title, text) => { $('error-title').textContent = title; $('error-text').textContent = text; $('error').hidden = false; $('retry').onclick = again; $('retry').focus(); };
-  const shut = () => { for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', 'welcome'].includes(el.id)) el.inert = true; }; // what the loading screen hides takes no focus; viewer/ui.js (cover) opens it again
+  const shut = () => { for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = true; }; // what the loading screen hides takes no focus; viewer/ui.js (cover) opens it again
   const again = () => { // what was chosen on the card stays chosen (viewer/offline.js carryOn, read in the head)
     try { sessionStorage.setItem('campus-reload', JSON.stringify({ ran: 2000, way: window.campusAsked, day: window.campusDay })); } catch { /* storage is off: the card comes again */ }
     location.reload();
@@ -183,7 +173,7 @@ try {
     if (slow) $('error-title').textContent = 'Couldn’t open the campus';
     if (came && window.__campus) { calm(); return; }
     if (!$('error').hidden && $('error-text').textContent !== SLOW) return; // the viewer has said itself why it does not run (viewer/startup-error.js)
-    shut(); $('welcome').hidden = true; page.classList.remove('poster', 'start'); $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
+    shut(); $('welcome').hidden = true; $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
     error('Couldn’t open the campus', navigator.onLine ? 'Part of the page did not load.' : 'You are offline. The campus opens when you are online again.');
     window.addEventListener('online', again, { once: true });
   };
@@ -193,11 +183,15 @@ try {
 <dialog id="help-dialog" aria-labelledby="help-title">
   <h2 id="help-title">Controls</h2>
   <div class="keys">
-    <section><h3>Orbit</h3><dl>
-      <dt>Drag</dt><dd>Turn the view</dd><dt>Scroll or pinch</dt><dd>Zoom</dd><dt>Right-drag or two fingers</dt><dd>Pan</dd><dt>Double-click</dt><dd>Centre on that spot</dd></dl></section>
-    <section><h3>Fly and walk</h3><dl>
-      <dt>W A S D or arrows</dt><dd>Move</dd><dt>Mouse or right thumb</dt><dd>Look</dd><dt>Shift</dt><dd>Faster</dd><dt>Space</dt><dd>Jump, twice to glide, or rise when flying</dd><dt>Q or C, and E</dt><dd>Down and up when flying</dd><dt>Scroll</dt><dd>Flight speed</dd><dt>Gamepad</dt><dd>Sticks move and look, A jumps</dd></dl></section>
-    <section><h3>Anywhere</h3><dl id="help-keys">
+    <section class="by-touch"><h3>Walk and fly</h3><dl>
+      <dt>Left thumb</dt><dd>Move, push far to run</dd><dt>Right thumb</dt><dd>Look</dd><dt>Arrow button</dt><dd>Jump, twice to glide as a character</dd><dt>Two fingers</dt><dd>Flight speed</dd></dl></section>
+    <section class="by-touch"><h3>Orbit</h3><dl>
+      <dt>One finger</dt><dd>Turn the view</dd><dt>Pinch</dt><dd>Zoom</dd><dt>Two fingers</dt><dd>Pan</dd><dt>Double tap</dt><dd>Center on that spot</dd></dl></section>
+    <section class="by-keys"><h3>Orbit</h3><dl>
+      <dt>Drag</dt><dd>Turn the view</dd><dt>Scroll or pinch</dt><dd>Zoom</dd><dt>Right-drag</dt><dd>Pan</dd><dt>Double-click</dt><dd>Center on that spot</dd></dl></section>
+    <section class="by-keys"><h3>Fly and walk</h3><dl>
+      <dt>W A S D or arrows</dt><dd>Move</dd><dt>Mouse</dt><dd>Look</dd><dt>Shift</dt><dd>Faster</dd><dt>Space</dt><dd>Jump, twice to glide, or rise when flying</dd><dt>Q or C, and E</dt><dd>Down and up when flying</dd><dt>Scroll</dt><dd>Flight speed</dd><dt>Gamepad</dt><dd>Sticks move and look, A jumps</dd></dl></section>
+    <section class="by-keys"><h3>Anywhere</h3><dl id="help-keys">
       <dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
   </div>
   <form method="dialog"><button type="submit" id="help-close">Close</button></form>

@@ -155,6 +155,7 @@ export function createLanding(app) {
   function* search(x, z, y, { pressed = false } = {}) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
     let look = null; const wanted = pressed ? null : here({ x, z });
+    if (wanted?.stand) return { ...wanted.stand, face: { x, z } }; // too wide a front for `before`
     if (wanted?.kind === 'building' && graph()) { const to = yield* doorway(wanted); if (to) return to; }
     if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: NEAR_M }); if (look?.shows) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;

@@ -11,6 +11,7 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import gaps
     import mesh
+    import shut
     from facade import Wall
     from shapely.geometry import Polygon, box
 
@@ -65,6 +66,19 @@ class Gaps(unittest.TestCase):
         self.assertTrue(14 < x < 16 and y == 10 and low < 0.1 and high < 1)
         flat(m, 14, 10, 16, 11, 0.02, STONE)
         self.assertEqual([], self.seen(m))
+
+    def test_the_closing_step_shuts_slits_with_wall_and_recesses_with_earth(self):
+        for m, mats in ((self.town(out=0.05), {STONE}), (self.town(), {shut.EARTH})):
+            if shut.EARTH in mats:  # a low wall whose foot is before its cut's edge
+                m = self.town(skip=(0,))
+                Wall(m, (10, 10.6), (20, 10.6), MATS).flat(0, 10, -0.5, 5, "wall")
+            old = {k: len(v[2]) for k, v in m.parts.items()}
+            rows = self.seen(m)
+            self.assertTrue(rows)
+            shut.town(m, rows, CUT, lambda x, y: 0.0, Polygon(), (0, 0, 30, 30))
+            grown = {k[0] for k, v in m.parts.items() if len(v[2]) > old.get(k, 0)}
+            self.assertLessEqual(mats, grown)
+            self.assertEqual([], self.seen(m))
 
     def test_a_terrace_over_the_ground_needs_a_face(self):
         m = self.town(skip=(0, 1, 2, 3))
