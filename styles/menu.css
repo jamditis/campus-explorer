@@ -55,7 +55,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu-mode{display:flex;gap:3px;padding:3px;border-radius:10px;background:#eef0f1}
 #menu-mode button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;border:0;border-radius:8px;font-size:15px}#menu-mode button:not(.active){background:none}
 #menu-view{display:flex;gap:8px}#menu-view button{flex:1;border-radius:9px;font-size:14px}
-#menu-figure,#flight-controls{min-height:72px}
+#menu-figure{min-height:72px}
 #menu-figure{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #menu-figure button{display:grid;justify-items:center;align-content:center;gap:7px;padding:2px 0;border:0;background:none;color:var(--ink);white-space:nowrap}
 #menu-figure :is(img,svg){display:block;border-radius:50%}#menu-figure svg{width:48px;height:48px;padding:10px;background:#dfe7ea}
@@ -101,6 +101,7 @@ body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility
   #menu-main{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:6px 14px}.menu-half{gap:8px}.menu-half+.menu-half{gap:4px}.menu-half:first-child{grid-template-rows:auto 1fr auto}#menu-about{grid-column:1/-1}
   #menu-place button{height:auto;min-height:96px}.menu-head>img{width:36px;height:36px}#menu #do-weather{font-size:13px;gap:4px}
   #menu-figure button{font-size:12px}#menu-tool button{min-height:50px}
+  body[data-mode=fly] #menu-view{display:none}#flight-controls input{height:30px} /* the speed takes its room: Orbit leads to both views from above */
   #menu:is(.finding,[data-page=way]) #menu-main{grid-template-columns:1fr}
 }
 /* Shut, it stays there as a layer of its own, painted and transparent: painting it costs the graphics chip of a phone two frames, and now no opening waits for that.

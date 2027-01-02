@@ -253,8 +253,8 @@ app.goToPlace = (place, opts) => {
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
 /** A place picked by its label: a walker is shown the way there, from anywhere else the view flies to it, a flight goes on there, and a second pick sets the visitor down before it. */
-let picked = null, flew = false; // flew: the glide to the place picked last began in flight
-app.on('place', ({ place }) => { if (place !== picked) { picked = null; flew = false; } });
+let going = null, picked = null, flew = false; // going: the place that the view goes to; flew: the glide to the place picked last began in flight
+app.on('place', ({ place }) => { going = place; if (place !== picked) { picked = null; flew = false; } });
 app.pickPlace = async place => {
   const { mode } = app.state; if (mode === 'walk') return app.walkTo(place);
   const at = mode === 'fly' ? camera.position : controls.target, near = (place.r || 20) + 20 + (mode === 'fly' ? Math.max(70, (place.r || 20) * 2.4) : 0);
@@ -283,12 +283,12 @@ app.walkTo = async place => {
 /** Stand on foot before a place, on the ground, looking at it. */
 app.standBefore = async place => {
   app.emit('place', { place });
-  const { x, z } = place;
-  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
+  const { x, z } = place, there = () => { if (going === place && app.state.mode === 'walk') app.emit('before', { place }); };
+  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) { await app.setMode('walk'); there(); } return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
   const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
-  if (ok === false) app.toast('Nothing to stand on there'); else if (ok && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (ok === false) app.toast('Nothing to stand on there'); else if (ok) { if (to?.face) app.player.faceToward(to.face.x, to.face.z); there(); }
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
