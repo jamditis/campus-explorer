@@ -17,7 +17,7 @@ import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
 import { staysHere } from './parts.js';
 import { createHorizon } from './horizon.js';
-import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
+import { HANDRAIL, createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
 import { readsBlocks } from './blocks.js';
 import { createLevels } from './levels.js';
@@ -173,6 +173,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand' || o.userData.waves) return; // a clock's hands turn (clocks.js), high on a wall; a flag waves (flags.js), high on its pole
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if (m?.userData.leaf) return; // you walk through foliage
+      if (HANDRAIL.test(m?.name ?? '')) return; // a hand holds it, no body stops at it: the wall it is fixed to does
       // glass: rays and picks look through it, but it is a wall to the walker (pushOut)
       const glass = !!m?.userData.glass;
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
@@ -847,12 +848,13 @@ export function createWorld(app, prepare, release = () => {}) {
   /**
    * Push a vertical capsule (world space, `a` bottom sphere centre, `b` top) out of steep surfaces.
    * Adds the horizontal correction to `out` and returns true if it touched a wall. Floors are left to the ground ray.
+   * `through(mesh)`: what the capsule passes as if it were not there.
    */
-  function pushOut(a, b, radius, out) {
+  function pushOut(a, b, radius, out, through = null) {
     _box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByScalar(radius);
     let touched = false; _near.length = 0;
     // an open door lets the walker through (doors.js)
-    const near = c => c.box.intersectsBox(_box) && !c.of.userData.doorOpen;
+    const near = c => c.box.intersectsBox(_box) && !c.of.userData.doorOpen && !through?.(c.of);
     for (const c of solids.inRect(_box.min.x, _box.min.z, _box.max.x, _box.max.z, _near).filter(near).flatMap(c => partsOf(c, near))) {
       const bvh = ensureBVH(c), mw = c.of.matrixWorld;
       _inv.copy(mw).invert();
@@ -1084,6 +1086,8 @@ export function createWorld(app, prepare, release = () => {}) {
     addGuest(root) { collect(root); },
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
+    /** Counts up each time that something to walk into or to stand on came or went. */
+    get changes() { return changes; },
     clearGuest() {
       solids = campusSolids ?? solids; campusSolids = guest = null; townViews = []; changes++; farWanted = false; horizon.leaveOut(null);
     },

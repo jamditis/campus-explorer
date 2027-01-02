@@ -62,11 +62,19 @@ export function createUI(app) {
   // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
   // (to a quarter), then the bytes of the tiles in view. ----
-  // whether the last input was a key (focus moved for the visitor shows its ring then) or a pointer (no red frame
-  // round the whole view after a tap or click)
-  let viaKeys = false;
-  addEventListener('keydown', () => { viaKeys = true; }, true);
-  addEventListener('pointerdown', () => { viaKeys = false; }, true);
+  // viaKeys: Tab moves the focus, or a key presses in the menu. Only then a control has its ring (style.css, html.by-tab) and keeps the focus.
+  // Else the view has it: a click gives it back, and so does a key that moves the walker or the flight, so that Space jumps and presses nothing
+  const page = document.documentElement, CONTROL = 'button, summary, a, input[type=checkbox]';
+  let viaKeys = page.classList.contains('by-tab'), byHand = false; // byHand: a pointer makes the next click, not a screen reader
+  const byKeys = on => { viaKeys = on; page.classList.toggle('by-tab', on); }, toView = () => canvas.focus({ preventScroll: true });
+  const moves = e => app.state.mode !== 'orbit' && !e.ctrlKey && !e.altKey && !e.metaKey && /^(Key[WASD]|Arrow)/.test(e.code);
+  const holds = also => { const at = document.activeElement; return !!at?.matches(CONTROL + also) && !at.closest('#card-view'); };
+  addEventListener('keydown', e => { byHand = false; if (e.key === 'Tab' || !moves(e) && e.target.closest?.('#menu button')) byKeys(true); }, true);
+  addEventListener('pointerdown', () => { byKeys(false); byHand = true; }, true);
+  addEventListener('click', () => { if (byHand && holds(', [role=application]')) toView(); byHand = false; });
+  addEventListener('change', e => { if (!viaKeys && e.target.matches('select')) toView(); });
+  addEventListener('close', () => { if (!viaKeys && holds('')) toView(); }, true); // a dialog gives the focus back to the button that opened it
+  document.addEventListener('keydown', e => { if (moves(e) && !e.defaultPrevented && holds(e.code.startsWith('Key') ? ', input[type=range]' : '')) { byKeys(false); toView(); } });
   // poster: a visit by day with no shared view opens on a still of the opening view with the welcome over it (index.html
   // sets the class). A choice on the card while the campus loads ends it: the still goes behind the loading bar, and `asked`
   // ('walk', 'bloomfield' or 'find') comes as soon as the campus is there
@@ -101,7 +109,7 @@ export function createUI(app) {
     if (greet) { const from = greet; greet = null; showWelcome(from); }
     // the focus was nowhere yet, or on the loading words or a credit link: it goes to the card, so that Tab leads into it, or to the view
     const at = document.activeElement;
-    if (find) toSearch(); else if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true, focusVisible: viaKeys && welcome.hidden });
+    if (find) toSearch(); else if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true });
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
@@ -219,7 +227,7 @@ export function createUI(app) {
     const had = welcome.contains(document.activeElement);
     welcome.hidden = true; showCall();
     keepWelcome();
-    if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
+    if (had) toView();
   }
   // the start card gives the time and the weather of now, and after dark offers the day; the menu's line gives those that the view shows
   function tellSky() {
@@ -240,7 +248,7 @@ export function createUI(app) {
   const toSearch = () => { if (narrow.matches) setMenu(true); box.focus(); box.select(); };
   function enter(way) {
     endWelcome();
-    if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true, focusVisible: false }); } // from here the bar is what the visitor sees
+    if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true }); } // from here the bar is what the visitor sees
     if (way === 'bloomfield') app.toBloomfield();
     else if (way === 'walk') { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
     else if (!app.covered) toSearch(); // else as the overlay lifts
@@ -297,7 +305,7 @@ export function createUI(app) {
   // ---- sun and weather: the line under the place's name opens the bar (viewer/sky-bar.js), and the button at the bottom closes it too ----
   const sky = createSkyBar(app, {
     toast,
-    home: () => { if (!viaKeys) canvas.focus({ preventScroll: true, focusVisible: false }); else call.focus(); },
+    home: () => { if (!viaKeys) toView(); else call.focus(); },
     opened(bar) {
       if (viaKeys) $('sun-time').focus({ preventScroll: true });
       const a = bar.getBoundingClientRect(), c = $('credit').getBoundingClientRect(); // on a low or a narrow screen they ask for the same place: the credit folds into its button
@@ -501,7 +509,7 @@ export function createUI(app) {
     if (info.hidden) return;
     const had = info.contains(document.activeElement);
     setInfo(false);
-    if (had) call.focus(); // focus was inside the info that just closed
+    if (had) (viaKeys ? call : canvas).focus(); // focus was inside the info that just closed
   }
   $('info-close').onclick = closeInfo;
   // Escape with the info open closes only the info: captured first, so measure and the tour do not also see it

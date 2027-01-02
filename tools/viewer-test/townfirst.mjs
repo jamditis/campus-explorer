@@ -4,6 +4,7 @@
 // Compare the medians and the differences within the rounds. The times are those of software rendering and say nothing of a real phone.
 import { cpus, loadavg } from 'node:os';
 import { open } from './lib.mjs';
+import { kept, roundDone } from './slot.mjs';
 
 const args = process.argv.slice(2), i = args.indexOf('--rounds'), rounds = i < 0 ? 10 : Number(args.splice(i, 2)[1]);
 const builds = args.map(a => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1).replace(/\/$/, '')]), times = new Map(builds.map(([name]) => [name, []]));
@@ -11,7 +12,7 @@ if (builds.length < 2 || times.size < builds.length || !(rounds > 0) || builds.s
 
 /** Seconds from the wish to go to the town until it is shown, or null when it did not open. */
 async function once(url) {
-  const { browser, page, problems } = await open(`${url}/?lite=1&welcome=0`, { width: 390, height: 844, touch: true, minutes: 1 });
+  const { browser, page, problems } = await open(`${url}/?lite=1&welcome=0`, { width: 390, height: 844, touch: true, minutes: 1, gpu: null }); // in software on every machine, so that its times compare
   try {
     await page.waitForFunction(() => window.__campus?.ready, null, { polling: 250, timeout: 45000 });
     const from = Date.now(); await page.evaluate(() => { window.__campus.app.toBloomfield(); });
@@ -21,9 +22,13 @@ async function once(url) {
 }
 const median = list => { const s = [...list].sort((a, b) => a - b), k = s.length / 2; return s.length ? (s[Math.floor(k - 0.5)] + s[Math.ceil(k - 0.5)]) / 2 : NaN; };
 
-for (let n = 0; n < rounds; n++) for (let k = 0; k < builds.length; k++) {
-  const [name, url] = builds[(n + k) % builds.length], s = await once(url); times.get(name).push(s);
-  console.log(`round ${n + 1}  ${name}  ${s?.toFixed(1) ?? '-'} s  load ${loadavg()[0].toFixed(0)} of ${cpus().length}`);
+for (const [name, list] of kept() ?? []) times.set(name, list); // the rounds of the turns before (slot.mjs)
+for (let n = [...times.values()][0].length; n < rounds; n++) {
+  for (let k = 0; k < builds.length; k++) {
+    const [name, url] = builds[(n + k) % builds.length], s = await once(url); times.get(name).push(s);
+    console.log(`round ${n + 1}  ${name}  ${s?.toFixed(1) ?? '-'} s  load ${loadavg()[0].toFixed(0)} of ${cpus().length}`);
+  }
+  if (n + 1 < rounds) roundDone([...times]);
 }
 const [[first, base]] = times;
 for (const [name, list] of times) {

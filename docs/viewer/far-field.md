@@ -87,7 +87,15 @@ and of the far houses:
   Bloomfield lies outside the map: its lawns are `LAWN_TONE`, the map's open land as it is drawn near the camera. Near the camera soft patches some
   8 m wide lie on them, lush to sun-dried, and on medium and high clover and thin places a metre or two wide
   (`wrLawn`, `viewer/wear-math.js`; UNVERIFIED, set by eye). They come from noise by position, read no picture and are gone by 600 m.
-  The canopy map is read only past 150 m, where its crowns show, or while leaves lie on the ground.
+  On the full profile at Medium and High the blades near the feet (`viewer/scenery.js`, `tuft-math.js`) stand on its lawns as on those of the campus.
+  The canopy map is read only past 150 m, where its crowns show.
+  **Where the viewer draws the trees, none are painted.** The map's cells are 60 m wide: on a slope with trees of its own, seen through a long lens, its bare
+  crowns of winter lay on the grass as soft grey-brown blobs and as slabs with a sharp edge. `treeChart` (`viewer/tree-chart-math.js`, counted in a worker)
+  charts the trees that stand, of the campus or of the town that is shown, in one picture of two numbers a spot (1024 to a side, 512 on the lite profile): how closely
+  the crowns stand, and how far all trees there are drawn. That ends over 35 m, from 25 m past the last tree on, and there the painted crowns come in. They come back from 2,080 m from the camera on too, since no tree of the campus is drawn past 2,600 m (`FAR` in `trees.js`). On the full profile the trees of the land round
+  the campus count too. On lite, which draws a share of them, they only shed their leaves. `trees.js` asks for a new chart when other trees stand.
+  **Leaves on the ground** lie under those trees and as far as the wind takes them, 9 m past 1.45 times the crown (UNVERIFIED). Under a closed wood they cover the floor, round a tree that stands alone
+  they are thin. Their edge is broken by noise of 9, 2.3 and 0.4 m, each gone before a pixel is as wide as it.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);

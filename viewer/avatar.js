@@ -12,6 +12,7 @@ const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 const BALL = 0.03, ANKLE = 0.1; // m of the joints over the sole (tools/walker/rig.py)
 const SLIM = 0.3, OVER = 0.55; // m: how wide the walker itself is (player.js), and what is lower than this it reaches over
 const AGAIN = 0.25; // s between two looks for walls while it stands and something else moves
+const BEHIND = 2.2; // radians from straight ahead past which the head does not try
 const REST = 1e-3; // what is left of a movement that no one sees
 
 /** `group`: where the character stands in the scene (player.js). */
@@ -130,8 +131,11 @@ export function createAvatar(app, group) {
   }
   const _lo = new THREE.Vector3(), _hi = new THREE.Vector3(), _next = new THREE.Vector3(), _was = new THREE.Vector3(), _room = new THREE.Vector3(), aside = new THREE.Vector3(), looked = new THREE.Vector3(); let again = 0; // `looked`: where it last looked for walls
 
-  /** Where the head turns: to what the visitor looks at, as far as a neck goes; ahead when that is behind. */
-  function gazeOf(yaw) { const d = half(yaw - heading); return Math.abs(d) > 2.2 ? 0 : clamp(d, -1.1, 1.1); }
+  /** Where the head turns: to what the walker has noticed (`player.notice`, a card: cards.js), else to what the visitor looks at; as far as a neck goes, and not for what is behind. */
+  function gazeOf(yaw) {
+    const to = app.player.notice, side = to && half(Math.atan2(last.x - to.x, last.z - to.z) - heading), d = to && Math.abs(side) <= BEHIND ? side : half(yaw - heading);
+    return Math.abs(d) > BEHIND ? 0 : clamp(d, -1.1, 1.1);
+  }
 
   function pose(dt, grounded, speed, yaw) {
     const { clips, strides, bone, mixer, own } = body, { mix, rate } = gait(pace, strides); phase = (phase + rate * dt) % 1;

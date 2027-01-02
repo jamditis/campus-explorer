@@ -207,9 +207,11 @@ export function createScenery(app) {
   app.on('scene:ready', () => { campus = true; warmGrass(); }); // app.js sets state.ready after this
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; warmGrass(); });
   app.on('profile', ({ profile }) => { trees.setLite(profile === 'lite'); warmGrass(); }); // Load full campus: lite to full
-  /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/away.js) has none of them. */
+  // another place, another ground: its tufts are found anew
+  app.on('away', () => { grass.count = 0; tufts.forget(); grassAt = grassJob = null; grassRetry = grassTries = 0; });
+  /** What waits for no picture: the grass and the ground under the eye, of the place that is shown, and the levels of the campus (another place, viewer/away.js, sees to its own). */
   function lookRound(time) {
-    last = time; scale = app.look.scale; if (app.away) return; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
+    last = time; scale = app.look.scale; if (!app.away && app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
     grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);
   }
   /** Trees, levels, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
@@ -220,7 +222,7 @@ export function createScenery(app) {
   app.on('mode', () => { groundY = null; lookDown(); moved = true; });
   app.on('frame', ({ time }) => {
     trees.tick();
-    if (app.away) { /* no grass */ } else if (grassJob) grassStep();
+    if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(lookDown()); }
     // a view that comes to rest gets its full resolution back (pace.js), and the levels that go with it
     if ((moved || scale !== app.look.scale) && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }

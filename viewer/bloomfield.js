@@ -12,7 +12,6 @@ import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
 import { STOPS } from './ride-math.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
-import { createSmallRooms } from './smallrooms.js';
 import { bringSquares, createSquares, ROUND } from './town-squares.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
@@ -74,10 +73,8 @@ export function createBloomfield(app, { away }) {
   const once = (url, { onBytes = () => {}, ...how } = {}) => { let came = 0; return fetchBytes(url, { ...how, onBytes: n => { came += n; onBytes(n); } }).catch(e => { onBytes(-came); throw e; }); };
   const bytes = (url, how) => once(url, how).catch(() => once(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
-  /** The town's own data, once: where its squares lie, its trains. After a failure the next visit asks again. */
-  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
-  /** The rooms behind its doors. The town does not wait for their list: until it is in, the doors stay shut. After a failure the next visit asks again. */
-  const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = app.smallRooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
+  /** The town's own data, once: where its squares lie, and its trains. */
+  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null;
   async function read(how) {
     const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
     meta = town; meta.far.wide = true; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
@@ -91,7 +88,7 @@ export function createBloomfield(app, { away }) {
     const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], came: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
     const inTurn = behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
-      const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
+      const data = know(how); app.bringSmallRooms(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && covers(meta.ground, f, spot.x, spot.z); // where the visitor will stand; any other that fails comes later (follow)
@@ -183,5 +180,5 @@ export function createBloomfield(app, { away }) {
     if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
     app.invalidate();
   }
-  return { go, leave, know, get busy() { return busy; }, get rooms() { return rooms; } };
+  return { go, leave, know, get busy() { return busy; } };
 }
