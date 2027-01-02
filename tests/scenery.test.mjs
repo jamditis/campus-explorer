@@ -9,9 +9,9 @@ let clock = 1000; performance.now = () => clock;
 const THREE = await import('three'), { createScenery } = await import('../viewer/scenery.js'), { MOST } = await import('../viewer/tuft-math.js');
 
 function page() {
-  const on = new Map(), n = { rays: 0, shadows: 0, ground: [], swaps: 0, redraws: 0 }, camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 5000), scene = new THREE.Scene(), LAWN = { userData: { tp: 'grass' } };
+  const on = new Map(), n = { warmed: [], rays: 0, shadows: 0, ground: [], swaps: 0, redraws: 0 }, camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 5000), scene = new THREE.Scene(), LAWN = { userData: { tp: 'grass' } };
   const world = { profile: 'full', swap: false, ground: () => 100, raycast(o) { n.rays++; const y = world.ground(o.x, o.z); return y === null || y > o.y ? null : { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y, object: { material: LAWN } }; }, unbuiltOver: () => false, warm: async () => {}, updateLevels() { const s = world.swap; world.swap = false; return s; } };
-  const look = { quality: 'medium', lawnGround: m => m, invalidateShadows() { n.shadows++; }, mapChanged(swap) { assert.equal(swap, true); n.swaps++; }, setShadowGround(y) { n.ground.push(y); }, setWoods() {} };
+  const look = { quality: 'medium', warm(list) { n.warmed.push(...list.map(m => m.name)); return Promise.resolve(); }, lawnGround: m => m, invalidateShadows() { n.shadows++; }, mapChanged(swap) { assert.equal(swap, true); n.swaps++; }, setShadowGround(y) { n.ground.push(y); }, setWoods() {} };
   const app = { scene, camera, world, look, renderer: { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, state: { mode: 'walk', ready: true }, bounds: new THREE.Box3(new THREE.Vector3(-500, 80, -500), new THREE.Vector3(500, 180, 500)), season: null, time: { date: new Date() }, hold: { run() {} },
     on(k, f) { on.set(k, [...on.get(k) ?? [], f]); }, emit(k, e) { for (const f of on.get(k) ?? []) f(e); }, invalidate() { n.redraws++; } };
   const scenery = createScenery(app); app.emit('scene:start', { manifest: {}, base: 'x/' });
@@ -56,4 +56,10 @@ test('in flight the shadows stand on the ground under the eye, evened out over r
   p.world.ground = x => (x > 20 && x < 40 ? 125 : 100); p.run(3, t => p.camera.position.set(t * 20, 160, 0)); assert.ok(Math.max(...p.n.ground) > 101 && Math.max(...p.n.ground) < 113, `${Math.max(...p.n.ground)}`); assert.ok(p.n.ground.at(-1) < 102);
   p.world.ground = () => 60; p.run(0.1, () => p.camera.position.set(1500, 160, 0)); p.run(0.5); assert.equal(p.n.ground.at(-1), 60, 'a jump: no way to even out');
   p.world.ground = () => null; p.app.emit('mode', { mode: 'fly' }); assert.equal(p.n.ground.at(-1), 100, 'nothing known: 20 m over the lowest'); p.app.state.mode = 'walk'; p.app.emit('mode', { mode: 'walk' }); assert.equal(p.n.ground.at(-1), null);
+});
+
+test('the shader of the grass blades is built when the campus is in and for each new quality, and not where no blade is drawn', () => {
+  const p = page(); p.app.emit('scene:ready'); assert.deepEqual(p.n.warmed, ['grass_tufts']);
+  p.app.emit('quality', { name: 'high' }); assert.equal(p.n.warmed.length, 2);
+  p.app.look.quality = 'low'; p.app.emit('quality', { name: 'low' }); p.app.look.quality = 'medium'; p.world.profile = 'lite'; p.app.emit('scene:ready'); assert.equal(p.n.warmed.length, 2);
 });
