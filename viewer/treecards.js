@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GROUND, SOAKED, BOUGH_SNOW } from './weather-glsl.js';
 import { SURFACE } from './weather-math.js';
 import { loadInto } from './bitmap.js';
+import { fetchJson } from './fetching.js';
 import { habitOf } from './tree-grow-math.js';
 import { sheds, trunkTone, JULY, BARE, LAYERS } from './treecards-math.js';
 
@@ -299,7 +300,7 @@ const url = f => new URL(f, import.meta.url).href, tex = (pictures, f, format, a
 export function loadCards(pictures) {
   if (assets) return assets;
   const maps = [tex(pictures, 'treecards.webp', THREE.RedFormat, 4), tex(pictures, 'treecards-tone.webp', THREE.RedFormat, 2), tex(pictures, 'treecards-n.webp', THREE.RGBAFormat, 1)];
-  assets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), ...maps])
+  assets = Promise.all([fetchJson(url('treecards.json')), ...maps])
     .then(([meta, cover, tone, open]) => ({ meta, maps: { cover, tone, open } }))
     .catch(e => { assets = null; for (const m of maps) m.then(t => t.dispose(), () => {}); throw e; }); // one that arrives later goes too: `pictures` holds it until it is drawn or disposed of
   return assets;

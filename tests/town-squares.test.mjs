@@ -27,9 +27,9 @@ test('the far country comes before all but what somebody waits for, and no spot 
 });
 
 test('a spot is ready when its squares stand; one that failed again and again counts as loaded, and is asked for after growing waits', () => {
-  let t = 0; const [a] = row(1), s = createSquares([a], on, () => t); assert.ok(s.isReady(900, 0), 'no square there: nothing to wait for'); assert.ok(!s.isReady(0, 0)); assert.ok(!s.isLoaded(0, 0));
+  let t = 0; const [a] = row(1), s = createSquares([a], on, () => t); assert.ok(s.isReady(900, 0), 'no square there: nothing to wait for'); assert.ok(!s.isReady(0, 0)); assert.ok(!s.isLoaded(0, 0)); assert.ok(!s.settled);
   for (let i = 1; i <= SETTLE_FAILS; i++) { assert.ok(!s.isLoaded(0, 0)); assert.equal(s.next(EYE), a, `try ${i}`); s.failed(a); assert.equal(s.next(EYE), null); t += 2 ** (i - 1) * 5000; }
-  assert.ok(s.isLoaded(0, 0)); assert.ok(!s.isReady(0, 0)); assert.deepEqual(s.left, [a]); assert.equal(s.next(EYE), a); s.came(a); assert.ok(s.isReady(0, 0)); assert.deepEqual(s.left, []);
+  assert.ok(s.settled && s.isLoaded(0, 0)); assert.ok(!s.isReady(0, 0)); assert.deepEqual(s.left, [a]); assert.equal(s.next(EYE), a); s.came(a); assert.ok(s.isReady(0, 0)); assert.deepEqual(s.left, []);
   let asked = 0; s.onAsk(() => { asked++; }); s.prioritize(0, 0); assert.equal(asked, 0, 'it is in');
 });
 

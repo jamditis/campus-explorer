@@ -11,6 +11,7 @@ import { zoomOf, paceDue } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
+import { bring, fetchJson } from './fetching.js';
 
 const MAX_TRAINS = 6;
 const REACH = { full: 3500, lite: 1200 }; // metres: a train farther off is a few pixels and asks for no frames
@@ -29,13 +30,11 @@ const STATIONS = {
   heights: { name: 'Montclair Heights', position: [-425, 127, 196], target: [-450, 115, 286] },
 };
 
-export async function createTrains(app, params) {
+/** `late()` runs after each failure of its files: they come when they can. */
+export async function createTrains(app, params, late) {
   const { THREE } = app;
-  let tracks, service, plan;
-  try {
-    const [a, b] = await Promise.all(['tracks', 'service'].map(async f => (await fetch(`./viewer/${f}.json`)).json()));
-    tracks = parseTracks(a); service = b; plan = planDay(service.timetables[0], tracks); // the ordinary weekday's, for the film
-  } catch { return null; }
+  const [lines, service] = await bring(() => Promise.all(['tracks', 'service'].map(f => fetchJson(`./viewer/${f}.json`))), { failed: late });
+  const tracks = parseTracks(lines), plan = planDay(service.timetables[0], tracks); // the ordinary weekday's, for the film
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [text, places] = ['next', 'watch'].map(k => document.getElementById(`trains-${k}`));

@@ -143,10 +143,10 @@ export const hazeBlue = (s, cover = s.cover) => (1 - smooth(STATES.cloudy.near, 
 
 // ---- the layer ----
 export const FOG_Y = 95, FOG_H = 45, MIST = { d: 0.0035, y: 85, h: 14 };
-/** The layer to draw, one at a time: the fog, or the mist in the valley after rain. Fog grows out of a mist: the layer rises, nothing is swapped. */
-export function layerOf(s, air) {
+/** The layer to draw, one at a time: the fog, or the mist in the valley after rain. `land`: the usual height of the ground there (app.land); the numbers above are for the campus's. Fog grows out of a mist: the layer rises, nothing is swapped. */
+export function layerOf(s, air, land = FOG_Y) {
   const mist = MIST.d * air * (1 - 0.65 * Math.min(1, s.rain)); // it rises when the rain has stopped
-  const k = mist > 0 ? smooth(0, 2 * mist, s.fog) : 1; return { d: lerp(mist, s.fog, k), y: lerp(MIST.y, FOG_Y, k), h: lerp(MIST.h, FOG_H, k) };
+  const k = mist > 0 ? smooth(0, 2 * mist, s.fog) : 1; return { d: lerp(mist, s.fog, k), y: lerp(MIST.y, FOG_Y, k) + land - FOG_Y, h: lerp(MIST.h, FOG_H, k) };
 }
 /** Optical depth of `dist` metres of the layer between heights ya and yb (weather-glsl.js wxLayer). */
 export function layerDepth(ya, yb, dist, { d, y, h }) {

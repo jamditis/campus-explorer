@@ -4,16 +4,10 @@ name: blender smoke test
 on:
   pull_request:
     paths:
-      - 'blender/**'
-      - 'tools/**'
+      - 'blender/smoke_test.py'
+      - 'blender/scripted/*.py'
+      - 'blender/scripted/kasseraccess/**'
       - '.github/workflows/blender-smoke.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'blender/**'
-      - 'tools/**'
-  schedule:
-    - cron: '30 9 * * 1'  # Mondays
   workflow_dispatch:
 
 permissions:

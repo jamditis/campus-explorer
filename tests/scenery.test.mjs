@@ -45,6 +45,15 @@ test('a view that comes to rest at its full resolution looks at the levels once 
 
 test('a still camera asks for nothing', () => { const p = page(); p.run(1, () => p.camera.position.set(20, 101.6, 0)); p.run(2); const was = { ...p.n }; p.run(5); assert.equal(p.n.rays, was.rays); assert.equal(p.n.redraws, was.redraws); });
 
+test('far trees that come late, after a lost download, ask for a picture: a still view draws none by itself', async t => {
+  const on = new EventTarget(), was = [globalThis.fetch, globalThis.addEventListener, globalThis.removeEventListener], rest = () => new Promise(go => setTimeout(go, 20)); let asked = 0, trees = 0, drawn = 0;
+  t.after(() => { [globalThis.fetch, globalThis.addEventListener, globalThis.removeEventListener] = was; }); globalThis.addEventListener = (...a) => on.addEventListener(...a); globalThis.removeEventListener = (...a) => on.removeEventListener(...a);
+  const p = page(); p.scenery.trees.addFar = () => { trees++; const n = p.n.redraws; queueMicrotask(() => { drawn = p.n.redraws - n; }); }; // in the same step
+  globalThis.fetch = async url => { if (!/far\.bin/.test(url)) return new Response('', { status: 404 }); if (!asked++) throw new TypeError('lost'); return new Response(new Uint8Array(0)); };
+  p.app.emit('scene:start', { manifest: { far_trees: 'far.bin', tiles: [] }, base: 'x/' }); p.app.emit('scene:complete', {}); await rest(); assert.deepEqual([asked, trees], [1, 0]);
+  on.dispatchEvent(new Event('online')); await rest(); assert.deepEqual([asked, trees, drawn], [2, 1, 1]);
+});
+
 test('the grass stands where it stood while one walks, and a step on costs a few hundred rays', () => {
   const p = page(); assert.ok(p.grass().count > 0.9 * MOST); assert.equal(p.grass().visible, true); p.n.rays = 0;
   p.run(5, t => p.camera.position.set(t * 2, 101.6, 0)); assert.ok(p.n.rays > 1000 && p.n.rays < 9000, `${p.n.rays} rays for 10 m`); // 19,200 when each 5 m asked for all of them

@@ -5,7 +5,7 @@
 export const PLANT = /^(SW_foliage|SW_blossom|Leaf_|Bark_)/; // by material: they stand on the ground one by one
 export const FENCE = /rail|fence|guard|gate|hedge|chain/i; // long things that follow the ground along their length
 const SMALL = 4, TOUCH = 0.03, VOXEL = 0.15; // metres: a thing's most in plan; parts this near are one thing; the grid of what is built
-const vox = p => (Math.floor(p[0] / VOXEL) + 1e5) * 4e10 + (Math.floor(p[1] / VOXEL) + 1e5) * 2e5 + Math.floor(p[2] / VOXEL) + 5e4;
+const vox = (x, y, z) => (Math.floor(x / VOXEL) + 1e5) * 4e10 + (Math.floor(y / VOXEL) + 1e5) * 2e5 + Math.floor(z / VOXEL) + 5e4;
 
 /** The box of a list of triangles: [[least, most] in x, y, z]. */
 export function boxOf(tris) {
@@ -29,17 +29,23 @@ export class Things {
       const k = i * 1e5 + j, h = at.get(k);
       if (h) { h[0] = Math.min(h[0], z[0]); h[1] = Math.max(h[1], z[1]); } else at.set(k, [...z]);
     }
-    const hit = (x, y, lo, hi) => { const h = at.get(n0(x) * 1e5 + n0(y)); return h !== undefined && hi > h[0] - VOXEL && lo < h[1] + VOXEL; };
+    const hit = (i, j, lo, hi) => { const h = at.get(i * 1e5 + j); return h !== undefined && hi > h[0] - VOXEL && lo < h[1] + VOXEL; };
+    const { min, max, hypot } = Math, far = (p, q) => hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
     for (const [a, b, c] of this.walls) {
-      const [lo, hi] = [0, 1, 2].map(k => [Math.min(a[k], b[k], c[k]), Math.max(a[k], b[k], c[k])]).reduce(([l, h], [p, q]) => [[...l, p], [...h, q]], [[], []]);
+      const x1 = max(a[0], b[0], c[0]), y0 = min(a[1], b[1], c[1]), y1 = max(a[1], b[1], c[1]), z0 = min(a[2], b[2], c[2]), z1 = max(a[2], b[2], c[2]);
       let any = false;
-      for (let i = n0(lo[0]); i <= hi[0] && !any; i++) for (let j = n0(lo[1]); j <= hi[1] && !any; j++) any = hit(i, j, lo[2], hi[2]);
+      for (let i = n0(min(a[0], b[0], c[0])); i <= x1 && !any; i++) for (let j = n0(y0); j <= y1 && !any; j++) any = hit(i, j, z0, z1);
       if (!any) continue;
-      const n = Math.max(1, Math.ceil(Math.max(...[[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]))) / VOXEL));
+      const n = max(1, Math.ceil(max(far(a, b), far(b, c), far(c, a)) / VOXEL));
       if (n > 400) continue;
-      for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
-        const u = i / n, v = j / n, x = a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * v, y = a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v, z = a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v;
-        if (hit(x, y, z, z)) this.built.add(vox([x, y, z]));
+      const [ax, ay, az] = a, bx = b[0] - ax, by = b[1] - ay, bz = b[2] - az, cx = c[0] - ax, cy = c[1] - ay, cz = c[2] - az;
+      let last = NaN, ci = NaN, cj = NaN, h; // the last cell and the last square metre, for the points come close together
+      for (let i = 0; i <= n; i++) for (let j = 0, u = i / n; j <= n - i; j++) {
+        const v = j / n, x = ax + bx * u + cx * v, y = ay + by * u + cy * v, mx = n0(x), my = n0(y);
+        if (mx !== ci || my !== cj) { ci = mx; cj = my; h = at.get(mx * 1e5 + my); }
+        if (h === undefined) continue;
+        const z = az + bz * u + cz * v; if (z <= h[0] - VOXEL || z >= h[1] + VOXEL) continue;
+        const k = vox(x, y, z); if (k !== last) this.built.add(last = k);
       }
     }
   }
@@ -64,7 +70,7 @@ export class Things {
     });
   }
   touches(tris) {
-    for (const t of tris) for (const p of t) for (const dx of [-VOXEL, 0, VOXEL]) for (const dy of [-VOXEL, 0, VOXEL]) if (this.built.has(vox([p[0] + dx, p[1] + dy, p[2]]))) return true;
+    for (const t of tris) for (const p of t) for (const dx of [-VOXEL, 0, VOXEL]) for (const dy of [-VOXEL, 0, VOXEL]) if (this.built.has(vox(p[0] + dx, p[1] + dy, p[2]))) return true;
     return false;
   }
 }
