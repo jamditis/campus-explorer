@@ -16,6 +16,7 @@ import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
 import { bring } from './fetching.js';
 import { createRide, steady } from './ride-host.js';
+import { bringAhead } from './ahead.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -108,7 +109,7 @@ export function createUI(app) {
   }
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
-    app.covered = on;
+    app.covered = on; app.emit('cover', on);
     for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
@@ -543,6 +544,7 @@ export function createUI(app) {
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       if (start0?.place) app.expectBloomfield();
       if (start) { ride = createRide(app, { box: load }); if (asked) board(); } // the train gets ready while the visitor chooses
+      if (decide) ride.ready.then(() => bringAhead(app, { chosen: () => !decide })); // then what both places need
       app.load({ view: start0?.place ? null : start0, place });
     },
   };

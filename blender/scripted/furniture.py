@@ -1,4 +1,4 @@
-"""Campus furniture: the walk lamps, bollards, festoon lights, strap benches, directories, emergency
+"""Campus furniture: the walk lamps, bollards, festoon lights, strap benches, emergency
 phones, flagpoles, café tables and stone game tables of the campus core.
 
 Every builder makes ONE object through `kit.Builder` and returns it. `at` is the point on the
@@ -200,43 +200,6 @@ def strap_bench(name, at, angle, length=1.8, *, unverified=True):
         arm = [(-0.27, 0.66), (0.1, 0.66), (0.26, 0.62), (0.29, 0.53), (0.24, 0.42)]
         _sweep(b, [P(u, v, w) for u, w in arm], 0.018, across, blk, sides=6)
         b.beam(P(-0.12, v, 0.39), P(-0.33, v, 0.82), 0.03, 0.03, blk)
-    return b.finish(weld=0, recalc=False)
-
-
-DIRECTORY = (
-    (0.32,),
-    (),
-    (0.3, 0.44, 0.34),
-    (),
-    (0.34, 0.24, 0.46, 0.36, 0.3, 0.44, 0.4, 0.28, 0.42),
-)
-
-
-def directory(name, at, angle, height=2.3, *, width=0.75, unverified=True):
-    """Campus directory: a dark grey slab with a red band down its left edge, a yellow piece at the
-    band's foot and white lines of text on its face (drawn as bars, not as words)."""
-    b, P, H = kit.Builder(_name(name, unverified)), kit.placer(at, angle), height
-    left = -width / 2  # as the reader in front of it sees it
-    slab = kit.mat("metal", "directory_grey", kit.srgb("#3b3a3e"), rough=0.5, metal=0.2)
-    _box(b, at, angle, (-0.05, 0.05), (left, -left), (-0.05, H), slab)
-    band = (left - 0.006, left + 0.1)
-    _box(b, at, angle, (-0.054, 0.056), band, (0.55, H + 0.004), _m("red"))
-    _box(b, at, angle, (-0.054, 0.056), band, (0.3, 0.55), _m("yellow"))
-    z = H - 0.16
-    for group in DIRECTORY:
-        for long in group:
-            if z < 0.62:
-                break
-            v0, v1 = left + 0.15, left + 0.15 + long * width / 0.75
-            line = [
-                P(0.053, v0, z - 0.028),
-                P(0.053, v1, z - 0.028),
-                P(0.053, v1, z),
-                P(0.053, v0, z),
-            ]
-            b.faces(line, [(0, 1, 2, 3)], _m("xbuck"))
-            z -= 0.075
-        z -= 0.07
     return b.finish(weld=0, recalc=False)
 
 
@@ -513,7 +476,6 @@ KINDS = {
     "post_lamp": (post_lamp, ("height", "banner", "footing")),
     "bollard": (bollard, ("height",)),
     "strap_bench": (strap_bench, ("length",)),
-    "directory": (directory, ("height", "width")),
     "blue_light": (blue_light, ("height",)),
     "flagpole": (flagpole, ("height", "flags", "colour")),
     "table_chairs": (table_chairs, ("chairs", "umbrella", "colour")),

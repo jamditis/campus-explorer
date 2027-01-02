@@ -5,19 +5,16 @@
 import { LAMP_SHADE } from './footing-glsl.js';
 
 const PARS = n => `#ifdef STANDARD
-#ifdef TONE_MAPPING // straight to the screen, as Low and Medium draw: they do not pay for lights that wet ground mirrors
-#define WET_LAMPS 0
-#else
 #define WET_LAMPS ${n}
-#endif
 uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
 uniform vec3 lampRgb;
 #if WET_LAMPS > 0
 uniform vec4 wetLamps[ 2 * WET_LAMPS ]; // the lights that wet ground mirrors, two each: where it hangs and candela (0: no more of them), and its colour
 #endif
-uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground
+uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground: the lamps in the lower half, the shop windows (shine-math.js) in the upper
 #endif
 `;
+const WET_SHOP = '3.0'; // how much more of a shop's light wet ground mirrors than its map holds, which is set for dry stone
 const BACK = '0.25'; // the share of the lamps' light that pavement and lawn throw back
 const LIGHT = `
 #if defined( STANDARD ) && defined( RE_Direct )
@@ -33,7 +30,20 @@ if ( lampBox.w > 0.0 ) {
   vec2 lampUv = ( lampP.xz - lampBox.xy ) * lampBox.z;
   float lampEdge = max( abs( lampUv.x ), abs( lampUv.y ) );
   if ( lampEdge < 0.5 ) {
-    vec4 l = texture2D( lampMap[ 0 ], lampUv + 0.5 );
+    vec4 l = texture2D( lampMap[ 0 ], vec2( 0.5, 0.25 ) + lampUv * vec2( 1.0, 0.5 ) ), shop = texture2D( lampMap[ 0 ], vec2( 0.5, 0.75 ) + lampUv * vec2( 1.0, 0.5 ) );
+    float shopUp = shop.z - lampP.y; // the ceiling of a shop keeps its light off what is over the glass, and off a street on another level
+    shop.w *= lampBox.w * ( 1.0 - smoothstep( 0.44, 0.5, lampEdge ) ) * smoothstep( - 1.5, 0.0, shopUp ) * ( 1.0 - smoothstep( 4.0, 8.0, shopUp ) );
+    if ( shop.w > 0.002 ) {
+      vec3 to = normalize( vec3( shop.x, max( shopUp, 0.3 ), shop.y ) );
+      reflectedLight.directDiffuse += lampRgb * shop.w / ( ( 1.0 + 0.8 * shop.w * wxGround.y ) * max( to.y, 0.35 ) ) * saturate( dot( geometryNormal, ( viewMatrix * vec4( to, 0.0 ) ).xyz ) ) * BRDF_Lambert( material.diffuseColor );
+      #ifdef WX_GROUND
+      if ( wxGloss > 0.0 ) { // wet ground mirrors the window too: a wide pane, so a soft patch, and as rough as the rain makes it
+        PhysicalMaterial wetFilm = material; wetFilm.roughness = max( material.roughness, 0.42 );
+        vec3 shopTo = ( viewMatrix * vec4( normalize( vec3( shop.x, max( shopUp, 0.3 ), shop.y ) ), 0.0 ) ).xyz;
+        reflectedLight.directSpecular += lampRgb * ( ${WET_SHOP} * shop.w * wxGloss * saturate( dot( nonPerturbedNormal, shopTo ) ) ) * BRDF_GGX( shopTo, geometryViewDir, nonPerturbedNormal, wetFilm );
+      }
+      #endif
+    }
     float e = l.w * lampBox.w * ( 1.0 - smoothstep( 0.44, 0.5, lampEdge ) ), up = l.z - lampP.y; // how far the lamp hangs over this point
     e /= 1.0 + 0.8 * e * wxGround.y; // snow throws all light back: a camera closes for it, and the grain of the snow stays. Here, on what level ground gets, and not further down, where the lamp's angle is in it
     if ( e > 0.002 && up < 18.0 ) {
@@ -65,7 +75,7 @@ if ( lampBox.w > 0.0 ) {
 `;
 const BEFORE = '#if defined( RE_IndirectDiffuse )'; // after the lights, before the sky's
 
-/** Join the chunks (look.js, once, before anything compiles). `mirrored`: how many lights wet ground mirrors at most on High; 0 leaves that out. Returns the anchors that were not found. */
+/** Join the chunks (look.js, once, before anything compiles). `mirrored`: how many lights wet ground mirrors at most; 0 leaves that out. Returns the anchors that were not found. */
 export function joinLamps(chunk, mirrored = 0) {
   if (!chunk.lights_fragment_begin.includes(BEFORE)) return [`lights_fragment_begin: ${BEFORE}`];
   chunk.lights_physical_pars_fragment = PARS(mirrored) + chunk.lights_physical_pars_fragment;
