@@ -195,6 +195,8 @@ export function createScenery(app) {
       .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
     if (lite) app.hold.run(load); else load();
   }
+  // another place puts a square in the place of the plain ground that stood there first (away.js add): the tufts on the old ground are laid anew, also for a visitor who stands still
+  app.on('ground', ({ fresh }) => { if (fresh) return; tufts.forget(); grassAt = null; grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS; });
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
