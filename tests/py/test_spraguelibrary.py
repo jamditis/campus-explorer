@@ -49,8 +49,8 @@ MODULES = {
 PLANS = {n: json.loads((FOLDER / f"{n}.json").read_text())["buildings"][0] for n in MODULES}
 ALL = {(n, label): (a, b) for n, m in MODULES.items() for label, a, b in m.parts(PLANS[n])}
 SCRIPT = ("fittings", "_cafe_sign")
-# the screens and the cafe's script are strips that show the same from both sides: not solids
-SOLID = {key: made for key, made in ALL.items() if key[0] != "screens" and key != SCRIPT}
+# the screens are strips that show the same from both sides: not solids
+SOLID = {key: made for key, made in ALL.items() if key[0] != "screens"}
 WALLS = ALL["south", "_walls"][0]
 HIDDEN = {
     ("front", "_raised_back_UNVERIFIED"),
@@ -101,14 +101,14 @@ class Solids(unittest.TestCase):
                 both = [f for name in names for f in flat(name)]
                 self.assertEqual(shared_planes(both, both)[:4], [])
 
-    def test_the_cafe_sign_hangs_on_the_edge_of_the_canopy(self):
+    def test_the_cafe_sign_hangs_before_the_edge_of_the_canopy(self):
         faces = faces_of(ALL[SCRIPT][0])
         s, u, z = bounds(faces)
-        edge = PLANS["cafe"]["canopy"]["edge"]
-        self.assertTrue(70.0 < s[0] < s[1] < 72.9)
-        self.assertTrue(edge[1][0] < z[1] < edge[0][1] and z[0] > 140.8)
-        self.assertTrue(3.96 < u[0] < u[1] < PLANS["cafe"]["canopy"]["u"][0])
-        self.assertLess(2 * len(faces), 800)
+        cafe = PLANS["cafe"]["canopy"]
+        self.assertTrue(69.8 < s[0] < s[1] < 72.9)
+        self.assertTrue(cafe["edge"][1][0] - 0.4 < z[0] and z[1] < cafe["edge"][0][1])
+        self.assertTrue(cafe["u"][0] - 0.15 < u[0] < u[1] < cafe["u"][0])
+        self.assertLess(sum(len(f) - 2 for f in faces), 1260)
         self.assertRegex(materials.MATERIALS["cafe_sign"][1], "lit")  # viewer/lamp-math.js LIT
 
     def test_the_screens_show_from_both_sides(self):

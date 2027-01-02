@@ -155,6 +155,11 @@ test('lampsUp: the lamps are on at sunset at full strength, and off by day', () 
   assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
 });
 
+test('a small light in a soffit is no street lamp: it lights little and glows small', () => {
+  const small = lampKind('SW_glass_lamp_downlight', 'SW_Sprague_Library_fittings_soffit_lights');
+  assert.ok(small.strung && small.size < 0.5 && small.light <= 0.1 && small.light > 0);
+});
+
 test('litSurface: a deck\'s tubes outshine what they light, and no other surface glows', () => {
   const [tube, sign, wall] = ['SW_plaster_deck_lit_tube', 'SW_plaster_deck_lit_exit', 'SW_concrete_deck_lit_slab'].map(litSurface);
   assert.ok(tube > sign && sign > wall && wall > 0, `${tube} ${sign} ${wall}`);

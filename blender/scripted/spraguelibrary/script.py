@@ -1,92 +1,17 @@
-"""The red script "Cafe Diem" on the canopy: flat letters with one even stroke. Drawn by eye after
-photographs of April 2009 and December 2019, in which it shines. Pure."""
+"""The red script "Cafe Diem" on the canopy as box letters: bright faces, dark sides and backs. The
+outlines are in script.json, which names their typeface and its license. Pure."""
 
-import math
+import json
+from pathlib import Path
 
-STEP = 0.006  # m between strokes that cross
-THICK = 0.004  # m from the front of a letter to its back
+from kassertheater.letters import plate
 
-# The strokes of the pen, where a capital is 1 high and a small letter 0.5. A stroke does not cross
-# itself: where it did, two faces would share one plane.
-SCRIPT = [
-    [(0.70, 0.78), (0.62, 0.96), (0.42, 0.98), (0.2, 0.78), (0.1, 0.42), (0.18, 0.12), (0.4, 0.02),
-     (0.62, 0.1), (0.76, 0.24)],
-    [(1.2, 0.44), (1.06, 0.51), (0.9, 0.4), (0.84, 0.18), (0.94, 0.03), (1.08, 0.1), (1.19, 0.32)],
-    [(1.24, 0.52), (1.2, 0.2), (1.26, 0.04), (1.4, 0.1), (1.52, 0.26)],
-    [(1.52, 0.26), (1.68, 0.54), (1.77, 0.82), (1.74, 0.97), (1.65, 1.0), (1.57, 0.86), (1.53, 0.5),
-     (1.49, 0.1), (1.46, -0.22)],
-    [(1.48, -0.06), (1.45, -0.26), (1.5, -0.38), (1.6, -0.37), (1.68, -0.16), (1.58, 0.06)],
-    [(1.58, 0.06), (1.74, 0.07), (1.9, 0.16)],
-    [(1.9, 0.16), (2.06, 0.26), (2.13, 0.4), (2.05, 0.51), (1.92, 0.42), (1.87, 0.22)],
-    [(1.92, 0.42), (1.87, 0.22), (1.94, 0.05), (2.1, 0.03), (2.28, 0.16)],
-    [(2.1, 0.66), (2.25, 0.84)],
-    [(2.98, 0.9), (2.92, 0.5), (2.84, 0.08)],
-    [(2.64, 0.72), (2.7, 0.92), (2.94, 1.0), (3.26, 0.92), (3.46, 0.62), (3.38, 0.26),
-     (3.12, 0.05), (2.84, 0.03), (2.66, 0.1)],
-    [(3.74, 0.5), (3.7, 0.18), (3.77, 0.04), (3.9, 0.1), (3.98, 0.18)],
-    [(3.79, 0.68), (3.81, 0.77)],
-    [(3.98, 0.18), (4.14, 0.27), (4.21, 0.4), (4.13, 0.51), (4.0, 0.42), (3.95, 0.22)],
-    [(4.0, 0.42), (3.95, 0.22), (4.02, 0.05), (4.18, 0.03), (4.32, 0.14), (4.42, 0.32)],
-    [(4.45, 0.51), (4.42, 0.02)],
-    [(4.43, 0.16), (4.52, 0.4), (4.66, 0.51), (4.76, 0.4), (4.74, 0.02)],
-    [(4.75, 0.16), (4.84, 0.4), (4.98, 0.51), (5.08, 0.4), (5.06, 0.14), (5.14, 0.03), (5.3, 0.12)],
-]  # fmt: skip
+RINGS = json.loads(Path(__file__).with_name("script.json").read_text(encoding="utf-8"))["rings"]
 
 
-def smooth(pts, steps=8):
-    """A curve through the points (Catmull and Rom), in short straight runs."""
-    ends = [[2 * a - b for a, b in zip(p, q, strict=True)] for p, q in (pts[:2], pts[:-3:-1])]
-    p, out = [ends[0], *pts, ends[1]], []
-    for four in zip(p, p[1:], p[2:], p[3:], strict=False):
-        for t in (i / steps for i in range(steps)):
-            at = []
-            for a, b, c, d in zip(*four, strict=True):
-                bend = (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3
-                at.append((2 * b + (c - a) * t + bend) / 2)
-            out.append(tuple(at))
-    return [*out, tuple(pts[-1])]
-
-
-def thin(pts, off):
-    """Without the points within `off` of the line between those that stay (Douglas, Peucker)."""
-    (ax, ay), (bx, by) = pts[0], pts[-1]
-    way = math.hypot(bx - ax, by - ay)
-    far = [abs((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / way for x, y in pts]
-    i = max(range(len(pts)), key=far.__getitem__)
-    return [pts[0], pts[-1]] if far[i] <= off else thin(pts[: i + 1], off)[:-1] + thin(pts[i:], off)
-
-
-def edges(pts, half):
-    """The left and the right edge of a stroke `half` to each side of its line, its ends rounded."""
-
-    def past(end, before):
-        way = math.dist(end, before) / (0.6 * half)
-        return tuple(a + (a - b) / way for a, b in zip(end, before, strict=True))
-
-    line = [past(pts[0], pts[1]), *pts, past(pts[-1], pts[-2])]
-    turns = [math.atan2(y - v, x - u) for (u, v), (x, y) in zip(line, line[1:], strict=False)]
-    left, right = [], []
-    for i, (x, y) in enumerate(line):
-        a, b = turns[max(i - 1, 0)], turns[min(i, len(turns) - 1)]
-        bend = math.remainder(b - a, 2 * math.pi) / 2
-        wide = half * (0.5 if i in (0, len(line) - 1) else 1) / math.cos(bend)
-        dx, dy = -math.sin(a + bend) * wide, math.cos(a + bend) * wide
-        left.append((x + dx, y + dy))
-        right.append((x - dx, y - dy))
-    return left, right
-
-
-def strips(line, place, pen, out):
-    """The words as flat strips that show from both sides. `place(x, y)` gives a point's way along
-    the wall and its height, `pen` is the width of a stroke, a capital being 1 high, and `out` is
-    how far the front stands off the wall. They have no sides: the lamps in the soffit are so near
-    that a side shows as a broken white line at night. Strokes that cross stand a step apart."""
-    faces = []
-    for n, stroke in enumerate(SCRIPT):
-        front = out + STEP * (n % 4)
-        left, right = edges(thin(smooth(stroke), 0.015), pen / 2)
-        for i in range(len(left) - 1):
-            ring = [place(*p) for p in (right[i], right[i + 1], left[i + 1], left[i])]
-            near, far = ([(*line.at(a, -d), z) for a, z in ring] for d in (front, front - THICK))
-            faces += [near, far[::-1]]
-    return faces
+def letters(line, a, z, size, off):
+    """The words as (faces, sides and backs) on the wall `line`, from `a` along it. A capital is
+    `size` high and stands on the level `z`; `off` are the distances of back and front."""
+    left, n = min(x for ring in RINGS for x, _ in ring), len(RINGS)
+    made = plate(line, a - left * size, (z, z + size), RINGS, off)
+    return made[:n], made[n:]

@@ -54,6 +54,7 @@ const KINDS = [
     .map(([of, id, h, light]) => [/flood_lens|floodlight_glass/i, { id, size: 2.6, rgb: [1, 1, 1], light, h, of, field: true }]),
   [/lamp_beacon/i, { id: 'beacon', size: 3, rgb: [1, 0.02, 0.01], light: 0, h: 40, beacon: true }], // a tower's red obstruction lamp: drawn by beacons.js, lights nothing
   [/lamp_canopy/i, { id: 'canopy', size: 1.1, rgb: [1, 1, 1], light: 0.55, h: 4.5, strung: true }], // let into the roof over a gas station's pumps
+  [/lamp_downlight/i, { id: 'downlight', size: 0.4, rgb: [1, 0.82, 0.55], light: 0.08, h: 3.4, strung: true }], // small lights let into a soffit
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_globe|globeglass_opal/i, POST],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
