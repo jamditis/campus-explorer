@@ -417,7 +417,7 @@ export function createUI(app) {
     if (tools.loading) return; tools.loading = true;
     // a tool whose code does not come has a button that is off until it is there; the others do not wait for it
     const load = (name, id, get, factory, then = () => {}) => bring(get, { failed: () => { menu.button(id).disabled = true; } })
-      .then(m => { tools[name] = m[factory](app); menu.button(id).disabled = false; then(); })
+      .then(m => { tools[name] = m[factory](app); menu.button(id).disabled = false; then(); app.invalidate(); })
       .catch(e => { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; });
     load('hud', 'map', n => (n ? import(`./hud.js?${n}`) : import('./hud.js')), 'createHud', () => menu.set('map', tools.hud.map));
     load('labels', 'names', n => (n ? import(`./labels.js?${n}`) : import('./labels.js')), 'createLabels', () => {

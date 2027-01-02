@@ -68,7 +68,7 @@ export function createProps(app) {
         const pot = POTS[name.slice(0, -2)]; if (pot && o.material.name === 'kit_paint') { const bare = `${name.slice(0, -2)}_bare${name.slice(-2)}`; pools.set(bare, [poolOf(new THREE.Mesh(emptyPot(o.geometry, pot), o.material), bare)]); }
         if (SIGNAL.test(name) && name.endsWith('_0') && o.material.name === 'kit_paint') lenses[name.slice(0, -2)] = litIn(o.geometry);
       });
-      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; await bringOr(writing, got => { words = got; eye = null; app.invalidate(); });
+      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; await bringOr(writing, got => { words = got; eye = null; update(); app.invalidate(); });
     })().catch(e => { asked = null; console.warn('street props:', e); });
   }
   /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */

@@ -67,7 +67,7 @@ export function due(e, fails) {
 /**
  * What `get(fails)` downloads, tried until it is there. `failed` runs after each failure. `wanted()`: false ends the tries, and nothing comes (undefined).
  * A module is asked for again by another address (`?${fails}`): some browsers (Chrome 143) keep the failure of an address until the page is loaded again.
- * Only the download belongs in `get`; what it is for, which may fail half done, comes after.
+ * Only the download belongs in `get`; what it is for, which may fail half done, comes after, and asks for a picture (`app.invalidate`): a view that stands still draws none by itself.
  */
 export async function bring(get, { failed = () => {}, wanted = () => true } = {}) {
   for (let fails = 0; wanted();) {

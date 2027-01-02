@@ -491,7 +491,7 @@ app.on('scene:start', async ({ manifest, base }) => {
   const show = () => {
     if (!begun) return; const was = app.rooms.volumes; app.rooms = rooms;
     app.look.setInteriors(app.interiors = [...rooms.volumes, ...(app.interiors ?? []).filter(v => !was.includes(v))]); // the small rooms that stand keep theirs
-    elsewhere.nameCampus(places.filter(p => app.world.tileAt(p.x, p.z)), roomPlaces(rooms));
+    elsewhere.nameCampus(places.filter(p => app.world.tileAt(p.x, p.z)), roomPlaces(rooms)); app.invalidate();
   };
   app.roomsReady = (params.get('interiors') === '0' ? Promise.resolve() : bringOr(async () => parseRooms(await fetchJson('./viewer/rooms.json')), got => { rooms = app.roomsLoaded = got; show(); }, { wanted }))
     .then(() => { if (wanted()) app.roomsLoaded = rooms; }); // for closedDoor before places.json lets app.rooms be set
@@ -689,9 +689,9 @@ const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
-const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => bring(n => (n ? import(`./viewer/finds.js?${n}`) : import('./viewer/finds.js'))).then(m => m.createFinds(app)).then(f => { app.finds = f; }).catch(e => console.warn(e))); });
+const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => bring(n => (n ? import(`./viewer/finds.js?${n}`) : import('./viewer/finds.js'))).then(m => m.createFinds(app)).then(f => { app.finds = f; app.invalidate(); }).catch(e => console.warn(e))); });
 // cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; }).catch(e => console.warn(e))); });
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; app.invalidate(); }).catch(e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null, townFails = 0;
 const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
@@ -712,7 +712,7 @@ function travel(go) {
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
 const trainsLate = () => { if (!app.trains) app.trainsLost = true; }; // nothing waits for them; they can still come
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => bring(n => (n ? import(`./viewer/trains.js?${n}`) : import('./viewer/trains.js')), { failed: trainsLate }).then(m => m.createTrains(app, params, trainsLate)).then(t => {
-  app.trains = t; app.trainsLost = false; app.emit('trains:there'); // Bloomfield can be on the screen before them
+  app.trains = t; app.trainsLost = false; app.emit('trains:there'); app.invalidate(); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
   return bring(n => (n ? import(`./viewer/ride.js?${n}`) : import('./viewer/ride.js'))).then(m => m.createRide(app)).then(r => { app.ride = r; });
 }).catch(e => { trainsLate(); console.warn(e); })); });

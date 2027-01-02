@@ -195,13 +195,13 @@ export function createScenery(app) {
     farWant = want;
     if (!file) { farIn = true; return; }
     const wanted = () => farWant === want, settled = () => { if (wanted()) { farIn = true; app.invalidate(); } };
-    const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) trees.addFar(farRows(b)); }, { wanted }).then(settled);
+    const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) { trees.addFar(farRows(b)); app.invalidate(); } }, { wanted }).then(settled);
     if (lite) app.hold.run(load); else load();
   }
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
-  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => bring(() => trees.grow())); });
+  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => bring(() => trees.grow()).then(() => app.invalidate())); });
   app.on('scene:complete', () => {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });
