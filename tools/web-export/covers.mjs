@@ -24,7 +24,7 @@ export function piecesOf(P, ix) {
   const out = new Map(); id.forEach((k, i) => { const r = find(k); if (!out.has(r)) out.set(r, []); out.get(r).push(i); }); return [...out.values()];
 }
 
-/** The heights of a cover's points `pts` [x, y, z] when it lies as the ground does, or null when it does so already. `ground(x, y)`: the heights there.
+/** The heights of a cover's points `pts` [x, y, z] when it lies as the ground does, with `by`, the climb along x and y that this adds, or null when it does so already. `ground(x, y)`: the heights there.
  *  Along each of its two ways the gentler side of the two counts, so a kerb or a wall at one edge does not tip it. */
 export function leaning(pts, ground) {
   const key = p => `${Math.round(p[0] * 200)},${Math.round(p[1] * 200)}`, lid = new Map(); for (const p of pts) { const k = key(p); if (!lid.has(k) || lid.get(k)[2] < p[2]) lid.set(k, p); } // the highest point of each place
@@ -37,8 +37,12 @@ export function leaning(pts, ground) {
     return [u, Math.max(-MOST, Math.min(MOST, s[0] ?? 0))];
   });
   const z = pts.map(p => p[2] - lid.get(key(p))[2] + OVER + mid + lean.reduce((n, [u, s]) => n + s * ((p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]), 0));
-  return z.some((v, i) => Math.abs(v - pts[i][2]) > LEAST) ? z : null;
+  const was = [0, 1].map(k => { let n = 0, m = 0; for (const p of L) { n += (p[k] - c[k]) * (p[2] - top); m += (p[k] - c[k]) ** 2; } return m ? n / m : 0; }); // how it leaned
+  return z.some((v, i) => Math.abs(v - pts[i][2]) > LEAST) ? Object.assign(z, { by: [0, 1].map(k => lean.reduce((n, [u, s]) => n + s * u[k], 0) - was[k]) }) : null;
 }
+
+/** The normal `n` of a tile's point (y up, z south) where the cover now climbs `by` more along the model's x and y. */
+export function turned([x, y, z], by) { const t = [x - by[0] * y, y, z + by[1] * y], l = Math.hypot(...t) || 1; return t.map(v => v / l); }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = process.argv[2]; if (!dir) { console.error('usage: node covers.mjs MODELS_DIR'); process.exit(2); }
@@ -61,9 +65,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     let changed = false;
     for (const { node, prim, P, pieces } of list) {
       const w = node.getWorldMatrix(); if (Math.abs(w[5] - w[0]) > 1e-6 * Math.abs(w[0]) || w[1] || w[2] || w[4] || w[6]) throw new Error(`covers: ${f} holds a turned cover`); // its heights are those of the file, times the scale
-      const old = prim.getAttribute('POSITION'), arr = new Float32Array(old.getCount() * 3), e = [0, 0, 0]; let any = false; for (let i = 0; i < old.getCount(); i++) { old.getElement(i, e); arr.set(e, 3 * i); }
-      for (const q of pieces) { all++; const z = leaning(q.map(i => P[i]), ground); if (!z) continue; moved++; any = true; q.forEach((i, n) => { most = Math.max(most, Math.abs(z[n] - P[i][2])); arr[3 * i + 1] += (z[n] - P[i][2]) / w[5]; }); }
-      if (any) { prim.setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(arr).setBuffer(old.getBuffer())); changed = true; if (!old.listParents().some(x => x.propertyType !== 'Root')) old.dispose(); }
+      const old = prim.getAttribute('POSITION'), arr = new Float32Array(old.getCount() * 3), e = [0, 0, 0], light = prim.getAttribute('NORMAL'), lit = light && new Float32Array(light.getCount() * 3); let any = false; for (let i = 0; lit && i < light.getCount(); i++) { light.getElement(i, e); lit.set(e, 3 * i); } for (let i = 0; i < old.getCount(); i++) { old.getElement(i, e); arr.set(e, 3 * i); }
+      for (const q of pieces) { all++; const z = leaning(q.map(i => P[i]), ground); if (!z) continue; moved++; any = true; q.forEach((i, n) => { most = Math.max(most, Math.abs(z[n] - P[i][2])); arr[3 * i + 1] += (z[n] - P[i][2]) / w[5]; if (lit) lit.set(turned(lit.subarray(3 * i, 3 * i + 3), z.by), 3 * i); }); }
+      if (any) { changed = true; for (const [name, a, data] of [['POSITION', old, arr], ['NORMAL', light, lit]]) if (data) { prim.setAttribute(name, doc.createAccessor().setType('VEC3').setArray(data).setBuffer(a.getBuffer())); if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose(); } }
     }
     if (!changed) continue; const path = `${dir}/${f}`;
     doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

@@ -8,8 +8,9 @@ const box = (w, d, z) => [-0.05, 0.012].flatMap(h => [[-w, -d, z + h], [w, -d, z
 const near = (got, want) => got.forEach((z, i) => assert.ok(Math.abs(z - want[i]) < 1e-6, `${z} for ${want[i]}`));
 
 test('a level cover on a slope comes to lie 12 mm over it at each corner, and then it stays', { skip }, async () => {
-  const { leaning } = await import('../tools/web-export/covers.mjs'), ground = (x, y) => [100 + 0.1 * x - 0.05 * y], pts = box(0.4, 0.3, 100), z = leaning(pts, ground);
+  const { leaning, turned } = await import('../tools/web-export/covers.mjs'), ground = (x, y) => [100 + 0.1 * x - 0.05 * y], pts = box(0.4, 0.3, 100), z = leaning(pts, ground);
   near(z, pts.map(([x, y], i) => ground(x, y)[0] + (i < 4 ? -0.05 : 0.012)));
+  near(z.by, [0.1, -0.05]); const l = Math.hypot(0.1, 1, 0.05); near(turned([0, 1, 0], z.by), [-0.1 / l, 1 / l, -0.05 / l]); // the light turns with it
   assert.equal(leaning(pts.map(([x, y], i) => [x, y, z[i]]), ground), null);
 });
 
