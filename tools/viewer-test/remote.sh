@@ -14,6 +14,7 @@ before=; case ${1:-} in http*) before=$1; shift;; esac
 here=$(cd "$(dirname "$0")" && pwd) card=${SHOTS_CARD-none}; [ "$card" != none ] || { card=; for f in /dev/dri/renderD*; do [ ! -w "$f" ] || card=yes; done; } # a graphics card of this machine
 [ -n "$host" ] || if grep -q '"frametime"' "$poses" || [ -z "$card" ]; then host=a4000; else host=here; fi
 # closed until a guard there ends our runs when somebody uses the machine: not even a connection goes there
+if [ "$host" = legion2025 ] && grep -q '"frametime"' "$poses"; then echo "Legion is closed for browser runs, and frame times of two machines do not compare: leave --on out to measure on a4000" >&2; exit 69; fi
 if [ "$host" = legion2025 ]; then echo "Legion is closed for browser runs: this machine's own card draws" >&2; host=here; fi
 here() { local poses=$1 out=$2; shift 2; node "$here/shots.mjs" "$poses" "$out" --url "$after" ${before:+--before-url "$before"} --gpu "$@"; }
 # nothing stays there to carry on, and there is no checkout there to take a build from
@@ -51,10 +52,10 @@ code=0; wait "$session" || code=$?
 # 69 (slot.mjs BUSY) or 143 (stopped there): somebody uses that machine. What is finished stays; the poses that are not go to this machine's own card, each with both of its
 # builds, since two cards never draw one pair. Frame times do not move: they compare only on one machine.
 if [[ $code = 69 || $code = 143 ]] && [ -n "$card" ] && ! grep -q '"frametime"' "$poses"; then
-  node - "$poses" "$pack/now" "$pack/rest.json" <<'REST'
-const fs = require('fs'), [, , poses, now, rest] = process.argv, file = `${now}/progress.json`; // of this run: OUTDIR may hold an older one
+  node - "$poses" "$pack/now" "$pack/rest.json" "$@" <<'REST'
+const fs = require('fs'), [, , poses, now, rest, ...options] = process.argv, only = options.includes('--only') ? options[options.indexOf('--only') + 1].split(',') : null, file = `${now}/progress.json`; // of this run: OUTDIR may hold an older one
 const done = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).done ?? {} : {}, all = JSON.parse(fs.readFileSync(poses, 'utf8'));
-fs.writeFileSync(rest, JSON.stringify(all.filter(p => !done[`compare/${p.name}`] && !done[`shot/${p.name}`])));
+fs.writeFileSync(rest, JSON.stringify(all.filter(p => (!only || only.includes(p.name)) && !done[`compare/${p.name}`] && !done[`shot/${p.name}`])));
 REST
   echo "$host is in use: the poses that are left go to this machine's own card" >&2
   [ "$(< "$pack/rest.json")" = '[]' ] || { mkdir "$pack/rest"; code=0; here "$pack/rest.json" "$pack/rest" "$@" || code=$?; find "$pack/rest" -maxdepth 1 -name '*.png' -exec cp -t "$out" {} +; }
