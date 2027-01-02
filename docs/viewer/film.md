@@ -11,12 +11,20 @@ start (the hand leaving the button). The film is a view owner (see "View owner")
 follow me; the tour, measure or follow me starting, a move another module asks for, or a mode switch stops it where the view
 then is, giving back all but the pose and the mode.
 
-**Shots are data.** `SHOTS` in `viewer/film-shots.js` holds the film's own 69 shots, each chosen from renders: keys for the
+**Shots are data.** `SHOTS` in `viewer/film-shots.js` holds the film's own 69 shots in Montclair, each chosen from renders: keys for the
 camera and for the point it looks at, its seconds, its lens in degrees (or `hold`, a dolly zoom: the subject keeps its size
 while the city grows behind it), its light in minutes from sunrise or sunset, and what else it needs. The file's head
 explains every field. `shotPose` (`viewer/shot-math.js`) turns a shot and a time into a pose: centripetal splines walked by
 their length, an eased speed that never falls to nothing under a cross-fade, no roll. The teaser (`tools/teaser/path.mjs`)
 uses the same splines. A lens is given for a 16:9 screen; `lensFor` gives a narrower screen part of the lost width back.
+
+**One film, a record for each place.** All that differs between Montclair and Bloomfield stands in one record (`MONTCLAIR` in `viewer/film-shots.js`, `BLOOMFIELD` in `viewer/film-bloomfield.js`): the
+shots, the programmes, the middle that a film does not stay in, the train (its stop, and what the caption says of it), which places of the map a shot may be made about, and whether there are rooms. The planner and the
+player read it and hold no name of a place. Another place needs a record and a row in `PLACES` (`viewer/cinema.js`). `trains.weekday()` gives the trains of an ordinary weekday of the place that is shown.
+
+**In Bloomfield** the film has 16 shots: the town with New York behind it, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
+a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. The film starts there only
+from a link, `?film=evening#p=bloomfield`: the button, the key and the 30 seconds do nothing in the town until the owner has seen the storyboard. Its file comes when a film starts there.
 
 **Each film is drawn anew** (`planPlay`, `viewer/film-plan.js`). The maintainer asked for a film that answers to the place of
 the visitor or to chance, or to both, over the whole campus, with a list of shots that keeps growing (Joe, 27 December 2026,
@@ -36,7 +44,7 @@ A film has one interior at most, and three views of the skyline. `tests/film-pla
 some hundred films.
 
 **To add a shot**, add one entry to `SHOTS` with its `theme`, its light and the other hours it suits (`hours`), and the weathers
-if it needs particular ones (`air`). Then write its name into `tools/viewer-test/poses/film.json`, look at its pictures, and
+if it needs particular ones (`air`). Then write its name into `tools/viewer-test/poses/film.json` (`film-bloomfield.json` for the town), look at its pictures, and
 let the tests and the smoke test check it. The planner needs no change.
 
 **Programmes** (`PROGRAMMES`, in `viewer/film-shots.js`). A programme is a day and its weather: acts, each an hour (`HOURS`), a
