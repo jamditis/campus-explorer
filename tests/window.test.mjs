@@ -101,7 +101,7 @@ test('what a building of the campus is for sets its light: students are in, lect
   const halls = JSON.parse(readFileSync(new URL('../viewer/places.json', import.meta.url), 'utf8')).places.filter(p => p.tags?.building === 'dormitory');
   assert.ok(halls.length > 10); for (const p of halls) assert.equal(useAt(p.x, p.z), 'home', `${p.name} is a residence hall on the map: no room may be drawn behind its glass, so it belongs in USES`);
   const plan = JSON.parse(readFileSync(new URL('../tools/town/bloomfield/plan.json', import.meta.url), 'utf8')).buildings; // its z runs north from 7040
-  for (const id of ['786595789', '1288467568', '786603378', '786595799', '786595802']) for (const [ring] of plan.find(b => String(b.id) === id).body) for (const [x, y] of ring) assert.equal(useAt(x, 7040 - y), 'home', `a corner of residence hall ${id} in Bloomfield at ${x}, ${7040 - y}`);
+  for (const id of ['786595789', '1288467568', '786603378', '786595799', '786595802', '1288467573', '1288467571']) for (const [ring] of plan.find(b => String(b.id) === id).body) for (const [x, y] of ring) assert.equal(useAt(x, 7040 - y), 'home', `a corner of residence hall ${id} in Bloomfield at ${x}, ${7040 - y}`);
   assert.equal(useAt(-82, 7309), null, 'a shop in Bloomfield has none');
   const lit = ([x, z], share) => { const a = lights(Array.from({ length: 400 }, (_, i) => pane(x - 12 + (i % 20) * 1.35, Math.floor(i / 20) * 4, 0.9, 1.4, z))); return a.filter(p => p.on < share * 255).length / a.length; };
   const evening = litShare(20), home = lit(USES.home[0], evening), teach = lit(USES.teach[3], evening), deck = lit(USES.deck[0], litShare(4));
