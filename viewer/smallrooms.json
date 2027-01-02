@@ -383,8 +383,8 @@
      258.55,
      7212.75,
      1,
-     254.76,
-     7212.43,
+     254.96,
+     7212.45,
      1,
      266.29,
      7197.31,
@@ -525,8 +525,8 @@
      {
       "name": "Study rooms",
       "node": 17,
-      "x": 254.76,
-      "z": 7212.43
+      "x": 254.96,
+      "z": 7212.45
      },
      {
       "name": "Reading room",
@@ -546,11 +546,12 @@
       "x": 267.24,
       "z": 7224.94
      }
-    ]
+    ],
+    "stairs": true
    },
    "file": "college_library.glb",
-   "bytes": 492904,
-   "sha256": "30220d2d6fa0668390328d110ae8e9ae6bb84411aea772c5c0edfc51e6565739"
+   "bytes": 492884,
+   "sha256": "4dc0f2e9daddcdbcaa731e9e566604b69a9a19c664d16d20953cc95814c096c7"
   },
   {
    "id": "bloomfield_esplanade_ledge",

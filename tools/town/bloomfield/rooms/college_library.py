@@ -140,7 +140,7 @@ def walls():
              thick=0.07, glazed=True, bars=1.45),
         wall([(17.9, 25.2), (17.9, 27.6)], (0.3, 2.1, {"head": 2.3, "leaf": "left"}),
              thick=0.07, glazed=True, bars=1.45),
-        wall([(14.7, 18.75), (14.7, 20.55)], (0.06, 1.0, {"head": 2.2, "leaf": "left"}),
+        wall([(14.7, 18.75), (14.7, 20.55)], (0.06, 1.0, {"head": 2.2, "leaf": "right"}),
              thick=0.07, glazed=True, bars=1.45, top=2.55, over=T),
     ]  # fmt: skip
     return out
@@ -305,8 +305,10 @@ def furniture():
     out.append(put("trestle_table", 21.2, 15.0, 0, width=1.5, depth=0.9, seats=0))
     for e in (16.9, 18.3, 19.7):
         out.append(put("sofa", e, 8.05, 90, width=0.68, colour="#a85a34"))
-    out += [put("plant", 21.9, 8.0, 0, height=1.5),
-            put("bookcase", 22.43, 13.1, 180, width=2.6, back=1, shelves=2, top=1, depth=0.3)]
+    out += [
+        put("plant", 21.9, 8.0, 0, height=1.5),
+        put("bookcase", 22.43, 13.1, 180, width=2.6, back=1, shelves=2, top=1, depth=0.3),
+    ]
     # the computing lab
     desk = dict(monitor=1, chair="#26282b", seats=2, width=1.75)
     for n in (18.35, 20.55):
@@ -314,10 +316,12 @@ def furniture():
             out.append(put("bench", e - (0.02 if face else -0.02), n + 0.1, face, **desk))
     out += [put("bench", e, 22.95, 90, **desk) for e in (17.1, 19.0, 20.9)]
     out += [put("bench", e, 16.7, -90, **desk) for e in (17.4, 19.3)]
-    out += [put("bin", 15.2, 20.95, 0, colour="#26282c"),
-            put("cabinet", 21.5, 16.08, 90, width=1.1, depth=0.6, height=0.95, colour="#dcdad5"),
-            put("printer", 21.5, 16.1, 90, base=0.95),
-            put("cabinet", 15.7, 16.08, 90, width=0.7, depth=0.6, height=1.0, colour="#7e8da0")]
+    out += [
+        put("bin", 15.2, 20.95, 0, colour="#26282c"),
+        put("cabinet", 21.5, 16.08, 90, width=1.1, depth=0.6, height=0.95, colour="#dcdad5"),
+        put("printer", 21.5, 16.1, 90, base=0.95),
+        put("cabinet", 15.7, 16.08, 90, width=0.7, depth=0.6, height=1.0, colour="#7e8da0"),
+    ]
     # the lift and plain fields of colour in frames
     steel = ("#b9bcbf", "#9b9ea1")
     out += [put("panel", 7.54, 31.45, 0, width=1.5, height=2.3, colour=steel[1], finish="metal"),
@@ -508,7 +512,7 @@ def ways():
         "south_east": (13.6, 2.95), "art": (15.6, 2.95),
         "east_lab": (13.9, 19.28), "lab": (16.0, 19.35), "east_mid": (13.9, 12.35),
         "reading": (16.2, 12.35), "lounge": (6.6, 12.0), "lounge_north": (5.9, 14.35),
-        "study_rooms": (2.1, 14.35), "desk": (12.3, 30.4), "study": (11.4, 33.5),
+        "study_rooms": (2.3, 14.35), "desk": (12.3, 30.4), "study": (11.4, 33.5),
         "hall_north": (12.3, 26.9),
     }  # fmt: skip
     walks = [
@@ -517,13 +521,15 @@ def ways():
         ("hall_west", "west_mid"), ("west_mid", "west_low"), ("west_low", "west_south"),
         ("west_south", "south_door"), ("south_door", "south"), ("south", "south_east"),
         ("south_east", "art"), ("hall", "east_lab"), ("east_lab", "lab"),
-        ("east_lab", "east_mid"), ("east_mid", "reading"), ("west_low", "lounge"),
+        ("east_lab", "east_mid"),
+        ("east_mid", "reading"), ("west_low", "lounge"),
         ("west_mid", "lounge_north"), ("lounge_north", "study_rooms"),
     ]  # fmt: skip
     return {
         "building": "College library", "walks": walks,
         "points": {name: at(*p) for name, p in points.items()},
         "street": at(23.9, outside.DORMER[1]), "inside": "vestibule",
+        "stairs": True,  # five steps before the only door that the photographs show (library.py)
         "rooms": {"Front desk": "desk", "Study space": "study", "Lounge": "lounge",
                   "Study rooms": "study_rooms", "Reading room": "reading",
                   "Computing lab": "lab", "Art room": "art"},

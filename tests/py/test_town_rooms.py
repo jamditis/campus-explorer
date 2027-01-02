@@ -20,7 +20,8 @@ if HAS_LIBS:
     import mesh
     import own
     import rooms
-    from shapely.geometry import LineString, Point, Polygon
+    from shapely import STRtree
+    from shapely.geometry import LineString, MultiPoint, Point, Polygon
     from shapely.ops import unary_union
 
 MOST = 60000  # triangles of a room
@@ -85,6 +86,25 @@ class Rooms(unittest.TestCase):
                 solid = LineString(path).difference(unary_union(gaps))
                 for walk in walks:
                     self.assertGreater(walk.distance(solid), 0.3, f"{name}: {walk} {path}")
+
+    def test_nothing_stands_in_the_ways_of_a_room(self):
+        for name, module in self.rooms.items():
+            room = module.room(self.p)
+            if not (ways := room.get("ways")):
+                continue
+            m, _ = rooms.model(room, self.where)
+            low, high, things = room["floor"] + 0.35, room["floor"] + 1.7, []
+            for pos, _, idx in m.parts.values():
+                for i in range(0, len(idx), 3):
+                    three = [pos[k] for k in idx[i : i + 3]]
+                    z = [p[2] for p in three]
+                    if max(z) > low and min(z) < high:
+                        things.append(MultiPoint([p[:2] for p in three]).convex_hull)
+            tree, spots = STRtree(things), ways["points"]
+            for a, b in ways["walks"]:
+                walk = LineString([spots[a], spots[b]])
+                near = things[tree.nearest(walk)].distance(walk)
+                self.assertGreater(near, 0.25, f"{name}: {a} to {b}")
 
     def test_the_building_hangs_the_rooms_door_where_the_room_says(self):
         for name, module in self.rooms.items():

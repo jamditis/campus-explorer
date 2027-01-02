@@ -35,7 +35,7 @@ export function parseIndoor(json) {
     }
     const levels = new Map((Array.isArray(b.levels) ? b.levels : []).filter(l => l && num(l.floor) && num(l.y)).map(l => [l.floor, l.y]));
     const entrances = (Array.isArray(b.entrances) ? b.entrances : []).filter(e => e && ok(e.node) && num(e.x) && num(e.z))
-      .map(e => ({ name: String(e.name ?? ''), node: e.node, x: e.x, z: e.z, cut: e.cut === true }));
+      .map(e => ({ name: String(e.name ?? ''), node: e.node, x: e.x, z: e.z, cut: e.cut === true, stairs: e.stairs === true }));
     const rooms = new Map((Array.isArray(b.rooms) ? b.rooms : []).filter(r => r && typeof r.name === 'string' && ok(r.node))
       .map(r => [r.name, { node: r.node, door: r.door !== false }]));
     out.set(b.building, { id: String(b.id ?? ''), building: b.building, short: String(b.short ?? ''), osm: String(b.osm ?? ''), levels, x, z, floor, edges, adj, entrances, rooms });
@@ -104,7 +104,9 @@ export function changeWords(kind, from, to) {
  * node of the room the walker stands in (when the plan draws a door into it), else the nearest node on their floor; the graph knows no walls, so the
  * route starts at that node, not with a line from the walker to it.
  *
- * Returns null when there is no route, { missing: true } when the building has no indoor graph, else the
+ * An entrance with `stairs` lies above steps outdoors that the paths do not know: a step-free route never takes it.
+ * Returns null when there is no route, { missing: true } when the building has no indoor graph, { stairsOnly: true }
+ * when a step-free route finds stairs before each entrance, else the
  * outdoor route's fields (route-math route; `steps` and `steep` are outdoors only, the floor changes are in
  * `indoor.events`) with points that run on indoors ([x, z, y]) and `indoor`:
  * { building, short, floor, door (the plan draws a way into the room), cut, entrance, length (metres inside),
@@ -136,9 +138,11 @@ export function roomRoute(g, indoor, from, room, { stepFree = false, inside = nu
   }
   const options = b.entrances.map(e => ({ e, p: indoorPath(b, e.node, target.node, { stepFree }) })).filter(o => o.p);
   if (!options.length) return null;
-  const cut = options.filter(o => o.e.cut);
+  const open = stepFree ? options.filter(o => !o.e.stairs) : options;
+  if (!open.length) return { stairsOnly: true };
+  const cut = open.filter(o => o.e.cut);
   const goals = [];
-  for (const o of cut.length ? cut : options) {
+  for (const o of cut.length ? cut : open) {
     const s = snap(g, o.e.x, o.e.z, { stepFree, reach: ENTRANCE_REACH });
     if (s) goals.push({ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: true, extra: s.distance + o.p.cost, option: o });
   }
@@ -149,14 +153,14 @@ export function roomRoute(g, indoor, from, room, { stepFree = false, inside = nu
   const points = [...r.points, [e.x, e.z]];
   const outdoor = r.length + gap;
   if (!e.cut) {
-    return { ...r, points, length: outdoor, indoor: { ...common, cut: false, entrance: e.name, length: p.length, events: [] } };
+    return { ...r, steps: r.steps || e.stairs, points, length: outdoor, indoor: { ...common, cut: false, entrance: e.name, length: p.length, events: [] } };
   }
   const at = points.length;
   points.push(...indoorPts(p));
   const length = outdoor + Math.hypot(points[at][0] - e.x, points[at][1] - e.z) + p.length;
   const events = [{ index: at - 1, text: `Go in to ${common.short}`, kind: 'enter', to: at - 1 }, ...changeEvents(p, at)];
   return {
-    ...r, points, length,
+    ...r, steps: r.steps || e.stairs, points, length,
     indoor: { ...common, cut: true, entrance: e.name, length: p.length, events },
   };
 }
