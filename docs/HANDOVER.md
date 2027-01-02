@@ -172,8 +172,8 @@ How to go on:
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
    - Two garages, s-706_-455 and s-651_-340, have no drive. Two small buildings near (-615, 416) and (-602, 412) and a garage near (-658, 31) need a check of their form.
    - Parking deck on Lackawanna Place: whether cars may also drive in by the passage under the BPA PARKING board is open. The plan
-     of the flats shows one lane in and two out, and someone who knows the street remembers an exit only. So the model has no arrow and
-     no word there. The deck's ways to Washington Street and Glenwood Avenue are not drawn: the court behind the passage ends at a wall.
+     of the flats shows one lane in and two out, and no dated view of the street settles it. So the model has no arrow and no word for
+     it there. The deck's ways to Washington Street and Glenwood Avenue are not drawn: the court behind the passage ends at a wall.
    - 1316392820 and 1316392821 are twin blocks with equal colors. The solar panels on the roof of s285_525 are not drawn.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    the words that somebody read in the street; where nobody did, the trade that OpenStreetMap has there (`trades.json`), else it
