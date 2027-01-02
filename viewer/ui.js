@@ -112,25 +112,19 @@ export function createUI(app) {
     app.covered = on; app.emit('cover', on);
     for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
-  function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
+  function uncover() { if (app.covered) { cover(false); if (boarded) ride?.brake(); app.invalidate(); } } // the train brakes while the first picture is drawn
   // the train (ride-host.js) runs over the loading screen from the choice until the view can be used
-  let ride = null, boarded = 0, landed; const there = new Promise(r => { landed = r; }); // boarded: when the train came into view; there: the first view has nothing over it
-  const RIDE_MS = 4000, STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the shortest ride; the pictures in a row that come in time before the doors open, and how long that is waited for at most
-  async function board() { if (ride && await ride.ready && app.covered) { boarded = performance.now(); ride.play(); } }
+  let ride = null, boarded = false, landed; const there = new Promise(r => { landed = r; }); // boarded: the train is in view; there: the first view has nothing over it
+  async function board() { if (ride && await ride.ready && app.covered) { boarded = true; ride.play(); } }
   function leave() { ride?.end(); ride = null; }
-  /** Resolves when the view under the train is drawn without stops. */
-  const steady = () => new Promise(done => {
-    const from = performance.now(); let last = from, good = 0;
-    const look = () => { const t = performance.now(); good = t - last < STEADY_MS ? good + 1 : 0; last = t; if (good >= STEADY || t - from > STEADY_LIMIT) done(); else { app.invalidate(); requestAnimationFrame(look); } };
-    requestAnimationFrame(look);
-  });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
+    const clear = boarded && !ride?.calm; if (boarded) { // clear: the train has left nothing over the view
+      load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = false; }
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
-    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, FADE_MS);
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, clear ? 0 : FADE_MS);
     foldCreditLater();
   }
   cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
@@ -210,7 +204,7 @@ export function createUI(app) {
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load({ place }); } });
   app.on('scene:error', ({ error }) => {
-    clearInterval(stallTimer); leave(); boarded = 0; load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
+    clearInterval(stallTimer); leave(); boarded = false; load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the map did not load. Trying again…'); });
   $('retry').onclick = () => app.load({ place });
   $('load-rest').onclick = () => {
