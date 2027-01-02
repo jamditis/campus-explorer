@@ -41,6 +41,13 @@ test('of the context only the far land is taken, and it stays where it lay', () 
   const was = h.clear(); assert.equal(was.parent, null); assert.equal(h.group.children.length, 0);
 });
 
+test('the far land of the full file is a group: its parts have the name of the shape', () => {
+  const scene = new THREE.Scene(), h = createHorizon(scene), parts = ['TS_farfield_skirt_hole', 'TS_farfield_skirt_hole_1'].map(n => mesh(n)), land = new THREE.Group(), wire = mesh('Contact wire');
+  land.name = 'BD_farfield_3DEP_ortho'; land.add(...parts); const root = tile('context', land, wire), net = { xs: [-9000, -6000], zs: [0, 3000], y: [1, 2, 3, 4] };
+  h.add(h.from(root)); assert.ok(parts.every(o => o.parent?.parent === h.group)); assert.equal(wire.parent, root);
+  h.leaveOut(BOX, net); assert.ok(h.group.getObjectByName('far_net'), 'the net wears what the land wears'); assert.deepEqual([...parts[0].geometry.index.array], [3, 4, 5]);
+});
+
 test('the land of a place goes on round its box, with round corners', () => {
   const land = { ...BOX, reach: 5 }; assert.ok(within(land, 5, 5) && within(land, 14, 5) && within(land, 13, 13)); assert.ok(!within(land, 16, 5) && !within(land, 14, 14) && !within(BOX, 11, 5));
 });
