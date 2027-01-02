@@ -42,7 +42,7 @@ stateDiagram-v2
   | ride | "Skip" (the place ready) | change, and a fade in place of the doors |
   | ride | "Go back" | the view before, with a fade |
   | ride | the load failed | the view before, with a fade and a message |
-  | change | the place stands and the page draws without stops (`steady`, 3 s at most) | the doors open on it (`arrive`) |
+  | change | the place stands | the train brakes (`brake`), and at the page's second picture of the place its doors open (`arrive`) |
   | the doors open | "Skip" | the place, with a fade |
 
   The pictures of a long wait (`ride-story.js`): `viewer/ending-*.webp`, three of each place, the destination's first. Each makes one slow move and the next dissolves over it at the move's end (`animationiteration`), when it has come; it is asked for when the one before it shows, and the first one before the files of the trip (`film.ahead`). One line of `viewer/facts.json` at a time fades in and out over the picture, for this direction or for any, without the keyboard hints on a touch screen. Escape does what the button that shows does. When the train is not ready after 3 s (`READY_MS`), or cannot play (`ready` gives false), a copy of the last picture of the view stays on top (`hold`), and fades once the new view has been drawn twice. A train that gets ready later comes over it; where none can play the pictures and lines come at once. With reduced motion the train is one still picture and fades; no train shows for a place that is ready. Under the page's own loading cover, which has a train of its own, no second one plays. `app.tripRide` keeps the numbers of the last trip's pictures (`phonestart.mjs`). A download that receives nothing for 30 s fails (`fetching.js`), so a lost connection ends the trip with a message.
