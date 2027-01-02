@@ -20,14 +20,12 @@ jobs:
   affected:
     runs-on: ubuntu-latest
     permissions:
-      actions: read
       contents: read
       checks: read
       pull-requests: read
     outputs:
       passed: ${{ steps.passed.outputs.passed }}
-      site: ${{ steps.passed.outputs.site }}
-      site-run: ${{ steps.passed.outputs.site-run }}
+      head: ${{ steps.passed.outputs.head }}
       docs-only: ${{ steps.scope.outputs.docs-only }}
       skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
     steps:
@@ -56,12 +54,7 @@ jobs:
             echo "$check: $state"
             test "$state" = success
           done
-          echo 'passed=true' >> "$GITHUB_OUTPUT"
-          # the site that those checks tested has the tree in its name: it is published as it is. Only from that commit's own run, and never
-          # from a fork. An artifact lives three days; without it the site is built again
-          run=$(gh api "$repo/actions/artifacts?name=site-$here&per_page=100" --jq "[.artifacts[] | select((.expired | not) and .workflow_run.head_sha == \"$head\" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty")
-          test -n "$run"
-          { echo "site=site-$here"; echo "site-run=$run"; } >> "$GITHUB_OUTPUT"
+          { echo 'passed=true'; echo "head=$head"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         id: checkout
         if: github.event_name == 'pull_request'
@@ -243,7 +236,7 @@ jobs:
           path: site.tar
           if-no-files-found: error
           compression-level: 0
-          # as long as a pull request waits for its merge: a merge of the same files publishes this site
+          # as long as a pull request waits for its merge (tools/ci/tested_site.sh)
           retention-days: 3
 
   viewer-smoke-part:
@@ -313,9 +306,9 @@ jobs:
     uses: ./.github/workflows/pages.yml
     with:
       deploy: true
-      # the site that the browser parts tested, in this run or in the pull request's own; without one pages.yml builds it
-      tested: ${{ needs.viewer-smoke-site.outputs.name || needs.affected.outputs.site }}
-      run: ${{ needs.affected.outputs.site-run }}
+      # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
+      tested: ${{ needs.viewer-smoke-site.outputs.name }}
+      head: ${{ needs.affected.outputs.head }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:

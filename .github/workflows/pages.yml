@@ -11,11 +11,11 @@ on:
         type: boolean
         default: false
       tested:
-        description: The artifact that holds the tested site (site.tar). Empty builds the site here
+        description: The artifact of this run that holds the tested site (site.tar). Empty builds the site here
         type: string
         default: ''
-      run:
-        description: The run of the pull request that holds that artifact. Empty is this run
+      head:
+        description: The commit of the pull request whose checks passed on these same files. Its run holds the site that they tested
         type: string
         default: ''
     secrets:
@@ -36,16 +36,43 @@ jobs:
     if: ${{ !inputs.tested }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: read
+    env:
+      # 'true' publishes the site that the pull request tested, and builds none. Until three merges showed that it equals the one built here, it is only compared
+      PUBLISH_TESTED: 'false'
     steps:
       - uses: actions/checkout@v7
+      - name: The site that the pull request tested
+        id: tested
+        if: inputs.head && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ inputs.head }}
+        run: tools/ci/tested_site.sh "$HEAD" "$RUNNER_TEMP/tested.tar"  # not in the checkout: site.sh copies new files there
+      - name: Say whether to build
+        id: build
+        env:
+          FOUND: ${{ steps.tested.outputs.found }}
+        run: if [ "$FOUND" = true ] && [ "$PUBLISH_TESTED" = true ]; then mv "$RUNNER_TEMP/tested.tar" site.tar; else echo 'needed=true' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v7
+        if: steps.build.outputs.needed
         with:
           node-version: 22
       - name: Node tools of the export
+        if: steps.build.outputs.needed
         run: npm ci --prefix tools/web-export
       - uses: ./.github/actions/site
+        if: steps.build.outputs.needed
+      - name: Compare the two sites
+        if: steps.build.outputs.needed && steps.tested.outputs.found == 'true'
+        continue-on-error: true
+        run: |
+          mkdir "$RUNNER_TEMP/tested" && tar -xf "$RUNNER_TEMP/tested.tar" -C "$RUNNER_TEMP/tested" && rm "$RUNNER_TEMP/tested.tar"
+          { echo '### The site that the pull request tested, against the one built here'; python3 tools/ci/same_site.py "$RUNNER_TEMP/tested/_site" _site | head -50; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pack the site for Cloudflare
-        if: inputs.deploy && github.ref == 'refs/heads/main'
+        if: steps.build.outputs.needed && inputs.deploy && github.ref == 'refs/heads/main'
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
         if: inputs.deploy && github.ref == 'refs/heads/main'
@@ -62,9 +89,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      actions: read
-      contents: read
     environment:
       name: cloudflare
       url: https://redhawk.world/
@@ -80,9 +104,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.tested || 'site' }}
-          # the run of a pull request is another run, which needs a token that may read it
-          run-id: ${{ inputs.run || github.run_id }}
-          github-token: ${{ github.token }}
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: The last site and what the releases before it dropped

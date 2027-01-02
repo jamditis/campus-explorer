@@ -15,7 +15,7 @@
 //     (things.mjs). Buildings, walls, stairs and what touches them stay;
 //  7. a curb with the same road on both sides, left where one area's plan reaches into another's road, goes.
 // Runs on the tiles' copies in _site, so every export gets it without a tile change.
-//   node level_curbs.mjs MODELS_DIR [DOORS.json | --roads]
+//   node level_curbs.mjs MODELS_DIR [DOORS.json | --roads]   (without --roads it can be shared out, share.mjs)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -24,9 +24,11 @@ import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, pla
 import { dropUnused, rewrite, standOf, toModel, turned } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
+import { mine, out as outOf } from './share.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir, doorFile] = process.argv.slice(2), ROADS = doorFile === '--roads';
+if (ROADS && process.env.SHARE) throw new Error('level curbs: the two passes of --roads change the tiles one after the other');
 if (!dir) { console.error('usage: node level_curbs.mjs MODELS_DIR [DOORS.json | --roads]'); process.exit(2); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -56,7 +58,7 @@ const save = async (f, doc) => {
   for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
   doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   const path = `${dir}/${f}`;
-  writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
+  writeFileSync(`${outOf(dir)}/${f}`, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
 };
 // a mesh that two nodes share is changed for one of them only: it gets a copy of its own first
 function ownPrim(doc, node, prim) {
@@ -443,7 +445,8 @@ function strips(doc, q, w) {
 }
 // a copy of a position accessor that holds any height: whole numbers end at the mesh's own box
 const loose = a => { const n = a.getCount(), out = new Float32Array(3 * n), p = [0, 0, 0]; for (let i = 0; i < n; i++) out.set(a.getElement(i, p), 3 * i); return a.clone().setNormalized(false).setArray(out); };
-for (const f of files) {
+for (const f of mine(dir, files)) {
+  known.clear(); seen.clear(); // what one tile asked first may not count in another
   const doc = await io.read(`${dir}/${f}`), meshes = new Map();
   let changed = !ROADS && copies(doc);
   for (const [index, q] of [...prims(doc)].entries()) {
