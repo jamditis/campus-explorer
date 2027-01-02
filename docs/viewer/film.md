@@ -170,7 +170,7 @@ collision only:
   unless a wall stands in front of it, and the camera's path never passes through one (each segment between the points checked
   is tested too). A tree is let closer than a wall because campus paths are lined with them.
 
-A shot that fails tries its alternates, then is skipped (`skips` lists the last 20, with the reason; `joins` how long the
+A shot that fails a check tries its alternates, then is skipped; one whose tiles do not come is skipped at once (`skips` lists the last 20, with the reason; `joins` how long the
 last joins took; `row` what plays now).
 
 **Pictures.** A pose file's film strip takes a shot at given moments in a given light and weather, without playing the film
