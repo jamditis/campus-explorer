@@ -8,8 +8,8 @@ import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
 export const SPEED = 21, VIEW_S = 5, ARRIVE_S = 2.2; // m/s, and seconds
 const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.25], OPEN = [1.1, 1.85], WALK = [1.3, 2.2]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
-/** The way out of a real place, in seconds: the eye goes in at the doors, they close, the place goes behind plain light, the train pulls out, and the land stands in the windows until LEAVE_S. */
-export const LEAVE_S = 4.2; const BACK_IN = [0, 1.1], SHUT = [0.7, 1.5], HIDE = [1.5, 1.85], DIM = [1.85, 2.9], PULL = [1.6, 2.6]; // PULL: when it begins to roll, and for how long it gets faster
+/** The way out of a real place, in seconds: the eye goes in at the doors, they close, the place goes behind plain light, the train pulls out, and the land passes the windows until LEAVE_S, so that a short ride stays inside. From 4.2 s on it can brake. */
+export const LEAVE_S = 7; const BACK_IN = [0, 1.1], SHUT = [0.7, 1.5], HIDE = [1.5, 1.85], DIM = [1.85, 2.9], PULL = [1.6, 2.6]; // PULL: when it begins to roll, and for how long it gets faster
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
 const SEA = -0.9; // the ground beside the railway, under the top of the rails
@@ -378,7 +378,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   function draw(ms) {
     const step = Math.max(0, ms - last) / 2000; last = ms; if (grey !== grown) cloudy(grey + Math.min(step, Math.max(-step, grown - grey))); // from clear to overcast in 2 s
     if (calm) { if (stale) { stale = false; picture(0, 3, 30); } return; }
-    if (leaving && ms < LEAVE_S * 1000) { const { metres, ...how } = departure(ms); picture(INSIDE, ms / 1000, metres, how); return; }
+    if (leaving && !stop && ms < LEAVE_S * 1000) { const { metres, ...how } = departure(ms); picture(INSIDE, ms / 1000, metres, how); return; }
     if (leaving) ms -= LAG * 1000;
     if (!stop) { picture(...viewAt(leaving ? ms - (LEAVE_S - LAG) * 1000 : ms), gone(ms)); return; }
     const t = (ms - stop.from) / 1000, late = stop.go === null ? Infinity : Math.max(0, (stop.go - stop.from) / 1000 - CLEAR[0]), seen = Math.max(0, t - late); // late: how long the plain light stood in the windows
