@@ -9,8 +9,9 @@ const art = ({ id, icon, picture }) => (picture ? `<img src="./viewer/walker-${i
  * Fill the groups of the menu (index.html: `#menu-<part>`) and listen for the keys. The button of a control is `#do-<id>`.
  * @param act what each control does, by its id: called with the key's event, or with none after a press
  * @param goTo brings the visitor to a place: resolves to whether they are there
+ * @param pressed hears of each press on a button
  */
-export function createMenu(app, act, goTo) {
+export function createMenu(app, act, { goTo, pressed }) {
   const button = id => $(`do-${id}`);
   const run = async (c, e) => { if (!c.only || c.only === (app.away ?? 'montclair') || await goTo(c.only)) act[c.id](e); };
   /** Show a control as on or off: pressed, or what it opens as open. */
@@ -24,16 +25,12 @@ export function createMenu(app, act, goTo) {
     if (c.part) {
       const b = Object.assign(document.createElement('button'), { type: 'button', id: `do-${c.id}`, innerHTML: `${art(c)}<span>${c.words}</span>` });
       if (c.shown) b.title = tip(c);
-      b.onclick = () => run(c);
+      b.onclick = () => { run(c); pressed(c); };
       if (c.opens) b.setAttribute('aria-controls', c.opens);
       $(`menu-${c.part}`).append(b);
       if (c.state || c.opens || ['mode', 'figure', 'place'].includes(c.part)) set(c.id, false);
     }
     if (c.state) app.on(c.state[0], e => set(c.id, e[c.state[1]]));
-    if (c.note) {
-      const small = document.createElement('small'); button(c.id).append(small);
-      app.on(c.note[0], e => { const t = e[c.note[1]]; if (small.textContent !== t) small.textContent = t; });
-    }
     if (c.key) {
       const dt = document.createElement('dt'), dd = document.createElement('dd');
       dt.textContent = c.shown; dd.textContent = c.help ?? c.words; keys.push(dt, dd);

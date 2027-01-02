@@ -184,18 +184,18 @@ export function createInput(canvas, overlay, options = {}) {
   buttonsEl.className = 'touch-buttons';
   buttonsEl.hidden = true;
 
-  function makeButton(text, label, extra) {
+  function makeButton(icon, label, extra) {
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = `touch-btn ${extra}`;
-    b.textContent = text;
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg>`;
     b.setAttribute('aria-label', label);
     buttonsEl.appendChild(b);
     return b;
   }
-  const upBtn = makeButton('Up', 'Fly up', 'touch-up');
-  const downBtn = makeButton('Down', 'Fly down', 'touch-down');
-  const jumpBtn = makeButton('Jump', 'Jump', 'touch-jump');
+  const upBtn = makeButton('m6 14.5 6-6 6 6', 'Fly up', 'touch-up');
+  const downBtn = makeButton('m6 9.5 6 6 6-6', 'Fly down', 'touch-down');
+  const jumpBtn = makeButton('M12 19V7M7 11.5l5-5 5 5M6 21h12', 'Jump', 'touch-jump');
 
   host.appendChild(stickEl);
   host.appendChild(buttonsEl);

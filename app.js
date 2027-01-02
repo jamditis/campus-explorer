@@ -19,6 +19,7 @@ import { createDoors } from './viewer/doors.js';
 import { createClocks } from './viewer/clocks.js';
 import { createBeacons } from './viewer/beacons.js';
 import { createCamera } from './viewer/camera.js';
+import { createOut } from './viewer/out.js';
 import { createUI } from './viewer/ui.js';
 import { startTips } from './viewer/tips.js';
 import { createFollow } from './viewer/follow.js';
@@ -159,6 +160,7 @@ app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit(
 // move or landing under way stops
 for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => app.view.input(), { passive: true });
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
+Object.defineProperty(app, 'gliding', { get: () => cam.busy }); // an eased move is under way
 app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); cam.cancel(); };
 app.treesIn = () => { scenery.trees.layLists(); return scenery.trees.cardsSettled; }; // the pictures of the trees, and those whose list came: the first view shows them, whatever they stand for later
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
@@ -188,7 +190,7 @@ app.weatherNow = createWeatherNow(app);
 /**
  * Move the sun to its real position for an instant (a Date). `preset` marks the default light, `live` the clock's
  * (viewer/clock.js). `step`: one of many small moves in a row, once a frame (the film's time lapse): no fresh shadow map
- * of its own, and the panel and the sound do not follow.
+ * of its own, and the menu and the sound do not follow.
  */
 app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.time = { date, preset, live };
@@ -663,6 +665,7 @@ function run(now, woken) {
 }
 
 // ---- start ----
+app.out = createOut();
 const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
@@ -670,7 +673,7 @@ const offline = startOffline(app, params);
 app.props = createProps(app);
 const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });
 app.follow = createFollow(app);
-app.route = createRoute(app);
+app.route = createRoute(app, { picked: ui.shut });
 const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
