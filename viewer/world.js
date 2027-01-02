@@ -29,7 +29,7 @@ import { stillScene, stillGroup, freeze } from './still.js';
 import { clockPart } from './clocks-math.js';
 import { LAWN_TONE } from './farview-math.js';
 import { isWideAndLow } from './land-math.js';
-import { wordsIn } from './words.js';
+import { isWords, wordsIn } from './words.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -77,12 +77,15 @@ export function createWorld(app, prepare, release = () => {}) {
   let floor = null, floorWanted = false; // wanted from the first batch on
   // FLOOR_DROP: m under the lowest ground (that of the last level may lie up to 1 m low, tools/web-export/levels.mjs)
   const FLOOR_DROP = 2;
+  const floorTone = () => (app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 })) : new THREE.MeshLambertMaterial({ color: new THREE.Color(...LAWN_TONE) }));
+  /** The floor's shaders are asked for before its size is known: it joins the scene last, right before the first picture. */
+  let floorMat = null;
+  function warmFloor() { if (floor || floorMat || !app.look?.warm) return; floorMat = floorTone(); app.look.warm([new THREE.Mesh(floorGeometry([[0, 0, 1, 1]]), floorMat)]); }
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
     // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
     // the land round the campus, never as a flat colour
-    const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }))
-      : new THREE.MeshLambertMaterial({ color: new THREE.Color(...LAWN_TONE) });
+    const mat = floorMat ?? floorTone(); floorMat = null;
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
@@ -229,9 +232,15 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) { free(root); return null; }
     return root;
   }
+  // The first picture of a walk has the graphics chip for itself: the shaders of what comes between the walker's own squares and that picture wait for it, 3 s at most. The second picture is drawn when the chip is through with the first
+  let after = 0, holding = null; // after: pictures since the cover went
+  app.on('frame', () => { if (app.covered) after = 0; }); app.on('drawn', () => { after++; });
+  const late = () => after < 2 && app.state.ready && app.state.mode === 'walk' && !hurried && !away();
+  const firstPicture = () => holding ??= new Promise(done => { const end = () => { clearTimeout(timer); app.off('drawn', on); holding = null; done(); }, on = () => { if (after > 1) end(); }, timer = setTimeout(end, 3000); app.on('drawn', on); });
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
   async function toChip(root, wanted, { alone = false } = {}) { // alone: none of its meshes is a part
     if (!alone) parts.plan(root);
+    if (late() && !asked.find(t => nameOf(t.file) === root.name)) await firstPicture(); // somebody waits for a tile that was asked for by name
     await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
     await upload.send(root, texturesOf(root), wanted);
   }
@@ -240,7 +249,7 @@ export function createWorld(app, prepare, release = () => {}) {
   function askEarly(tile, my) {
     let shell = null, over = false; const end = () => { over = true; if (shell) { app.look.forget(shell); free(shell); shell = null; } };
     const add = headOf(async json => {
-      await app.roomsReady; const small = !over && app.covered && shellOf(json, { atRoom: app.look.atRoom, most: MOST }); if (!small) return;
+      await app.roomsReady; const small = !over && app.covered && !late() && shellOf(json, { atRoom: app.look.atRoom, most: MOST, keeps: isWords }); if (!small) return;
       try {
         const root = (await loader.parseAsync(small, base)).scene; if (over || my !== token) { free(root); return; }
         shell = root; root.name = nameOf(tile.file); strip(root); app.look.dressAhead(root); parts.plan(root); await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look.drawTarget });
@@ -669,7 +678,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my === token) for (const t of list) asked.delete(t);
     };
     let walked = null; bringStart = () => (walked ??= (progress.first = weigh(first), bring(walk)).then(() => { if (my === token) bringStart = null; }));
-    app.emit('scene:start', { manifest: man, focus: at, base });
+    app.emit('scene:start', { manifest: man, focus: at, base }); warmFloor();
     // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
     // the town gets the campus with the way back
     const elsewhere = await place === 'bloomfield'; if (my !== token) return;

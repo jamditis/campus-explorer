@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import struct
 import sys
 from pathlib import Path
@@ -84,6 +85,42 @@ def inside(ring, x, y):
     return hit
 
 
+SIGHT = 7.0  # metres: farther open view does not make a room's first picture better
+HALF = 6  # steps of 5 degrees on each side: about what a screen shows
+
+
+def facing(floors, x, y):
+    """The point (model metres) that a visitor who arrives at (x, y) looks at: the way along
+    which these floors leave the most open view at eye height. Doorways count as shut, so the
+    view stays in the room, and glass counts as wall."""
+    lines = []
+    for f in floors:
+        eye = f["floor"] + 1.6
+        lines += [w["path"] for w in f.get("walls", [])]
+        lines += [[d["p"], d["q"]] for w in f.get("walls", []) for d in rooms.leaves(w, f["floor"])]
+        tall = [t for t in [*f.get("blocks", []), *f.get("items", [])] if t["z0"] < eye < t["z1"]]
+        rings = [f.get("inside") or f["outline"], *(t["ring"] for t in tall)]
+        lines += [[*ring, ring[0]] for ring in rings]
+    sides = [(a, b) for line in lines for a, b in zip(line, line[1:], strict=False)]
+    open_ = []
+    for k in range(72):
+        dx, dy = math.cos(math.radians(k * 5)), math.sin(math.radians(k * 5))
+        far = SIGHT
+        for a, b in sides:
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            cross = dx * ey - dy * ex
+            if abs(cross) < 1e-12:
+                continue
+            t = ((a[0] - x) * ey - (a[1] - y) * ex) / cross
+            u = ((a[0] - x) * dy - (a[1] - y) * dx) / cross
+            if 0 < t < far and 0 <= u <= 1:
+                far = t
+        open_.append(far)
+    best = max(range(72), key=lambda k: sum(open_[(k + i) % 72] for i in range(-HALF, HALF + 1)))
+    turn = math.radians(best * 5)
+    return x + 3 * math.cos(turn), y + 3 * math.sin(turn)
+
+
 def _view(ring):
     return [[round(p[0], 2), round(-p[1], 2) + 0.0] for p in ring]
 
@@ -139,12 +176,15 @@ def area(name, floors, places, buildings, short=SHORT, rough_plan=False, part_of
         volume["rough"] = True
     out = []
     for lab in rooms.labels(floors):
+        level = [f for f in floors if f["level"] == lab["floor"]]
+        fx, fy = facing(level, lab["x"], lab["y"])
         out.append(
             dict(
                 name=lab["name"],
                 x=lab["x"],
                 z=round(-lab["y"], 2) + 0.0,
                 y=level_y[lab["floor"]],
+                face=[round(fx, 2), round(-fy, 2) + 0.0],
                 floor=lab["floor"],
                 building=building,
                 unverified=bool(lab["unverified"]),
