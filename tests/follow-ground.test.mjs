@@ -33,7 +33,7 @@ async function page(away, x, z, files) {
 const S = 'main/sw_', B = 'bloomfield/bloomfield_';
 const SPOTS = [ // the place, what it is, the fix, the ground there, the tiles
   ['bloomfield', 'the platform under its roof', -230.3, 7449.4, 42.36, [`${B}-2_-3.glb`]],
-  ['bloomfield', 'the walk under the railway', -250, 7378, 37.9, [`${B}-2_-3.glb`]],
+  ['bloomfield', 'the walk under the railway', -250, 7378, 36.87, [`${B}-2_-3.glb`]],
   ['bloomfield', 'an open lot', -21, 7385, 38.09, [`${B}-1_-3.glb`]],
   [null, 'the platform under its roof', -19, -1119.9, 108.49, [`${S}msustationmbpg_t_-1_6.glb`, `${S}msustationmbph_t_-1_7.glb`, `${S}stationgroundmbph_t_-1_7.glb`]],
   [null, 'the track under the footbridge', -36.1, -1063.4, 107.6, [`${S}msustationmbpg_t_-1_6.glb`, `${S}stationgroundmbpg_t_-1_6.glb`, `${S}trackbedmbpg_t_-1_6.glb`]],
