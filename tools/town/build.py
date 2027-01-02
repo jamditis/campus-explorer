@@ -915,7 +915,8 @@ def main(folder, out, window=None):
         cut = unary_union([holes, p.own.raised()])
         solid = unary_union([Polygon(b["body"][0][0]).buffer(0.2) for b in p.d["buildings"]])
         seen = gaps.town(m, cut, p.top, solid, p.window.bounds)
-        many, left = shut.town(m, seen, cut, p.top, solid, p.window.bounds)
+        with m.inferred():
+            many, left = shut.town(m, seen, cut, p.top, solid, p.window.bounds)
         new = gaps.unknown(left, read(folder, "gaps").get("known", ()))
         print(f"gaps at the foot of what stands on a cut: {len(seen)}, {many} closed with wall,",
               f"{len(left)} left, {len(new)} of them new")  # fmt: skip
