@@ -89,6 +89,8 @@ const beginPart = async n => {
   at = n;
   if (n > 1 && part === n) { await waitFor(page, 'loaded'); await lighten(page, FAR.full); }
 };
+/** Opens the menu when it is shut, and presses the control `id` (viewer/controls.js) in it. */
+const press = async (p, id) => { if (!await p.isVisible('#menu:not([hidden])')) await p.click('#menu-call'); await p.click(`#do-${id}`); };
 const MOVE_S = 180; // longest wait for a held key to move the view
 let failed = false;
 try {
@@ -111,14 +113,16 @@ try {
     for (const name of FAR.full) { await lighten(page, [name]); const left = await draw(); assert.ok(tris > left, `${tris} triangles drawn, ${left} without ${name}: it is not in the frame`); tris = left; }
   });
   await step('tools start', async () => {
-    await page.waitForSelector('.hud-compass');
-    for (const id of ['tool-labels', 'tool-map', 'tool-measure', 'tool-tour']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
-    // the overlay ignores pointer events; a control inside it must still take a click
-    assert.match(await app(() => { const b = document.querySelector('.hud-compass').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; }), /hud-compass/);
+    await page.waitForSelector('.hud-compass', { state: 'attached' });
+    for (const id of ['do-names', 'do-map', 'do-measure', 'do-tour', 'do-film']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
+    assert.deepEqual(await app(() => [...document.querySelectorAll('#menu-place [aria-pressed=true]')].map(b => b.id)), ['do-montclair'], 'the place one is in');
+    // the overlay ignores pointer events; what comes out in it (viewer/out.js) still takes a click, and goes when its tool is off
+    await press(page, 'measure'); await comes(page, 30, 'the bar of the measure tool did not come out', shows, '.msr-done');
+    await page.click('.msr-done'); await comes(page, 30, 'the bar of the measure tool did not go', hides, '.msr-bar');
   });
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
-    await page.click('#sound');
+    await page.click('#menu-call'); await page.click('#sound');
     await page.waitForFunction(() => window.__campus.app.sound.state === 'playing');
     // stand the camera at a pose and time, let the gains glide (time constant 0.8 s), read the mix
     const mix = async (name, [x, z, dx, dz], time) => {
@@ -182,7 +186,7 @@ try {
     await app(() => { location.hash = `${location.hash.replace(/&s=1/, '')}&s=1`; }); await down(false); // a link of before, with summer trees in December
     const shown = () => app(() => ['sky-season-name', 'sky-weather-name'].map(id => document.getElementById(id).textContent)), pick = name => page.click(`.sky-drawer [data-name=${name}]`);
     assert.equal(await page.isVisible('#sky'), false, 'the link opened the bar');
-    await page.click('#sky-open'); assert.deepEqual(await shown(), ['Summer', 'Clear']);
+    await press(page, 'weather'); assert.deepEqual(await shown(), ['Summer', 'Clear']);
     await page.click('#sky-season-open'); await pick('winter'); await down(true); assert.deepEqual(await shown(), ['Winter', 'Clear']);
     await pick('summer'); await down(false); assert.equal(await app(() => document.getElementById('sun-date').value.slice(5)), '07-01');
     // snow makes winter of a summer day on every control, and a season with leaves ends it
@@ -272,12 +276,14 @@ try {
       .finally(() => page.keyboard.up('KeyW'));
     const b = await app(() => window.__campus.app.player.position.toArray());
     assert.ok(Math.abs(b[1] - a[1]) < 6, 'the player left the ground');
-    await page.keyboard.press('KeyV');
+    // V goes through one's own eyes and the characters; the button of each says so
+    const worn = []; for (let i = 0; i < 5; i++) { await page.keyboard.press('KeyV'); worn.push(await app(() => [...document.querySelectorAll('#menu-figure [aria-pressed=true]')].map(b => b.id).join())); }
+    assert.deepEqual(worn.map(id => id.slice(3)).sort(), ['eyes', 'hawk', 'hawkette', 'screech', worn[0].slice(3)].sort()); assert.equal(worn[4], worn[0]);
     assert.equal(await app(() => window.__campus.app.state.view), 'third');
   });
   await step('directions: a pick while walking leads there, the banner tells the way, and its button ends them', async () => {
     // the arrows step through the list of places and do not walk
-    await page.click('.route-open'); await page.fill('.route-search', 'hall'); await page.keyboard.press('ArrowDown');
+    await press(page, 'way'); await page.fill('.route-search', 'hall'); await page.keyboard.press('ArrowDown');
     const from = await app(() => window.__campus.app.player.position.toArray());
     await page.keyboard.down('ArrowDown');
     await app(() => new Promise(done => { let n = 0; const { app: a } = window.__campus, off = a.on('frame', () => { if (++n > 3) { off?.(); done(); } a.invalidate(); }); a.invalidate(); }));
@@ -290,7 +296,7 @@ try {
     await comes(page, MOVE_S, 'the banner does not tell the way', () => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''));
     const told = await app(() => ({ mode: window.__campus.app.state.mode, left: document.querySelector('.nav-left').textContent, step: document.querySelector('.nav-step').textContent,
       ribbon: !!window.__campus.app.scene.getObjectByName('route-ribbon'), way: window.__campus.app.nav.ahead?.length ?? 0 }));
-    assert.equal(told.mode, 'walk'); assert.match(told.left, /^\d+ m · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
+    assert.equal(told.mode, 'walk'); assert.match(told.left, /^(\d+ ft|\d\.\d mi) · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
     assert.ok(told.ribbon && told.way > 1, JSON.stringify(told));
     await page.click('.nav-end');
     assert.deepEqual(await app(() => [document.querySelector('.nav').hidden, document.querySelector('.nav-marker').hidden, !!window.__campus.app.scene.getObjectByName('route-ribbon')]), [true, true, false]);
@@ -336,7 +342,7 @@ try {
     assert.equal(await app(() => window.__campus.app.state.mode), 'orbit');
   });
   await step('tools toggle', async () => {
-    for (const [key, id] of [['KeyL', 'tool-labels'], ['KeyM', 'tool-map'], ['KeyR', 'tool-measure']]) {
+    for (const [key, id] of [['KeyL', 'do-names'], ['KeyM', 'do-map'], ['KeyR', 'do-measure']]) {
       // the button has its new state when the press returns, so it is read at once, however long the next picture takes
       const pressed = () => page.getAttribute(`#${id}`, 'aria-pressed'), before = await pressed();
       await page.keyboard.press(key); assert.notEqual(await pressed(), before, `${id} did not toggle`);
@@ -366,14 +372,14 @@ try {
     await page.waitForFunction(() => Math.abs(window.__campus.camera.position.x + 120) < 0.2);
   });
   await step('a fly link keeps an upward look and its label setting', async () => {
-    const before = await page.getAttribute('#tool-labels', 'aria-pressed');
+    const before = await page.getAttribute('#do-names', 'aria-pressed');
     const want = before === 'true' ? '0' : '1';
     await app(l => { location.hash = `#v=1&m=fly&c=-120.0,140.0,140.0&t=-120.0,150.0,120.0&l=${l}`; }, want);
     await page.waitForFunction(() => window.__campus.app.state.mode === 'fly');
     const [y, dy] = await app(() => [window.__campus.camera.position.y, window.__campus.camera.getWorldDirection(new window.__campus.THREE.Vector3()).y]);
     assert.ok(Math.abs(y - 140) < 0.2, `camera moved to y ${y}`);
     assert.ok(dy > 0.2, `the view looks ${dy > 0 ? 'too flat' : 'down'} (${dy})`);
-    assert.equal(await page.getAttribute('#tool-labels', 'aria-pressed'), want === '1' ? 'true' : 'false', 'the link label setting was not applied');
+    assert.equal(await page.getAttribute('#do-names', 'aria-pressed'), want === '1' ? 'true' : 'false', 'the link label setting was not applied');
     await page.keyboard.press('Digit1');
   });
   await step('clicking a search result flies there', async () => {
@@ -408,9 +414,9 @@ try {
       });
       assert.deepEqual(high, [], 'a walk begins on a roof or far off');
       // the switch plays the station's scenes each way; "Skip" shows once the place is ready, on the way back at once
-      const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
+      const back = async () => { await press(p, 'montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
-      await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
+      await press(p, 'bloomfield'); await at('bloomfield'); await back();
       // an address of the town, typed on the campus by a walker (the way back ends on foot): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
@@ -432,13 +438,16 @@ try {
       });
       assert.deepEqual(lost, [], 'an address leads to a spot that is not before its house');
       // the directions there: from the picker, on the ground all the way, to the walk before the place
-      await p.click('.route-open'); await p.fill('.route-search', 'six points'); await p.click('.route-results button'); await p.waitForFunction(() => window.__campus.app.route.current);
+      await press(p, 'way'); await p.fill('.route-search', 'six points'); await p.click('.route-results button'); await p.waitForFunction(() => window.__campus.app.route.current);
       const way = await p.evaluate(() => {
         const { app: a } = window.__campus, { route: r, place } = a.route.current, end = r.points.at(-1), at = a.scene.getObjectByName('route-ribbon').geometry.getAttribute('position'), off = [];
         for (let i = 0; i < at.count; i += 2) { const x = (at.getX(i) + at.getX(i + 1)) / 2, z = (at.getZ(i) + at.getZ(i + 1)) / 2, y = a.world.groundAt(x, z, at.getY(i) + 1); if (y === null || Math.abs(at.getY(i) - y) > 0.5) off.push([x, at.getY(i), z].map(Math.round).join(' ')); }
-        return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, mine: [...document.querySelectorAll('.follow-btn:not(.route-open)')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent) };
+        return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, mine: [getComputedStyle(document.getElementById('do-locate')).display !== 'none', document.querySelector('.follow-go').hidden] };
       });
-      assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, ['Use my location'], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
+      assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, [true, true], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
+      // what Bloomfield has not (controls.js `places`) is not in the menu there, and its keys do nothing
+      await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('g'); await p.keyboard.press('n');
+      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [false, false, true], place: 'bloomfield', goes: false, runs: false });
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
@@ -461,21 +470,21 @@ try {
     await comes(page, 60, 'the trains did not load', () => !!window.__campus.app.trains);
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // train 1003 from New York stands from 4:18 PM
     await comes(page, 60, 'no train stands at the station', () => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'));
-    const watch = async (stop, x, z) => { await page.click(`#trains-watch [data-stop=${stop}]`); await page.waitForFunction(([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); };
+    const watch = async (stop, x, z) => { await press(page, 'trains'); await page.click(`#trains-watch [data-stop=${stop}]`); await page.waitForFunction(([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); };
     await watch('heights', -450, 286); await watch('msu', -25, -1075);
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // it stands for 45 s, and in software the two flights can take longer
     await comes(page, 60, 'the watched train does not offer the ride to Bloomfield', () => document.getElementById('ride-board')?.hidden === false);
-    // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel, whose line names it, says so
+    // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the menu, whose line names it, says so
     await app(() => {
       const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:18:05');
       trains.setLive({ asOf: new Date().toISOString(), trains: [{ train: '1003', day: '20261222', late: 360, cancelled: false }] });
     });
     await comes(page, 60, 'the late train stands at the station', () => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'));
-    const said = await app(() => document.getElementById('trains-row').textContent);
-    assert.match(said, /Train from New York in \d min, 6 min late/);
+    const said = await app(() => document.getElementById('trains-next').textContent);
+    assert.match(said, /^Train from New York in \d min, 6 min late/);
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
     await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
-    assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*Train to New York tomorrow 4:40 AM\s/);
+    assert.match(await app(() => document.getElementById('trains-next').textContent), /^Train to New York tomorrow 4:40 AM$/);
     // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
     await app(async () => {
       const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
@@ -505,7 +514,7 @@ try {
       const initial = await lp.evaluate(() => window.__campus.camera.position.toArray());
       const view = await lp.locator('#canvas').boundingBox();
       assert.ok(view, 'the campus canvas has a visible area');
-      const x = view.x + view.width / 2, y = view.y + view.height / 2;
+      const x = view.x + view.width / 2, y = view.y + view.height / 5; // over the welcome card
       await lp.mouse.move(x, y);
       await lp.mouse.down();
       await lp.mouse.move(x + 72, y + 18, { steps: 3 });
@@ -581,20 +590,24 @@ try {
     // the rain drew without a stop: the frames sent so far are done before the next step, or its waits stand behind them
     await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
   });
-  await step('phone size, and no button of the panel loses part of its word at any width', async () => {
-    await app(() => { document.getElementById('more').open = true; });
-    for (const width of [1280, 320, 390]) {
-      await page.setViewportSize({ width, height: 844 });
+  await step('no button of the menu loses part of its word at any width, and none is too small for a finger', async () => {
+    for (const [width, height] of [[1280, 844], [844, 340], [320, 640], [390, 844]]) {
+      await page.setViewportSize({ width, height });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
-      // the page hears of the width with that frame too. ui.js `layout` then moves the mode switch and opens or closes the panel, in one go: a look at the panel before it is of the old width
-      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
-      await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
-      if (!await page.isVisible('#sky-open')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
-      await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sky-open');
-      assert.deepEqual(await app(() => {
-        const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
-        return [...document.querySelectorAll('#panel button')].filter(b => b.getClientRects().length && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge)).map(b => b.id || b.textContent);
-      }), [], `cut off at ${width} px`);
+      // the page hears of the width with that frame too, and ui.js `layout` moves the search then: a look at the menu before it is of the old width
+      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'menu-go' : 'top').contains(document.getElementById('search')), width);
+      if (!await page.isVisible('#menu:not([hidden])')) { await comes(page, 120, `the button of the menu takes no click at ${width} px`, taps, '#menu-call'); }
+      await comes(page, 120, `the menu did not open at ${width} px`, shows, '#menu:not([hidden]) #do-weather');
+      // offsetHeight: while the card slides in, the rectangle of a 44 px button measures 43.99998
+      const faults = () => app(() => {
+        const edge = document.getElementById('menu').getBoundingClientRect().right + 0.5;
+        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.id !== 'do-info' && b.offsetHeight < 44)).map(b => b.id || b.textContent);
+      });
+      for (const id of [null, 'way', 'trains', 'settings']) {
+        if (id) await page.click(`#do-${id}`);
+        assert.deepEqual(await faults(), [], `cut off or too small at ${width} px, ${id ?? 'the menu'}`);
+        if (id) await page.click('#menu-back');
+      }
     }
   });
   assert.deepEqual(problems, [], 'the page reported problems');
@@ -624,6 +637,7 @@ try {
       // a visit opens on the start card over a still, and nothing of either place loads until the choice
       await comes(p, PHONE_S, 'phone profile: the start card did not show', () => !!window.__campus?.app.manifest && document.activeElement?.id === 'welcome');
       assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the start card');
+      assert.equal(await p.evaluate(() => { const b = document.getElementById('menu-call'), r = b.getBoundingClientRect(); return !b.inert && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && b.getAttribute('aria-label'); }), 'Close', 'the button under the start card does not close it');
       assert.ok(await p.evaluate(() => window.__campus.app.world.tiles.every(t => t.state === 'queued') && !window.__campus.app.state.ready), 'phone profile: the campus loads before the choice');
       await comes(p, PHONE_S, inVain('the start card does not give the time and the weather'), () => /^3:3\d\spm · fog · 62\s°F$/.test(document.getElementById('welcome-now').textContent)); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
       await p.tap('#welcome-find');
@@ -634,43 +648,43 @@ try {
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
-      await p.evaluate(() => document.getElementById('sky-open').click()); assert.equal(await p.textContent('#weather-note'), 'Fog, 62 °F');
+      await p.evaluate(() => document.getElementById('do-weather').click()); assert.equal(await p.textContent('#weather-note'), 'Fog, 62 °F');
       await p.evaluate(() => document.querySelector('#sky-weather [data-name=clear]').click()); await comes(p, PHONE_S, 'a chosen weather is not in the address', () => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on);
       assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'false');
       await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
       await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
-      assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
-      await comes(p, PHONE_S, 'phone profile: the top bar did not show after the choice', shows, '#top');
       await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.evaluate(() => document.activeElement.blur());
-      await p.tap('#walk');
+      if (!await p.isVisible('#menu:not([hidden])')) await p.tap('#menu-call');
+      await p.tap('#do-walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
-      await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
+      await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
+      await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
-      const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; });
+      const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; });
       assert.match(await jumpTap(), /touch-jump/, 'the jump button does not receive taps');
       for (const [width, height] of [[844, 390], [820, 1180], [1180, 820], [390, 844]]) { // sideways, a tablet both ways, and back
         await p.setViewportSize({ width, height });
-        await comes(p, PHONE_S, inVain(`the page did not change to ${width} by ${height}`), w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
+        await comes(p, PHONE_S, inVain(`the page did not change to ${width} by ${height}`), w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'menu-go' : 'top').contains(document.getElementById('search')), width);
         assert.match(await jumpTap(), /touch-jump/, `the jump button does not receive taps at ${width} by ${height}`);
       }
       // the Map button and the map agree, on foot too
       for (const on of [true, false]) {
-        await p.evaluate(() => document.getElementById('tool-map').click());
-        await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('tool-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
+        await p.evaluate(() => document.getElementById('do-map').click());
+        await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('do-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
       }
-      // the position readout waits in the info panel behind the button at the bottom right
+      // the position readout waits in the info panel, which the menu opens
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
-      await p.tap('#info-toggle');
+      await p.tap('#menu-call'); await p.tap('#do-info');
       // a tap returns before the browser sends its click, so wait for what the click does
       await comes(p, PHONE_S, inVain('the info button does not show the position readout'), shows, '.hud-readout');
-      assert.match(await p.evaluate(() => document.querySelector('#panel #load-rest:not([hidden])')?.textContent), /^Load full campus · \d+ MB$/);
+      assert.match(await p.evaluate(() => document.querySelector('#menu-settings #load-rest:not([hidden])')?.textContent), /^Load full campus · \d+ MB$/);
       await p.tap('#info-close');
       await comes(p, PHONE_S, inVain('the close button does not close the info panel'), hides, '#info');
-      await p.tap('#fullscreen');
-      await comes(p, PHONE_S, inVain('the full screen button did not turn on'), () => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
+      await p.tap('#menu-call'); await p.tap('#do-settings'); await p.tap('#do-fullscreen');
+      await comes(p, PHONE_S, inVain('the full screen button did not turn on'), () => document.getElementById('do-fullscreen').getAttribute('aria-pressed') === 'true');
       // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
       // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
       const near = () => p.evaluate(async () => {
@@ -699,7 +713,7 @@ try {
       // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, with a train from there to the stop that was chosen, and with the switch there and back: the town's own trees stand there, then the campus's again, and nothing of the town stays
       await comes(p, PHONE_S, 'phone profile: the ride did not load after the trains', () => !!window.__campus.ride);
       await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
-      const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
+      const arrived = place => (window.__campus.app.away ?? null) === place && document.getElementById('ride-film').hidden, stands = stop => p.evaluate(async stop => {
         const { app: a, trees } = window.__campus, { STOPS } = await import('./viewer/ride-math.js'), s = STOPS[stop] ?? (await (await fetch('./viewer/bloomfield.json')).json()).platform, q = a.player.position;
         return { mode: a.state.mode, away: a.away, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), trees: trees.stats.trees, town: a.scene.getObjectByName('away')?.children.length ?? 0 };
       }, stop);
@@ -712,19 +726,19 @@ try {
       await p.evaluate(async () => { const { STOPS: { msu: { x, y, z } } } = await import('./viewer/ride-math.js'); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
       const own = await stands('msu'); assert.ok(own.off < 0.5, `not on the platform: ${JSON.stringify(own)}`);
       await boards('2026-12-22T16:18:05', '#ride-board');
-      await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', `() => window.__campus.app.away === 'bloomfield' && ${film}`);
+      await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', arrived, 'bloomfield');
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
       // the menu has the trains and the stations of the place
-      const menu = () => p.evaluate(() => { const r = document.getElementById('trains-row'); return [getComputedStyle(r).display, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
-      assert.deepEqual(await menu(), ['block', true, 'Bloomfield', 'Glen Ridge']);
+      const menu = () => p.evaluate(() => { const r = document.getElementById('menu-trains'); return [document.getElementById('do-trains').disabled, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
+      assert.deepEqual(await menu(), [false, true, 'Bloomfield', 'Glen Ridge']);
       await boards('2026-12-22T10:01:30', '#ride-near [data-stop=msu]'); // train 1074
-      await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', `() => !window.__campus.app.away && ${film}`);
-      assert.deepEqual(await menu(), ['block', true, 'Campus', 'Montclair Heights']);
+      await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', arrived, null);
+      assert.deepEqual(await menu(), [false, true, 'Campus', 'Montclair Heights']);
       const back = await stands('msu'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `the chosen stop: ${JSON.stringify(back)}`);
       assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
       // the panel's switch there and back: who chose no stop gets off at Montclair Heights. Here, because this page has every tile in its list (`?tiles=` leaves the platform out)
-      const goes = async (to, away) => { await p.evaluate(id => document.getElementById(id).click(), `campus-${to}`); await comes(p, PHONE_S, `phone profile: the switch does not lead to ${to}`, `() => (window.__campus.app.away ?? null) === ${JSON.stringify(away)} && !window.__campus.app.travelling && ${film}`); };
+      const goes = async (to, away) => { await p.evaluate(id => document.getElementById(id).click(), `do-${to}`); await comes(p, PHONE_S, `phone profile: the switch does not lead to ${to}`, place => (window.__campus.app.away ?? null) === place && !window.__campus.app.travelling && document.getElementById('ride-film').hidden, away); };
       await goes('bloomfield', 'bloomfield'); await goes('montclair', null);
       const end = await stands('heights'); assert.ok(end.mode === 'walk' && end.off < 0.5 && !end.town, `the way back ends at Montclair Heights: ${JSON.stringify(end)}`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');

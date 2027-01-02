@@ -67,10 +67,10 @@ test('next step and arrival', () => {
 });
 
 test('distances read in round numbers', () => {
-  assert.equal(roundDistance(2), '5 m');
-  assert.equal(roundDistance(47), '45 m');
-  assert.equal(roundDistance(234), '230 m');
-  assert.equal(roundDistance(1260), '1.3 km');
+  assert.equal(roundDistance(2), '10 ft');
+  assert.equal(roundDistance(47), '150 ft');
+  assert.equal(roundDistance(234), '750 ft');
+  assert.equal(roundDistance(1260), '0.8 mi');
 });
 
 test('the arrow turns from the view toward the route ahead', () => {

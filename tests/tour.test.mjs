@@ -9,7 +9,7 @@ const { createTour } = await import('../viewer/tour.js'), { TOUR_NAMES } = await
 
 test('the tour brings the stop it flies to and the one after it, from where it will look at them while it circles, and nothing once it ends', async () => {
   const seen = [], on = {}, places = TOUR_NAMES.slice(0, 3).map((name, i) => ({ name, kind: 'building', x: i * 500, z: 0, r: 30 }));
-  const app = { camera: new THREE.PerspectiveCamera(50), controls: { target: new THREE.Vector3() }, places, state: { mode: 'orbit' }, view: { take() {}, release() {}, define() {} }, on: (k, f) => { on[k] = f; return () => {}; }, emit() {}, toast() {}, cancelFly() {}, overview() {},
+  const app = { camera: new THREE.PerspectiveCamera(50), controls: { target: new THREE.Vector3() }, places, state: { mode: 'orbit' }, view: { take() {}, release() {}, define() {} }, on: (k, f) => { on[k] = f; return () => {}; }, emit() {}, out: { add() {}, show() {} }, toast() {}, cancelFly() {}, overview() {},
     world: { prioritize() {}, foresee: (views = []) => seen.push(views) }, placePose: p => ({ target: new THREE.Vector3(p.x, 0, p.z), position: new THREE.Vector3(p.x, 60, p.z + 100) }), flyTo: async () => true };
   const tour = createTour(app); tour.start(); assert.equal(seen.length, 1);
   assert.deepEqual(seen[0].map(v => [v.later, Math.round(v.target[0]), v.fov]), [[0, 0, 50], [0, 0, 50], [1, 500, 50], [1, 500, 50]]);

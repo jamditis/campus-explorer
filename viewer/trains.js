@@ -4,7 +4,7 @@
 // The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
 import { parseTracks, planDay, trainsOn, carryOn, settle, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock } from './trains-math.js';
-import { timetableOf, serviceDays, nextTrain, readLive, trainRow } from './service.js';
+import { timetableOf, serviceDays, nextTrain, readLive, trainRow, trainSoon } from './service.js';
 import { followTrains } from './live-trains.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf, paceDue } from './shot-math.js';
@@ -38,7 +38,7 @@ export async function createTrains(app, params) {
   } catch { return null; }
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [row, text, places] = ['row', 'next', 'watch'].map(k => document.getElementById(`trains-${k}`));
+  const [text, places] = ['next', 'watch'].map(k => document.getElementById(`trains-${k}`));
 
   // ---- the clock: the wall clock in Montclair, or a test time that runs on from when the page asked for it ----
   // the test time as if it were UTC, so adding seconds rolls the date over; no daylight change in between
@@ -76,7 +76,7 @@ export async function createTrains(app, params) {
   function setLive(json) { answer = json; live = readLive(json, Date.now()); sleepUntil = 0; tell(); }
   let sleepUntil = 0;
   // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at.
-  // The panel's row keeps the real clock
+  // The menu's line keeps the real clock
   let filmAt = null;
   function film(second, { held = false, plan: day = plan } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held, plan: day }; sleepUntil = 0; }
   const filmSecond = now => filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000);
@@ -289,14 +289,14 @@ export async function createTrains(app, params) {
   app.on('sun', light); light();
   app.on('frame', ({ time }) => step(time));
 
-  // ---- the panel: when the next train comes, and a place to watch it from ----
+  // ---- the menu: when the next train comes, and a place to watch it from ----
   function tell() {
     const was = live, now = Date.now();
     live = readLive(answer, now); // it ages
     if (was && !live) sleepUntil = 0;
     const t = trainRow(line.service, clock(), live);
-    if (t !== text.textContent) { text.textContent = t; row.hidden = !t; }
-    app.emit('trains'); // the line at the platform follows (ride.js)
+    if (t !== text.textContent) text.textContent = t;
+    app.emit('trains', { soon: trainSoon(line.service, clock(), live) }); // the menu's button (controls.js) and the line at the platform (ride.js) follow
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
   setInterval(tell, 5000);

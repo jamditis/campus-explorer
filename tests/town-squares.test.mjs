@@ -33,6 +33,11 @@ test('a spot is ready when its squares stand; one that failed again and again co
   let asked = 0; s.onAsk(() => { asked++; }); s.prioritize(0, 0); assert.equal(asked, 0, 'it is in');
 });
 
+test('spots asked for in one go are all known before the first line takes a square, and the first spot has the first line', () => {
+  const s = createSquares(row(5), on, () => 0), got = []; s.onAsk(() => { for (let q; got.length < 4 && (q = s.next(EYE, 0)); ) got.push(q.file); });
+  s.inTurn([[480, 0], [320, 0], [640, 0]]); assert.deepEqual(got, ['3', '2', '4']);
+});
+
 test('a square that fails comes back after its wait, and the others come meanwhile', () => quiet(async () => {
   let t = 0, n = 0, rests = 0; const s = createSquares(row(3), on, () => t), seen = [], { did, fill } = lines(s, { load: async f => { seen.push(f.file); if (!n++) throw new Error('no'); return f; }, rested: () => { rests++; } });
   fill(); await settle(); assert.deepEqual(did, ['add 1', 'add 2']); assert.equal(rests, 1); fill(); await settle(); assert.deepEqual(seen, ['0', '1', '2']);

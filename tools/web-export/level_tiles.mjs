@@ -88,7 +88,7 @@ function inWorld(P, m) {
 class Looks {
   constructor() { this.list = []; this.of = new Map(); }
   add(look) {
-    const key = JSON.stringify([look.kind, look.drawn.map(v => +v.toFixed(3)), look.metal, look.alpha, look.sheet ?? -1, !!look.line, !!look.letter]);
+    const key = JSON.stringify([look.kind, look.drawn.map(v => +v.toFixed(3)), look.metal, look.alpha, look.sheet ?? -1, !!look.line, !!look.letter, !!look.roof]);
     if (!this.of.has(key)) { this.of.set(key, this.list.length); this.list.push(look); }
     return this.of.get(key);
   }

@@ -4,9 +4,17 @@
 
 import { LAMP_SHADE } from './footing-glsl.js';
 
-const PARS = `#ifdef STANDARD
+const PARS = n => `#ifdef STANDARD
+#ifdef TONE_MAPPING // straight to the screen, as Low and Medium draw: they do not pay for lights that wet ground mirrors
+#define WET_LAMPS 0
+#else
+#define WET_LAMPS ${n}
+#endif
 uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
 uniform vec3 lampRgb;
+#if WET_LAMPS > 0
+uniform vec4 wetLamps[ 2 * WET_LAMPS ]; // the lights that wet ground mirrors, two each: where it hangs and candela (0: no more of them), and its colour
+#endif
 uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground
 #endif
 `;
@@ -45,10 +53,10 @@ if ( lampBox.w > 0.0 ) {
 `;
 const BEFORE = '#if defined( RE_IndirectDiffuse )'; // after the lights, before the sky's
 
-/** Join the chunks (look.js, once, before anything compiles). Returns the anchors that were not found. */
-export function joinLamps(chunk) {
+/** Join the chunks (look.js, once, before anything compiles). `mirrored`: how many lights wet ground mirrors at most on High; 0 leaves that out. Returns the anchors that were not found. */
+export function joinLamps(chunk, mirrored = 0) {
   if (!chunk.lights_fragment_begin.includes(BEFORE)) return [`lights_fragment_begin: ${BEFORE}`];
-  chunk.lights_physical_pars_fragment = PARS + chunk.lights_physical_pars_fragment;
+  chunk.lights_physical_pars_fragment = PARS(mirrored) + chunk.lights_physical_pars_fragment;
   chunk.lights_fragment_begin = chunk.lights_fragment_begin.replace(BEFORE, () => LIGHT + BEFORE);
   return [];
 }

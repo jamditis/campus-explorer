@@ -28,6 +28,7 @@ SHARED = {
     "wall": "wall_{}",
     "trim": "trim_{}",
     "roof": "roof_{}",
+    "house": "house_{}",
     "painted": "SW_{}_painted_{}",
 }
 # the street's colours: asphalt as the viewer draws it everywhere (tone.js ASPHALT.low), and paint

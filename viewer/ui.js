@@ -1,8 +1,10 @@
-// Panel wiring, search box, keyboard shortcuts, help, toasts, share link
+// What the controls of the menu do, the search box, help, toasts, share link
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
+import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
 import { createSkyBar, fmtTime } from './sky-bar.js';
@@ -29,6 +31,33 @@ export function createUI(app) {
   }
   app.on('toast', ({ text }) => toast(text));
   app.on('say', ({ text }) => { $('say').textContent = ''; requestAnimationFrame(() => { $('say').textContent = text; }); });
+
+  // ---- what each control of the menu does, by its id in controls.js ----
+  const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
+  const figure = () => (app.state.view === 'first' ? FIGURES[0] : app.walker), showFigure = () => { for (const id of FIGURES) menu.set(id, id === figure()); };
+  /** Walk as one of the figures, or see with one's own eyes. */
+  function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } }
+  /** The trip to a place; to where its walks begin for one who is there. */
+  const travel = id => { if (app.travelling) return; if ((app.away ?? 'montclair') !== id) (id === 'bloomfield' ? app.toBloomfield() : app.toMontclair()); else if (app.state.mode === 'walk') app.player.respawn(); else app.walkIn(); };
+  const startStop = tool => { if (tool?.running) tool.stop(); else tool?.start(); };
+  const menu = createMenu(app, {
+    orbit: () => (app.state.mode === 'orbit' ? app.overview() : app.setMode('orbit')), fly: () => app.setMode('fly'), walk: () => app.setMode('walk'),
+    ...Object.fromEntries(FIGURES.map(id => [id, () => be(id)])),
+    figure: () => { if (app.state.mode === 'walk') be(FIGURES[(FIGURES.indexOf(figure()) + 1) % FIGURES.length]); else toast('The characters are for walking'); },
+    montclair: () => travel('montclair'), bloomfield: () => travel('bloomfield'),
+    weather: () => sky.setOpen(true),
+    locate: () => app.follow.toggle(),
+    way: () => setPage('way'), trains: () => setPage('trains'), settings: () => setPage('settings'),
+    earlier: () => sky.nudge(-15), later: () => sky.nudge(15), sky: e => sky.next(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
+    names: () => tools.labels?.setVisible(!tools.labels.visible), map: () => tools.hud?.setMap(!tools.hud.map),
+    // tour, measure and film take the view when they start (app.view), which stops whichever of them ran before
+    tour: () => startStop(tools.tour), film: () => startStop(tools.cinema), measure: () => tools.measure?.setActive(!tools.measure.active),
+    link: share, overview: () => app.overview(), top: () => app.topView(), north: () => tools.hud?.faceNorth(),
+    help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
+    find: () => { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); },
+    fullscreen: () => fullscreen(), info: () => setInfo(info.hidden),
+  }, c => { if (!c.stays) setMenu(false); });
+  app.on('trains', ({ soon }) => { menu.button('trains').disabled = !soon; }); menu.button('trains').disabled = true; // until the next one is known
 
   // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
@@ -63,7 +92,7 @@ export function createUI(app) {
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
     app.covered = on;
-    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', start ? 'welcome' : ''].includes(el.id)) el.inert = on;
+    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', ...(start && !$('welcome').hidden ? ['welcome', 'menu-call'] : [])].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
@@ -108,7 +137,7 @@ export function createUI(app) {
     if (!app.state.ready) return;
     showView();
     const { profile, whole, paused, fuller } = app.world, rest = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: downloadOf(p.total - p.loaded + fuller), done: p.tiles >= p.count });
-    $('load-rest').hidden = !rest; if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
+    offerRest(!!rest); if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
   });
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk' || installed() && !start0) app.world.startIn(); // the walk's squares ahead of the view from above
@@ -121,7 +150,7 @@ export function createUI(app) {
     $('model-updated').textContent = day ? `Model updated ${day}` : '';
   });
   app.on('scene:ready', () => {
-    // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then Use my location) keeps it;
+    // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then My location) keeps it;
     // the start view's pose and mode would switch modes and stop what they started; its time and labels still apply
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
     // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn)
@@ -140,7 +169,10 @@ export function createUI(app) {
     // walker stands; any other view needs it now
     if (asked === 'walk') walkNow(); else app.hold.open();
   });
-  app.on('scene:complete', () => { if (app.world.whole) $('load-rest').hidden = true; });
+  app.on('scene:complete', () => { if (app.world.whole) offerRest(false); });
+  let rests = false; // something of the campus is left to load, which is offered there alone
+  function offerRest(on = rests) { rests = on; $('load-rest').hidden = !on || !!app.away; }
+  app.on('away', () => offerRest());
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
   let lost = false;
   canvas.addEventListener('webglcontextlost', e => {
@@ -163,18 +195,18 @@ export function createUI(app) {
   function jump(pose) { app.flyTo(pose, { duration: 0 }); }
 
   // ---- welcome: a visit with no shared link opens on a still under one card: the two campuses, each by its picture, and the search.
-  // Nothing of either place loads until the visitor chooses; the close button and Esc choose the campus from above. ----
+  // Nothing of either place loads until the visitor chooses; the button under the card and Esc choose the campus from above. ----
   const welcome = $('welcome');
   function keepWelcome() { try { localStorage.setItem('campus-welcome', '1'); } catch { /* private mode */ } }
-  // the card gives the time and the weather that the view shows, and after dark offers the day
-  function welcomeNow() {
-    const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null;
-    const now = live ? `${fmtTime(p.hour, p.minute)}${r ? ` · ${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : ''}` : '';
-    $('welcome-now').textContent = now.replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
-    $('welcome-now').hidden = !live;
+  // the start card gives the time and the weather of now, and after dark offers the day; the menu's line gives those that the view shows
+  function tellSky() {
+    const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null, what = r ? `${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : live ? '' : app.weather.name;
+    const line = [fmtTime(p.hour, p.minute), what].filter(Boolean).join(' · ').replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
+    $('welcome-now').textContent = live ? line : ''; $('welcome-now').hidden = !live;
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
+    const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`);
   }
-  app.on('sun', welcomeNow); app.on('weather:now', welcomeNow);
+  app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
   $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
@@ -184,38 +216,32 @@ export function createUI(app) {
   }
   /** Bloomfield chosen on the card: the page opens there, without the train. */
   function toTown() { opens = true; app.toBloomfield({ opens }); }
-  const toSearch = () => { box.focus(); box.select(); };
+  const toSearch = () => { if (narrow.matches) setMenu(true); box.focus(); box.select(); };
   /** A choice on the card: `walk`, `bloomfield`, `find` or `close`. From here the loading bar is what the visitor sees. */
   function enter(way) {
     asked = document.documentElement.dataset.chosen = way; decide?.(way); decide = null; lastBytesAt = performance.now(); keepWelcome(); showLoad(0);
-    if (way === 'close') welcome.hidden = true; else dropStart(); // from above the still and the live view are the same picture
+    if (way === 'close') { welcome.hidden = true; showCall(); cover(app.covered); } else dropStart(); // from above the still and the live view are the same picture
     $('load-text').focus({ preventScroll: true, focusVisible: false });
     if (way === 'bloomfield') toTown(); else if (way === 'walk') app.world.startIn(); // the walk begins at scene:ready
   }
-  for (const way of ['walk', 'bloomfield', 'find', 'close']) $(`welcome-${way}`).onclick = () => enter(way);
-  // the two campuses: one switch, which shows where the visitor is
-  for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
-  $('campus-montclair').onclick = () => app.toMontclair(); $('campus-bloomfield').onclick = () => app.toBloomfield();
-  app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
+  for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
+  for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
+  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); menu.button(id).title = here ? 'Walk from the start' : ''; if (here) $('menu-name').textContent = words; } };
+  showPlace(app.away); app.on('away', ({ place }) => showPlace(place));
   function dropStart() {
     if (!start && !poster) return;
     poster = start = false; document.documentElement.classList.remove('poster', 'start');
-    welcome.hidden = true;
+    welcome.hidden = true; showCall();
     cover(app.covered);
   }
   if (asked) keepWelcome(); else if (start && document.activeElement === document.body) welcome.focus({ preventScroll: true }); // Tab leads into the card
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { enter('close'); e.stopPropagation(); } }, { capture: true });
 
   // ---- modes ----
-  const walkAs = document.querySelector('.walk-as'), worn = id => { for (const b of walkAs.children) { b.classList.toggle('active', b.dataset.walker === id); b.setAttribute('aria-pressed', b.dataset.walker === id); } };
-  worn(app.walker); app.on('walker', ({ id }) => worn(id));
-  for (const b of walkAs.children) b.onclick = () => app.wear(b.dataset.walker);
-  app.on('mode', ({ mode, view }) => {
-    for (const id of ['orbit', 'fly', 'walk']) { $(id).classList.toggle('active', id === mode); $(id).setAttribute('aria-pressed', id === mode); }
-    for (const [id, v] of [['view-first', 'first'], ['view-third', 'third']]) { $(id).classList.toggle('active', v === view); $(id).setAttribute('aria-pressed', v === view); }
-    walkAs.hidden = view !== 'third';
-    $('flight-controls').hidden = mode !== 'fly'; $('walk-controls').hidden = mode !== 'walk';
-    document.body.dataset.mode = mode;
+  app.on('walker', showFigure);
+  app.on('mode', ({ mode }) => {
+    for (const id of ['orbit', 'fly', 'walk']) menu.set(id, id === mode);
+    showFigure(); $('flight-controls').hidden = mode !== 'fly'; document.body.dataset.mode = mode;
   });
   // the first walk or flight on this device says once how to move, in the words of its own controls
   app.on('mode', ({ mode }) => {
@@ -224,13 +250,9 @@ export function createUI(app) {
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
     toast(HINT[kind] ?? HINT.keyboard, 7000); // long enough to read after the glide down
   });
-  for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
-  $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
-  $('respawn').onclick = () => app.player.respawn();
-  $('reset').onclick = () => app.overview(); $('topview').onclick = () => app.topView();
-  $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; $('speed-label').textContent = `${$('speed').value} m/s`; };
-  app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); $('speed-label').textContent = `${Math.round(speed)} m/s`; });
-  app.on('player:status', ({ text }) => { $('walk-status').textContent = text; });
+  const showSpeed = () => { $('speed-label').textContent = `${Math.round($('speed').value * 2.237)} mph`; };
+  $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(); };
+  app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(); });
   // double-click in orbit mode: centre the orbit on that spot
   canvas.addEventListener('dblclick', e => {
     if (app.state.mode !== 'orbit' || tools.measure?.active) return;
@@ -247,17 +269,16 @@ export function createUI(app) {
     $('performance').textContent = `${fps ? `${fps} fps` : 'idle'} · ${(triangles / 1e6).toFixed(1)} M triangles${res}`;
   });
 
-  // ---- sun and weather: one row of the menu opens the bar (viewer/sky-bar.js) ----
+  // ---- sun and weather: the line under the place's name opens the bar (viewer/sky-bar.js), and the button at the bottom closes it too ----
   const sky = createSkyBar(app, {
     toast,
-    home: () => { if (!viaKeys) canvas.focus({ preventScroll: true, focusVisible: false }); else $($('panel').hidden ? 'panel-toggle' : 'sky-open').focus(); },
+    home: () => { if (!viaKeys) canvas.focus({ preventScroll: true, focusVisible: false }); else call.focus(); },
     opened(bar) {
       if (viaKeys) $('sun-time').focus({ preventScroll: true });
       const a = bar.getBoundingClientRect(), c = $('credit').getBoundingClientRect(); // on a low or a narrow screen they ask for the same place: the credit folds into its button
       if (c.width && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom) foldCredit();
     },
   });
-  $('sky-open').onclick = () => { const open = !sky.open; sky.setOpen(open); if (open && narrow.matches) setPanel(false); };
 
   // ---- search ----
   const finder = app.finder = createFinder(app);
@@ -286,7 +307,7 @@ export function createUI(app) {
   }
   function choose(i, other = false) {
     const r = results[i]; if (!r) return;
-    closeResults(); box.value = r.place.name; box.blur();
+    closeResults(); box.value = r.place.name; box.blur(); setMenu(false);
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
     const walk = (app.state.mode === 'walk') !== other;
@@ -307,8 +328,8 @@ export function createUI(app) {
     else if (e.key === 'Escape') { box.value = ''; closeResults(); box.blur(); }
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
-  box.onblur = () => setTimeout(() => { if (document.activeElement !== box && !list.hidden) closeResults(); }, 200);
-  box.onfocus = () => { finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
+  box.onblur = () => setTimeout(() => { if (document.activeElement === box) return; card.classList.remove('finding'); if (!list.hidden) closeResults(); }, 200);
+  box.onfocus = () => { card.classList.toggle('finding', card.contains(box)); finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
   function currentView() {
@@ -367,43 +388,25 @@ export function createUI(app) {
   }
 
   // ---- tools ----
-  const press = (id, on) => { $(id).setAttribute('aria-pressed', !!on); $(id).classList.toggle('active', !!on); };
-  const toggles = {
-    labels: () => tools.labels?.setVisible(!tools.labels.visible),
-    map: () => tools.hud?.setMap(!tools.hud.map),
-    // tour, measure and film take the view when they start (app.view), which stops whichever of them ran before
-    measure: () => tools.measure?.setActive(!tools.measure.active),
-    tour: () => { if (!tools.tour) return; if (tools.tour.running) tools.tour.stop(); else tools.tour.start(); },
-    cinema: () => { if (!tools.cinema) return; if (tools.cinema.running) tools.cinema.stop(); else tools.cinema.start(); },
-    share,
-    help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
-  };
-  for (const name of Object.keys(toggles)) $(`tool-${name}`).onclick = toggles[name];
-  app.on('labels', ({ on }) => press('tool-labels', on));
-  app.on('hud:map', ({ on }) => press('tool-map', on));
-  app.on('measure', ({ active }) => press('tool-measure', active));
-  app.on('tour', ({ running }) => press('tool-tour', running));
-  app.on('cinema', ({ running }) => press('tool-cinema', running));
-
   async function loadTools() {
     if (tools.loading) return; tools.loading = true;
-    const load = async (name, module, factory) => {
+    const load = async (name, id, module, factory) => {
       try { tools[name] = (await module)[factory](app); }
-      catch (e) { console.error(`${name} tool failed to start`, e); $(`tool-${name === 'hud' ? 'map' : name}`).disabled = true; }
+      catch (e) { console.error(`${name} tool failed to start`, e); menu.button(id).disabled = true; }
     };
     await Promise.all([
-      load('hud', import('./hud.js'), 'createHud'), load('labels', import('./labels.js'), 'createLabels'), load('tour', import('./tour.js'), 'createTour'),
-      load('measure', import('./measure.js'), 'createMeasure'),
-      load('cinema', import('./cinema.js'), 'createCinema'),
+      load('hud', 'map', import('./hud.js'), 'createHud'), load('labels', 'names', import('./labels.js'), 'createLabels'), load('tour', 'tour', import('./tour.js'), 'createTour'),
+      load('measure', 'measure', import('./measure.js'), 'createMeasure'),
+      load('cinema', 'film', import('./cinema.js'), 'createCinema'),
     ]);
-    press('tool-labels', tools.labels?.visible); press('tool-map', tools.hud?.map);
+    menu.set('names', tools.labels?.visible); menu.set('map', tools.hud?.map);
     if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
     wantLabels = undefined;
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
-      search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
-      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+      search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden,
+      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: !card.hidden, lowBattery: app.batteryLow,
       away: !!app.away,
     }));
     // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
@@ -415,43 +418,74 @@ export function createUI(app) {
     }
   }
 
-  // ---- panel: open on a desktop, a drop-down sheet on a phone ----
-  const narrow = matchMedia('(max-width: 700px), (max-height: 520px)');
-  function setPanel(open) { $('panel').hidden = !open; $('panel-toggle').setAttribute('aria-expanded', open); $('panel-toggle').classList.toggle('active', open && narrow.matches); }
-  $('panel-toggle').onclick = () => { const open = $('panel').hidden; setPanel(open); if (!open) sky.setOpen(false); }; // the bar hides with the menu
-  // on a phone the mode switch lives in the top bar, where a thumb can reach it without opening the sheet
-  function layout() { (narrow.matches ? $('mode-slot') : $('panel-body')).prepend($('mode-group')); setPanel(!narrow.matches); }
-  layout(); narrow.addEventListener('change', layout);
-  canvas.addEventListener('pointerdown', () => { if (narrow.matches) setPanel(false); });
-  app.on('mode', ({ mode }) => { if (narrow.matches && mode !== 'orbit') setPanel(false); });
-  // other cards sit below the top bar, whatever height it wraps to
-  new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', `${Math.round($('top').getBoundingClientRect().bottom)}px`)).observe($('top'));
+  // ---- the card: the button at the bottom calls it, and a press beside it, Esc, a swipe down or the same button sends it away ----
+  const narrow = matchMedia('(max-width: 700px), (max-height: 520px)'), card = $('menu'), call = $('menu-call');
+  const PAGES = CONTROLS.filter(c => c.opens?.startsWith('menu-')); // what opens in the card's own frame, so that it keeps its size
+  function setPage(id) {
+    for (const c of PAGES) { $(c.opens).hidden = c.id !== id; menu.set(c.id, c.id === id); }
+    $('menu-main').inert = !!id; $('menu-back').hidden = !id; card.dataset.page = id ?? ''; if (id && viaKeys) $('menu-back').focus();
+    app.emit('menu:page', { id });
+  }
+  /** The button shows a cross while it closes something: the card, the start card or the bar for sun and weather. */
+  function showCall() {
+    const shuts = !card.hidden || !welcome.hidden || sky.open;
+    call.classList.toggle('on', shuts); call.setAttribute('aria-expanded', !card.hidden); call.setAttribute('aria-label', shuts ? 'Close' : 'Menu');
+  }
+  function setMenu(open) {
+    if (open === !card.hidden) return;
+    const had = card.contains(document.activeElement);
+    if (open) { if (card.dataset.page) setPage(null); card.classList.remove('finding'); card.style.translate = ''; } // not as it goes: it leaves as it is
+    card.hidden = card.inert = !open; document.body.classList.toggle('menu-open', open);
+    if (open) { sky.setOpen(false); closeInfo(); foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); if (viaKeys) menu.button('weather').focus(); }
+    else if (had) (viaKeys ? call : canvas).focus({ preventScroll: true, focusVisible: viaKeys });
+    showCall();
+  }
+  call.onclick = () => { if (!welcome.hidden) enter('close'); else if (sky.open) sky.setOpen(false); else setMenu(card.hidden); };
+  $('menu-back').onclick = () => { const from = card.dataset.page; setPage(null); if (viaKeys) menu.button(from).focus(); };
+  $('cards-open').addEventListener('click', () => setMenu(false)); $('trains-watch').addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
+  app.on('sky', showCall);
+  canvas.addEventListener('pointerdown', () => setMenu(false));
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || card.hidden || e.target === box) return;
+    if (card.dataset.page) $('menu-back').click(); else setMenu(false); e.stopPropagation();
+  }, { capture: true });
+  // a swipe down on its head takes the card along; let go a fifth of the way down, or quickly, it leaves
+  let swipe = null;
+  card.addEventListener('pointerdown', e => { if (e.isPrimary && e.target.closest('#menu-grab, .menu-head')) swipe = { id: e.pointerId, y: e.clientY, at: e.timeStamp, far: 0 }; });
+  addEventListener('pointermove', e => { if (e.pointerId !== swipe?.id) return; swipe.far = Math.max(0, e.clientY - swipe.y); if (swipe.far > 8) { card.setPointerCapture(swipe.id); card.style.translate = `0 ${swipe.far}px`; } });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
+    if (e.pointerId !== swipe?.id) return;
+    const { far, at } = swipe, quick = far > 30 && far / (e.timeStamp - at) > 0.5; swipe = null; // 0.5 pixels a millisecond: a flick
+    if (type === 'pointerup' && (quick || far > card.offsetHeight / 5)) setMenu(false); else card.style.translate = '';
+  });
+  // the search stands alone at the top of a desktop, and in the card on a phone
+  function layout() { if (narrow.matches) $('menu-go').prepend(document.querySelector('.search')); else $('top').append(document.querySelector('.search')); }
+  layout(); narrow.addEventListener('change', layout); showCall();
 
-  // ---- info: one button at the bottom right holds the credits, the position, the drawing stats and notes on the model ----
-  // The short credit beside it shows on load and folds into the panel on the first touch of the view, or five seconds
+  // ---- info: the credits, the position, the drawing stats and notes on the model, from the last line of the card ----
+  // The short credit shows at the bottom on load and folds into the card on the first touch of the view, or five seconds
   // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
-  const info = $('info'), infoBtn = $('info-toggle'), credit = $('credit');
+  const info = $('info'), credit = $('credit');
   const foldCredit = () => { credit.hidden = true; };
   // the map shows with its credit: five seconds from the overlay lifting
   function foldCreditLater() { setTimeout(foldCredit, 5000); }
   function setInfo(open) {
-    info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
-    if (open) { foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); } // the mouse is for the panel now
+    info.hidden = !open; menu.set('info', open);
+    if (open) { foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); } // the mouse is for the info now
   }
   function closeInfo() {
     if (info.hidden) return;
     const had = info.contains(document.activeElement);
     setInfo(false);
-    if (had) infoBtn.focus(); // focus was inside the panel that just closed
+    if (had) call.focus(); // focus was inside the info that just closed
   }
-  infoBtn.onclick = () => setInfo(info.hidden);
   $('info-close').onclick = closeInfo;
-  // Escape with the panel open closes only the panel: captured first, so measure and the tour do not also see it
+  // Escape with the info open closes only the info: captured first, so measure and the tour do not also see it
   addEventListener('keydown', e => { if (e.key === 'Escape' && !info.hidden) { closeInfo(); e.stopPropagation(); } }, { capture: true });
-  // scroll keys with focus in the panel scroll it (the browser's default) and do not reach fly or walk movement
+  // scroll keys with focus in the info scroll it (the browser's default) and do not reach fly or walk movement
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Space']);
   addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.code) && info.contains(document.activeElement)) e.stopPropagation(); }, { capture: true });
-  document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !infoBtn.contains(e.target)) closeInfo(); }, true);
+  document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !menu.button('info').contains(e.target)) closeInfo(); }, true);
   canvas.addEventListener('pointerdown', foldCredit, { once: true });
   canvas.addEventListener('wheel', foldCredit, { once: true, passive: true });
 
@@ -459,7 +493,7 @@ export function createUI(app) {
   const root = document.documentElement;
   const canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
   const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains('immersive');
-  function showFull() { const on = isFull(); $('fullscreen').setAttribute('aria-pressed', on); $('immersive-exit').hidden = !document.body.classList.contains('immersive'); }
+  function showFull() { app.emit('fullscreen', { on: isFull() }); $('immersive-exit').hidden = !document.body.classList.contains('immersive'); }
   /** Browser full screen where it exists. iPhone Safari has none, so there we hide the interface instead. */
   async function fullscreen() {
     if (canFull) {
@@ -472,30 +506,11 @@ export function createUI(app) {
     document.body.classList.toggle('immersive');
     showFull();
   }
-  $('fullscreen').onclick = fullscreen; $('immersive-exit').onclick = fullscreen;
+  $('immersive-exit').onclick = fullscreen;
   for (const type of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(type, showFull);
 
-  // ---- keyboard shortcuts ----
-  const KEYS = {
-    Digit1: () => app.setMode('orbit'), Digit2: () => app.setMode('fly'), Digit3: () => app.setMode('walk'),
-    KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
-    KeyG: toggles.tour, KeyN: toggles.cinema, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
-    KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); else toast('First and third person are for walking'); },
-    BracketLeft: () => sky.nudge(-15), BracketRight: () => sky.nudge(15), KeyU: e => sky.next(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
-    Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); } },
-  };
-  const CAMPUS_ONLY = { KeyG: 'The tour is in Montclair', KeyN: 'The film is in Montclair' }; // their stops and shots are of the campus
-  addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat && !e.code.startsWith('Bracket')) return;
-    const t = e.target;
-    if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName))) return;
-    if ($('help-dialog').open) return;
-    const fn = KEYS[e.code]; if (!fn) return;
-    if (app.away && CAMPUS_ONLY[e.code]) toast(CAMPUS_ONLY[e.code]); else fn(e); e.preventDefault();
-  });
-
   return {
-    tools,
+    tools, shut: () => setMenu(false),
     start() {
       applyDay(start0); if (window.campusDay) app.resetTime(); // See it by day, tapped before this script was in
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
