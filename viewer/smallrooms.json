@@ -155,6 +155,57 @@
    "sha256": "eeb396426fa66a0ff1ab24b9f8c9628377478ebe243ee78536d4ebae054a6260"
   },
   {
+   "id": "montclair_ccom_board",
+   "place": "montclair",
+   "door": [
+    2.78,
+    142.99,
+    -3.89
+   ],
+   "ring": [
+    [
+     3.13,
+     -3.8
+    ],
+    [
+     2.35,
+     -3.99
+    ],
+    [
+     2.42,
+     -4.28
+    ],
+    [
+     3.2,
+     -4.09
+    ]
+   ],
+   "y0": 142.94,
+   "y1": 143.75,
+   "ceiling": 143.7,
+   "open": true,
+   "card": {
+    "at": [
+     2.7776,
+     142.88,
+     -3.89
+    ],
+    "across": [
+     -0.97043,
+     0.05234,
+     -0.23566
+    ],
+    "up": [
+     0.05086,
+     0.99863,
+     0.01235
+    ]
+   },
+   "file": "ccom_board.glb",
+   "bytes": 4364,
+   "sha256": "5b79615618485f8e3f433c48ecda09b3f5e8f02911b58516a49602568688da86"
+  },
+  {
    "id": "bloomfield_esplanade_ledge",
    "place": "bloomfield",
    "door": [
