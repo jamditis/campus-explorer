@@ -136,8 +136,14 @@ test('a tree that is given on the ground is drawn with the flare of its trunk on
     assert.ok(t.base[1] < GROUND, `${what}: its end is in the ground`);
     const S = habitOf(t.name, t.age), { position } = whole(mesh(whole(grow(t.name, t.seed, t.age)), { leafy: true }));
     assert.ok(Math.abs(t.base[1] + S.ground * t.h - GROUND) < 1e-9, `${what}: the height of the form that is its ground lies on the ground`);
-    if (kind === 'PinOak') continue; // it stands so deep that flared() draws no ring there
     const ring = [9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => t.base[1] + position[i * 4 + 1] / 32767 * t.h - GROUND); // the trunk's second ring of nine points, where its flare is widest
     assert.ok(Math.abs(ring.reduce((a, b) => a + b) / 9) < 0.01, `${what}: and the drawn flare too, not ${ring.map(v => v.toFixed(2))}`);
+  }
+});
+test('a tree of the land beyond stands on the ground, as high and as wide as the scan has it', async () => {
+  const { farRooted } = await import('../viewer/trees-math.js'), { habitOf } = await import('../viewer/tree-grow-math.js'), { readFileSync } = await import('node:fs');
+  for (const row of JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url), 'utf8')).rows) {
+    const t = farRooted({ row: 3, h: 15, wide: 1.1 }, row, 41.5), what = `${row.name} ${row.age}`; assert.equal(t.row, 3); // the file has 41.5 for a ground of 42
+    assert.ok(Math.abs(t.y + habitOf(row.name, row.age).ground * t.h - 42) < 1e-9, `${what}: its foot`); assert.ok(Math.abs(t.y + t.h - 57) < 1e-9 && Math.abs(t.h * t.wide - 16.5) < 1e-9, `${what}: its top and its width`);
   }
 });

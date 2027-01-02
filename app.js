@@ -303,10 +303,11 @@ app.placePose = (place, from = 'heading') => {
   const position = target.clone().addScaledVector(_v.normalize(), -dist * 0.8); position.y += dist * 0.6;
   return { position, target };
 };
-/** A room (viewer/rooms.json): glide to eye height on its floor, then stand there in walk mode. */
+/** A room (viewer/rooms.json): glide to eye height on its floor, then stand there in walk mode, looking into the room. */
 async function goToRoom(room, opts) {
   const at = new THREE.Vector3(room.x, room.y, room.z), eye = at.clone().setY(room.y + 1.65);
-  camera.getWorldDirection(_v); _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1); _v.normalize();
+  if (room.face) _v.set(room.face[0] - room.x, 0, room.face[1] - room.z); else camera.getWorldDirection(_v);
+  _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1); _v.normalize();
   app.world.prioritize(room.x, room.z); app.emit('place', { place: room });
   // the target sits a little low: orbit controls do not look up
   const ok = await app.flyTo({ position: eye, target: eye.clone().addScaledVector(_v, 4).setY(eye.y - 0.3) }, opts);
@@ -464,7 +465,9 @@ app.wear = async id => {
   figure ??= (figureFails ? import(`./viewer/avatar.js?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
   try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
 };
-app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
+// A visit that begins through the walker's own eyes gets the body after the first picture: until then the network and the graphics chip have that to do
+const wearLater = () => { if (app.covered) return; app.off('drawn', wearLater); setTimeout(() => app.wear(), 1500); };
+app.on('mode', ({ mode }) => { if (mode !== 'walk') return; if (app.covered && app.state.view === 'first') { app.off('drawn', wearLater); app.on('drawn', wearLater); } else app.wear(); });
 
 // ---- the campus ----
 /** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
