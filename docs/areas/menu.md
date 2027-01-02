@@ -1,0 +1,23 @@
+# Menu, small map and phone controls
+
+How the menu, its controls, the hint of the move stick and the things that come out on the view behave. The code is the source; when it changes, this file changes in the same pull request.
+
+## The menu
+
+**The menu** (`#menu`, `viewer/ui.js`): shut or open. Shut, it stays there as a painted, transparent layer that is `inert`, so that the first opening has no slow frame on a phone. The button at the bottom (`#menu-call`) opens it, and while the menu, the bar for sun and weather or the start card is open the button shows a × and shuts that. A press on the view, Escape, a swipe down on the head of the card (a fifth of its height, or a flick) and most of its controls shut it too; a control that one may want to press again leaves it open (`stays`). Directions and Trains open a page in the frame of the card (`data-page`); Back and Escape lead from there to the card. For Trains the card is as high as its text. While open it sets `menu-open` on the body, and the prompts beside a train or a card wait. On a phone held upright it takes the screen down to its button, and the pictures of the places take what the rest leaves. On a narrow or low screen the search is in it, and while the search has the cursor the card stands at the top with the search alone (`finding`). On a wider one the search stands at the top left.
+
+## The controls
+
+**The controls** are drawn once by `viewer/menu.js` from the rows of `viewer/controls.js`: the weather of now, the two places, Directions and My location, the modes, on foot the figures (Own eyes, Hawk, Hawkette, Screech), the views from above beside the modes, the tools, and in the last row Full screen, Controls and About; what a row does is the function of its id in `viewer/ui.js`. The keys and their lines in the help come from the same rows. A row's event says whether it is on, so a button never holds a state of its own. Orbit in orbit flies to the overview; the button of the place one is in leads to where its walks begin. Each control is in the menu of each place; Tour and Film show the place that one is in. The line of the weather (`#do-weather`) opens the bar for sun and weather; Trains (off until the next train is known) has the time of the next train, and on its page Watch (`viewer/trains.js`). Load full campus stands under About while there is something left to load (`detailWords`).
+
+## The hint of the stick
+
+**The hint of the stick** (`viewer/stick-hint.js`, the times in `viewer/stick-hint-math.js`): off, out or learned, on a device whose first pointer is a finger. On foot, with the walker on the ground and nothing else open or moving the view, the stick of `viewer/input.js` comes out by itself at the lower left 1.2 s after the last touch, its knob goes up and back three times, and it goes (`animationend`). It comes again after 12 s without a touch. Any touch or key ends it at once, and the same touch already steers. The first step with the stick (`player:walks`) makes it learned for good (`campus-stick` in local storage). With reduced motion it stands still with an arrow up.
+
+## What comes out
+
+**What comes out** (`viewer/out.js`, rows in `viewer/out-math.js`): a thing that is on shows on the view, and leaves when it goes off: at the top the next step of the directions, "Following you" and the compass, at the bottom the stop of the tour. Each is off, out or waiting: at most two stand at the top, by `order`, and the next one waits until there is room. One comes and goes in 160 ms; one that stands beside it glides to its new place in 180 ms; with reduced motion both are at once. The compass has no end of its own: it comes out when the visitor has turned the view 20 degrees (not the tour, the film or a flight to a place) and goes 2 s after the last turn (`linger`), not while the pointer or the keyboard is on it, and not while the small map on the screen or follow me shows the way. The scale comes out in the same manner after a zoom, beside the map.
+
+## The small map
+
+`viewer/hud.js` draws the frame, `viewer/map-draw.js` the lines. It is on from the first visit; the Map button, key M and its cross put it away, and the choice is kept (`localStorage`). A tap on it moves the view. A tap on its N (`.hud-map-north`, 44 by 44 pixels) turns the view north, as a tap on the compass does when the map is off. On foot and in flight a finger that drags from the map or the N steers as on the view.

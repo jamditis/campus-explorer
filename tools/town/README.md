@@ -30,7 +30,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
 | `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
-| `horizon.py` | The land farther out that the campus's far land leaves open, as a net of heights (`viewer/horizon-bloomfield.json`; needs numpy, pillow, pyproj and the network) |
+| `horizon.py` | The land farther out that the campus's far land leaves open, as a net of heights (`viewer/horizon.json`; needs numpy, pillow, pyproj and the network) |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
@@ -48,7 +48,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
 | `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline; the ramps at a freeway's side, where its surface goes over into the street's (pure). A bridge that the scan of the ground leaves out comes from the place: `bridges()` and `level()` of `own.py` |
-| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `curves` in `rails.py` lays the map's two tracks on one even curve each, along the platforms of the scan; `mend` in `own.py` calls it. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
+| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `station.py`, `stationbridge.py`, `stationstairs.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `curves` in `rails.py` lays the map's two tracks on one even curve each, along the platforms of the scan; `mend` in `own.py` calls it. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
 | `bloomfield/openings.py`, `churchgreen.py`, `oldlibrary.py`, `esplanade.py`, `towngreen.py`, `parkchurch.py`, `sacredheart.py`, `civic.py` | The town center: walls with openings of any outline (round, pointed, circles) with their glass, tracery and dressed stones; the Church on the Green from its measured drawings of 1934; the library of 1927 with its paving; the green's walks and monuments (`redraw` in `own.py` replaces the survey's ground there); Park United Methodist Church; Sacred Heart Church; the town hall, the post office and the fire headquarters |
 | `bloomfield/hand/seibert.py`, `knox.py`, `park1.py`, `austin.py`; `bloomfield/houseparts.py` | Seibert Hall with the bell, Knox Hall, 1 Park Place with the college's sign, and 19 and 23 Austin Place, measured on photographs; and the parts of wooden houses they share: cased windows, shutters, hipped and gabled roofs, dormers, balustrades |
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
@@ -57,7 +57,8 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
-| `montclair/` | The places outdoors with things on them on the campus in Montclair: `place.json` and `rooms/` only, without a plan |
+| `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |
+| `wall_art.py` | The web files of the anniversary picture in room 2012 and of the label beside it, from the full picture, which is not in the repository |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
@@ -67,6 +68,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `gaps.py` | Looks from the walk down to the foot of each building, terrace and bridge: a recess without a floor, a step without a face, two sides of a base that do not meet. The build ends with an error at one that the place's `gaps.json` does not list |
+| `hanging.py` | Looks level from both sides of the railway, each metre along both tracks, in under the bed: a wall must close the bank wherever no street or walk runs below. The build ends with an error at a track that hangs free |
 | `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
 | `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
@@ -191,6 +193,9 @@ brings its own heights, read from the tiles in `models/main`. `tests/left-things
 
 Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
 place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
+
+A picture on a wall is a file in `models/kit/art/` and a row in `pictures` of what `room(p)` returns (`montclair/rooms/office_picture.py`). `wall_art.py` makes the files
+of that one and its label. `room_pack.mjs` reads them for their hashes, so they come first.
 
 `room_pack.mjs` writes `models/rooms/` anew from the folder, so give it the rooms of both places and not one. The parkhouse's room has 35,514
 triangles in 10 meshes and 258 KB.

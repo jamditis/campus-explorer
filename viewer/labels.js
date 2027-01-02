@@ -74,7 +74,7 @@ export function createLabels(app) {
   // One layout read for all labels, here and never per frame (they start hidden but laid out).
   // While the layer is switched off nothing has a size, so this runs again when it is switched on.
   // Screen boxes of the search, the menu and what is out, so labels do not hide half under them. Read on resize,
-  // clicks (the menu opens and closes) and mode changes, never per frame.
+  // clicks (the menu opens and closes), mode changes and when a thing comes out or goes, never per frame.
   function readBlocked() {
     blocked = [];
     for (const el of document.querySelectorAll(BLOCKERS)) {
@@ -176,7 +176,7 @@ export function createLabels(app) {
     const onFoot = app.state.mode === 'walk';
     if (!visible || !labels.length) return;
     const moving = app.state.mode !== 'orbit';
-    const { far, fadeFrom } = labelReach(app.state.mode); // walk (eye level) reaches less far than the air
+    const { far, fadeFrom } = labelReach(app.state.mode, app.state.mode === 'orbit' ? camera.position.distanceTo(app.controls.target) : 0); // walk (eye level) reaches less far than the air
     const items = [], owners = [];
     const rooms = app.rooms?.rooms.length ? roomsInSight() : null;
     // inside a building with rooms, place names (seen through its walls and roof) give way to room numbers
@@ -262,6 +262,7 @@ export function createLabels(app) {
   const onClick = () => setTimeout(readBlocked, 50);
   addEventListener('click', onClick, true);
   addEventListener('keyup', onClick, true);
+  const outs = new ResizeObserver(() => { readBlocked(); layout(); }); for (const el of document.querySelectorAll('.out')) outs.observe(el);
   readBlocked();
   document.fonts?.ready.then(() => { measure(true); dirty = true; });
 
@@ -270,7 +271,7 @@ export function createLabels(app) {
     get visible() { return visible; },
     highlight,
     dispose() {
-      clearTimeout(highlightTimer);
+      clearTimeout(highlightTimer); outs.disconnect();
       for (const off of offs) off();
       removeEventListener('click', onClick, true);
       removeEventListener('keyup', onClick, true);

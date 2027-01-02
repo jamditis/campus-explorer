@@ -11,10 +11,10 @@ const flush = async (n = 5) => { for (let i = 0; i < n; i++) await new Promise(r
 function page({ controlled = true, waiting = null, covered = true } = {}) {
   const timers = [], events = {}, leaves = {}, posted = [];
   const reg = { waiting, installing: null, asked: 0, update() { this.asked++; return new Promise((ok, no) => { reg.answer = ok; reg.fail = no; }); } };
-  const p = { reg, posted, reloads: 0, started: false, waits: timers };
+  const p = { reg, posted, registered: 0, reloads: 0, started: false, waits: timers };
   const put = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   put('navigator', { serviceWorker: {
-    controller: controlled ? {} : null, getRegistration: async () => reg, ready: new Promise(() => {}),
+    controller: controlled ? {} : null, getRegistration: async () => reg, register: async () => { p.registered++; return reg; }, ready: new Promise(() => {}),
     addEventListener: (name, fn) => { events[name] = fn; },
   } });
   put('document', { readyState: 'complete', querySelector: () => ({ getAnimations: () => [{ currentTime: 2650.4 }] }) }); put('window', { campusAsked: 'walk' });
@@ -24,7 +24,7 @@ function page({ controlled = true, waiting = null, covered = true } = {}) {
   p.pass = ms => { for (const t of timers.splice(0).sort((a, b) => a[0] - b[0])) if (t[0] <= ms) t[1](); else timers.push(t); };
   p.worker = () => { const w = { state: 'installing', heard: [], addEventListener(_, fn) { this.heard.push(fn); }, postMessage: m => posted.push(m), to(s) { this.state = s; for (const fn of this.heard) fn(); } }; return w; };
   p.take = () => events.controllerchange?.();
-  startOffline({ covered, on: () => () => {}, world: { profile: 'lite' } }, new URLSearchParams()).then(() => { p.started = true; });
+  p.said = {}; startOffline({ covered, on: (name, fn) => { (p.said[name] ??= new Set()).add(fn); return () => p.said[name].delete(fn); }, world: { profile: 'lite' } }, new URLSearchParams()).then(() => { p.started = true; });
   return p;
 }
 
@@ -42,6 +42,13 @@ describe('a start with a stored version', () => {
     p.take(); assert.equal(p.reloads, 1); assert.equal(p.kept, undefined, 'this page is in view until the next one answers: its time goes on');
     p.leave();
     assert.deepEqual(p.kept, ['campus-reload', { ran: 2650, way: 'walk' }], 'the loading screen goes on after the reload');
+  }));
+  it('on a phone the worker begins once, when the campus is complete or all of the town is in', kept(async () => {
+    for (const [first, then] of [['scene:complete', 'town:complete'], ['town:complete', 'scene:complete']]) {
+      const p = page(), say = name => { for (const fn of [...p.said[name]]) fn(); }; await flush();
+      for (const fn of [...p.said['scene:ready']]) fn(); assert.equal(p.registered, 0, 'not while the first view loads');
+      say(first); assert.equal(p.registered, 1, first); say(then); say(first); assert.equal(p.registered, 1);
+    }
   }));
   it('starts anew when the switch comes after the campus is in view', kept(async () => {
     const p = page({ waiting: { postMessage() {} }, covered: false }); await flush(); p.take(); p.leave(); assert.equal(p.reloads, 1); assert.equal(p.kept, undefined);

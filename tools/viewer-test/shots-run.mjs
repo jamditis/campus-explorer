@@ -50,6 +50,7 @@ const timeOf = pose => (/^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.tim
 async function poseAndSettle({ pose, time, quietMs }) {
   const c = window.__campus, app = c.app, v = window.__view;
   await v.until(() => c.loaded);
+  if (v.lens) { app.setLens(null); v.lens = false; }
   let p = pose.stop ? null : [...pose.camera, ...pose.target];
   if (pose.stop) { // as the tour shows that place, once its ground is in
     await v.until(() => c.tools.tour); const place = app.places.find(q => q.name === pose.stop); if (!place) throw new Error(`no place named ${pose.stop}`);
@@ -68,13 +69,14 @@ async function poseAndSettle({ pose, time, quietMs }) {
     if (pose.mode === 'fly') await app.setMode('fly');
     else await app.setMode('walk', { at: { x: p[0], y: p[1] - 1.65, z: p[2] } });
     if (pose.mode === 'walk') app.setView(pose.view ?? 'first');
+    if (pose.lens) { app.setLens(pose.lens, { near: 0.1 }); v.lens = true; app.invalidate(); }
   }
   await v.settle(quietMs);
   if (pose.walk) {
     // so many seconds on foot in steps of 1/60 s, whatever a frame takes to draw; then the walker is held in mid stride for the picture
-    const { as = null, move = [0, 0], run = false, seconds = 0, jump = false, turn = 0, tilt = 0, after = 0 } = pose.walk, w = app.player, rest = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, zoom: 0, run: false, jump: false };
+    const { as = null, move = [0, 0], run = false, seconds = 0, jump = false, glide = null, turn = 0, tilt = 0, after = 0 } = pose.walk, w = app.player, rest = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, zoom: 0, run: false, jump: false };
     await app.wear?.(as); // without `as`, the one that is chosen: its file must be in before the steps
-    for (let i = 0, n = Math.round(seconds * 60); i < n; i++) { app.emit('frame', { dt: 1 / 60, time: performance.now() }); w.step(1 / 60, { ...rest, moveX: move[0], moveZ: move[1], run, jump: jump && i === 0 }); }
+    for (let i = 0, n = Math.round(seconds * 60); i < n; i++) { app.emit('frame', { dt: 1 / 60, time: performance.now() }); w.step(1 / 60, { ...rest, moveX: move[0], moveZ: move[1], run, jump: (jump && i === 0) || (glide !== null && i === Math.round(glide * 60)) }); }
     w.step(1 / 60, { ...rest, moveX: seconds ? move[0] : 0, moveZ: seconds ? move[1] : 0, run, lookX: turn, lookY: tilt }); for (let i = 0; i < Math.round(after * 60); i++) w.step(1 / 60, rest);
     w.held = w.step; w.step = () => {}; await v.settle(quietMs);
   }
@@ -272,6 +274,7 @@ async function goAway(place) {
 async function openGroup(browser, job, build, group, t0) {
   const context = await browser.newContext({ viewport: { width: job.width, height: job.height }, deviceScaleFactor: job.scale });
   await context.addInitScript(holdFrames);
+  await context.addInitScript(() => { try { localStorage.setItem('campus-stick', '1'); } catch { /* no storage on this page */ } }); // no hint of the stick in a picture: it comes and goes by the clock
   const page = await context.newPage();
   let slow = async () => {};
   if (job.slow > 1 || job.line) { // for the page itself: its workers keep their speed

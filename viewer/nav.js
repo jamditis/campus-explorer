@@ -89,7 +89,7 @@ export function createNav(app) {
       // a wall top or a tree it passes under, and still climbs a steep slope
       const run = i ? Math.hypot(x - flat[i - 1].x, z - flat[i - 1].z) : 0;
       const g = groundAhead(top => world.groundAt(x, z, top), Number.isFinite(fy) ? fy : y, run);
-      if (g !== null) y = g; else if (Number.isFinite(fy)) y = fy;
+      if (g !== null) y = g; else if (Number.isFinite(fy)) y = fy; else if (app.away) { const land = world.roughGroundAt(x, z); if (land !== null) { y = land; nav.rough = true; } } // far off, until the ground there can be measured
       // the two edges, half the width either side across the direction of travel
       const hx = -dz * WIDTH / 2, hz = dx * WIDTH / 2;
       pos.set([x + hx, y + LIFT, z + hz, x - hx, y + LIFT, z - hz], i * 6);
@@ -108,7 +108,7 @@ export function createNav(app) {
   function build() {
     if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; }
     if (!nav) { app.invalidate(); return; }
-    const { geo, along, first } = ribbon(nav.line.pts);
+    nav.rough = false; const { geo, along, first } = ribbon(nav.line.pts);
     nav.along = along; nav.first = first;
     mesh = new THREE.Mesh(geo, material); mesh.name = 'route-ribbon'; mesh.renderOrder = 3;
     scene.add(mesh); trim(); app.invalidate();
@@ -136,7 +136,7 @@ export function createNav(app) {
     build(); update(performance.now(), true);
   });
   app.on('tile', () => { if (nav && !arrived) build(); }); // (at the end the ribbon is gone)
-  app.on('ground', () => { if (nav && !arrived) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
+  app.on('ground', ({ seen }) => { if (nav && !arrived && (!seen || nav.rough)) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
 
   // A wall across the last stretch of an outdoor route (a path that meets a building where the model has no way
   // through): where along the line the walker must stop, the last open metre before it, or null for none. Looks once
@@ -180,7 +180,9 @@ export function createNav(app) {
         // the ride counts once the walker stands on the next floor; a cancelled or failed move leaves it to do
         const n = nav;
         player.teleport(tx, tz, ty).then(ok => {
-          if (!ok || nav !== n) return;
+          if (nav !== n) return;
+          if (ok === false && !ride.told) { ride.told = true; app.toast('Nothing to stand on there'); } // once: the walker still stands at the landing
+          if (!ok) return;
           ride.done = true; app.toast(`${ride.text}.`);
           nav.s = nav.line.at[ride.to]; nav.seg = ride.to;
         });

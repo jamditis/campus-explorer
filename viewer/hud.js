@@ -3,7 +3,8 @@
 // the place when the map first shows.
 import * as THREE from 'three';
 import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } from './geo.js';
-import { metresPerPixel, scaleBar, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
+import { NORTH_PX, metresPerPixel, scaleBar, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from './hud-math.js';
+import { glowAt, breathes } from './patch-math.js';
 
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -14,6 +15,8 @@ const AT_M = 2;                // metres to walk before the map asks again which
 const TURN_DEG = 20;           // the view has turned this far since the compass last came out, or has come nearer or
 const ZOOM = 1.03;             // gone farther off by this share: compass and scale come out, for the time in out-math.js
 const STILL_DEG = 0.05, STILL_ZOOM = 1.001; // less than this in a frame is the end of a glide, not a move
+const BREATH_MS = 66;         // from one picture of the breathing patch to the next
+const RISE_MS = 500, SINK_MS = 300; // the map's way up for a patch, and back
 const AGAIN_MS = 10000;        // from a file of the map that did not come to the next try
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -68,7 +71,8 @@ export function createHud(app) {
   view.append(screen, marks);
   const close = el('button', 'hud-map-close', { type: 'button', 'aria-label': 'Hide map', title: 'Hide map' });
   close.textContent = '×';
-  map.append(view, close);
+  const north = el('button', 'hud-map-north', { type: 'button', 'aria-label': 'Face north', title: 'Face north' }); // over the N that the map draws
+  map.append(view, north, close);
   left.append(map);
 
   const scale = el('div', 'hud-scale', { 'aria-hidden': 'true' });
@@ -87,8 +91,10 @@ export function createHud(app) {
 
   // ---- state ----
   const stored = load();
-  let mapOn = stored === '1' ? true : stored === '0' ? false : innerWidth >= 900;
+  let mapOn = stored !== '0';
   map.hidden = !mapOn;
+  let risen = false; // the map is out only because a warm patch is near (card-patch.js)
+  const out = () => mapOn || risen;
   let canvasH = app.canvas.clientHeight || innerHeight, aspect = camera.aspect;
   let pending = true, lastReadout = -Infinity;
   const shown = { dial: NaN, bearing: '', where: null, latlon: '', elev: '', length: '', px: -1, u: NaN, v: NaN, g: NaN, fov: NaN };
@@ -111,13 +117,13 @@ export function createHud(app) {
     turned(h); return h;
   }
   const byHand = () => app.view.byUser && !app.gliding; // not the tour, the film or a flight to a place
-  // it comes out while the visitor turns the view, unless the small map shows the way north or the phone's own compass turns the view
+  // it comes out while the visitor turns the view, unless the small map is on the screen and shows the way north or the phone's own compass turns the view
   let from = NaN, last = NaN; const apart = (a, b) => Math.abs((a - b + 540) % 360 - 180);
   function turned(h) {
     const by = apart(h, last), leap = !(by < TURN_DEG); last = h; if (leap) { from = h; return; } // at once: a place turns the visitor to face it, no drag does
     if (by > STILL_DEG && app.out.on('compass') && byHand()) { comeOut(); return; } // out already: it stays while the turn goes on, however small
     if (apart(h, from) < TURN_DEG) return;
-    from = h; if (!mapOn && !app.follow?.active && byHand()) comeOut();
+    from = h; if (!(out() && shownMap && map.offsetWidth) && !app.follow?.active && byHand()) comeOut();
   }
   function comeOut() { app.out.show('compass', true); app.out.show('compass', false); } // it goes after its linger
   function faceNorth() {
@@ -130,7 +136,7 @@ export function createHud(app) {
       app.player.refresh(); app.invalidate();
     }
   }
-  compass.addEventListener('click', faceNorth);
+  compass.addEventListener('click', faceNorth); north.addEventListener('click', faceNorth);
 
   // ---- scale bar and position readout ----
   function setText(node, key, text) {
@@ -191,21 +197,39 @@ export function createHud(app) {
 
   function drawMap() {
     // hidden (under the welcome card): keep the request for when it shows
-    if (!mapOn || !screen.width || !view.clientWidth) { drawDue = true; return; }
+    if (!out() || !screen.width || !view.clientWidth) { drawDue = true; return; }
     drawDue = false; lastDraw = performance.now();
     const place = app.away ?? 'campus', map = mapOf(place), dark = night();
-    root.dataset.light = dark ? 'night' : 'day';
+    root.dataset.light = dark ? 'night' : 'day'; north.hidden = !map;
     if (!map) { shownMap = null; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, screen.width, screen.height); return; }
     app.focus(_f); const { x, z } = _f, mode = app.state.mode, places = app.places ?? [];
     if (mode !== 'walk') at = null;
     else if (!at || at.map !== map || at.places !== places || Math.hypot(at.x - x, at.z - z) > AT_M) at = { map, places, x, z, street: map.streetAt(x, z), hall: map.hallAt(places, x, z) };
     shownMap = map.draw(sctx, {
       night: dark, mode, at: [x, z], away: eyeAway(), heading: (app.heading() - CONV) * Math.PI / 180, still: calm.matches, px: screen.width / view.clientWidth,
-      places, way: app.nav?.ahead, street: at?.street, hall: at?.hall,
+      places, way: app.nav?.ahead, street: at?.street, hall: at?.hall, patch: patch && { ...patch, glow: glowAt(lastDraw / 1000 - patchCame, calm.matches) },
     });
+    const r = view.clientWidth / 2, d = r - NORTH_PX; north.style.transform = `translate(${(r + Math.sin(shownMap.turn) * d).toFixed(1)}px,${(r - Math.cos(shownMap.turn) * d).toFixed(1)}px)`;
+    clearTimeout(breath); if (patch && !calm.matches && breathes(lastDraw / 1000 - patchCame)) breath = setTimeout(drawMap, BREATH_MS); // the map alone: a still view needs no new picture for it
+  }
+  // ---- the warm patch, and the map that rises for it ----
+  let patch = null, patchCame = 0, breath = 0, sinking = null; const unwanted = new Set(); // unwanted: the patches whose map the visitor sent away
+  function showPatch(next) {
+    patch = next; patchCame = performance.now() / 1000;
+    rise(!!next && !unwanted.has(next.id)); drawMap();
+  }
+  /** The map comes up from the edge of the screen, or goes back there. A map that the visitor has on stands still. */
+  function rise(on) {
+    if (on === risen) return;
+    const was = out(); risen = on; sinking?.cancel(); sinking = null;
+    if (mapOn) return;
+    const move = (from, to, ms) => map.animate({ translate: [`0 ${from}`, `0 ${to}`], opacity: [from === '0' ? 1 : 0, to === '0' ? 1 : 0] }, { duration: ms, easing: 'ease-out' });
+    if (on) { map.hidden = false; if (!was) { shown.g = NaN; updateMarks(); fitScreen(); } if (!calm.matches) move('60%', '0', RISE_MS); }
+    else if (calm.matches) map.hidden = true;
+    else { const going = sinking = move('0', '60%', SINK_MS); going.onfinish = () => { if (sinking === going) { sinking = null; map.hidden = !out(); } }; }
   }
   function updateMarks(h = app.heading()) {
-    if (!mapOn) return;
+    if (!out()) return;
     drawDue = true;
     const turns = !calm.matches, g = turns ? 0 : Math.round((h - CONV) * 2) / 2; // where the arrow points: up, or on a map with north up the grid bearing
     const fov = Math.min(150, Math.round(horizontalFov(camera.fov, aspect)));
@@ -250,26 +274,29 @@ export function createHud(app) {
   view.addEventListener('click', onMapClick);
   // the map lies where a thumb starts to walk: a finger that drags from it, on foot or in flight, goes on as if it had come
   // down on the view (viewer/input.js takes it there), and a tap still moves the walker
-  let finger = null; // the touch that came down on the map
-  view.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' && app.state.mode !== 'orbit' ? e : null; });
-  view.addEventListener('pointermove', e => {
-    if (e.pointerId !== finger?.pointerId || Math.hypot(e.clientX - finger.clientX, e.clientY - finger.clientY) < DRAG_PX) return;
-    const { pointerId, pointerType, isPrimary, clientX, clientY } = finger; finger = null;
-    app.canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId, pointerType, isPrimary, clientX, clientY, buttons: 1, bubbles: true, cancelable: true }));
-  });
+  let finger = null; // the touch that came down on the map or its N
+  for (const part of [view, north]) {
+    part.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' && app.state.mode !== 'orbit' ? e : null; });
+    part.addEventListener('pointermove', e => {
+      if (e.pointerId !== finger?.pointerId || Math.hypot(e.clientX - finger.clientX, e.clientY - finger.clientY) < DRAG_PX) return;
+      const { pointerId, pointerType, isPrimary, clientX, clientY } = finger; finger = null;
+      app.canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId, pointerType, isPrimary, clientX, clientY, buttons: 1, bubbles: true, cancelable: true }));
+    });
+  }
   view.addEventListener('keydown', onMapKey);
 
   // ---- map on and off ----
   function setMap(on) {
     on = !!on;
     if (on === mapOn) return;
-    mapOn = on; map.hidden = !on; save(on);
+    mapOn = on; risen &&= on; sinking?.cancel(); sinking = null; map.hidden = !on; save(on);
     if (on) { shown.g = NaN; updateMarks(); fitScreen(); }
     app.emit('hud:map', { on });
   }
   close.addEventListener('click', () => {
     const had = document.activeElement === close;
-    setMap(false);
+    if (patch) unwanted.add(patch.id);
+    if (mapOn) setMap(false); else rise(false);
     if (had) app.canvas.focus({ preventScroll: true }); // focus was on the button that just disappeared
   });
 
@@ -278,7 +305,7 @@ export function createHud(app) {
   const offs = [
     app.on('camera', () => { pending = true; updateMarks(updateCompass()); }),
     app.on('frame', ({ time }) => {
-      if (!drawDue || !mapOn) return;
+      if (!drawDue || !out()) return;
       clearTimeout(late);
       if (time - lastDraw >= DRAW_MS) drawMap(); else late = setTimeout(drawMap, DRAW_MS); // the view may have come to rest with this frame
     }),
@@ -289,20 +316,21 @@ export function createHud(app) {
     }),
     app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
-    app.on('sun', () => { drawDue = true; }), app.on('places', () => { drawDue = true; }), app.on('ground', () => { drawDue = true; app.invalidate(); }),
+    app.on('sun', () => { drawDue = true; }), app.on('places', () => { drawDue = true; }), app.on('ground', ({ seen }) => { if (seen) return; drawDue = true; app.invalidate(); }),
+    app.on('patch', e => showPatch(e.patch)),
     app.on('route', () => { drawDue = true; app.invalidate(); }),
   ];
   const onCalm = () => { shown.g = NaN; updateMarks(); drawMap(); };
   calm.addEventListener('change', onCalm);
-  updateMarks(updateCompass());
+  updateMarks(updateCompass()); if (app.cardPatch?.now) showPatch(app.cardPatch.now);
 
   return {
-    setMap, faceNorth,
+    setMap,
     get map() { return mapOn; },
     setVisible(on) { root.hidden = !on; },
     dispose() {
       for (const off of offs) off();
-      gone = true; clearTimeout(late); fits.disconnect(); calm.removeEventListener('change', onCalm);
+      gone = true; clearTimeout(late); clearTimeout(breath); fits.disconnect(); calm.removeEventListener('change', onCalm);
       root.remove(); readout.remove(); bearings.remove();
     },
   };

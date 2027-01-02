@@ -24,7 +24,7 @@ function page(place = null) {
   const app = {
     route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips, out: { add() {}, show() {} },
     landing: { bring: () => app.route.loadGraph(), stands: () => true, passes: () => false, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
-    world: { groundsAt: () => [40], groundAt: (x, z, from = Infinity) => app.world.groundsAt(x, z).find(y => y <= from) ?? null, topAt: () => null, raycast: () => null }, view: createViewOwner(), toast() {}, invalidate() {},
+    world: { isReady: () => true, groundsAt: () => [40], groundAt: (x, z, from = Infinity) => app.world.groundsAt(x, z).find(y => y <= from) ?? null, topAt: () => null, raycast: () => null }, view: createViewOwner(), toast() {}, invalidate() {},
     player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z, y, { outside } = {}) { const to = await outside?.() ?? { x, z }; this.position.set(to.x, 40, to.z); return true; } },
     on(k, f) { (heard.get(k) ?? heard.set(k, []).get(k)).push(f); }, emit(k, d = {}) { for (const f of heard.get(k) ?? []) f(d); },
     async setMode(mode, { put }) { app.state.mode = mode; await put(); },
@@ -85,6 +85,42 @@ test('a visitor under a bridge stays on the walk that passes there, and is not p
   app.route.graph = null; app.follow.stop(); let come; app.route.loadGraph = () => (come ??= new Promise(r => setTimeout(r, 20)).then(() => { app.route.graph = walk; })); await app.follow.start(); await fix(-250, 7378);
   await new Promise(r => setTimeout(r, 40)); app.emit('frame', { dt: 0.016 }); assert.ok(Math.hypot(app.player.guide.x + 253, app.player.guide.z - 7378) < 0.1, 'on the walk also when the paths come after the fix');
   app.route.loadGraph = async () => {}; const off = await under(null); assert.ok(!bridge(off.x, off.z), 'without a walk: outside');
+});
+
+test('a spot that does not load is asked for at each fix, and only what stands on the view says so', async () => {
+  const { app, fix } = page('bloomfield'), how = []; let there = false;
+  app.player.teleport = async (x, z, y, o) => { how.push([o?.quiet, o?.repeat]); if (!there) return null; app.player.position.set(x, 40, z); return true; };
+  await app.follow.start(); for (let i = 0; i < 3; i++) await fix(-21, 7385); assert.deepEqual(how, [[true, false], [true, true], [true, true]]); assert.equal(app.player.guide, null);
+  there = true; await fix(-21, 7385); assert.ok(app.player.guide, 'it goes on when the spot is in');
+  there = false; app.follow.stop(); await app.follow.start(); await fix(-21, 7385); assert.deepEqual(how.at(-1), [true, false], 'a new start does not leave it to its wait');
+});
+
+test('what stands on the view says why the walker is not at the visitor\'s spot, in both places', async () => {
+  for (const [place, x, z] of [[null, -168, 78], ['bloomfield', -21, 7385]]) for (const [ok, ready, text] of [[false, true, 'Your place is not in the model yet'], [null, false, place ? 'Your place did not load' : 'Going to where you are']]) {
+    const { app, fix, label, info } = page(place), put = app.player.teleport; app.world.isReady = () => ready; if (!ready) app.world.groundsAt = () => []; app.player.teleport = async () => ok;
+    await app.follow.start(); for (let i = 0; i < 3; i++) { await fix(x, z); assert.deepEqual([label.textContent, info.textContent], [text, '']); }
+    app.world.isReady = () => true; app.world.groundsAt = () => [40]; app.player.teleport = put; await fix(x, z); assert.deepEqual([label.textContent, info.textContent], ['Following you', '±20 ft']);
+  }
+});
+
+test('a later fix where the ground of the town has left the page keeps the walker until it is back', async () => {
+  const { app, fix } = page('bloomfield'), at = [-21, 6985], out = (x, z) => !there && Math.hypot(x - at[0], z - at[1]) < 90; let there = true, asks = 0;
+  app.world.isReady = (x, z) => !out(x, z); app.world.groundsAt = (x, z) => (out(x, z) ? [] : [40]); app.player.teleport = async (x, z) => { asks++; if (out(x, z)) return null; app.player.position.set(x, 40, z); return true; };
+  await app.follow.start(); await fix(-21, 7385); there = false; for (let i = 0; i < 40; i++) await fix(...at); app.emit('frame', { dt: 0.016 });
+  assert.ok(asks > 1, 'it is asked for'); const P = app.player.position; assert.ok(P.z > at[1] + 90); assert.deepEqual([app.player.guide.x, app.player.guide.z], [P.x, P.z], 'the walker stays');
+  there = true; await fix(...at); app.emit('frame', { dt: 0.016 }); assert.ok(Math.hypot(app.player.position.x - at[0], app.player.position.z - at[1]) < 5);
+});
+
+test('a fix during the first placement, on ground of the town that is out, is brought before the walker is led there', async () => {
+  const { app, fix, label, info, settle } = page('bloomfield'), b = [-21, 6985], lands = []; let back = false;
+  const out = (x, z) => !back && Math.hypot(x - b[0], z - b[1]) < 90;
+  app.world.isReady = (x, z) => !out(x, z); app.world.groundsAt = (x, z) => (out(x, z) ? [] : [40]);
+  app.player.teleport = (x, z) => new Promise(r => lands.push(() => { app.player.position.set(x, 40, z); r(true); }));
+  await app.follow.start(); await fix(-21, 7385); for (let i = 0; i < 40; i++) await fix(...b); assert.equal(lands.length, 1, 'one placement at a time');
+  assert.equal(label.textContent, 'Going to where you are'); assert.equal(info.textContent, '');
+  lands[0](); await settle(); app.emit('frame', { dt: 0.016 }); assert.equal(label.textContent, 'Going to where you are', 'the last fix is elsewhere');
+  assert.equal(app.player.guide, null, 'it is not led over ground that is out'); assert.equal(lands.length, 2, 'the last fix is asked for with no new fix');
+  back = true; lands[1](); await settle(); app.emit('frame', { dt: 0.016 }); assert.equal(lands.length, 2); assert.deepEqual([label.textContent, info.textContent], ['Following you', '±20 ft']); assert.ok(Math.hypot(app.player.guide.x - b[0], app.player.guide.z - b[1]) < 5);
 });
 
 test('far from both places, or with a weak fix, no place is offered', async () => {

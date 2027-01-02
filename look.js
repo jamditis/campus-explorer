@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -30,7 +30,7 @@ import { signalLight } from './viewer/signals.js';
 import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
-import { compileReady, shadeOf } from './viewer/compile.js';
+import { compileReady, drawOnce, shadeOf } from './viewer/compile.js';
 import { aside } from './viewer/aside.js';
 import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
@@ -42,7 +42,7 @@ import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, SLOPE_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
-import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
+import { PAVE_GLSL, PAVE_VERTEX, paveOf } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
@@ -1029,6 +1029,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             return mix(mix(caHash(i), caHash(i + vec2(1.0, 0.0)), f.x), mix(caHash(i + vec2(0.0, 1.0)), caHash(i + 1.0), f.x), f.y);
           }
           const float caQ[21] = float[](${NOISE_Q.map(v => v.toFixed(4)).join(', ')});
+          // how far (0 to 1) a point of a map that is "wide" metres large lies past the map's edge (farview-math.js farPast)
+          float caPast(vec2 uv, vec2 wide) { vec2 o = max(-uv, uv - 1.0) * wide; return smoothstep(${FAR_PAST.reach.map(v => v.toFixed(1)).join(', ')}, max(o.x, o.y)); }
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
@@ -1091,9 +1093,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${far ? `
           if (farOn > 0.0) {
             // open land (fields, lawns, marsh), built up (roofs, roads, car parks) and water by the land cover map;
-            // past its box, the box's mean
+            // past its box the country goes on as it is at the edge, out of focus (farview-math.js FAR_PAST)
             vec2 fuv = (vCaPos.xz - farBox.xy) / farBox.zw;
-            vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
+            vec2 fc = texture2D(farMap, clamp(fuv, 0.0, 1.0), ${FAR_PAST.blur.built.toFixed(1)} * caPast(fuv, farBox.zw)).rg;
             float fFar = length(vCaPos.xz), fOwn = smoothstep(${FAR_RIM.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farview-math.js farTone: the skirt's tone where it ends
             diffuseColor.rgb = mix(mix(vec3(${FAR_RIM.open.join(', ')}), vec3(${FAR_OPEN.join(', ')}), fOwn), mix(vec3(${FAR_RIM.built.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fOwn), fc.r);
             caWet = fc.g;
@@ -1103,9 +1105,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${(land || far) && !m.userData.shrub ? `diffuseColor.rgb *= wrWinter(diffuseColor.rgb, wxLawn, ${land ? 'wrPatch' : '0.0'});` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
-            bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
+            ${far ? 'bool caIn = canopyOn > 0.0; float caBlur = ' + FAR_PAST.blur.woods.toFixed(1) + ' * caPast(cuv, canopyBox.zw); cuv = clamp(cuv, 0.0, 1.0);' : 'bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;'}
             // the map is read only where its crowns show
-            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv${far ? ', caBlur' : ''}).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
             // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
             float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `
@@ -1214,14 +1216,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (isAsphalt && !m.map && !painted) {
       m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
-    const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name), squares = row.kind === 'squares';
+    const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name);
     const mix = row.mix, courses = cat === 'shingle'; // its picture lies on each slope, the way the normal says: along the eave and up
     const flat = row.wear?.recipe === 'flatroof' && m.vertexColors; // some of its points may lie on a flat roof: their colour says so (layFlat)
     const worn = flat || row.wear?.recipe !== 'flatroof' ? RECIPES[row.wear?.recipe] : undefined;
+    const pave = flat ? undefined : m.userData.pave = row.pave && paveOf(row.pave);
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(row) };
       sh.uniforms.tpScale = { value: 1 / (row.size ?? PICTURES[row.picture].size) };
       sh.uniforms.tpK = { value: row.k };
+      if (pave) sh.uniforms.tpPave = { value: new THREE.Vector3(...pave) };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
       sh.uniforms.tpMacro = row.drawn ? { value: 0 } : macroUniform;
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
@@ -1233,8 +1237,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (worn) sh.uniforms.tpAge = { value: new THREE.Vector4(...Array.from({ length: 4 }, (_, i) => row.wear[worn.numbers[i]] ?? 0)) };
       sh.uniforms.wxMat = { value: new THREE.Vector4(...weatherOf(m.name, row)) };
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
+        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${pave ? ` ${PAVE_VERTEX.head}` : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${pave ? PAVE_VERTEX.main : ''}
           vec4 tpW = vec4(transformed, 1.0); vec3 tpN = objectNormal;
           #ifdef USE_INSTANCING
             tpW = instanceMatrix * tpW;
@@ -1252,13 +1256,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
-          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : mix ? NOISE_GLSL : ''}${mix ? `float tpSlow = 0.5;${MIX_GLSL}` : ''}${flat ? `
+          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : mix || pave ? NOISE_GLSL : ''}${mix ? `float tpSlow = 0.5;${MIX_GLSL}` : ''}${flat ? `
           #ifdef USE_COLOR_ALPHA
             #define WR_WAY vColor.a
           #else
             #define WR_WAY 1.0
           #endif` : ''}
-          ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
+          ${roof ? ROOF_GLSL : ''}${pave ? PAVE_GLSL : ''}
           ${roof ? '' : courses ? SLOPE_GLSL : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           {
@@ -1307,7 +1311,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             diffuseColor.rgb *= mix(min(1.0, ${ASPHALT.high} / clamp(ownL, 0.01, ${SHEET.asphalt})), 1.0, inked); // viewer/tone.js sheetGain` : ''}
             diffuseColor.rgb *= tone;` : ''}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
-            ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
+            ${pave ? 'diffuseColor.rgb *= walkLook(vTpPos.xz, dx.xz / tpScale, dy.xz / tpScale, vPave, normalize(vTpNrm).y, tpMacro > 0.5);' : ''}
             {
               float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
               ${painted ? `
@@ -1344,7 +1348,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           { float tpS = mix( tpSpec/*caWet*/, 1.0, wxGloss ); reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
-        .replace('#include <normal_fragment_maps>', roof ? `#include <normal_fragment_maps>
+        .replace('#include <normal_fragment_maps>', (hasN ? '#define LAMP_FACE nonPerturbedNormal // where a lamp only grazes, the face counts and not its relief (lamp-glsl.js)\n' : '') + (roof ? `#include <normal_fragment_maps>
           {
             float fade = ${FADE} * tpTile; vec2 p = vRoof.xy * ROOF_TILE, dx = dFdx(p), dy = dFdy(p);
             if (vRoof.z > 0.5 && fade > 0.0) {
@@ -1367,12 +1371,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 Nw = normalize(vTpNrm);
               normal = normalize(normal + mat3(viewMatrix) * (tpRelief(Nw, p, tpW, dx, dy) - Nw) * tpNStr * fade * tpTile);
             }
-          }` : '#include <normal_fragment_maps>');
+          }` : '#include <normal_fragment_maps>'));
     };
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '') + (mix ? '_mix' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (pave ? '_pave' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '') + (mix ? '_mix' : '');
     m.needsUpdate = true;
   }
 
@@ -2119,6 +2123,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const flat = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(flat, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
       const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(flat, mapMat), new THREE.InstancedMesh(flat, mapMat, 1), tinted), mapCam, scene, { into: mapTarget });
       return Promise.all([map, compileReady(renderer, g, camera, scene, { into: drawTarget() })]);
+    },
+    /**
+     * For what joins the scene outside the tiles: it draws once its shaders are built, beside the page. A first draw that has to build them stands still,
+     * for 4 s with Direct3D for one of the ground (compile.js drawOnce). Resolves when it may draw.
+     */
+    async arrive(meshes) {
+      const cast = renderer.shadowMap.enabled ? meshes.filter(m => m.castShadow) : [];
+      const shade = m => m.customDepthMaterial ?? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: m.material.shadowSide ?? [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.material.side] }); // as three.js makes it (WebGLShadowMap)
+      await drawOnce(meshes, Promise.all([this.warm(meshes), cast.length && this.warm(cast.map(m => Object.assign(Object.create(m), { material: shade(m) })), true)])); onChange(true);
     },
     get drawTarget() { return drawTarget(); },
     invalidateShadows() { shadowDirty = true; },

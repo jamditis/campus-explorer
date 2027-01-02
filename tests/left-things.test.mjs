@@ -31,10 +31,16 @@ async function load(file) {
   return { scene, benches };
 }
 
-test('what lies under each card outdoors is there: a seat, a table, a step or a ledge of its place', async () => {
+test('what lies under each card outdoors, or behind one that hangs, is there: a seat, a table, a step, a ledge or a board of its place', async () => {
   const wrong = [];
   for (const room of open) {
-    const { id, card: { at: [x, y, z] } } = room, heights = [];
+    const { id, card: { at: [x, y, z], across, up } } = room, heights = [];
+    if (up[1] > 0.9) { // it hangs: from a hand's width before its middle to the wall
+      const out = new THREE.Vector3(...across).cross(new THREE.Vector3(...up)), mid = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(...up), 0.06).addScaledVector(out, 0.1);
+      const wall = new THREE.Raycaster(mid, out.clone().negate(), 0, 1).intersectObjects((await around(room)).map(s => s.scene), true)[0]?.distance - 0.1;
+      if (!(wall > 0 && wall < 0.03)) wrong.push(`${id}: the board is ${wall.toFixed(3)} m behind the card`);
+      continue;
+    }
     for (const { scene, benches } of await around(room)) {
       for (const [a, b, c] of benches) if (Math.hypot(a - x, c - z) < 1) heights.push(b);
       for (const [e, f] of UNDER) for (const hit of new THREE.Raycaster(new THREE.Vector3(x + e, y + 0.5, z + f), new THREE.Vector3(0, -1, 0), 0, 3).intersectObject(scene, true)) heights.push(hit.point.y);
@@ -74,6 +80,21 @@ test('each card outdoors can be seen from 4 m, also over the solid box of the be
   assert.deepEqual(wrong, []);
 });
 
-test('no card lies in sight of another', () => {
-  for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) { const d = Math.hypot(a.card.at[0] - b.card.at[0], a.card.at[2] - b.card.at[2]); assert.ok(d > 40, `${a.id} and ${b.id}: ${d.toFixed(0)} m`); }
+test('the tack of a card that hangs does not cover the line to a walker before it', async () => {
+  const wrong = [], hung = rooms.filter(r => r.card.up[1] > 0.9); assert.ok(hung.length);
+  for (const { id, file, card: { at, across, up } } of hung) {
+    const u = new THREE.Vector3(...up), front = new THREE.Vector3(...across).cross(u), mid = new THREE.Vector3(...at).addScaledVector(u, 0.06), { scene } = await square(`rooms/${file}`);
+    for (const rise of [-0.5, 0, 0.25, 0.5]) { const { from, dir, far } = sightLine(mid, mid.clone().addScaledVector(front, 1).add({ x: 0, y: rise, z: 0 }), front); if (new THREE.Raycaster(new THREE.Vector3().copy(from), new THREE.Vector3().copy(dir), 0, far).intersectObject(scene, true).length) wrong.push(`${id}: an eye ${rise} m higher`); }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('no card lies in sight of another: they are far apart, or a wall stands between them', async () => {
+  const wrong = [], eye = ({ card: { at, across, up } }) => { const u = new THREE.Vector3(...up); return new THREE.Vector3(...at).addScaledVector(u, 0.06).addScaledVector(new THREE.Vector3(...across).cross(u), 0.1); }; // a hand's width before its middle
+  for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) {
+    const d = Math.hypot(a.card.at[0] - b.card.at[0], a.card.at[2] - b.card.at[2]); if (d > 40) continue;
+    const from = eye(a), way = eye(b).sub(from), far = way.length(), wall = new THREE.Raycaster(from, way.normalize(), 0, far).intersectObjects((await around(a)).map(s => s.scene), true).find(h => !/glass/i.test(h.object.material.name));
+    if (!wall) wrong.push(`${a.id} and ${b.id}: ${d.toFixed(0)} m`);
+  }
+  assert.deepEqual(wrong, []);
 });

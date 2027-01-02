@@ -12,6 +12,7 @@ const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
 const TALL_M = 2;         // metres of free height where people pass: less is a hollow under a floor
 const UP = new THREE.Vector3(0, 1, 0), _from = new THREE.Vector3();
+const NO_MODEL = 'Your place is not in the model yet';
 const WALK_M = 8;         // metres from a fix under a roof to a walk that may pass there, under a bridge or a canopy
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -36,12 +37,15 @@ export function createFollow(app) {
   const track = createTrack();
   let course = createCourseCheck(), correction = 0; // #271: degrees taken off the compass, eased toward course.target
   const here = () => app.away ?? 'campus'; // `shown`: the place in which the view was at the visitor's own position, until it moves on there
-  let active = false, starting = false, shown = null, gen = 0, trip = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
+  let active = false, starting = false, shown = null, gen = 0, trip = 0, moveSeq = -1, watch = null, placing = false, placed = false, missing = '', accuracy = 0;
+  // `missing`: why the walker could not be put down at the last fix, until they are
   // `trip`: the offered trip that is under way, until the visitor turns Follow me on or off. A stop does not end it: each trip begins with one (bloomfield.js)
   let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0, altitude = null, altAccuracy = null;
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
+  /** What the walker does for the last fix: they stand there, are on the way, or cannot go there. */
+  function tellWalk() { label.textContent = placed ? 'Following you' : missing === NO_MODEL || missing && isOut(spot) ? missing : 'Going to where you are'; say(placed ? `±${roundDistance(accuracy)}` : ''); }
   /** What the menu and the view show: on or off. */
   function tell(on) { label.textContent = 'Finding you'; document.body.classList.toggle('following', on); app.out.show('follow', on); app.emit('follow', { on }); }
 
@@ -74,14 +78,15 @@ export function createFollow(app) {
     if (acc > WEAK_M) { label.textContent = 'Finding you'; say(`Weak GPS · ±${roundDistance(acc)}`); return; }
     accuracy = acc;
     const s = spot = track.add(p.timestamp / 1000, x, z, acc);
+    if (placed && isOut(s)) { placed = false; if (player.guide) Object.assign(player.guide, { x: player.position.x, z: player.position.z }); } // the walker stays until it is back
     if (placed) lead(); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
-    label.textContent = 'Following you'; say(`±${roundDistance(acc)}`);
-    if (!placed && !placing) place(s.x, s.z);
+    if (!placed && !placing) place();
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
     // a floor), never the next stretch of a slope
     else if (placed && player.guide) { const at = player.position, lv = levelAt(at.x, at.z, at.y); player.guide.y = lv?.by === 'altitude' ? lv.y : null; }
+    tellWalk();
   }
 
   /** The button that goes to the place where the visitor is, `at` { to, x, z }; null: none. Once there, Follow me goes on. */
@@ -119,15 +124,15 @@ export function createFollow(app) {
   const levelAt = (x, z, current = null) => pickLevel(levelsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
   /**
-   * Put the walker down for a fix at (x, z): on the ground there, or before a building with no inside to stand in. `wanted()`: false once nobody waits for it.
+   * Put the walker down for a fix at (x, z): on the ground there, or before a building with no inside to stand in. `wanted()`: false once nobody waits for it; `repeat`: as in player.teleport. What stands on the view tells the visitor (tellWalk).
    * Resolves as player.teleport, and null when it was not wanted to the end.
    */
-  async function putDown(x, z, wanted) {
+  async function putDown(x, z, wanted, repeat = false) {
     // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
     const y = standY(app.rooms.volumes, x, z); let out = null;
     // a building with no inside to stand in: before it, never on its roof (#584)
     const outside = async () => { await app.landing.bring(); out = await aimAt(x, z, y); if (wanted()) aim = out; return out.x === x && out.z === z ? null : out; };
-    let move = player.teleport(x, z, y, { outside }); moveSeq = player.moveSeq;
+    let move = player.teleport(x, z, y, { outside, quiet: true, repeat }); moveSeq = player.moveSeq;
     let ok = await move;
     if (!wanted()) return null;
     if (!ok) return ok;
@@ -136,20 +141,25 @@ export function createFollow(app) {
     // a person with a phone is on the ground or the ground floor, not on a roof
     const level = levelAt(at.x, at.z), low = !level && y === null ? levelsAt(at.x, at.z).at(-1) ?? null : null;
     const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
-    if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(at.x, at.z, to); moveSeq = player.moveSeq; ok = await move; }
+    if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(at.x, at.z, to, { quiet: true }); moveSeq = player.moveSeq; ok = await move; }
     if (!wanted()) return null;
     // outside: looking as the landing rule does, at the building or along its front (with a compass the phone's own heading turns the view)
     if (ok && wantHeading === null && (at.x !== x || at.z !== z)) { const face = out?.face ?? { x, z }; player.faceToward(face.x, face.z); }
     return ok;
   }
-  async function place(x, z) {
+  /** The town's ground at a fix has left the page (loan.js), or was never in it. */
+  const isOut = ({ x, z }) => !!app.away && !app.world.isReady(x, z) && !app.world.groundsAt(x, z).length;
+  /** Put the walker down at the last fix. */
+  async function place() {
     const my = gen;
     placing = true; shown = here(); // the camera moves to the user's position from here on
     try {
-      const ok = await putDown(x, z, () => my === gen);
+      let ok, to;
+      do { to = spot; ok = await putDown(to.x, to.z, () => my === gen, !!missing); } while (my === gen && ok && spot !== to && isOut(spot)); // a fix that came meanwhile can lie where the ground is out
       if (my !== gen) return;
+      missing = ok ? '' : ok === false ? NO_MODEL : navigator.onLine === false ? 'You are offline, and your place is not here' : 'Your place did not load'; // the next fix asks again
       if (ok) { placed = true; player.guide = { x: player.position.x, z: player.position.z, look: wantHeading === null }; lead(); } // to the last fix, with the ground and the walks there now
-      else if (ok === false) say('Not in the model yet');
+      tellWalk();
     } finally { if (my === gen) placing = false; }
   }
 
@@ -176,11 +186,11 @@ export function createFollow(app) {
         app.view.release('follow'); await app.setMode('walk'); // the visitor's own way down: its landing is theirs
         if (my === gen && app.view.owner !== null) gen++; // the tour or the film started on the way down: it keeps the view
       }
-      if (my === gen && app.state.mode === 'walk') app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
+      if (my === gen && app.state.mode === 'walk') app.view.take('follow'); // follow me drives the walker: it stops the tour or the film
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
-    active = true; placed = false; aim = spot = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
+    active = true; placed = false; missing = ''; aim = spot = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     tell(true); say(''); app.route.loadGraph(); // the walks, for the first fix (place)
     sensors?.start();
     addEventListener(orientEvent, onOrient);
@@ -205,7 +215,7 @@ export function createFollow(app) {
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
   app.on('fly', () => { if (!active && shown === here()) shown = null; });
-  // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
+  // the view owner (app.view): the tour or the film taking the view, or leaving walk mode (a move to a place
   // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
   // way), so a drag on the view leaves it running (userDriven)
   app.view.define('follow', { stop: () => { if (active || starting) stop(); }, mode: 'walk', userDriven: true });

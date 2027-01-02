@@ -1,8 +1,9 @@
-// The browser check before a merge, in 5 minutes: both towns open on a phone and on a computer, and what a visitor does first works, without an error.
+// The first browser check after a release, in 5 minutes: both towns open on a phone and on a computer, and what a visitor does first works, without an error.
 //   node tools/viewer-test/gate.mjs [--url URL]
 // The computer begins in Montclair and travels to Bloomfield, the phone the other way round, both at the same time. Each place is drawn once on each;
 // between, nothing is drawn (`drawNothing`), as a picture takes seconds in software. The other steps are in smoke.mjs.
 import assert from 'node:assert/strict';
+import { phoneBoxes } from './boxes.mjs';
 import { comes, drawNothing, open, serve, shows, taps, viewTools } from './lib.mjs';
 
 const args = process.argv.slice(2), at = args.indexOf('--url'), server = at < 0 ? await serve() : null, base = at < 0 ? server.url : args[at + 1];
@@ -35,20 +36,36 @@ async function visit(name, { from, to, lite, size, card = null }) {
       await page.waitForFunction(there, from, { polling: 500 }); await app(viewTools); await app(drawNothing); await sees(from);
     });
     await step('the menu opens, and a page of it', async () => {
-      await press('settings'); await wait('the settings do not show', shows, '#menu-settings'); await wait('no way back in the menu', taps, '#menu-back');
+      await press('way'); await wait('the directions do not show', shows, '#menu-way'); await wait('no way back in the menu', taps, '#menu-back');
     });
     await step('the search flies to a place', async () => {
       const { q, x, z } = from === 'montclair' ? { q: 'kasser', x: -216, z: 30 } : { q: 'six points', ...await app(() => { const p = window.__campus.app.places.find(p => p.name === 'Six Points'); return { x: p.x, z: p.z }; }) };
       await page.fill('#search', q); await wait(`${q} is not found`, taps, '#search-results li');
       await wait('the view does not go there', ([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15 || window.__campus.app.state.mode === 'walk'; }, [x, z]);
     });
+    const walks = async () => { await press('walk'); await wait('nobody walks', () => { const { state, player } = window.__campus.app; return state.mode === 'walk' && player.placed && !player.busy; }); };
+    const touch = async () => page.touchscreen.tap(...await app(() => { for (let y = 300; y < 600; y += 20) if (document.elementFromPoint(300, y).id === 'canvas') return [300, y]; })); // on the view, beside a name
+    const clear = place => step(`nothing that stands on the view in ${place} lies on another thing`, async () => {
+      await touch(); await wait('a touch does not bring the touch controls', shows, '.touch-jump');
+      const { faults, seen } = await phoneBoxes(page); assert.deepEqual(faults, []); assert.equal(seen.length, 10, `only ${seen} came out`);
+    });
+    if (size.touch) await step('the stick shows itself to a walker who waits, and goes at a touch', async () => {
+      await walks(); await wait('the hint of the stick does not come', shows, '.touch-hint');
+      assert.equal(await app(() => { const b = document.querySelector('.touch-hint').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2).id; }), 'canvas', 'the hint takes touches');
+      await touch(); await wait('the hint does not go', () => !document.querySelector('.touch-hint'));
+    });
     await step('a walker stands on the ground and moves', async () => {
-      await press('walk'); await wait('nobody walks', () => { const { state, player } = window.__campus.app; return state.mode === 'walk' && player.placed && !player.busy; });
+      await walks();
       const a = await app(() => { document.activeElement?.blur?.(); return window.__campus.app.player.position.toArray(); });
       await page.keyboard.down('KeyW');
       await wait('the walker does not move', ([x, z]) => { const p = window.__campus.app.player.position; return Math.hypot(p.x - x, p.z - z) > 0.5; }, [a[0], a[2]]).finally(() => page.keyboard.up('KeyW'));
       const off = await app(() => { const { world, player: { position: p } } = window.__campus.app; return p.y - world.groundAt(p.x, p.z, p.y + 1); }); assert.ok(Math.abs(off) < 0.5, `${off} m over the ground`);
     });
+    await step('the N of the small map turns the view north', async () => {
+      await app(() => { const { player } = window.__campus.app; player.yaw += 2; player.refresh(); window.__campus.app.invalidate(); }); await wait('no N to press', taps, '.hud-map-north');
+      await wait('the view does not turn', () => Math.cos(window.__campus.app.heading() * Math.PI / 180) > 0.999);
+    });
+    if (size.touch) await clear(from);
     if (card) await step('a card is found, read and put away', async () => {
       await app(async room => { // before the bench it lies on, looking at it
         const { app: a, THREE } = window.__campus, { rooms } = await (await fetch('./viewer/smallrooms.json')).json(), { card: { at: [x, y, z], up } } = rooms.find(r => r.id === room);
@@ -60,6 +77,7 @@ async function visit(name, { from, to, lite, size, card = null }) {
     await step(`the trip to ${to}`, async () => {
       await press(to); await wait('no way to skip the scenes', taps, '.ride-skip'); await page.waitForFunction(there, to, { polling: 250 }); await sees(to);
     });
+    if (size.touch) { await walks(); await clear(to); }
   } finally { await browser.close(); }
 }
 

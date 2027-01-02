@@ -258,7 +258,7 @@ function asUser() {
 // WSL has no GPU for Chrome, so shots-run.mjs runs under Windows node.exe and drives a Windows Chrome (or Edge) with
 // Direct3D 11. WSL's NAT network lets Windows reach this side's local server, not the other way round, so the
 // messages travel on node.exe's stdin and stdout. Playwright for Windows is kept in %LOCALAPPDATA%\campus-shots\pw.
-const GPU_PLAYWRIGHT = '1.65.1'; // the version CI's viewer-smoke job uses
+const GPU_PLAYWRIGHT = '1.65.1'; // the version of .github/workflows/after.yml
 const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
 /** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
@@ -348,6 +348,7 @@ try {
     try { runner = await gpuRunner(); } catch (e) {
       if (askedGpu) throw e;
       console.log(`no GPU browser, so this run renders in software: ${e.message}`); gpu = false;
+      if (SOFT_SLOTS < SLOTS) { giveBack(); await browserSlot(); } // software takes more of the machine: a place under that limit
     }
   }
   runner ??= asUser();
