@@ -29,7 +29,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `schedule.js`, `near-math.js` | Order of the tiles; which are in memory in full, and the cap |
 | `levels.js`, `level-math.js`, `square-math.js`, `land-levels.js` | Detail levels of the campus's squares, and of the ground round them |
 | `fetching.js`, `hold.js`, `ahead.js` | Downloads and retries; what waits for the first view; what both places need, during the choice |
-| `early-math.js`, `compile.js`, `first-draw.js`, `wet-ground.js` | Shaders: asked for from the head of a file, compiled, drawn once under the cover, built anew for water and snow |
+| `early-math.js`, `compile.js`, `first-draw.js`, `extras.js` | Shaders: asked for from the head of a file, compiled, drawn once under the cover, built anew for water and snow |
 | `upload.js`, `loan.js` | Sends a tile to the graphics chip in steps; points that leave a phone's page meanwhile |
 | `pictures.js`, `texshare.js`, `bitmap.js`, `fit.js`, `blocks.js`, `canvas-texture.js` | Pictures: let go after the upload, shared, decoded, size limits, compressed ground paint of phones, small ones from a canvas |
 | `aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js` | Long jobs in workers; a new job is a row in `aside-jobs.js` |
