@@ -12,9 +12,10 @@ Contents: [viewer](#viewer) (camera modes, view owner, frame loop, tile loading,
 
 Three navigation modes exclude each other: orbit, fly, walk. Walk has two views: first and third person.
 
-- **State:** `app.state.mode` and `app.state.view` (`app.js:40`). `app.setMode` (`app.js:188-215`) keeps the copies in step: `controls.enabled`, the input module's own mode (`viewer/input.js:497`, `viewer/input.js:513`), `camera.near`, the visibility of the walking character, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
+- **State:** `app.state.mode` and `app.state.view` (`app.js:40`). `app.setMode` (`app.js:188-215`) keeps the copies in step: `controls.enabled`, the input module's own mode (`setEnabled` and `setMode`, `viewer/input.js`), `camera.near`, the visibility of the walking character, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
 - **Events in:** buttons and keys 1, 2, 3 (`viewer/ui.js:299`); V switches the walk view (`app.setView`, `app.js:216-219`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:174-182`, flies and then enters walk); the welcome's Montclair and opening from the home screen (`app.walkIn`, `app.js`: glides to the spawn, then enters walk); `app.load` forces orbit (`app.js:225`); a share link (below).
 - **Event out:** `mode { mode, view }` (`app.js:203`).
+- **Mouse in fly and walk** (`viewer/input.js`): free, or held by the page (`locked`). A click on the view asks the browser for the mouse. While the mouse is free, a drag with the primary button turns the view; a press that moves more than `CLICK_PX` is a drag, and the click that ends it neither takes the mouse nor picks a card. A refusal counts for one request: Chrome refuses with a `SecurityError` for a moment after Escape. The click stays wanted while the browser counts it as the visitor's act (`navigator.userActivation.isActive`), and each move of the mouse over the view asks again until then. Another press, a key that does not steer, blur or a change of mode takes the wish back. Escape, a card, the search, the route panel and a trip free the mouse.
 
 ```mermaid
 stateDiagram-v2
