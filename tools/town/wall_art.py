@@ -4,10 +4,10 @@ usage: python tools/town/wall_art.py SOURCE OUT_DIR
 
 SOURCE is the 10th anniversary picture of the Center for Cooperative Media, which Joe gave for this
 wall on January 2, 2027. Joe's answer that day on whether the site may show it: "Yes, we
-commissioned it, show it" (recorded by the coordinator, 10:14 UTC). It is © Michael Hoeweler, not
-under this repository's license, and not here in its full size. Writes hoeweler-2022.webp, a
-smaller one for phones and the label, all without metadata. Needs Pillow and matplotlib (for its
-DejaVu fonts)."""
+commissioned it, show it" (https://github.com/jamditis/campus-explorer/pull/963). It is © Michael
+Hoeweler, not under this repository's license, and not here in its full size. Writes
+hoeweler-2022.webp, a smaller one for phones and the label, all without metadata. Needs Pillow and
+matplotlib (for its DejaVu fonts)."""
 
 import sys
 from pathlib import Path
