@@ -307,6 +307,20 @@ def platforms(f, p, floor):
         inner = [(s, middle(s) + 4.15 * way) for s in range(90, -91, -10)]
         far = -30 if way < 0 else 30
         line = shape.difference(Polygon([(-90, far), (90, far), *inner]).buffer(0))
+        if way < 0:  # the floor goes on under the west stair up to the bridge
+            under = unary_union([turned((6.7, 15.1, 1.9, 9.1)), box(-9.5, -16.0, 0.6, BACK)])
+            with f.m.inferred():
+                f.sheet(
+                    PAVED,
+                    under.buffer(0.4).difference(shape.buffer(-0.3)),
+                    lambda s, v: floor(s, v) - 0.02,
+                )
+        else:  # and the earth of the bank up to the bridge's wall
+            foot = Polygon(
+                [(side(5.3, True) - 0.5, 5.3), (26.0, 5.3), (26.0, 7.5), (22.0, 10.0), (16.0, 10.0)]
+            )
+            with f.m.inferred():
+                f.sheet(("", "station_bank", "#6f6552"), foot, lambda s, v: floor(s, v) - 0.03)
         for s0 in range(-60, 75, 7):  # a square of the map takes what lies in it
             cut = box(s0, -30, s0 + 7, 30)
             f.sheet(PAVED, shape.difference(line).intersection(cut), floor)
