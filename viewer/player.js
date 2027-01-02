@@ -258,7 +258,7 @@ export function createPlayer(app) {
   }
   /** The trees round the walker, asked for anew after a few steps: most are in no collision. `stems`: their trunks as circles that stop the body. */
   function trunks() {
-    if (Math.hypot(position.x - grove.x, position.z - grove.z) > 3 || clock - grove.t > 4) Object.assign(grove, { x: position.x, z: position.z, t: clock, list: app.treesNear?.(position.x, position.z, 9) ?? [], stems: app.trunksNear?.(position.x, position.z, 10) ?? [] });
+    if (Math.hypot(position.x - grove.x, position.z - grove.z) > 3 || clock - grove.t > 4 || grove.of !== app.treesChanges) Object.assign(grove, { of: app.treesChanges, x: position.x, z: position.z, t: clock, list: app.treesNear?.(position.x, position.z, 9) ?? [], stems: app.trunksNear?.(position.x, position.z, 10) ?? [] });
     return grove.list;
   }
   /** The share of the way from the head to the seat of the camera that is free. A post or a thin trunk with room on both sides of it is no wall. */

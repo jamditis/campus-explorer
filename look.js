@@ -37,6 +37,7 @@ import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
+import { sharpness } from './viewer/far-lists.js';
 import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
@@ -47,9 +48,10 @@ import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
 import { SURFACES, surfaceOf, weatherOf } from './viewer/surfaces.js';
 import { layWindows } from './viewer/house-windows.js';
-import { drawnAs } from './viewer/land-math.js';
+import { bigEnough, drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
+import { bring } from './viewer/fetching.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -882,7 +884,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = t => { renderer.initTexture(t); onChange(true); };
-  const fill = (t, url, rgba) => { loadInto(t, url, { pictures, rgba }).then(arrive, e => console.warn('texture did not load', e)); };
+  const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba })).then(arrive); };
   const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
@@ -920,6 +922,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     paintUniforms.pMap.value = maps; paintUniforms.pBox.value = boxes; paintUniforms.pN.value = paint.length;
   }
+  setPaint([]); // none until the campus comes: a town's asphalt has the samplers too
   const macroUniform = { value: 1 };
 
   // --- far view: tree canopy where the USFS canopy cover map (viewer/canopy.webp) puts it, on the far ground and
@@ -1393,7 +1396,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
       const { culled, casts } = drawnAs(bs.radius, o.userData); // a piece of the land goes by the whole it is cut from
-      if (culled) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, on: false });
+      const { gone = Infinity } = o.geometry.userData; // metres a pixel is wide where nobody misses it (far-lists.js)
+      if (culled || gone < Infinity) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, gone, root, vol: -1, on: false });
       else { o.visible = true; wide.push({ o, c: bs.center, r: bs.radius, root, on: false }); }
       if (!casts) o.castShadow = false; // far-field ground: receives only
     });
@@ -1403,11 +1407,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const now = performance.now(); if (!force && now - lastCull < 200) return; lastCull = now;
     const p = camera.position;
     // near or inside a building with a real interior, everything inside it stays drawn (see setInteriors)
-    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov); // a long lens shows small things large
+    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov), sharp = sharpness(camera.fov, innerHeight * fullRatio()); // a long lens shows small things large; a slow moment's softer picture drops nothing more
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || it.r * zoom > d * cullK;
+      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || bigEnough(it, d, { zoom, share: cullK, sharp });
       if (v === it.o.visible) continue; it.o.visible = v;
       if (inside) throwsNow(it); else if (it.r > 1.5) throwsLater(it.c, it.r); // a building's rooms show all at once; else what shows from here on is small yet, and tiny things do not move the shadow map
     }
@@ -1442,11 +1446,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   // --- adaptive resolution: a share of the full one while the view moves on a slow GPU (viewer/pace.js says which and when) ---
   let applied = 1;
+  // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
+  function fullRatio() { return Math.min(devicePixelRatio, COARSE && qName === 'low' ? 1.5 : q.pixelRatio); }
   function applyScale(s) {
     applied = s;
-    // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
-    const cap = COARSE && qName === 'low' ? 1.5 : q.pixelRatio;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s);
+    renderer.setPixelRatio(fullRatio() * s);
     resize();
   }
 
