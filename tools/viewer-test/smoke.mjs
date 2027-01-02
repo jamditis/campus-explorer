@@ -716,10 +716,12 @@ try {
       if (!await p.isVisible('#menu:not([hidden])')) await p.tap('#menu-call');
       await p.tap('#do-walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
+      assert.equal(await p.isVisible('#menu:not([hidden])'), false, 'the menu stayed over the walk');
       // the stick comes in by itself on the empty view, takes no touch, and goes with the first one
-      await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the hint of the stick did not come'), shows, '.touch-hint');
+      await comes(p, PHONE_S, inVain('the hint of the stick did not come'), shows, '.touch-hint');
       assert.equal(await p.evaluate(() => { const b = document.querySelector('.touch-hint').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2).id; }), 'canvas', 'the hint of the stick takes touches');
       await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the hint of the stick did not go at a touch'), () => !document.querySelector('.touch-hint'));
+      await comes(p, PHONE_S, inVain('the menu did not open on foot'), shows, '#menu:not([hidden]) #do-walk');
       await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
