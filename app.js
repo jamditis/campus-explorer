@@ -251,14 +251,16 @@ app.goToPlace = (place, opts) => {
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
 /** A place picked by its label: a walker is shown the way there, from anywhere else the view flies to it, a flight goes on there, and a second pick sets the visitor down before it. */
-let picked = null; app.on('place', ({ place }) => { if (place !== picked) picked = null; });
+let picked = null, flew = false; // flew: the glide to the place picked last began in flight
+app.on('place', ({ place }) => { if (place !== picked) { picked = null; flew = false; } });
 app.pickPlace = async place => {
   const { mode } = app.state; if (mode === 'walk') return app.walkTo(place);
   const at = mode === 'fly' ? camera.position : controls.target, near = (place.r || 20) + 20 + (mode === 'fly' ? Math.max(70, (place.r || 20) * 2.4) : 0);
   const again = picked === place && Math.hypot(at.x - place.x, at.z - place.z) < near; picked = place;
   if (again && place.kind !== 'room') return app.standBefore(place);
-  const ok = await app.goToPlace(place);
-  if (ok && mode === 'fly' && picked === place && app.state.mode === 'orbit') await app.setMode('fly');
+  const fly = flew = mode === 'fly' || flew, ok = await app.goToPlace(place);
+  if (picked !== place) return ok;
+  flew = false; if (ok && fly && app.state.mode === 'orbit') await app.setMode('fly');
   return ok;
 };
 /**
