@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import {
   layerGains, roadDistance, streetSegments, loopBounds, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
-  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, blows, engine, loudest, trainPhase, wheels, breath, passage, rainMix, waver,
+  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, blows, engine, loudest, trainPhase, wheels, breath, passage, rainMix, waver, WATERS,
 } from '../viewer/sound-math.js';
 import { parsePaths } from '../viewer/route-math.js';
 
@@ -81,7 +81,9 @@ test('the rain: soft at first, the heavy shower only when it falls hard; drops u
   assert.ok(rain.rain > 5 * rain.downpour && storm.downpour > storm.rain); assert.ok(rainMix({ level: 1, sway: 1 }).downpour > 0.3, 'a swell of the rain turns into a shower');
   assert.ok(rainMix({ level: 1, sway: -1 }).rain < 0.4 * rain.rain, 'and it nearly stops');
   assert.ok(rainMix({ level: 1, trees: true }).drops > 2 * rain.drops && rainMix({ level: 1, height: 100 }).drops === 0);
-  assert.ok(sum(rainMix({ level: 1, roof: true })) < 0.7 * sum(rain)); assert.equal(rain.pane, 0); assert.ok(rainMix({ level: 1, indoors: true }).pane > 0.1);
+  const canopy = rainMix({ level: 1, roof: true });
+  assert.ok(sum(canopy) - canopy.pane < 0.7 * sum(rain), 'farther off under a roof'); assert.equal(rain.pane, 0);
+  assert.ok(canopy.pane > 0.1 && rainMix({ level: 1, indoors: true }).pane > canopy.pane, 'it drums on a canopy, and on the window of a room');
 });
 
 test('walls dull what is outside, an open door lets some of it in, a canopy hardly changes it', () => {
@@ -129,6 +131,22 @@ test('traffic rises near a street and is quieter at night', () => {
   assert.ok(at(50) < at(5) && at(400) < at(50) && at(5) > 2 * at(1e6)); near(at(5), at(0));
   assert.ok(layerGains({ elevation: -30, height: 2, road: 5 }).traffic < 0.65 * at(5));
   assert.ok(at(Infinity) > 0.05, 'a hum everywhere'); near(at(Infinity), at(1e6), 1e-3);
+});
+
+test('running water is heard near it: the brook all year, the fountain in the warm months, both only in Bloomfield', () => {
+  const at = more => layerGains({ elevation: 30, height: 2, road: 500, day: JULY, ...more });
+  assert.equal(at({}).brook + at({}).fountain, 0);
+  assert.ok(at({ brook: 3 }).brook > 2 * at({ brook: 40 }).brook && at({ brook: 95 }).brook === 0);
+  assert.ok(at({ fountain: 5 }).fountain > 0.4 && at({ fountain: 85 }).fountain === 0 && at({ fountain: 5, day: JAN }).fountain === 0);
+  assert.equal(WATERS.campus, undefined);
+  assert.ok(roadDistance(-307, 7187, WATERS.bloomfield.brook) < 12, 'the open run by the middle of the town');
+  near(roadDistance(-133, 7148, WATERS.bloomfield.fountain), 3);
+  assert.ok(roadDistance(-400, 6792, WATERS.bloomfield.brook) > 8, 'no line across a culvert');
+});
+
+test('leaves rustle where trees stand, and hardly in the open', () => {
+  const at = trees => layerGains({ elevation: 30, height: 2, road: 500, day: JULY, trees }).leaves;
+  assert.ok(at(8) > 4 * at(0) && at(0) > 0); near(at(8), at(undefined));
 });
 
 test('street segments and distance to them', () => {

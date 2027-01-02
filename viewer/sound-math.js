@@ -6,12 +6,29 @@ import { zonedParts } from './sun.js';
 import { LEVELS, bedGain, fromAfar, together } from './sound-levels.js';
 
 /** The recordings in viewer/sound/ that run on outdoors. Which of them are heard follows the season, the sun and the place. */
-export const OUTDOORS = ['birds', 'spring', 'cicadas', 'insects', 'crickets', 'peepers', 'winter', 'leaves', 'dry', 'traffic', 'wind'];
+export const OUTDOORS = ['birds', 'spring', 'cicadas', 'insects', 'crickets', 'peepers', 'winter', 'leaves', 'dry', 'traffic', 'wind', 'brook', 'fountain'];
 /** The quiet of a building that nobody is in: the air of a large room, and a vent. */
 export const INDOORS = ['room', 'vent'];
 export const LAYERS = [...OUTDOORS, ...INDOORS];
 /** The two ponds west of Lot 45 (blender/scripted/ponds), in viewer x, z. */
 export const PONDS = [[-345, -1315], [-442, -1227]];
+/** One line [x1, z1, x2, z2, ...] per open run, as the segments that `roadDistance` takes. */
+const segments = runs => Float32Array.from(runs.flatMap(r => r.flatMap((v, i) => i % 2 || i + 3 >= r.length ? [] : [v, r[i + 1], r[i + 2], r[i + 3]])));
+/**
+ * The water that can be heard running, by place (app.away; the campus has only its still ponds: OpenStreetMap maps no
+ * fountain there). Bloomfield: Toney's Brook where it is open (tools/town/bloomfield/water.json), and the iron fountain of
+ * the square at Bloomfield Avenue (streetpark.py), a segment of no length.
+ */
+export const WATERS = {
+  bloomfield: {
+    brook: segments([
+      [-556, 6633, -538, 6671, -492, 6703, -459, 6725, -432, 6748, -406, 6783], [-395, 6802, -369, 6835, -355, 6868, -342, 6903, -342, 6927],
+      [-343, 6941, -345, 6981, -336, 7036], [-329, 7069, -327, 7115, -313, 7169, -302, 7210, -294, 7243],
+      [-315, 7253, -328, 7298, -329, 7338, -332, 7376, -332, 7399], [-326, 7422, -312, 7455, -311, 7490, -311, 7531, -300, 7569, -293, 7598],
+    ]),
+    fountain: Float32Array.of(-133, 7145, -133, 7145),
+  },
+};
 
 export function smoothstep(a, b, x) {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -63,17 +80,23 @@ const full = Object.fromEntries(Object.entries(LEVELS).map(([name, db]) => [name
  * - leaves rustle while the trees have them, dry ones in late autumn;
  * - traffic: a faint hum everywhere that rises within about 100 m of a street (the camera's height counted in),
  *   8 dB softer at night;
- * - wind: under everything, louder high up.
- * @param {{ elevation: number, height: number, road: number, day?: number, pond?: number }} at sun elevation in degrees,
- *   camera height over the ground, distance to the nearest street and to the nearer pond in metres, day of the year
+ * - wind: under everything, louder high up;
+ * - running water by its distance: a brook all year, a fountain from April to October (UNVERIFIED);
+ * - leaves are loud where trees stand round the visitor, and faint in the open.
+ * @param {{ elevation: number, height: number, road: number, day?: number, pond?: number, brook?: number,
+ *   fountain?: number, trees?: number }} at sun elevation in degrees, camera height over the ground, distances in metres to
+ *   the nearest street, the nearer pond, the brook and the fountain, day of the year, how many trees stand near
  */
-export function layerGains({ elevation, height, road, day = 172, pond = Infinity }) {
+export function layerGains({ elevation, height, road, day = 172, pond = Infinity, brook = Infinity, fountain = Infinity, trees = null }) {
   const h = Math.max(0, height || 0);
   const light = smoothstep(-6, 4, elevation), dark = 1 - smoothstep(-10, 0, elevation);
   const ground = 1 - smoothstep(40, 400, h);
   const street = Math.hypot(isFinite(road) ? road : 1e5, h);
   const chorus = 0.6 + 0.4 * (1 - smoothstep(6, 30, elevation)); // birds sing most round sunrise and sunset
   const pool = Math.min(1, 70 / Math.max(70, isFinite(pond) ? pond : 1e6)) ** 1.5;
+  const rustle = ground * (trees == null ? 1 : 0.2 + 0.8 * smoothstep(0, 5, trees));
+  // gone at `far` metres, so that its recording is loaded only near it
+  const water = (db, d, far) => d < far ? bedGain(fromAfar(db, Math.max(3, Math.hypot(d, h)))) * (1 - smoothstep(far / 2, far, Math.hypot(d, h))) : 0;
   return {
     birds: full.birds * light * ground * chorus * (0.3 * season(day, 60, 90, 285, 320) + 0.7 * season(day, 85, 115, 190, 220)),
     spring: full.spring * light * ground * season(day, 72, 90, 122, 138),
@@ -82,10 +105,12 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
     crickets: full.crickets * dark * ground * season(day, 203, 218, 265, 288),
     peepers: full.peepers * dark * ground * season(day, 70, 84, 128, 145) * (0.05 + 0.95 * pool),
     winter: full.winter * light * ground * season(day, 310, 340, 425, 445),
-    leaves: full.leaves * ground * season(day, 112, 135, 295, 322),
-    dry: full.dry * ground * season(day, 288, 305, 335, 356),
+    leaves: full.leaves * rustle * season(day, 112, 135, 295, 322),
+    dry: full.dry * rustle * season(day, 288, 305, 335, 356),
     traffic: bedGain(together(LEVELS.hum, fromAfar(LEVELS.traffic, Math.max(10, street))) - 8 * (1 - light)),
     wind: bedGain(LEVELS.wind + 16 * smoothstep(30, 500, h)),
+    brook: water(LEVELS.brook, brook, 90),
+    fountain: water(LEVELS.fountain, fountain, 80) * season(day, 95, 110, 290, 305),
   };
 }
 
@@ -110,7 +135,7 @@ export function waver(t, seed) {
 /** Of each layer: decibels up and down, seconds from one swell to the next, and which noise. UNVERIFIED. */
 const BREATH = {
   wind: [6, 9, 1], leaves: [7, 9, 1], dry: [7, 9, 1], birds: [3, 14, 2], spring: [3, 17, 3], winter: [4, 19, 4], cicadas: [6, 21, 5],
-  insects: [2.5, 16, 6], crickets: [2.5, 13, 7], peepers: [4, 24, 8], traffic: [5, 12, 9], room: [1, 15, 10], vent: [1, 23, 11],
+  insects: [2.5, 16, 6], crickets: [2.5, 13, 7], peepers: [4, 24, 8], traffic: [5, 12, 9], brook: [1.5, 11, 12], fountain: [1.5, 8, 13], room: [1, 15, 10], vent: [1, 23, 11],
 };
 /** The share of the layer `name` at `t` seconds: round 1. */
 export function breath(name, t) {
@@ -131,8 +156,8 @@ export function passage(length, before, r, q) {
 
 /**
  * The rain: soft rain on leaves, single drops near the ear, and the heavy shower that comes only when it falls hard. It
- * swells and falls with `sway` (-1 to 1). Under a roof the drops are farther off; in a room they tap on the windows
- * (`pane`), and the walls dull the rest (sound.js). How loud each is: sound-levels.js.
+ * swells and falls with `sway` (-1 to 1). Under a roof the drops are farther off and drum on it; in a room they tap on the
+ * windows (`pane` is both), and the walls dull the rest (sound.js). How loud each is: sound-levels.js.
  * @param {{ level: number, sway?: number, height?: number, trees?: boolean, roof?: boolean, indoors?: boolean }} at the weather's rainS,
  *   camera height over the ground, whether a tree stands over the visitor
  */
@@ -143,7 +168,7 @@ export function rainMix({ level, sway = 0, height = 2, trees = false, roof = fal
     rain: full.rain * 0.85 * Math.min(1.3, fall) * (1 - 0.35 * heavy) * under,
     drops: full.drops * Math.min(1, fall) * near * (trees ? 1 : 0.4) * (1 - 0.5 * heavy) * (roof ? 0.4 : 1),
     downpour: full.downpour * heavy * under,
-    pane: indoors ? full.pane * Math.min(1.3, fall) : 0,
+    pane: (indoors ? 1 : roof ? 0.85 : 0) * full.pane * Math.min(1.3, fall),
   };
 }
 
