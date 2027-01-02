@@ -8,7 +8,7 @@ import { cardShape, createHeld } from './card-held.js';
 import { createCardStack } from './card-stack.js';
 import { createCardType } from './card-type.js';
 import { createCardView } from './card-view.js';
-import { RAISED, sightLine, dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, NOTICED_AT, parseCards, readRecord, SPARK_CALM, SPARK_PX, sparkAt, sparkScale, walkedOn, withCard, wordsOf } from './cards-math.js';
+import { RAISED, sightLine, dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, NOTICED_AT, parseCards, readRecord, SPARK_CALM, SPARK_OVER, SPARK_PX, sparkAt, sparkScale, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
 import { createAsker } from './pace.js';
 import { bring, fetchJson } from './fetching.js';
@@ -27,7 +27,7 @@ export async function createCards(app) {
   const sets = parseCards(await bring(() => fetchJson('./viewer/cards.json'))), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet, front }
   let record = load(), t = 0, hum = null, near = null, way = null; // the card that the walker can pick up; how they walk since one is in the hand
-  let lit = null, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null }, _to = new THREE.Vector3(), _from = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
+  let lit = null, ran = false, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null }, _to = new THREE.Vector3(), _from = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   grab.innerHTML = '<kbd aria-hidden="true">E</kbd><span>Pick up</span>'; grab.setAttribute('aria-keyshortcuts', 'E'); document.body.append(grab);
   const pictures = new Map(); // a card's picture, once it was asked for
@@ -152,14 +152,14 @@ export async function createCards(app) {
   const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false, fog: false, color: new THREE.Color(2.2, 1.7, 1.3) })); spark.name = 'card_spark'; spark.frustumCulled = false; /* three.js takes its size for metres */ spark.visible = false; app.scene.add(spark);
   const ask = createAsker(() => app.redraw(), GLINT_FPS);
   function frame({ dt, time }) {
-    if (here.size) check(); const e = app.instead ? null : noticed, far = e?.at.distanceTo(_eye), moves = e && !calm.matches, was = spark.visible || lit?.glint.visible;
+    if (here.size) check(); const e = app.instead ? null : noticed, far = e?.at.distanceTo(_eye), moves = e && !calm.matches, was = ran;
     if (moves) t = glintClock(t, dt, app.rests({ saving: false })); // also with a low battery: it shows where a card lies
-    const k = moves ? glintAt(t) : null, close = e && far < GLINT_AT, strong = !e || close ? 0 : moves ? sparkAt(k) : SPARK_CALM;
-    if (lit && lit !== e) lit.glint.visible = false; lit = e;
+    const k = moves ? glintAt(t) : null, behind = app.state.view === 'third', close = e && far < GLINT_AT, strong = !e || (close && !behind) ? 0 : moves ? sparkAt(k) : SPARK_CALM;
+    ran = k !== null; if (lit && lit !== e) lit.glint.visible = false; lit = e;
     if (e) { e.glint.visible = close && k !== null; if (k !== null) e.glint.material.map.offset.x = 1 - 2 * k; }
     spark.visible = strong > 0;
     if (strong) {
-      spark.position.copy(app.camera.position).sub(e.at).setLength(NEARER).add(e.at); spark.position.y += RAISED;
+      spark.position.copy(app.camera.position).sub(e.at).setLength(NEARER).add(e.at); spark.position.y += behind ? SPARK_OVER : RAISED; spark.material.depthTest = !behind; // their own back stands before the card
       spark.material.opacity = strong; spark.scale.setScalar(sparkScale(SPARK_PX, innerHeight, app.camera.fov));
     }
     ask(time, moves && (k !== null || was));

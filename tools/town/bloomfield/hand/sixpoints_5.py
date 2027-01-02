@@ -134,8 +134,9 @@ def home(m, p, b, parts, known, road, detail):
 
 def hall(m, p, b, known, road, detail):
     """The temple: a white front without door or window that stands as a thick gable over the roof,
-    two black boards on it, the entrance beside its right corner, a round ventilator behind, one
-    tall grey panel high at the rear of its side. UNVERIFIED: the sizes."""
+    two black boards on it and a third on its left side between the windows and the street, the
+    entrance beside its right corner, a round ventilator behind, one tall grey panel high at the
+    rear of its side. UNVERIFIED: the sizes."""
     h = home(m, p, b, known["parts"], known, road, detail)
     grey, white = looks.paint("#8f918e"), ("stucco", "wall_stucco_eceeee", "#eceeee")
     mats = h.mats | {
@@ -149,6 +150,13 @@ def hall(m, p, b, known, road, detail):
         w.flat(12.0, 13.2, h.low + 6.8, h.low + 9.2, "trim", 0.03)
         w.flat(12.1, 13.1, h.low + 6.9, h.low + 9.1, "board", 0.045)
     x0, x1, y0, y1, _, eave, rise = known["parts"][0]
+    side = Wall(m, h.xy(x0, y0), h.xy(x1, y0), mats | {
+        "black": looks.paint("#1b1c1e"), "word": looks.paint("#f0efe9")})  # fmt: skip
+    side.slab(17.5, 18.9, h.low + 2.15, h.low + 3.4, 0.14, "black")
+    letters.write(side, "TEMPLE", 0.2, 18.2, h.low + 2.5, "word", 0.15, 0.95)
+    with m.inferred():
+        for s in (0.15, 4.9, 9.9, 15.7):  # the white rain pipes between the windows
+            side.slab(s, s + 0.1, h.low, h.low + eave - 0.3, 0.12, "trim")
     f = Face(m, h.xy(x1 - 0.3, y0 + 0.3), h.xy(x1 - 0.3, y1 - 0.3), mats)
     n, eave, deep, up = f.len, h.low + eave, 2.0, 0.65
     peak, flat = eave + up + rise * n / 2, 0.9  # a small level shoulder at each end of the gable

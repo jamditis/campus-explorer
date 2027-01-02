@@ -21,8 +21,8 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
 - **Links** (`lightFor`, `lightIn` in `viewer/permalink.js`). A link to the campus as it is now holds neither time nor
   weather, so it opens as it is then. A chosen weather is in it, and a chosen time takes the weather it was seen in with it.
   A link with a time and no weather is from before there was any: its sky is clear.
-- **The opening still** is of an afternoon, so the page's first script shows it only while the sun stands over 12 degrees;
-  the welcome card says the time and the weather, and after dark offers the campus by day.
+- **The opening still** is of an afternoon, so it is blurred, and darker while the sun is down;
+  the choice at the start says the time and the weather, and after dark offers the campus by day.
 - **`?live=0`** opens the campus in the default afternoon under a clear sky and asks nobody. Every check, still and film
   opens the viewer that way (`still` in `tools/viewer-test/lib.mjs`; a test holds every tool to it), so that none depends on
   the hour. A check of the live opening gives the page a clock and reports of its own (`open(url, { now, reports })`).

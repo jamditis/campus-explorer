@@ -101,3 +101,9 @@ test('the beds follow the date, and those of a campus that is gone are let go', 
   p.app.emit('sun'); assert.deepEqual([a.visible, b.visible, shrub.visible], [true, false, true]);
   p.app.emit('scene:start', { manifest: {}, base: 'x/' }); p.app.time.date = new Date('2027-07-10T17:00:00Z'); p.app.emit('sun'); assert.equal(b.visible, false, 'nobody holds the old campus');
 });
+
+test('no grass stands on a street that the land shader draws, also when the street map comes after the grass', () => {
+  const p = page(), look = p.app.look; let came = null, asked = 0; const on = () => { const g = p.grass(), m = new THREE.Matrix4(), v = new THREE.Vector3(); let n = 0; for (let i = 0; i < g.count; i++) { g.getMatrixAt(i, m); if (v.setFromMatrixPosition(m).x > 40) n++; } return n; };
+  look.readStreets = then => { if (!asked++) came = then; }; look.onStreet = () => false; p.run(1, () => p.camera.position.set(40, 101.6, 0)); p.run(1); assert.ok(on() > 1000);
+  look.onStreet = x => x > 40; came(); p.run(2); assert.equal(on(), 0); assert.ok(p.grass().count > 1000, 'the lawn beside it keeps its grass');
+});
