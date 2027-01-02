@@ -166,6 +166,9 @@ node land_split.mjs "$S"
 # is under half a pixel. levels.json goes into the manifest
 rm -rf "$S/land"
 node land_levels.mjs "$S"
+# and no triangle of all that ground is black: where it folds some face against their own normals. After the last step
+# that thins or cuts it
+node turn_ground.mjs "$S"
 
 # 4c. the detail levels (levels.mjs: levels/<k>_<x>_<y>.glb): all tiles of a square as one light file for each distance.
 # After the trees left the tiles and got their feet on the ground (3b), because level 3 carries their lists, and before the

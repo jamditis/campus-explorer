@@ -96,6 +96,8 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   a pixel from where these levels are taken. A level that keeps over 75 % of the triangles of the one before it is left out for that cell,
   except in the last file. The site grows by 11.1 MB. Counted in the same 60 views with every level in: 0.87 to 0.63 million triangles of land for a laptop, as many draws. The light
   profile has no levels: its own ground files are lighter than these (0.27 against 0.41 million).
+- `turn_ground.mjs`: the last step on the land's ground. A triangle that faces against its corners' normals is black from both sides, and the folds of
+  the terrain have about 195,000 of them in all files. It turns them round and packs the corners again, which makes the files 1.4 MB smaller.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets
