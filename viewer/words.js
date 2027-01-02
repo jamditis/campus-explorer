@@ -29,11 +29,16 @@ function dress(m) {
   delete m.userData.cutout; m.userData.words = true;
   m.onBeforeCompile = (sh, r) => {
     base.call(m, sh, r); Object.assign(sh.uniforms, { wordSheet: SHEET, treeTarget: TARGET });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWordUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWordUv = uv;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D wordSheet; uniform vec2 treeTarget; varying vec2 vWordUv;').replace('#include <alphatest_fragment>', `
-  float wordD = texture2D(wordSheet, vWordUv).r; vec2 wordPx = fwidth(vWordUv) * vec2(textureSize(wordSheet, 0)); // pixels of the sheet in one of the picture
-  float wordE = mix(clamp(length(vec2(dFdx(wordD), dFdy(wordD))), 0.01, 1.0), 1.0, smoothstep(${SPREAD}.0, ${2 * SPREAD}.0, max(wordPx.x, wordPx.y)));
-  diffuseColor.a = treeTarget.y > 1.5 ? clamp((wordD - 0.5) / wordE + 0.5, 0.0, 1.0) : step(0.5, wordD);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWordUv; centroid varying vec2 vWordIn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWordUv = vWordIn = uv;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D wordSheet; uniform vec2 treeTarget; varying vec2 vWordUv; centroid varying vec2 vWordIn;').replace('#include <alphatest_fragment>', `
+  vec2 wordSize = vec2(textureSize(wordSheet, 0)), wordX = dFdx(vWordUv), wordY = dFdy(vWordUv); float wordA = 0.0;
+  float wordPx = sqrt(0.5 * (dot(wordX * wordSize, wordX * wordSize) + dot(wordY * wordSize, wordY * wordSize))); // pixels of the sheet in one of the picture
+  if (wordPx < 1.5) { float d = textureLod(wordSheet, vWordUv, 0.0).r; wordA = clamp((d - 0.5) / clamp(length(vec2(dFdx(d), dFdy(d))), 0.01, 1.0) + 0.5, 0.0, 1.0); }
+  else { // small letters: how much of the pixel they cover, from nine points in it, all of them on the letter's own part of the sheet
+    float third = wordPx / 3.0, edge = third / ${2 * SPREAD}.0, level = clamp(log2(third) - 1.0, 0.0, 2.0); vec2 at = clamp(vWordUv, vWordIn - 1.0 / wordSize, vWordIn + 1.0 / wordSize);
+    for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) wordA += clamp((textureLod(wordSheet, at + (wordX * float(i) + wordY * float(j)) / 3.0, level).r - 0.5) / edge + 0.5, 0.0, 1.0) / 9.0;
+  }
+  diffuseColor.a = treeTarget.y > 1.5 ? wordA : step(0.5, wordA);
   if (diffuseColor.a < 0.02) discard;`);
   };
   m.customProgramCacheKey = () => `${key}_words`;
