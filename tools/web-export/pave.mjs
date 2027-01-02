@@ -113,6 +113,31 @@ export function topsOnly(tris, outward = false) {
   return !down.size || up < 0.99 * under || height[0] / up < height[1] / under ? tris : tris.filter((_, i) => !down.has(i));
 }
 
+const MOST = 2 ** 24; // cells of a plan: 64 MB
+/** The lists of a Map from cellKey, found by the numbers of a cell in a flat array over all of them: a Map is slow with keys past 2^31, and most places that are asked hold nothing. */
+class Plan {
+  constructor(cells) {
+    this.cells = cells; this.lists = [null]; let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    const each = tell => { for (const [k, l] of cells) { const x = Math.floor(k / 4e5); tell(x - 1e5, k - x * 4e5 - 1e5, l); } };
+    each((x, y) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    this.x0 = x0; this.y0 = y0; this.w = Math.max(0, x1 - x0 + 1); this.h = Math.max(0, y1 - y0 + 1);
+    this.cell = this.w * this.h > MOST ? null : new Int32Array(this.w * this.h);
+    if (this.cell) each((x, y, l) => this.add(x, y, l));
+  }
+  /** One more list; beside the plan the Map is asked from now on. */
+  add(x, y, l) {
+    if (!this.cell) return;
+    const i = x - this.x0, j = y - this.y0;
+    if (i < 0 || j < 0 || i >= this.w || j >= this.h) { this.cell = null; return; }
+    this.cell[i * this.h + j] = this.lists.push(l) - 1;
+  }
+  at(x, y) {
+    if (!this.cell) return this.cells.get((x + 1e5) * 4e5 + y + 1e5);
+    const i = x - this.x0, j = y - this.y0;
+    return i >= 0 && j >= 0 && i < this.w && j < this.h ? this.lists[this.cell[i * this.h + j]] : null;
+  }
+}
+
 /** Triangles found by plan position: the near-horizontal paving of every tile (flat = FLAT), or the soft ground near
  * it (flat = 0). */
 export class TopIndex {
@@ -122,7 +147,9 @@ export class TopIndex {
     this.label = [];
     this.cells = new Map();
     this.f = new Float64Array(12 * 1024); // per triangle, for at(): four edge differences, d, c's x and y, the three heights
-    this.parts = new Map(); // a full cell's list -> { n: how many it held, lists: one for each part }
+    this.parts = new Map(); // a full cell's list -> its parts (split)
+    this.from = this.to = 0;
+    this.plan = null; // the same lists by place (Plan): built when first asked
     this.full = null; // meets(): counts of the cells that hold a triangle, summed over x and y; built when asked, dropped by add()
   }
 
@@ -147,24 +174,31 @@ export class TopIndex {
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
       const k = cellKey(x * CELL, y * CELL);
       const l = this.cells.get(k);
-      if (l) l.push(i); else this.cells.set(k, [i]);
+      if (l) l.push(i); else { const made = [i]; this.cells.set(k, made); this.plan?.add(x, y, made); }
     }
     return true;
   }
 
-  /** The triangles that can lie over plan point (x, y), in the order they came. */
+  /** The triangles that can lie over plan point (x, y), in the order they came: a list, which has them from `from` up to `to`. */
   over(x, y) {
-    const l = this.cells.get(cellKey(x, y)); if (!l || l.length <= MANY) return l ?? NONE;
-    let fine = this.parts.get(l);
-    if (!fine || fine.n !== l.length) {
-      const lists = Array.from({ length: PARTS * PARTS }, () => []), x0 = Math.floor(x / CELL) * CELL, y0 = Math.floor(y / CELL) * CELL, to = (v, from) => Math.min(PARTS - 1, Math.max(0, Math.floor((v - from) / CELL * PARTS)));
-      for (const i of l) {
-        const [a, b, c] = this.t[i], [i0, i1] = [Math.min(a[0], b[0], c[0]) - SPARE, Math.max(a[0], b[0], c[0]) + SPARE].map(v => to(v, x0)), [j0, j1] = [Math.min(a[1], b[1], c[1]) - SPARE, Math.max(a[1], b[1], c[1]) + SPARE].map(v => to(v, y0));
-        for (let u = i0; u <= i1; u++) for (let v = j0; v <= j1; v++) lists[u * PARTS + v].push(i);
-      }
-      this.parts.set(l, fine = { n: l.length, lists });
-    }
-    return fine.lists[part(x) * PARTS + part(y)];
+    const l = (this.plan ??= new Plan(this.cells)).at(Math.floor(x / CELL), Math.floor(y / CELL)); this.from = 0; this.to = l ? l.length : 0;
+    if (this.to <= MANY) return l ?? NONE;
+    let fine = this.parts.get(l); if (!fine || fine[0] !== l.length) this.parts.set(l, fine = this.split(l, Math.floor(x / CELL) * CELL, Math.floor(y / CELL) * CELL));
+    const p = 1 + part(x) * PARTS + part(y); this.from = fine[p]; this.to = fine[p + 1];
+    return fine;
+  }
+  /** The parts of a full cell in one typed array, for there are a hundred thousand such cells: how many triangles it held, where each part begins, where the last one ends, then the triangles. */
+  split(l, x0, y0) {
+    const to = (v, from) => Math.min(PARTS - 1, Math.max(0, Math.floor((v - from) / CELL * PARTS))), { min, max } = Math, N = PARTS * PARTS, box = new Uint8Array(4 * l.length), count = new Uint32Array(N);
+    l.forEach((i, k) => {
+      const [a, b, c] = this.t[i], i0 = to(min(a[0], b[0], c[0]) - SPARE, x0), i1 = to(max(a[0], b[0], c[0]) + SPARE, x0), j0 = to(min(a[1], b[1], c[1]) - SPARE, y0), j1 = to(max(a[1], b[1], c[1]) + SPARE, y0);
+      box[4 * k] = i0; box[4 * k + 1] = i1; box[4 * k + 2] = j0; box[4 * k + 3] = j1;
+      for (let u = i0; u <= i1; u++) for (let v = j0; v <= j1; v++) count[u * PARTS + v]++;
+    });
+    const out = new Int32Array(N + 2 + count.reduce((a, b) => a + b, 0)), next = new Uint32Array(N); out[0] = l.length;
+    for (let p = 0, at = N + 2; p <= N; p++) { out[p + 1] = at; if (p < N) { next[p] = at; at += count[p]; } }
+    for (let k = 0; k < l.length; k++) for (let u = box[4 * k]; u <= box[4 * k + 1]; u++) for (let v = box[4 * k + 2]; v <= box[4 * k + 3]; v++) out[next[u * PARTS + v]++] = l[k];
+    return out;
   }
 
   /** The top height at plan point (x, y), or null where there is none. */
@@ -175,8 +209,9 @@ export class TopIndex {
   /** Every [height, label] at plan point (x, y), in no order. */
   all(x, y) {
     const out = [], f = this.f;
-    for (const i of this.over(x, y)) {
-      const o = 12 * i, d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6];
+    const l = this.over(x, y);
+    for (let k = this.from; k < this.to; k++) {
+      const i = l[k], o = 12 * i, d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6];
       const wa = (f[o] * px + f[o + 1] * py) / d, wb = (f[o + 2] * px + f[o + 3] * py) / d, wc = 1 - wa - wb;
       if (wa >= 0 && wb >= 0 && wc >= 0) out.push([wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9], this.label[i]]);
     }
@@ -186,10 +221,10 @@ export class TopIndex {
   /** [height, label] of the top triangle at plan point (x, y); [null, null] where there is none. */
   at(x, y) {
     const l = this.over(x, y);
-    if (!l.length) return [null, null];
+    if (this.from === this.to) return [null, null];
     let best = null, label = null;
     const f = this.f;
-    for (let k = 0; k < l.length; k++) {
+    for (let k = this.from; k < this.to; k++) {
       const i = l[k], o = 12 * i, d = f[o + 4];
       if (!d) continue;
       const px = x - f[o + 5], py = y - f[o + 6];
@@ -221,6 +256,7 @@ export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
  * under ground that goes under the paving too, it would show, so it is split as well. */
 export function overPaving(paving, soft, a, b, c, r = REACH) {
   // the points of inside(), without a generator: this runs for every soft triangle and every split of one
+  if (!paving.meets(a, b, c)) return false;
   const n = gridOf(a, b, c);
   for (let i = 0; i < n; i++) for (let j = 0; i + j <= n; j++) {
     const k = n - i - j;
@@ -272,34 +308,32 @@ export class Points {
     this.n++;
   }
 
-  /** Every point in the cells within d of plan point (x, y) (all points when that is fewer cells to look at). */
-  *around(x, y, d) {
+  /** Whether `test(point)` holds for a point in the cells within d of plan point (x, y) (of all cells when those are fewer to look at). */
+  some(x, y, d, test) {
     const x0 = Math.floor((x - d) / FEATHER), x1 = Math.floor((x + d) / FEATHER);
     const y0 = Math.floor((y - d) / FEATHER), y1 = Math.floor((y + d) / FEATHER);
+    const any = l => { for (let k = 0; k < l.length; k++) if (test(l[k])) return true; return false; };
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > this.cells.size) {
-      for (const l of this.cells.values()) yield* l;
-      return;
+      for (const l of this.cells.values()) if (any(l)) return true;
+      return false;
     }
-    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) yield* this.cells.get((i + 1e5) * 4e5 + j + 1e5) ?? [];
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) { const l = this.cells.get((i + 1e5) * 4e5 + j + 1e5); if (l && any(l)) return true; }
+    return false;
   }
 
   /** The highest a vertex at plan point (x, y) may stand: the least of z + SLOPE * plan distance over the points
    * within FEATHER; Infinity when there is none. */
   cap(x, y) {
     let best = Infinity;
-    for (const [px, py, pz] of this.around(x, y, FEATHER)) {
-      const d = Math.hypot(px - x, py - y);
-      if (d <= FEATHER) best = Math.min(best, pz + SLOPE * d);
-    }
+    this.some(x, y, FEATHER, p => { const d = Math.hypot(p[0] - x, p[1] - y); if (d <= FEATHER) best = Math.min(best, p[2] + SLOPE * d); return false; });
     return best;
   }
 
   /** Whether triangle a, b, c may come within FEATHER of a point (its centre within FEATHER plus its reach). */
   near(a, b, c) {
     const x = (a[0] + b[0] + c[0]) / 3, y = (a[1] + b[1] + c[1]) / 3;
-    const d = FEATHER + Math.max(...[a, b, c].map(p => Math.hypot(p[0] - x, p[1] - y)));
-    for (const [px, py] of this.around(x, y, d)) if (Math.hypot(px - x, py - y) <= d) return true;
-    return false;
+    const d = FEATHER + Math.max(Math.hypot(a[0] - x, a[1] - y), Math.hypot(b[0] - x, b[1] - y), Math.hypot(c[0] - x, c[1] - y));
+    return this.some(x, y, d, p => Math.abs(p[0] - x) <= d && Math.hypot(p[0] - x, p[1] - y) <= d);
   }
 }
 
