@@ -25,7 +25,6 @@ jobs:
       pull-requests: read
     outputs:
       passed: ${{ steps.passed.outputs.passed }}
-      head: ${{ steps.passed.outputs.head }}
       docs-only: ${{ steps.scope.outputs.docs-only }}
       skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
     steps:
@@ -54,7 +53,7 @@ jobs:
             echo "$check: $state"
             test "$state" = success
           done
-          { echo 'passed=true'; echo "head=$head"; } >> "$GITHUB_OUTPUT"
+          echo 'passed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         id: checkout
         if: github.event_name == 'pull_request'
@@ -199,13 +198,8 @@ jobs:
     if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    outputs:
-      name: ${{ steps.name.outputs.name }}
     steps:
       - uses: actions/checkout@v7
-      - name: Name the site by the files that it is built from
-        id: name
-        run: echo "name=site-$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -232,12 +226,11 @@ jobs:
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.name.outputs.name }}
+          name: smoke-site
           path: site.tar
           if-no-files-found: error
           compression-level: 0
-          # as long as a pull request waits for its merge (tools/ci/tested_site.sh)
-          retention-days: 3
+          retention-days: 1
 
   viewer-smoke-part:
     # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
@@ -259,7 +252,7 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.viewer-smoke-site.outputs.name }}
+          name: smoke-site
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: Playwright library (the runner's own Chrome, no browser download)
@@ -307,10 +300,8 @@ jobs:
     with:
       deploy: true
       # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
-      tested: ${{ needs.viewer-smoke-site.outputs.name }}
-      head: ${{ needs.affected.outputs.head }}
+      tested: ${{ needs.viewer-smoke-site.result == 'success' && 'smoke-site' || '' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:
-      actions: read
       contents: read

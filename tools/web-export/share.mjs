@@ -6,13 +6,18 @@ import { statSync } from 'node:fs';
 const [own, of] = (process.env.SHARE ?? '1/1').split('/').map(Number);
 if (!(own >= 1 && own <= of) || (of > 1 && !process.env.SHARE_TO)) throw new Error(`share: no such share: ${process.env.SHARE}`);
 
-/** Which of `of` shares has each file: the largest first, always to the share with the least so far. `sizes`: bytes. */
-export function dealt(sizes, of) {
-  const sums = Array(of).fill(0), out = Array(sizes.length);
-  for (const i of sizes.map((_, i) => i).sort((a, b) => sizes[b] - sizes[a] || a - b)) { const k = sums.indexOf(Math.min(...sums)); sums[k] += sizes[i]; out[i] = k; }
+const WHOLE = 8; // times the work for each byte of a file of the whole campus (context.glb): its ground lies under most of the other tiles
+/** Which of `of` shares has each file ({ name, size in bytes }): tiles that lie beside each other, by the place in their names, in one, so that it needs
+ * the ground of one part of the campus; the shares are about as large as each other. */
+export function dealt(files, of) {
+  const at = files.map(({ name }) => { const [, x, y] = /t_(-?\d+)_(-?\d+)\.glb$/.exec(name) ?? [0, 0, -1e3]; return [+y, +x]; }); // a file of the whole campus comes first
+  const order = files.map((_, i) => i).sort((a, b) => at[a][0] - at[b][0] || at[a][1] - at[b][1] || (files[a].name < files[b].name ? -1 : 1));
+  const work = files.map(({ size }, i) => size * (at[i][0] === -1e3 ? WHOLE : 1)), all = work.reduce((s, w) => s + w, 0), out = Array(files.length); let sum = 0;
+  for (const i of order) { out[i] = Math.min(of - 1, Math.floor((sum + work[i] / 2) / all * of)); sum += work[i]; }
   return out;
 }
 /** The files of `dir` that this process changes. */
-export const mine = (dir, files) => { const to = dealt(files.map(f => statSync(`${dir}/${f}`).size), of); return files.filter((_, i) => to[i] === own - 1); };
+export const mine = (dir, files) => { const to = dealt(files.map(name => ({ name, size: statSync(`${dir}/${name}`).size })), of); return files.filter((_, i) => to[i] === own - 1); };
+export const shared = of > 1;
 /** Where it writes them. */
 export const out = dir => process.env.SHARE_TO ?? dir;

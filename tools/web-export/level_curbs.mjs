@@ -24,7 +24,9 @@ import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, pla
 import { dropUnused, rewrite, standOf, toModel, turned } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
-import { mine, out as outOf } from './share.mjs';
+import { cellId, meet as holds, sumCells } from './cells.mjs';
+import { having } from './outline.mjs';
+import { mine, out as outOf, shared } from './share.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir, doorFile] = process.argv.slice(2), ROADS = doorFile === '--roads';
@@ -105,23 +107,44 @@ async function leftovers() {
 }
 
 // the curbs, and the ground, stairs and walls near them
-const curbs = [], where = new Set(), cellAt = (i, j) => (i + 5e5) * 1e6 + j + 5e5, cell = (x, y) => cellAt(Math.floor(x / 8), Math.floor(y / 8));
-for (const f of files) for (const { node, prim, what } of prims(await io.read(`${dir}/${f}`))) if (what === 'curb' || what === 'cover') {
-  const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray());
-  if (what === 'curb') curbs.push(T);
-  for (const t of T) for (const p of t) for (const dx of [-16, -8, 0, 8, 16]) for (const dy of [-16, -8, 0, 8, 16]) where.add(cell(p[0] + dx, p[1] + dy));
-}
-const byCurb = t => {
+let curbs = [], where = new Set();
+const cell = (x, y) => cellId(Math.floor(x / 8), Math.floor(y / 8)), todo = mine(dir, files), covers = [];
+/** Calls `tell` with each 8 m cell of triangle t's plan box, until it answers true: whether it did. */
+const cellsOf = (t, tell) => {
   const [x0, x1, y0, y1] = [0, 1].flatMap(k => [Math.min(t[0][k], t[1][k], t[2][k]), Math.max(t[0][k], t[1][k], t[2][k])]);
-  for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (where.has(cellAt(x, y))) return true;
+  for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (tell(cellId(x, y))) return true;
   return false;
 };
+const round = T => { for (const t of T) for (const p of t) for (const dx of [-16, -8, 0, 8, 16]) for (const dy of [-16, -8, 0, 8, 16]) where.add(cell(p[0] + dx, p[1] + dy)); };
+for (const f of having(dir, files, mat => CURB.test(mat) || COVER.test(mat))) for (const { node, prim, what } of prims(await io.read(`${dir}/${f}`))) if (what === 'curb' || what === 'cover') (what === 'curb' ? curbs : covers).push(trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()));
+curbs.forEach(round); covers.forEach(round);
+const tops = new TopIndex();
+for (const T of curbs) for (const t of T) tops.add(...t);
+// one process of several needs the curbs, and the ground at them, within AWAY cells of its own tiles: nothing here reaches as far
+const AWAY = 5;
+if (shared) {
+  const own = new Set(), region = new Set(), here = k => region.has(k), put = k => { if (where.has(k)) own.add(k); };
+  for (const f of todo) {
+    const doc = await io.read(`${dir}/${f}`);
+    for (const { node, prim } of prims(doc)) for (const t of trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray())) if (small(t)) cellsOf(t, put);
+    for (const node of doc.getRoot().listNodes()) {
+      const at = node.getMesh() && node.getExtension('EXT_mesh_gpu_instancing')?.getAttribute('TRANSLATION'), p = [0, 0, 0];
+      if (at) for (let i = 0; i < at.getCount(); i++) put(cell(...toModel(node.getWorldMatrix(), at.getElement(i, p))));
+    }
+  }
+  for (const k of own) for (let i = -AWAY; i <= AWAY; i++) for (let j = -AWAY; j <= AWAY; j++) region.add(k + cellId(i, j) - cellId(0, 0));
+  curbs = curbs.map(T => { const far = new Set(parts(T).filter(part => !part.some(t => cellsOf(t, here))).flat()); return T.filter(t => !far.has(t)); });
+  where = new Set(); curbs.forEach(round); covers.forEach(T => round(T.filter(t => cellsOf(t, here))));
+}
+covers.length = 0;
+const sums = sumCells(where), at8 = v => Math.floor(v / 8), beside8 = having(dir, files, (_, [x0, y0, x1, y1]) => holds(sums, at8(x0), at8(x1), at8(y0), at8(y1))); // the tiles with something near a curb
+const byCurb = t => cellsOf(t, k => where.has(k));
 const nearCurb = t => small(t) && byCurb(t);
 const paves = name => p => kind(name, p.getMaterial()?.getName() ?? '', p.getMaterial()?.getExtras()?.cat ?? '') === 'paving';
 // a platform, a deck or a terrace is a thing and stays: the ground under its top, where pave_ground.mjs put it, may not rise through it
 const decks = new TopIndex(0.9);
-const ground = new TopIndex(), tops = new TopIndex(), roads = [], held = new Near(2), open = new Near(2), sills = [];
-for (const f of files) for (const { node, mesh, prim, what, road, mat, name } of prims(await io.read(`${dir}/${f}`))) {
+const ground = new TopIndex(), roads = [], held = new Near(2), open = new Near(2), sills = [];
+for (const f of beside8) for (const { node, mesh, prim, what, road, mat, name } of prims(await io.read(`${dir}/${f}`))) {
   const stair = what === 'other' && STAIR.test(`${name} ${mat}`);
   if (what === 'other' && DOOR.test(mat)) for (const p of pointsOf(node.getWorldMatrix(), prim)) if (where.has(cell(p[0], p[1]))) sills.push(p);
   const deck = what === 'other' && BUILT.test(name) && mesh.listPrimitives().some(paves(name)); // with the line painted on it
@@ -133,7 +156,6 @@ for (const f of files) for (const { node, mesh, prim, what, road, mat, name } of
   if (road) roads.push([area(name), T]);
 }
 if (doorFile && existsSync(doorFile)) for (const d of JSON.parse(readFileSync(doorFile, 'utf8')).doors) held.add(...d.at);
-for (const T of curbs) for (const t of T) tops.add(...t);
 const near = (x, y, z, over = 0.4, below = 0.6) => {
   let best = null;
   for (const h of ground.all(x, y)) if (h[0] < z + over && h[0] > z - below && (!best || h[0] > best[0])) best = h;
@@ -225,7 +247,7 @@ const cutAt = (p, n) => {
 };
 for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p, len] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, half: len / 2, cut: strip ? cutAt(p, n) : 0, top: p[2] - high * (1 - kept(...p)), z: p[2] });
 // the 2 m squares with such a cap in them or beside them: far from all of them nothing is at a curb
-const capped = new Set(), two = (x, y) => cellAt(Math.floor(x / 2), Math.floor(y / 2));
+const capped = new Set(), two = (x, y) => cellId(Math.floor(x / 2), Math.floor(y / 2));
 for (const row of caps.rows.values()) for (const l of row.values()) for (const [x, y] of l) for (const dx of [-2, 0, 2]) for (const dy of [-2, 0, 2]) capped.add(two(x + dx, y + dy));
 let up = 0, metres = 0;
 for (const [p, len, n, front, back, strip] of sides) {
@@ -305,7 +327,7 @@ const lies = part => {
 };
 const things = new Things(), lifted = new Map();
 if (!ROADS) {
-  for (const f of files) for (const [i, { node, prim, what, name, mat }] of [...prims(await io.read(`${dir}/${f}`))].entries()) {
+  for (const f of beside8) for (const [i, { node, prim, what, name, mat }] of [...prims(await io.read(`${dir}/${f}`))].entries()) {
     if (what !== 'other' || FENCE.test(`${name} ${mat}`)) continue;
     const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray());
     if (!T.some(nearCurb)) continue;
@@ -449,7 +471,7 @@ function strips(doc, q, w) {
 }
 // a copy of a position accessor that holds any height: whole numbers end at the mesh's own box
 const loose = a => { const n = a.getCount(), out = new Float32Array(3 * n), p = [0, 0, 0]; for (let i = 0; i < n; i++) out.set(a.getElement(i, p), 3 * i); return a.clone().setNormalized(false).setArray(out); };
-for (const f of mine(dir, files)) {
+for (const f of todo) {
   known.clear(); seen.clear(); // what one tile asked first may not count in another
   const doc = await io.read(`${dir}/${f}`), meshes = new Map();
   let changed = !ROADS && copies(doc);

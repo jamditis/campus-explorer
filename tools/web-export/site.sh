@@ -115,12 +115,12 @@ ground_steps() {
   node pave_ground.mjs "$S" terrain | grep '^pave ground: '
   spread pave_ground.mjs "$S" soft | grep '^pave ground: '
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
-  node ground_edges.mjs "$S" | grep '^ground edges: '
+  spread ground_edges.mjs "$S" | grep '^ground edges: '
   # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
   printf '%s\0' "$S"/*.glb | xargs -0 -n 12 -P "$(nproc)" node buried.mjs  # several tiles for each start of Node, which takes as long as a small tile
   spread level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
-  node ground_normals.mjs "$S" | grep '^ground normals: '
+  spread ground_normals.mjs "$S" | grep '^ground normals: '
   # 2h. ground that stops a little short of its neighbour, a wall or a flight of steps runs on to it; what stays open is listed
   node ground_seams.mjs "$S" | grep '^ground seams: '
 }
