@@ -32,7 +32,7 @@ const MOVE_PX = 12;             // a pointer move stops it only past this many p
 
 /** What the film is made of in each other place (film-shots.js says how). Its file comes when a film starts there, by another address after a failure (fetching.js `bring`). */
 let fails = 0;
-const PLACES = { bloomfield: () => (fails ? import(`./film-bloomfield.js?${fails}`) : import('./film-bloomfield.js')).then(m => m.BLOOMFIELD, e => { fails++; throw e; }) };
+const PLACES = { bloomfield: () => (fails ? import(`${import.meta.resolve('./film-bloomfield.js')}?${fails}`) : import('./film-bloomfield.js')).then(m => m.BLOOMFIELD, e => { fails++; throw e; }) };
 
 const STORE = 'campus-film', SEEN = 200, PLAYED = 16; // how much of what played is remembered
 /** What played on this device before: { seen, played }, names only. */
@@ -67,7 +67,7 @@ export function createCinema(app) {
   app.on('glide', ({ on }) => { gliding = on; });
   /** It is ready to fly. False when its file does not come, or not within LOAD_WAIT_MS: then its shot is skipped. */
   async function brings() {
-    flew ??= (flierFails ? import(`./flier.js?${flierFails}`) : import('./flier.js')).then(m => (flier = m.createFlier(app)));
+    flew ??= (flierFails ? import(`${import.meta.resolve('./flier.js')}?${flierFails}`) : import('./flier.js')).then(m => (flier = m.createFlier(app)));
     try { return await Promise.race([flew.then(f => f.bring()).then(() => true), sleep(LOAD_WAIT_MS).then(() => false)]); } catch (e) { console.warn('film:', e); if (!flier) { flew = null; flierFails++; } return false; }
   }
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)

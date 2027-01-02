@@ -13,7 +13,7 @@ const REST_MS = 500; // an eye that climbs through the fog rests after this long
  * `names`: the weathers the bar offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get
  * how often they failed, because a browser may remember a module that did not load for as long as the page lives.
  */
-export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `./precip.js?${failed}` : './precip.js'), sound = failed => import(failed ? `./weather-sound.js?${failed}` : './weather-sound.js') } = {}) {
+export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `${import.meta.resolve('./precip.js')}?${failed}` : './precip.js'), sound = failed => import(failed ? `${import.meta.resolve('./weather-sound.js')}?${failed}` : './weather-sound.js') } = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), lite = () => app.world.profile === 'lite';
   const s = { ...STATES.clear }, g = { wet: 0, white: 0, lie: 0, air: 0 }; // the sky now; the ground now (weather-math.js stepGround)
   let name = 'clear', amount = 1, by = null, from = STATES.clear, to = STATES.clear, k = 1, seconds = 6, rate = 1;

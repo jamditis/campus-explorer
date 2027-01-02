@@ -149,15 +149,20 @@ else
   node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
   (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
 fi
+# a name with the hash for each script, style sheet and data file of the page, so that a page gets them all from one release
+node "$W/release_names.mjs" "$OUT"
 # the offline cache (sw.js): the list of the page's files, every served file outside models/ (not the licences, the social card or
 # the ending pictures of the trip film, which only a long download shows; without them a blur comes),
 # each with a hash of what is in it: a page that opens gets the files of this list, and downloads only those that changed
+# a file that has a name with its hash stands under that name alone: the plain one is for pages of earlier releases
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
 skip = re.compile(r"^(models/|viewer/ending-|(sw\.js|shell\.json)$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
+hashed = re.compile(r"\.[0-9a-f]{12}(\.\w+)$")
+named = {hashed.sub(r"\1", f) for f in files if hashed.search(f)}
+shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f) and f not in named}
 (out / "shell.json").write_text(json.dumps(shell, separators=(",", ":")))
 print(f"shell.json: {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes")
 PY

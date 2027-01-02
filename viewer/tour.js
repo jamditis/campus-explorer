@@ -70,7 +70,7 @@ export function createTour(app) {
   /** From the south-west until viewer/tour-view.js is here, then from the place's own side; `land` puts it on the real ground once the tiles there are in (app.js). */
   const guess = place => (rough && !plain(place) ? rough(app, place, SWEEP) : app.placePose(place, 'southwest'));
   let framing = null, fails = 0; // viewer/tour-view.js, by another address after a failure (fetching.js `bring`)
-  const framer = () => (framing ??= (fails ? import(`./tour-view.js?${fails}`) : import('./tour-view.js')).catch(e => { framing = null; fails++; throw e; }));
+  const framer = () => (framing ??= (fails ? import(`${import.meta.resolve('./tour-view.js')}?${fails}`) : import('./tour-view.js')).catch(e => { framing = null; fails++; throw e; }));
   /** The view of a stop of a framed tour, or null while its ground is not in: then the next call works it out. */
   async function look(place) {
     const mine = views; if (!mine || !place || plain(place)) return null;

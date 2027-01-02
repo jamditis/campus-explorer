@@ -462,7 +462,7 @@ app.walker = walkerOf((() => { try { return localStorage.getItem('campus-walker'
 app.wear = async id => {
   if (id) { app.walker = walkerOf(id); try { localStorage.setItem('campus-walker', app.walker); } catch { /* private mode */ } app.emit('walker', { id: app.walker }); }
   // a file that fails is asked for again with the next walk or choice, by the same avatar: the body that is there stays its own
-  figure ??= (figureFails ? import(`./viewer/avatar.js?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
+  figure ??= (figureFails ? import(`${import.meta.resolve('./viewer/avatar.js')}?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
   try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
 };
 // A visit that begins through the walker's own eyes gets the body after the first picture: until then the network and the graphics chip have that to do
@@ -711,7 +711,7 @@ const areas = createAreas(app, params), offAreas = app.on('scene:ready', () => {
 app.bringSmallRooms = () => areas.begin('smallRooms');
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null, townFails = 0;
-const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
+const townCode = () => (town ??= (townFails ? import(`${import.meta.resolve('./viewer/bloomfield.js')}?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
 /** Someone is about to go there: its code and the list of its files come (50 KB), no models. */
 app.expectBloomfield = () => townCode().then(t => t.know().catch(() => {}), () => { town = null; }); // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
