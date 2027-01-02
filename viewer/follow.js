@@ -1,9 +1,10 @@
 // Follow me: the phone's GPS position and compass drive the walk camera.
 // The position never leaves the device: nothing here sends it, and only the opt-in sensor log (?sensors=1) keeps it.
 import * as THREE from 'three';
-import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
+import { CAMPUS, convergenceDeg, latLonToLocal } from './geo.js';
 import { standY } from './rooms-math.js';
 import { walkNear } from './route-math.js';
+import { roundDistance } from './nav-math.js';
 import { createSensorLog } from './sensorlog.js';
 import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, otherPlace, AREAS, navd88, pickLevel } from './follow-math.js';
 
@@ -65,16 +66,16 @@ export function createFollow(app) {
     const other = where.on || acc > WEAK_M ? null : otherPlace(x, z, app.away);
     offer(other && { to: other, x, z });
     if (!where.on) {
-      say(other ? `You are ${other === 'campus' ? 'on the campus' : 'in Bloomfield'}` : `${formatDistance(where.distance)} from ${town ? 'Bloomfield' : 'the campus'}`);
+      say(other ? `You are ${other === 'campus' ? 'on the campus' : 'in Bloomfield'}` : `${roundDistance(where.distance)} from ${town ? 'Bloomfield' : 'the campus'}`);
       return;
     }
-    if (acc > WEAK_M) { say(`Weak GPS · ±${Math.round(acc)} m`); return; }
+    if (acc > WEAK_M) { say(`Weak GPS · ±${roundDistance(acc)}`); return; }
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
     aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position), placed ? player.position.y : null, aim); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
-    say(`±${Math.round(acc)} m`);
+    say(`±${roundDistance(acc)}`);
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
