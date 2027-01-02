@@ -84,9 +84,9 @@ function card({ start = true, dark = false } = {}) {
 }
 test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
   for (const way of ['walk', 'bloomfield', 'find']) {
-    const { at, window, names } = card();
+    const { at, window, names, dataset } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
-    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
+    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(dataset.chosen, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
   }
   const { at, window, names } = card(); at['welcome-close'].onclick(); assert.equal(window.campusAsked, 'close'); assert.equal(at.welcome.hidden, true); assert.equal(names.size, 2, 'from above the campus comes as the still shows it: that stays sharp');
   assert.equal(card({ start: false }).at.welcome.hidden, true);

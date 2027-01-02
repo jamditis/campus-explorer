@@ -185,7 +185,7 @@ export function createUI(app) {
   const toSearch = () => { box.focus(); box.select(); };
   /** A choice on the card: `walk`, `bloomfield`, `find` or `close`. From here the loading bar is what the visitor sees. */
   function enter(way) {
-    asked = way; decide?.(way); decide = null; lastBytesAt = performance.now(); keepWelcome(); showLoad(0);
+    asked = document.documentElement.dataset.chosen = way; decide?.(way); decide = null; lastBytesAt = performance.now(); keepWelcome(); showLoad(0);
     if (way === 'close') welcome.hidden = true; else dropStart(); // from above the still and the live view are the same picture
     $('load-text').focus({ preventScroll: true, focusVisible: false });
     if (way === 'bloomfield') toTown(); else if (way === 'walk') app.world.startIn(); // the walk begins at scene:ready

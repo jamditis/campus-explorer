@@ -144,6 +144,9 @@ html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 /* a visit by day with no shared view: the still as it is; the overlay cross-fades into the live view, which is the same picture */
 html.poster #load{transition:opacity 1s ease,visibility 0s 1s}
 html.poster #load::before{inset:0;filter:none}
+/* the picture that was chosen on the start card stands behind the bar */
+html[data-chosen=walk] #load::before{background-image:url(viewer/place-montclair.webp)}
+html[data-chosen=bloomfield] #load::before{background-image:url(viewer/place-bloomfield.webp)}
 /* the start card over the still, sharp or blurred, and a small progress line at the top. A choice on the card ends this look (viewer/ui.js) */
 html.start #load{place-items:start center}
 html.start :is(.load-mark,.load-title){display:none}

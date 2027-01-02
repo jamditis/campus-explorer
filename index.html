@@ -173,7 +173,7 @@ try {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
     for (const way of ['walk', 'bloomfield', 'find', 'close']) $(`welcome-${way}`).onclick = () => {
-      window.campusAsked = way; $('welcome').hidden = true; if (way !== 'close') page.classList.remove('poster', 'start'); $('load-text').focus();
+      window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; if (way !== 'close') page.classList.remove('poster', 'start'); $('load-text').focus();
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
