@@ -4,9 +4,9 @@
 // twice; for the campus the lists of corners are as they came. docs/viewer/far-field.md
 import * as THREE from 'three';
 import { stillGroup } from './still.js';
-import { netOf, outside } from './horizon-math.js';
+import { LAND_NAME, netOf, outside } from './horizon-math.js';
 
-const FILES = /(^|\/)(context|plain|skyline)\.glb$/, WHOLE = /^(skyline|plain)$/, LAND = /^(BD|TS)_farfield_/; // the tiles that are of the far country altogether, and the land's meshes in another, which three names after the node or, with two parts, after the mesh
+const FILES = /(^|\/)(context|plain|skyline)\.glb$/, WHOLE = /^(skyline|plain)$/; // the tiles that are of the far country altogether
 
 export function createHorizon(scene) {
   const full = new Map(), _p = new THREE.Vector3(); let group, hole = null, net = null, fill = null; // full: shape -> the corners that the file gave it, while a place is left out; net: heights of the land that the campus's leaves open round that place, fill: its mesh
@@ -14,7 +14,7 @@ export function createHorizon(scene) {
   function cut(root) {
     root.traverse(o => {
       const g = o.geometry; if (!g) return; const was = full.has(g) ? full.get(g) : g.index, all = was ?? { count: g.attributes.position.count, array: Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i) }; // lamps are points without a list
-      const at = g.attributes.position, left = hole && outside(all.array, o.isPoints ? 1 : 3, i => { _p.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); return _p; }, hole, { over: LAND.test(o.name) }), now = left && left.length < all.count ? new THREE.BufferAttribute(left, 1) : was;
+      const at = g.attributes.position, left = hole && outside(all.array, o.isPoints ? 1 : 3, i => { _p.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); return _p; }, hole, { over: LAND_NAME.test(o.name) }), now = left && left.length < all.count ? new THREE.BufferAttribute(left, 1) : was;
       if (g.index === now) return;
       g.dispose(); g.setIndex(now); if (now === was) full.delete(g); else full.set(g, was);
     });
@@ -22,7 +22,7 @@ export function createHorizon(scene) {
   /** The land that only the place needs: west of it, and where the campus stands. It wears what the far land wears, so it waits for that. */
   function lay() {
     if (fill) { fill.removeFromParent(); fill.geometry.dispose(); fill = null; }
-    let land = null; if (net) group.traverse(o => { if (o.isMesh && LAND.test(o.name)) land = o; }); if (!land) return;
+    let land = null; if (net) group.traverse(o => { if (o.isMesh && LAND_NAME.test(o.name)) land = o; }); if (!land) return;
     const { position, index } = netOf(net, hole), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeVertexNormals();
     fill = new THREE.Mesh(g, land.material); fill.name = 'far_net'; fill.userData.filler = true; group.add(fill);
   }
@@ -34,7 +34,7 @@ export function createHorizon(scene) {
     /** The part of a tile that is of the far country, apart from the rest: the tile itself, a group of its meshes, or null. Its meshes are drawn by themselves, for the pages of the parts (parts.js) go with the campus. */
     from(root) {
       if (WHOLE.test(root.name)) return root;
-      const own = []; root.traverse(o => { if (o.isMesh && LAND.test(o.name)) own.push(o); }); if (!own.length) return null;
+      const own = []; root.traverse(o => { if (o.isMesh && LAND_NAME.test(o.name)) own.push(o); }); if (!own.length) return null;
       const land = new THREE.Group(); land.name = 'far_land'; root.updateMatrixWorld(true);
       for (const o of own) { o.removeFromParent(); o.matrix.copy(o.matrixWorld); o.matrix.decompose(o.position, o.quaternion, o.scale); land.add(o); }
       return land;

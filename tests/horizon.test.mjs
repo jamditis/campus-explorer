@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE, glb, campus } from './world-rig.mjs';
-import { netOf, outside, within } from '../viewer/horizon-math.js';
+import { readFileSync } from 'node:fs';
+import { landIn, netOf, outside, within } from '../viewer/horizon-math.js';
 
 const { createHorizon } = await import('../viewer/horizon.js');
 
@@ -38,8 +39,14 @@ test('of the context only the far land is taken, and it stays where it lay', () 
   const at = land.matrixWorld.clone(), far = h.from(root); h.add(far); far.updateMatrixWorld(true);
   assert.deepEqual(land.matrixWorld.elements, at.elements); assert.equal(wire.parent, root); assert.equal(far.parent, h.group);
   assert.equal(h.from(tile('c_0_0', mesh('Lawn'))), null); assert.ok(h.in('context.glb') && h.in('lite/plain.glb') && !h.in('n_context.glb'));
-  const [near, rest] = ['', '_1'].map(k => mesh(`TS_farfield_skirt_hole_UNVERIFIED${k}`)); assert.deepEqual(h.from(tile('context', near, rest, mesh('Skirt'))).children, [near, rest], 'three names the parts of a mesh after the mesh, not the node');
   const was = h.clear(); assert.equal(was.parent, null); assert.equal(h.group.children.length, 0);
+});
+
+test('the land is found in the published file and in both forms it has, under the names that three.js gives', () => {
+  const b = readFileSync(new URL('../models/main/context.glb', import.meta.url)), names = landIn(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)))); assert.ok(names.length);
+  const land = createHorizon(new THREE.Scene()).from(tile('context', ...names.map(n => mesh(n)), mesh('Contact wire'))); assert.equal(land?.children.length, names.length);
+  const one = { nodes: [{ name: 'BD_farfield_3DEP_ortho', mesh: 0 }, { name: 'Rail', mesh: 1 }, { name: 'empty' }], meshes: [{ name: 'TS_farfield_hole', primitives: [{}] }, { name: 'Rail', primitives: [{}] }] };
+  assert.deepEqual(landIn(one), ['BD_farfield_3DEP_ortho']); one.meshes[0].primitives.push({}); assert.deepEqual(landIn(one), ['TS_farfield_hole', 'TS_farfield_hole_1']);
 });
 
 test('the land of a place goes on round its box, with round corners', () => {
