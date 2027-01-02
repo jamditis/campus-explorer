@@ -16,6 +16,10 @@ test('a key has the sign that the help shows, and a control can be reached', () 
 test('each part has its group in the page, and what a control opens is there', () => {
   for (const c of CONTROLS) for (const id of [c.part && `menu-${c.part}`, c.opens].filter(Boolean)) assert.ok(page.includes(`id="${id}"`), `${c.id}: ${id}`);
 });
+test('a control that not every place has names places of the menu', () => {
+  const all = CONTROLS.filter(c => c.part === 'place').map(c => c.id);
+  for (const c of CONTROLS.filter(c => c.places)) assert.ok(c.places.length && c.places.every(p => all.includes(p)), c.id);
+});
 test('each figure but the own eyes is a character', () => {
   for (const c of CONTROLS.filter(c => c.part === 'figure').slice(1)) assert.equal(walkerOf(c.id), c.id);
 });

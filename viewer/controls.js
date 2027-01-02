@@ -7,7 +7,7 @@
  * `key`: the key's code; `shown`: how the tip and the help write it; `help`: the help's words, where the button's do not do
  * `repeats`: holding the key goes on
  * `modes`: the modes it shows in, else all
- * `only`: the one place that has it. It shows in the other too: a press goes there first
+ * `places`: the places that have it, else all. Elsewhere it has no button, no key and no line in the help: no control but the places moves the visitor to another place
  * `state`: the event that says whether it is on, and its field
  * `opens`: the id of what it opens
  * `note`: the event with a short text to stand behind the words, and its field
@@ -28,8 +28,8 @@ export const CONTROLS = [
   { id: 'names', words: 'Names', part: 'tool', key: 'KeyL', shown: 'L', state: ['labels', 'on'], icon: '<path d="M4 5h9l7 7-8 8-8-8zM8.5 9.5h.01"/>' },
   { id: 'map', words: 'Map', part: 'tool', key: 'KeyM', shown: 'M', state: ['hud:map', 'on'], icon: '<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20"/>' },
   { id: 'trains', words: 'Trains', part: 'tool', opens: 'trains-row', note: ['trains', 'soon'], icon: '<rect x="5" y="3.5" width="14" height="13.5" rx="3"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M8 17l-2.5 3.5M16 17l2.5 3.5"/>' },
-  { id: 'tour', words: 'Tour', part: 'tool', key: 'KeyG', shown: 'G', only: 'montclair', state: ['tour', 'running'], icon: '<path d="M5 21V4m0 1h13l-2.8 4L18 13H5"/>' },
-  { id: 'film', words: 'Film', part: 'tool', key: 'KeyN', shown: 'N', help: 'Film (any key or click stops it)', only: 'montclair', state: ['cinema', 'running'], icon: '<rect x="3" y="7" width="12.5" height="10.5" rx="2"/><path d="m15.5 11 5.5-3v8.5l-5.5-3z"/>' },
+  { id: 'tour', words: 'Tour', part: 'tool', key: 'KeyG', shown: 'G', places: ['montclair'], state: ['tour', 'running'], icon: '<path d="M5 21V4m0 1h13l-2.8 4L18 13H5"/>' },
+  { id: 'film', words: 'Film', part: 'tool', key: 'KeyN', shown: 'N', help: 'Film (any key or click stops it)', places: ['montclair'], state: ['cinema', 'running'], icon: '<rect x="3" y="7" width="12.5" height="10.5" rx="2"/><path d="m15.5 11 5.5-3v8.5l-5.5-3z"/>' },
   { id: 'measure', words: 'Measure', part: 'tool', key: 'KeyR', shown: 'R', state: ['measure', 'active'], icon: '<path d="M3 15.5 15.5 3 21 8.5 8.5 21zM7 11.5l2 2M10 8.5l2.7 2.7M13 5.5l2 2"/>' },
   { id: 'link', words: 'Copy link', part: 'tool', key: 'KeyK', shown: 'K', icon: '<path d="M9.7 14.3a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.1 1.1M14.3 9.7a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.1-1.1"/>' },
   { id: 'top', words: 'Top view', part: 'setting', key: 'KeyT', shown: 'T' },

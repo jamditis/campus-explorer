@@ -38,8 +38,7 @@ export function createUI(app) {
   /** Walk as one of the figures, or see with one's own eyes. */
   function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } }
   /** The trip to a place; to where its walks begin for one who is there. */
-  const travel = id => { if (app.travelling) return; if ((app.away ?? 'montclair') !== id) goTo(id); else if (app.state.mode === 'walk') app.player.respawn(); else app.walkIn(); };
-  const goTo = async id => { await (id === 'bloomfield' ? app.toBloomfield() : app.toMontclair()); return (app.away ?? 'montclair') === id; };
+  const travel = id => { if (app.travelling) return; if ((app.away ?? 'montclair') !== id) (id === 'bloomfield' ? app.toBloomfield() : app.toMontclair()); else if (app.state.mode === 'walk') app.player.respawn(); else app.walkIn(); };
   const startStop = tool => { if (tool?.running) tool.stop(); else tool?.start(); };
   const menu = createMenu(app, {
     orbit: () => (app.state.mode === 'orbit' ? app.overview() : app.setMode('orbit')), fly: () => app.setMode('fly'), walk: () => app.setMode('walk'),
@@ -56,7 +55,7 @@ export function createUI(app) {
     help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
     find: () => { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); },
     fullscreen: () => fullscreen(), info: () => setInfo(info.hidden),
-  }, goTo);
+  });
   app.on('trains', ({ soon }) => { menu.button('trains').disabled = !soon; }); menu.button('trains').disabled = true; // until the next one is known
 
   // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no

@@ -442,8 +442,9 @@ try {
         return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, mine: [...document.querySelectorAll('.follow-btn:not(.route-open)')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent) };
       });
       assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, ['Use my location'], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
-      // what only Montclair has (controls.js `only`): a press leads there and starts it
-      await p.click('#do-tour'); await p.click('.ride-skip'); await at(null); await p.waitForSelector('#do-tour[aria-pressed=true]'); await p.click('#do-tour');
+      // what Bloomfield has not (controls.js `places`) is not in the menu there, and its keys do nothing
+      await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('g'); await p.keyboard.press('n');
+      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [false, false, true], place: 'bloomfield', goes: false, runs: false });
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
