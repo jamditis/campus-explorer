@@ -140,10 +140,10 @@ export function visibleRooms(data, cam, mode, { reach = ROOM_REACH } = {}) {
   return out;
 }
 
-/** Rooms as places for search and app.goToPlace: "CCOM 2007", or "Reading room, College library" for one with a name alone, kind `room`, with their floor height. `map`: the place they are in, null the campus. */
+/** Rooms as places for search and app.goToPlace: "CCOM 2007", or "Reading room, College library" for one with a name, as "Printing 132, Sprague Library", kind `room`, with their floor height. `map`: the place they are in, null the campus. */
 export function roomPlaces(data) {
   const short = new Map(data.volumes.map(v => [v.building, v.short || v.building]));
-  const named = (of, name) => /\d/.test(name) ? `${of} ${name}` : `${name}, ${of}`;
+  const named = (of, name) => /^[^a-z]*\d/.test(name) ? `${of} ${name}` : `${name}, ${of}`;
   return data.rooms.map(r => ({
     name: named(short.get(r.building) ?? r.building, r.name), kind: 'room', x: r.x, z: r.z, y: r.y, r: 3,
     face: r.face, floor: r.floor, building: r.building, number: r.name, map: r.map ?? null, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },

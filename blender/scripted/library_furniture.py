@@ -118,9 +118,9 @@ def carrel(f, e):
 
 
 def pod(f, e):
-    """A glass room in the room, `width` by `depth` round `at`, open at the top under grey fins: birch
-    posts and beams, a white back wall with a screen on birch, a grey side, a door of glass that
-    stands open, and a long round table with its chairs. It is entered from the near side."""
+    """A glass room in the room, `width` by `depth` round `at`, open at the top under grey fins:
+    birch posts and beams, a white back wall with a screen on birch, a grey side, a door of glass
+    that stands open, and a long round table with its chairs. It is entered from the near side."""
     w, deep, h = e.get("width", 4.4) / 2, e.get("depth", 4.2) / 2, 2.45
     t, glass = 0.012, ("pod_glass", "glass", "#9fb3bd")
     out = []

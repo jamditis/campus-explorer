@@ -13,8 +13,8 @@
    "floor": 137.9,
    "top": 137.92,
    "ceiling": 141.2,
-   "evidence": "the university's map of the library's first level (inside.montclair.edu/documents/library-main-level-map, read 2027-01-02; its walls fit the model's outside within 0.2 m) and the photographs of the library's tour (inside.montclair.edu, Library tours and maps, and montclair.edu/library, 2022 to 2026)",
-   "unverified": "the heights of the ceilings, the number and the exact places of tables, shelves, lamps and columns, and the furniture of the reading room, which no photograph shows; the doors that the map marks are shut, and what is behind them is not built",
+   "evidence": "the university's map of the library's first level (inside.montclair.edu/documents/library-main-level-map, read 2027-01-02; its walls fit the model's outside within 0.2 m) and the photographs of the library's tour (inside.montclair.edu, Library tours and maps, and montclair.edu/library, 2022 to 2026) and the library's tour in the round of the hall, the Reference Room and the Commuter Study Space (2026), for study only",
+   "unverified": "the heights of the ceilings, the number and the exact places of tables, shelves, lamps and columns, sizes read by eye, and the furniture of the reading room, which no photograph shows; the doors that the map marks are shut, and what is behind them is not built",
    "outline": [
     [-47.844, 31.73],
     [-58.631, 34.35],
