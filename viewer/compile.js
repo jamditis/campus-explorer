@@ -41,10 +41,11 @@ export function compileReady(renderer, scene, camera, target = null, {
 
 /**
  * compileReady for everything under `root` while a film plays: a dozen new shaders asked for at once hold the next picture. One kind of material after
- * the other, and after `most` new shaders (more in a long slice), or a slice of work (pace.js sliceFor), it waits for them and for `pause()`. `known`: the kinds that have their shaders; they come
- * together at the end. A kind: a material's type and name, and whether its mesh has copies. `pause` may throw to end it.
+ * the other, and after `most` new shaders (more in a long slice), or a slice of work (pace.js sliceFor), it waits for `pause()`. The browser builds shaders side by side: no more than
+ * `flight` kinds are on their way at a time, and all are ready at the end; a caller that gives `flying`, the set of those on their way, waits for it itself. `known`: the kinds that have been asked for; they come together at the end. A kind: a material's type and
+ * name, and whether its mesh has copies. `pause` may throw to end it.
  */
-export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, now = () => performance.now(), ...rest }) {
+export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, flight = 6, flying = null, now = () => performance.now(), ...rest }) {
   const fresh = new Map(), old = [];
   root.traverse(o => {
     if (!o.material) return;
@@ -56,14 +57,16 @@ export async function compileGently(renderer, root, camera, target, { into, know
     try { return compileReady(renderer, listOf(meshes), camera, target, { into, now, ...rest }); } finally { if (target) target.traverseVisible = walk; }
   };
   const walk = target?.traverseVisible, lit = () => { const list = []; target?.traverseVisible(o => { if (o.isLight) list.push(o); }); return list; };
-  let under = [], had = count(), began = now(), slice = sliceFor(0), lights = lit();
+  const under = flying ?? new Set(), ask = meshes => { const job = compile(meshes).then(() => under.delete(job)); under.add(job); };
+  let had = count(), began = now(), slice = sliceFor(0), lights = lit();
   for (const [kind, meshes] of fresh) {
-    under.push(compile(meshes)); known.add(kind);
+    ask(meshes); known.add(kind);
     if (count() - had < most + Math.floor(slice / 20) && now() - began < slice) continue;
-    await Promise.all(under); const from = now(); await pause(); under = []; had = count(); began = now(); slice = sliceFor(began - from); lights = lit();
+    while (under.size >= flight) await Promise.race(under);
+    const from = now(); await pause(); had = count(); began = now(); slice = sliceFor(began - from); lights = lit();
   }
-  if (old.length) under.push(compile(old));
-  await Promise.all(under);
+  if (old.length) ask(old);
+  if (!flying) await Promise.all(under);
 }
 /** What renderer.compile reads of an object: the meshes stay where they are. */
 const listOf = meshes => ({ traverse: f => meshes.forEach(f), traverseVisible() {} });
