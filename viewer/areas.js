@@ -11,6 +11,8 @@ const trainsLate = app => { if (!app.trains) app.trainsLost = true; }; // nothin
 export const AREAS = [
   // places that answer a walker
   { name: 'finds', code: n => (n ? import(`./finds.js?${n}`) : import('./finds.js')), start: (m, app) => m.createFinds(app) },
+  // what answers a curious visitor, one in each place; its code comes near the spot
+  { name: 'surprises', after: 'finds', code: n => (n ? import(`./surprises.js?${n}`) : import('./surprises.js')), start: (m, app) => m.createSurprises(app) },
   // the small rooms of both campuses and what lies in them; a trip asks for them sooner (app.bringSmallRooms)
   { name: 'smallRooms', code: async n => [await (n ? import(`./smallrooms.js?${n}`) : import('./smallrooms.js')), await fetchJson('./viewer/smallrooms.json')], start: ([m, list], app) => m.createSmallRooms(app, list) },
   // cards that lie about in both campuses and those that were picked up, and the warm patch on the small map near one

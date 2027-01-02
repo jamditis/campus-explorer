@@ -14,8 +14,9 @@ import { withFullRange } from './treelod-math.js';
 import { bring, fetchBytes, fetchEither, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
+import { headOf, shellOf } from './early-math.js';
 import { createUpload, STEP } from './upload.js';
-import { staysHere } from './parts.js';
+import { MOST, staysHere } from './parts.js';
 import { createHorizon } from './horizon.js';
 import { HANDRAIL, createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
@@ -235,13 +236,26 @@ export function createWorld(app, prepare, release = () => {}) {
     await upload.send(root, texturesOf(root), wanted);
   }
 
+  /** Ask for the shaders of a tile from the list at the head of its file, while the rest of it comes and the cover hides the view. The small scene that asks holds them until the tile wears them: `free()`. */
+  function askEarly(tile, my) {
+    let shell = null, over = false; const end = () => { over = true; if (shell) { app.look.forget(shell); free(shell); shell = null; } };
+    const add = headOf(async json => {
+      await app.roomsReady; const small = !over && app.covered && shellOf(json, { atRoom: app.look.atRoom, most: MOST }); if (!small) return;
+      try {
+        const root = (await loader.parseAsync(small, base)).scene; if (over || my !== token) { free(root); return; }
+        shell = root; root.name = nameOf(tile.file); strip(root); app.look.dressAhead(root); parts.plan(root); await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look.drawTarget });
+      } catch (e) { console.warn('shaders not asked for early', e); }
+    });
+    return { add, free: end };
+  }
+
   async function loadTile(tile, my) {
     tile.state = 'loading'; tile.got = 0;
-    let root;
+    let root; const early = askEarly(tile, my);
     try {
       const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
       if (had) { root = await had; come(tile.bytes); } else {
-        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come });
+        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add });
         if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
         root = await unpack(buf, tile.file, nameOf(tile.file), my);
       }
@@ -281,7 +295,7 @@ export function createWorld(app, prepare, release = () => {}) {
       trimFloor(); // the town counts as in once its last tile has settled
       app.emit('tile:error', { tile, error: e });
       retryLater(my);
-    }
+    } finally { early.free(); }
   }
 
   // The campus box (app.bounds) grows by the meshes of a centred tile (campusBox), but not by far-field ground

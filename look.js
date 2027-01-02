@@ -1142,6 +1142,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     wear(root, level); const panes = panesOf(root); layRooms(panes, roomLightsOf(panes.map(g => ({ xyz: worldOf(g.at), index: g.index, open: g.open }))));
     enlist(root, level); addLamps(root, lampsIn(root, !level));
   }
+  /** The materials of a small scene that only asks for shaders (world.js askEarly), dressed as decorate dresses those of the tile. */
+  function dressAhead(root) {
+    wear(root, 1); root.updateMatrixWorld(true);
+    root.traverse(o => { if (!o.isMesh) return; o.receiveShadow = true; if (/_skirt/i.test(o.material.name)) o.material = lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 })); }); // the skirt: scenery.js applyLandcover
+    claim(root);
+  }
+  const _from = new THREE.Vector3(), _to = new THREE.Vector3(), _room = new THREE.Box3();
+  /** Whether a box stands at a room with a light of its own, as claim asks it. */
+  const atRoom = (min, max) => { _room.set(_from.fromArray(min), _to.fromArray(max)); return volumes().some(v => v.box.intersectsBox(_room)); };
   /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
   async function decorateApart(root, turn) {
     await roundApart(root);
@@ -1232,7 +1241,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

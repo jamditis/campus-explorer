@@ -75,9 +75,10 @@ export function createArt(app, art) {
   // ---- the painted rocks: angular boulders set into the ground, each in its painted colour, or in several, over the bare stone ----
   const STONE = new THREE.Color('#77736b');
   const skin = (s, to) => { const k = 1 + rockRough(s.id, to); return rockPoint(s, to).at.map(v => v * k); };
+  const laid = new Map(); // each rock that stands, by its id: its shape, how it was turned and put there, and its mesh (rock-eyes.js)
   const up = new THREE.Vector3(0, 1, 0), LEAN = 0.4; // radians: how far a rock leans with the slope it lies on
   function rocks(list) {
-    const parts = [];
+    const parts = [], here = [];
     for (const r of list) {
       const y = ground(r.x, r.z); if (y == null) return null; // wait until every rock has its ground
       const s = rockShape(r.id, r.size), coats = (r.colours ?? [r.colour ?? '#8d8a84']).map(v => new THREE.Color(v)), c = new THREE.Color();
@@ -106,11 +107,13 @@ export function createArt(app, art) {
         const q = new THREE.Vector3(...skin(s, [Math.cos(k * Math.PI / 8), 0, Math.sin(k * Math.PI / 8)])).applyQuaternion(turn);
         low = Math.max(low, y + q.y - g(q.x, q.z));
       }
-      geo.applyQuaternion(turn); geo.translate(r.x, y - Math.min(low, 0.5 * s.h), r.z);
-      parts.push({ geo });
+      const at = new THREE.Vector3(r.x, y - Math.min(low, 0.5 * s.h), r.z);
+      geo.applyQuaternion(turn); geo.translate(at.x, at.y, at.z);
+      parts.push({ geo }); here.push({ rock: r, shape: s, turn, at });
     }
     const mesh = new THREE.Mesh(merge(parts), material);
     mesh.name = 'finds_painted_rocks_size_colour_UNVERIFIED';
+    for (const one of here) laid.set(one.rock.id, { ...one, mesh });
     return mesh;
   }
 
@@ -133,5 +136,5 @@ export function createArt(app, art) {
   }
   const off = app.on('tile', place);
   place();
-  return { get placed() { return pieces.filter(p => p.mesh).length; } };
+  return { list: art?.rocks ?? [], laid, get placed() { return pieces.filter(p => p.mesh).length; } };
 }
