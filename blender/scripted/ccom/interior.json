@@ -8125,20 +8125,6 @@
     },
     {
      "kind": "light",
-     "at": [14.674, 3.637],
-     "face": -13.66,
-     "length": 28.0,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [4.181, 13.391],
-     "face": 76.34,
-     "length": 9.0,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
      "at": [-3.404, -6.171],
      "face": 76.34,
      "length": 20.0,
@@ -8192,203 +8178,9 @@
     },
     {
      "kind": "light",
-     "at": [-7.798, -1.81],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-5.952, -2.258],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-8.317, -3.947],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-6.471, -4.396],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-9.002, -6.765],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-7.156, -7.214],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-9.522, -8.903],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-7.676, -9.352],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-10.207, -11.721],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-8.361, -12.17],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-10.726, -13.859],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-8.88, -14.308],
-     "face": 76.34,
-     "length": 0.6,
-     "width": 0.6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [3.79, -0.921],
-     "face": 76.34,
-     "length": 5,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [10.689, -2.598],
-     "face": 76.34,
-     "length": 5,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [1.192, -11.61],
-     "face": 76.34,
-     "length": 5,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [8.091, -13.287],
-     "face": 76.34,
-     "length": 5,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [12.43, -16.605],
-     "face": 76.34,
-     "length": 3,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [13.446, -12.427],
-     "face": 76.34,
-     "length": 3,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [14.414, -8.443],
-     "face": 76.34,
-     "length": 2,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [22.822, -7.296],
-     "face": -13.66,
-     "length": 6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [22.66, -13.37],
-     "face": 76.34,
-     "length": 6,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [19.029, -13.166],
-     "face": -13.66,
-     "length": 3,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [17.725, -17.686],
-     "face": 76.34,
-     "length": 3,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
      "at": [16.591, -22.35],
      "face": 76.34,
      "length": 3,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [-2.643, -18.499],
-     "face": -13.66,
-     "length": 2.4,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [1.146, -19.42],
-     "face": -13.66,
-     "length": 2.4,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [4.936, -20.341],
-     "face": -13.66,
-     "length": 2.4,
      "height": 2.98
     },
     {
@@ -8403,41 +8195,6 @@
      "at": [12.321, -22.136],
      "face": -13.66,
      "length": 2.4,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [14.061, 8.314],
-     "face": -13.66,
-     "length": 4,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [18.434, 7.252],
-     "face": -13.66,
-     "length": 2,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [21.155, 6.591],
-     "face": -13.66,
-     "length": 1.4,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [25.43, 5.551],
-     "face": -13.66,
-     "length": 2,
-     "height": 2.98
-    },
-    {
-     "kind": "light",
-     "at": [28.637, 4.772],
-     "face": -13.66,
-     "length": 2,
      "height": 2.98
     },
     {
@@ -8641,67 +8398,299 @@
      "colour": "#f4f4f1"
     },
     {
-     "kind": "light",
-     "at": [6.409, 21.289],
+     "kind": "ceiling",
+     "at": [-9.293, -13.127],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 5.0,
+     "depth": 4.7,
+     "height": 3.0,
+     "lights": [[1, 1], [5, 1], [1, 5], [5, 5]],
+     "supply": [[3, 3]],
+     "returns": [[5, 3]],
+     "sprinklers": [[3, 1.5], [3, 5]],
+     "detectors": [[1, 3]],
+     "unverified": "the light panels as in the room beside it; the kind of tiles and vents from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess"
     },
     {
-     "kind": "light",
-     "at": [9.032, 20.651],
+     "kind": "ceiling",
+     "at": [-8.106, -8.244],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 5.0,
+     "depth": 4.95,
+     "height": 3.0,
+     "lights": [[1, 1], [5, 1], [1, 5], [5, 5]],
+     "supply": [[3, 3]],
+     "returns": [[5, 3]],
+     "sprinklers": [[3, 1.5], [3, 5]],
+     "detectors": [[1, 3]],
+     "unverified": "the light panels as in the room beside it; the kind of tiles and vents from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess"
     },
     {
-     "kind": "light",
-     "at": [11.656, 20.013],
+     "kind": "ceiling",
+     "at": [-6.89, -3.24],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 5.0,
+     "depth": 4.95,
+     "height": 3.0,
+     "lights": [[1, 1], [5, 1], [1, 5], [5, 5]],
+     "supply": [[3, 3]],
+     "returns": [[5, 3]],
+     "sprinklers": [[3, 1.5], [3, 5]],
+     "detectors": [[1, 3]],
+     "unverified": "the light panels as in the room beside it; the kind of tiles and vents from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess"
     },
     {
-     "kind": "light",
-     "at": [7.306, 24.981],
-     "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "kind": "ceiling",
+     "at": [6.934, -1.701],
+     "face": -13.66,
+     "width": 8.071,
+     "depth": 14.52,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
     },
     {
-     "kind": "light",
-     "at": [9.93, 24.344],
-     "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "kind": "ceiling",
+     "at": [4.302, -12.427],
+     "face": -13.66,
+     "width": 8.321,
+     "depth": 14.47,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
     },
     {
-     "kind": "light",
-     "at": [12.553, 23.706],
+     "kind": "ceiling",
+     "at": [12.37, -16.601],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 2.881,
+     "depth": 4.019,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
     },
     {
-     "kind": "light",
-     "at": [8.204, 28.674],
+     "kind": "ceiling",
+     "at": [13.399, -12.364],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 2.879,
+     "depth": 4.301,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
     },
     {
-     "kind": "light",
-     "at": [10.827, 28.036],
+     "kind": "ceiling",
+     "at": [14.449, -8.467],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 2.68,
+     "depth": 3.37,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
     },
     {
-     "kind": "light",
-     "at": [13.451, 27.398],
+     "kind": "ceiling",
+     "at": [15.061, -5.929],
+     "face": -13.66,
+     "width": 1.55,
+     "depth": 2.67,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [22.347, -7.101],
+     "face": -13.66,
+     "width": 4.801,
+     "depth": 7.643,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [23.094, -13.404],
      "face": 76.34,
-     "length": 2.4,
-     "height": 2.98
+     "width": 3.255,
+     "depth": 6.803,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [19.133, -13.12],
+     "face": -13.66,
+     "width": 3.841,
+     "depth": 4.26,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [17.987, -17.502],
+     "face": 76.34,
+     "width": 3.822,
+     "depth": 4.821,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [-2.748, -18.484],
+     "face": -13.66,
+     "width": 2.88,
+     "depth": 3.65,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [0.998, -19.395],
+     "face": -13.66,
+     "width": 2.88,
+     "depth": 3.76,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [4.821, -20.328],
+     "face": -13.66,
+     "width": 2.871,
+     "depth": 3.83,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [14.074, 8.472],
+     "face": -13.66,
+     "width": 3.711,
+     "depth": 5.651,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [18.447, 7.429],
+     "face": 76.34,
+     "width": 3.001,
+     "depth": 3.792,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [21.128, 6.797],
+     "face": 76.34,
+     "width": 2.21,
+     "depth": 3.83,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [25.497, 5.744],
+     "face": 76.34,
+     "width": 2.901,
+     "depth": 3.845,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [28.66, 4.974],
+     "face": 76.34,
+     "width": 3.309,
+     "depth": 3.846,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [10.413, 24.936],
+     "face": 76.34,
+     "width": 11.06,
+     "depth": 14.621,
+     "height": 3.0,
+     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+    },
+    {
+     "kind": "ceiling",
+     "at": [3.546, 13.957],
+     "face": 76.34,
+     "width": 6.1,
+     "depth": 9.8,
+     "height": 3.0,
+     "bond": true,
+     "lines": [3, 7],
+     "sprinklers": [[5, 3], [5, 11]],
+     "speakers": [[5, 7.5]],
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): staggered tiles and two lines of light; the sizes by eye, the round parts are a guess"
+    },
+    {
+     "kind": "lounge_sofa",
+     "at": [0.229, 9.412],
+     "face": 76.34,
+     "arm": "left",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "shell_chair",
+     "at": [0.644, 10.906],
+     "face": 88.34,
+     "colour": "#a6a8ab",
+     "shell": "#a6a8ab",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "pedestal_table",
+     "at": [1.015, 11.588],
+     "face": 76.34,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "shell_chair",
+     "at": [1.387, 12.27],
+     "face": 242.34,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "lounge_sofa",
+     "at": [1.341, 13.773],
+     "face": 76.34,
+     "arm": "left",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "pedestal_table",
+     "at": [1.784, 14.54],
+     "width": 0.6,
+     "face": 76.34,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "lounge_sofa",
+     "at": [1.754, 15.473],
+     "face": 256.34,
+     "arm": "right",
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "display",
+     "at": [7.001, 15.382],
+     "face": 166.34,
+     "width": 1.25,
+     "height": 1.45,
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
+    },
+    {
+     "kind": "ceiling",
+     "at": [14.748, 3.517],
+     "face": -13.66,
+     "width": 5.2,
+     "depth": 29.4,
+     "height": 3.0,
+     "bond": true,
+     "lines": [2, 6],
+     "sprinklers": [[4, 3], [4, 11], [4, 19], [4, 27], [4, 35], [4, 43]],
+     "speakers": [[4, 7.5], [4, 23.5], [4, 39.5]],
+     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): staggered tiles and two lines of light; that the same ceiling goes on past the studios is a guess"
     }
    ],
    "top": 141.85,

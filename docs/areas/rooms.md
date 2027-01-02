@@ -10,6 +10,8 @@
 - **Walk inside:** see "Entering walk". Room labels show in walk mode or with the camera inside a volume (`visibleRooms`, `viewer/rooms-math.js:128`).
 - **A building with more than one volume** (a plan with `part_of`, see "Site build"): the light, the glass and the walker's floor go by volume; room labels take the camera's floor from the levels of all its volumes together, and show when the camera is inside any of them; a room is found, and routed to, under the building's name; the film goes only into its first volume (`planPlay`, `viewer/cinema-math.js`).
 
+- **Ceilings:** a room of `fitout` can have a row of the kind `ceiling` (`blender/scripted/room_fittings.py`): tiles of 2 by 4 feet with light panels, vents, sprinklers, loudspeakers and smoke detectors. A row without places gets those of `layout`, by the size of the room. `bond` staggers the tiles and `lines` are lines of light from wall to wall, as in the lounge on floor 2 of the college. Flat parts have only the face that looks down. The colour `#f6f7fb` is for light panels only.
+
 ## Small rooms
 
 `viewer/smallrooms.js` keeps one state for each room of `viewer/smallrooms.json` whose `place` is the one the visitor is in, Montclair or Bloomfield. `app.bringSmallRooms` loads it once, after the scene stands or for the first trip, and is asked again after a failure. A place outdoors with things on it, such as a bench (`open`), goes the same way; it has no door and its volume does not join the interiors.
