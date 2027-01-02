@@ -265,6 +265,14 @@ export function createParts(renderer, scene) {
     plan, put, home,
     /** What of the parts the light sees whose frustum is `f`; asked for when three.js has listed the picture and before it draws the shadow map (look.js). */
     forShadow(f) { each(f, 'shade', true); },
+    /** The pages that the chip holds, in the view or not: for their first draw ahead (first-draw.js). */
+    get pages() { const all = []; for (const k of kinds.values()) for (const p of k.pages) if (!p.stowed && p.parts.length) all.push(p.mesh); return all; },
+    /** While `draw` runs, each page shows one corner of its first part, wherever the camera looks. */
+    oneEach(draw) {
+      const own = scene.onBeforeRender, was = []; scene.onBeforeRender = () => {};
+      for (const k of kinds.values()) for (const p of k.pages) { const { view: v, mesh } = p; was.push([p, mesh.visible, v]); mesh.visible = !p.stowed && p.parts.length > 0; p.view = { from: [p.parts[0]?.cat ?? 0], count: [3], n: 1 }; }
+      try { draw(); } finally { scene.onBeforeRender = own; for (const [p, visible, v] of was) { p.mesh.visible = visible; p.view = v; } }
+    },
     /** What to compile for `root`, a tile or the scene (compile.js): its meshes that are no parts, and for a tile the pages of the kinds of those that are. */
     toCompile(root) {
       const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.stand));
