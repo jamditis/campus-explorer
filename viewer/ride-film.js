@@ -49,14 +49,14 @@ export function createRideFilm(app, { createRide, steady } = host) {
   /** The end of a trip: the doors open on the view, or what is on top fades, and the page is the visitor's again. */
   async function end() {
     if (from || held) { app.covered = false; await drawn(2); }
-    story.end();
+    story.end(); let fades = !!from || held;
     if (from && open && !calm) {
       const skipped = new Promise(r => { skip = r; }); show(skipBtn, true);
-      await Promise.race([steady(app).then(() => { if (ride && app.ownTrain) app.ownTrain.brakes = true; return ride.arrive(); }), skipped]);
+      await Promise.race([steady(app).then(() => { if (ride && app.ownTrain) app.ownTrain.brakes = true; return ride.arrive(); }).then(() => { fades = false; }), skipped]); // after the doors nothing is left on top
       skip = null; show(skipBtn, false);
     }
     app.ownTrain = null; if (from) app.tripRide = await Promise.race([ride.stats(), sleep(500)]); // a worker that stopped gives none
-    track.classList.remove('on'); still.classList.remove('on', 'drift'); if (from || held) await sleep(FADE);
+    track.classList.remove('on'); still.classList.remove('on', 'drift'); if (fades) await sleep(FADE);
     ride?.end(); ride = null; from = 0; held = open = false; story.clear(); root.hidden = true; document.body.classList.remove('riding');
   }
 
