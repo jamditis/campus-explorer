@@ -117,7 +117,7 @@ export function createUI(app) {
   });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
+    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
@@ -165,7 +165,7 @@ export function createUI(app) {
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk') app.world.startIn(); // the walk's squares ahead of the view from above
     if (asked === 'bloomfield') toTown(); // tapped before this script was in
-    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
+    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed', 'open'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
     const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
