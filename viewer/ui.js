@@ -27,9 +27,9 @@ export function createUI(app) {
   let toastTimer = 0;
   function toast(text, ms = 3200) {
     const el = $('toast'); el.textContent = text; el.hidden = !text;
-    clearTimeout(toastTimer); if (text) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+    clearTimeout(toastTimer); if (text && ms) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
   }
-  app.on('toast', ({ text }) => toast(text));
+  app.on('toast', ({ text, hold, ends }) => { if (!ends || $('toast').textContent === ends) toast(text, hold ? 0 : undefined); });
   app.on('say', ({ text }) => { $('say').textContent = ''; requestAnimationFrame(() => { $('say').textContent = text; }); });
 
   // ---- what each control of the menu does, by its id in controls.js ----

@@ -120,7 +120,8 @@ const app = {
   covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
   instead: null, // draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   isIdle: () => performance.now() - lastMove > 400,
-  toast(text) { app.emit('toast', { text }); },
+  /** `hold`: until the next one, or until toast('', { ends: text }), which leaves any other. */
+  toast(text, { hold = false, ends = null } = {}) { app.emit('toast', { text, hold, ends }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
   say(text) { app.emit('say', { text }); },
 };

@@ -90,3 +90,13 @@ test('a curb with a sloped face is one step up, and a bank of two steps still st
     assert.equal(player.position.z < -3, over, `${high} m: ${player.position.z}`); assert.ok(!over || Math.abs(player.position.y - high) < 1e-6);
   }
 });
+
+test('a move that waits long for its place says so until it ends, in both places; a short one and one that is told elsewhere say nothing', async t => {
+  for (const away of [null, 'bloomfield']) {
+    const { app, player } = await start('walk'), said = []; let come; app.away = away; app.toast = (text, how) => said.push([text, how]); app.world.bringRound = async () => true; t.mock.timers.reset(); t.mock.timers.enable({ apis: ['setTimeout'] });
+    const go = (ms, how, answer = { x: 60, z: 0 }) => { const p = player.teleport(50, 0, null, { outside: () => new Promise(r => { come = () => r(answer); }), ...how }); return (async () => { for (let i = 0; i < 20; i++) await null; await new Promise(r => setImmediate(r)); t.mock.timers.tick(ms); come(); return p; })(); };
+    assert.equal(await go(900), true); assert.deepEqual(said, [], 'short'); assert.equal(await go(5000, { quiet: true }), true); assert.deepEqual(said, [], 'told elsewhere');
+    app.covered = true; await go(5000); assert.deepEqual(said, [], 'behind the loading cover'); app.covered = false;
+    assert.equal(await go(5000), true); assert.deepEqual(said, [['Going there', { hold: true }], ['', { ends: 'Going there' }]], String(away));
+  }
+});
