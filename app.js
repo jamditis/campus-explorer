@@ -265,6 +265,17 @@ app.standBefore = async place => {
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
+/** To a building that the search on the start card found: there by the view from above (`glide`: as a flight), then on foot before it. Where the visitor will stand is looked for while the building is still in view. */
+app.arriveAt = async (place, { glide = true } = {}) => {
+  if (!await app.goToPlace(place, glide ? {} : { duration: 0 })) return;
+  const from = app.modeAsk; await landing.bring(); const to = await landing.arrival(place.x, place.z), { x, z } = to ?? place, w = app.world;
+  // what the visitor will stand on comes first too: the walk shows plain sky until it is there. A square that fails settles (isLoaded)
+  while (!w.isLoaded(x, z) && app.state.mode === 'orbit') { w.prioritize(x, z); await new Promise(r => { const offs = ['tile', 'tile:error', 'mode'].map(n => app.on(n, () => { offs.forEach(off => off()); r(); })); }); }
+  await w.warm(x, z, 45);
+  if (app.state.mode !== 'orbit' || from !== app.modeAsk || app.gliding) return; // the visitor has gone on
+  await app.setMode('walk', { at: { x, y: null, z } });
+  const p = app.player.position; if (to?.face && app.state.mode === 'walk' && app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.player.faceToward(to.face.x, to.face.z);
+};
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */

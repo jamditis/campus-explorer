@@ -208,9 +208,9 @@ export function createUI(app) {
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     const at = goal; goal = null;
-    if (!waiting) { (at ? app.goToPlace(at).then(ok => ok && app.setMode('walk')) : app.walkIn()).finally(app.hold.open); return; }
+    if (!waiting) { (at ? app.arriveAt(at) : app.walkIn()).finally(app.hold.open); return; }
     // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
-    app.world.startIn().then(() => (at ? app.standBefore(at) : app.walkIn({ glide: false }))).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
+    app.world.startIn().then(() => (at ? app.arriveAt(at, { glide: false }) : app.walkIn({ glide: false }))).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
   }
   const toSearch = () => { box.focus(); if (choosing()) findHere(); else box.select(); };
   /** A choice on the card: `walk` or `bloomfield`, and there the building `found`. */
