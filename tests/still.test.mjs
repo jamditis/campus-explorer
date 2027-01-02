@@ -87,14 +87,14 @@ function movers() {
 const PLACES = {
   campus: (app, root) => { const g = stillGroup('campus'); app.scene.add(g); root.updateMatrixWorld(true); g.add(root); freeze(root); app.emit('tile', { tile: { root } }); return { add() {} }; },
   async Bloomfield(app, root) {
-    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none } });
+    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none, missed: none } });
     const spawn = { x: 100, y: 0, z: 0, lookAt: { x: 100, y: 1, z: -1 } }; await away.dress(root);
     await away.enter({ id: 'bloomfield', bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn, places: [] }, [root]); app.doors.free('hall', true); return away;
   },
 };
 async function stage(name) {
   const on = {}, none = () => {}, root = movers(); globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
-  const app = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), bounds: new THREE.Box3(), state: { mode: 'walk' }, time: { date: new Date('2026-12-24T17:00:00Z') }, setMode: async () => {}, invalidate: none,
+  const app = { names: { places: [], rooms: [] }, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), bounds: new THREE.Box3(), state: { mode: 'walk' }, time: { date: new Date('2026-12-24T17:00:00Z') }, setMode: async () => {}, invalidate: none,
     on(n, f) { (on[n] ??= []).push(f); }, emit(n, e) { for (const f of on[n] ?? []) f(e); }, look: { decorate: none, decorateApart: none, roundApart: none, visit: none, forget: none, invalidateShadows: none },
     world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none, refit: o => o.updateMatrixWorld(true) },
     player: { placed: true, position: new THREE.Vector3(104, 0, 0), faceToward: none, refresh: none } };
