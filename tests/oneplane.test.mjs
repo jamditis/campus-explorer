@@ -47,3 +47,16 @@ test('the ground stays whole when a slab lies in its plane: the slab goes back, 
   for (const z of slab) assert.ok(z <= 0.9921, `${z}`);
   for (const z of plate) assert.ok(z >= 1.0079, `${z}`);
 });
+
+test('a narrow face at a small angle to the one behind it is put apart, before the packed grid makes the two one plane', () => {
+  // two upright strips that cross at 1.4 degrees, as the ends of two walls do at a corner
+  const strip = (x0, y0, x1, y1) => [x0, y0, 0, x1, y1, 0, x1, y1, 1, x0, y0, 0, x1, y1, 1, x0, y0, 1];
+  const t = 1.4 * Math.PI / 180, faces = [strip(1, 1, 1.2, 1), strip(1, 0.9995, 1 + 0.2 * Math.cos(t), 0.9995 + 0.2 * Math.sin(t))];
+  const docs = faces.map((f, k) => {
+    let pos = Float32Array.from([0, 1, 2, 5].flatMap(i => [f[i * 3], f[i * 3 + 2], -f[i * 3 + 1]])); const ix = Uint32Array.from([0, 1, 2, 0, 2, 3]);
+    const prim = { getAttribute: a => a === 'POSITION' ? { getArray: () => pos, setArray: v => { pos = v; } } : null, getIndices: () => ({ getArray: () => ix }), getMaterial: () => ({ getName: () => `wall_${k}` }) };
+    const node = { getMesh: () => ({ listPrimitives: () => [prim] }), getExtension: () => null, getWorldMatrix: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] };
+    return { getRoot: () => ({ listNodes: () => [node] }) };
+  });
+  assert.ok(settle(docs).moved > 0);
+});

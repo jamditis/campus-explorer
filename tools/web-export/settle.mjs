@@ -8,6 +8,8 @@ export const APART = 0.008, ROOF = 0.03, WIDE = 0.5; // metres; APART: the 4 mm 
 // stays where it is, and what lies under it goes back.
 const NET = /^(walk_|sidewalk|city_lawn|drive_|herringbone|lot_|kerb|SW_asphalt_painted)/;
 const SAME = 0.001, MOST = 0.12; // metres under which two faces have no order of their own; the farthest that a face comes forward
+// how alike two faces look to count here, about 1.8 degrees: wider than oneplane.mjs asks, because the packed grid turns a narrow face by up to a degree
+const TILT = 0.9995;
 
 const find = (up, i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
 
@@ -51,7 +53,7 @@ export function settle(docs) {
     if (!roof && Math.abs(off) >= APART) return;
     const key = a < b ? a * n + b : b * n + a, want = roof ? ROOF : APART, was = rules.get(key);
     if (!was || was.want < want) rules.set(key, { a: Math.min(a, b), b: Math.max(a, b), want, off: a < b ? off : -off });
-  }, { whole: true });
+  }, { whole: true, flat: TILT });
   // One order for all faces of a pile, so that no two of them push each other on in turn: by their planes, and in one plane the larger face first
   const links = new Map(), place = new Map(), depth = new Map(), link = (i, j, off) => (links.get(i) ?? links.set(i, []).get(i)).push([j, off]);
   for (const { a, b, off } of rules.values()) { link(a, b, off); link(b, a, -off); }
