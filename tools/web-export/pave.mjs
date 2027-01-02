@@ -13,11 +13,12 @@ const PAVING = new Set(['asphalt', 'concrete', 'pavers', 'brick', 'stone']);
 const NOT_PAVING =
   /curb|kerb|step|stair|tread|seat|sill|coping|parapet|footing|wall|roof|(^|[^a-z])rail|ties|letter|window|facade|bowl|block|storey|pier|floor|terrain|dtm|skirt|seam_mesh|ground_patch|^MID_/i;
 // soft ground: these categories, or no category on a mesh named as ground with a ground material; rail ballast stands
-// over its ties on purpose
+// over its ties on purpose. The far ground west and north (tools/farview/build_west.py) meets no paving: its triangles are up to a kilometre long,
+// and the steps that lay the ground out in cells of a few metres ran out of memory on them
 const SOFT = new Set(['grass', 'mulch', 'gravel', 'turf']);
 const SOFT_NAME = /terrain|ground|lawn|skirt|farfield|fill|patch|verge|dtm|soil/i;
 const SOFT_MAT = /grass|lawn|skirt|ground|soil|mulch|terrain|ortho/i;
-const NOT_SOFT = /ballast/i;
+const NOT_SOFT = /ballast|farfield_west/i;
 // the aerial photo laid over terrain: its image's name can mention a road, so the exporter calls it asphalt; it is ground
 // (look.js corrects the look the same way)
 export const AERIAL = /(ground|skirt)_ortho/i;
