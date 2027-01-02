@@ -145,13 +145,13 @@ export function createTrees(app, onChange = () => {}) {
   function cardsIn() {
     return coming ??= picturesIn().then(a => {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
-      const look = dressed && winter ? winter : cards; wear(look); if (app.covered) ahead(look, a.maps); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
+      dressed = !!winter && (bare > 0 || fallen()); wear(dressed ? winter : cards); if (app.covered) ahead(a.maps); app.look.arrive([imp]).then(() => { stands = true; }); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
       if (farPending) addFar(farPending); update(true); onChange(true); return cards;
     }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); cardFails++; if (!again) { again = true; due(e, cardFails).then(() => { again = false; cardsIn().catch(() => {}); }); } throw e; });
   }
-  /** While the first view is still covered its largest pictures and slowest shaders, those of the trees, go to the graphics chip: the first draw would stand still for them. */
-  function ahead(look, maps) { warm(look); for (const t of Object.values(maps)) app.renderer.initTexture(t); }
-  let failedCards = false, cardFails = 0, again = false; // again: the next try has its time, for when no tile comes any more
+  /** While the first view is still covered its largest pictures, those of the trees, go to the graphics chip: the first draw would stand still for them. */
+  function ahead(maps) { for (const t of Object.values(maps)) app.renderer.initTexture(t); }
+  let failedCards = false, stands = false, cardFails = 0, again = false; // stands: the shaders of the cards are built too; again: the next try has its time, for when no tile comes any more
   const ensureCards = () => { failedCards = false; cardsIn().catch(() => {}); };
   /** All cards in one look: the summer's, or the one that can lose its leaves. */
   function wear({ mat, depth }) {
@@ -450,7 +450,7 @@ export function createTrees(app, onChange = () => {}) {
     /** The trees stand as they will: they wear the day that was asked for last, no second try for it is to come, and none near the eye still grows or goes over between card and meshes. Pictures and measurements wait for it. */
     get settled() { return season === wanted && !waits && !grown?.stats.waiting; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
-    get cardsSettled() { return !!cards || failedCards; },
+    get cardsSettled() { return stands || failedCards; },
     /** Trees that stand, cards (one for each, also where its meshes draw all of it), shrub batches thinned, and what has grown (growntrees.js). */
     get stats() { const all = standing(); return { trees: all.length, picks: pick, impostors: imp.count, down: all.reduce((a, t) => a + t.down, 0) / (all.length || 1), shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats, grown: grown?.stats ?? null }; },
   };

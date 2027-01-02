@@ -19,7 +19,7 @@ const crownsIn = scene => scene.children.filter(o => o.visible && /^grown_crown_
 /** A page with `n` red maples in a ring of `r` metres round the eye. */
 async function page(n = 72, r = 40, low = null) {
   clock = null; let fill = null; const later = [], camera = new THREE.PerspectiveCamera(68, 1.6, 0.1, 5000), scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } };
-  const look = { setWoods() {}, woods: [], warm: () => Promise.resolve(), barkWood: m => m, swayUniforms: { k: { value: 1 }, t: { value: 0 } }, setCasters: f => { fill = f; }, throwsLater: (c, rad) => later.push([c, rad]) };
+  const look = { setWoods() {}, woods: [], warm: () => Promise.resolve(), arrive: async () => {}, barkWood: m => m, swayUniforms: { k: { value: 1 }, t: { value: 0 } }, setCasters: f => { fill = f; }, throwsLater: (c, rad) => later.push([c, rad]) };
   const app = { scene, camera, renderer, look }, trees = createTrees(app), root = new THREE.Group();
   root.userData.treeList = treeRows(Array.from({ length: n }, (_, i) => { const x = r * Math.sin(i * 2 * Math.PI / n), z = r * Math.cos(i * 2 * Math.PI / n); return treeRecord('RedMaple', standIn([x, 6, z, 3, 4, 3, x, 0, z, 5])); }));
   if (low) { root.add(low); root.updateMatrixWorld(true); }

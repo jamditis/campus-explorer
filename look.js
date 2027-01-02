@@ -30,7 +30,7 @@ import { signalLight } from './viewer/signals.js';
 import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
-import { compileReady, shadeOf } from './viewer/compile.js';
+import { compileReady, drawOnce, shadeOf } from './viewer/compile.js';
 import { aside } from './viewer/aside.js';
 import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
@@ -2121,6 +2121,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const flat = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(flat, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
       const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(flat, mapMat), new THREE.InstancedMesh(flat, mapMat, 1), tinted), mapCam, scene, { into: mapTarget });
       return Promise.all([map, compileReady(renderer, g, camera, scene, { into: drawTarget() })]);
+    },
+    /**
+     * For what joins the scene outside the tiles: it draws once its shaders are built, beside the page. A first draw that has to build them stands still,
+     * for 4 s with Direct3D for one of the ground (compile.js drawOnce). Resolves when it may draw.
+     */
+    async arrive(meshes) {
+      const cast = renderer.shadowMap.enabled ? meshes.filter(m => m.castShadow) : [];
+      const shade = m => m.customDepthMaterial ?? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: m.material.shadowSide ?? [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.material.side] }); // as three.js makes it (WebGLShadowMap)
+      await drawOnce(meshes, Promise.all([this.warm(meshes), cast.length && this.warm(cast.map(m => Object.assign(Object.create(m), { material: shade(m) })), true)])); onChange(true);
     },
     get drawTarget() { return drawTarget(); },
     invalidateShadows() { shadowDirty = true; },
