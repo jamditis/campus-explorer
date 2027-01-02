@@ -4,12 +4,12 @@
 // twice; for the campus the lists of corners are as they came. docs/viewer/far-field.md
 import * as THREE from 'three';
 import { stillGroup } from './still.js';
-import { LAND_NAME, netOf, outside } from './horizon-math.js';
+import { LAND_NAME, netOf, outside, SKIRT } from './horizon-math.js';
 
 const FILES = /(^|\/)(context|plain|skyline)\.glb$/, WHOLE = /^(skyline|plain)$/; // the tiles that are of the far country altogether
 
 export function createHorizon(scene) {
-  const full = new Map(), _p = new THREE.Vector3(); let group, hole = null, net = null, fill = null; // full: shape -> the corners that the file gave it, while a place is left out; net: heights of the land that the campus's leaves open round that place, fill: its mesh
+  const full = new Map(), _p = new THREE.Vector3(); let group, hole = null, net = null, fill = null; // full: shape -> the corners that the file gave it, while a place is left out; net: heights of the land that the campus's far land leaves open (netOf), fill: its mesh
   /** Take `hole` out of all under `root`, or put back what was out. The land goes on under the edge of the place's own ground, which lies 1 to 8 m higher there, so that no gap opens between them. */
   function cut(root) {
     root.traverse(o => {
@@ -19,14 +19,14 @@ export function createHorizon(scene) {
       g.dispose(); g.setIndex(now); if (now === was) full.delete(g); else full.set(g, was);
     });
   }
-  /** The land that only the place needs: west of it, and where the campus stands. It wears what the far land wears, so it waits for that. */
+  /** The land west and north of the far land, and for a place also where the campus stands. It wears what the far land wears, so it waits for that. */
   function lay() {
     if (fill) { fill.removeFromParent(); fill.geometry.dispose(); fill = null; }
     let land = null; if (net) group.traverse(o => { if (o.isMesh && LAND_NAME.test(o.name)) land = o; }); if (!land) return;
-    const { position, index } = netOf(net, hole), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeVertexNormals();
+    const { position, index } = netOf(net, hole ?? SKIRT), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeVertexNormals();
     fill = new THREE.Mesh(g, land.material); fill.name = 'far_net'; fill.userData.filler = true; group.add(fill);
   }
-  const open = () => { group = stillGroup('horizon'); scene.add(group); hole = net = fill = null; full.clear(); }; open();
+  const open = () => { group = stillGroup('horizon'); scene.add(group); hole = fill = null; full.clear(); }; open();
   return {
     get group() { return group; },
     /** Whether the tile `file` holds some of it. */
@@ -39,11 +39,15 @@ export function createHorizon(scene) {
       for (const o of own) { o.removeFromParent(); o.matrix.copy(o.matrixWorld); o.matrix.decompose(o.position, o.quaternion, o.scale); land.add(o); }
       return land;
     },
-    add(root) { group.add(root); if (hole) { cut(root); lay(); } },
+    add(root) { group.add(root); if (hole) cut(root); lay(); },
+    /** Whether the net is wanted: the far land is in, and the net is not. */
+    get open() { let land = false; if (!net) group.traverse(o => { if (LAND_NAME.test(o.name)) land = true; }); return land; },
+    /** Close with `heights` (netOf) what the far land leaves open. They stay for the whole visit. */
+    close(heights) { net = heights; lay(); },
     /** A tile goes, and `root`, its part of this (from), with it: a light version whose full one is in, or one let go of. */
     remove(root) { group.remove(root); root.traverse(o => { if (o.geometry) full.delete(o.geometry); }); lay(); },
-    /** Leave the land of a place, `box` (horizon-math.js within), out of it, or nothing (null), and close with `heights` (netOf) what is open round that place. */
-    leaveOut(box, heights = null) { hole = box; net = heights; lay(); for (const root of group.children) if (root !== fill) cut(root); },
+    /** Leave the land of a place, `box` (horizon-math.js within), out of it, or nothing (null). */
+    leaveOut(box) { hole = box; lay(); for (const root of group.children) if (root !== fill) cut(root); },
     /** Empty it: what was in it. */
     clear() { const old = group; scene.remove(old); open(); return old; },
   };
