@@ -28,6 +28,7 @@ SHARED = {
     "wall": "wall_{}",
     "trim": "trim_{}",
     "roof": "roof_{}",
+    "house": "house_{}",
     "painted": "SW_{}_painted_{}",
     "letter": "letter_{}",  # words on signs
 }

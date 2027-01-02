@@ -71,6 +71,11 @@ export const SURFACES = Object.fromEntries(Object.keys(ROWS).map(kind => {
   return [kind, { ...whole(kind), kind }];
 }));
 
+/** Whether a material of the category `base` is a roof that holds its snow, for nobody treads or salts there; only from metal it slides. */
+export const snowyRoof = (name, base) => /roof|membrane/i.test(name ?? '') && base !== 'metal' && !/metal/i.test(name);
+/** The `weather` of a material from the row of its kind. */
+export const weatherOf = (name, { base, weather: [dark, shine, pools, holds] }) => [dark, shine, pools, snowyRoof(name, base) ? Math.max(holds, 1) : holds];
+
 /** The names that say more than their category: [category, name, kind], the first that fits counts. */
 const NAMES = [
   ['pavers', /herringbone/i, 'herringbone'], ['pavers', /flagstone/i, 'flagstone'], ['pavers', /octagon/i, 'octagon'], ['brick', /square_block/i, 'square_block'],
