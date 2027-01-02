@@ -1,0 +1,89 @@
+name: viewer-smoke
+# The slow tests: builds the site and runs the browser parts on it. main runs them on what was merged (ci.yml), a pull request
+# on its join with main when it can merge next (next.yml).
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to test
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    # one job builds the site that the browser parts test and, on main, the `pages` job publishes: a build is 3 to 25 minutes, by the runner and the cache
+    name: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/web-export/package-lock.json
+      - name: Node tools of the export
+        run: npm ci --prefix tools/web-export
+      - name: No tree grows through a building
+        run: node tools/web-export/tree_walls.mjs
+      - name: Check Bloomfield for trees in houses, props in each other and blank street signs
+        run: node tools/web-export/town_clash.mjs --limit 10
+      - name: Check Bloomfield for faces that lie in one plane and flicker
+        run: node tools/web-export/oneplane.mjs --limit 60
+      - name: The cut under the scripted areas, the detail levels, new paint, the ground's light and the sheets for phones, on small tiles
+        # needs the export's node tools, which the unit test job does not install
+        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
+      - uses: ./.github/actions/site
+      - name: A phone loads every tile it stands on, and none from far away
+        run: node tools/ci/phone_tiles.mjs
+      - name: Curbs, walks, covers and roads agree in height
+        # 10 seconds; a new plan or another order of the ground steps can bring back curbs that stand over the walk like walls
+        run: node tools/web-export/curb_check.mjs _site/models/main --limits
+      - name: Pack the site for the browser parts
+        run: tar -cf site.tar _site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: smoke-site
+          path: site.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  part:
+    # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
+    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Eight parts at the
+    # same time, each with its own page: software rendering makes the steps slow one after the other
+    name: part ${{ matrix.part }}
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: smoke-site
+      - name: Unpack the site
+        run: tar -xf site.tar && rm site.tar
+      - name: Playwright library (the runner's own Chrome, no browser download)
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Smoke test
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          /opt/google/chrome/chrome --version
+          node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}
