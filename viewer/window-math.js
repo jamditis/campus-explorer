@@ -4,7 +4,7 @@ import { parts } from './lamp-math.js';
 const ROOM = [5.5, 4.4]; // metres: the widest and the highest a room's window is
 const HALL = [2.4, 3.2, 9]; // metres: wider and higher than the first two and no larger than the last, a window by itself is a hall's or a stair's, which stays lit
 const SHOP = [1.8, 1.8, 5, 1.6, 12]; // metres: a shop's glass is at least so wide and high and so many square metres, and begins no more than this over the lowest glass within so many metres (UNVERIFIED: by its shape alone)
-/** What a room is, by its glass: look.js (glassInterior) hangs blinds and curtains, lays goods and lights the room by it. The room's second number has it in its upper two bits. */
+/** What a room is, by its glass: glass-look.js (glassInterior) hangs blinds and curtains, lays goods and lights the room by it. The room's second number has it in its upper two bits. */
 export const KIND = { home: 0, shop: 1, office: 2, hall: 3 };
 const HALL_LOOK = 53; // all windows of a hall: bright and nearly white
 const NAVE = [90, 20]; // a wide window under a round arch is a church's or a school's hall: its dice (lit till about midnight) and its look, one dim warm light for all of them

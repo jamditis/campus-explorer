@@ -1,5 +1,5 @@
 // A chart of the trees that the viewer draws, seen from above: how closely their crowns stand over each spot, where their leaves lie in
-// autumn and winter, and how far all trees of the land there are drawn, so that the ground needs no painted crowns (look.js canopy).
+// autumn and winter, and how far all trees of the land there are drawn, so that the ground needs no painted crowns (ground-look.js canopy).
 // Pure, no imports. trees.js gives the trees, of the campus or of the place that is shown.
 
 /** Numbers along a side of the chart: of a computer, and of the light profile. */

@@ -1,6 +1,6 @@
 // The small rooms of Montclair and Bloomfield: a room behind a door, or a place outdoors with things on it. Each is a small model of its own (models/rooms/, tools/town/rooms.py),
 // which comes when a walker is near its door and goes when they have left. Its door stays shut until the room stands
-// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors).
+// (doors.js free). While it stands, its volume has the light of an interior (glass-look.js setInteriors).
 // A place outdoors with things on it, such as a bench (`open`), is one of them without a door and without that light. What is marked
 // to move in a room (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
 import * as THREE from 'three';

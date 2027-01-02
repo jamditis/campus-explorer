@@ -200,7 +200,7 @@ test('every kind has a real material name that the viewer puts into that kind, a
 
 test('the colours that look.js gives lawns, water and panes are the ones repeated for the levels', () => {
   const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
-  assert.ok(look.includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
+  assert.ok(readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8').includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
   assert.ok(near(lookOf({ name: 'SW_water_base', cat: 'water' }).drawn, WATER));
   const [, pane, share] = /m\.color\.lerp\(new THREE\.Color\('(#\w+)'\), ([\d.]+)\)/.exec(look), color = [0.2, 0.3, 0.4];
   const glass = new THREE.Color(...color).lerp(new THREE.Color(pane), +share);

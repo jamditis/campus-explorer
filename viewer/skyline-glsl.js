@@ -86,7 +86,7 @@ if ( vSkLife.x > ${f((CODE.row - 1) / 255)} && vSkLife.x < ${f((CODE.mast - 1) /
   // the last crown at each end is round (rowTop)
   float along = vSkThin.z - seed * ${f(ROWS.long)}, q = vSkFace.a > 0.5 ? 1.0 : clamp( min( along, skPiece( vSkFace, vSkLife ) - along ) / ${f(ROWS.round)}, 0.0, 1.0 );
   s *= clamp( ( sqrt( q * ( 2.0 - q ) ) - vSkThin.y ) / max( abs( skRowX.x ) + abs( skRowY.x ), 0.02 ) + 0.5, 0.0, 1.0 );
-  // the far ground's own crowns (look.js canopy): greens that differ from tree to tree and a little from row to row, in the season of the day
+  // the far ground's own crowns (ground-look.js canopy): greens that differ from tree to tree and a little from row to row, in the season of the day
   vec2 other = sin( vec2( 0.37, 0.29 ) * along + seed * vec2( 90.0, 57.0 ) ) * ( 1.0 - smoothstep( 4.0, 12.0, abs( skRowX.y ) + abs( skRowY.y ) ) );
   vec3 green = mix( ${vec(CROWN_GREEN[0])}, ${vec(CROWN_GREEN[1])}, clamp( 0.3 + 0.4 * fract( seed * 5.0 ) + 0.3 * other.x, 0.0, 1.0 ) );
   green = mix( green, ${vec(CROWN_GREEN[2])}, 0.75 * smoothstep( 0.6, 1.0, 0.55 * fract( seed * 23.0 ) + 0.25 + 0.25 * other.y ) );

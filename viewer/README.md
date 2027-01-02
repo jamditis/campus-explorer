@@ -9,7 +9,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/areas.js` | The parts that come after the campus (finds, small rooms, cards, trains, ride): one row each, and each starts by itself (tested) |
 | `viewer/events.js` | The events of the page (`app.on`, `app.emit`); a listener that fails stops no other one (pure, tested) |
 | `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
-| `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
+| `look.js` | Sky, sun, shadows, lamps, culling, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, brings the files of the detail levels; collision (BVH on demand), ray casts |
 | `viewer/levels.js`, `square-math.js`, `level-math.js` | The detail levels of the campus's squares: each cell of 80 m draws the coarsest version within half a pixel of the full tiles; which files come first, and which stay under the cap |
 | `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees; what a square of Bloomfield needs counted: the light behind its windows, its lamps, its trees, its round shrubs, from the plain numbers of `points-math.js`); heights on the detail levels without a collision tree |
@@ -86,6 +86,8 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |
 | `viewer/noise-math.js` | Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers: one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines |
+| `viewer/glass-look.js` | The look of window glass: panes with a lit room, a shop or a garage drawn in them, church windows, and real glass where rooms stand behind it, with the light in those rooms |
+| `viewer/ground-look.js` | The look of the ground and of every surface with a picture: land, woods and streets (`canopy`), pictures and wear (`texturize`), painted markings (`setPaint`); `look.js` dresses materials with it |
 | `viewer/surfaces.js` | Pure. The kinds of surface, one row each: picture, tone, roughness, weather and wear, and which material is of which kind |
 | `viewer/mix-math.js` | Shader text. The picture of the asphalt without a visible repeat, and the road paint on it that wears (`mix` in `viewer/surfaces.js`) |
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the age and dirt of a flat roof |
