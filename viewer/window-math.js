@@ -7,6 +7,7 @@ const SHOP = [1.8, 1.8, 5, 1.6, 12]; // metres: a shop's glass is at least so wi
 /** What a room is, by its glass: look.js (glassInterior) hangs blinds and curtains, lays goods and lights the room by it. The room's second number has it in its upper two bits. */
 export const KIND = { home: 0, shop: 1, office: 2, hall: 3 };
 const HALL_LOOK = 53; // all windows of a hall: bright and nearly white
+const NAVE = [90, 20]; // a wide window under a round arch is a church's or a school's hall: its dice (lit till about midnight) and its look, one dim warm light for all of them
 const GAP = 0.3, CELL = [4.6, 3.9]; // metres: the frame between two panes of one window; the rooms behind a glass wall, along it and up
 
 /** Two numbers from 0 to 255 for a place, the same in every version of a tile. */
@@ -78,11 +79,19 @@ export function roomLightsOf(meshes) {
   // the lowest glass round each place, for what stands at the pavement
   const low = new Map(), cell = v => Math.floor(v / SHOP[4]);
   for (const w of windows.values()) for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) { const k = `${cell(w[0]) + dx},${cell(w[2]) + dz}`; low.set(k, Math.min(low.get(k) ?? Infinity, w[1])); }
+  // under a round arch the highest points of the glass stand close together
+  const tops = new Map();
+  cut.forEach(({ of }, m) => { const { xyz } = meshes[m], from = cut.slice(0, m).reduce((n, c) => n + c.list.length, 0); for (let v = 0; v < of.length; v++) {
+    if (of[v] < 0) continue; const r = find(from + of[v]), w = windows.get(r), x = xyz[3 * v], z = xyz[3 * v + 2]; if (xyz[3 * v + 1] < w[4] - 0.05 * Math.hypot(w[3] - w[0], w[5] - w[2])) continue;
+    const t = tops.get(r); tops.set(r, t ? [Math.min(t[0], x), Math.min(t[1], z), Math.max(t[2], x), Math.max(t[3], z)] : [x, z, x, z]);
+  } });
+  const arched = (r, wide) => { const t = tops.get(r); return !!t && Math.hypot(t[2] - t[0], t[3] - t[1]) < 0.6 * wide; };
   const rooms = list.map((pane, i) => {
     const at = place(pane, i), w = windows.get(find(i)), wide = Math.hypot(w[3] - w[0], w[5] - w[2]), high = w[4] - w[1];
     const hall = wide > HALL[0] && high > HALL[1] && Math.max(wide, high) < HALL[2], one = hall || (wide <= ROOM[0] && high <= ROOM[1]);
     const [x, y, z] = one ? [0, 0, 0] : [0, 1, 2].map(k => Math.floor((at[k] - w[k]) / CELL[k % 2])), foot = w[1] + y * CELL[1];
     const shop = y === 0 && wide >= SHOP[0] && high >= SHOP[1] && wide * high >= SHOP[2] && w[1] - low.get(`${cell(w[0])},${cell(w[2])}`) < SHOP[3];
+    const nave = (shop || hall) && high > 1.2 * wide && arched(find(i), wide); if (nave) return { on: NAVE[0], look: 64 * KIND.hall + NAVE[1], foot: w[1], high, k: w[3] - w[0] > w[5] - w[2] ? 0 : 2, from: w[w[3] - w[0] > w[5] - w[2] ? 0 : 2], wide: w[3] - w[0] > w[5] - w[2] ? w[3] - w[0] : w[5] - w[2] };
     const kind = shop ? KIND.shop : hall ? KIND.hall : one ? KIND.home : KIND.office, k = w[3] - w[0] > w[5] - w[2] ? 0 : 2; // k: the axis the wall runs along
     const [a, b] = dice(w[0] + x * CELL[0], foot, w[2] + z * CELL[0]);
     return { on: hall ? 0 : a, look: 64 * kind + (hall ? HALL_LOOK : b >> 2), foot, high: one ? high : CELL[1], k, from: one ? w[k] : w[k] + (k ? z : x) * CELL[0], wide: one ? w[k + 3] - w[k] : CELL[0] };
