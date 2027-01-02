@@ -189,12 +189,13 @@ test('a phone plays the same film: the whole campus, its weather and its trains,
   a.cinema.stop(); assert.equal(a.trains.at, null);
 });
 
-test('in Bloomfield the film starts from a link alone: not from the menu, not while nobody touches the page', async () => {
-  const a = campus(); a.away = 'bloomfield'; const before = a.seen();
-  a.cinema.start(); await a.micro(); for (let i = 0; i < 20; i++) await a.step(); assert.deepEqual(a.seen(), before, 'the menu and the idle start');
-  a.cinema.start({ programme: 'evening' }); for (let i = 0; i < 400 && a.cinema.phase !== 'playing'; i++) { await new Promise(setImmediate); await a.step(); }
-  assert.equal(a.cinema.phase, 'playing'); const { BLOOMFIELD } = await import('../viewer/film-bloomfield.js');
-  assert.ok(a.cinema.rows.length > 5 && a.cinema.rows.every(r => !r.shot.id || r.shot.id in BLOOMFIELD.shots), 'its shots are those of the town');
-  a.cinema.stop(); assert.deepEqual(a.seen(), before);
+test('in Bloomfield the film starts from the menu or a link and plays the town', async () => {
+  const a = campus(); a.away = 'bloomfield'; const before = a.seen(), { BLOOMFIELD } = await import('../viewer/film-bloomfield.js');
+  for (const from of [undefined, { programme: 'evening' }]) {
+    a.cinema.start(from); for (let i = 0; i < 400 && a.cinema.phase !== 'playing'; i++) { await new Promise(setImmediate); await a.step(); }
+    assert.equal(a.cinema.phase, 'playing');
+    assert.ok(a.cinema.rows.length > 5 && a.cinema.rows.every(r => !r.shot.id || r.shot.id in BLOOMFIELD.shots), 'its shots are those of the town');
+    a.cinema.stop(); assert.deepEqual(a.seen(), before);
+  }
   const other = campus(); other.away = 'elsewhere'; other.cinema.start({ programme: 'evening' }); await other.micro(); assert.equal(other.cinema.phase, 'off', 'a place without shots of its own has no film');
 });

@@ -35,7 +35,7 @@ export const CONTROLS = [
   { id: 'trains', words: 'Trains', stays: true, part: 'tool', opens: 'menu-trains', icon: '<rect x="5" y="3.5" width="14" height="13.5" rx="3"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M8 17l-2.5 3.5M16 17l2.5 3.5"/>' },
   { id: 'measure', words: 'Measure', part: 'tool', key: 'KeyR', shown: 'R', state: ['measure', 'active'], icon: '<path d="M3 15.5 15.5 3 21 8.5 8.5 21zM7 11.5l2 2M10 8.5l2.7 2.7M13 5.5l2 2"/>' },
   { id: 'tour', words: 'Tour', part: 'tool', key: 'KeyG', shown: 'G', places: ['montclair'], state: ['tour', 'running'], icon: '<path d="M5 21V4m0 1h13l-2.8 4L18 13H5"/>' },
-  { id: 'film', words: 'Film', part: 'tool', key: 'KeyN', shown: 'N', help: 'Film (any key or click stops it)', places: ['montclair'], state: ['cinema', 'running'], icon: '<rect x="3" y="7" width="12.5" height="10.5" rx="2"/><path d="m15.5 11 5.5-3v8.5l-5.5-3z"/>' },
+  { id: 'film', words: 'Film', part: 'tool', key: 'KeyN', shown: 'N', help: 'Film (any key or click stops it)', state: ['cinema', 'running'], icon: '<rect x="3" y="7" width="12.5" height="10.5" rx="2"/><path d="m15.5 11 5.5-3v8.5l-5.5-3z"/>' },
   { id: 'link', words: 'Copy link', stays: true, part: 'tool', key: 'KeyK', shown: 'K', icon: '<path d="M9.7 14.3a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.1 1.1M14.3 9.7a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.1-1.1"/>' },
   { id: 'settings', words: 'Settings', stays: true, part: 'tool', opens: 'menu-settings', icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>' },
   // under Settings

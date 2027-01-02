@@ -23,8 +23,8 @@ shots, the programmes, the middle that a film does not stay in, the train (its s
 player read it and hold no name of a place. Another place needs a record and a row in `PLACES` (`viewer/cinema.js`). `trains.weekday()` gives the trains of an ordinary weekday of the place that is shown.
 
 **In Bloomfield** the film has 15 shots: the town and the church tower with New York behind them, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
-a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. The film starts there only
-from a link, `?film=evening#p=bloomfield`: the button, the key and the 30 seconds do nothing in the town until the owner has seen the storyboard. Its file comes when a film starts there.
+a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. The film starts there
+from the menu, the key or a link, `?film=evening#p=bloomfield`. It does not start by itself after 30 seconds. Its file comes when a film starts there.
 
 **Each film is drawn anew** (`planPlay`, `viewer/film-plan.js`). The maintainer asked for a film that answers to the place of
 the visitor or to chance, or to both, over the whole campus, with a list of shots that keeps growing (Joe, 27 December 2026,

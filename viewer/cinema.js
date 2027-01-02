@@ -501,9 +501,9 @@ export function createCinema(app) {
     apply(poseAt(shot, t, calm)); // the loop redraws because the camera moved
   }
 
-  /** Start. `programme`: one of the place's programmes to begin with (?film=); without it they take turns. In another place only a link starts the film, so far. */
+  /** Start. `programme`: one of the place's programmes to begin with (?film=); without it they take turns. A place without a record has no film. */
   async function start({ programme = null } = {}) {
-    if (phase !== 'off' || app.away && (programme === null || !PLACES[app.away])) return;
+    if (phase !== 'off' || app.away && !PLACES[app.away]) return;
     const my = ++asked;
     phase = 'starting';
     // the film takes the view (app.view): the tour, measure or follow me stops, and so does a move or landing under way

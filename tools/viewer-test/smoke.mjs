@@ -446,8 +446,8 @@ try {
       });
       assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, [true, true], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
       // what Bloomfield has not (controls.js `places`) is not in the menu there, and its keys do nothing
-      await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('g'); await p.keyboard.press('n');
-      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [false, false, true], place: 'bloomfield', goes: false, runs: false });
+      await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('g');
+      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [false, true, true], place: 'bloomfield', goes: false, runs: false });
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
