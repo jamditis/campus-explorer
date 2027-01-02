@@ -38,6 +38,7 @@ test('of the context only the far land is taken, and it stays where it lay', () 
   const at = land.matrixWorld.clone(), far = h.from(root); h.add(far); far.updateMatrixWorld(true);
   assert.deepEqual(land.matrixWorld.elements, at.elements); assert.equal(wire.parent, root); assert.equal(far.parent, h.group);
   assert.equal(h.from(tile('c_0_0', mesh('Lawn'))), null); assert.ok(h.in('context.glb') && h.in('lite/plain.glb') && !h.in('n_context.glb'));
+  const [near, rest] = ['', '_1'].map(k => mesh(`TS_farfield_skirt_hole_UNVERIFIED${k}`)); assert.deepEqual(h.from(tile('context', near, rest, mesh('Skirt'))).children, [near, rest], 'three names the parts of a mesh after the mesh, not the node');
   const was = h.clear(); assert.equal(was.parent, null); assert.equal(h.group.children.length, 0);
 });
 

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { stillGroup } from './still.js';
 import { netOf, outside } from './horizon-math.js';
 
-const FILES = /(^|\/)(context|plain|skyline)\.glb$/, WHOLE = /^(skyline|plain)$/, LAND = /^BD_farfield_/; // the tiles that are of the far country altogether, and the land's meshes in another
+const FILES = /(^|\/)(context|plain|skyline)\.glb$/, WHOLE = /^(skyline|plain)$/, LAND = /^(BD|TS)_farfield_/; // the tiles that are of the far country altogether, and the land's meshes in another, which three names after the node or, with two parts, after the mesh
 
 export function createHorizon(scene) {
   const full = new Map(), _p = new THREE.Vector3(); let group, hole = null, net = null, fill = null; // full: shape -> the corners that the file gave it, while a place is left out; net: heights of the land that the campus's leaves open round that place, fill: its mesh
