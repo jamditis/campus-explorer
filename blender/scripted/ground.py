@@ -24,7 +24,7 @@ import numpy as np
 import seam as seam_mod
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
-from terrain import Terrain, _edge_distance, _inside, flood  # noqa: F401
+from terrain import EDGE_TUCK, Terrain, _edge_distance, _inside, flood  # noqa: F401
 
 GRID = 2.0  # spacing of the points that make the ground follow the terrain, metres
 # the web export files an object under the tile that holds its centre: one object per tile
@@ -203,6 +203,10 @@ def heights(lay, terrain, xy, tris, owner):
     paving[np.unique(tris[np.isin(kinds, list(PAVED))])] = True
     z = terrain.surface(xy[:, 0], xy[:, 1], paved, capped=False, soft=~paving)
     z = level_fields(lay, terrain, xy, tris, owner, z)
+    flights = [b for b in lay.get("buildings", []) if b.get("style") == "court_steps"]
+    if flights:  # not on the footprint's edge, which belongs to the neighbour's ground as well
+        inner = np.clip(_edge_distance(lay["footprint"], xy[:, 0], xy[:, 1]) / 0.5, 0, 1)
+        z += (court_steps.meet_ends(xy[:, 0], xy[:, 1], z, flights) - z) * inner
     # under a seating bowl the ground is held below the rows (terrain caps); the ground outside
     # keeps its own height on the bowl's outline, so a vertex there has both
     zc = terrain.cap(xy[:, 0], xy[:, 1], z)
@@ -344,7 +348,10 @@ def build(lay, terrain, image_dir=None, seam=None):
             for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
                 edge = (min(a, b), max(a, b))
                 if count[edge] == 1 and edge not in rims:  # outer edge: skirt down, facing outward
-                    lo = [bm.verts.new((xy[i, 0], xy[i, 1], z[i] - LIP)) for i in (a, b)]
+                    up = terrain.neighbour_z(xy[[a, b], 0], xy[[a, b], 1])
+                    # down to the neighbour's ground where that lies deeper than the lip
+                    foot = np.fmax(np.fmin(z[[a, b]] - LIP, up - EDGE_TUCK), z[[a, b]] - 2)
+                    lo = [bm.verts.new((*xy[i], h)) for i, h in zip((a, b), foot, strict=True)]
                     lip = bm.faces.new([vert(b), vert(a), lo[0], lo[1]])
                     lip.material_index = slot(plain)
                     # beside a neighbour with tiles of its own: on across the gap, under its edge
@@ -359,7 +366,6 @@ def build(lay, terrain, image_dir=None, seam=None):
                     # where the neighbour's ground stands higher (a bank beside a road), a face up
                     # to
                     # it, seen from this side: without it you would look under the neighbour's edge
-                    up = terrain.neighbour_z(xy[[a, b], 0], xy[[a, b], 1])
                     if terrain.stands_over(up, z[[a, b]]):
                         hi = [
                             bm.verts.new((xy[i, 0], xy[i, 1], max(z[i], h) + 0.02))

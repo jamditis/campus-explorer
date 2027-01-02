@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 
+import court_steps
 import doorways
 import gaps
 import geom
@@ -169,6 +170,9 @@ def take_fields(lay):
     for b in lay["buildings"]:
         if b.get("style") == "court_steps":
             b["upper"], b["lower"] = lay["fields"][b["upper"]], lay["fields"][b["lower"]]
+    court_steps.fit_openings(
+        lay["surfaces"], [b for b in lay["buildings"] if b.get("style") == "court_steps"]
+    )
 
 
 def load(plan_dir):

@@ -20,6 +20,18 @@ the way along that walk, read from the walk's own edges, or from `viewer/paths.j
 at a joint alone: the slab in a bend or a fork has no joint, and a plaza has one grid. The detail levels are made before this
 step, because no joint shows at their distance.
 
+## Steps in the campus ground
+
+`blender/scripted/court_steps.py` draws each flight of steps from its first and last riser. Two rules join it to the ground:
+
+- **Ends:** at the first and the last riser the ground lies on the level of the flight. From there it goes back to its measured
+  height at 1 in 6, over 3 m at most (`meet_ends`). A difference over 0.8 m is another level, such as the foot of a wall: only
+  the riser itself is met. The edge of an area keeps the height that it shares with its neighbour. UNVERIFIED: the 1 in 6.
+- **Openings:** an opening in the ground that reaches up to 0.2 m past its flight is drawn back to the riser (`fit_openings`).
+
+The face under the outer edge of an area is 0.6 m deep. Where the neighbour's ground lies deeper, the face goes down to it, 2 m at
+most (`ground.py`).
+
 ## Covers in the ground
 
 The scripted build lays each iron cover, grate and plate level. At the end of the ground steps `covers.mjs` leans each as the

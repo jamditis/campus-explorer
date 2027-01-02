@@ -26,7 +26,7 @@
   {"name": "steps by the corner door opening", "kind": "concrete", "ring": [[-274.518, 751.16], [-274.281, 752.641], [-271.675, 752.223], [-271.912, 750.742]], "opening": true, "layer": 5.6, "field": "accipiter front", "evidence": "drone photograph of 2017"},
   {"name": "landing by the corner door", "kind": "concrete", "ring": [[-276.9, 751.4], [-276.9, 752.75], [-274.3, 752.63], [-274.52, 751.16]], "evidence": "drone photograph of 2017", "layer": 5.2, "field": "accipiter front"},
   {"name": "path from the corner steps", "kind": "concrete", "ring": [[-271.91, 750.74], [-271.67, 752.22], [-268.6, 750.9], [-269.0, 748.6]], "evidence": "aerial of 2020", "layer": 5.15, "field": "accipiter front"},
-  {"name": "slab A6", "kind": "concrete", "ring": [[-267.95, 781.9], [-267.7, 784.0], [-263.6, 783.5], [-263.8, 781.4]], "evidence": "aerial of 2020", "layer": 5.2, "field": "accipiter front"},
+  {"name": "slab A6", "kind": "concrete", "ring": [[-267.95, 781.9], [-267.7, 784.0], [-263.3, 783.5], [-263.55, 781.4]], "evidence": "aerial of 2020", "layer": 5.2, "field": "accipiter front"},
   {"name": "steps A6 opening", "kind": "concrete", "ring": [[-263.672, 781.558], [-263.427, 783.442], [-260.155, 783.016], [-260.4, 781.132]], "opening": true, "layer": 5.6, "field": "accipiter steps A6", "evidence": "aerial of 2020"},
   {"name": "foot of the steps A6", "kind": "concrete", "ring": [[-260.4, 781.13], [-260.16, 783.01], [-258.6, 782.8], [-258.9, 780.9]], "evidence": "aerial of 2020", "layer": 5.15}
  ],

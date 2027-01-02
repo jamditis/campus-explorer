@@ -131,3 +131,95 @@ def faces(part, upper, lower, depth=0.6):
         ring = tuple(range(at, at + len(side)))
         ends.append(ring if i == 0 else ring[::-1])
     return verts, quads, ends
+
+
+def ends(part):
+    """The flight's two ends: (row of points, direction out of the flight, height field), the head
+    first."""
+    rows = lines(part)
+    for row, inner, points in ((rows[0], rows[1], "upper"), (rows[-1], rows[-2], "lower")):
+        away = row.mean(0) - inner.mean(0)
+        yield row, away / np.hypot(*away), part[points]
+
+
+def _beside(row, away, x, y):
+    """For points x, y: how far outside the end of a flight each lies (negative on the flight's
+    side) and how far from the row itself."""
+    p = np.c_[np.atleast_1d(x), np.atleast_1d(y)].astype(float)
+    out, far = np.full(len(p), np.inf), np.full(len(p), np.inf)
+    for a, b in zip(row, row[1:], strict=False):
+        run = b - a
+        n = np.array([-run[1], run[0]]) / np.hypot(*run)
+        n = n if n @ away >= 0 else -n
+        t = np.clip((p - a) @ run / (run @ run), 0, 1)
+        d = np.hypot(*(p - a - t[:, None] * run).T)
+        nearer = d < far
+        out[nearer], far[nearer] = ((p - a) @ n)[nearer], d[nearer]
+    return out, far
+
+
+LOOSE = 0.2  # metres: an opening that reaches this much past its flight is drawn back to it
+
+
+def fit_openings(surfaces, flights):
+    """Draw the openings back to the ends of their flights. An opening that reaches a few
+    centimetres past the first or the last riser leaves a slit that shows the sky. What ends on a
+    corner that moves goes with it."""
+    moves = []
+    for part in flights:
+        rows = lines(part)
+        k = (len(rows[0]) - 1) // 2
+        middle = rows[len(rows) // 2][k : k + 2].mean(0)
+        own = [s for s in surfaces if s.get("opening") and geom.inside(s["ring"], *middle)]
+        for row, away, _ in ends(part):
+            for s in own:
+                ring = np.asarray(s["ring"], float)[:, :2]
+                out, far = _beside(row, away, *ring.T)
+                for k in np.nonzero((out > 0.005) & (out < LOOSE) & (far < 2 * LOOSE))[0]:
+                    moves.append((ring[k], ring[k] - _normal(row, away, ring[k]) * out[k]))
+    for s in surfaces:
+        for group in [s["ring"], *s.get("holes", [])]:
+            for i, p in enumerate(group):
+                for old, new in moves:
+                    if np.hypot(p[0] - old[0], p[1] - old[1]) < 0.02:
+                        group[i] = (float(new[0]), float(new[1]), *p[2:])
+                        break
+
+
+def _normal(row, away, p):
+    """The direction out of the flight at the piece of the row nearest to p."""
+    best = None
+    for a, b in zip(row, row[1:], strict=False):
+        run = b - a
+        t = np.clip((p - a) @ run / (run @ run), 0, 1)
+        d = np.hypot(*(p - a - t * run))
+        if best is None or d < best[0]:
+            n = np.array([-run[1], run[0]]) / np.hypot(*run)
+            best = (d, n if n @ away >= 0 else -n)
+    return best[1]
+
+
+REACH = 3.0  # metres of ground at most that climb or fall to a flight's end
+WRONG = 0.8  # a difference over this is another level (a wall's foot), met on the riser alone
+
+
+def meet_ends(x, y, z, flights):
+    """Ground heights `z` at x, y that meet the flights' ends: at the first and the last riser the
+    ground lies on the flight's own level, and away from it goes back to its height at 1 in 6. The
+    graded LiDAR rounds the edge between two levels off, so without this the ground stood up to
+    half a metre over or under the steps."""
+    z = np.array(z, float)
+    for part in flights:
+        for row, away, points in ends(part):
+            mid, size = row.mean(0), np.abs(row - row.mean(0)).max() + REACH
+            near = np.nonzero((abs(x - mid[0]) < size) & (abs(y - mid[1]) < size))[0]
+            if not len(near):
+                continue
+            out, far = _beside(row, away, x[near], y[near])
+            dz = Field(points)(x[near], y[near]) - z[near]
+            reach = np.clip(6 * np.abs(dz), 0.6, REACH)
+            aside = np.sqrt(np.maximum(far**2 - out**2, 0))  # past the row's ends it stops soon
+            t = np.clip(1 - np.hypot(out, 3 * aside) / reach, 0, 1)
+            use = (out > -0.02) & ((np.abs(dz) < WRONG) | (far < 0.05))
+            z[near[use]] += (dz * t * t * (3 - 2 * t))[use]
+    return z

@@ -194,5 +194,40 @@ class Quad(unittest.TestCase):
                 self.assertTrue(138.2 < z < 139.45, (x, y, z))
 
 
+class Ends(unittest.TestCase):
+    """The ground and the opening meet the first and the last riser of a flight."""
+
+    def flight(self):
+        level = lambda z: [[-5, -5, z], [5, -5, z], [-5, 5, z], [5, 5, z]]  # noqa: E731
+        # down toward the south: the line runs west, so the lower level is on its left
+        return dict(line=[[2, 0], [-2, 0]], run=2.0, risers=5, upper=level(1.0), lower=level(0.0))
+
+    def test_an_opening_ends_at_the_risers(self):
+        part = self.flight()
+        rows = court_steps.lines(part)
+        y = sorted((rows[0][0][1], rows[-1][0][1]))
+        opening = dict(
+            opening=True, ring=[(-2, y[0]), (2, y[0]), (2, y[1] + 0.1), (-2, y[1] + 0.1)]
+        )
+        landing = dict(ring=[(-2, y[1] + 0.1), (2, y[1] + 0.1), (2, 4), (-2, 4)])
+        court_steps.fit_openings([opening, landing], [part])
+        self.assertAlmostEqual(max(p[1] for p in opening["ring"]), y[1])
+        self.assertAlmostEqual(min(p[1] for p in landing["ring"]), y[1])
+        self.assertAlmostEqual(min(p[1] for p in opening["ring"]), y[0])
+
+    def test_the_ground_lies_on_the_level_of_each_end(self):
+        part = self.flight()
+        (head, up, _), (foot, down, _) = court_steps.ends(part)
+        at = np.array([head.mean(0) + up * r for r in (0.0, 0.3, 4.0)])
+        z = court_steps.meet_ends(*at.T, [0.5, 0.5, 0.5], [part])
+        self.assertAlmostEqual(z[0], 1.0)
+        self.assertGreater(z[1], 0.9)
+        self.assertAlmostEqual(z[2], 0.5)
+        under = foot.mean(0) - down * 0.5  # beside or under the steps nothing changes
+        self.assertAlmostEqual(court_steps.meet_ends(*under[:, None], [0.3], [part])[0], 0.3)
+        wall = foot.mean(0) + down * 0.1  # another level, over a wall
+        self.assertAlmostEqual(court_steps.meet_ends(*wall[:, None], [0.9], [part])[0], 0.9)
+
+
 if __name__ == "__main__":
     unittest.main()
