@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain, ASPHALT, SHEET } from './tone.js';
 import { loadInto } from './bitmap.js';
 import { FAR as TREES_END } from '../trees.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, NOISE_Q } from './farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_CLOSE, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, NOISE_Q } from './farview-math.js';
 import { aside } from './aside.js';
 import { PICTURES } from './aside-jobs.js';
 import * as WXG from './weather-glsl.js';
@@ -214,7 +214,7 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
           ${land ? 'float caRoad = 0.0; // the share of the street map\'s asphalt' : ''}
           float caGlow = 0.0; // the share of its light the ground gives after dark
-          ${far ? 'float caLean = 0.0; // how far its normal leans toward the eye' : ''}
+          ${far ? 'float caLean = 0.0, caLeaf = 0.0; // how far its normal leans toward the eye; the share of crowns, which take the sun on any side' : ''}
           float caDist = length(vCaPos - cameraPosition);
           float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
           ${land ? `vec2 caPx = fwidth(vCaPos.xz), caTrees = treeOn * texture2D(treeMap, (vCaPos.xz - treeBox.xy) / treeBox.zw).rg; // nothing at its rim
@@ -282,6 +282,8 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
             ${far ? 'bool caIn = canopyOn > 0.0; float caBlur = ' + FAR_PAST.blur.woods.toFixed(1) + ' * caPast(cuv, canopyBox.zw); cuv = clamp(cuv, 0.0, 1.0);' : 'bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;'}
             // the map is read only where its crowns show
             float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv${far ? ', caBlur' : ''}).r : 0.0; // percent * 2.55 / 255: the cover share
+            ${far ? `float over = cover; // from a flat angle crowns close before the ground between them (farview-math.js crownsSeen)
+            if (cover > 0.0) { vec3 eye = cameraPosition - vCaPos; cover = 1.0 - pow(1.0 - min(cover, 0.99), 1.0 + min(length(eye.xz) / max(eye.y, 1.0), ${FAR_CLOSE.most.toFixed(1)})); }` : ''}
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
             // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
             float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `
@@ -296,7 +298,7 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
             lie = max(lie * step(0.001, bare), smoothstep(0.35, 0.8, cover) * caNear);
             if (bare > 0.0 && lie > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * leaf), 0.85 * lie * bare * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
-              ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
+              ${far ? `caGlow *= 1.0 - 0.7 * over; caLean *= 1.0 - ${FAR_CLOSE.glow.toFixed(2)} * cover * caNear; caLeaf = cover * caNear;` : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
               vec2 q = vCaPos.xz / 9.0;
               float n = 0.65 * caNoise(q) + 0.35 * caNoise(q * 2.7 + 13.1);
@@ -356,9 +358,10 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          ${far ? `if (caLean > 0.0) {
+          ${far ? `if (caLean + caLeaf > 0.0) {
             vec2 toEye = cameraPosition.xz - vCaPos.xz; toEye /= max(length(toEye), 1.0);
-            normal = normalize(normal + (viewMatrix * vec4(toEye.x, 0.0, toEye.y, 0.0)).xyz * caLean);
+            vec2 lean = toEye * caLean + caSun.xz / max(length(caSun.xz), 0.01) * caLeaf * ${FAR_CLOSE.sun.toFixed(2)}; // leaves let it through
+            normal = normalize(normal + (viewMatrix * vec4(lean.x, 0.0, lean.y, 0.0)).xyz);
           }` : ''}
           ${houses ? '' : `totalEmissiveRadiance += vec3(${FAR_GLOW.tone.join(', ')}) * caGlow * cityK; // the streets' lamps on the ground`}`)
         // open land keeps the lawn's share of specular light (SURFACES.grass.spec), the same on every ground so no edge shows

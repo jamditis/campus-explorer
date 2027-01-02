@@ -146,7 +146,7 @@ export function createTrees(app, onChange = () => {}) {
     return coming ??= picturesIn().then(a => {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
       dressed = !!winter && (bare > 0 || fallen()); wear(dressed ? winter : cards); if (app.covered) ahead(a.maps); app.look.arrive([imp]).then(() => { stands = true; }); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
-      if (farPending) addFar(farPending); update(true); onChange(true); return cards;
+      for (const of in farWaits) if (farWaits[of]) addFar(farWaits[of], of); update(true); onChange(true); return cards;
     }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); cardFails++; if (!again) { again = true; due(e, cardFails).then(() => { again = false; cardsIn().catch(() => {}); }); } throw e; });
   }
   /** While the first view is still covered its largest pictures, those of the trees, go to the graphics chip: the first draw would stand still for them. */
@@ -155,7 +155,7 @@ export function createTrees(app, onChange = () => {}) {
   const ensureCards = () => { failedCards = false; cardsIn().catch(() => {}); };
   /** All cards in one look: the summer's, or the one that can lose its leaves. */
   function wear({ mat, depth }) {
-    for (const o of [imp, ...(far?.children ?? [])]) { o.material = mat; o.customDepthMaterial = depth; }
+    for (const o of [imp, ...farCards()]) { o.material = mat; o.customDepthMaterial = depth; }
     mat.needsUpdate = depth.needsUpdate = true; // the quality may have changed while they were not in the scene
   }
 
@@ -199,7 +199,7 @@ export function createTrees(app, onChange = () => {}) {
   function chart(after = 0) {
     const mine = ++charts; clearTimeout(charting);
     charting = setTimeout(async () => {
-      const spot = t => [t.c.x, t.c.z, (t.s.x + t.s.z) / 2], beside = guest ? null : farAt, size = lite ? CHART.lite : CHART.full; // of the far trees the lite profile draws a share
+      const spot = t => [t.c.x, t.c.z, (t.s.x + t.s.z) / 2], beside = shownWood()?.at ?? null, size = lite ? CHART.lite : CHART.full; // of the far trees the lite profile draws a share
       try { const made = await aside('chart', { trees: standing().map(spot), beside, size, all: !lite }); if (mine === charts) app.look.setChart?.(made); } catch (e) { console.warn('ground without its trees', e); }
     }, after);
   }
@@ -247,7 +247,7 @@ export function createTrees(app, onChange = () => {}) {
   function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
-  function turn() { came++; stale = true; chart(); if (far) far.visible = !guest; ensureCards(); update(true); }
+  function turn() { came++; stale = true; chart(); showWoods(); ensureCards(); update(true); }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
   // A shrub leaf-card batch and its thinned stand-in: one card in SHRUB_THIN, each grown by sqrt(SHRUB_THIN).
@@ -383,20 +383,24 @@ export function createTrees(app, onChange = () => {}) {
   function castInto(box) { thrown.length = 0; grown?.cast(box, thrown); if (!guest) plants.cast(box, thrown); return thrown; }
   app.look.setCasters?.(castInto);
 
-  // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
+  // far-field trees from the laser scan: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
-  // out of view in the view and in the shadow map. Built once the pictures are in.
-  let far = null, farPending = null, farAt = null, wood = null; // `wood`: the list and the shapes that `far` shows
+  // out of view in the view and in the shadow map. Built once the pictures are in. The campus and another place have a list each (`woods`);
+  // that of the place that is shown stands.
+  const woods = { home: null, guest: null }, farWaits = { home: null, guest: null }; // each: { a, beside, group, at }, the list and the shapes that the cards of `group` show
+  const shownWood = () => (guest ? woods.guest : woods.home), farCards = () => Object.values(woods).flatMap(w => w?.group.children ?? []);
+  function showWoods() { if (woods.home) woods.home.group.visible = !guest; if (woods.guest) woods.guest.group.visible = !!guest; }
   const farYaw = i => (i * 2.399) % 6.283;
-  function addFar(a) {
-    if (!cards) { farPending = a; ensureCards(); return; }
-    farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
-    if (far) { scene.remove(far); for (const o of far.children) { o.geometry.dispose(); o.dispose(); } }
-    far = stillGroup('far_trees_cells'); const base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
+  /** `of`: whose trees they are, the campus's ('home') or those of the other place ('guest'). */
+  function addFar(a, of = 'home') {
+    if (!cards) { farWaits[of] = a; ensureCards(); return; }
+    farWaits[of] = null; const { rows } = cards.meta, look = dressed ? winter : cards, old = woods[of]?.group;
+    if (old) { scene.remove(old); for (const o of old.children) { o.geometry.dispose(); o.dispose(); } }
+    const group = stillGroup('far_trees_cells'), base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
     const n5 = Math.floor(a.length / 5), beside = Array.from({ length: n5 }, (_, i) => {
       const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), shape = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high); return { shape, beside: [x, z, r * CROWN_FILL, y + 0.62 * shape.h, y + shape.h], crowd: 0 };
     });
-    crowdBook().put(beside); wood = { a, beside };
+    crowdBook().put(beside);
     for (const [key, ids] of farCells(a)) {
       const n = ids.length, geo = cardGeometry(), row = new Float32Array(n * 2), green = new Float32Array(n * 3), mesh = new THREE.InstancedMesh(geo, look.mat, n);
       mesh.customDepthMaterial = look.depth; mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.userData.treeCard = true; mesh.renderOrder = 3; mesh.onBeforeRender = readSun; mesh.castShadow = mesh.receiveShadow = true;
@@ -407,14 +411,15 @@ export function createTrees(app, onChange = () => {}) {
       });
       geo.setAttribute('cardSp', new THREE.InstancedBufferAttribute(row, 2)); geo.setAttribute('cardIn', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
       mesh.userData.stands = { green, crowd: Float32Array.from(ids, i => beside[i].crowd), at: Float32Array.from(ids.flatMap(i => [a[i * 5], a[i * 5 + 2]])) };
-      mesh.computeBoundingSphere(); far.add(mesh);
+      mesh.computeBoundingSphere(); group.add(mesh);
     }
-    came++; dressFar(); far.visible = !guest; scene.add(far); farAt = Array.from({ length: n5 }, (_, i) => [a[i * 5], a[i * 5 + 2], a[i * 5 + 3] * CROWN_FILL]); chart(LISTS_MS);
+    woods[of] = { a, beside, group, at: Array.from({ length: n5 }, (_, i) => [a[i * 5], a[i * 5 + 2], a[i * 5 + 3] * CROWN_FILL]) };
+    came++; dressFar(group.children); showWoods(); scene.add(group); chart(LISTS_MS);
   }
-  /** The town's trees on the day `S`, where they stand. */
-  function dressFar(S = season) {
+  /** The far trees of `list` on the day `S`, where they stand. */
+  function dressFar(list = farCards(), S = season) {
     const { rows } = cards?.meta ?? {};
-    for (const mesh of far?.children ?? []) {
+    for (const mesh of list) {
       const { green, crowd, at } = mesh.userData.stands, { cardSp, cardIn } = mesh.geometry.attributes, colour = mesh.instanceColor;
       for (let k = 0; k < mesh.count; k++) {
         const x = at[k * 2], z = at[k * 2 + 1], g = green.subarray(k * 3, k * 3 + 3), s = S ? S.of(rows[cardSp.array[k * 2]].name, hash2(x, z), hash2(z, x), [g[0], g[1], g[2]]) : null;
@@ -434,7 +439,7 @@ export function createTrees(app, onChange = () => {}) {
    */
   /** The trunks near (x, z) that stop a walker (viewer/trunks-math.js), those of the far trees too. */
   function trunksNear(x, z, r) {
-    const out = crownsNear(x, z, r).map(trunkOf); if (guest || !wood) return out.filter(Boolean);
+    const out = crownsNear(x, z, r).map(trunkOf); const wood = shownWood(); if (!wood) return out.filter(Boolean);
     const { a, beside } = wood, { rows } = cards.meta;
     for (let i = 0; i < beside.length; i++) if (Math.abs(a[i * 5] - x) <= r && Math.abs(a[i * 5 + 2] - z) <= r) {
       const { row, h, wide } = beside[i].shape, { name, age } = rows[row]; out.push(trunkOf({ name, age, h, wide, yaw: farYaw(i), base: { x: a[i * 5], y: a[i * 5 + 1], z: a[i * 5 + 2] } }));
