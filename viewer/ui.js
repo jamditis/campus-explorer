@@ -243,8 +243,8 @@ export function createUI(app) {
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
-    // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
-    app.world.startIn().then(() => { if (ride?.playing) ride.brake(); return app.walkIn({ glide: false }); }) // the train brakes beside the last steps.then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
+    // still under the overlay: straight to eye level at the plaza, while the train brakes, then it lifts on the first frame of the walker
+    app.world.startIn().then(() => { if (ride?.playing) ride.brake(); return app.walkIn({ glide: false }); }).then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
   }
   /** Bloomfield chosen on the card: the page opens there, without the train. */
   function toTown() { opens = true; app.toBloomfield({ opens }); }

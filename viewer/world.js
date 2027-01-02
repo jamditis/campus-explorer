@@ -122,7 +122,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
-  let landed = () => {}, beside = new Set(); // squares of the walk's start that lie outside its first picture: nobody waits for them while the cover is on
+  let landings = new Set(), beside = new Set(); // landings: told of each file that is here. beside: squares of the walk's start that lie outside its first picture: nobody waits for them while the cover is on
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -165,7 +165,7 @@ export function createWorld(app, prepare, release = () => {}) {
     freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); free(horizon.clear()); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
-    floorWanted = viewing = hurried = false; bringStart = wake = null; opening = []; levels.stop(); land.stop();
+    floorWanted = viewing = hurried = false; landings.clear(); beside.clear(); bringStart = wake = null; opening = []; levels.stop(); land.stop();
     tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; gaps.clear(); campusHeld = farWanted = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -241,7 +241,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
   async function toChip(root, wanted, { alone = false } = {}) { // alone: none of its meshes is a part
     if (!alone) parts.plan(root);
-    if (late() && !asked.find(t => nameOf(t.file) === root.name)) await firstPicture(); // somebody waits for a tile that was asked for by name
+    if (late() && !asked.find(t => !beside.has(t) && nameOf(t.file) === root.name)) await firstPicture(); // somebody waits for a tile that was asked for by name
     await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
     await upload.send(root, texturesOf(root), wanted);
   }
@@ -266,7 +266,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
       if (had) { root = await had; come(tile.bytes); } else {
         const came = await tile.came; tile.came = null; if (came) come(came.byteLength);
-        const buf = came ?? await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add }); landed(tile);
+        const buf = came ?? await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come, onPart: early.add }); for (const land of landings) land(tile);
         if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
         root = await unpack(buf, tile.file, nameOf(tile.file), my);
       }
@@ -677,7 +677,7 @@ export function createWorld(app, prepare, release = () => {}) {
     for (const { box } of new Set(start0.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
     const weigh = list => list.reduce((s, t) => s + t.bytes, 0) + sharedBytes(list, texSizes); progress.first = weigh(ground);
     const bring = async (list, fetched = () => {}) => { // fetched: once the files of all of them are here
-      const wait = new Set(list); landed = t => { if (wait.delete(t) && !wait.size) fetched(); };
+      const wait = new Set(list); landings.add(t => { if (wait.delete(t) && !wait.size) fetched(); });
       for (const t of list) asked.add(t, performance.now()); // the view waits for them, wherever it looks
       await Promise.all(list.map(t => loadTile(t, my)));
       if (my === token) for (const t of list) asked.delete(t);
