@@ -168,8 +168,8 @@ const ROOF_GLSL = `
           }`;
 
 export const QUALITY = {
-  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4, mirrors: 0 }, // lamps: how many of them light the rain and the snow that fall; mirrors: how many of them wet ground mirrors
-  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6, mirrors: 6 },
+  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4, mirrors: 0 }, // lamps: how many of them light the rain and the snow that fall; mirrors: how many of them wet ground mirrors (on High alone: on Medium the high school in rain took about 0.5 ms more)
+  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6, mirrors: 0 },
   high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8, mirrors: 8 },
 };
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
