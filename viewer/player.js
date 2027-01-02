@@ -54,10 +54,10 @@ export function createPlayer(app) {
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(-fwd.z, 0, fwd.x);
     look.set(Math.cos(pitch) * fwd.x, Math.sin(pitch), Math.cos(pitch) * fwd.z);
   }
-  /** Take yaw and pitch from wherever the camera points now. */
-  function lookFromCamera() {
+  /** Take yaw and pitch from wherever the camera points now, and not further down than `lowest` (radians). */
+  function lookFromCamera(lowest = -Infinity) {
     camera.getWorldDirection(_a);
-    yaw = Math.atan2(-_a.x, -_a.z); pitch = Math.asin(THREE.MathUtils.clamp(_a.y, -1, 1));
+    yaw = Math.atan2(-_a.x, -_a.z); pitch = Math.max(lowest, Math.asin(THREE.MathUtils.clamp(_a.y, -1, 1)));
   }
   function turn(intent) {
     yaw -= intent.lookX; pitch = THREE.MathUtils.clamp(pitch + intent.lookY, -1.45, 1.45);

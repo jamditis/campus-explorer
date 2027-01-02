@@ -6,7 +6,6 @@ const DEG = Math.PI / 180;
 
 // `at`, what the camera turns round; the `side` it stands on in the middle of its turn (degrees from north), its `rise` (degrees) and how `far` off (m)
 export const SPOTS = {
-  'Red Hawk Deck': { at: [-286.4, 134, 8.3], side: 204, rise: 22, far: 114 },
   'Alexander Kasser Theater': { at: [-216.1, 134.7, 30.1], side: 113, rise: 22, far: 86 },
   'Susan A. Cole Hall': { at: [-112.9, 142.7, 95.2], side: 14, rise: 16, far: 125 },
   'College of Communication and Media': { at: [2.5, 143.8, -5.5], side: 288, rise: 16, far: 82 },
@@ -20,6 +19,7 @@ export const SPOTS = {
   'Center for Environmental and Life Sciences': { at: [99.8, 148.3, -185.2], side: 293, rise: 16, far: 79 },
   'Blanton Hall': { at: [141.5, 142.8, -450.6], side: 225, rise: 16, far: 130 },
   'Montclair State University Ice Arena': { at: [-82.9, 114.7, -645.6], side: 220, rise: 22, far: 121 },
+  'Yogi Berra Stadium': { at: [167.6, 112, -992], side: 162, rise: 22, far: 145 }, // from over its gate, behind home plate
   'NJ Transit Deck': { at: [-44, 116, -1054], side: 5, rise: 12, far: 95 }, // the clock tower, the station and the tracks with it, from over the platform
   'Bloomfield station': { at: [-212, 46, 7465], side: 74, rise: 20, far: 34 }, // before the garage, over the street
   'Six Points': { at: [-21, 41, 7395], side: 218, rise: 24, far: 58 }, // over the roofs that a lower camera flies through on its way
@@ -45,6 +45,7 @@ export const UPRIGHT_SPOTS = {
   'Center for Environmental and Life Sciences': { far: 98 },
   'Blanton Hall': { side: 205, far: 150 },
   'Montclair State University Ice Arena': { at: [-102.5, 114, -642.5], side: 205, rise: 14, far: 85 }, // less of its white roof
+  'Yogi Berra Stadium': { rise: 24, far: 170 },
   'Bloomfield Municipal Building': { at: [156, 45, 7590], side: 318, rise: 18, far: 58 }, // past the corner of the post office
   'Westminster Arts Center': { at: [134.7, 47.1, 7310], side: 214, far: 103 },
   'Sacred Heart Church': { far: 112 },

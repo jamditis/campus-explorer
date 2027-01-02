@@ -39,7 +39,7 @@ stateDiagram-v2
   drawer --> closed: the same
 ```
 
-Nothing else opens it. Closing changes nothing about the light. A film, a trip, a card in the hand and the hidden interface cover it with the rest of the page. Back works where the browser has `CloseWatcher` (Chrome on Android): the address is replaced and never pushed (`writeHash`), so the history has no step to go back to, and Safari on iPhone has no such event.
+Nothing else opens it. Closing changes nothing about the light. A film, a trip, a card in the hand and the hidden interface cover it with the rest of the page. Back: [menu.md](menu.md#back-and-the-keyboard-of-a-phone).
 
 What the controls show (`lightShown`):
 

@@ -32,7 +32,7 @@ const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="
 /** `toast`: a word on the screen for the keys while the bar is closed. `home()`: where the focus goes when the bar closes with it. */
 export function createSkyBar(app, { toast, home, opened = () => {} }) {
   const bar = $('sky'), slider = $('sun-time'), drawers = { weather: $('sky-weather'), season: $('sky-season') }, weathers = ['now', ...app.weather.names];
-  let dragging = false, dayDrawn = '', wasBare = false, watcher = null;
+  let dragging = false, dayDrawn = '', wasBare = false;
   const parts = () => zonedParts(app.time.date), bare = () => app.weather.state.bare > 0.5;
   const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 
@@ -110,12 +110,9 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
     const had = bar.contains(document.activeElement);
     if (!open) settle();
     bar.hidden = !open; app.emit('sky', { open }); draw(null);
-    watcher?.destroy(); watcher = null;
     if (!open) { sizes.disconnect(); if (had) home(); return; }
     show(); for (const el of [bar, document.body, ...document.querySelectorAll('.out')]) sizes.observe(el); place(); // what is out moves the bar (--out-end, --out-rise)
     opened(bar);
-    // the Back of an Android phone closes it, where the browser has the event for that; the page's own history holds one view and no steps
-    if (window.CloseWatcher && matchMedia('(pointer: coarse)').matches) { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; setOpen(false); }; }
   }
   $('sky-close').onclick = () => setOpen(false);
   addEventListener('keydown', e => {
