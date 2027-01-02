@@ -1,7 +1,7 @@
-"""What stands in the entrance hall, at the front desk and in the Reference Room of Sprague
-Library, for `fitout.py`: the lit display case, rows of computers, tall tables, racks of books that show their
-covers, benches, a bust and a globe. After the library's own tour (2026), which is for study only:
-no cover, poster or notice of it is copied. Sizes by eye. Pure Python (no bpy)."""
+"""What stands in the entrance hall, at the front desk and in the Reference Room of Sprague Library,
+for `fitout.py`: the lit display case, rows of computers, tall tables, racks of books that show
+their covers, benches, a bust and a globe. After the library's own tour (2026), which is for study
+only: no cover, poster or notice of it is copied. Sizes by eye. Pure Python (no bpy)."""
 
 import math
 

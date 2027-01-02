@@ -14,6 +14,8 @@ sys.path.insert(0, str(SCRIPTED))
 import fitout  # noqa: E402
 import geom  # noqa: E402
 import library_furniture as library  # noqa: E402
+import library_hall  # noqa: E402
+import room_fittings  # noqa: E402
 import rounded  # noqa: E402
 import writing  # noqa: E402
 
@@ -26,7 +28,7 @@ class Furniture(unittest.TestCase):
         self.f = fitout.Frame((0.0, 0.0), 90.0, 0.0)  # s is east, d is north
 
     def test_round_and_leaning_pieces_are_closed_and_look_outside(self):
-        for name, make in library.KINDS.items():
+        for name, make in {**library.KINDS, **library_hall.KINDS}.items():
             for part in make(self.f, SIZES.get(name, {})):
                 if len(part) < 7 or part[0] == "chair_leg":
                     continue
@@ -44,6 +46,17 @@ class Furniture(unittest.TestCase):
         self.assertLess(depth(books), max(map(depth, boards)) - 0.04)
         feet = sorted({round(p[4], 3) for p in boards})
         self.assertEqual(feet, [round(k * library.ROW, 3) for k in range(6)])
+
+    def test_a_downlight_is_a_round_lens_in_its_ring_under_the_tiles(self):
+        room = {"width": 6.0, "depth": 6.0, "height": 2.7}
+        bare = room_fittings.ceiling(self.f, {**room, "lights": [[0, 0]]})
+        lit = room_fittings.ceiling(
+            self.f, {**room, "lights": [[0, 0]], "downlights": [[2, 1], [3, 3]]}
+        )
+        new = [p for p in lit if p not in bare]
+        self.assertEqual(len(new), 4)
+        self.assertEqual(sum(tuple(p[:3]) == room_fittings.LENS for p in new), 2)
+        self.assertTrue(all(2.6 < p[4] < p[5] <= 2.7 for p in new))
 
 
 class Plan(unittest.TestCase):

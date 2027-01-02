@@ -152,9 +152,10 @@ def ceiling(f, e):
     """The ceiling of a room of `width` by `depth` round `at`, `height` over the floor: tiles of 2
     by 4 feet, their length along `face`. `lights` (2 by 2 feet), `troffers` (2 by 4, named by their
     near half), `supply`, `returns`, `sprinklers`, `speakers`, `detectors` and `downlights` are
-    places [i, j] in modules, from the left and from the near end; the round ones may have halves, and hang in the
-    middle of a module at a whole number. `lines` are the joints, counted from the left, that are a
-    line of light from wall to wall. With `bond` each second row of tiles is moved by half a tile.
+    places [i, j] in modules, from the left and from the near end; the round ones may have halves,
+    and hang in the middle of a module at a whole number. `lines` are the joints, counted from the
+    left, that are a line of light from wall to wall. With `bond` each second row of tiles is moved
+    by half a tile.
     A ceiling that names none of these gets those of `layout`."""
     w, deep, h = e.get("width", 3.0), e.get("depth", 3.0), e.get("height", 2.9)
     if not any(name in e for name in PARTS):
