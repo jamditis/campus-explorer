@@ -76,9 +76,9 @@ export function newness(seen, id) {
  * One film: its rows, [{ shot, light, train, weather, after, turn, join }]. `light` as in film-shots.js; `train`: seconds after midnight of the train's day at
  * the shot's start, or null; `weather`: one or two names. `place`: what the film is made of there (film-shots.js MONTCLAIR). `focus`: [x, z] where the visitor is: the first shot is one of the places near it, made from the
  * campus data where the library has none. `seen`: the library's shots this visitor has seen, in order. `rail`: railFor's answer with a `caption`; without it
- * no train comes. `lite`: a phone. `graph`, `rooms`, `volumes`, `places`: what the made shots come from.
+ * no train comes. `lite`: a phone. `wings`: the visitor is on open wings, and the first shot shows them so, where the place has one (`fly`) that suits the hour and the weather. `graph`, `rooms`, `volumes`, `places`: what the made shots come from.
  */
-export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [] } = {}) {
+export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [], wings = false } = {}) {
   const { shots: SHOTS, middle: MIDDLE } = place, inMiddle = p => gap(p, MIDDLE) < MIDDLE.r;
   const rows = [], used = new Set(), themes = new Map(), names = new Set(), pool = subjects(places).filter(place.about ?? (() => true)), you = focus && { x: focus[0], z: focus[1] };
   let last = null, lastTheme = null, middle = 0;
@@ -125,21 +125,24 @@ export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], volum
   };
   const inside = act => {
     const main = v => volumes.find(o => o.building === v.building) === v; // a building's later volumes are its back rooms (`part_of`)
-    const shown = v => rows.some(({ shot: s }) => s.kind === 'keys' && inRing(v.ring, s.pos[0][0], s.pos[0][2]));
+    const shown = v => rows.some(({ shot: s }) => { if (s.kind !== 'keys') return false; const [x, , z] = shotPose(s, 0).position; return inRing(v.ring, x, z); });
     const lists = volumes.filter(v => main(v) && !shown(v)).flatMap(v => v.levels.map(l => insideFor(v, l, roomList.filter(r => r.building === v.building && r.floor === l.floor))))
       .filter(c => c.length).map(c => [rng(), c]).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
     if (!lists.length) return false;
     add({ ...lists[0][0], theme: 'inside', alternates: lists[0].slice(1), fallbacks: lists.slice(1) }, HOURS[act.hour], act); return true;
   };
   const train = act => {
+    let named = false; // the first of them says which train it is
     for (const name of trainShots(seen, rng, n => (!lite || SHOTS[n].fov >= NARROW) && showsIn(SHOTS[n], [].concat(act.weather ?? 'clear').at(-1)), place)) {
       const s = keys(name); used.add(name);
-      add(s.caption === 'train' ? { ...s, caption: rail.caption } : s, rail.light, act, { train: rail.at + s.train });
+      const says = s.caption === 'train' && !named ? rail.caption : s.caption === 'train' ? null : s.caption; named ||= s.caption === 'train';
+      add({ ...s, caption: says }, rail.light, act, { train: rail.at + s.train });
     }
   };
   for (const plan of place.programmes[id].acts) {
     const act = { ...plan }, from = rows.length;
-    if (!rows.length && you) { // near the visitor first
+    const own = !rows.length && wings && Object.keys(SHOTS).find(n => SHOTS[n].fly && fits(n, act));
+    if (own) { used.add(own); const s = keys(own); add(s, lightIn(s, act.hour), act); } else if (!rows.length && you) { // near the visitor first
       const near = Object.keys(SHOTS).filter(n => fits(n, act) && !SHOTS[n].far && gap(placeOf(SHOTS[n]), you) <= NEAR_YOU);
       const name = draw(near, n => newness(seen, n) / (60 + gap(placeOf(SHOTS[n]), you)), rng);
       if (name && rng() < 0.7) { used.add(name); const s = keys(name); add(s, lightIn(s, act.hour), act); } else made(act, you);

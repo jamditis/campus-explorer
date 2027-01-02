@@ -12,6 +12,9 @@ export const SHOTS = {
     pos: [[420, 400, 7076], [434, 404, 7086]], look: [[540, 400, 7103], [554, 404, 7113]] },
   spire: { caption: 'Bloomfield Presbyterian Church', theme: 'skyline', hours: 'day dusk', seconds: 28, fov: 12, light: ['set', -50], phone: true, far: true, near: 10,
     pos: [[-165, 87.6, 6710], [-150, 87.4, 6720]], look: [[90, 81.3, 6771], [90, 80.3, 6773]] },
+  // as `wings` on the campus: over the high school, past the steeple and along the Green
+  townwings: { caption: 'Toward Manhattan, 18 km east', theme: 'skyline', seconds: 30, fov: 40, light: ['set', -62], far: true, near: 1, still: 0.3,
+    fly: [[-180, 104, 6610], [-90, 97, 6672], [0, 92, 6738], [56, 90, 6815], [78, 90, 6910], [92, 91, 7000], [125, 95, 7090]], chase: { from: [128, 4.2, 1.1], to: [104, 6.5, 1.7], by: 0.9 } },
   // the railway: one train in two shots, the second later than the first
   townline: { caption: 'train', theme: 'train', seconds: 17, fov: 30, light: 'train', train: -29, far: true, near: 3,
     pos: [[-252, 62.1, 7338], [-243, 56.2, 7362]], look: [[-196, 48.9, 7556], [-205, 47, 7530]] },
@@ -26,8 +29,9 @@ export const SHOTS = {
     pos: [[-5, 41.3, 7317], [-7, 40.7, 7331]], look: [[-20, 41.8, 7420], [-24, 41.7, 7434]] },
   broadgreen: { caption: 'Broad Street', theme: 'place', hours: 'day gold', seconds: 22, fov: 42, light: ['rise', 130],
     pos: [[26, 48.3, 6868], [24.5, 46.8, 6880]], look: [[8, 42.1, 7060], [7, 42, 7072]] },
-  parkavenue: { caption: 'Park Avenue', theme: 'walk', hours: 'day', seconds: 22, fov: 40, light: ['set', -62],
-    pos: [[-8, 44.1, 6823], [-22, 44.6, 6820]], look: [[-105, 47.4, 6802], [-120, 47.5, 6799]] },
+  // past the steeple of the church onto the front of the school
+  highschool: { caption: 'Bloomfield High School', theme: 'building', hours: 'day gold', seconds: 24, fov: 44, light: ['rise', 130],
+    pos: [[84, 72, 6836], [104, 74, 6786], [104, 70, 6744]], look: [[12, 52, 6752], [8, 52, 6742], [4, 51, 6730]] },
   greenlamps: { caption: 'Bloomfield Town Green', theme: 'lights', seconds: 18, fov: 32, light: ['set', 10],
     pos: [[20, 45.2, 7140], [20.9, 44.9, 7135.8]], look: [[35, 45.9, 7000], [35.9, 46, 6995.8]] },
   // details

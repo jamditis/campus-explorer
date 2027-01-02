@@ -4,7 +4,7 @@ tall slots of glass between concrete fins and thin white steel posts that carry 
 South as in south.py. Pure.
 """
 
-from .plain import Front, split
+from .plain import Front, rooms, split
 
 FACES = {"south": ("s", 0), "north": ("s", 1), "east": ("u", 0), "west": ("u", 1)}
 
@@ -38,6 +38,8 @@ def slot(f, ends, v, low, railed=False, last=True, sign=1, posts=True, top=None)
         if z[0] < low:
             continue
         out.append(f.box((a + e, b - e), (-0.02, v["back"]), z, None))
+        if name == "lower":  # the first level's rooms begin behind it
+            out.append(f.box((a + e, b - e), (v["back"], 0.5), (z[0], 141.25), None))
         out.append(f.box((a + e, b - e), (v["deep"], v["back"] + 0.02), z, "glass"))
         frame = (v["deep"] - 0.05, v["back"])
         for x in ((a + e, a + e + 0.045), (b - e - 0.045, b - e)):
@@ -196,7 +198,7 @@ def metal_box(plan):
 
 
 def boxes(plan):
-    out = [*main(plan), *addition(plan), *north_doors(plan), *metal_box(plan)]
+    out = [*main(plan), *addition(plan), *north_doors(plan), *metal_box(plan), *rooms(plan)]
     sides = fronts(plan)
     for o in plan["openings"]:
         out.append(sides[o["way"]].box(o["at"], (-0.2, o["deep"]), o["z"], None))
