@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
+import { ROAD_ASPHALT, asphaltTone, sheetGain } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
 import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
@@ -85,7 +85,8 @@ test('a street on the far land has the tone of the modelled roads, so a road tha
   const sheet = numbers(read('paint.py'), /"asphalt": \(([^)]*)\)/).map(v => ((v / 255 + 0.055) / 1.055) ** 2.4);
   const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   assert.deepEqual(STREET.tone, asphaltTone(ROAD_ASPHALT));
-  assert.ok(Math.abs(lum(STREET.tone) / lum(sheet) - 1) < 0.02, `${lum(STREET.tone)} and ${lum(sheet)}`);
+  const shown = lum(sheet) * sheetGain(lum(sheet));
+  assert.ok(Math.abs(lum(STREET.tone) / shown - 1) < 0.02, `${lum(STREET.tone)} and ${shown}`);
 });
 
 test('the far ground starts in the tone of the lawns it meets and has its own a few kilometres on, without a step', () => {

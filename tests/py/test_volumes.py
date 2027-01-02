@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "blender" / "scripted"))
 
+import gaps  # noqa: E402
 import geom  # noqa: E402
 import layout  # noqa: E402
 import supersede  # noqa: E402
@@ -242,7 +243,11 @@ class Volumes(unittest.TestCase):
             r = supersede.area_rules(d, True, others)
             grown = [tuple(p) for p in r["footprint"]]
             self.assertNotEqual(grown, [tuple(round(v, 3) for v in p) for p in feet[d.name]])
-            self._grown_ok(d.name, [tuple(p[:2]) for p in feet[d.name]], grown, others, 0.05)
+            old = [tuple(p[:2]) for p in feet[d.name]]
+            if beside := supersede.outline(d)[1]:  # the gap to a neighbour is the area's to close
+                kept = supersede.closed_from_outside(d.name)
+                others = [*others, gaps.closed(old, beside, kept=kept)]
+            self._grown_ok(d.name, old, grown, others, 0.05)
 
     def test_every_edge_two_areas_share_is_cut_past_by_one_of_them(self):
         # the sliver of far field between two areas' cuts goes only where one of them reaches past
