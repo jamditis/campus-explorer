@@ -77,6 +77,7 @@ float wxOpen( vec3 p ) { // 1: open sky above; 0: something stands more than 0.4
 #endif
 `;
 export const SURFACE_MAIN = `#ifdef STANDARD
+if ( wxMat.w > 1.1 && ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).y < - 0.1 ) { normal = - normal; nonPerturbedNormal = - nonPerturbedNormal; } // a lawn has no underside: a fold of the scanned ground that shows its back is lit as the lawn round it, and not black
 if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
   vec3 wxP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
   if ( wxShade.x > 0.0 ) { // cloud shade: 45 % of the ground, soft edges; its mean where a pixel spans a cloud
