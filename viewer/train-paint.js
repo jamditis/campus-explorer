@@ -269,6 +269,7 @@ function seats(g, b, x0, x1, y0, y1) {
   g.globalAlpha = 0.5; for (const at of [0.34, 0.84]) b.box(x0 + w * at, x0 + w * (at + 0.1), y0 - 0.1, y0 + h * 0.34, '#222a48', 0.05);
   g.restore();
 }
+
 function roundRect(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
