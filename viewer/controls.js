@@ -2,7 +2,7 @@
 // draws the rows; what each one does is the function of the same id in viewer/ui.js. A new control is a row and its function.
 
 /**
- * `part`: the group of the menu it stands in; without one it has no button there
+ * `part`: the group of the menu it stands in; without one it has no button there. `view` stands with the modes: a mode's view from above
  * `icon`: lines on a grid of 24, in the colour of the words; `picture`: has one of its own, `viewer/walker-<id>.webp`
  * `key`: the key's code; `shown`: how the tip and the help write it; `help`: the help's words, where the button's do not do
  * `repeats`: holding the key goes on
@@ -14,7 +14,7 @@
  */
 export const CONTROLS = [
   // where am I
-  { id: 'weather', words: 'Weather', part: 'now', state: ['sky', 'open'], opens: 'sky', icon: '<path d="M9 3v1.5M3 9h1.5M4.8 4.8l1 1M13.2 4.8l-1 1M6 11.3a3.4 3.4 0 1 1 6-3.1M9 19.5a3.3 3.3 0 0 1-.2-6.6 4.7 4.7 0 0 1 9-.5 3.6 3.6 0 0 1 .3 7.1z"/>' },
+  { id: 'weather', words: 'Weather', part: 'now', state: ['sky', 'open'], opens: 'sky', icon: '<path d="M9 3v1.5M3 9h1.5M4.8 4.8l1 1M13.2 4.8l-1 1M6 11.3a3.4 3.4 0 1 1 6-3.1" class="by-day"/><path d="M11.3 6.8A4.5 4.5 0 1 1 6.4 1.9a3.5 3.5 0 0 0 4.9 4.9z" class="by-night"/><path d="M9 19.5a3.3 3.3 0 0 1-.2-6.6 4.7 4.7 0 0 1 9-.5 3.6 3.6 0 0 1 .3 7.1z"/>' },
   // where do I want to go
   { id: 'montclair', words: 'Montclair', part: 'place' },
   { id: 'bloomfield', words: 'Bloomfield', part: 'place' },
@@ -33,18 +33,15 @@ export const CONTROLS = [
   { id: 'names', words: 'Names', stays: true, part: 'tool', key: 'KeyL', shown: 'L', state: ['labels', 'on'], icon: '<path d="M4 5h9l7 7-8 8-8-8zM8.5 9.5h.01"/>' },
   { id: 'map', words: 'Map', stays: true, part: 'tool', key: 'KeyM', shown: 'M', state: ['hud:map', 'on'], icon: '<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20"/>' },
   { id: 'trains', words: 'Trains', stays: true, part: 'tool', opens: 'menu-trains', icon: '<rect x="5" y="3.5" width="14" height="13.5" rx="3"/><path d="M5 11h14M8.5 14h.01M15.5 14h.01M8 17l-2.5 3.5M16 17l2.5 3.5"/>' },
-  { id: 'measure', words: 'Measure', part: 'tool', key: 'KeyR', shown: 'R', state: ['measure', 'active'], icon: '<path d="M3 15.5 15.5 3 21 8.5 8.5 21zM7 11.5l2 2M10 8.5l2.7 2.7M13 5.5l2 2"/>' },
   { id: 'tour', words: 'Tour', part: 'tool', key: 'KeyG', shown: 'G', places: ['montclair'], state: ['tour', 'running'], icon: '<path d="M5 21V4m0 1h13l-2.8 4L18 13H5"/>' },
   { id: 'film', words: 'Film', part: 'tool', key: 'KeyN', shown: 'N', help: 'Film (any key or click stops it)', places: ['montclair'], state: ['cinema', 'running'], icon: '<rect x="3" y="7" width="12.5" height="10.5" rx="2"/><path d="m15.5 11 5.5-3v8.5l-5.5-3z"/>' },
   { id: 'link', words: 'Copy link', stays: true, part: 'tool', key: 'KeyK', shown: 'K', icon: '<path d="M9.7 14.3a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.1 1.1M14.3 9.7a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.1-1.1"/>' },
-  { id: 'settings', words: 'Settings', stays: true, part: 'tool', opens: 'menu-settings', icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>' },
-  // under Settings
-  { id: 'overview', words: 'Overview', part: 'setting', key: 'KeyO', shown: 'O' },
-  { id: 'top', words: 'Top view', part: 'setting', key: 'KeyT', shown: 'T' },
-  { id: 'north', words: 'Face north', part: 'setting' },
-  { id: 'fullscreen', words: 'Full screen', part: 'setting', state: ['fullscreen', 'on'], key: 'KeyF', shown: 'F' },
-  { id: 'help', words: 'Controls', part: 'setting', key: 'Shift+Slash', shown: '?' },
-  { id: 'info', words: 'About this map', part: 'about', opens: 'info', key: 'KeyI', shown: 'I' },
+  { id: 'overview', words: 'Overview', part: 'view', key: 'KeyO', shown: 'O' },
+  { id: 'top', words: 'Top view', part: 'view', key: 'KeyT', shown: 'T' },
+  // about the page
+  { id: 'fullscreen', words: 'Full screen', part: 'last', state: ['fullscreen', 'on'], key: 'KeyF', shown: 'F' },
+  { id: 'help', words: 'Controls', part: 'last', key: 'Shift+Slash', shown: '?' },
+  { id: 'info', words: 'About', part: 'last', opens: 'info', key: 'KeyI', shown: 'I' },
   // no button in the menu
   { id: 'figure', words: 'Own eyes or a character, on foot', key: 'KeyV', shown: 'V' },
   { id: 'find', words: 'Find a place', key: 'Slash', shown: '/' },

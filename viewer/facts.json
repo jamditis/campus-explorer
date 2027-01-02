@@ -68,7 +68,6 @@
   {"id": "hint-top-view", "text": "Press T to see the place from straight above, as pigeons do.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-labels", "text": "L puts names on the places if you are too polite to ask.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-map", "text": "M opens a map, which is allowed even if you claim to know the way.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
-  {"id": "hint-measure", "text": "Press R to measure how far something is, or how tall.", "direction": "to-montclair", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-film", "text": "Press N and the campus films itself until you touch something.", "direction": "to-montclair", "needs": "keyboard", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-idle-film", "text": "Leave the campus alone for half a minute and it may start making a film about itself.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-sun-keys", "text": "The bracket keys move the sun, a quarter of an hour at a time.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
