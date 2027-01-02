@@ -3,8 +3,9 @@
 The model's far land (models/main/context.glb, BD_farfield_3DEP_ortho) was made for the eye on the
 ground of the campus: it ends 1.4 km west and 3.3 km north of it, and has a hole where the campus
 stands. From the air that is an edge in the sky, and from a place south of the campus a hole in the
-ground too. This net lies under it and goes on to 29 km: 300 m wide near both places, 600 m over the
-hills round Paterson, 2 km wide far out.
+ground too. This net lies under it and goes on so far that the haze has hidden all land before the
+net ends (29 km, viewer/haze-math.js HAZE_END), from wherever a visitor flies over either place:
+300 m wide near both places, 600 m over the hills round Paterson, 2 km wide far out.
 
 usage: python tools/town/horizon.py OUT.json HEIGHTS.tif        (fetches HEIGHTS.tif once)
 
@@ -24,9 +25,9 @@ DROP = 6.83e-8  # m per m2
 FINE, HILLS, WIDE = 300, 600, 2000  # metres between two heights
 # metres east and south: where the net begins, then up to where with which step. Lines lie at 1950 m
 # on each side, where the campus's own 4 km of ground end (viewer/horizon-math.js SKIRT)
-X = (-26400, (-9000, WIDE), (-1950, FINE), (1950, FINE), (5550, HILLS), (28400, WIDE))
-Z = (-19100, (-12900, WIDE), (-6000, HILLS), (-1950, FINE), (1950, FINE), (11100, FINE),
-     (35100, WIDE))  # fmt: skip
+X = (-32000, (-9000, WIDE), (-1950, FINE), (1950, FINE), (5550, HILLS), (32000, WIDE))
+Z = (-32000, (-12900, WIDE), (-6000, HILLS), (-1950, FINE), (1950, FINE), (11100, FINE),
+     (39000, WIDE))  # fmt: skip
 
 
 def axis(start, *spans):
