@@ -111,8 +111,8 @@ test('rooms join the search only for a query with a digit', () => {
   assert.equal(searchPool(places, rooms, 'test').length, 1);
   assert.equal(searchPool(places, rooms, 'TH 2001').length, 4);
   assert.equal(searchPool(places, rooms, '2001').length, 4);
-  const named = roomPlaces(parseRooms({ ...DATA, rooms: [{ ...DATA.rooms[0], name: 'vMix studio' }, ...DATA.rooms] }));
-  assert.deepEqual(searchPool(places, named, 'studio').map(p => p.name), ['Test Hall', 'TH vMix studio'], 'a room with a name');
+  const named = roomPlaces(parseRooms({ ...DATA, rooms: [{ ...DATA.rooms[0], name: 'vMix studio' }, { ...DATA.rooms[0], name: 'Printing 132' }, ...DATA.rooms] }));
+  assert.deepEqual(searchPool(places, named, 'studio').map(p => p.name), ['Test Hall', 'vMix studio, TH', 'Printing 132, TH'], 'rooms with a name');
   const both = roomPlaces(parseRooms({ ...DATA, rooms: [{ ...DATA.rooms[0], name: '2025 Radio studio' }, { ...DATA.rooms[0], name: '2010A' }] }));
   assert.deepEqual(searchPool(places, both, 'radio').map(p => p.name), ['Test Hall', 'TH 2025 Radio studio'], 'a room with a number and a name');
 });
