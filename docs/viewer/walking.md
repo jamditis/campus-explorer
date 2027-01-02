@@ -20,7 +20,7 @@ To build the files again after a building or a street changes: `python tools/pla
 ## Walking character
 
 `viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
-and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the page's start.
+and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the page's start.
 
 - **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
   a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by
@@ -47,11 +47,13 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the pag
     lamps it draws in, fades and comes out on the other side; no lamp takes over from another, so nothing jumps.
   - *The sun's shadow on Low* (`sunShadow`), from the same capsules: Low, which phones start with, has no shadow map.
   The character wears the define `WALKER` and takes none of it itself. UNVERIFIED looks, set by eye.
-- **Screech** (`viewer/screech.js`, loaded with him): a cyclops 1.1 m high, on a skeleton of his own without knees. His feet hang from the hips
-  and move by themselves, and on a stair he stands between them. The eye goes first to where he looks and blinks while he moves; the mouth
-  opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s he wobbles for 1.15 s; he stumbles through a landing.
-  After 15 to 20 s of standing he looks the wrong way and scratches his belly for 3.4 s, and nothing is drawn between; never with reduced motion
-  or a hidden page. All of it is his look: the walker's place, speed and control stay the same as for the others.
+- **Hawk and Hawkette** share their skeleton, clips and size. Hawk is a dark red-tailed hawk with a scarf; Hawkette is a pale one with the barred tail of a young bird,
+  a ruff, and wings that are whole when they open. From behind the tail, the nape and the white on the back tell them apart.
+- **Screech** (`viewer/screech.js`, loaded with them): a friendly cyclops 1.1 m high, on a skeleton of their own without knees. Their feet hang from the hips
+  and move by themselves, and on a stair they stand between them. The eye goes first to where they look and blinks while they move; the mouth
+  opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s they wobble for 1.15 s; they stumble through a landing.
+  After 15 to 20 s of standing they look the wrong way and scratch their belly for 3.4 s, and nothing is drawn between; never with reduced motion
+  or a hidden page. All of it is their look: the walker's place, speed and control stay the same as for the others.
 - **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
   The character does not breathe while it stands, for nothing is drawn while nothing moves.
 - **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.

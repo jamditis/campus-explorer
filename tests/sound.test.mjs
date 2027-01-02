@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import {
   layerGains, roadDistance, streetSegments, loopBounds, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
-  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, loudestTrain, breath, passage, rainMix, waver,
+  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, blows, engine, loudest, trainPhase, wheels, breath, passage, rainMix, waver,
 } from '../viewer/sound-math.js';
 import { parsePaths } from '../viewer/route-math.js';
 
@@ -116,12 +116,12 @@ test('every sound is a file: the viewer makes none itself, but for a card\'s hum
 
 test('every bed and clip is there in both formats, and every call has takes inside its file', () => {
   const dir = new URL('../viewer/sound/', import.meta.url), clips = JSON.parse(readFileSync(new URL('clips.json', dir)));
-  for (const name of [...LAYERS, 'train', 'rain', 'drops', 'downpour', 'pane', 'crowd', 'rink', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
+  for (const name of [...LAYERS, 'train', 'engine', 'rain', 'drops', 'downpour', 'pane', 'crowd', 'rink', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
   for (const c of CALLS) assert.ok(clips[c.name]?.length && clips[c.name].every(([a, s]) => a > 0 && s > 0.5), c.name);
-  for (const name of ['thunder', 'roll', 'rumble', 'bell', 'practice', 'singers', 'hawk', 'arrival']) assert.ok(clips[name]?.length, name);
+  for (const name of ['thunder', 'roll', 'rumble', 'bell', 'practice', 'singers', 'hawk', 'trainbell', 'trainbrake', 'trainhorn']) assert.ok(clips[name]?.length, name);
   assert.equal(clips.door.length % 2, 0, 'as many doors that open as doors that shut');
   const credits = readFileSync(new URL('CREDITS.md', dir), 'utf8');
-  for (const name of [...LAYERS, 'train', 'rain', 'drops', 'downpour', 'pane', 'crowd', 'rink', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);
+  for (const name of [...LAYERS, 'train', 'engine', 'rain', 'drops', 'downpour', 'pane', 'crowd', 'rink', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);
 });
 
 test('traffic rises near a street and is quieter at night', () => {
@@ -145,11 +145,22 @@ test('loop bounds skip encoder silence at both ends only', () => {
 });
 
 test('the train heard is the loudest one, so one that stands does not silence one that comes', () => {
-  const stands = { speed: 0, d: 28 }, comes = { speed: 15.6, d: 189 }, far = { speed: 20, d: 600 };
-  assert.equal(loudestTrain([stands, comes, far]).train, comes);
-  assert.equal(loudestTrain([stands, far, comes]).train, comes, 'in any order');
-  assert.ok(loudestTrain([{ speed: 3, d: 25 }, comes]).train.d === 25, 'a slow train beside the walker is louder than a fast one far off');
-  assert.equal(loudestTrain([stands]), null, 'a train that stands makes no rolling sound');
-  assert.equal(loudestTrain([{ speed: 20, d: 1000 }]), null, 'too far');
-  assert.equal(loudestTrain([]), null);
+  const rolls = (speed, d) => ({ db: wheels(speed), d }), stands = rolls(0, 28), comes = rolls(15.6, 189), far = rolls(20, 600);
+  assert.equal(loudest([stands, comes, far]), comes);
+  assert.equal(loudest([stands, far, comes]), comes, 'in any order');
+  assert.equal(loudest([rolls(4, 25), comes]).d, 25, 'a slow train beside the walker is louder than a fast one far off');
+  assert.equal(loudest([stands]), null, 'a train that stands makes no rolling sound');
+  assert.equal(loudest([rolls(20, 1000)]), null, 'too far');
+  assert.equal(loudest([]), null);
+  assert.ok(engine(1) > engine(0) + 6 && engine(1) < wheels(15), 'a locomotive that pulls is louder than one that stands, and not over its wheels at speed');
+});
+
+test('a train comes to its stop in parts, and only some blow their horn there', () => {
+  const parts = [900, 190, 100, 8].map(left => trainPhase(left, false)); assert.deepEqual(parts, ['runs', 'comes', 'slows', 'brakes']);
+  assert.equal(trainPhase(0, true), 'stands'); assert.equal(trainPhase(Infinity, false), 'runs', 'no stop ahead');
+  const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
+  for (const [file, stop] of [['service.json', 'msu'], ['bloomfield-trains.json', 'bloomfield']]) for (const dir of ['west', 'east']) {
+    const numbers = read(file).timetables[0].trains[dir].map(([n]) => n), share = numbers.filter(n => blows(n, stop)).length / numbers.length;
+    assert.ok(share > 0.25 && share < 0.75, `${file} ${dir}: ${share}`); assert.ok(!numbers.some(n => blows(n, 'heights')), 'the quiet zone');
+  }
 });

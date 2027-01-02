@@ -2,7 +2,7 @@
 
   blender --background --python tools/walker/build.py -- ASSETS OUT
 
-ASSETS holds the downloads that CREDITS.md lists, by the names given there.
+ASSETS holds the download that CREDITS.md lists, by the name given there.
 """
 
 import json
@@ -15,7 +15,8 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 from hawk import hawk
-from rig import BONES, JOINT, PARENT, Clips, body, first_step, ground, local, modular, stride
+from hawkette import hawkette
+from rig import BONES, JOINT, PARENT, Clips, first_step, ground, local, stride
 from screech import JOINTS, SKELETON, clips, screech
 
 CREASE = math.radians(48)
@@ -37,27 +38,12 @@ PLUMAGE = {
     "scale": "#dba63a",
     "amber": "#e9a21f",
     "pupil": "#120d0b",
+    "snow": "#efe6d5",
+    "sand": "#cbb08a",
+    "fawn": "#a67c55",
+    "ash": "#6f4f38",
+    "lemon": "#f2c43c",
 }
-HOODIE = {
-    "Purple": "#a9242b",
-    "White": "#e9e6e0",
-    "Skin": "#b98260",
-    "LightBlue": "#2d3440",
-    "Eyebrows": "#2a1b13",
-    "Eye": "#1b1310",
-    "Hair": "#33211a",
-}
-SHOES = {"Purple": "#33363d"}
-TEE = {
-    "White": "#a9242b",
-    "Skin": "#8a5a3e",
-    "Grey": "#ece9e4",
-    "Hair_Blond": "#2a1d18",
-    "Hair_Brown": "#1f1512",
-    "Brown": "#1b1310",
-    "Orange": "#34435e",
-}
-PACK = {"Green": "#363c46", "LightGreen": "#424a56", "Gold": "#c9b892"}
 
 
 def linear(hexa):
@@ -68,23 +54,8 @@ def linear(hexa):
     return out
 
 
-def painted(faces, colours, by_part=None):
-    return [
-        (part, linear((by_part or {}).get(part, {}).get(m) or colours[m]), pts, ws)
-        for part, m, pts, ws in faces
-    ]
-
-
-def backpack(assets):
-    """The backpack of the Adventurer, on the back of the others. His armature lies elsewhere in his
-    file, so it is laid by his own joints (rig.body).
-    """
-    faces = [
-        f
-        for f in body(assets / "adventurer.glb", modular)
-        if f[0] == "Backpack" and f[1] != "Brown"
-    ]  # without his bedroll
-    return painted(faces, PACK)
+def painted(faces, colours):
+    return [(part, linear(colours[m]), pts, ws) for part, m, pts, ws in faces]
 
 
 def finish(faces, bones=BONES):
@@ -116,7 +87,7 @@ def finish(faces, bones=BONES):
             )
             for p in t:
                 near.setdefault((part, key(p)), []).append(len(tris) - 1)
-    # Screech's open mouth shows only when he runs or jumps: it shades nothing
+    # Screech's open mouth shows only when they run or jump: it shades nothing
     pts = [p for t in tris if t[0] not in ("mouth", "tongue") for p in t[2]]
     tree = BVHTree.FromPolygons(pts, [(i, i + 1, i + 2) for i in range(0, len(pts), 3)])
     sky = []
@@ -249,13 +220,7 @@ def main():
     made["idle"] = motion(ground([(turn, Vector())] * 2), 1)
     made["air"] = motion(*library.sample("Jump_Loop", 12))
     made["land"] = motion(*library.sample("Jump_Land", 20))
-    pack = backpack(assets)
-    bodies = {
-        "hawk": painted(hawk(), PLUMAGE),
-        "hoodie": painted(body(assets / "hoodie.glb", modular), HOODIE, {"Casual_Feet": SHOES})
-        + pack,
-        "tee": painted(body(assets / "woman.glb", modular), TEE) + pack,
-    }
+    bodies = {"hawk": painted(hawk(), PLUMAGE), "hawkette": painted(hawkette(), PLUMAGE)}
     for name, faces in bodies.items():
         write(out, name, bones_of(PARENT, JOINT), made, finish(faces))
     parent = {b: up for b, (up, _) in SKELETON.items()}
