@@ -5,10 +5,16 @@
 export const KEY = 'campus-cards';
 /** Metres from a card to the walker's eye at which it can be picked up, when they look its way; and the cosine of how far it may be from the middle of the view. */
 export const FOUND_AT = 1.8, FACING = 0.6;
-/** Metres within which a card that lies there is heard, and within which it glints: little more than a room, so that they help only who is there. */
-export const HEARD_AT = 5, GLINT_AT = 6;
-/** A glint crosses a card in `GLINT` seconds, once in `EVERY`. */
+/** Metres from a walker's eye within which a card that lies in sight is noticed (a spark over it, and the character's head turns to it), within which it is heard, and within which light runs over it in place of the spark. */
+export const NOTICED_AT = 12, HEARD_AT = 5, GLINT_AT = 3;
+/** A glint lasts `GLINT` seconds, once in `EVERY`. */
 export const GLINT = 1.8, EVERY = 6;
+/** The spark's width on the screen at any distance, in CSS pixels: a card 12 m away is 6 high on a phone. And its strength with reduced motion, when it stands still. */
+export const SPARK_PX = 30, SPARK_CALM = 0.6;
+/** How strong the spark is where the glint is `k` of its way (glintAt): it comes and goes softly. */
+export const sparkAt = k => (k === null ? 0 : Math.sin(Math.PI * k));
+/** A sprite's scale, without sizeAttenuation, that is `px` wide on a view `high` CSS pixels high with a lens of `fov` degrees. */
+export const sparkScale = (px, high, fov) => 2 * px / high * Math.tan(fov * Math.PI / 360);
 
 const text = v => typeof v === 'string' && v !== '';
 

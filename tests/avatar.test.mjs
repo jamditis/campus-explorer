@@ -15,11 +15,11 @@ globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b
 /** `ground(x, z)`: its height there. */
 async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 }; let footing = null;
-  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { player: {}, invalidate() { seen.draws++; }, look: { invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
-  return { avatar, at, bone, group, seen, footing, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
+  return { app, avatar, at, bone, group, seen, footing, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
 }
 
 test('a cycle of the mixed clips covers the ground it goes over, at every speed', () => {
@@ -126,5 +126,16 @@ test('the body that keeps light off the ground stands where the character does: 
     const w = await stand(() => 5, who), at = Array.from({ length: FOOTING.size }, () => new THREE.Vector4()); assert.equal(w.footing(at), true);
     for (const n of ['heelL', 'toeL', 'heelR', 'toeR']) assert.ok(Math.abs(at[FOOTING[n]].y - 5) < 0.05, `${who} ${n} at ${at[FOOTING[n]].y}`);
     assert.ok(at[FOOTING.hips].y > 5.2 && at[FOOTING.head].y > at[FOOTING.hips].y + 0.2 && at[FOOTING.head].w > 0.1, who);
+  }
+});
+
+test('the head of each character turns to a card that the walker has noticed, as far as a neck goes, and back to the view after it', async () => {
+  const faces = w => { const q = w.group.getObjectByName('head').getWorldQuaternion(new THREE.Quaternion()); return q.multiply(was.clone().invert()); }, turned = w => 2 * Math.atan2(faces(w).y, faces(w).w); let was;
+  for (const id of ['hawk', 'hawkette', 'screech']) {
+    const w = await stand(undefined, id), rest = () => { for (let i = 0; i < 120; i++) w.go(1 / 60, 0, 0); }; rest(); was = w.group.getObjectByName('head').getWorldQuaternion(new THREE.Quaternion());
+    for (const [x, z, want] of [[5, -5, -Math.PI / 4], [-5, -5, Math.PI / 4], [6, 0.5, -1.1], [0.5, 6, 0]]) { // it looks along -z: its right is +x
+      w.app.player.notice = new THREE.Vector3(x, 0.5, z); rest(); assert.ok(Math.abs(turned(w) - want) < 0.12, `${id}: ${turned(w)} for ${x} ${z}`);
+    }
+    w.app.player.notice = null; rest(); assert.ok(Math.abs(turned(w)) < 0.12, id);
   }
 });

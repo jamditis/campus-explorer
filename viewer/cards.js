@@ -1,13 +1,14 @@
 // Cards that somebody left behind in the small rooms (smallrooms.js). A walker who comes near one and looks at it can pick it up: it comes to the eye
 // (card-held.js, card-view.js), and its place is empty from then on. The visitor keeps it in a pile (card-stack.js) and can read it again anywhere. What is
-// found is saved on this device alone (localStorage, cards-math.js KEY). A card that still lies there has a slow glint and, when the sound is on, a quiet hum.
+// found is saved on this device alone (localStorage, cards-math.js KEY). A card that still lies there and is in a walker's sight has a slow glint (from afar a
+// spark over it), the character's head turns to it (avatar.js) and, when the sound is on, it has a quiet hum.
 import * as THREE from 'three';
-import { drawGlint, paintBack, paintCard, SHAPE } from './card-art.js';
+import { drawGlint, drawSpark, paintBack, paintCard, SHAPE } from './card-art.js';
 import { cardShape, createHeld } from './card-held.js';
 import { createCardStack } from './card-stack.js';
 import { createCardType } from './card-type.js';
 import { createCardView } from './card-view.js';
-import { dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from './cards-math.js';
+import { dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, NOTICED_AT, parseCards, readRecord, SPARK_CALM, SPARK_PX, sparkAt, sparkScale, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
 import { createAsker } from './pace.js';
 
@@ -17,12 +18,15 @@ const CHIME_GAIN = 0.35;
 const TAP = 0.15; // metres beside a card's middle that a click may be
 const GONE_AT = 1; // metres that the eye has moved, not on foot, when a card in the hand is put away: a film or a flight has begun
 const GLINT_FPS = 15; // pictures a second for a glint in a still view
+const LOOK_M = 0.25, LOOK_S = 0.5; // a card's line of sight is asked for again after the eye has moved this far, or this long after
+const RAISED = 0.06, NEARER = 0.25; // metres: the sight goes to just over a card that lies flat; the spark stands this much before it, clear of what it lies on
 const PILE = 0.5; // share of a card's picture in the pile
 
 export async function createCards(app) {
   const sets = parseCards(await (await fetch('./viewer/cards.json')).json()), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet }
   let record = load(), t = 0, hum = null, near = null, way = null; // the card that the walker can pick up; how they walk since one is in the hand
+  let lit = null, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null, clear: false }, _to = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   grab.innerHTML = '<kbd aria-hidden="true">E</kbd><span>Pick up</span>'; grab.setAttribute('aria-keyshortcuts', 'E'); document.body.append(grab);
   const pictures = new Map(); // a card's picture, once it was asked for
@@ -77,14 +81,32 @@ export async function createCards(app) {
   function check() {
     const walks = app.state.mode === 'walk';
     if (large.shown && way) { const p = app.player.position; if (walks ? walkedOn(way, p, performance.now(), way.card) : way.card || way.eye.distanceTo(app.camera.position) > GONE_AT) { large.close({ atOnce: true }); return; } }
-    const was = near, walking = walks && app.player.placed && !app.player.busy; let loud = 0; near = null;
+    const was = near, walking = walks && app.player.placed && !app.player.busy; let loud = 0; near = null; notice(walking);
     if (walking && here.size) {
       app.camera.getWorldDirection(_look);
-      const from = app.state.view === 'third' ? { x: app.player.position.x, y: app.player.position.y + 1.6, z: app.player.position.z } : app.camera.position;
-      for (const e of here.values()) { if (finds(e.at, from, _look)) near = e; loud = Math.max(loud, loudness(e.at.distanceTo(from))); }
+      for (const e of here.values()) if (finds(e.at, _eye, _look)) near = e;
+      if (noticed) loud = loudness(noticed.at.distanceTo(_eye));
     }
     grab.hidden = !near || large.shown; if (near && near !== was && !large.shown) app.say('A card lies here. You can pick it up.');
     humAt(loud);
+  }
+
+  /** Which card the walker sees: the nearest within NOTICED_AT with nothing between. One ray, asked for again when the eye has moved or the model may have changed. */
+  function notice(walking) {
+    const was = noticed; noticed = null;
+    if (walking) {
+      if (app.state.view === 'third') _eye.copy(app.player.position).setY(app.player.position.y + 1.6); else _eye.copy(app.camera.position);
+      let best = null, d = NOTICED_AT; for (const e of here.values()) { const far = e.at.distanceTo(_eye); if (far < d) { best = e; d = far; } }
+      if (best) {
+        const now = performance.now() / 1000;
+        if (sight.entry !== best || now - sight.at > LOOK_S || sight.eye.distanceTo(_eye) > LOOK_M) {
+          _to.copy(best.at).setY(best.at.y + RAISED).sub(_eye); const far = _to.length();
+          Object.assign(sight, { entry: best, at: now, clear: !app.world.raycast(_eye, _to.divideScalar(far), far - 0.15) }); sight.eye.copy(_eye);
+        }
+        if (sight.clear) noticed = best;
+      }
+    }
+    if (noticed !== was) { app.player.notice = noticed?.at ?? null; app.invalidate(); }
   }
 
   // ---- sound: only while the visitor has it on (sound.js), through the room's own way out ----
@@ -125,16 +147,22 @@ export async function createCards(app) {
     app.look.decorate(mesh); // the room's own light, and its shadows
     here.set(id, { ...own, room: id, mesh, glint, at, sheet }); type.load(); held.ready(sheet.map, backOf()).catch(e => console.warn(e)); check();
   }
+  // one spark for all cards: of one size on the screen, and behind whatever is nearer than its card
+  const star = new THREE.CanvasTexture(drawSpark()); star.colorSpace = THREE.SRGBColorSpace;
+  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false, fog: false })); spark.name = 'card_spark'; spark.visible = false; app.scene.add(spark);
   const ask = createAsker(() => app.redraw(), GLINT_FPS);
   function frame({ dt, time }) {
-    let moved = false;
-    for (const { glint, at } of here.values()) {
-      const close = !calm.matches && !app.instead && at.distanceTo(app.camera.position) < GLINT_AT; if (close) t = glintClock(t, dt, app.rests({ saving: false })); // also with a low battery: it shows where a card lies
-      const k = close ? glintAt(t) : null, was = glint.visible; glint.visible = k !== null;
-      if (k !== null) glint.material.map.offset.x = 1 - 2 * k;
-      moved ||= k !== null || was;
+    if (here.size) check(); const e = app.instead ? null : noticed, far = e?.at.distanceTo(app.camera.position), moves = e && !calm.matches, was = spark.visible || lit?.glint.visible;
+    if (moves) t = glintClock(t, dt, app.rests({ saving: false })); // also with a low battery: it shows where a card lies
+    const k = moves ? glintAt(t) : null, close = e && far < GLINT_AT, strong = !e || close ? 0 : moves ? sparkAt(k) : SPARK_CALM;
+    if (lit && lit !== e) lit.glint.visible = false; lit = e;
+    if (e) { e.glint.visible = close && k !== null; if (k !== null) e.glint.material.map.offset.x = 1 - 2 * k; }
+    spark.visible = strong > 0;
+    if (strong) {
+      spark.position.copy(app.camera.position).sub(e.at).setLength(NEARER).add(e.at); spark.position.y += RAISED;
+      spark.material.opacity = strong; spark.scale.setScalar(sparkScale(SPARK_PX, innerHeight, app.camera.fov));
     }
-    ask(time, moved);
+    ask(time, moves && (k !== null || was));
   }
   app.on('sound', check); // it starts or stops while the walker stands
   app.on('room', lay); app.on('camera', check); app.on('mode', check); app.on('frame', frame);
