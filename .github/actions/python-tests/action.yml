@@ -1,0 +1,17 @@
+name: Python tests
+description: Unit tests of the plan geometry, terrain, tree finding and plan files of the scripted builds
+inputs:
+  part:
+    description: Which share of the files, as K/N
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Unit tests (plan geometry, terrain, tree finding and plan files of the scripted builds)
+      # numpy and Pillow: without them the terrain and tree tests are skipped; shapely, scipy, pyproj and matplotlib: the same for the towns. One process per file on all cores: one after the other they take far longer
+      shell: bash
+      env:
+        PART: ${{ inputs.part }}
+      run: |
+        python3 -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 scipy==1.16.3 pyproj==3.7.2 pillow==11.3.0 shapely==2.1.2 matplotlib==3.10.7
+        python3 tools/ci/py_tests.py --part "$PART"

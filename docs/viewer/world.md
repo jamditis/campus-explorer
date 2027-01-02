@@ -39,8 +39,10 @@ world.foresee(views, { only })   // -> bring what the film or the tour is about 
                                  //    In a town (away.js): the squares that the views show come before the others
 world.foreseen()                 // -> true when what those views need, but for the later ones, is in or will not come (failed, or no place under the cap)
 world.groundFor({ position, target, fov }) // -> a function: whether something stands in all that this camera sees; it asks for the last detail level where nothing does
+world.load({ place })            // `place`: what the visitor chose on the start card, or a promise of it. Until then no tile comes; with 'bloomfield' the campus rests, and comes with the way back
 world.rest(on)                   // -> while on, nothing of the campus starts to load but what is asked for by name: another place has the line
 world.early(x, z)                // -> a promise: the tiles over (x, z) are fetched and unpacked while another place is shown, for the way back; fails when one does not come
+world.bringHorizon()             // while another place is shown and its own land is in: the files of the far country that both share (viewer/horizon.js) come, if they are missing
 world.stow()                     // on a phone, while another place is shown: what only the campus shows leaves the graphics chip, in steps
 world.unstow(inTurn)             // -> a promise: all of it is there again; inTurn(job) does one piece of the work when its turn comes
 world.near                       // { ring, cap, held, waiting, cut }, or null when every tile stays: metres round the visitor within which the tiles are in full, the most and what
@@ -53,7 +55,7 @@ The solids are filed by ground cell of 32 m (`viewer/solids-math.js`), so a ray,
 
 ### The first picture
 
-A visit that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from and, beside them on a phone, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles first (`world.startIn`). The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
+A visit that opens on the start card gets the scripts, and then what it chooses (docs/STATE-MACHINES.md "Opening poster"). One that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from and, beside them on a phone, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles first (`world.startIn`). The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
 
 Measured on 28 December 2026 in headless Chrome with the draw calls left out, the median of three visits with an empty cache:
 
@@ -61,8 +63,6 @@ Measured on 28 December 2026 in headless Chrome with the draw calls left out, th
 |---|---|---|---|
 | Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 19.6 s | 19.9 MB |
 | Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 11.4 s | 35.1 MB |
-
-The price: who taps Montclair on the start card on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
 
 ### Tiles near the visitor
 
@@ -122,5 +122,5 @@ The tests (`tests/parts.test.mjs`) draw into a stand-in that only remembers. Com
 ## Flight limit
 
 The camera can fly well beyond the campus but not out to the far stand-ins (New York's towers hold only the faces that show from the campus and from the air over it, up to 600 m high and 1.9 km out).
-`viewer/flight-math.js` derives the limit from the manifest: the box of the campus tiles (`FRAME` in `viewer/schedule.js`: not the highway's tiles beyond it, which run to the edge of the near land; the overview leaves them out too) grown by `MARGIN` (1000 m) sideways, cut back to `SKIRT_INSET` (150 m) inside the far-field skirt (`landcover.half`, 2000 m from the origin, so its edge does not come into view at the side; today this cuts the north side to 250 m past the campus tiles and the east side to 730 m), and a ceiling `CEILING_SPAN` (1.25) campus spans over the campus floor, above the top view (1.05 spans). Today: x -1640..1850, z -1850..1640, ceiling about 2800 m over the floor.
+`viewer/flight-math.js` derives the limit from the manifest: the box of the campus tiles (`FRAME` in `viewer/schedule.js`: not the highway's tiles beyond it, which run to the edge of the near land; the overview leaves them out too) grown by `MARGIN` (1000 m) sideways, cut back to `SKIRT_INSET` (150 m) inside the far-field skirt (`landcover.half`, 2000 m from the origin, so its edge does not come into view at the side; today this cuts the north side to 250 m past the campus tiles and the east side to 730 m), and a ceiling `CEILING_SPAN` (1.25) campus spans over the campus floor, above the top view (1.05 spans). Today: x -1640..1850, z -1850..1640, ceiling about 2800 m over the floor. In Bloomfield the sides are those of its squares (`limit` in `viewer/bloomfield.json`) and the ceiling is as many widths of the town over its lowest ground (`ceilingOver`): 1633 m.
 In fly mode the outward part of the velocity slows over the last `SOFT` (250 m) before the limit, so the camera eases to a stop and slides along the limit; motion back toward the campus is never slowed. Everything else (orbit zoom and pan, eased moves, share links that point outside) is clamped to the limit each frame. Walk mode needs ground, so it needs no tighter limit.
