@@ -6,8 +6,8 @@
 // first split into one view per primitive (geoshare.mjs splitIndexViews: decoded and encoded again, lossless), so a
 // tree's indices match across tiles too. A pack no file names any more is deleted, and a view that is no longer shared
 // goes back into its file.
-//   node share_geo.mjs DIR            (build_web.sh runs it after share_tex.mjs, before manifest.py)
-//   node share_geo.mjs DIR --embed    (SHARE_GEO=0: every view back inside its file, geo/ removed)
+//   node share_geo.mjs DIR            (site.sh runs it after share_tex.mjs, before manifest.py)
+//   node share_geo.mjs DIR --embed    (every view back inside its file, geo/ removed)
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, renameSync, rmSync, statSync, rmdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';

@@ -80,5 +80,8 @@ test('shut in, and the way to look', () => {
   const flat = { ground: () => 0, wall: () => false }; assert.equal(shutIn(0, 0, 0, flat), false); assert.equal(shutIn(0, 0, 0, { ...flat, wall: () => true }), true);
   assert.equal(shutIn(0, 0, 0, { ...flat, ground: (x, z) => (Math.hypot(x, z) < 5 ? 0 : -9) }), true, 'a roof, or a wall one cannot get down from');
   const known = new Set(); let asked = 0; const pen = { ground: (x, z) => (asked++, Math.hypot(x, z) < 5 ? 0 : -9), wall: () => false }; assert.equal(shutIn(0, 0, 0, pen, { known }), true); asked = 0; assert.equal(shutIn(2, 0, 2, pen, { known }), true); assert.equal(asked, 0, 'the pen is known'); assert.equal(shutIn(30, 0, 0, flat, { known }), false);
-  assert.equal(glance(() => 12).turn, 0); const side = glance(t => (t > 0.7 ? 9 : 2)); assert.ok(side.turn > 0.7 && side.clear === 9);
+  const on = f => t => [f(t), f(t), f(t)]; assert.equal(glance(on(() => 12)).turn, 0); const side = glance(on(t => (t > 0.7 ? 9 : 2))); assert.ok(side.turn > 0.7 && side.clear === 9 && !side.front);
+  // a front 3 m away that ends after 4 m to the left: along it to the right, though past its end there is more to see; a narrow one: as little aside as will do
+  const wall = glance(on(t => (Math.tan(t) * 3 < -4 ? 40 : 3 / Math.cos(t)))); assert.ok(wall.front && wall.turn === 0.8 && wall.clear < 5, JSON.stringify(wall));
+  assert.equal(Math.abs(glance(on(t => 3 / Math.cos(t)), 3.3).turn), 0.5); assert.ok(!glance(t => [4, 4, Math.abs(t) > 0.3 ? 20 : 4]).turn, 'the edge of a house with the street beside it is no longer its front');
 });

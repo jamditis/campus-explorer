@@ -86,6 +86,7 @@ CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
 # the township's name for it (bloomfieldtwpnj.com/DocumentCenter/View/965)
 CROSSINGS = [("Six Points", -21.0, -355.0)]
+PARKS = [("Bloomfield Town Green", 49.0, 30.0), ("The Glen", -482.3, 346.2)]  # as on the map
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
 # Toney's Brook between its walls, from the scan of 2023, and the pools of the map
@@ -267,6 +268,7 @@ def place(p, rail_z):
             [(*s, round(p.z(*s[1:]), 1)) for s in STATIONS],
             ORIGIN,
             [(*s, round(p.z(*s[1:]), 1)) for s in CROSSINGS],
+            [(*s, round(p.z(*s[1:]), 1)) for s in PARKS],
         ),
         "ground": plain(p, x0, z0),
         "routes": rails.routes(p.d["rails"], rail_z, ORIGIN),

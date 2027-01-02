@@ -46,7 +46,6 @@ MATS = {
     "glass": GLASS,
     "magenta": looks.paint("#a8336b"),
     "signred": looks.paint("#c3262f"),
-    "kumon": looks.paint("#2f86c8"),
     "teal": looks.paint("#1f8f96"),
     "yellow": looks.paint("#d9b23a", "metal"),
     "food_red": looks.paint("#a34a32"),
@@ -188,8 +187,7 @@ def signs_pharmacy_row(w, a, b):
     letters.write(w, "PHARMD RX", 0.36, s[0], 4.85, "pale", 0.08)
     w.flat(s[0] - 2.3, s[0] + 2.3, 3.93, 4.65, "magenta", 0.07)
     letters.write(w, "PHARMACY", 0.5, s[0], 4.04, "pale", 0.085)
-    letters.write(w, "verizon", 0.62, s[2] - 0.2, 4.4, "pale", 0.08)
-    w.flat(s[2] + 1.45, s[2] + 1.75, 4.65, 4.95, "signred", 0.08)
+    letters.write(w, "VERIZON", 0.5, s[2], 4.45, "pale", 0.08)
 
 
 def signs_washington(w, a, b):
@@ -197,7 +195,7 @@ def signs_washington(w, a, b):
     letters.write(w, "VARITAGE", 0.55, s[0], 4.7, "pale", 0.08)
     letters.write(w, "BREW WORKS", 0.28, s[0], 4.25, "pale", 0.08)
     w.flat(s[1] - 1.5, s[1] + 1.5, 4.3, 5.1, "pale", 0.06)
-    letters.write(w, "KUMON", 0.46, s[1], 4.47, "kumon", 0.08)
+    letters.write(w, "KUMON", 0.46, s[1], 4.47, "ink", 0.08)
 
 
 # ------------------------------------------------------------------ the sides, each from its left
@@ -239,15 +237,7 @@ def east_face(w):
     w.flat(1.0, 5.0, 0.0, 6.35, "pale", 0.03)
     w.win(1.0, 5.0, 0.1, 3.9, 4, 0.72, out=0.05)
     w.slab(1.0, 5.0, 4.0, 5.2, 0.2, "grey")
-    words = (("LEVEL", "pale"), ("UP", "signred"), ("MD", "pale"))
-    left = 1.75
-    for text, mat in words:
-        long = letters.word(text, 0.42)[1]
-        letters.write(w, text, 0.42, left + long / 2, 4.42, mat, 0.22)
-        left += long + (0.2 if text == "UP" else 0.04)
-    w.flat(1.3, 1.46, 4.3, 4.68, "signred", 0.215)
-    arrow = [(1.18, 4.66), (1.58, 4.66), (1.38, 4.9)]
-    w.m.poly([w.at(*q, 0.215) for q in arrow], MATS["signred"])
+    letters.write(w, "LEVELUP MD", 0.42, 3.0, 4.42, "pale", 0.22)
     letters.write(w, "AVALON", 0.62, 3.25, 21.72, "ink", 0.34)
     w.slab(0.85, 1.55, 21.68, 22.38, 0.33, "ink")
     w.slab(0.5, 5.4, 20.35, 20.43, 0.75, "edge", back=0.67)
