@@ -225,6 +225,7 @@ html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max
 html.start #load:not(.failed):has(~#welcome:not([hidden])) .load-body{visibility:hidden} /* nothing loads for the visitor until they choose */
 html.start #welcome{z-index:60}
 html.start:has(#welcome:not([hidden])) #menu-call{z-index:60} /* it closes the card from the first paint */
+html.start #load:has(~#welcome:not([hidden])) .load-credit{top:calc(10px + env(safe-area-inset-top));bottom:auto} /* not behind that button */
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease 1s forwards}
