@@ -15,7 +15,7 @@ const LIGHT = `
 if ( lampBox.w > 0.0 ) {
   #if defined( WALKER ) && NUM_HEMI_LIGHTS > 0 // after dark the sky draws the edge of a body that looks up, so it stands out from what is behind it
   float rim = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) );
-  reflectedLight.indirectSpecular += hemisphereLights[ 0 ].skyColor * min( lampBox.w, 1.0 ) * 0.7 * rim * rim * rim * saturate( 0.6 + 0.6 * dot( geometryNormal, viewMatrix[ 1 ].xyz ) );
+  reflectedLight.indirectSpecular += hemisphereLights[ 0 ].skyColor * min( lampBox.w, 1.0 ) * 0.5 * rim * rim * rim * saturate( 0.6 + 0.6 * dot( geometryNormal, viewMatrix[ 1 ].xyz ) );
   #endif
   vec3 lampP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
   vec2 lampUv = ( lampP.xz - lampBox.xy ) * lampBox.z;
