@@ -143,7 +143,7 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
     bring(() => fetchBytes(mine.file)).then(async file => {
       const image = await createImageBitmap(new Blob([file], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), { w, h, alpha: data } = await aside('alpha', { image, channel: 0 });
       mine.map = { w, h, data, half }; if (streets === mine) then();
-    }).catch(e => console.warn('street map not read', e));
+    }).catch(e => { console.warn('street map not read', e); if (streets === mine) streets = null; }); // the next tufts ask again
   }
   /** Whether canopy() draws a street of the map on the ground at (x, z), or its edge within a hand's breadth. */
   const onStreet = (x, z) => !!streets?.map && streetDepth(streets.map, x, z) > -0.1;
