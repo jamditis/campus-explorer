@@ -39,6 +39,26 @@ class Names(unittest.TestCase):
             near = min((x - a) ** 2 + (y - b) ** 2 for a, b in signals)
             self.assertLess(near, 1, (x, y))
 
+    def test_a_name_hangs_between_the_lights_and_is_known_to_hang(self):
+        made = []
+
+        class Plan:
+            hung = []
+
+            def z(self, x, y):
+                return 40.0
+
+        p = Plan()
+        was, armnames.name_plate = armnames.name_plate, lambda *a: made.append(a)
+        try:
+            armnames.hang(None, p, (80.6, -555.8), (80.6, -545.8))
+            armnames.hang(None, p, (0, 0), (0, 10))  # a signal without a name
+        finally:
+            armnames.name_plate = was
+        self.assertEqual([a[4] for a in made], ["Municipal Plaza", "Bloomfield Ave"])
+        self.assertEqual(p.hung, [a[1] for a in made])
+        self.assertTrue(all(45 < a[3] < 46.2 for a in made))  # over the road, under the arm
+
 
 if __name__ == "__main__":
     unittest.main()

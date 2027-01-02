@@ -15,7 +15,9 @@ for _name in ("sheet_material", "sheet_uvs"):  # the facades' mesh maker takes t
     if not hasattr(sys.modules["ground"], _name):
         setattr(sys.modules["ground"], _name, None)
 
+import solids  # noqa: E402
 from campussigns import materials, model  # noqa: E402
+from campussigns.shapes import Stand  # noqa: E402
 
 PLAN = json.loads((SCRIPTED / "campussigns" / "signs.json").read_text())["buildings"][0]
 ROWS = {v["name"]: v for v in PLAN["signs"]}
@@ -27,6 +29,12 @@ MADE = {
 
 def heights(faces):
     return [p[2] for f in faces for p in f]
+
+
+def up(ring):
+    """More than 0 when a level face looks up."""
+    ends = zip(ring, [*ring[1:], ring[0]], strict=True)
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in ends)
 
 
 class Signs(unittest.TestCase):
@@ -43,6 +51,15 @@ class Signs(unittest.TestCase):
             with self.subTest(name):
                 self.assertLessEqual(low, v["at"][2] + 0.02)
                 self.assertGreater(low, v["at"][2] - 1.0)
+
+    def test_the_faces_look_out(self):
+        box = Stand((5, 7, 100), 30).box((-1, 1), (-0.2, 0.2), (0, 2))
+        self.assertEqual(solids.loose(box), [])
+        self.assertGreater(solids.volume(box), 0)
+        for name, v in ROWS.items():
+            if v["kind"] == "slab":
+                top = max(MADE[name]["panel"], key=lambda f: min(p[2] for p in f))
+                self.assertGreater(up(top), 0, name)
 
     def test_every_material_is_known(self):
         used = {k for faces in MADE.values() for k in faces}

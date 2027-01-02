@@ -46,4 +46,4 @@ def hang(m, p, foot, to):
         at = foot[0] + u[0] * out, foot[1] + u[1] * out
         top = p.z(*foot) + 5.88 + 0.035 * out
         name_plate(m, at, (-u[1], u[0]), top, name, True, letters)
-    return len(names[: len(SPOTS)])
+        p.hung.append(at)

@@ -41,7 +41,7 @@ class Stand:
                     for b, c in ((ys[0], z[0]), (ys[1], z[0]), (ys[1], z[1]), (ys[0], z[1]))
                 ]
             )
-        for c, xs in ((z[1], x), (z[0], x[::-1])):
+        for c, xs in ((z[1], x[::-1]), (z[0], x)):
             out.append(
                 [
                     self.p(a, b, c)

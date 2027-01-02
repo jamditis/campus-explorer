@@ -44,7 +44,7 @@ def wall(stand, v):
                 [(a + d, 0, ridge) for d in (0.015, -0.015)],
             )
             roof.append([s.p(p, q, r + 0.03) for p, q, r in (*low, *top)])
-    roof.append([stand.p(a, b, eave - 0.05) for a, b in ((-x, -y), (x, -y), (x, y), (-x, y))][::-1])
+    roof.append([stand.p(a, b, eave - 0.05) for a, b in ((-x, -y), (x, -y), (x, y), (-x, y))])
     made["cap"], made["dark"] = roof, []
     for text, long, z, size in v["rows"]:
         span = (z + stand.at[2], z + stand.at[2] + size)

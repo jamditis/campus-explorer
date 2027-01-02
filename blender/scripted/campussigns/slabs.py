@@ -78,7 +78,7 @@ def slab(stand, high, sides):
         corner = ((-y, BASE), (y - EDGE, BASE), (y - EDGE, high), (-y, high))
         made["panel"].append([s.p(-half, b, c) for b, c in corner[::-1]])
     made["panel"].append(
-        [stand.p(a, b, high) for a, b in ((-half, y), (-half, -y), (half, -y), (half, y))][::1]
+        [stand.p(a, b, high) for a, b in ((-half, -y), (-half, y), (half, y), (half, -y))]
     )
     made["base"] = stand.box((-half - PROUD, half + PROUD), (-y - PROUD, y + PROUD), (-0.1, BASE))
     return made

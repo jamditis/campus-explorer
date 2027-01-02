@@ -105,6 +105,7 @@ class Plan:
         self.ramps = None  # where a freeway's surface goes over into a street's, and the streets
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
+        self.hung = []  # (x, y) of what the mesh has hanging from a prop, as a name from a mast
 
         if rows := getattr(own, "GRADES", None):
             paved = unary_union([self.shape(k) for k in ("road", "white", "yellow", "pave")])
@@ -899,7 +900,7 @@ def main(folder, out, window=None):
     for line in past:
         print("words past their board:", line)
     print("small draws put in others:", mesh_math.gather(m))
-    free = loose.town(m, p.z)
+    free = [e for e in loose.town(m, p.z) if not held(e[0], p.hung)]
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     turned = outward.town(m)
@@ -974,6 +975,11 @@ def main(folder, out, window=None):
             (Path(out) / "woods.bin").write_bytes(woods.raw(wood, where["origin"]))
     (Path(out) / "place.json").write_text(json.dumps(here))
     finish(free, astray, turned, split, past, new, hang)
+
+
+def held(at, hung):
+    """Whether a part whose middle is `at` hangs from a prop, which the mesh does not have."""
+    return any(math.dist(at[:2], q) < 0.3 for q in hung)
 
 
 def finish(free, astray, turned=(), split=(), past=(), gap=(), hang=()):
