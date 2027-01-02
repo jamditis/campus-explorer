@@ -298,6 +298,12 @@ async function tryLaunch({ cmd, argv, gpu }) {
 }
 // ---- --gpu on Linux: the local Chrome on the machine's GPU through Vulkan (halo) ----
 const renderNode = () => { try { return readdirSync('/dev/dri').some(f => /^renderD\d+$/.test(f)); } catch { return false; } };
+/**
+ * Whether this Windows has the part of NVIDIA's workstation driver (597.16 has it) in which the graphics process of a headless Chrome 159
+ * ends a second after the viewer opens at Medium or High. Edge, and a Chrome that shows a window, do not: such a machine takes Edge.
+ */
+const DRIVERS = '/mnt/c/Windows/System32/DriverStore/FileRepository';
+const crashes = () => { try { return readdirSync(DRIVERS).some(d => d.startsWith('nv') && existsSync(join(DRIVERS, d, 'NvMemMapStoragex.dll'))); } catch { return false; } };
 async function gpuRunner() {
   if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) {
     if (!renderNode()) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
@@ -313,7 +319,7 @@ async function gpuRunner() {
     console.log(`installing playwright-core@${GPU_PLAYWRIGHT} for Windows node in ${toWin(pw)}`);
     await run('cmd.exe', ['/c', 'npm', 'install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', '--prefix', toWin(pw), `playwright-core@${GPU_PLAYWRIGHT}`]);
   }
-  const browser = process.env.GPU_BROWSER || GPU_BROWSERS.map(b => b.replace('%LOCALAPPDATA%', local)).find(b => existsSync(toWsl(b)));
+  const browser = process.env.GPU_BROWSER || (crashes() ? [...GPU_BROWSERS].reverse() : GPU_BROWSERS).map(b => b.replace('%LOCALAPPDATA%', local)).find(b => existsSync(toWsl(b)));
   if (!browser) throw new Error(`--gpu: no Chrome or Edge on the Windows side (looked for ${GPU_BROWSERS.join(', ')}); set GPU_BROWSER`);
   // what the launch would refuse, checked here, where a run that did not ask for --gpu can still fall back to software
   out('node.exe', ['--version']);
