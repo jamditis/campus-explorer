@@ -10,7 +10,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 
 | File | What it holds |
 |---|---|
-| `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). `square` (metres): the side of the squares of the map that get a file each. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls. `gone`: `{id: what is there}`, outlines where somebody saw no building. `sheds`: `{id: [x, y, width, depth, degrees, eaves, rise, kind]}`, small buildings that the scan has no roof for, measured on the aerial; `kind` a roof of `roofs.py` |
+| `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). `square` (metres): the side of the squares of the map that get a file each. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls. `gone`: `{id: what is there}`, outlines where somebody saw no building. `sheds`: `{id: [x, y, width, depth, degrees, eaves, rise, kind]}`, small buildings that the scan has no roof for, measured on the aerial; `kind` a roof of `roofs.py`. `outlines`: true, where the scan leaves roofs without their class: what stands inside an outline of USA Structures is a roof |
 | `plan.json` | Written by `plan.py` from the evidence |
 | `grades.json` | Written by `grades.py` from the scan (optional): the levels of the streets, every four metres at five places across |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional). A body of it that a module of `hand/` covers stays out |
@@ -29,6 +29,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | File | What it does |
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
+| `neighbours.py`, `valleyroad/` | The houses beside the campus in Montclair, drawn with this kit: buildings alone, one file `models/main/sw_valleyroad_t_*.glb` for each tile of the campus, because the campus model has the ground, the streets and the trees. `valleyroad/hand/` holds Hamilton House and Valley Regency. Steps: `plan.py valleyroad EVIDENCE`, `neighbours.py valleyroad slim`, `neighbours.py valleyroad OUT`, `town_pack.mjs OUT PACKED`, then copy the tiles and give each a label |
 | `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
 | `horizon.py` | The land farther out that the campus's far land leaves open, as a net of heights (`viewer/horizon.json`; needs numpy, pillow, pyproj and the network) |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
