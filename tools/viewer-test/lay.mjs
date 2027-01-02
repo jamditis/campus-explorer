@@ -19,11 +19,13 @@ export function sort(files) {
 /** The file of the checkout that the address `path` asks for. The release puts a mark of 12 digits in a name: ui.d40cb4412023.js is viewer/ui.js. */
 export const plain = path => (path.replace(/^\/+/, '') || 'index.html').replace(/\.[0-9a-f]{12}(?=\.[a-z0-9]+$)/, '');
 
+const isStyle = f => f === 'style.css' || f.startsWith('styles/');
 /** What changed here since this branch left the live commit, and which of it also changed in the live page since then. */
 export function changes(live, root = ROOT) {
   const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }), list = (...a) => git(...a).split('\0').filter(Boolean), base = git('merge-base', 'HEAD', live).trim();
   const mine = [...list('diff', '--name-only', '--no-renames', '-z', base), ...list('ls-files', '-z', '--others', '--exclude-standard')], theirs = new Set(list('diff', '--name-only', '--no-renames', '-z', base, live));
-  return { mine, both: mine.filter(f => theirs.has(f)) };
+  const sheets = mine.some(isStyle); // all sheets come from here then
+  return { mine, both: [...theirs].filter(f => mine.includes(f) || (sheets && isStyle(f))) };
 }
 /** The commit that the live page shows: the newest deployment that succeeded. */
 function liveCommit() {
@@ -34,11 +36,11 @@ function liveCommit() {
 
 /** Serve the live page with `laid` (files of `root`) over it on a free local port. */
 export function serveLaid(laid, { root = ROOT, live = LIVE } = {}) {
-  const mine = new Set(laid), styles = laid.some(f => f === 'style.css' || f.startsWith('styles/')), kept = new Map(); // what came from the live page
-  const own = f => mine.has(f) || (styles && (f === 'style.css' || f.startsWith('styles/'))); // the live style.css holds all of them in one file
+  const mine = new Set(laid), styles = laid.some(isStyle), kept = new Map(); // what came from the live page
+  const own = f => mine.has(f) || (styles && isStyle(f)); // the live style.css holds all of them in one file
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x'), f = plain(decodeURIComponent(url.pathname));
     try {
+      const url = new URL(req.url, 'http://x'), f = plain(decodeURIComponent(url.pathname));
       if (own(f)) {
         const file = join(root, f); if (!existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end('deleted here'); return; }
         res.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(readFileSync(file)); return;
@@ -57,7 +59,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { mine, both } = changes(live), { laid, built } = sort(mine);
   console.error(`live: ${live.slice(0, 8)}. Laid over it: ${laid.join(' ') || 'nothing'}`);
   if (built.length) console.error(`NOT shown, they need a site build (site_on.sh): ${built.join(' ')}`);
-  if (both.some(f => laid.includes(f))) console.error(`changed here and in the live page too, whose changes are hidden by yours: merge main first: ${both.filter(f => laid.includes(f)).join(' ')}`);
+  const hidden = sort(both).laid; if (hidden.length) console.error(`the live page has newer changes in these files, and yours hide them: merge main first: ${hidden.join(' ')}`);
   const site = await serveLaid(laid);
   if (!args.length) console.log(site.url);
   else {

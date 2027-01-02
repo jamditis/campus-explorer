@@ -19,6 +19,8 @@ test('the changes of this branch alone count, and those that the live page has i
   git('init', '-q', '-b', 'main'); for (const f of ['a', 'b', 'c']) put(f, '1'); git('add', '-A'); git('commit', '-qm', 'one'); git('checkout', '-qb', 'mine'); put('a', '2'); git('commit', '-qam', 'two');
   git('checkout', '-q', 'main'); put('a', '3'); put('b', '3'); git('commit', '-qam', 'live'); const live = git('rev-parse', 'HEAD'); git('checkout', '-q', 'mine'); put('c', '2'); put('d', 'new');
   assert.deepEqual(changes(live, dir), { mine: ['a', 'c', 'd'], both: ['a'] });
+  git('checkout', '-qf', 'main'); mkdirSync(join(dir, 'styles')); put('styles/x.css', '1'); git('add', 'styles'); git('commit', '-qm', 'sheet'); const sheet = git('rev-parse', 'HEAD'); git('checkout', '-q', 'mine'); put('style.css', 'mine');
+  assert.deepEqual(changes(sheet, dir).both, ['a', 'styles/x.css'], 'one own sheet brings all of them');
 });
 
 test('own files answer under their plain and their released names, all others come from the live page', async t => {
@@ -26,6 +28,6 @@ test('own files answer under their plain and their released names, all others co
   mkdirSync(join(dir, 'viewer')); mkdirSync(join(dir, 'styles')); writeFileSync(join(dir, 'viewer/a.js'), 'mine'); writeFileSync(join(dir, 'style.css'), 'imports'); writeFileSync(join(dir, 'styles/b.css'), 'b'); writeFileSync(join(dir, 'styles/c.css'), 'c');
   const site = await serveLaid(['viewer/a.js', 'viewer/left.js', 'styles/b.css'], { root: dir, live: `http://127.0.0.1:${far.address().port}/` }); t.after(() => { site.close(); far.close(); far.closeAllConnections(); rmSync(dir, { recursive: true, force: true }); });
   const get = async p => { const r = await fetch(new URL(p, site.url)); return `${r.status} ${await r.text()}`; };
-  assert.deepEqual(await Promise.all(['viewer/a.js', 'viewer/a.0123456789ab.js', 'viewer/left.js', 'style.0123456789ab.css', 'styles/c.css', 'viewer/z.js?q=1', '', 'gone'].map(get)),
-    ['200 mine', '200 mine', '404 deleted here', '200 imports', '200 c', '200 live /viewer/z.js?q=1', '200 live /', '404 live /gone']);
+  assert.deepEqual(await Promise.all(['viewer/a.js', 'viewer/a.0123456789ab.js', 'viewer/left.js', 'style.0123456789ab.css', 'styles/c.css', 'viewer/z.js?q=1', '', 'gone', '%'].map(get)),
+    ['200 mine', '200 mine', '404 deleted here', '200 imports', '200 c', '200 live /viewer/z.js?q=1', '200 live /', '404 live /gone', '502 URI malformed']);
 });
