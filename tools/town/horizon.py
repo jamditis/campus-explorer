@@ -2,8 +2,8 @@
 
 The model's far land (models/main/context.glb, BD_farfield_3DEP_ortho) was made for the eye on the
 campus: it ends 1.4 km west and 3.3 km north of it, and has a hole where the campus stands. From a
-place south of the campus that is a hole in the ground and an edge in the sky. This net lies under it
-and goes on to 29 km: 300 m wide near the place and the campus, 2 km wide far out.
+place south of the campus that is a hole in the ground and an edge in the sky. This net lies under
+it and goes on to 29 km: 300 m wide near the place and the campus, 2 km wide far out.
 
 usage: python tools/town/horizon.py OUT.json HEIGHTS.tif        (fetches HEIGHTS.tif once)
 
