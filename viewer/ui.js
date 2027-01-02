@@ -216,7 +216,7 @@ export function createUI(app) {
   function jump(pose) { app.flyTo(pose, { duration: 0 }); }
 
   // ---- welcome: a visit with no shared link begins with the two places, each by its picture, and the search, under the crest and the name of
-  // the loading screen, which stay where they are. Nothing of either place loads until the visitor chooses; then the train comes ----
+  // the loading screen, which stay where they are. Nothing of either place loads until the visitor chooses ----
   const welcome = $('welcome'), box = $('search');
   // the start card gives the time and the weather of now, and after dark offers the day; the menu's line gives those that the view shows
   function tellSky() {
@@ -342,7 +342,7 @@ export function createUI(app) {
     if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
   }
   function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
-  // ---- the search on the start card: the same box and list, for both places. A place that is chosen starts the train ----
+  // ---- the search on the start card: the same box and list, for both places. A place that is chosen starts the loading ----
   let hasty = !!window.campusHasty, opened = false, named = false, tried = false; // hasty: Enter was pressed before the names were in; opened: the browser's way back closes the search; named: the campus's names are in; tried: the other files are in, or did not come, and then the names that are here do
   /** The list under the box on the card: what fits the words, or with none typed every building of both places. */
   function listHere(came = finder.ready) {

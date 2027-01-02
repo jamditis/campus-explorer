@@ -21,7 +21,6 @@ function watch({ shift, LONG }) {
     if (e.tagName === 'IMG' && !(e.complete && e.naturalWidth)) return false;
     const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
     if (!b.width || !b.height || !e.checkVisibility({ visibilityProperty: true })) return false;
-    const over = e.closest('#load')?.querySelector('canvas.ride'); if (over && +getComputedStyle(over).opacity > 0.7) return false; // the train over the loading screen lets a touch through, so elementFromPoint does not find it
     let seen = 1; for (let p = e; p; p = p.parentElement) seen *= +getComputedStyle(p).opacity;
     if (seen < 0.3) return false;
     const top = document.elementFromPoint(x, y); return !!top && (e.contains(top) || top.contains(e));
@@ -91,11 +90,10 @@ async function visit(context, n) {
   const walks = Date.now();
   await sleep(1500); // the crest of the top bar comes and goes within the fade
 
-  const loading = card ? await page.evaluate(() => window.__campus.app.firstRide ?? null) : null; // the train over the loading screen: it draws in a worker, which counts its own frames (viewer/ride-run.js)
   const trips = {};
   if (card && o.trip && o.place === 'montclair') for (const [to, go] of [['Bloomfield', 'toBloomfield'], ['Montclair', 'toMontclair']]) {
-    await page.evaluate(go => { const { app } = window.__campus; window.__ride = app.tripRide = null; app[go](); }, go);
-    trips[to] = await until(`the end of the film to ${to}`, () => page.evaluate(() => !window.__campus.app.travelling && window.__ride && { ...window.__ride, drawn: window.__campus.app.tripRide, train: window.__campus.app.trainMs }));
+    await page.evaluate(go => { const { app } = window.__campus; window.__ride = null; app[go](); }, go);
+    trips[to] = await until(`the end of the film to ${to}`, () => page.evaluate(() => !window.__campus.app.travelling && window.__ride));
     await sleep(3000); // the visitor looks round before the way back
   }
   await page.close();
@@ -104,8 +102,7 @@ async function visit(context, n) {
     visit: n, place: o.place, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
     crest: crests.filter(e => e.what === 'crest').length, crests: crests.map(e => `${since(e.at)} s ${e.what}${e.where ? ` (${e.where})` : ''}`),
     before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file) },
-    loading, trains: Object.entries(trips).map(([to, { ms, frames, long, longest, tap, drawn, train }]) => ({ to, seconds: +(ms / 1000).toFixed(1), train, when: drawn?.when, worker: !!drawn, // drawn: the pictures of the train that a worker drew; else the page drew them
-      ...(drawn ? { frames: drawn.frames, long: drawn.over50, longest: drawn.longest } : { frames, long: long.length, longest: Math.round(longest) }), page: { long: long.length, longest: Math.round(longest), tap: Math.round(tap), when: long.sort((a, b) => b[1] - a[1]).slice(0, 12) } })), errors,
+    trains: Object.entries(trips).map(([to, { ms, frames, long, longest, tap }]) => ({ to, seconds: +(ms / 1000).toFixed(1), frames, long: long.length, longest: Math.round(longest), tap: Math.round(tap), when: long.sort((a, b) => b[1] - a[1]).slice(0, 12) })), errors,
   };
 }
 
@@ -115,7 +112,6 @@ const faults = r => [
   r.reloads > 0 && `the page reloads itself ${r.reloads} times`,
   r.before.files > 0 && `${r.before.files} files of a campus (${(r.before.bytes / 1e6).toFixed(2)} MB) come before the choice`,
   ...r.trains.map(t => t.long > 0 && `${t.long} frames of the train to ${t.to} take more than ${LONG} ms, the longest ${t.longest} ms`),
-  r.loading?.over50 > 0 && `${r.loading.over50} frames of the train over the loading screen take more than ${LONG} ms, the longest ${r.loading.longest} ms`,
   ...r.errors.map(e => `page error: ${e}`),
 ].filter(Boolean);
 
@@ -129,8 +125,7 @@ try {
     console.log(`  start card after ${r.chooser} s; from the choice to the walk ${r.walk} s`);
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
     console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
-    if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms (it draws in a worker, which the slower CPU does not slow: a phone can do worse)`);
-    for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker, which the slower CPU does not slow,' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms, longest while a button shows ${t.page.tap} ms; the train ready ${t.train}, its halts ${JSON.stringify(t.when)}; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
+    for (const t of r.trains) console.log(`  train to ${t.to}: ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms, longest while a button shows ${t.tap} ms; [ms into the film, ms long] ${JSON.stringify(t.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
   }
 } finally { await browser.close(); }

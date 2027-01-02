@@ -117,7 +117,7 @@ export function createRideFilm(app) {
           if (i === 0) {
             hold(); await next(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
             controls.enabled = false; controls.maxPolarAngle = Math.PI - 0.01; // it may look up from the platform
-            app.look.setFilm(true); cut(s); app.emit('film');
+            app.look.setFilm(true); cut(s);
             await thaw(() => { raise(); cut(s); }); // the bars and the shot's clock start with the first picture that is seen
           } else cut(s);
           if (calm) break; // one still picture

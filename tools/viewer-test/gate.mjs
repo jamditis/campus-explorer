@@ -40,7 +40,8 @@ async function visit(name, { from, to, lite, size, card = null }) {
     });
     await step('the search flies to a place', async () => {
       const { q, x, z } = from === 'montclair' ? { q: 'kasser', x: -216, z: 30 } : { q: 'six points', ...await app(() => { const p = window.__campus.app.places.find(p => p.name === 'Six Points'); return { x: p.x, z: p.z }; }) };
-      await page.fill('#search', q); await wait(`${q} is not found`, taps, '#search-results li');
+      await page.click('#search'); await page.fill('#search', q); assert.ok(await app(() => !window.__campus.app.travelling && document.getElementById('ride-film').hidden), 'the search box starts a trip');
+      await wait(`${q} is not found`, taps, '#search-results li');
       await wait('the view does not go there', ([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15 || window.__campus.app.state.mode === 'walk'; }, [x, z]);
     });
     const walks = async () => { await press('walk'); await wait('nobody walks', () => { const { state, player } = window.__campus.app; return state.mode === 'walk' && player.placed && !player.busy; }); };
@@ -75,7 +76,8 @@ async function visit(name, { from, to, lite, size, card = null }) {
       await page.keyboard.press('Escape'); await wait('the card stays in the hand', () => !document.body.classList.contains('holding'));
     });
     await step(`the trip to ${to}`, async () => {
-      await press(to); await wait('no way to skip the scenes', taps, '.ride-skip'); await page.waitForFunction(there, to, { polling: 250 }); await sees(to);
+      await press(to); page.click('.ride-skip', { timeout: 0 }).catch(() => {}); // "Skip" shows only when the place is ready before the last shot has ended
+      await page.waitForFunction(there, to, { polling: 250 }); await sees(to);
     });
     if (size.touch) { await walks(); await clear(to); }
   } finally { await browser.close(); }
