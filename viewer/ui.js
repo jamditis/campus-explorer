@@ -276,8 +276,9 @@ export function createUI(app) {
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
     toast(HINT[kind] ?? HINT.keyboard, 7000); // long enough to read after the glide down
   });
-  $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; $('speed-label').textContent = `${$('speed').value} m/s`; };
-  app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); $('speed-label').textContent = `${Math.round(speed)} m/s`; });
+  const showSpeed = () => { $('speed-label').textContent = `${Math.round($('speed').value * 2.237)} mph`; };
+  $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; showSpeed(); };
+  app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(); });
   // double-click in orbit mode: centre the orbit on that spot
   canvas.addEventListener('dblclick', e => {
     if (app.state.mode !== 'orbit' || tools.measure?.active) return;
