@@ -28,6 +28,7 @@ from signs import plate
 from techcenter import STEEL
 
 ID = "786603393"
+KEY = "bloomfield_college_library"  # of its street door, which opens into rooms/college_library.py
 # the frame: e to the east, n to the north, from the corner of the map's outline
 O, E, N = (251.45, -186.55), (0.99637, -0.08511), (0.08511, 0.99637)  # noqa: E741
 # the walls, anticlockwise from the south-west corner
@@ -155,16 +156,16 @@ def pairs(w, holes):
         w.flat((a + b) / 2 - 0.07, (a + b) / 2 + 0.07, z0, z1, "sash", -0.09)
 
 
-def walls(m):
+def walls(m, origin):
     for i, (a, b) in enumerate(edges()):
         if i in SEEN:
-            side(m, i, a, b)
+            side(m, i, a, b, origin)
         else:
             with m.inferred():
-                side(m, i, a, b)
+                side(m, i, a, b, origin)
 
 
-def side(m, i, a, b):
+def side(m, i, a, b, origin=(0.0, 0.0)):
     w = Wall(m, at(*a), at(*b), LOOK)
     tower = {a, b} <= {(e, n) for e in TOWER[:2] for n in TOWER[2:]}
     middles = bays_of(w.len, 3.9)[0] if w.len > 3.6 else []
@@ -187,7 +188,8 @@ def side(m, i, a, b):
             front = [(s - 1.9, s + 1.9, DOOR + 0.02, 43.4)] if z0 == DOOR else []
             if z0 == UPPER:  # three wide ones over the portal
                 holes += [(s + d - 0.95, s + d + 0.95, foot, head) for d in (-2.3, 0.0, 2.3)]
-            windows.row(w, z0, z1, [*holes, *one], front, (4, 3), False)
+            windows.row(w, z0, z1, [*holes, *one], front, (4, 3), False,
+                        way=(KEY, origin))
             pairs(w, holes)
             for a1, b1, *_ in front:  # the panes beside the doors are framed in green
                 for p, q in ((a1, a1 + 0.93), (b1 - 0.93, b1)):
@@ -394,7 +396,7 @@ def entrance(m, z):
 
 
 def build(m, p):
-    walls(m)
+    walls(m, p.d["origin"] if hasattr(p, "d") else (0.0, 0.0))
     slopes(m)
     gable(m, (18.55, -1.75), (0, 1), 5.75)
     gable(m, (23.9, 3.95), (-1, 0), 5.5)

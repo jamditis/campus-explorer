@@ -54,7 +54,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
-| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
+| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves of boards or of glass that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
 | `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |
