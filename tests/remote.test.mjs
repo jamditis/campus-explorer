@@ -16,7 +16,7 @@ async function machine(t, work) {
   t.after(() => { server.close(); rmSync(dir, { recursive: true, force: true }); });
   mkdirSync(bin);
   const put = (name, text) => { writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${text}\n`); chmodSync(join(bin, name), 0o755); };
-  put('ssh', `echo "$*" > "${dir}/ssh"; bash -s || exit 1`); // PowerShell, the ssh shell of a4000, gives 1 for every code that is not 0
+  put('ssh', `case "$*" in *' places') for h in legion2025 a4000; do case "$*" in *" $h "*) cat "${dir}/says-$h";; esac; done; exit;; esac; echo "$*" > "${dir}/ssh"; bash -s || exit 1`); // PowerShell, the ssh shell of a4000, gives 1 for every code that is not 0
   put('node', `echo "$*" > "${dir}/node"; cat "$2" > "${dir}/poses"; echo "$1" > "${dir}/at"; ${work}`);
   put('jawn-ops', `[ "$1 $2 $3 $4 $6" = 'heavy run --end --worker --' ] && shift 6 && exec "$@"`);
   writeFileSync(join(dir, 'poses.json'), '[{"name":"a"}]');
@@ -44,13 +44,19 @@ test('remote.sh: a run there ends when the script here is stopped', async t => {
   await comes('began'); run.kill('SIGTERM'); await ended; await comes('end');
 });
 
-test('remote.sh: no machine named: pictures are drawn here where there is a card, a run that measures time goes to a4000; nothing goes to Legion while it is closed', async t => {
-  const timed = '[{"name":"a"},{"name":"b","frametime":true}]', plain = '[{"name":"a"}]';
-  for (const [poses, card, named, host] of [[plain, 'yes', '', null], [plain, '', '', 'a4000'], [timed, 'yes', '', 'a4000'], [plain, 'yes', 'legion2025', null]]) {
-    const m = await machine(t, 'mkdir -p "$3"'); writeFileSync(join(m.dir, 'poses.json'), poses);
-    const run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: named, SHOTS_CARD: card, PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
-    assert.equal(await end(run), 0);
-    if (host) assert.ok(m.read('ssh').includes(` ${host} wsl.exe `), m.read('ssh')); else { assert.ok(!existsSync(join(m.dir, 'ssh')), 'no connection'); assert.ok(m.read('node').endsWith(`--url ${m.url} --gpu --stall 3`), m.read('node')); }
+test('remote.sh: without a name the run goes where a place is free, Legion first and a4000 last; a run that measures time asks a4000 first; a name is heeded', async t => {
+  const timed = '[{"name":"a"},{"name":"b","frametime":true}]', plain = '[{"name":"a"}]', none = ''; // what Legion and a4000 say: free places and runs that wait, nothing for a machine in use
+  for (const [poses, card, named, legion, a4000, here, host] of [
+    [plain, 'yes', '', '2 0', '3 0', '9 0', 'legion2025'], [plain, 'yes', '', '0 0', '3 0', '9 0', null], [plain, 'yes', '', none, '3 0', '0 4', 'a4000'], [plain, 'yes', '', '0 2', '0 1', '0 4', 'a4000'],
+    [plain, 'yes', '', none, none, '0 4', null], [plain, '', '', none, none, '9 0', 'a4000'], [timed, 'yes', '', '5 0', '3 0', '9 0', 'a4000'], [timed, 'yes', '', '5 0', none, '9 0', 'legion2025'],
+    [timed, 'yes', '', none, none, '0 3', null], [plain, 'yes', 'legion2025', none, none, '9 0', 'legion2025'], [plain, 'yes', 'here', '5 0', '3 0', '0 4', null]]) {
+    const m = await machine(t, 'mkdir -p "$3"'), line = join(m.dir, 'shots', 'line'), [free, wait] = here.split(' ').map(Number); writeFileSync(join(m.dir, 'poses.json'), poses);
+    mkdirSync(line, { recursive: true }); writeFileSync(join(m.dir, 'shots/places'), String(free)); // this machine is asked for real: a line with `wait` runs in it
+    const ids = Array.from({ length: wait }, (_, i) => join(line, `00000${i}.turns.wait.x`)), locks = ids.map(f => spawn('flock', [f, 'sh', '-c', 'echo; exec cat'], { stdio: ['pipe', 'pipe', 'ignore'] })); await Promise.all(locks.map(l => new Promise(f => l.stdout.once('data', f))));
+    writeFileSync(join(m.dir, 'says-legion2025'), legion && `${legion}\n`); writeFileSync(join(m.dir, 'says-a4000'), a4000 && `${a4000}\n`);
+    const run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: named, SHOTS_CARD: card, SHOTS_LINE: join(m.dir, 'shots'), PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+    const code = await end(run); for (const l of locks) l.stdin.end(); assert.equal(code, 0);
+    if (host) assert.ok(m.read('ssh').includes(` ${host} wsl.exe `), `${[legion, a4000, here]}: ${host}`); else { assert.ok(!existsSync(join(m.dir, 'ssh')), `${[legion, a4000, here]}: drawn here`); assert.ok(m.read('node').endsWith(`--url ${m.url} --gpu --stall 3`), m.read('node')); }
   }
 });
 
@@ -82,12 +88,6 @@ echo > "${'$'}{0%/bin/node}/ran"; exit 69`);
   writeFileSync(join(m.dir, 'poses.json'), '[{"name":"a"},{"name":"b"},{"name":"c"}]');
   const run = spawn('bash', [TOOL, '--on', 'there', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url, '--only', 'c,a'], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
   assert.equal(await end(run), 0); assert.equal(m.read('rest'), '[{"name":"a"},{"name":"c"}]');
-});
-
-test('remote.sh: frame times asked of Legion while it is closed are refused, not measured on another machine', async t => {
-  const m = await machine(t, 'mkdir -p "$3"'); writeFileSync(join(m.dir, 'poses.json'), '[{"name":"a","frametime":true}]');
-  const run = spawn('bash', [TOOL, '--on', 'legion2025', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
-  assert.equal(await end(run), 69); assert.ok(!existsSync(join(m.dir, 'ssh')) && !existsSync(join(m.dir, 'node')), 'no connection and no run');
 });
 
 test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {

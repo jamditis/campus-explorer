@@ -74,11 +74,13 @@ export async function launch(gpu = drawsOn()) {
   // every browser on a shared Linux machine has a place in its line (slot.mjs): that of the run that starts it, else one of its own
   const held = process.env.SHOTS_SLOT, placed = process.platform !== 'linux' || process.env.CI || (held && existsSync(held));
   const back = placed ? null : await (await import('./slot.mjs')).slotForBrowser();
-  let browser; try { browser = await chromium.launch(gpu ? gpuOptions(gpu) : chromeOptions()); } catch (e) { back?.(); throw e; }
+  let browser; try { browser = await chromium.launch(optionsFor(gpu)); } catch (e) { back?.(); throw e; }
   if (back) browser.on('disconnected', back);
   try { checkChrome(browser.version()); } catch (e) { await browser.close(); throw e; }
   return browser;
 }
+/** The launch options for what `gpu` says, left out: as `drawsOn` says. For a tool that starts its browser itself, with a profile on disk. */
+export const optionsFor = (gpu = drawsOn()) => (gpu ? gpuOptions(gpu) : chromeOptions());
 /** Playwright launch options for that Chrome in software (also for a persistent profile: `chromium.launchPersistentContext`). */
 export function chromeOptions() {
   if (process.getuid?.() === 0) throw new Error('Chrome needs its sandbox, which does not run as root: run as an ordinary user (tools/viewer-test/shots.mjs does this with --user)');

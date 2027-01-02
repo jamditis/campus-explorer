@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from './world-rig.mjs';
 const { wordsIn } = await import('../viewer/words.js'), { JOBS } = await import('../viewer/aside-jobs.js'), { canBePart } = await import('../viewer/parts.js');
-const { retryWait } = await import('../viewer/fetching.js');
+const { shellOf } = await import('../viewer/early-math.js'), { retryWait } = await import('../viewer/fetching.js');
 const { readTarget } = await import('../viewer/treecards.js'), { drawnAs } = await import('../viewer/land-math.js');
 
 const file = image => ({ materials: [{ name: 'brick', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }, { name: 'sign_words', pbrMetallicRoughness: { baseColorTexture: { index: 1 } } }], textures: [{ source: 1 }, { extensions: { EXT_texture_webp: { source: 0 } } }], images: [image, { uri: 'brick.webp' }] });
@@ -36,6 +36,12 @@ test('a sheet that fails is tried again without another file, and the page draws
   await fresh({ json: file({ uri: 'tex/a.webp' }), options: { path: '' } }, () => drawn++).afterRoot({ scene: new THREE.Group().add(o) }); assert.deepEqual([asks, drawn], [1, 0], 'the file does not wait for the next try');
   const sh = { uniforms: {}, vertexShader: '', fragmentShader: '' }; o.material.onBeforeCompile(sh);
   t.mock.timers.tick(retryWait(1)); await settled(); assert.deepEqual([asks, drawn], [2, 0]); t.mock.timers.tick(retryWait(2)); await settled(); assert.deepEqual([asks, drawn], [3, 1]); assert.deepEqual([...sh.uniforms.wordSheet.value.image.data], [90]);
+});
+test('the stand-in that asks for the shaders early wears the same shader and asks for no sheet', async t => {
+  const { fetch } = globalThis, asked = []; t.after(() => Object.assign(globalThis, { fetch })); globalThis.fetch = async url => { asked.push(url); throw new Error('none'); };
+  const head = { ...file({ uri: 'tex/a.webp' }), nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 1 }] }], accessors: [{ componentType: 5126, type: 'VEC3', count: 4 }] };
+  const o = sign(), real = sign(); await wordsIn({ json: shellOf(head), options: { path: './models/main/' } }).afterRoot({ scene: new THREE.Group().add(o) });
+  assert.deepEqual(asked, []); assert.equal(o.material.customProgramCacheKey(), `${real.material.customProgramCacheKey()}_words`);
 });
 test('a file with a sheet of its own, or without words, stays as it is', () => {
   const own = file({ bufferView: 0 }); wordsIn({ json: own, options: { path: '' } }); assert.ok(own.materials[1].pbrMetallicRoughness.baseColorTexture); assert.doesNotThrow(() => wordsIn({ json: {}, options: { path: '' } }));

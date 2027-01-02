@@ -50,7 +50,7 @@ export function wordsIn(parser, late = () => {}) {
   const { json, options } = parser, of = json.materials?.find(m => isWords(m.name))?.pbrMetallicRoughness?.baseColorTexture, t = json.textures?.[of?.index], uri = json.images?.[t?.extensions?.EXT_texture_webp?.source ?? t?.source]?.uri;
   if (!uri) return { name: 'words' }; // none, or a file with a sheet of its own: three.js draws that as any picture with holes
   for (const m of json.materials) if (isWords(m.name)) delete m.pbrMetallicRoughness.baseColorTexture;
-  const sheet = sheetOf(resolveUri(options.path, uri), late);
+  const sheet = uri.startsWith('data:') ? { value: empty } : sheetOf(resolveUri(options.path, uri), late); // a stand-in (early-math.js shellOf): only its shaders count, which are the same
   return { name: 'words', async afterRoot({ scene }) {
     const done = new Set();
     scene.traverse(o => { if (!o.isMesh || !isWords(o.material.name)) return; o.userData.words = true; o.onBeforeRender = readTarget; if (!done.has(o.material)) { done.add(o.material); dress(o.material, sheet); } });

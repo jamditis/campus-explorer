@@ -11,6 +11,7 @@ import math
 
 import frame
 import garden
+import signs
 from houseparts import (
     arched,
     balustrade,
@@ -22,7 +23,6 @@ from houseparts import (
     rod,
     wall,
 )
-from letters import write
 from looks import material
 from quad import Frame
 from shapely.ops import unary_union
@@ -119,7 +119,7 @@ def house23(m, ground):
     w = boards(f, (FRONT, M), (FRONT, S), [(1.42, 0.85, 41.4, 43.45, 0.42, (2, 2)),
                                           (3.2, 0.85, 41.4, 43.45, 0.42, (2, 2))],
                [(2.2, 1.65, 45.05, 46.6, True)])  # fmt: skip
-    plate(w, 4.08, 42.45, "23 Austin", "Place")
+    signs.plate(w, 4.0, 42.45, ("23 AUSTIN", "PLACE"), 0.62, 0.4, 0.052)
     w = boards(f, (INNER, N), (INNER, M), [(1.2, 0.95, 41.75, 43.55, False), DOORWAY],
                [(1.9, 0.95, 45.05, 46.6, False)])  # fmt: skip
     door(w, DOORWAY)
@@ -155,13 +155,6 @@ def door(w, q, mat="door"):
             top = min(z0 + d, z1 - 0.08)
             w.flat(a, b, z0 + c, top, "trim" if mat != "door" else "dark", -0.026)
     w.slab(s0 - 0.2, s1 + 0.2, z1 + 0.12, z1 + 0.28, 0.1, "case")
-
-
-def plate(w, s, z, *words):
-    pts = [(-0.36, 0), (0.36, 0), (0.36, 0.2), (0.2, 0.26), (0, 0.38), (-0.2, 0.26), (-0.36, 0.2)]
-    w.m.poly([w.at(s + a, z + b, 0.05) for a, b in pts], WHITE)
-    for k, word in enumerate(words):
-        write(w, word, 0.06, s, z + 0.15 - 0.1 * k, "ink", 0.06, face="DejaVu Serif")
 
 
 def roofs23(f):
