@@ -80,7 +80,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/out-math.js` (pure), `viewer/out.js` | What comes out on the view while it is on (the next step, "Following you", the compass, the tour), in one mechanism. A new one is a row, and its module says when it is on |
 | `viewer/ui.js` | What the controls do, the search box, the start card, share link, loading display |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
-| `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
+| `sw.js`, `viewer/offline.js` | Offline cache: the page's files by hash, model files up to a budget; registered after the first view; a page that opens is the newest release, with no reload |
 | `index.html`, `style.css`, `styles/` | The static page (canvas, menu, import map) and its styles: one sheet per area, in the order of `style.css` |
 | `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
