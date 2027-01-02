@@ -91,6 +91,16 @@ node share_geo.mjs "$S" --embed | tail -1
 # given, the steps as they stand here, the code that their scripts use, the files those open beside them and the Node
 # version (tool_files.mjs, which stops the build when it cannot follow one), and the pinned packages
 tool_files() { node --experimental-vm-modules --no-warnings tool_files.mjs "$@"; }
+# the files named on standard input (a zero byte after each), dealt out to one process for each core: Node takes as long to start as a tile
+# takes to change. The names come in the order of the folder, where tiles of one size stand together, so the processes get them in turn
+each_core() {
+  local n files k pids=(); n=$(nproc); mapfile -d '' files
+  for ((k = 0; k < n && k < ${#files[@]}; k++)); do
+    local own=() i; for ((i = k; i < ${#files[@]}; i += n)); do own+=("${files[i]}"); done
+    "$@" "${own[@]}" & pids+=($!)
+  done
+  for k in "${pids[@]}"; do wait "$k" || return 1; done
+}
 # a step that changes each tile by itself, on up to four cores (share.mjs). Each process holds an index of all tiles, up to 2 GB
 spread() {
   local n k parts="$S/.share" pids=(); n=$(nproc); if ((n > 4)); then n=4; fi
@@ -117,7 +127,7 @@ ground_steps() {
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
   spread ground_edges.mjs "$S" | grep '^ground edges: '
   # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
-  printf '%s\0' "$S"/*.glb | xargs -0 -n 12 -P "$(nproc)" node buried.mjs  # several tiles for each start of Node, which takes as long as a small tile
+  printf '%s\0' "$S"/*.glb | each_core node buried.mjs
   spread level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   spread ground_normals.mjs "$S" | grep '^ground normals: '
@@ -127,7 +137,7 @@ ground_steps() {
 # shellcheck disable=SC2046 # a list of file names
 ground_tools=$(tool_files $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
 # set -e again: a command substitution drops it, and a file that cannot be read would leave a key without it
-ground=$CACHE/ground-$(set -e; (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json" package-lock.json; declare -f spread ground_steps; echo "$ground_tools"; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+ground=$CACHE/ground-$(set -e; (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json" package-lock.json; declare -f each_core spread ground_steps; echo "$ground_tools"; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$ground" ]; then
   tar -xf "$ground" -C "$S"
   touch "$ground"
@@ -159,7 +169,7 @@ fi
 # 3b. the viewer grows its own trees: a list of them takes the place of the tree meshes (trees_out.mjs), so nobody loads
 # meshes that the viewer throws away. The land's own files (context.glb) have some too; before the light versions are made of
 # them, and before the town's trees are asked whether one of these stands there already (ground_far.mjs)
-find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/(([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+|(n_)?context)\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
+find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/(([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+|(n_)?context)\.glb' -print0 | each_core node trees_out.mjs > "$S/trees_out.txt"
 awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
 # a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's,
 # and one on a street, a lot or a curb goes to the soil beside it
