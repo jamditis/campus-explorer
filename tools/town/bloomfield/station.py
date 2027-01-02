@@ -9,6 +9,7 @@ import math
 import garden
 import looks
 import stationbridge
+import strips
 from frame import Frame
 from openings import Face
 from shapely.geometry import Polygon, box
@@ -307,7 +308,8 @@ def foot(f, p):
     s0, s1, _, v1 = BASE
     z = lambda s, v: p.z(*f.xy(s, v)) + 0.03  # noqa: E731
     strip = box(s0, v1, s1, v1 + 1.25).difference(box(MIDDLE - 2.4, v1, MIDDLE + 2.4, v1 + 2))
-    f.sheet(STONES, strip, z)
+    for q in strips.tiles(strip, 1.5):  # so small that they follow the ground
+        f.sheet(STONES, q, z)
     props = getattr(p, "props", None)
     if not props:
         return

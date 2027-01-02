@@ -828,9 +828,11 @@ class Streets:
         """Cars at the curb. Nobody parks at a crossing, a corner, a drive or a hydrant."""
         n = 0
         for c in self.curbs:
-            full = self.look.parking(c.street, c.at(c.len / 2)[0])
+            full, last = self.look.parking(c.street, c.at(c.len / 2)[0]), None
             for s in along(c, 6.5, 9.0, 9.0) if full else ():
                 q, t = c.at(s, -1.18)
+                if last and math.dist(last, q) < 6.4:  # in a bend the curb is longer than the row
+                    continue
                 if dice("full", *q) > self.lane(c, s):
                     continue
                 if self.crossing(q, 8.5) or self.drive(c, s, 2.4) or self.front(c, s, 3.2):
@@ -842,7 +844,8 @@ class Streets:
                     a, b = line.interpolate(max(s0 - 1, 0)), line.interpolate(s0 + 1)
                     if math.cos(t) * (b.x - a.x) + math.sin(t) * (b.y - a.y) < 0:
                         t += math.pi
-                n += self.x.car(*q, t + (dice("askew", *q) - 0.5) * 0.03, *q, kind=kind)
+                if self.x.car(*q, t + (dice("askew", *q) - 0.5) * 0.03, *q, kind=kind):
+                    n, last = n + 1, q
         return n
 
     def lots(self, full=0.55):
