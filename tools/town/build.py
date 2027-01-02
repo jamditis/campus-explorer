@@ -248,7 +248,7 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
         hard = unary_union([d[k] for k in ("road", "pave", "yard", "lot")])
         sills = strips.sills(p.gates, hard, d["lawn"])
         d["yard"], d["lawn"] = d["yard"] | sills, d["lawn"].difference(sills)
-    gone = paving.no_yards(d, unary_union([holes, hidden]))
+    gone = paving.no_yards(d, unary_union([holes, hidden]), p.window)
     print(gone, "pieces of asphalt too small for a car are walk or lawn", flush=True)
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)

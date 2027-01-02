@@ -76,7 +76,10 @@ class Shapes(unittest.TestCase):
                                   box(12, 2, 16, 10),  # a drive
                                   box(30, 8, 32, 10)])}  # a spot in the lawn  # fmt: skip
         d["lawn"] = d["lawn"].difference(d["yard"])
-        self.assertEqual(paving.no_yards(d, box(2, 3, 8, 12)), 2)
+        wall = box(2, 3, 8, 12)
+        cut = {k: g.intersection(box(-5, -12, 5, 30)) for k, g in d.items()}
+        self.assertEqual(paving.no_yards(cut, wall, box(-5, -12, 5, 30)), 0)  # the rest is outside
+        self.assertEqual(paving.no_yards(d, wall, box(-5, -12, 45, 30)), 2)
         self.assertEqual(d["yard"].bounds, (12, 2, 16, 10))
         self.assertTrue(d["pave"].contains(Point(5, 2.5)))
         self.assertTrue(d["lawn"].contains(Point(31, 9)))

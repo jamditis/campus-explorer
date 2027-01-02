@@ -684,10 +684,11 @@ def fill(d, gap, reach=0.8):
 CAR = 10.0  # m2 that a car needs to stand
 
 
-def no_yards(d, cover):
+def no_yards(d, cover, window):
     """Gives asphalt that is too small for a car and touches no street to the walk or the lawn
     that it borders on most: slips between a walk and a wall, what the survey took for a drive.
-    `cover`: what hides the ground. Returns how many."""
+    `cover`: what hides the ground. What the edge of `window` cuts stays: the rest of it lies
+    outside. Returns how many."""
     street = whole(d["road"] | d["white"] | d["yellow"])
     seen = whole(unary_union([d["yard"], d["lot"]]).difference(
         unary_union([cover, street, d["pave"], d["lawn"]])))  # fmt: skip
@@ -695,7 +696,8 @@ def no_yards(d, cover):
     got, away = {"pave": [], "lawn": []}, near(street)
     for g in polygons(seen):
         rim = g.buffer(0.05)
-        if g.area >= CAR or not away(g).intersection(rim).is_empty:
+        if (g.area >= CAR or rim.intersects(window.boundary)
+                or not away(g).intersection(rim).is_empty):  # fmt: skip
             continue
         at = {k: f(g).intersection(rim).area for k, f in sides.items()}
         if max(at.values()) > 0:
