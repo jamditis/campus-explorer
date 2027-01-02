@@ -27,7 +27,7 @@ test('carpet: a mid-grey mean, and its streaks turn from tile to tile', () => {
   assert.ok(spread(0, true) > 3 * spread(0, false)); assert.ok(spread(1, false) > 3 * spread(1, true));
 });
 
-test('loops and vinyl: a mid-grey mean, seamless at the edges, the loops rougher than the polished floor', () => {
+test('loops and vinyl: a mid-grey mean, no visible edge where they repeat, the loops rougher than the polished floor', () => {
   const read = (p, n) => { let sum = 0, rough = 0, seam = 0; const at = (x, y) => p[(y * n + x) * 4];
     for (let y = 0; y < n; y++) { for (let x = 0; x < n; x++) sum += at(x, y); for (let x = 0; x + 2 < n; x += 2) rough += Math.abs(at(x, y) - at(x + 2, y)); seam += Math.abs(at(n - 1, y) - at(0, y)); }
     return { mean: sum / (n * n), rough: rough / (n * (n / 2 - 1)), seam: seam / n }; };

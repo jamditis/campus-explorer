@@ -18,7 +18,7 @@ function* dice(seed) {
 /** The cloth and paper of the books, sRGB; the first ones stand there most. */
 const CLOTH = [[118, 34, 36], [30, 52, 92], [34, 72, 54], [46, 46, 50], [150, 128, 92], [186, 178, 160], [96, 62, 42], [70, 104, 138], [206, 200, 188], [132, 52, 74], [172, 92, 40], [64, 88, 72], [110, 112, 118], [196, 166, 70], [52, 40, 66], [214, 214, 212]];
 
-/** RGBA pixels of one tile, `rows` shelves over each other; the first row of pixels is the lowest. Seamless to the sides. */
+/** RGBA pixels of one tile, `rows` shelves over each other; the first row of pixels is the lowest. It repeats to the sides without a visible edge. */
 export function booksPixels({ size, px, rows } = BOOKS) {
   const out = new Uint8Array(px * px * 4), high = px / rows, per = px / size, next = dice(7), roll = () => next.next().value;
   const put = (x, y, [r, g, b]) => { const k = (y * px + ((x % px) + px) % px) * 4; out[k] = r; out[k + 1] = g; out[k + 2] = b; };
@@ -47,7 +47,7 @@ export function booksPixels({ size, px, rows } = BOOKS) {
   return out;
 }
 
-/** RGBA pixels of one tile of carpet: `tiles` by `tiles` squares, streaks along one way in one and across it in the next. Seamless. */
+/** RGBA pixels of one tile of carpet: `tiles` by `tiles` squares, streaks along one way in one and across it in the next. It repeats without a visible edge. */
 export function carpetPixels({ px, tiles, tone } = CARPET) {
   const out = new Uint8Array(px * px * 4), next = dice(23), roll = () => next.next().value, one = px / tiles;
   const streak = Array.from({ length: tiles * tiles }, () => { const line = []; for (let w = 0; w < one;) { const n = 3 + Math.floor(roll() * 9), t = (roll() - 0.5) * 46; for (let i = 0; i < n && w < one; i++, w++) line.push(t); } return line; });
@@ -59,7 +59,7 @@ export function carpetPixels({ px, tiles, tone } = CARPET) {
   return out;
 }
 
-/** RGBA pixels of a carpet of loops, a loop each 6 mm, with soft clouds of wear. Seamless. */
+/** RGBA pixels of a carpet of loops, a loop each 6 mm, with soft clouds of wear. It repeats without a visible edge. */
 export function loopsPixels({ px, tone } = LOOPS) {
   const out = new Uint8Array(px * px * 4), next = dice(31), roll = () => next.next().value, n = 8, cloud = Array.from({ length: n * n }, () => roll() - 0.5), ease = t => t * t * (3 - 2 * t);
   const soft = (x, y) => { const u = x * n / px, v = y * n / px, i = Math.floor(u), j = Math.floor(v), a = ease(u - i), b = ease(v - j), at = (p, q) => cloud[((q % n) * n) + (p % n)]; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
@@ -71,7 +71,7 @@ export function loopsPixels({ px, tone } = LOOPS) {
   return out;
 }
 
-/** RGBA pixels of the polished floor: short soft strokes, a little darker or lighter than the ground. Seamless. */
+/** RGBA pixels of the polished floor: short soft strokes, a little darker or lighter than the ground. It repeats without a visible edge. */
 export function vinylPixels({ size, px, strokes, tone } = VINYL) {
   const sum = new Float32Array(px * px).fill(tone), next = dice(53), roll = () => next.next().value;
   for (let i = 0; i < strokes; i++) {
