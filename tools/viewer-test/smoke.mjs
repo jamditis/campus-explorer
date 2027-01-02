@@ -514,7 +514,7 @@ try {
       const initial = await lp.evaluate(() => window.__campus.camera.position.toArray());
       const view = await lp.locator('#canvas').boundingBox();
       assert.ok(view, 'the campus canvas has a visible area');
-      const x = view.x + view.width / 2, y = view.y + view.height / 2;
+      const x = view.x + view.width / 2, y = view.y + view.height / 5; // over the welcome card
       await lp.mouse.move(x, y);
       await lp.mouse.down();
       await lp.mouse.move(x + 72, y + 18, { steps: 3 });
@@ -666,7 +666,7 @@ try {
       await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
-      const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; });
+      const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; });
       assert.match(await jumpTap(), /touch-jump/, 'the jump button does not receive taps');
       for (const [width, height] of [[844, 390], [820, 1180], [1180, 820], [390, 844]]) { // sideways, a tablet both ways, and back
         await p.setViewportSize({ width, height });

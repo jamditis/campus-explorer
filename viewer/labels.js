@@ -17,7 +17,7 @@ const CONFIRM_MS = 4000;    // wait between confirming lookups for a place that 
 const CONFIRMS = 3;         // hits needed before a place stops being asked
 const HIGHLIGHT_MS = 6000;
 const ROOM_ABOVE = 2.1;      // room numbers: metres above their floor, about a door head
-const BLOCKERS = '#top, #menu, #menu-call, .out'; // what stands over the view (.out holds the directions)
+const BLOCKERS = '#top, #menu:not([hidden]), #menu-call, .out'; // what stands over the view (.out holds the directions); the shut menu keeps its box
 
 /**
  * Create the place labels.
