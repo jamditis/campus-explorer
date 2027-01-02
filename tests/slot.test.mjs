@@ -196,12 +196,13 @@ test('a process that is held to one processor counts the slots of the whole mach
   assert.equal(spawnSync('taskset', ['-c', '0', process.execPath, '--input-type=module', '-e', `console.log((await import('${file}')).SOFT_SLOTS)`], { encoding: 'utf8' }).stdout.trim(), String(SOFT_SLOTS));
 });
 
-test('mayStart: not beside a large program of somebody else, and not when nobody can say', () => {
-  const at = (...all) => mayStart({ windows: true, look: () => all });
-  assert.equal(at({ mb: 400, name: 'dwm.exe' }, { mb: 215, name: 'NVIDIA Broadcast.exe' }), null);
-  assert.match(at({ mb: 400, name: 'dwm.exe' }, { mb: 6200, name: 'python.exe' }), /^python\.exe holds 6200 MB/); assert.match(at({ mb: 1500, name: 'a program without a name' }), /without a name/);
-  assert.match(at({ mb: NaN, name: 'x' }), /x holds/); assert.match(mayStart({ windows: true, look: () => { throw new Error('no answer'); } }), /not known.*no answer/);
-  assert.equal(mayStart({ windows: false, look: () => { throw new Error('not asked'); } }), null, 'a machine without a desktop');
+test('mayStart: the guard of a desktop decides; no answer and an old one mean no', () => {
+  const at = (says, now = 1000) => mayStart({ windows: true, now, read: () => (typeof says === 'string' ? says : JSON.stringify(says)) });
+  assert.equal(at({ sampled_at: 991, start: true, why: '' }), null);
+  assert.match(at({ sampled_at: 1000, start: false, why: 'python.exe holds 6.1 GB of the graphics card' }), /^python\.exe holds/); assert.match(at({ sampled_at: 1000, start: 'yes' }), /somebody uses/);
+  assert.match(at({ sampled_at: 989, start: true }), /old/); assert.match(at({ start: true }), /old/); assert.match(at('{"sampled'), /no answer/);
+  assert.match(mayStart({ windows: true, read: () => { throw new Error('ENOENT'); } }), /no answer.*ENOENT/);
+  assert.equal(mayStart({ windows: false, read: () => { throw new Error('not asked'); } }), null, 'a machine without a desktop');
 });
 
 test('the record: one row for each run, with its end; a run that is killed is written down as dead by the next one', { skip: none }, async t => {
