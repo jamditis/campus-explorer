@@ -66,6 +66,145 @@ def newspaper(q):
             flat(x, x + (0.06 if k % 5 else 0.04), y - 0.004, y, INK)
 
 
+def crossword(q):
+    """A newspaper folded to its puzzle, half of it solved: a small grid of our own, the clues as
+    grey lines."""
+    for k, (turn, z) in enumerate(((0, 0), (0.8, 0.005), (-0.5, 0.01))):
+        q.inner((0.002 * k, 0, z), turn=turn).box((-0.11, 0.11), (-0.15, 0.15), (0, 0.0045), PAPER)
+    z, s, x0, y0 = 0.0146, 0.0141, -0.0775, 0.105  # the side of a square, the upper left corner
+
+    def flat(a, b, c, d, mat, up=0.0):
+        q.face(mat, (a, c, z + up), (b, c, z + up), (b, d, z + up), (a, d, z + up))
+
+    flat(-0.095, 0.03, 0.118, 0.134, INK)
+    n = len(GRID)
+    flat(x0 - 0.002, x0 + n * s + 0.002, y0 - n * s - 0.002, y0 + 0.002, LID)
+    for j, row in enumerate(GRID):
+        for i, sign in enumerate(row):
+            x, y = x0 + i * s, y0 - j * s
+            if sign != "#":
+                flat(x + 0.0006, x + s - 0.0006, y - s + 0.0006, y - 0.0006, PAPER, 0.0002)
+            if sign == "x":  # a letter in pencil
+                flat(x + 0.005, x + 0.0105, y - 0.0115, y - 0.004, INK, 0.0004)
+    for c in range(3):
+        for k in range(7):
+            x, y = -0.095 + 0.066 * c, -0.066 - 0.011 * k
+            flat(x, x + (0.056 if k % 3 else 0.038), y - 0.004, y, INK)
+
+
+GRID = (  # our own: # black, x with a letter, . empty
+    "xxx#xxx#...",
+    "xxxxxxx#...",
+    "xxxxxxx#...",
+    "xxxx#.....#",
+    "...#......#",
+    ".....#xxxxx",
+    "#......#xxx",
+    "#xxxxx#xxxx",
+    "...#.......",
+    "...#.......",
+    "...#...#...",
+)
+
+
+def ball(q, felt, seam):
+    """A tennis ball, its seam one line that turns four times."""
+    r = 0.033
+    round_ = [(r - r * math.cos(t), r * math.sin(t)) for t in turns(0, math.pi, 10)]
+    q.turned((0, 0, 0), (0, 0, 2 * r), round_, felt, 20)
+
+    def on(t):
+        x = 0.75 * math.cos(t) + 0.25 * math.cos(3 * t)
+        y = 0.75 * math.sin(t) - 0.25 * math.sin(3 * t)
+        return 1.005 * r * x, 1.005 * r * y, r + 1.005 * r * 0.866 * math.sin(2 * t)
+
+    for k in range(40):
+        q.rod(on(k * math.pi / 20), on((k + 1) * math.pi / 20), 0.0011, seam, 4)
+
+
+def water_bowl(q, steel, water):
+    """A dog's bowl, wide at its foot, with water in it."""
+    form = [(0, 0), (0, 0.1), (0.004, 0.1), (0.05, 0.082), (0.053, 0.079), (0.05, 0.076)]
+    q.turned((0, 0, 0), (0, 0, 0.053), [*form, (0.036, 0.072), (0.036, 0)], steel, 28)
+    ring = [(0.0725 * math.cos(t), 0.0725 * math.sin(t), 0.0375) for t in turns(0, math.tau, 28)]
+    q.face(water, *ring[:28])
+
+
+def dog_sweater(q, wool, rib):
+    """A small dog's knitted sweater, laid flat: a body, a neck, a hem and two short sleeves."""
+    flat = ((-0.008, 0), (-0.001, 0.004), (0, 0.01), (-0.004, 0.016), (-0.012, 0.019))
+
+    def piece(x, y, mat, thick=1.0):
+        return [rounded(x + a, y + a, h * thick) for a, h in flat], mat
+
+    q.loft(*piece(0.085, 0.115, wool))
+    q.inner((0, 0.125, 0)).loft(*piece(0.045, 0.03, rib, 1.15))
+    q.inner((0, -0.115, 0)).loft(*piece(0.087, 0.018, rib, 1.1))
+    for s in (-1, 1):
+        o = q.inner((s * 0.095, 0.045, 0), turn=s * 24)
+        o.loft(*piece(0.04, 0.026, wool, 0.9))
+        o.inner((s * 0.036, 0, 0)).loft(*piece(0.012, 0.028, rib))
+    for k in range(-2, 3):  # the cables of the knit
+        q.rod((0.027 * k, -0.095, 0.0175), (0.027 * k, 0.09, 0.0175), 0.0035, rib, 6)
+
+
+def cushion(q, cloth, edge):
+    """A flat seat cushion with a piped edge."""
+    rings = (
+        (-0.03, 0),
+        (-0.006, 0.012),
+        (0, 0.025),
+        (-0.006, 0.038),
+        (-0.03, 0.048),
+        (-0.09, 0.054),
+    )
+    q.loft([rounded(0.19 + a, 0.19 + a, h) for a, h in rings], cloth)
+    q.loft(
+        [
+            rounded(0.192 + a, 0.192 + a, h)
+            for a, h in ((-0.004, 0.022), (0, 0.025), (-0.004, 0.028))
+        ],
+        edge,
+    )
+
+
+def opera_glasses(q, shell, brass):
+    """Opera glasses, lying on their side as somebody puts them down."""
+    for s in (-1, 1):
+        o = q.inner((s * 0.026, 0, 0.0215))
+        o.turned(
+            (0, -0.03, 0),
+            (0, 0.032, 0),
+            [(0, 0), (0, 0.0135), (0.03, 0.0155), (0.062, 0.0205), (0.062, 0.016), (0.056, 0)],
+            shell,
+            20,
+        )
+        for y, r in ((-0.032, 0.0148), (0.028, 0.0212)):
+            o.turned(
+                (0, y, 0),
+                (0, y + 0.005, 0),
+                [(0, r - 0.003), (0, r), (0.005, r), (0.005, r - 0.003)],
+                brass,
+                20,
+            )
+    q.rod((0, -0.022, 0.0215), (0, 0.02, 0.0215), 0.0035, brass, 10)
+    q.rod((0, -0.004, 0.0215), (0, 0.004, 0.0215), 0.0085, brass, 14)
+    for y in (-0.018, 0.016):
+        q.box((-0.02, 0.02), (y - 0.002, y + 0.002), (0.0195, 0.0235), brass)
+
+
+def script(q, cover):
+    """The script of a play: typed sheets in a paper cover, two brads, a label with two lines."""
+    q.box((-0.108, 0.108), (-0.14, 0.14), (0, 0.011), PAPER)
+    q.inner((0.001, 0, 0.011), turn=1).box((-0.11, 0.11), (-0.142, 0.142), (0, 0.0012), cover)
+    flat = lambda x, y0, y1, z, mat: q.face(  # noqa: E731
+        mat, (-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)
+    )
+    flat(0.055, 0.02, 0.075, 0.0125, PAPER)
+    flat(0.04, 0.052, 0.06, 0.0128, INK)
+    flat(0.028, 0.036, 0.041, 0.0128, INK)
+
+
 def book(q, cover):
     """A book that lies open on its face, so that its reader finds the page again."""
     for way in (-1, 1):

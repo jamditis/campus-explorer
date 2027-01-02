@@ -1,7 +1,7 @@
 // Shared helpers for the headless viewer checks: a static file server for the checkout and a
-// Chromium launch that renders WebGL in software, so the checks run on a machine with no GPU.
+// Chromium launch: on the graphics card of a Linux machine that has one (halo), else in software, so the checks run on a machine with no GPU.
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { accessSync, constants, createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,26 +46,40 @@ export function again(times, kept, done) {
   for (const key of Object.keys(done)) if (lost.has(key.slice(key.indexOf('/') + 1))) delete done[key];
   return kept.filter(t => !lost.has(t.pose));
 }
+/** Whether every build has its picture of a pose: `done` has them by build and pose, as shots-run.mjs `shootBuild` names them. */
+export const shot = (builds, done, name) => builds.every(b => done[`${b.label || 'shot'}/${name}`]);
 // Older Chromium builds carry known security holes; the fleet keeps nothing older than this one.
 const MIN_CHROME = [156, 0, 8078, 73];
 const SYSTEM_CHROME = '/opt/google/chrome/chrome';
 const older = (v, min) => { for (let i = 0; i < min.length; i++) if ((v[i] ?? 0) !== min[i]) return (v[i] ?? 0) < min[i]; return false; };
 
+/** Whether this Linux has a graphics card that this user may draw on (halo). Never in CI, whose checks are of the software path, so that they are the same everywhere. */
+export function renderNode({ dir = '/dev/dri', env = process.env } = {}) {
+  if (env.CI) return false;
+  try { return readdirSync(dir).filter(f => /^renderD\d+$/.test(f)).some(f => { try { accessSync(join(dir, f), constants.R_OK | constants.W_OK); return true; } catch { return false; } }); } catch { return false; }
+}
+/** What a tool draws on when nobody says it: that card, or null for software. CAMPUS_GPU names another ANGLE backend, or `software`. */
+export const drawsOn = ({ env = process.env, card = renderNode({ env }) } = {}) => (env.CAMPUS_GPU === 'software' ? null : env.CAMPUS_GPU ? { angle: env.CAMPUS_GPU } : card ? { angle: 'vulkan' } : null);
+
 /**
- * Start headless Chrome with the sandbox on, rendering WebGL in software so it runs on a machine with no GPU.
+ * Start headless Chrome with the sandbox on. `gpu` null: WebGL in software; left out: as `drawsOn` says.
  * Uses CHROME_PATH, else the system Chrome, else Playwright's own browser. Refuses a build older than MIN_CHROME,
  * and refuses to start as root, where Chrome only runs without its sandbox.
  * `gpu` ({ browser, playwright }: Windows paths, from shots.mjs --gpu): that Chrome or Edge on the machine's GPU
- * through Direct3D 11 instead, or with `angle: 'd3d11on12'` through Direct3D 11 on 12. `gpu` { angle: 'vulkan' } (shots.mjs --gpu on Linux with a render node): this
+ * through Direct3D 11 instead, or with `angle: 'd3d11on12'` through Direct3D 11 on 12. `gpu` { angle: 'vulkan' } (on Linux with a render node): this
  * Chrome on the machine's GPU through Vulkan.
  */
-export async function launch(gpu = null) {
+export async function launch(gpu = drawsOn()) {
   const { chromium } = await playwright(gpu?.playwright);
-  const browser = await chromium.launch(gpu ? gpuOptions(gpu) : chromeOptions());
+  // every browser on a shared Linux machine has a place in its line (slot.mjs): that of the run that starts it, else one of its own
+  const held = process.env.SHOTS_SLOT, placed = process.platform !== 'linux' || process.env.CI || (held && existsSync(held));
+  const back = placed ? null : await (await import('./slot.mjs')).slotForBrowser();
+  let browser; try { browser = await chromium.launch(gpu ? gpuOptions(gpu) : chromeOptions()); } catch (e) { back?.(); throw e; }
+  if (back) browser.on('disconnected', back);
   try { checkChrome(browser.version()); } catch (e) { await browser.close(); throw e; }
   return browser;
 }
-/** Playwright launch options for that Chrome (also for a persistent profile: `chromium.launchPersistentContext`). */
+/** Playwright launch options for that Chrome in software (also for a persistent profile: `chromium.launchPersistentContext`). */
 export function chromeOptions() {
   if (process.getuid?.() === 0) throw new Error('Chrome needs its sandbox, which does not run as root: run as an ordinary user (tools/viewer-test/shots.mjs does this with --user)');
   const executablePath = process.env.CHROME_PATH || (existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined);
@@ -96,10 +110,10 @@ export const still = url => { const u = new URL(url); if (!u.searchParams.has('l
 /**
  * Open the viewer in headless Chromium. Collects console errors, page errors and failed requests in `problems`.
  * `now`: open it live, as a visitor does, at this instant and with these `reports` for the National Weather Service's
- * (GeoJSON features): the page's clock runs on from there, and the request is answered here. `asked` counts them.
+ * (GeoJSON features): the page's clock runs on from there, and the request is answered here. `asked` counts them. `gpu`: as `launch` takes it.
  */
-export async function open(url, { width = 1280, height = 800, touch = false, init = null, minutes = 30, now = null, reports = [] } = {}) {
-  const browser = await launch();
+export async function open(url, { width = 1280, height = 800, touch = false, init = null, minutes = 30, now = null, reports = [], gpu } = {}) {
+  const browser = await launch(gpu);
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
   const page = await context.newPage(); page.setDefaultTimeout(minutes * 60 * 1000); // software WebGL is slow
   const problems = [];
@@ -169,7 +183,7 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  *   is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
  *   and says so when no tile of the page covers the point (`?tiles=N` keeps only the N nearest tiles in its list).
  * - `settle(quietMs)`: the first load over, the WebGL context not lost, the tiles under the view's focus in (the
- *   target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile near the view still to come and
+ *   target in orbit, the camera in fly, the walker in walk: `app.focus`) unless the viewer leaves them to a detail level, as it does from high up, and no tile near the view still to come and
  *   no tile or detail level downloading for `quietMs`; then a redraw and its two frames. A build from before the detail levels (the base of a
  *   comparison, shots.mjs) has far versions in their place.
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
@@ -184,7 +198,9 @@ export function viewTools() {
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
   let polar = null;
   const comes = () => { if (app.away) return false; const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
-  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  // from high up the viewer leaves the square at the focus to its detail level, and it never comes in full
+  const left = () => { const near = !app.away && w.near, t = near && w.tileAt(focus.x, focus.z); return !!t && t.state === 'queued' && !near.waiting.includes(t.file); };
+  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !(w.isLoaded(focus.x, focus.z) || left()); };
   window.__view = {
     until,
     async groundAt(x, z) {
