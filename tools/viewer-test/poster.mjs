@@ -30,7 +30,7 @@ if (!res.ok || off.length) {
   console.error(res.ok ? `the site is not built from these tiles: ${off.join(', ')}` : 'the site has no models/main/sources.json');
   site?.close(); process.exit(1);
 }
-const browser = await launch({ angle: process.env.CAMPUS_GPU || 'vulkan' });
+const browser = await launch();
 mkdirSync(out, { recursive: true });
 const only = arg('--only')?.split(',') ?? [];
 const TREES = { summer: null, autumn: [9, 24], winter: [11, 22] }; // the month from 0 and the day; summer: the day that the checks open on

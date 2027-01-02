@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
 # Times or shoots sites that this machine serves on another machine's graphics card, with one command (README.md, "On another machine's graphics card").
-#   bash tools/viewer-test/remote.sh --on HOST POSES.json OUTDIR http://127.0.0.1:PORT/ [BEFORE_URL] [options of shots.mjs, not --resume, --compare or --base]
-# HOST: a name that ssh knows, with WSL, Windows Chrome and a graphics card (or SHOTS_HOST in the environment).
+#   bash tools/viewer-test/remote.sh [--on HOST] POSES.json OUTDIR http://127.0.0.1:PORT/ [BEFORE_URL] [options of shots.mjs, not --resume, --compare or --base]
+# HOST: a name that ssh knows, with WSL, Windows Chrome and a graphics card (or SHOTS_HOST in the environment). Left out: runs that measure time (a `frametime` pose)
+# all go to one machine, a4000, so that their numbers compare and no picture waits for them; pictures are drawn by this machine's own card, or there when it has none.
+# When somebody uses HOST, the run does not start there or ends there, and the poses that are left are drawn here.
 # One ssh session does it all: it keeps WSL open, carries the sites through a tunnel between the loopbacks, takes the tool there and brings the output folder back.
 # The run takes a browser slot there (slot.mjs); one with a `frametime` pose has the machine alone. Nothing stays there but Playwright (shots.mjs --gpu).
 set -euo pipefail
 host=${SHOTS_HOST:-}; if [ "${1:-}" = --on ]; then host=${2:-}; shift 2 || true; fi
-[ $# -ge 3 ] && [ -n "$host" ] || { sed -n '2,4p' "$0" >&2; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,6p' "$0" >&2; exit 2; }
 poses=$1 out=$2 after=$3; shift 3
 before=; case ${1:-} in http*) before=$1; shift;; esac
+here=$(cd "$(dirname "$0")" && pwd) card=${SHOTS_CARD-none}; [ "$card" != none ] || { card=; for f in /dev/dri/renderD*; do [ ! -w "$f" ] || card=yes; done; } # a graphics card of this machine
+[ -n "$host" ] || if grep -q '"frametime"' "$poses" || [ -z "$card" ]; then host=a4000; else host=here; fi
+# closed until a guard there ends our runs when somebody uses the machine: not even a connection goes there
+if [ "$host" = legion2025 ]; then echo "Legion is closed for browser runs: this machine's own card draws" >&2; host=here; fi
+here() { local poses=$1 out=$2; shift 2; node "$here/shots.mjs" "$poses" "$out" --url "$after" ${before:+--before-url "$before"} --gpu "$@"; }
 # nothing stays there to carry on, and there is no checkout there to take a build from
 for o in "$@"; do case $o in --resume|--compare|--base) echo "remote.sh does not take $o: each run is a whole one, and the build before is a second URL" >&2; exit 2;; esac; done
 case " $* " in *' --stall '*) ;; *) set -- "$@" --stall 3;; esac # a graphics card needs seconds for a step, and others wait
-here=$(cd "$(dirname "$0")" && pwd)
+if [ "$host" = here ]; then here "$poses" "$out" "$@"; exit; fi
 who=${SHOTS_WORKER:-$(pwd | sed -nE 's|.*-workers/([^/]+).*|\1|p')}; who=${who:-$(hostname)} # slot.mjs shares the slots out by worker
 tunnel=() there=() port=$((20000 + RANDOM % 20000))
 # the address of `1` as the browser there sees it: a port of this machine gets one on that loopback, any other address stays
@@ -40,5 +47,16 @@ mkfifo "$pack/in"
 setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" 'wsl.exe -u root -- bash -s' < "$pack/in" > "$pack/back" & session=$!
 exec 3> "$pack/in"; cat "$pack/run.sh" >&3
 code=0; wait "$session" || code=$?
-[ ! -s "$pack/back" ] || tr -d '\r' < "$pack/back" | base64 -d | tar -xz -C "$out" --strip-components=1
+[ ! -s "$pack/back" ] || tr -d '\r' < "$pack/back" | base64 -d | { mkdir "$pack/now" && tar -xz -C "$pack/now" --strip-components=1 && cp -R "$pack/now/." "$out/"; }
+# 69 (slot.mjs BUSY) or 143 (stopped there): somebody uses that machine. What is finished stays; the poses that are not go to this machine's own card, each with both of its
+# builds, since two cards never draw one pair. Frame times do not move: they compare only on one machine.
+if [[ $code = 69 || $code = 143 ]] && [ -n "$card" ] && ! grep -q '"frametime"' "$poses"; then
+  node - "$poses" "$pack/now" "$pack/rest.json" <<'REST'
+const fs = require('fs'), [, , poses, now, rest] = process.argv, file = `${now}/progress.json`; // of this run: OUTDIR may hold an older one
+const done = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).done ?? {} : {}, all = JSON.parse(fs.readFileSync(poses, 'utf8'));
+fs.writeFileSync(rest, JSON.stringify(all.filter(p => !done[`compare/${p.name}`] && !done[`shot/${p.name}`])));
+REST
+  echo "$host is in use: the poses that are left go to this machine's own card" >&2
+  [ "$(< "$pack/rest.json")" = '[]' ] || { mkdir "$pack/rest"; code=0; here "$pack/rest.json" "$pack/rest" "$@" || code=$?; find "$pack/rest" -maxdepth 1 -name '*.png' -exec cp -t "$out" {} +; }
+fi
 exit $code
