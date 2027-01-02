@@ -5,7 +5,7 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { comes, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
+import { comes, drawNothing, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
@@ -74,15 +74,6 @@ const filmStarts = async pg => {
   const fails = why => async () => assert.fail(`?film= did not start the film: ${why}: ${await pg.evaluate(() => JSON.stringify(window.__film.state()))}`);
   while (await comes(pg, QUIET_S, fails(`nothing more came in for ${QUIET_S} s and the view is not open`), () => window.__film.step()) !== 'open');
   if (await comes(pg, QUIET_S, fails(`no 5 pictures in ${QUIET_S} s with the view open`), () => window.__film.started()) === 'late') await fails('5 pictures drawn with the view open')();
-};
-/**
- * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
- * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw).
- */
-const drawNothing = () => {
-  const P = WebGL2RenderingContext.prototype, get = P.getExtension, still = o => { for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) o[n] = () => {}; return o; };
-  still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
-  window.__campus?.app.renderer.getContext().getExtension('WEBGL_multi_draw'); // the one that the page holds already
 };
 /** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
 const beginPart = async n => {

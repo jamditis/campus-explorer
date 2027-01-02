@@ -1,5 +1,9 @@
 name: Build the site
 description: Builds _site with what earlier builds kept (.lodcache), and keeps what this build made new. The export's Node tools must be installed.
+outputs:
+  new:
+    description: "'true': this build made something that no earlier one kept"
+    value: ${{ steps.build.outputs.new }}
 runs:
   using: composite
   steps:

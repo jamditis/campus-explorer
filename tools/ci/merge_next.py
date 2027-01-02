@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""The check `viewer-smoke` of a pull request, and the label `next` that starts its slow tests.
+"""The check `viewer-smoke` of a pull request, the label `next` that starts its tests, and the site
+that they tested.
 
-The site build and the browser parts take about 100 minutes of machines. They run for a change that
-can merge next, on the join of its head with the main of that moment. Until then the check is
-queued ("Not tested yet"), which blocks the merge. A skipped job would not: GitHub counts it as
-passed.
+The tests run for a change that can merge next, on the join of its head with the main of that
+moment. Until then the check is queued ("Not tested yet"), which blocks the merge. A skipped job
+would not: GitHub counts it as passed. When main moves on, the merge gate compares it with the main
+commit that the check names (joinedBaseChecks in internal/njpbs/merge_base.go of jawn-ops).
 
-    python3 tools/ci/merge_next.py wait|start|finish|main
+    python3 tools/ci/merge_next.py wait|start|finish|tested
 
 wait: a push, another base, a hold or a label taken off; the label goes. start: the label came;
 looks whether the change can merge, and joins it with main. finish: the tests ended (RESULTS: their
-results, as JSON). main: main moved; the changes that it touches lose the label.
+results, as JSON). tested: on main, the run that built and tested this very commit.
 
-The events give PR, ACTION and LABEL; GH_TOKEN is the token of the job (.github/workflows/next.yml).
+The events give PR, ACTION and LABEL; GH_TOKEN is the token of the job (.github/workflows/next.yml,
+pages.yml).
 """
 
 import json
@@ -24,7 +26,6 @@ import time
 
 CHECK, MARK, HOLD = "viewer-smoke", "next", "hold:merge"
 DOCS = re.compile(r"(docs|notes)/.*\.md|README\.md")
-NO_TREE = "040000"
 
 
 class Gh:
@@ -44,30 +45,6 @@ class Gh:
         return json.loads(done.stdout) if done.stdout.strip() else None
 
 
-def markdown(path):
-    return path.lower().endswith((".md", ".markdown"))
-
-
-def shared_path(paths, before, after):
-    """The first path that the change and main's move both touch, without Markdown, or None.
-
-    The same rule as the merge gate: compareBaseMovement in internal/njpbs/merge_base.go of
-    jawn-ops. `paths`: those of the change; `before` and `after`: path -> what stands there, at the
-    tested main and now."""
-    hit = (p for p in paths if before.get(p) != after.get(p) and not markdown(p))
-    return min(hit, default=None)
-
-
-def changed_paths(files):
-    """The paths of a comparison; a renamed file counts with both names. GitHub gives at most 300
-    files and does not say that it left some out."""
-    if len(files) >= 300:
-        raise OverflowError("more files than GitHub compares")
-    return {f["filename"] for f in files} | {
-        f["previous_filename"] for f in files if f["status"] == "renamed"
-    }
-
-
 def review_of(statuses):
     """Whether the independent review passed on this head. `statuses`: newest first. The merge
     gate reads the signature too."""
@@ -76,6 +53,11 @@ def review_of(statuses):
         if s["context"].startswith("cross-review/"):
             last.setdefault(s["context"], s["state"])
     return bool(last) and all(state == "success" for state in last.values())
+
+
+def site_name(head, main):
+    """The artifact with the site of `head` joined with `main`."""
+    return f"site-{head}-{main}"
 
 
 def labels_of(pr):
@@ -101,27 +83,8 @@ class Next:
     def __init__(self, gh, sleep=time.sleep):
         self.gh, self.sleep = gh, sleep
 
-    def tree(self, commit):
-        got = self.gh.call(f"git/trees/{commit}?recursive=1")
-        if got["truncated"]:
-            raise OverflowError("the tree is too long for one answer")
-        return {e["path"]: (e["mode"], e["sha"]) for e in got["tree"] if e["mode"] != NO_TREE}
-
     def main_tip(self):
         return self.gh.call("git/ref/heads/main")["object"]["sha"]
-
-    def change(self, main, head):
-        return changed_paths(self.gh.call(f"compare/{main}...{head}?per_page=1&page=1")["files"])
-
-    def overlap(self, tested, tip, head):
-        """What main's move from `tested` to `tip` shares with the change, or None. What cannot be
-        compared counts as shared."""
-        if tested == tip:
-            return None
-        try:
-            return shared_path(self.change(tested, head), self.tree(tested), self.tree(tip))
-        except OverflowError as e:
-            return f"a file that could not be compared ({e})"
 
     def check(self, head):
         runs = self.gh.call(
@@ -196,37 +159,18 @@ class Next:
             self.sleep(2)
         raise TimeoutError("GitHub gave no join of this pull request with main")
 
-    def ahead(self, pr, tip):
-        """Another change with the label that shares a path with this one: only one of the two
-        can merge on its tests."""
-        mine = None
-        for other in self.gh.call("pulls?state=open&base=main&per_page=100"):
-            if other["number"] == pr["number"] or MARK not in labels_of(other):
-                continue
-            try:
-                mine = self.change(tip, pr["head"]["sha"]) if mine is None else mine
-                shared = {
-                    p for p in mine & self.change(tip, other["head"]["sha"]) if not markdown(p)
-                }
-            except OverflowError as e:
-                shared = {f"a file that could not be compared ({e})"}
-            if shared:
-                return f"#{other['number']} goes first: both change {min(shared)}"
-        return None
-
     def start(self, number):
         """The join to test and its main, or None when the change cannot merge next."""
         pr = self.gh.call(f"pulls/{number}")
         head = pr["head"]["sha"]
         why = refusal(pr, review_of(self.gh.call(f"commits/{head}/statuses?per_page=100")))
         tip = self.main_tip()
-        why = why or self.ahead(pr, tip)
         join = None if why else self.join(number, tip)
         if not join:
             self.refuse(pr, why or "It does not join with main without a conflict")
             return None
         self.write(head, "The tests run", status="in_progress", main=tip)
-        return {"join": join, "main": tip, "head": head}
+        return {"join": join, "main": tip, "head": head, "site": site_name(head, tip)}
 
     def finish(self, number, head, main, results):
         pr = self.gh.call(f"pulls/{number}")
@@ -241,48 +185,39 @@ class Next:
             self.write(head, f"Failed: {', '.join(bad)}", conclusion="failure", main=main)
         elif set(ends.values()) != {"success"}:
             self.refuse(pr, "The run was stopped")
-        elif shared := self.overlap(main, self.main_tip(), head):
-            self.refuse(pr, f"Main moved during the run, and both change {shared}")
         else:
             self.write(head, "Every test passed", conclusion="success", main=main)
 
-    def main(self):
-        tip = self.main_tip()
-        for listed in self.gh.call("pulls?state=open&base=main&per_page=100"):
-            if MARK not in labels_of(listed):
+    def tested(self, commit):
+        """The run that kept the site of this commit of main, or None: a pull request joined with
+        the main before it is the same files, when nothing else came in between."""
+        for pr in self.gh.call(f"commits/{commit}/pulls"):
+            if pr["merge_commit_sha"] != commit:
                 continue
-            head, check = listed["head"]["sha"], self.check(listed["head"]["sha"])
-            tested = (check or {}).get("external_id", "").partition(":")[2]
-            if not tested:  # the run has not joined it yet, and takes this main
-                continue
-            shared = self.overlap(tested, tip, head)
-            if not shared:
-                continue
-            self.refuse(listed, f"Main moved, and both change {shared}")
-            for state in ("queued", "in_progress"):
-                for run in self.gh.call(
-                    f"actions/workflows/next.yml/runs?head_sha={head}&status={state}"
-                )["workflow_runs"]:
-                    self.gh.call(f"actions/runs/{run['id']}/cancel", "POST")
+            before = self.gh.call(f"git/commits/{commit}")["parents"][0]["sha"]
+            name = site_name(pr["head"]["sha"], before)
+            for kept in self.gh.call(f"actions/artifacts?name={name}&per_page=100")["artifacts"]:
+                if not kept["expired"] and kept["workflow_run"]["head_sha"] == pr["head"]["sha"]:
+                    return {"run": kept["workflow_run"]["id"], "site": name}
+        return None
+
+
+def put(got):
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+        for key, value in (got or {}).items():
+            out.write(f"{key}={value}\n")
 
 
 def main(argv):
-    work = Next(Gh(os.environ["GITHUB_REPOSITORY"]))
-    if argv == ["main"]:
-        work.main()
-        return 0
-    number = int(os.environ["PR"])
-    if argv == ["wait"]:
-        work.wait(number)
+    work, env = Next(Gh(os.environ["GITHUB_REPOSITORY"])), os.environ
+    if argv == ["tested"]:
+        put(work.tested(env["GITHUB_SHA"]))
+    elif argv == ["wait"]:
+        work.wait(int(env["PR"]))
     elif argv == ["start"]:
-        got = work.start(number)
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-            for key, value in (got or {}).items():
-                out.write(f"{key}={value}\n")
+        put(work.start(int(env["PR"])))
     elif argv == ["finish"]:
-        work.finish(
-            number, os.environ["HEAD"], os.environ["MAIN"], json.loads(os.environ["RESULTS"])
-        )
+        work.finish(int(env["PR"]), env["HEAD"], env["MAIN"], json.loads(env["RESULTS"]))
     else:
         print(__doc__, file=sys.stderr)
         return 2

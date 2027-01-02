@@ -1,62 +1,27 @@
 name: checks
 
-# Required checks on main: lint, viewer, viewer-smoke, repo-guard.
-# The workflow starts for every PR so the quick ones can report; next.yml has the slow one, viewer-smoke.
+# The quick required checks of a pull request: lint, viewer, repo-guard. next.yml has the one that builds the site, viewer-smoke.
+# main gets no second run: what merges passed on its join with main, and pages.yml publishes it.
 on:
   pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
-  # a merge waits for the publish in progress: cancelling it kept the site behind for over an hour on Dec. 19, 2026
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   affected:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      checks: read
-      pull-requests: read
     outputs:
-      passed: ${{ steps.passed.outputs.passed }}
       docs-only: ${{ steps.scope.outputs.docs-only }}
       skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
+      skip-python: ${{ steps.scope.outputs.skip-python }}
     steps:
-      - name: Did these same files pass in their pull request
-        # a merge ran the browser parts a second time on the files that had just passed, and the site waited 25 minutes for it.
-        # The tree hash names every file: only an equal tree with green checks counts, and a failed read means a full run
-        id: passed
-        if: github.event_name == 'push'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          repo="repos/$GITHUB_REPOSITORY"
-          read -r pull head < <(gh api "$repo/commits/$GITHUB_SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$GITHUB_SHA\")][0] // empty | \"\(.number) \(.head.sha)\"")
-          test -n "$head"
-          # a pull request that changed its base keeps the checks of the old base: they tested other files
-          moved=$(gh api --paginate "$repo/issues/$pull/events" --jq '.[] | select(.event | test("base")) | .event')
-          test -z "$moved"
-          here=$(gh api "$repo/git/commits/$GITHUB_SHA" --jq .tree.sha)
-          there=$(gh api "$repo/git/commits/$head" --jq .tree.sha)
-          echo "merged $here, pull request $there"
-          test "$here" = "$there"
-          for check in lint viewer viewer-smoke repo-guard; do
-            state=$(gh api "$repo/commits/$head/check-runs?check_name=$check&filter=latest" --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion // empty')
-            echo "$check: $state"
-            test "$state" = success
-          done
-          echo 'passed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         id: checkout
-        if: github.event_name == 'pull_request'
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -92,17 +57,25 @@ jobs:
               - 'blender/montclair-state/scripts/**/*.{py,sh,json,md}'
               - 'models/**/*.glb'
               - 'models/**/labels/*.json'
+            # what the files of tests/py read: the Python tools, the plans and data they build from, and the data they wrote
+            python:
+              - '**/*.py'
+              - '{blender/scripted,tools}/**/*.json'
+              - 'viewer/*.json'
+              - '.github/{actions/python-tests/action,workflows/ci}.yml'
       - name: Confirm each skip against the complete diff
         id: scope
         if: steps.changes.outcome == 'success'
         env:
           CHANGED_COUNT: ${{ steps.paths.outputs.count }}
           DOCS: ${{ steps.changes.outputs.docs_count }}
+          PYTHON: ${{ steps.changes.outputs.python_count }}
           VIEWER_CODE_UNAFFECTED: ${{ steps.changes.outputs.viewer_code_unaffected_count }}
         shell: bash
         run: |
           {
             if [[ "$CHANGED_COUNT" -eq "$DOCS" ]]; then printf 'docs-only=true\n'; fi
+            if [[ "$PYTHON" = 0 ]]; then printf 'skip-python=true\n'; fi
             if [[ "$CHANGED_COUNT" -eq "$VIEWER_CODE_UNAFFECTED" ]]; then printf 'skip-viewer-code=true\n'; fi
           } >> "$GITHUB_OUTPUT"
 
@@ -110,7 +83,7 @@ jobs:
     # one job had all files: it came to 13 minutes, then past its limit of 15 (#773). A limit here is only for a hang
     name: python-tests part ${{ matrix.part }}
     needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
+    if: ${{ !cancelled() && needs.affected.outputs.skip-python != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -126,14 +99,15 @@ jobs:
   lint:
     name: lint
     needs: [affected, python-tests]
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every part of the Python tests passed
-        run: test "$RESULT" = success
+      - name: Every part of the Python tests passed, or this change touches nothing that they read
+        run: test "$RESULT" = success || test "$RESULT,$SKIP" = skipped,true
         env:
           RESULT: ${{ needs.python-tests.result }}
+          SKIP: ${{ needs.affected.outputs.skip-python }}
       - uses: actions/checkout@v7
       - uses: ./.github/actions/lint
 
@@ -150,15 +124,6 @@ jobs:
           docs-only: ${{ needs.affected.outputs.docs-only }}
           skip-viewer-code: ${{ needs.affected.outputs.skip-viewer-code }}
 
-  slow:
-    # Of main alone. No job here has the name `viewer-smoke`: next.yml writes that check of a pull request, and GitHub counts a skipped job as passed
-    name: slow tests of main
-    needs: affected
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.affected.outputs.passed != 'true' }}
-    uses: ./.github/workflows/slow.yml
-    with:
-      ref: ${{ github.sha }}
-
   repo-guard:
     name: repo-guard
     runs-on: ubuntu-latest
@@ -167,17 +132,3 @@ jobs:
       - uses: actions/checkout@v7
       - name: Block .blend files, reference photos, imagery, rasters, oversize files
         run: python3 tools/ci/repo_guard.py
-
-  pages:
-    # lint is skipped, not failed, when these files passed in their pull request
-    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (needs.lint.result == 'success' || needs.affected.outputs.passed == 'true') }}
-    needs: [affected, lint, viewer, slow, repo-guard]
-    uses: ./.github/workflows/pages.yml
-    with:
-      deploy: true
-      # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
-      tested: ${{ needs.slow.result == 'success' && 'smoke-site' || '' }}
-    secrets:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    permissions:
-      contents: read

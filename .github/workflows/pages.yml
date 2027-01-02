@@ -1,50 +1,55 @@
 name: site
-# Builds the site and publishes it at Cloudflare (redhawk.world) from the committed files (tools/web-export/site.sh: detail levels, shared
-# images and geometry, tree lists, manifest). Only the CI workflow can ask for a deploy, after
-# its checks pass on main; when that run built and tested the site, that one is published and nothing is built here. The `site` job of slow.yml builds the site of a pull request.
+# Publishes each commit of main at Cloudflare (redhawk.world). The site that the pull request's tests kept (next.yml) goes out as it is when
+# main had not moved since; else it is built here from the committed files (tools/web-export/site.sh: detail levels, shared images and
+# geometry, tree lists, manifest).
 
 on:
-  workflow_dispatch:
-  workflow_call:
-    inputs:
-      deploy:
-        type: boolean
-        default: false
-      tested:
-        description: The artifact of this run that holds the tested site (site.tar). Empty builds the site here
-        type: string
-        default: ''
-    secrets:
-      # a workflow that is called gets the key of its environment only when the caller names it
-      CLOUDFLARE_API_TOKEN:
-        required: false
+  push:
+    branches: [main]
+  workflow_dispatch: # builds, publishes nothing
 
 permissions:
   contents: read
 
 concurrency:
   # one deploy at a time; a newer push to main replaces a queued one (each build covers everything merged so far)
-  group: site-${{ github.event_name == 'push' && 'main' || github.ref }}
+  group: site-${{ github.event_name }}-${{ github.ref }}
 
 jobs:
   build:
     name: site
-    if: ${{ !inputs.tested }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.tested.outputs.run || github.run_id }}
+      site: ${{ steps.tested.outputs.site || 'site' }}
     steps:
       - uses: actions/checkout@v7
+      - name: The site that the tests of this commit kept
+        id: tested
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # without an answer the site is built
+        run: python3 tools/ci/merge_next.py tested || echo "No answer"
       - uses: actions/setup-node@v7
+        if: '!steps.tested.outputs.run'
         with:
           node-version: 22
       - name: Node tools of the export
+        if: '!steps.tested.outputs.run'
         run: npm ci --prefix tools/web-export
       - uses: ./.github/actions/site
-      - name: Pack the site for Cloudflare
-        if: inputs.deploy && github.ref == 'refs/heads/main'
+        if: '!steps.tested.outputs.run'
+      - name: Pack the site
+        if: '!steps.tested.outputs.run'
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
-        if: inputs.deploy && github.ref == 'refs/heads/main'
+        if: '!steps.tested.outputs.run'
         with:
           name: site
           path: site.tar
@@ -54,10 +59,13 @@ jobs:
 
   cloudflare:
     # tools/edge/README.md. The environment gives its key to main alone, and only the publish step gets it
-    if: ${{ !cancelled() && inputs.deploy && github.ref == 'refs/heads/main' && (inputs.tested || needs.build.result == 'success') }}
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     environment:
       name: cloudflare
       url: https://redhawk.world/
@@ -72,7 +80,9 @@ jobs:
         run: npm ci --ignore-scripts --prefix tools/edge
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ inputs.tested || 'site' }}
+          name: ${{ needs.build.outputs.site }}
+          run-id: ${{ needs.build.outputs.run }}
+          github-token: ${{ github.token }}
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: The last site and what the releases before it dropped
@@ -91,3 +101,9 @@ jobs:
         with:
           path: .past
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Keep what the tests' build made new, which only the pull request had, for every later build
+        if: hashFiles('.lodcache/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .lodcache
+          key: site-${{ github.run_id }}-${{ github.run_attempt }}
