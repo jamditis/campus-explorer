@@ -452,7 +452,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
     FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
-    beacons.light(beaconsUp(elevation, wx.s)); signals.light(beaconsUp(elevation, wx.s));
+    const red = beaconsUp(duskAt(wx.s, elevation), wx.s); beacons.light(red); signals.light(red);
   }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
@@ -1266,7 +1266,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     lampLights: pools, // the lamps nearest the view: place, colour, candela (precip.js: what falls shines in them)
     weatherMap: { texture: WX.cover.value[0], box: WX.box }, // precip.js: where a roof keeps the rain off
     /** The light a white drop sends on, linear: the sky's fill and a share of the key light. */
-    skyLight: () => light(wx.s, elevation).hemi / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
+    skyLight: () => (light(wx.s, elevation).hemi + 0.6 * wx.flash) / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
     /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
     warm(meshes, shade = false) { // `shade`: meshes that wear their shadow material, drawn into a shadow map
       const g = new THREE.Group(); g.children = [...meshes, ...shade ? [plainShade] : [sky, glow, beacons.points]]; // borrowed, not re-parented; the sky, the glow of the lamps and the shadow of a plain wall go along: no tile brings them

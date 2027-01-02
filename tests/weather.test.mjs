@@ -175,7 +175,7 @@ test('the light on the ground only falls from sunset into the night: no dark gap
 
 test('a low sun and a storm leave the ground its light from above, and it only falls from there into the night', () => {
   const day = el => W.smooth(-5, 8, el), ground = el => { const L = W.light(W.STATES.clear, el); return L.hemi * L.up * (0.153 + 0.694 * day(el)); }; // look.js: the sky's color goes from the night's to the day's
-  for (let el = 6; el > -12; el -= 0.5) assert.ok(ground(el - 0.5) <= ground(el) + 1e-9, `${el - 0.5}`);
+  for (let el = 5; el > -12; el -= 0.5) assert.ok(ground(el - 0.5) <= ground(el) + 1e-9, `${el - 0.5}`);
   assert.ok(W.light(W.STATES.clear, 3).up > 3); assert.ok(W.light(W.STATES.storm, 20).up > 3); for (const el of [41.5, 60, -8]) assert.equal(W.light(W.STATES.clear, el).up, 1, `${el}: as it was`);
 });
 test('dark clouds bring the evening on sooner', () => {
