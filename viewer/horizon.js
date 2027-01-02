@@ -40,7 +40,7 @@ export function createHorizon(scene) {
       return land;
     },
     add(root) { group.add(root); if (hole) { cut(root); lay(); } },
-    /** Leave the `box` { x0, z0, x1, z1 } of a place out of it, or nothing (null), and close with `heights` (netOf) what is open round that place. */
+    /** Leave the land of a place, `box` (horizon-math.js within), out of it, or nothing (null), and close with `heights` (netOf) what is open round that place. */
     leaveOut(box, heights = null) { hole = box; net = heights; lay(); for (const root of group.children) if (root !== fill) cut(root); },
     /** Empty it: what was in it. */
     clear() { const old = group; scene.remove(old); open(); return old; },

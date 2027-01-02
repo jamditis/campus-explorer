@@ -135,7 +135,7 @@ export function createBloomfield(app, { away }) {
         for (const square of squares.left) if (!square.wide) lay(square, lawn);
         app.trains?.visit(line); follow(squares, my);
       };
-      const { min, max } = meta.bounds; await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, land: { x0: min[0] - REACH, z0: min[2] - REACH, x1: max[0] + REACH, z1: max[2] + REACH }, placed, stand }, roots);
+      const { min, max } = meta.bounds; await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, land: { x0: min[0], z0: min[2], x1: max[0], z1: max[2], reach: REACH }, placed, stand }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');

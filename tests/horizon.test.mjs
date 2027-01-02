@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
-import { netOf, outside } from '../viewer/horizon-math.js';
+import { netOf, outside, within } from '../viewer/horizon-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 const THREE = await import('three'), { createHorizon } = await import('../viewer/horizon.js');
@@ -40,6 +40,10 @@ test('of the context only the far land is taken, and it stays where it lay', () 
   assert.deepEqual(land.matrixWorld.elements, at.elements); assert.equal(wire.parent, root); assert.equal(far.parent, h.group);
   assert.equal(h.from(tile('c_0_0', mesh('Lawn'))), null); assert.ok(h.in('context.glb') && h.in('lite/plain.glb') && !h.in('n_context.glb'));
   const was = h.clear(); assert.equal(was.parent, null); assert.equal(h.group.children.length, 0);
+});
+
+test('the land of a place goes on round its box, with round corners', () => {
+  const land = { ...BOX, reach: 5 }; assert.ok(within(land, 5, 5) && within(land, 14, 5) && within(land, 13, 13)); assert.ok(!within(land, 16, 5) && !within(land, 14, 14) && !within(BOX, 11, 5));
 });
 
 test('the net closes what the far land leaves open round a place: none of it in the place or on that land, all of it face up', () => {
