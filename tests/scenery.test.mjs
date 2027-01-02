@@ -57,3 +57,11 @@ test('in flight the shadows stand on the ground under the eye, evened out over r
   p.world.ground = () => 60; p.run(0.1, () => p.camera.position.set(1500, 160, 0)); p.run(0.5); assert.equal(p.n.ground.at(-1), 60, 'a jump: no way to even out');
   p.world.ground = () => null; p.app.emit('mode', { mode: 'fly' }); assert.equal(p.n.ground.at(-1), 100, 'nothing known: 20 m over the lowest'); p.app.state.mode = 'walk'; p.app.emit('mode', { mode: 'walk' }); assert.equal(p.n.ground.at(-1), null);
 });
+
+test('the beds follow the date, and those of a campus that is gone are let go', () => {
+  const p = page(), make = name => { const root = new THREE.Group(), material = Object.assign(new THREE.MeshStandardMaterial(), { name }); root.add(new THREE.Mesh(new THREE.BufferGeometry(), material)); p.scenery.prepare(root, { file: 'x.glb' }, { level: 1 }); return [root, material]; };
+  Object.assign(p.app.look, { decorate() {}, forget() {} }); Object.assign(p.app, { season: true, time: { date: new Date('2027-01-10T17:00:00Z') } });
+  const [dropped, a] = make('SW_foliage_clump_bedding'), [, b] = make('SW_foliage_clump_bedding'), [, shrub] = make('SW_foliage_clump_green'); p.scenery.release(dropped);
+  p.app.emit('sun'); assert.deepEqual([a.visible, b.visible, shrub.visible], [true, false, true]);
+  p.app.emit('scene:start', { manifest: {}, base: 'x/' }); p.app.time.date = new Date('2027-07-10T17:00:00Z'); p.app.emit('sun'); assert.equal(b.visible, false, 'nobody holds the old campus');
+});

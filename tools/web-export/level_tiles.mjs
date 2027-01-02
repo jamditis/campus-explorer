@@ -9,6 +9,7 @@ import { apart, byCell, cellAt, closeJoints, cutAt, endsOf, isFlight, isSheet, j
 import { lookOf } from './level_look.mjs';
 import { BLIND, closes, faced, glassIn, isPanel, panesOf } from './level_panes.mjs';
 import { extentOf, grown, lumps, reachOf, seenTone } from './level_plants.mjs';
+import { tenderPlant } from '../../viewer/winter-props.js';
 import { colours, sheetSize } from './level_sheets.mjs';
 import { compose, mul } from './mat4.mjs';
 import { shrubPart } from '../../viewer/cat.js';
@@ -161,7 +162,7 @@ function plantsOf(parts, middle, looks, groundAt) {
   const nodes = new Map(), out = [];
   for (const p of parts) nodes.set(p.ms, [...(nodes.get(p.ms) ?? []), p]);
   for (const [ms, prims] of nodes) {
-    const group = looks.add({ kind: prims.find(isPlant).look.kind, drawn: seenTone(placedAt(prims, ms[0])), metal: 0, alpha: 1 });
+    const group = looks.add({ kind: tenderPlant(prims.map(p => p.name)) ? 'tender' : prims.find(isPlant).look.kind, drawn: seenTone(placedAt(prims, ms[0])), metal: 0, alpha: 1 });
     for (const list of ms.flatMap(m => leavesOf(placedAt(prims, m), prims[0].instanced))) {
       if (list.length < 9) continue;
       const extent = extentOf(list.map((v, i) => v - middle[i % 3])); const [x, z] = extent.middle;

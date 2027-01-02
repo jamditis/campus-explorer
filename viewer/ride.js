@@ -66,7 +66,7 @@ export function createRide(app) {
   async function board() {
     const t = riding || app.away ? null : standing();
     if (!t) return;
-    await trip(() => app.toBloomfield({ arrive: true, shots: SCENES[t.at] })); // the visitor is back here if the town does not load
+    await trip(() => app.toBloomfield({ shots: SCENES[t.at] })); // the visitor is back here if the town does not load
   }
 
   /** From Bloomfield to a stop of STOPS. */
