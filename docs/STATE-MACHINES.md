@@ -423,7 +423,7 @@ stateDiagram-v2
 
 ### Small rooms
 
-`viewer/smallrooms.js` keeps one state for each room of `viewer/smallrooms.json` that belongs to the place. A place outdoors with things on it, such as a bench (`open`), goes the same way; it has no door and its volume does not join the interiors.
+`viewer/smallrooms.js` keeps one state for each room of `viewer/smallrooms.json` whose `place` is the one the visitor is in, Montclair or Bloomfield. `app.bringSmallRooms` loads it once, after the scene stands or for the first trip, and is asked again after a failure. A place outdoors with things on it, such as a bench (`open`), goes the same way; it has no door and its volume does not join the interiors.
 
 ```
   away --> coming: a walker is within 40 m of the door (`ROOM_COMES`)
