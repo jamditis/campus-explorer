@@ -28,10 +28,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
-<link rel="stylesheet" href="./style.css">
-<!-- no paint before the loading screen is in the page: a browser can else paint the empty page while it still reads -->
-<!-- [html-validate-disable-next attribute-misuse -- the validator does not know rel="expect", to which the HTML standard gives `blocking`] -->
-<link rel="expect" href="#load" blocking="render">
 <script>
 // a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
 // -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
@@ -54,8 +50,16 @@ try {
   const plain = !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true;
   if (plain && sun > 12) page.classList.add('poster');
   if (plain && (sun > 12 || first)) page.classList.add('start');
+  // asked for here, in the order of the first paint and before the style sheet and the scripts: as backgrounds alone they came behind 150 scripts
+  const shape = matchMedia('(orientation:portrait)').matches ? 'tall' : 'wide', shown = [`poster-${trees}-${shape}`];
+  if (page.classList.contains('start')) shown.push('place-montclair', 'place-bloomfield');
+  for (const name of shown) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: `./viewer/${name}.webp` }));
 } catch { /* no still: the plain loading screen */ }
 </script>
+<link rel="stylesheet" href="./style.css">
+<!-- no paint before the loading screen is in the page: a browser can else paint the empty page while it still reads -->
+<!-- [html-validate-disable-next attribute-misuse -- the validator does not know rel="expect", to which the HTML standard gives `blocking`] -->
+<link rel="expect" href="#load" blocking="render">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
 <body>
@@ -165,11 +169,7 @@ try {
 </section>
 <script>
 {
-  const $ = id => document.getElementById(id), page = document.documentElement, load = $('load');
-  // the two small pictures are asked for when the large still is there, so they never hold it up
-  const still = new Image(); still.fetchPriority = 'high';
-  still.onload = still.onerror = () => page.classList.add('still'); // style.css names them
-  still.src = getComputedStyle(load).getPropertyValue('--still').trim().replace(/^url\(["']?|["']?\)$/g, '');
+  const $ = id => document.getElementById(id), page = document.documentElement;
   if (page.classList.contains('start')) {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
