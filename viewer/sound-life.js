@@ -98,7 +98,7 @@ export function createSoundLife(app, bus) {
   }
 
   // ---- the trains: the wheels where the train is nearest, the locomotive and the bell where they are; the horn, the brakes and the air each once, as the train comes to that part of its stop ----
-  const seen = new Map(); // route and train (both places have a train 6215) -> { speed, pull, phase, t } at the last look
+  const seen = new Map(); // route and train (both places have a train 6215) -> { speed, pull, phase, part, t } at the last look; part: how many phases it has been through
   const runs = { train: null, engine: null, trainbell: null }; // what goes on, each with the train that is loudest in it
   function trains() {
     const c = app.camera.position, all = app.trains?.now ?? [], now = ctx.currentTime;
@@ -106,17 +106,17 @@ export function createSoundLife(app, bus) {
     for (const k of seen.keys()) if (!all.some(t => key(t) === k)) seen.delete(k); // the next ride brings the same train in again
     const near = all.map(t => {
       const route = app.trains.tracks.routes[t.route], on = s => { const p = pointAt(route, s, []); p[1] += ON_TRACK; return p; }, far = p => Math.hypot(p[0] - c.x, p[1] - c.y, p[2] - c.z);
-      const me = key(t), was = seen.get(me), stop = t.run.stops.find(p => p.s > t.s), phase = trainPhase(stop ? stop.s - t.s : Infinity, t.at !== null);
+      const me = key(t), was = seen.get(me), stop = t.run.stops.find(p => p.s > t.s), phase = trainPhase(stop ? stop.s - t.s : Infinity, t.at !== null), part = was ? was.part + (was.phase !== phase) : 0;
       const gains = was && now > was.t ? Math.min(1, Math.max(0, (t.speed - was.speed) / (now - was.t) / 0.4)) : 0, pull = was ? was.pull + 0.3 * (gains - was.pull) : 0;
       if (was && was.phase !== phase) for (const name in runs) if (runs[name]?.failed) { runs[name].s.end(); runs[name] = null; } // what did not load is asked for again when a train goes on to its next part
-      seen.set(me, { speed: t.speed, pull, phase, t: now });
+      seen.set(me, { speed: t.speed, pull, phase, part, t: now });
       const side = CARS.cars.map(k => on(t.s + route.away * k.at)).reduce((a, b) => far(b) < far(a) ? b : a), loco = on(t.s + route.away * CARS.cars[0].at), head = on(t.s + CARS.length / 2);
       if (was && was.phase !== phase && far(side) < TRAIN.m) {
-        const still = () => [phase, phase === 'comes' && 'slows'].includes(seen.get(me)?.phase), ahead = s => pointAt(route, s + t.speed * 2, []);
+        const still = () => seen.get(me)?.part <= part + (phase === 'comes'), ahead = s => pointAt(route, s + t.speed * 2, []);
         if (phase === 'comes' && blows(t.train, stop.name)) once('trainhorn', takes => takes, head, ahead(t.s + CARS.length / 2), still);
         if (phase === 'brakes') once('trainbrake', ([squeal]) => [squeal], side, side, still);
         if (phase === 'stands') once('trainbrake', ([, ...air]) => air, side, side, still);
-        if (was.phase === 'stands') once('trainbrake', ([, ...air]) => air, side, side, () => seen.get(me)?.speed < 3);
+        if (was.phase === 'stands') once('trainbrake', ([, ...air]) => air, side, side, () => still() && seen.get(me).speed < 3);
       }
       return { train: { at: side, db: wheels(t.speed), rate: 0.75 + 0.3 * Math.min(1, t.speed / 20) }, engine: { at: loco, db: engine(pull), rate: 0.95 + 0.08 * pull }, trainbell: { at: head, db: phase === 'slows' || phase === 'brakes' ? LEVELS.trainbell : null, rate: 1 } };
     });
