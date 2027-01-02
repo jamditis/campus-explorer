@@ -113,6 +113,20 @@ export function declutter(items, { max = Infinity, pad = 2, blocked = [] } = {})
   return placed;
 }
 
+/**
+ * Where a label of w by h stands whose own place { x, y } lies outside the view or under the interface: in the view,
+ * beside each `blocked` box where the width has room for it, else below it.
+ */
+export function heldIn({ x, y, w, h }, { width, blocked = [], pad = 8 }) {
+  const at = { x: Math.max(pad, Math.min(width - w - pad, x)), y: Math.max(pad, y), w, h };
+  for (const b of [...blocked].sort((a, b) => a.y - b.y)) {
+    if (!overlaps(b, at, pad)) continue;
+    const beside = Math.max(at.x, b.x + b.w + pad);
+    if (beside + w + pad <= width) at.x = beside; else at.y = b.y + b.h + pad;
+  }
+  return { x: at.x, y: at.y };
+}
+
 /** Tour stops: the places named in `names`, in that order, skipping names that are missing. */
 export function selectStops(places, names) {
   if (!Array.isArray(places)) return [];
