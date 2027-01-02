@@ -108,11 +108,15 @@ WAYS = [
 ]
 COURT = [(-190.8, -394.5), (-194.1, -383.1), (-193.2, -381.0), (-180.4, -377.0), (-128.6, -360.0),
          (-116.4, -364.0), (-114.5, -372.4), (-189.0, -396.0)]  # fmt: skip
-# the small raised island in the mouth of Lackawanna Place, with the STOP sign on it (frames of July
-# 2018, the aerial of 2020 for the place; its exact outline is UNVERIFIED), and the walk that the
-# survey has as bars there and the frames as two lines: the four corners of its strip
+# the small raised island in the mouth of Lackawanna Place, with a STOP sign on it (the aerial of
+# 2020 for its place, frames of July 2018; its exact outline is UNVERIFIED); the walk that leads
+# over it: the four corners of its strip of bars, which has a line at each side on the left part
+# only; the double yellow line that ends at it and the arrows of the two lanes (a view of October
+# 2026; where exactly they lie is UNVERIFIED): [(shape, middle, angle)]
 ISLAND = [(-215.0, -322.5), (-211.5, -320.8), (-210.9, -321.4), (-213.9, -324.7), (-215.0, -324.1)]
 MOUTH = [(-224.6, -325.2), (-206.9, -323.1), (-206.5, -326.1), (-223.9, -328.2)]
+MIDST = [[(-214.445, -340.2), (-214.2, -327.7)], [(-214.155, -340.2), (-213.91, -327.7)]]
+ARROWS = [("left", (-212.6, -333.2), 88), ("straight", (-209.9, -332.9), 86)]
 OVERCAST = ("corner house", "south of the church", "flats", "round the tree", "before the barn",
             "LOT")  # fmt: skip
 DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
@@ -136,15 +140,23 @@ def lanes():
 
 
 def mouth(d):
-    """The ISLAND, and two white lines in place of the bars of the walk that leads over it."""
-    strip, isle = Polygon(MOUTH), Polygon(ISLAND).buffer(-0.3).buffer(0.3)
+    """The ISLAND, and the paint before it."""
+    import streetlines  # noqa: F401  (it finds the shapes of the campus's paint)
+    from layout import primitives
+
+    isle = Polygon(ISLAND).buffer(-0.3).buffer(0.3)
     street = d["road"] | d["white"] | d["yellow"]
-    (ax, ay), (bx, by), (cx, cy), (ex, ey) = MOUTH
-    lines = [LineString(q).buffer(0.15, cap_style="flat") for q in
-             (((ax, ay), (bx, by)), ((ex, ey), (cx, cy)))]  # fmt: skip
-    lines = unary_union(lines).intersection(street).difference(isle.buffer(0.2))
-    d["white"] = d["white"].difference(strip.buffer(0.4) | isle) | lines
-    d["yellow"] = d["yellow"].difference(isle)
+    left = [[MOUTH[0], MOUTH[1]], [MOUTH[3], MOUTH[2]]]
+    white = [LineString(q).buffer(0.1, cap_style="flat") for q in left]
+    white = [unary_union(white).intersection(box(-226, -330, isle.centroid.x, -320))]
+    for shape, at, angle in ARROWS:
+        mark = {"type": "arrow", "shape": shape, "at": list(at), "angle": angle}
+        white += [Polygon(q["ring"]) for q in primitives(mark)]
+    yellow = unary_union([LineString(q).buffer(0.065, cap_style="flat") for q in MIDST])
+    yellow = d["yellow"] | yellow.intersection(street)
+    white = d["white"] | unary_union(white).intersection(street)
+    d["yellow"] = yellow.difference(isle)
+    d["white"] = white.difference(isle.buffer(0.2) | d["yellow"])
     d["road"] = street.difference(d["white"] | d["yellow"] | isle)
     d["pave"] = d["pave"] | isle
     return d
