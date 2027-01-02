@@ -67,6 +67,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `gaps.py` | Looks from the walk down to the foot of each building, terrace and bridge: a recess without a floor, a step without a face, two sides of a base that do not meet. The build ends with an error at one that the place's `gaps.json` does not list |
+| `hanging.py` | Looks level from both sides of the railway, each metre along both tracks, in under the bed: a wall must close the bank wherever no street or walk runs below. The build ends with an error at a track that hangs free |
 | `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
 | `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
