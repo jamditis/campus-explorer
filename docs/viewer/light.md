@@ -25,8 +25,8 @@ at for reference and not in this repository).
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
   0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
   fifth as light as the concrete beside them. The viewer's lawns go with the date, as its trees do: fresh green in summer, olive from December to March (`winter` of the grass, `viewer/surfaces.js`). Modelled asphalt lies
-  between the old streets of the photographs (0.11) and grey lots (0.19: `ASPHALT`, `viewer/tone.js`). The streets past campus
-  have the tone of the scripted roads (0.19), lighter than the old streets were in the photographs: US 46 and its side roads go
+  between the old streets of the photographs (0.11) and 0.155, a little darker than their grey lots (0.19): `ASPHALT`, `viewer/tone.js`, and the asphalt of the paint sheets has the same limit (`sheetGain`). The streets past campus
+  have the tone of the scripted roads (0.155), lighter than the old streets were in the photographs: US 46 and its side roads go
   over from one to the other, and a change of tone there read as the end of the road.
 - **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
 
