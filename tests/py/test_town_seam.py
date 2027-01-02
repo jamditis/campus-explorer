@@ -217,6 +217,18 @@ class Streets(unittest.TestCase):
         self.assertTrue(got.contains(build.Point(95.2, 300.4)))
         self.assertEqual(0, len(got.interiors))
 
+    def test_houses_and_tall_buildings_have_windows_and_halls_and_sheds_have_none(self):
+        bare = ("", "wall_far")
+        for area, tall, kind in (
+            (90, 7, outskirts.WALL),
+            (5000, 30, outskirts.WALL),
+            (1400, 5, outskirts.WALL),
+            (1600, 6, bare),
+            (20, 2, bare),
+        ):
+            got = outskirts.wall_of(area, tall, "#8a5f50")
+            self.assertEqual((*kind, "#8a5f50"), got, (area, tall))
+
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)
         self.assertTrue(got["walk"].is_empty and got["line"].is_empty)

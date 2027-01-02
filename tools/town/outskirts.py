@@ -248,6 +248,13 @@ def homes(m, ring, foot, eaves, wall, roof):
     m.poly([(*b, eaves), (*c, eaves), e], wall)
 
 
+def wall_of(area, tall, tone):
+    """The material of a building's walls: with windows from the viewer, or plain for a hall of
+    work or of goods and for a shed."""
+    plain = area > HALL and tall < 9 or tall < 2.5
+    return (*(("", "wall_far") if plain else WALL), tone)
+
+
 def garden(rows, blocked, land, inner):
     """Trees between the houses of the far streets, by the numbers of the houses: how many stand
     there is what the scan shows in the town itself, where each stands is UNVERIFIED."""
@@ -312,8 +319,7 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         top = land.z(c.x, c.y) + tall
         close = core.distance(Point(c)) < own.get("near", 0)  # one sees them from the town's edge
         tones = own["pale"] if close else walls
-        plain = poly.area > HALL and tall < 9 or tall < 2.5  # a hall of work or of goods, a shed
-        wall = (*(("", "wall_far") if plain else WALL), tones[(i * 7 + i // 5) % len(tones)])
+        wall = wall_of(poly.area, tall, tones[(i * 7 + i // 5) % len(tones)])
         roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
         if own and len(ring) == 4 and poly.area < 420:
             homes(m, ring, foot, top - 1.5, wall, roof)

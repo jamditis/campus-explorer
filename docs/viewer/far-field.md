@@ -33,6 +33,8 @@ and from the state's 2020 aerial (`tools/evidence/fetch.py ortho`).
   the other roofs' tones and all wall colours are chosen by place, in the shares of the houses that were looked at: UNVERIFIED.
 - **Windows** cost no triangle and no byte: the viewer works out a grid of whole cells for each wall when the file arrives
   (`viewer/house-math.js`), and the wall's shader draws the panes, dark by day (`look.js` `cityLights`). Where they sit is UNVERIFIED.
+  The land past Bloomfield's built squares has its windows the same way: `tools/town/outskirts.py` gives its walls the category `farwall`, and
+  `viewer/house-windows.js` lays the grid on them. Halls over 1,500 m2 that are lower than 9 m, and sheds, have bare walls.
 - **Trees** (`fartree.py`). Patches of canopy in the scan, 9 m wide near the campus, 12 and 16 m farther off, become one tree each, as high as the
   scan has it and as wide as its share of the canopy (the ground nearest to it that is under leaves). No trunk stands inside a house. The
   viewer draws the kind that fits the crown and stretches it by up to a quarter (`farShape`), so no tree loses height. The scans are of the bare season: a crown is 1.2 times as wide in leaf (UNVERIFIED).
