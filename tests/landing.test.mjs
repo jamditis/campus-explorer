@@ -38,20 +38,25 @@ function start({ volumes = [], small = [], paths = PATHS } = {}) {
 }
 const clear = (p, far = 20) => { const dx = p.face.x - p.x, dz = p.face.z - p.z, l = Math.hypot(dx, dz); return world.raycast({ x: p.x, y: 1.65, z: p.z }, { x: dx / l, y: 0, z: dz / l }, far)?.distance ?? far; };
 
-test('open ground is taken as it is, also close to a house and on a parking deck', () => {
-  const { landing } = start(); for (const [x, z] of [[0, -30], [0, 0], [20, 8], [-50, 20], [75, 25]]) assert.equal(landing.spot(x, z), null, `${x} ${z}`);
+test('open ground is taken as it is, also close to a house and on a parking deck', async () => {
+  const { landing } = start(); for (const [x, z] of [[0, -30], [0, 0], [20, 8], [-50, 20], [75, 25]]) assert.equal(await landing.spot(x, z), null, `${x} ${z}`);
 });
-test('a building without rooms: on the walk before it, seen from there, and never in the slit behind it', () => {
+test('a building without rooms: on the walk before it, seen from there, and never in the slit behind it', async () => {
   const { landing } = start();
-  for (const [x, z] of [[0, 14], [20, 12], [-30, 20], [25, 28], [-10, 29]]) { const p = landing.spot(x, z); assert.ok(p && !at(p.x, p.z) && p.z < 9, `${x} ${z}: ${p?.x} ${p?.z}`); assert.ok(clear(p) >= SEE_M, `${x} ${z}: a wall ${clear(p)} m ahead`); assert.ok(p.face.z > p.z, 'toward it'); }
+  for (const [x, z] of [[0, 14], [20, 12], [-30, 20], [25, 28], [-10, 29]]) { const p = await landing.spot(x, z); assert.ok(p && !at(p.x, p.z) && p.z < 9, `${x} ${z}: ${p?.x} ${p?.z}`); assert.ok(clear(p) >= SEE_M, `${x} ${z}: a wall ${clear(p)} m ahead`); assert.ok(p.face.z > p.z, 'toward it'); }
 });
-test('a court that no way leads out of counts as the building round it', () => {
-  const { landing } = start(), p = landing.spot(0, 21); assert.ok(p && p.z < 9, `${p?.x} ${p?.z}`);
+test('a court that no way leads out of counts as the building round it', async () => {
+  const { landing } = start(), p = await landing.spot(0, 21); assert.ok(p && p.z < 9, `${p?.x} ${p?.z}`);
 });
-test('without the paths: open ground with a way out, not the court', () => {
-  const { landing } = start({ paths: null }), p = landing.spot(0, 16); assert.ok(p && !at(p.x, p.z) && !(Math.abs(p.x) < 6 && p.z > 18 && p.z < 24), `${p?.x} ${p?.z}`);
+test('without the paths: open ground with a way out, not the court', async () => {
+  const { landing } = start({ paths: null }), p = await landing.spot(0, 16); assert.ok(p && !at(p.x, p.z) && !(Math.abs(p.x) < 6 && p.z > 18 && p.z < 24), `${p?.x} ${p?.z}`);
 });
-test('a room one can go into keeps its walker; a height of its own stands only where a walker can walk away', () => {
+test('a long search leaves time for pictures: what waits for its turn has it before the answer is there', async t => {
+  let now = 0; t.mock.method(performance, 'now', () => now++); const { landing } = start({ paths: null }); let turns = 0, going = true; // each look at the clock: a millisecond later
+  (function tick() { setTimeout(() => { turns++; if (going) tick(); }); })();
+  assert.ok(await landing.spot(0, 21)); going = false; assert.ok(turns > 3, `${turns}`);
+});
+test('a room one can go into keeps its walker; a height of its own stands only where a walker can walk away', async () => {
   const ring = [[-40, 10], [-6, 10], [-6, 30], [-40, 30]], hall = { ring, y0: 0, y1: 8, levels: [{ y: 0 }], blocks: [] }, { landing } = start({ volumes: [hall] });
   assert.ok(landing.stands(-20, 0, 20), 'in the hall'); assert.ok(!landing.stands(20, 0, 20), 'in a shell'); assert.ok(!landing.stands(0, 0, 21), 'in the court'); assert.ok(landing.stands(0, 0, 3) && landing.stands(0, null, 3));
 });
@@ -59,18 +64,19 @@ test('the map puts a walker on the floor of a hall, else before the building, lo
   const ring = [[-40, 10], [-6, 10], [-6, 30], [-40, 30]], { landing, went } = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [] }] });
   await landing.go(-20, 20); assert.deepEqual(went.pop(), [-20, 20, 0.5]); await landing.go(0, -30); assert.deepEqual(went.pop(), [0, -30, null]);
   const core = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [{ ring: [[-22, 18], [-18, 18], [-18, 22], [-22, 22]], y0: 0, y1: 8 }] }] }); await core.landing.go(-20, 20); assert.deepEqual(core.went, [[-20, 20, null]], 'a stair core: its top');
+  assert.deepEqual([core.landing.stands(-30, 0.5, 20), core.landing.stands(-20, 0.5, 20)], [true, false], 'a link to a floor of the hall, and into its core');
   await landing.go(20, 20); const [, z, y, face] = went.pop(); assert.ok(z < 9 && y === null && face[1] > z);
 });
-test('follow me keeps its side of a building while the fix moves about in the middle of it', () => {
-  const { landing } = start(), first = landing.aim(0, 14); assert.ok(first.z < 9);
-  const next = landing.aim(3, 15, first); assert.ok(next.z < 9 && Math.hypot(next.x - first.x, next.z - first.z) < 8, `${next.x} ${next.z}`); assert.deepEqual(landing.aim(0, -30, next), { x: 0, z: -30 });
+test('follow me keeps its side of a building while the fix moves about in the middle of it', async () => {
+  const { landing } = start(), first = await landing.aim(0, 14); assert.ok(first.z < 9);
+  const next = await landing.aim(3, 15, first); assert.ok(next.z < 9 && Math.hypot(next.x - first.x, next.z - first.z) < 8, `${next.x} ${next.z}`); assert.deepEqual(await landing.aim(0, -30, next), { x: 0, z: -30 });
 });
-test('a station in a cutting is looked at from its own floor, not from the street over it', () => {
+test('a station in a cutting is looked at from its own floor, not from the street over it', async () => {
   const on = {}, { app } = start(), low = { ...world, groundsAt: (x, z) => (Math.abs(x) < 15 ? [6, 0] : Math.abs(x) < 20 ? [6] : [0]), groundAt: (x, z, from = null) => low.groundsAt(x, z).find(y => from === null || y <= from) ?? null, topAt: () => ({ mat: 'walk_squares', name: '' }), raycast: () => null };
   Object.assign(app, { world: low, away: 'bloomfield', on: (type, fn) => { on[type] = fn; } }); const landing = createLanding(app);
-  assert.equal(landing.spot(0, -30), null, 'the street over it, pressed on the map'); on.place({ place: { kind: 'station', x: 0, z: -30, floor: 0 } });
-  assert.deepEqual(landing.aim(0, -30), { x: 0, z: -30 }, 'a phone on that street');
-  const p = landing.spot(0, -30); assert.ok(p && low.groundsAt(p.x, p.z)[0] === 0, `${p?.x} ${p?.z}`);
+  assert.equal(await landing.spot(0, -30), null, 'the street over it, pressed on the map'); on.place({ place: { kind: 'station', x: 0, z: -30, floor: 0 } });
+  assert.deepEqual(await landing.aim(0, -30), { x: 0, z: -30 }, 'a phone on that street');
+  const p = await landing.spot(0, -30); assert.ok(p && low.groundsAt(p.x, p.z)[0] === 0, `${p?.x} ${p?.z}`);
 });
 test('walks: no stairs, the walk before its street, on one side alone when asked', () => {
   const g = parsePaths(PATHS), all = walksNear(g, 0, 20); assert.ok(!all.some(w => w.z === 31.5)); assert.equal(all[0].z, 6); assert.ok(all.some(w => w.road));

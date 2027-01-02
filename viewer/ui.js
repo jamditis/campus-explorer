@@ -154,7 +154,7 @@ export function createUI(app) {
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load(); } });
   app.on('scene:error', ({ error }) => {
     clearInterval(stallTimer); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
-  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the campus did not load. Trying again…'); });
+  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the map did not load. Trying again…'); });
   $('retry').onclick = () => app.load();
   $('load-rest').onclick = () => {
     if (app.world.profile === 'full' || !app.world.paused) app.world.loadAll();
@@ -381,8 +381,8 @@ export function createUI(app) {
     return true;
   }
   function applyLabels(v) {
-    if (typeof v.labels !== 'boolean') return;
-    if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels); wantLabels = undefined; }
+    if (typeof v.labels !== 'boolean') { wantLabels = undefined; return; } // nor what a link before it asked for
+    if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels, { keep: false }); wantLabels = undefined; }
     else wantLabels = v.labels;
   }
   addEventListener('hashchange', () => { clearTimeout(hashTimer); held = location.hash; applyView(decodeView(location.hash)); });
@@ -423,7 +423,7 @@ export function createUI(app) {
       load('cinema', import('./cinema.js'), 'createCinema'),
     ]);
     press('tool-labels', tools.labels?.visible); press('tool-map', tools.hud?.map);
-    if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels);
+    if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels, { keep: false });
     wantLabels = undefined;
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
     tools.cinema?.watchIdle(() => ({

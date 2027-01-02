@@ -37,13 +37,16 @@ export function walksNear(graph, x, z, { reach = WALKS_M, toward = null, spread 
  * Whether a walker at (x, y, z) is shut in: no way on foot leads AWAY_M away. `ground(x, z, from)`: the walkable height under `from`, or null;
  * `wall(x, y, z, dx, dz)`: whether something solid stands within a step that way. It looks first where it gets farthest, so open ground is told after 25 steps.
  * `wide`: that many times as far, for a spot under a roof, which can be a large shell. `known`: a Set that keeps the metres of ground found shut in, so that the next spot among them needs no steps.
+ * Asked in steps (a generator that returns the answer), for a search that leaves time for pictures; `shutIn` asks at once.
  */
-export function shutIn(x, y, z, { ground, wall }, { wide = 1, known = null } = {}) {
+export function shutIn(...of) { const steps = shutInSteps(...of); for (;;) { const { done, value } = steps.next(); if (done) return value; } }
+export function* shutInSteps(x, y, z, { ground, wall }, { wide = 1, known = null } = {}) {
   const metre = (i, j) => `${Math.round(x + i)} ${Math.round(z + j)}`; if (known?.has(metre(0, 0))) return true;
   const rings = [[[0, 0, y]]], seen = new Set(['0 0']); let n = 0; // rings: the spots still to look at, by their distance in whole metres
   for (;;) {
     const ring = rings.findLast(r => r?.length); if (!ring) { if (known) for (const c of seen) known.add(metre(...c.split(' ').map(Number))); return true; }
     const [i, j, h] = ring.pop(); if (Math.hypot(i, j) >= AWAY_M * wide || ++n > CELLS * wide ** 2) return false;
+    if (n % 25 === 0) yield;
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const a = i + di, b = j + dj, key = `${a} ${b}`; if (seen.has(key)) continue;
       const g = ground(x + a, z + b, h + 1.2); if (g === null || g - h > RISE || h - g > DROP || wall(x + i, h + 0.9, z + j, di, dj)) continue;
