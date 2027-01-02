@@ -63,7 +63,7 @@ def price_sign(m, p, white, blue, yellow, grey):
     z, u = p.z(x, y), (math.sqrt(0.5), math.sqrt(0.5))
     for e in (-0.7, 0.7):
         m.box((x + u[0] * e, y + u[1] * e), u, (0.16, 0.16), z - 0.2, z + 3.0, grey)
-    m.box(PRICES, u, (1.9, 0.3), z + 3.0, z + 6.4, blue)
+    m.box(PRICES, u, (1.9, 0.3), z + 3.0, z + 6.4, blue, True)
     m.box(PRICES, u, (1.94, 0.34), z + 5.2, z + 5.32, yellow)
     for k in range(3):  # the fields of the prices, without a number: nobody read one
         m.box(PRICES, u, (1.5, 0.34), z + 3.25 + 0.62 * k, z + 3.7 + 0.62 * k, white)
