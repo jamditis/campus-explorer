@@ -1,10 +1,11 @@
 // The walking character (viewer/avatar.js) with its real files: feet that stand still on the ground, on steps too, and rest when the walker does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { register } from 'node:module';
 import { FOOTING } from '../viewer/footing-glsl.js';
-import { createReach, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
+import { createReach, gait, solidity, walkerFile, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.self ??= globalThis; globalThis.document ??= { hidden: false }; let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
@@ -146,4 +147,9 @@ test('the head of each character turns to a card that the walker has noticed, as
     }
     w.app.player.notice = null; rest(); assert.ok(Math.abs(turned(w)) < 0.12, id);
   }
+});
+
+test('each file of a character is asked for under the address of its content, so that no stored older one meets this code', () => {
+  for (const f of readdirSync(file('models/walkers/')).filter(f => f.endsWith('.glb')))
+    assert.equal(walkerFile(f.slice(0, -4)), `./models/walkers/${f}?v=${createHash('sha256').update(readFileSync(file(`models/walkers/${f}`))).digest('hex').slice(0, 12)}`);
 });

@@ -32,6 +32,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/beacons.js` | The TV tower's red obstruction lamps at night and in thick weather, some of them flashing (UNVERIFIED which) |
 | `viewer/signals.js`, `signals-math.js` (pure) | Traffic lights, walk signals and flashing lights of Bloomfield lit after dark and in thick weather, steady, all in one draw call |
 | `viewer/player.js` | Fly and walk movement and collision; a walker who is wedged or in a pocket of the model goes back to an open spot (`unstick-math.js`); one in the box of a parked car goes to the nearest free ground (`createBoxes` in `props-math.js`) |
+| `viewer/wings-math.js` (pure) | The glide of third person: how fast each character flies, sinks and turns; `player.js` moves the walker by it |
 | `viewer/avatar.js`, `avatar-math.js` (pure), `screech.js`, `models/walkers/` | The walking character of third person, loaded with the first walk: clips mixed by the metres it goes, feet that find their ground, a choice of three; `screech.js` is what only Screech does; made by `tools/walker/` |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/flags.js`, `flags-math.js` | The flags in the wind of the weather (the airport's own under the actual weather): one mesh a tile, laid by the vertex shader; `BUILT` follows `furniture.py` `flag_cloth` |
@@ -48,6 +49,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, film, ride, follow me) |
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, the frame of the small map with its arrow and clicks; place labels |
 | `viewer/map-draw.js`, `viewer/map-math.js` (pure, tested) | The small round map, drawn from lines and turned with the view; its colours by day and night, its scale, turn and rim. Loaded when the map first shows |
+| `viewer/card-patch.js`, `viewer/patch-math.js` (pure, tested) | The warm patch on the small map near a card that still lies outdoors: which card, where its patch lies, how it breathes |
 | `viewer/stick-hint.js`, `viewer/stick-hint-math.js` | The hint of the move stick on a phone, and when it comes |
 | `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
 | `viewer/sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js`, `sound-math.js` | Sound behind the speaker button: every sound as loud as it is in the world beside the others (one table, `sound-levels.js`); beds by season, hour and place, played in random passages so nothing repeats; single calls in real trees, the running trains and Cole Hall's bell on the hour; doors, walls that dull the outside. Real recordings only, but for Screech's jump call (`viewer/sound/`, `CREDITS.md`), cut by `tools/sound/cut.py` |

@@ -33,6 +33,7 @@ SKELETON = {
 }
 for _s, _k in (("L", 1), ("R", -1)):
     SKELETON |= {
+        f"cheek.{_s}": ("head", (_k * 0.165, -0.17, 0.645)),
         f"arm.{_s}": ("spine1", (_k * 0.27, 0, 0.67)),
         f"forearm.{_s}": (f"arm.{_s}", (_k * 0.36, -0.03, 0.58)),
         f"hand.{_s}": (f"forearm.{_s}", (_k * 0.435, -0.055, 0.49)),
@@ -153,6 +154,11 @@ def follows(p):
     rest -= low
     head, neck = float(smooth(0.58, 0.72, p.z)), float(smooth(0.47, 0.62, p.z))
     soft = 0.85 * float(smooth(-0.05, 0.22, -p.y)) * float(1 - smooth(0.1, 0.27, abs(p.z - 0.43)))
+    # the cheeks, which fill when they hold their breath (viewer/screech.js)
+    far = (Vector(p) - Vector((s * 0.185, -0.24, 0.655))).length
+    cheek = 0.95 * float(1 - smooth(0.03, 0.12, far))
+    out |= {f"cheek.{side}": rest * cheek}
+    rest *= 1 - cheek
     out |= {"head": rest * head, "neck": rest * neck * (1 - head)}
     rest *= (1 - head) * (1 - neck)
     out |= {"belly": rest * soft, "spine1": rest * (1 - soft)}
@@ -531,6 +537,20 @@ def air(t):
     return pose(turns, (0, 0, 0.03), feet)
 
 
+def glide(t):
+    """Full of air: the arms stand off and paddle, the feet hang and kick."""
+    a, b = sin(tau * t), cos(tau * t)
+    feet = {"L": ((0, 0.03 * a, 0.02), 20 + 6 * a), "R": ((0, -0.03 * a, 0.02), 20 - 6 * a)}
+    turns = {
+        "spine1": deg(5 + 2 * b, 3 * a),
+        "head": deg(-4, -2 * a),
+        "arm.L": deg(6 * b, -52 - 12 * a),
+        "arm.R": deg(6 * b, 52 - 12 * a),
+        "hair": deg(-12 + 5 * b),
+    }
+    return pose(turns, (0, 0, 0.1), feet)
+
+
 def land(t):
     """The knees they have not, and a stumble to the side."""
     down, fade = float(1 - smooth(0.05, 0.4, t)), float(1 - smooth(0.6, 1, t))
@@ -564,6 +584,7 @@ def clips():
         "idle": ([stand, stand], 1, None),
         "air": (loop(air, 12), 0.8, None),
         "land": (loop(land, 20), 0.85, None),
+        "glide": (loop(glide, 12), 1.3, None),
         "stop": (loop(wobble, 26), 1.15, None),
         "fidget": (loop(fidget, 64), 3.4, None),
     }
