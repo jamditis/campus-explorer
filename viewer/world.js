@@ -496,7 +496,7 @@ export function createWorld(app, prepare, release = () => {}) {
     if (!near && !guest) return;
     const all = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
       return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
-    if (guest) { townViews = all.filter(v => !v.around).sort((a, b) => b.later - a.later); for (const v of townViews) for (const [x, z] of lackingIn(v)) guest.squares.prioritize(x, z); return; } // the last ask comes first
+    if (guest) { townViews = all.filter(v => !v.around).sort((a, b) => a.later - b.later); guest.squares?.inTurn(townViews.flatMap(lackingIn)); return; }
     views = all; narrow = only; levels.pump(); ask(token, true);
   }
   /** The middle [x, z] of each square of the town that a view shows and that is still to come. */
