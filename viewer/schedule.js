@@ -57,15 +57,16 @@ export function clearOf(tile, x, z) {
   return !!tile.clear && Math.hypot(x - tile.clear[0], z - tile.clear[1]) <= tile.clear[2];
 }
 
-const UNDERFOOT = 45; // metres round a walker in which the ground and the walls are built before the first step (player.js teleport)
+export const UNDERFOOT = 45; // metres round a walker in which the ground and the walls are built before the first step (player.js teleport)
 /**
  * Whether a walker at (x, z) waits for `tile`, one of those that list this square: it is a tile of the square itself, or its
  * meshes come near. `box`: [x0, z0, x1, z1] round them (manifest.py); without one the list of squares decides.
  */
 export function underfoot(tile, x, z) {
-  const b = tile.box;
-  return !b || contains(tile, x, z) || Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3])) <= UNDERFOOT;
+  return !tile.box || contains(tile, x, z) || boxAway(tile.box, x, z) <= UNDERFOOT;
 }
+/** Metres over the ground from (x, z) to a box [x0, z0, x1, z1]; 0 inside it. */
+export const boxAway = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
 
 /**
  * The centred tiles a view shows, interiors left out: those with a square for which `sees(minX, minZ, maxX, maxZ)`

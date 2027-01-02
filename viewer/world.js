@@ -580,7 +580,7 @@ export function createWorld(app, prepare, release = () => {}) {
     if (!pending.length) return null;
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const side = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null, dir = side && { x: side.x, z: side.z };
-    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir) : orderTiles(pending, _focus, dir);
+    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir, app.state.mode === 'walk' ? _focus : null) : orderTiles(pending, _focus, dir);
     // from above, what the view still misses comes first: the tiles round the campus with no square of their own (the
     // town, the far houses: 9 MB; the skirt, the ground, came in the first batch) and the squares in view, with nothing
     // standing in for them. For a walker the town comes last
