@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -30,13 +30,14 @@ import { signalLight } from './viewer/signals.js';
 import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
-import { compileReady, shadeOf } from './viewer/compile.js';
+import { compileReady, drawOnce, shadeOf } from './viewer/compile.js';
 import { aside } from './viewer/aside.js';
 import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
+import { sharpness } from './viewer/far-lists.js';
 import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
@@ -47,9 +48,10 @@ import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
 import { SURFACES, surfaceOf, weatherOf } from './viewer/surfaces.js';
 import { layWindows } from './viewer/house-windows.js';
-import { drawnAs } from './viewer/land-math.js';
+import { bigEnough, drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
+import { bring } from './viewer/fetching.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -882,7 +884,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = t => { renderer.initTexture(t); onChange(true); };
-  const fill = (t, url, rgba) => { loadInto(t, url, { pictures, rgba }).then(arrive, e => console.warn('texture did not load', e)); };
+  const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba })).then(arrive); };
   const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
@@ -920,6 +922,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     paintUniforms.pMap.value = maps; paintUniforms.pBox.value = boxes; paintUniforms.pN.value = paint.length;
   }
+  setPaint([]); // none until the campus comes: a town's asphalt has the samplers too
   const macroUniform = { value: 1 };
 
   // --- far view: tree canopy where the USFS canopy cover map (viewer/canopy.webp) puts it, on the far ground and
@@ -1026,6 +1029,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             return mix(mix(caHash(i), caHash(i + vec2(1.0, 0.0)), f.x), mix(caHash(i + vec2(0.0, 1.0)), caHash(i + 1.0), f.x), f.y);
           }
           const float caQ[21] = float[](${NOISE_Q.map(v => v.toFixed(4)).join(', ')});
+          // how far (0 to 1) a point of a map that is "wide" metres large lies past the map's edge (farview-math.js farPast)
+          float caPast(vec2 uv, vec2 wide) { vec2 o = max(-uv, uv - 1.0) * wide; return smoothstep(${FAR_PAST.reach.map(v => v.toFixed(1)).join(', ')}, max(o.x, o.y)); }
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
@@ -1088,9 +1093,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${far ? `
           if (farOn > 0.0) {
             // open land (fields, lawns, marsh), built up (roofs, roads, car parks) and water by the land cover map;
-            // past its box, the box's mean
+            // past its box the country goes on as it is at the edge, out of focus (farview-math.js FAR_PAST)
             vec2 fuv = (vCaPos.xz - farBox.xy) / farBox.zw;
-            vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
+            vec2 fc = texture2D(farMap, clamp(fuv, 0.0, 1.0), ${FAR_PAST.blur.built.toFixed(1)} * caPast(fuv, farBox.zw)).rg;
             float fFar = length(vCaPos.xz), fOwn = smoothstep(${FAR_RIM.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farview-math.js farTone: the skirt's tone where it ends
             diffuseColor.rgb = mix(mix(vec3(${FAR_RIM.open.join(', ')}), vec3(${FAR_OPEN.join(', ')}), fOwn), mix(vec3(${FAR_RIM.built.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fOwn), fc.r);
             caWet = fc.g;
@@ -1100,9 +1105,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${(land || far) && !m.userData.shrub ? `diffuseColor.rgb *= wrWinter(diffuseColor.rgb, wxLawn, ${land ? 'wrPatch' : '0.0'});` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
-            bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
+            ${far ? 'bool caIn = canopyOn > 0.0; float caBlur = ' + FAR_PAST.blur.woods.toFixed(1) + ' * caPast(cuv, canopyBox.zw); cuv = clamp(cuv, 0.0, 1.0);' : 'bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;'}
             // the map is read only where its crowns show
-            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv${far ? ', caBlur' : ''}).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
             // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
             float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `
@@ -1341,7 +1346,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           { float tpS = mix( tpSpec/*caWet*/, 1.0, wxGloss ); reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
-        .replace('#include <normal_fragment_maps>', roof ? `#include <normal_fragment_maps>
+        .replace('#include <normal_fragment_maps>', (hasN ? '#define LAMP_FACE nonPerturbedNormal // where a lamp only grazes, the face counts and not its relief (lamp-glsl.js)\n' : '') + (roof ? `#include <normal_fragment_maps>
           {
             float fade = ${FADE} * tpTile; vec2 p = vRoof.xy * ROOF_TILE, dx = dFdx(p), dy = dFdy(p);
             if (vRoof.z > 0.5 && fade > 0.0) {
@@ -1364,7 +1369,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 Nw = normalize(vTpNrm);
               normal = normalize(normal + mat3(viewMatrix) * (tpRelief(Nw, p, tpW, dx, dy) - Nw) * tpNStr * fade * tpTile);
             }
-          }` : '#include <normal_fragment_maps>');
+          }` : '#include <normal_fragment_maps>'));
     };
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
@@ -1391,7 +1396,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
       const { culled, casts } = drawnAs(bs.radius, o.userData); // a piece of the land goes by the whole it is cut from
-      if (culled) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, on: false });
+      const { gone = Infinity } = o.geometry.userData; // metres a pixel is wide where nobody misses it (far-lists.js)
+      if (culled || gone < Infinity) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, gone, root, vol: -1, on: false });
       else { o.visible = true; wide.push({ o, c: bs.center, r: bs.radius, root, on: false }); }
       if (!casts) o.castShadow = false; // far-field ground: receives only
     });
@@ -1401,11 +1407,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const now = performance.now(); if (!force && now - lastCull < 200) return; lastCull = now;
     const p = camera.position;
     // near or inside a building with a real interior, everything inside it stays drawn (see setInteriors)
-    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov); // a long lens shows small things large
+    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov), sharp = sharpness(camera.fov, innerHeight * fullRatio()); // a long lens shows small things large; a slow moment's softer picture drops nothing more
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || it.r * zoom > d * cullK;
+      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || bigEnough(it, d, { zoom, share: cullK, sharp });
       if (v === it.o.visible) continue; it.o.visible = v;
       if (inside) throwsNow(it); else if (it.r > 1.5) throwsLater(it.c, it.r); // a building's rooms show all at once; else what shows from here on is small yet, and tiny things do not move the shadow map
     }
@@ -1440,11 +1446,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   // --- adaptive resolution: a share of the full one while the view moves on a slow GPU (viewer/pace.js says which and when) ---
   let applied = 1;
+  // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
+  function fullRatio() { return Math.min(devicePixelRatio, COARSE && qName === 'low' ? 1.5 : q.pixelRatio); }
   function applyScale(s) {
     applied = s;
-    // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
-    const cap = COARSE && qName === 'low' ? 1.5 : q.pixelRatio;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s);
+    renderer.setPixelRatio(fullRatio() * s);
     resize();
   }
 
@@ -1611,7 +1617,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           bool giOpen = room.y > 0.998 && room.w < 0.999;
           vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
           float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : 3.0, giD = fract(giBits);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
-          bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
+          bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5, giNave = giOwn && giK > 2.5 && giD < 0.5; // the hall of a church (window-math.js NAVE)
           float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
           float giPale = giHome ? mix(PALE, 0.62, giCity) : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
           vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
@@ -1619,8 +1625,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vGiTone = vec4(giShop ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
           bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
           float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
-          float giFull = giShop ? mix(0.05, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
-          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : 0.85 + 0.15 * giF) * (0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
+          float giFull = giShop ? mix(0.05, 0.5, giDusk) * (0.35 + 0.65 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (giNave ? 0.15 : 0.2 + 0.16 * giD);
+          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : giShop ? 0.2 + 0.75 * giF : giNave ? 0.1 : 0.85 + 0.15 * giF) * (giNave ? 1.15 - 0.7 * vGi.y : 0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
           vGiGlow.a = giShop ? 1.0 : 0.0;
           if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
   // An opening (window-math.js openingsOf): the way into a garage has no glass. vGi: across it (-1 to 1), up it, metres inward; its lamps are on day and night. What the model's box ends with, its back
@@ -1648,14 +1654,36 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float opLamp = opFace == 2 ? giBar(0.08 - abs(opBeside), opPx.x) * min(1.0, 0.16 / opPx.x) * giBar(0.62 - abs(opAlong), opPx.y) * min(1.0, 1.24 / opPx.y) : 0.0;
           diffuseColor.rgb = opHue * opDay * (opFace == 2 ? 0.45 : opFace == 0 ? 0.95 : 0.65); normal = opFace == 2 ? -opUp : -opIn; /* no sun on a ceiling */ metalnessFactor = 0.0;
           totalEmissiveRadiance += vec3(1.0, 0.95, 0.84) * opFar * (opHue * mix(0.3, 1.0, vGiGlow.g) * (opFace == 2 ? 0.1 : (opFace == 0 ? 2.2 : 1.0) * opNear + 0.04) + mix(0.45, 1.5, vGiGlow.g) * opLamp);`;
-  const PANE_LOOK = `
+  // The room of a shop behind its glass, in metres as the opening above: the eye's way goes on to the back wall, the floor or the ceiling, and past a counter that stands in between, so all of it lies still as one
+  // walks past. It has no side walls: panes beside each other look into one room. Each shop has its own depth, paint, lamps and light, and some are closed and have one lamp on at the back. UNVERIFIED, by eye.
+  const PANE_SHOP = `
+            vec3 shE = normalize(-vViewPosition), shIn = -normalize(vNormal) * faceDirection, shSide = normalize(cross(shIn, giUpward)); shSide *= dot(vec2(dFdx(vGi.x), dFdy(vGi.x)), vec2(dot(giDx, shSide), dot(giDy, shSide))) > 0.0 ? -1.0 : 1.0; // vViewPosition runs from the surface to the eye
+            vec2 shWay = vec2(dot(shE, shSide), dot(shE, giUpward)) / max(dot(shE, shIn), 0.06); // metres aside and up for each metre inward
+            float shDeep = 3.5 + 4.5 * vGiTone.b, shHigh = giMetres.y + 0.35, shFoot = giMetres.y > 2.7 ? 0.0 : -0.5, shEnd = shWay.y > 0.0 ? (shHigh - giP.y) / max(shWay.y, 1e-4) : (giP.y - shFoot) / max(-shWay.y, 1e-4), shGo = min(shDeep, shEnd);
+            float shAt = 0.45 * shDeep, shDesk = step(shAt, shGo) * step(giP.y + shWay.y * shAt, shFoot + 1.05) * step(0.35, fract(floor((giP.x + shWay.x * shAt) / 2.4) * 0.618 + vGiTone.g)); shGo = mix(shGo, shAt, shDesk);
+            vec3 shP = vec3(giP + shWay * shGo, shGo); float shPx = giPx.y * (1.0 + shGo / max(length(vViewPosition), 0.5)), shOver = shHigh - shP.y;
+            bool shBack = shEnd >= shDeep || shDesk > 0.5;
+            vec3 shPaint = vGiTone.g < 0.4 ? vec3(0.5, 0.45, 0.36) : vGiTone.g < 0.6 ? vec3(0.3, 0.33, 0.27) : vGiTone.g < 0.8 ? vec3(0.34, 0.2, 0.13) : vec3(0.22, 0.26, 0.32), shWood = vec3(0.2, 0.125, 0.07);
+            if (shDesk > 0.5) shPaint = shWood * (0.7 + 0.6 * vGiTone.r);
+            else if (shBack) { // shelves on the wall, and what stands on them; a doorway to the back
+              float shCell = shP.x / 0.22 + 17.0 * vGiTone.r, shRow = (shP.y - shFoot) / 0.42, shDice = fract(floor(shCell) * 0.755 + floor(shRow) * 0.569 + vGiTone.b), shFar = clamp(shPx / 0.12 - 0.4, 0.0, 1.0);
+              float shShelf = step(0.45, fract(floor(shCell / 14.0) * 0.618 + vGiTone.b)) * step(1.0, shRow) * step(shRow, 5.0), shThing = mix(giBar(0.2 + 0.55 * shDice - fract(shRow), shPx / 0.42) * step(0.15, shDice), 0.4, shFar);
+              vec3 shHue = mix(shDice < 0.5 ? vec3(0.19, 0.15, 0.11) * (0.5 + shDice) : shDice < 0.65 ? vec3(0.22, 0.07, 0.05) : shDice < 0.8 ? vec3(0.08, 0.13, 0.17) : vec3(0.36, 0.33, 0.27), vec3(0.19, 0.15, 0.12), shFar);
+              shPaint = mix(shPaint, mix(shWood * 0.6, shHue, shThing), shShelf * 0.9); shPaint *= 1.0 - 0.85 * (1.0 - shShelf) * step(0.72, fract(floor(shCell / 14.0) * 0.755 + vGiTone.r)) * giBar(0.45 - abs(fract(shCell / 14.0) - 0.5) * 3.08, shPx) * giBar(2.05 - shP.y + shFoot, shPx);
+            } else shPaint = shWay.y > 0.0 ? vec3(0.42, 0.4, 0.36) : mix(shWood, vec3(0.2, 0.19, 0.17), step(0.5, vGiTone.r)) * (0.85 + 0.3 * step(0.5, fract(shP.x / 0.6)) * (1.0 - clamp(shPx / 0.3, 0.0, 1.0)));
+            // lamps in rows under the ceiling, the light under each, and the dark between and behind them
+            float shStep = 1.8 + 1.4 * vGiTone.r; vec2 shLamp = (fract(vec2(shP.x, shP.z - 0.4) / shStep) - 0.5) * shStep; bool shShut = vGiTone.g > 0.72 && vGiTone.r > 0.35; // one in six or so is closed
+            float shNear = shShut ? exp(-0.9 * (shDeep - shP.z)) : 0.3 + 1.1 / (1.0 + (shBack ? shLamp.x * shLamp.x : dot(shLamp, shLamp)) + 0.6 * shOver * shOver);
+            giLamps = !shShut && !shBack && shWay.y > 0.0 ? giBar(0.11 - length(shLamp), 2.0 * shPx) * smoothstep(0.02, 0.03, vGiGlow.g) * min(1.0, 0.03 / (shPx * shPx)) : 0.0;
+            giRoom = shPaint * 1.9 * shNear * exp(-0.05 * shP.z) * (shShut ? 0.5 : 1.0);`;
+  const PANE_LOOK = town => `
           vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
           float giCover = max(giEdge.x, giEdge.y);
           // a shop, in metres from the middle and the foot of its glass: a low table (higher where the glass is so high that it begins at the floor) with boxes, bottles and stacks of 15 to 45 cm, a sheet of paper on some panes,
           // and a few lamps under the ceiling; where a thing is narrower than a pixel, the mean of them
           vec3 giDx = dFdx(vViewPosition), giDy = dFdy(vViewPosition), giUpward = viewMatrix[1].xyz;
           vec2 giRise = vec2(dot(giDx, giUpward), dot(giDy, giUpward)), giAlong = vec2(length(giDx - giRise.x * giUpward), length(giDy - giRise.y * giUpward));
-          float giGoods = 0.0, giSign = 0.0, giLamps = 0.0; vec3 giHue = vec3(0.0);
+          float giGoods = 0.0, giSign = 0.0, giLamps = 0.0; vec3 giHue = vec3(0.0), giRoom = vec3(1.0);${town ? `
           vec2 giMetres = vec2(length(giAlong) / max(length(vec2(dFdx(vGi.x), dFdy(vGi.x))), 1e-6), length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6));
           if (vGiGlow.a > 0.5) {
             giMetres = clamp(giMetres, 0.5, 9.0); vec2 giP = vGi.xy * giMetres, giPx = giW * giMetres;
@@ -1667,9 +1695,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             float giLaid = giOne > 0.5 && giOne < 0.72 ? 1.0 - 0.6 * (1.0 - giFar) * giBar(0.008 - abs(fract(giUpon / 0.09) - 0.5) * 0.09, giPx.y) : 1.0; // a stack
             giGoods = step(0.5, giAny) * max(giBar(giWide - giAside, giPx.x) * giBar(giTall - giUpon, giPx.y) * giBar(giUpon, giPx.y) * giLaid, giBar(0.02 - abs(giUpon + 0.02), giPx.y));
             giSign = step(0.8, fract(giAny * 7.3)) * giBar(0.15 - abs(fract(giCell / 4.0) - 0.5) * 1.2, giPx.x) * giBar(0.21 - abs(giP.y - 1.25), giPx.y);
-            giLamps = giBar(0.035 - abs(giP.y - giMetres.y + 0.4), giPx.y) * giBar(0.05 - abs(fract(giCell / 4.0 + 0.5) - 0.5) * 1.2, giPx.x) * smoothstep(0.02, 0.03, vGiGlow.g);
+${PANE_SHOP}
             giHue = giUpon < 0.0 ? vec3(0.2, 0.14, 0.09) : giTwo < 0.4 ? vec3(0.12, 0.1, 0.085) * (0.6 + 2.5 * giTwo) : giTwo < 0.55 ? vec3(0.32, 0.06, 0.045) : giTwo < 0.7 ? vec3(0.06, 0.12, 0.22) : giTwo < 0.83 ? vec3(0.36, 0.26, 0.11) : vec3(0.5, 0.48, 0.43);
-          }`;
+          }` : ''}`;
   // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
   // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
   const PANE_MIRROR = (road, roof) => THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
@@ -1733,9 +1761,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${vol ? 'giIn = abs(normalize(vGiNrm).y) < 0.5 && giInside(vGiPos);' : ''}
             ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(normalize(vGiPos - cameraPosition), normalize(vGiNrm))), 0.0, 1.0), 5.0);' : ''}
             ${town ? `if (vGiGlow.a > 1.5) {${PANE_OPENING}
-            } else ` : ''}if (!giIn) {${PANE_LOOK}
+            } else ` : ''}if (!giIn) {${PANE_LOOK(town)}
               diffuseColor.rgb = mix(mix(mix(vec3(0.024, 0.027, 0.031), giHue, giGoods), vec3(0.72, 0.7, 0.64), giSign), vGiTone.rgb, giCover);
-              totalEmissiveRadiance += vGiGlow.rgb * mix((1.0 - 0.9 * giGoods) * (1.0 - 0.4 * giSign), 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps;
+              totalEmissiveRadiance += vGiGlow.rgb * giRoom * mix((1.0 - 0.9 * giGoods) * (1.0 - 0.4 * giSign), 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps;
               metalnessFactor = 0.0;
             }
           }`)
@@ -1748,6 +1776,29 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     };
     m.customProgramCacheKey = () => 'glass_interior' + (town ? '_town' : '') + (vol ? '_vol' + vol : '');
     m.needsUpdate = true;
+  }
+
+  /**
+   * The windows of a church (tools/town/bloomfield/theatre.py, churchgreen.py): panes in lead that nobody looks through, as dark or as pale as the model says, each a little lighter or darker than the next. The sky
+   * shines on them by day; after dark the lamps in the nave light them from within, weakest at the top, as long as people are up (LIT). The pale ones get their lead here: the model has none. UNVERIFIED, by eye.
+   */
+  function churchGlass(m) {
+    m.userData.church = true; m.roughness = 0.25; m.metalness = 0; m.envMapIntensity = 0.9;
+    m.onBeforeCompile = sh => {
+      sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vChAt; varying vec3 vChNrm;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vChAt = (modelMatrix * vec4(position, 1.0)).xyz; vChNrm = mat3(modelMatrix) * normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vChAt; varying vec3 vChNrm; uniform float giCity, giLit;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {
+          bool chPale = diffuseColor.g > 0.3; vec3 chN = normalize(vChNrm); vec2 chAt = vec2(dot(vChAt.xz, vec2(-chN.z, chN.x)), vChAt.y) / (chPale ? vec2(0.19, 0.25) : vec2(0.38, 0.48)), chPx = max(fwidth(chAt), 1e-4), chId = floor(chAt);
+          float chFar = clamp(max(chPx.x, chPx.y) * 1.5 - 0.4, 0.0, 1.0), chOwn = mix(fract(sin(dot(chId, vec2(12.9898, 78.233))) * 43758.5453), 0.5, chFar);
+          vec2 chIn = clamp((0.47 - abs(fract(chAt) - 0.5)) / chPx + 0.5, 0.0, 1.0); float chLead = chPale ? (1.0 - chFar) * (1.0 - chIn.x * chIn.y) : 0.0, chMost = max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, 0.01));
+          vec3 chLamp = vec3(1.0, 0.68, 0.36) * (chPale ? vec3(0.15, 0.16, 0.14) : chMost > 0.03 ? 0.13 * pow(diffuseColor.rgb / chMost, vec3(0.7)) : vec3(0.08, 0.075, 0.062));
+          diffuseColor.rgb *= chPale ? mix(0.55, 0.85, chOwn) * (1.0 - 0.7 * chLead) * (1.0 - 0.5 * giCity) : 0.7 + 0.6 * chOwn;
+          totalEmissiveRadiance += chLamp * ((0.65 + 0.7 * chOwn) * (1.0 - 0.85 * chLead) * giCity * smoothstep(0.3, 0.58, giLit));
+        }`);
+    };
+    m.customProgramCacheKey = () => 'church_glass'; m.needsUpdate = true;
   }
 
   // --- buildings with a real interior (viewer/rooms.json volumes, see docs/VIEWER.md "Interiors") ---
@@ -2038,6 +2089,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // The exporter does not know this yet, so the viewer corrects it by material name.
         const raw = /(ground|skirt)_ortho/i.test(m.name) ? 'grass' : m.userData?.cat || '';
         const cat = fixCat(m.name || '', raw);
+        if (m.name === 'church_glass') { if (!m.userData.church) churchGlass(m); continue; }
         fixTone(m.name || '', m.color, !!m.map);
         if (m.userData.roofs) (m.defines ??= {}).WX_ROOFS = '';
         if (cat !== 'glass' && cat !== (m.userData?.cat || '')) m.userData.glass = false;
@@ -2115,6 +2167,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const flat = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(flat, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
       const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(flat, mapMat), new THREE.InstancedMesh(flat, mapMat, 1), tinted), mapCam, scene, { into: mapTarget });
       return Promise.all([map, compileReady(renderer, g, camera, scene, { into: drawTarget() })]);
+    },
+    /**
+     * For what joins the scene outside the tiles: it draws once its shaders are built, beside the page. A first draw that has to build them stands still,
+     * for 4 s with Direct3D for one of the ground (compile.js drawOnce). Resolves when it may draw.
+     */
+    async arrive(meshes) {
+      const cast = renderer.shadowMap.enabled ? meshes.filter(m => m.castShadow) : [];
+      const shade = m => m.customDepthMaterial ?? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: m.material.shadowSide ?? [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.material.side] }); // as three.js makes it (WebGLShadowMap)
+      await drawOnce(meshes, Promise.all([this.warm(meshes), cast.length && this.warm(cast.map(m => Object.assign(Object.create(m), { material: shade(m) })), true)])); onChange(true);
     },
     get drawTarget() { return drawTarget(); },
     invalidateShadows() { shadowDirty = true; },

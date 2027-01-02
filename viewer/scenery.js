@@ -13,6 +13,7 @@ import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
 import { layWindows } from './house-windows.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
+import { bring, bringOr, fetchBytes } from './fetching.js';
 
 const REFRESH_MS = 250;            // levels, grass and the ground under the eye while the camera moves
 const JUMP = 100;                  // m between two looks down: another place, not the way there
@@ -143,7 +144,7 @@ export function createScenery(app) {
     const way = grassAt ? Math.hypot(c.x - grassAt.x, c.z - grassAt.z) : Infinity; if (way < STEP) return;
     if (gone > GRASS_FAST && isFinite(gone) && way < Infinity) { grassRetry = performance.now() + REFRESH_MS; return; }
     grassAt = c.clone(); hidden = false; tufts.start(c.x, c.z, under + 25);
-    grassJob = { first: way > 2 * STEP, shown: performance.now() };
+    grassJob = { at: grassAt, first: way > 2 * STEP, shown: performance.now() };
   }
   /** The tufts whose ground is known go to the GPU, all in one. */
   function layGrass() {
@@ -161,7 +162,7 @@ export function createScenery(app) {
     layGrass(); j.shown = t0; if (!done) return;
     grassJob = null;
     // some ground was skipped under meshes with no collision yet: build it near the camera, then ask for that again
-    if (hidden) { const at = grassAt; app.world.warm(at.x, at.z, REACH + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); } }); }
+    if (hidden) { const { at } = j; /* `grassAt` is another by now when the quality changed meanwhile */ app.world.warm(at.x, at.z, REACH + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); } }); }
   }
 
   /** The trees and the woods beyond on the day that the Explorer shows (viewer/season-math.js), or in summer when `app.season` is off. */
@@ -173,9 +174,9 @@ export function createScenery(app) {
   // ---- wiring ----
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
-    if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
     beds.clear(); trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; tufts.forget(); grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; groundY = null; moved = fresh = true;
   });
+  app.on('campus:start', () => { const l = manifest?.landcover; if (l) app.look.setLand(base + l.file, l.half, l.streets && base + l.streets); });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
   app.on('tile', ({ tile }) => {
@@ -190,15 +191,16 @@ export function createScenery(app) {
     if (farWant === want) return;
     farWant = want;
     if (!file) { farIn = true; return; }
-    const load = () => fetch(base + file).then(r => r.arrayBuffer())
-      .then(b => { if (farWant === want) { trees.addFar(farRows(b)); farIn = true; app.invalidate(); } })
-      .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
+    const wanted = () => farWant === want, settled = () => { if (wanted()) { farIn = true; app.invalidate(); } };
+    const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) { trees.addFar(farRows(b)); app.invalidate(); } }, { wanted }).then(settled);
     if (lite) app.hold.run(load); else load();
   }
+  // another place puts a square in the place of the plain ground that stood there first (away.js add): the tufts on the old ground are laid anew, also for a visitor who stands still
+  app.on('ground', ({ fresh }) => { if (fresh) return; tufts.forget(); grassAt = grassJob = null; grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS; });
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
-  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e))); });
+  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => bring(() => trees.grow()).then(() => app.invalidate())); });
   app.on('scene:complete', () => {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });

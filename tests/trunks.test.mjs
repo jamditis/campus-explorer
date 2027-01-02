@@ -12,10 +12,11 @@ globalThis.matchMedia ??= () => ({ matches: false });
 const { createPlayer } = await import('../viewer/player.js'), { takeTrees } = await import('../viewer/trees-find.js'), { createTrees } = await import('../trees.js'), REST = { moveX: 0, moveZ: 0, rise: 0, lookX: 0, lookY: 0, zoom: 0, run: false, jump: false };
 const BODY = { radius: 0.3, height: 1.75 }, HIGH = { young: 7, grown: 14, old: 22 };
 test('the circle is where the drawn trunk is, for every species and age', () => {
-  for (const name of Object.keys({ ...HABIT, ...EVERGREENS })) for (const age of Object.keys(AGES)) {
-    const h = HIGH[age], tree = { name, age, h, wide: 1, yaw: 0, base: { x: 0, y: 0, z: 0 } }, t = trunkOf(tree); if (!t) { assert.ok(habitOf(name, age).r * h < THIN); continue; }
-    const S = habitOf(name, age), axis = whole(grow(name, S.seeds[0], age)).trunk, up = axis.y.findIndex(y => (y - S.ground) * h >= 1), i = up < 0 ? axis.y.length - 1 : up; // one that divides lower: at the fork
-    assert.ok(Math.hypot(axis.x[i] * h - t.x, axis.z[i] * h - t.z) < 0.12, `${name} ${age}: ${Math.hypot(axis.x[i] * h - t.x, axis.z[i] * h - t.z).toFixed(2)} m beside`);
+  for (const name of Object.keys({ ...HABIT, ...EVERGREENS })) for (const age of Object.keys(AGES)) for (const seed of habitOf(name, age).seeds) for (const h of [HIGH[age], 32]) {
+    const tree = { name, age, h, wide: 1, yaw: 0, base: { x: 0, y: 0, z: 0 } }, t = trunkOf(tree); if (!t) { assert.ok(habitOf(name, age).r * h < THIN); continue; }
+    const S = habitOf(name, age), axis = whole(grow(name, seed, age)).trunk, at = S.ground + 1 / h, up = axis.y.findIndex(y => y >= at), i = up < 0 ? axis.y.length - 1 : up, j = Math.max(0, i - 1); // one that divides lower: at the fork
+    const k = i === j ? 0 : Math.max(0, Math.min(1, (at - axis.y[j]) / (axis.y[i] - axis.y[j]))), off = Math.hypot((axis.x[j] + (axis.x[i] - axis.x[j]) * k) * h - t.x, (axis.z[j] + (axis.z[i] - axis.z[j]) * k) * h - t.z);
+    assert.ok(off < 0.12, `${name} ${age} ${seed}, ${h} m: ${off.toFixed(2)} m beside`);
     assert.ok(Math.abs(axis.r[0] * h - t.r) < 0.35 * t.r, `${name} ${age}: ${(axis.r[0] * h).toFixed(3)} against ${t.r.toFixed(3)}`);
   }
 });
@@ -73,6 +74,11 @@ test('nobody is held: two trunks that are too near, a trunk at a wall, and a pla
   }
 });
 
+test('a tree that comes in round a walker who stands does not wait for the next step', async () => {
+  const own = [], { app, player, close } = await among(glb({ parts: [paving] }), [0, 0], own);
+  try { app.treesChanges = 0; await player.teleport(0, 0, 0); player.step(1 / 60, REST); own.push(trunk(0.2, 0)); app.treesChanges++; player.step(1 / 60, REST); assert.equal(inOne(own, player.position, 1e-3), null); } finally { close(); }
+});
+
 test('who leaves a trunk beside a closed building does not get into it', async () => {
   const { app, player, stems, close } = await among(glb({ parts: [paving] }), [0, 0], [trunk(0, 0, 0.5)]);
   try { app.rooms = parseRooms({ closed: [{ id: 'c', building: 'Shut Hall', ring: [[0.3, -8], [20, -8], [20, 8], [0.3, 8]], door: [-3, 0, 0] }] }); await player.teleport(0.1, 0, 0); player.step(1 / 60, REST);
@@ -82,7 +88,7 @@ test('who leaves a trunk beside a closed building does not get into it', async (
 test('the far trees have trunks too, where their pictures stand, and none while another place is shown', async () => {
   const files = globalThis.fetch; globalThis.fetch = async url => new Response(readFileSync(new URL(url))); globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); globalThis.requestIdleCallback = () => 0;
   try {
-    const look = { setWoods() {}, warm: () => Promise.resolve() }, scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look });
+    const look = { setWoods() {}, warm: () => Promise.resolve(), arrive: async () => {} }, scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look });
     assert.deepEqual(trees.trunksNear(0, 0, 50), []); trees.addFar(Float32Array.from([...Array(40)].flatMap((_, i) => [i * 20, 3, -30, 5, 18]))); for (let i = 0; i < 400 && !scene.getObjectByName('far_trees'); i++) await new Promise(r => setTimeout(r, 5));
     const near = trees.trunksNear(200, -30, 30); assert.equal(near.length, 3); for (const [i, t] of near.entries()) { assert.ok(Math.hypot(t.x - (180 + i * 20), t.z + 30) < 2); assert.ok(t.r >= THIN && t.r < 1 && t.low === 2); }
     trees.visit([]); assert.deepEqual(trees.trunksNear(200, -30, 30), []);

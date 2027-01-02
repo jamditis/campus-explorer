@@ -8,6 +8,23 @@ What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile load
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
 without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
+## One far country for both places
+
+Bloomfield lies 7 km south of the campus in the same frame, so New York, the plain and the far land are the same for both places. They come with the campus's
+tiles (`skyline.glb`, `plain.glb`, and `BD_farfield_3DEP_ortho` out of `context.glb`) and hang in a group of their own, `horizon` (`viewer/horizon.js`), which stays in view when `away.js` hides the
+campus. They keep the haze, the light and the night of the campus.
+
+- **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that land (a box with round corners) are left out while the town is shown. The far land goes on a
+  cell under the town's edge: it lies 1 to 8 m lower there, so no gap opens and none of it comes through. Back on the campus the lists of corners are those of the files.
+- **Land past the edge.** The far land ends 1.4 km west and 3.3 km north of the campus, and has a hole where the campus stands. `viewer/horizon.json` (24 kB, 9 kB zipped) goes on with a net of
+  heights from the USGS 3D Elevation Program: 300 m wide near the two places, 600 m over the hills round Paterson, 2 km far out, and past the distance at which the haze hides all land (`HAZE_END`), from wherever a visitor flies (`tools/town/horizon.py`). It wears the material of the far land, comes once
+  that land is in, stays for the whole visit, and lies 6 m lower, under the edges of what is there. Round the campus it keeps out of the campus's own ground (`SKIRT`, `viewer/horizon-math.js`), or its wide steps would
+  come up through the ridge; round the town it also lies where the campus stands, as land without buildings. No houses or trees stand on it; its lamps are in `plain.glb` ("Lights round the plain" in [skyline.md](skyline.md)).
+- **Picks.** The far land of `context.glb` is filed with the campus's solids before a place cuts its box out, so a double click or the measuring tool finds the whole of it on the campus. The net is not filed.
+- **Coming in.** Who opens a link into the town can be there before the far country: `world.bringHorizon()` asks for its three files when the town's squares are in or have failed three times, and for nothing else of the campus. A file that fails is asked for again after its wait, and the net on the next trip.
+  With data saver on, such a visitor sees the town without the far country: loading rests there.
+- **Limits.** The rows and buildings of the plain were chosen for the eye on the campus (`tools/skyline/plain.py`, `EYES`), so the plain has fewer of them as seen from the town.
+
 ## The town's lakes
 
 `tools/web-export/lakes.json` holds Cedar Grove Reservoir and the pond west of Clove Road: their outlines from OpenStreetMap, their levels from
@@ -105,8 +122,8 @@ and of the far houses:
   developed classes, barren land as half), green its share of open water, in steps of 1/16. The ground goes from
   open land (fields, lawns, marsh) to built-up land (roofs, roads, car parks seen from kilometres away) by the first,
   the crowns go over that, and water is a dark blue-grey that mirrors the sky (roughness 0.12), so the Passaic, the
-  Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
-  box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
+  Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box both maps go on with
+  what they have at their edge, out of focus (`FAR_PAST`: cells of 4 km, from 1 km before the edge on), so no line shows there; what is built and wooded so far out is UNVERIFIED. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
 - The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
   built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each

@@ -73,8 +73,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #menu-figure :is(img,svg){display:block;border-radius:50%}#menu-figure svg{width:48px;height:48px;padding:10px;background:#dfe7ea}
 #menu-figure .active{font-weight:650}#menu-figure .active :is(img,svg){box-shadow:0 0 0 2px #fff,0 0 0 5px var(--accent)}
 #flight-controls{display:flex;align-items:center;gap:14px;padding:0 8px;font-size:15px}#flight-controls label{margin:0;font-size:15px;color:inherit}#flight-controls input{flex:1;height:44px}#speed-label{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
-/* six in two rows; where a place has fewer, all in one row, so that no place in a row is empty */
-#menu-tool{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#menu-tool:has([hidden]){grid-template-columns:repeat(5,1fr)}#menu-tool:has([hidden]~[hidden]){grid-template-columns:repeat(4,1fr)}
+#menu-tool{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 #menu-tool button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink)}#menu-tool svg{width:23px;height:23px}
 #menu-tool :is(.active,button:hover:not(:disabled)){background:#f6e3e4}#menu-tool .active{color:var(--accent);font-weight:650}
 #menu-last{display:flex;justify-content:space-between;border-top:1px solid var(--line)}#menu-last button{flex:1;padding:0;border:0;background:none;color:var(--ink);font-size:14px}#menu-last .active{color:var(--accent)}
@@ -124,7 +123,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint)
   #menu-place button{height:auto}#menu-go{flex-wrap:wrap}#menu-go .search{flex:1 0 100%}#menu:not(.finding) #menu-go>button{flex:1;width:auto}#menu:not(.finding) #menu-go>button span{position:static;width:auto;height:auto;clip-path:none}
 }
 @media (max-height:780px){
-  #menu-main,.menu-half{gap:8px}#menu-tool,#menu-tool:has([hidden]){grid-template-columns:repeat(6,1fr)}#menu-tool:has([hidden]){grid-template-columns:repeat(5,1fr)}#menu-tool:has([hidden]~[hidden]){grid-template-columns:repeat(4,1fr)}#menu-tool button{font-size:12px}#menu-about{margin-top:-8px}
+  #menu-main,.menu-half{gap:8px}#menu-tool{grid-template-columns:repeat(6,1fr)}#menu-tool button{font-size:12px}#menu-about{margin-top:-8px}
 }
 @media (max-height:520px) and (min-width:640px){#menu-tool{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:no-preference){
@@ -228,13 +227,19 @@ html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 /* a visit by day with no shared view: the still as it is; the overlay cross-fades into the live view, which is the same picture */
 html.poster #load{transition:opacity 1s ease,visibility 0s 1s}
 html.poster #load::before{inset:0;filter:none}
+/* the picture that was chosen on the start card stands behind the bar */
+html[data-chosen=walk] #load::before{background-image:url(viewer/place-montclair.webp)}
+html[data-chosen=bloomfield] #load::before{background-image:url(viewer/place-bloomfield.webp)}
 /* the start card over the still, sharp or blurred, and a small progress line at the top. A choice on the card ends this look (viewer/ui.js) */
 html.start #load{place-items:start center}
 html.start :is(.load-mark,.load-title){display:none}
 html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.start #load-text{font-size:12px}
 html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
+html.start #load:not(.failed):has(~#welcome:not([hidden])) .load-body{visibility:hidden} /* nothing loads for the visitor until they choose */
 html.start #welcome{z-index:60;animation-delay:calc(.25s - var(--load-ran,0ms))}
+html.start:has(#welcome:not([hidden])) #menu-call{z-index:60} /* it closes the card from the first paint */
+html.start #load:has(~#welcome:not([hidden])) .load-credit{top:calc(10px + env(safe-area-inset-top));bottom:auto} /* not behind that button */
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
   opacity:0;animation:load-body .3s ease calc(1s - var(--load-ran,0ms)) forwards}

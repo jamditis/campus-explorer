@@ -31,10 +31,16 @@ async function load(file) {
   return { scene, benches };
 }
 
-test('what lies under each card outdoors is there: a seat, a table, a step or a ledge of its place', async () => {
+test('what lies under each card outdoors, or behind one that hangs, is there: a seat, a table, a step, a ledge or a board of its place', async () => {
   const wrong = [];
   for (const room of open) {
-    const { id, card: { at: [x, y, z] } } = room, heights = [];
+    const { id, card: { at: [x, y, z], across, up } } = room, heights = [];
+    if (up[1] > 0.9) { // it hangs: from a hand's width before its middle to the wall
+      const out = new THREE.Vector3(...across).cross(new THREE.Vector3(...up)), mid = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(...up), 0.06).addScaledVector(out, 0.1);
+      const wall = new THREE.Raycaster(mid, out.clone().negate(), 0, 1).intersectObjects((await around(room)).map(s => s.scene), true)[0]?.distance - 0.1;
+      if (!(wall > 0 && wall < 0.03)) wrong.push(`${id}: the board is ${wall.toFixed(3)} m behind the card`);
+      continue;
+    }
     for (const { scene, benches } of await around(room)) {
       for (const [a, b, c] of benches) if (Math.hypot(a - x, c - z) < 1) heights.push(b);
       for (const [e, f] of UNDER) for (const hit of new THREE.Raycaster(new THREE.Vector3(x + e, y + 0.5, z + f), new THREE.Vector3(0, -1, 0), 0, 3).intersectObject(scene, true)) heights.push(hit.point.y);

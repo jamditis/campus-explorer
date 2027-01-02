@@ -85,7 +85,7 @@ class Inside(unittest.TestCase):
         fit = [(x["kind"], uv(x["at"]), x) for x in self.raw[1]["fitout"] if x.get("at")]
         here = [(k, p, x) for k, p, x in fit if -8.5 < p[0] < -3.3 and -2.15 < p[1] < 3.7]
         kinds = lambda name: [(p, x) for k, p, x in here if k == name]  # noqa: E731
-        desks = [(p, x["face"] + 13.66) for p, x in kinds("desk") if x.get("seat", 1)]
+        desks = [(p, x["face"] + 13.66) for p, x in kinds("office_desk") if x.get("seat", 1)]
         for at, face in (
             ((-7.35, -1.33), 270),  # beside the newsroom's glass
             ((-7.17, 2.8), 0),  # behind the partition
@@ -99,7 +99,7 @@ class Inside(unittest.TestCase):
         self.assertLess(math.dist(at, (-6.6, 0.97)), 0.3)
         self.assertEqual(table["legs"], "pipe")
         self.assertAlmostEqual(table["face"] % 180, 166.34, places=1)  # its length runs north
-        self.assertEqual(len(kinds("chair")), 4, "four chairs at the table")
+        self.assertEqual(len(kinds("office_chair")), 4, "four chairs at the table")
         ((at, files),) = [x for x in kinds("files") if x[1]["width"] > 1]
         self.assertLess(math.dist(at, (-5.3, -2.1)), 0.2)
         self.assertLess(files["height"], 1.4)

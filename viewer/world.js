@@ -6,16 +6,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot } from './schedule.js';
 import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, createMaterialShare, shareMaterials } from './texshare.js';
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
-import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
+import { bring, fetchBytes, fetchEither, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
 import { staysHere } from './parts.js';
+import { createHorizon } from './horizon.js';
 import { HANDRAIL, createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
 import { readsBlocks } from './blocks.js';
@@ -58,14 +59,14 @@ export function createWorld(app, prepare, release = () => {}) {
   renderer.domElement.addEventListener('webglcontextrestored', async () => {
     levels.restore(); // before the first picture: it cannot send a shape that has left the page
     parts.restore();
-    await pictures.restore();
-    app.look?.invalidateShadows(); app.invalidate(true); // leaves throw their shadow by their picture, and those drawn at once had none
+    await pictures.restore(() => { app.look?.invalidateShadows(); app.invalidate(true); }); // leaves throw their shadow by their picture, and those drawn at once had none
   });
   // geometry decoding off the main thread keeps orbiting smooth while tiles stream in
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
 
   stillScene(scene); // so no picture brings the tiles' matrices up again (still.js)
   let group = stillGroup('campus'); scene.add(group);
+  const horizon = createHorizon(scene); // the far country, which another place shows too
   // land-coloured ground under the campus, 2 m below its lowest ground, so a square not in yet (the view opens on the
   // first batch) and the town round it (it loads later, with its own ground) show land, never the sky; not a collider,
   // not in the campus group. The town lies lower than the floor, so once the town is in the floor is cut to the squares
@@ -82,7 +83,7 @@ export function createWorld(app, prepare, release = () => {}) {
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
-    scene.add(floor); trimFloor();
+    scene.add(floor); trimFloor(); app.look?.arrive([floor]);
   }
   /** Level quads, one per rectangle [x0, z0, x1, z1], facing up. */
   function floorGeometry(rects) {
@@ -105,11 +106,15 @@ export function createWorld(app, prepare, release = () => {}) {
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
   let campusHeld = false, campusSolids = null, guest = null; // another place (away.js) has solids of its own, the campus's wait here
+  let landAsked = false; // the net of heights for the land past the far land's edge (horizon.js): once, when the far land is in, tried until it is there (fetching.js)
+  const closeLand = () => { if (landAsked || !horizon.open) return; landAsked = true; bring(() => fetchJson('./viewer/horizon.json')).then(net => { horizon.close(net); app.invalidate(true); }).catch(e => console.error(e)); };
+  let farWanted = false; // another place is in, and the far country that it shares with the campus is not: it comes now (bringHorizon)
   let resting = false, light = new AbortController(); // resting: another place loads, and has the whole line; light: the levels that are on their way
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
   let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
   let townViews = [];                    // the same in another place, whose squares come by themselves: these only say which come first
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
+  let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
@@ -117,9 +122,10 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // a square's shrub leaves (late), and what is not seen from the start (clearOf) for a walker there, are not ground to
   // wait for: the walker stands in the square before they arrive
-  const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && !clearOf(t, x, z) && squareDistance(t, x, z) === 0);
+  const reaching = (x, z) => tiles.filter(t => t.center && !t.late && !clearOf(t, x, z) && squareDistance(t, x, z) === 0);
+  const tilesAt = (x, z) => reaching(x, z).filter(t => underfoot(t, x, z));
   // a late tile's square is in (or settled): until then the square's level draws its shrubs
-  const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
+  const squareIn = t => reaching(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
   // a tile in view holds the first view no longer: its square stands, or it is in, or it has settled after its retries (shownInView). In a
   // campus without levels (an older manifest) a phone shows only what is near (inView)
   let onlyNear = null;
@@ -149,11 +155,11 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   function dispose() {
     token++; abort?.abort(); abort = null; light.abort(); light = new AbortController(); resting = false; for (const t of tiles) t.early?.then(r => { if (r) free(r); }, () => {}); clearInterval(watch); clearTimeout(thinning); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
-    freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
+    freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); free(horizon.clear()); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
-    floorWanted = viewing = hurried = false; bringStart = null; levels.stop(); land.stop();
-    tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
+    floorWanted = viewing = hurried = false; bringStart = wake = null; opening = []; levels.stop(); land.stop();
+    tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; campusHeld = farWanted = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -221,8 +227,8 @@ export function createWorld(app, prepare, release = () => {}) {
     return root;
   }
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
-  async function toChip(root, wanted) {
-    parts.plan(root);
+  async function toChip(root, wanted, { alone = false } = {}) { // alone: none of its meshes is a part
+    if (!alone) parts.plan(root);
     await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
     await upload.send(root, texturesOf(root), wanted);
   }
@@ -246,9 +252,11 @@ export function createWorld(app, prepare, release = () => {}) {
         if (!await room(tile, my)) { free(root); release(root); putBack(tile); return; }
         if (my !== token) { free(root); release(root); return; }
       }
-      await toChip(root, () => my === token && tile.state !== 'dropped');
-      if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
-      group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
+      await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
+      if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
+      if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
+      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
@@ -421,7 +429,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my !== token) return;
       const now = performance.now();
       for (const t of tiles) if (t.state === 'error' && t.retryAt <= now) { t.state = 'queued'; progress.loaded -= t.bytes; }
-      if (flowing || paused) pump(my); // before that the load takes them itself (paused: only those asked for by name)
+      if (flowing || paused || farWanted) pump(my); // before that the load takes them itself (paused: only those asked for by name; farWanted: the far country, for another place)
       retryLater(my);
     }, Math.max(0, at - performance.now()));
   }
@@ -431,7 +439,7 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   async function loadTown(file, my) {
     try {
-      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
+      const g = await loader.parseAsync(await fetchEither(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
       if (my !== token) return;
       for (const part of [...g.scene.children]) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
@@ -522,7 +530,8 @@ export function createWorld(app, prepare, release = () => {}) {
     return my !== token;
   }
   function evict(tile) {
-    group.remove(tile.root); free(tile.root); release(tile.root);
+    group.remove(tile.root); if (tile.far) { horizon.remove(tile.far); if (tile.far !== tile.root) free(tile.far); tile.far = null; }
+    free(tile.root); release(tile.root);
     for (const c of campusSolids ?? solids) if (c.tile === tile) c.file.remove(c);
     changes++;
     tile.root = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;
@@ -535,7 +544,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Keep that many on their way while something is asked for. */
   function pump(my) {
     const mine = crew;
-    while (my === token && !campusHeld && mine.size < berths()) {
+    while (my === token && (!campusHeld || farWanted) && mine.size < berths()) {
       const t = nextTile(); if (!t) return;
       const job = loadTile(t, my).then(() => {
         mine.delete(job); pump(my); if (!mine.size) retryLater(my); // a tile that came due meanwhile
@@ -575,12 +584,13 @@ export function createWorld(app, prepare, release = () => {}) {
 
   function nextTile() {
     const named = asked.find(t => t.state === 'queued'); if (named) return named; // it stays asked for through failures and retries (letGo)
+    if (farWanted && !paused) return tiles.find(t => t.state === 'queued' && horizon.in(t.file)) ?? null;
     if (paused || away()) return null; // data saver: only tiles someone asked for by name load
     const { want, rank } = choose() ?? {}, pending = tiles.filter(t => t.state === 'queued' && (!want || !t.center || want.has(t)));
     if (!pending.length) return null;
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const side = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null, dir = side && { x: side.x, z: side.z };
-    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir) : orderTiles(pending, _focus, dir);
+    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir, app.state.mode === 'walk' ? _focus : null) : orderTiles(pending, _focus, dir);
     // from above, what the view still misses comes first: the tiles round the campus with no square of their own (the
     // town, the far houses: 9 MB; the skirt, the ground, came in the first batch) and the squares in view, with nothing
     // standing in for them. For a walker the town comes last
@@ -590,7 +600,8 @@ export function createWorld(app, prepare, release = () => {}) {
     }
     // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for the rest of their square, so a walker
     // stands in it before its hedges fill in, and the leaves of a near square still come before a farther square
-    return order.find(t => t.center && (!t.late || squareIn(t))) ?? order.find(t => t.center) ?? order[0];
+    const next = order.find(t => t.center && (!t.late || squareIn(t))); if (next || viewing) return next; // the town waits for its light stand-in
+    return order.find(t => t.center) ?? order[0];
   }
 
   /**
@@ -600,7 +611,7 @@ export function createWorld(app, prepare, release = () => {}) {
    * navigator.deviceMemory); `loadAll` ends that, and `whole` begins without it. `profile` 'lite' (phones) also loads the light
    * version of each tile that has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs); `loadAll` moves it to 'full'.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full', whole = false } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full', whole = false, place = null } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
@@ -633,26 +644,30 @@ export function createWorld(app, prepare, release = () => {}) {
     const walk = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !walk.includes(t));
     // the heights of the start, which the floor, the frustum of a view and the flight limit go by, are known before its tiles are in
     for (const { box } of new Set(walk.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
-    progress.first = ground.reduce((s, t) => s + t.bytes, 0) + sharedBytes(ground, texSizes);
+    const weigh = list => list.reduce((s, t) => s + t.bytes, 0) + sharedBytes(list, texSizes); progress.first = weigh(ground);
     const bring = async list => {
       for (const t of list) asked.add(t, performance.now()); // the view waits for them, wherever it looks
       await Promise.all(list.map(t => loadTile(t, my)));
       if (my === token) for (const t of list) asked.delete(t);
     };
-    let walked = null; bringStart = () => (walked ??= bring(walk).then(() => { if (my === token) bringStart = null; }));
+    let walked = null; bringStart = () => (walked ??= (progress.first = weigh(first), bring(walk)).then(() => { if (my === token) bringStart = null; }));
     app.emit('scene:start', { manifest: man, focus: at, base });
-    await bring(ground);
+    // The start card leaves the choice open (`place`): what both places need loads meanwhile, and nothing of this one. A visit that begins in
+    // the town gets the campus with the way back
+    const elsewhere = await place === 'bloomfield'; if (my !== token) return;
+    wake = () => { wake = null; app.emit('campus:start', { base }); if (elsewhere && lite && man.town) loadTown(man.town, my); };
+    if (elsewhere) { resting = true; bringStart = null; opening = ground; } else { wake(); await bring(ground); }
     const fails = list => list.length > 0 && !list.some(t => t.state === 'ready'); // the retry timer may have queued them again
-    if (my === token && fails(ground)) await bringStart?.();
+    if (my === token && !elsewhere && fails(ground)) await bringStart?.();
     if (my !== token) return;
-    if (fails(ground) && fails(first)) throw first[0].error;
+    if (!elsewhere && fails(ground) && fails(first)) throw first[0].error;
     home(at);
     floorWanted = true; addFloor();
     app.emit('scene:ready');
     let rest = [];
-    if (stream) {
+    if (stream && !elsewhere) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
-      viewing = true; if (hurried) await bringStart?.();
+      viewing = true; if (hurried) await bringStart?.(); if (my === token) runOff();
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
       // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
       const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) && stillNear(t) : !t.stand)).map(t => loadTile(t, my)); };
@@ -674,11 +689,13 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) return;
     complete = true; app.emit('scene:complete'); land.pump();
   }
+  /** Whoever stands at the start can run off at once: what lies ahead of them comes beside the levels of the view. */
+  function runOff() { if (viewing && !bringStart) { flowing = true; pump(token); } }
   /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
   async function startIn() {
     if (!bringStart) return;
     const my = token; hurried = true; await bringStart();
-    if (my === token) { hurried = false; levels.pump(); }
+    if (my === token) { hurried = false; levels.pump(); runOff(); }
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, cells: undefined, levels: undefined, full: t });
@@ -980,12 +997,13 @@ export function createWorld(app, prepare, release = () => {}) {
 
   /** Fetch and unpack the tiles over (x, z) while another place is shown, so that they stand at once after the way back. Fails when one does not come. */
   async function early(x, z) {
-    const my = token;
-    await Promise.all(tilesAt(x, z).map(async t => {
+    const my = token; wake?.();
+    const bring = async t => {
       while (my === token && t.state === 'loading') await sleep(100); // on its way since before
       if (t.state !== 'ready') await (t.early ??= fetchBytes(base + t.file, { signal: abort.signal }).then(buf => unpack(buf, t.file, nameOf(t.file), my)).catch(e => { t.early = null; throw e; }));
       if (t.state === 'error') { t.state = 'queued'; t.fails = 0; progress.loaded -= t.bytes; } // it is here now: who lands there waits until it stands
-    }));
+    };
+    await Promise.all([...tilesAt(x, z).map(bring), ...opening.map(t => bring(t).catch(() => {}))]); // nobody stands on the ground round the campus: it can come later
   }
 
   /** The centred tiles in the camera frustum, interiors left out, with how rough their squares look now. */
@@ -1014,7 +1032,7 @@ export function createWorld(app, prepare, release = () => {}) {
     get profile() { return profile; }, /** Whether every tile is asked for, or in. */ get whole() { return !near; }, get townIn() { return townIn(); },
     updateLevels, refit, get squares() { return levels.squares; }, get levels() { return allLevels(); }, get pictures() { return pictures.stats; },
     get tiles() { return tiles; },
-    get group() { return group; },
+    get group() { return group; }, get horizon() { return horizon.group; },
     get progress() { return progress; },
     get paused() { return paused; },
     resume() { resume?.(); resume = null; },
@@ -1046,24 +1064,27 @@ export function createWorld(app, prepare, release = () => {}) {
       return () => campusHeld || levels.ground(sees);
     },
     /** While another place loads nothing of the campus is asked for, but for tiles that someone waits for by name. Levels on their way stop, and come again later. */
-    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; if (near) { _last.x = Infinity; ask(token, true); } else if (flowing) pump(token); levels.pump(); land.pump(); },
+    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; wake?.(); for (const t of opening.splice(0)) asked.add(t, performance.now()); if (near) { _last.x = Infinity; ask(token, true); } else if (flowing || paused) pump(token); levels.pump(); land.pump(); },
     /** Hide the campus and stop streaming while another place (away.js) is shown. */
     holdCampus(on) {
       campusHeld = !!on;
       group.visible = !campusHeld;
       showFloor();
       if (campusHeld) return;
+      for (const t of opening.splice(0)) asked.add(t, performance.now());
       if (near) parked = app.focus(new THREE.Vector3()); // the first step on the campus asks (away)
       else if (flowing) pump(token);
       retryLater(token); updateLevels();
     },
     /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
-    useGuest({ level = null, squares = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; },
+    useGuest({ level = null, squares = null, land = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; horizon.leaveOut(land); closeLand(); },
     addGuest(root) { collect(root); },
+    /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
+    bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
     /** Counts up each time that something to walk into or to stand on came or went. */
     get changes() { return changes; },
     clearGuest() {
-      solids = campusSolids ?? solids; campusSolids = guest = null; townViews = []; changes++;
+      solids = campusSolids ?? solids; campusSolids = guest = null; townViews = []; changes++; farWanted = false; horizon.leaveOut(null);
     },
     /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
     addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },
