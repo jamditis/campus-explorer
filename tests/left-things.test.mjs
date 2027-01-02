@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { FOUND_AT } from '../viewer/cards-math.js';
-import { ROW } from '../viewer/props-math.js';
+import { FOUND_AT, sightLine } from '../viewer/cards-math.js';
+import { ROW, rowProps, solidBoxes } from '../viewer/props-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.self ??= globalThis;
@@ -50,6 +50,20 @@ test('a walker can stand near each card outdoors: ground under both feet, room f
       return [0.6, 1.2].every(h => ways.every(([e, f]) => !ray([a, ground[0] + h, c], [e, 0, f], BODY, scenes).length));
     };
     if (![0.6, 0.8, 1].some(d => ways.some(([e, f]) => stands(x + e * d, z + f * d)))) wrong.push(id);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('each card outdoors can be seen from 4 m, also over the solid box of the bench that it lies on', async () => {
+  const wrong = [], { kinds } = json('viewer/kit.json');
+  for (const { id, card: { at: [x, y, z] } } of open) {
+    const bodies = []; for (const s of squares) if (Math.hypot(s.at[0] - x, s.at[1] - z) < 200) {
+      const { scene } = await square(s.file), list = scene.userData.propList; bodies.push(scene); if (!list) continue;
+      const { position, index } = solidBoxes(rowProps(list, kinds).filter(p => Math.hypot(p.x - x, p.z - z) < 8), kinds); if (!index.length) continue;
+      bodies.push(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3)).setIndex(index), new THREE.MeshBasicMaterial())); // one-sided, as props.js has them
+    }
+    const sees = Array.from({ length: 16 }, (_, i) => i * Math.PI / 8).filter(a => { const { from, dir, far } = sightLine({ x, y, z }, { x: x + 4 * Math.cos(a), y: y + 1.2, z: z + 4 * Math.sin(a) }); return !new THREE.Raycaster(new THREE.Vector3().copy(from), new THREE.Vector3().copy(dir), 0, far).intersectObjects(bodies, true).length; });
+    if (sees.length < 4) wrong.push(`${id}: from ${sees.length} of 16 sides`);
   }
   assert.deepEqual(wrong, []);
 });

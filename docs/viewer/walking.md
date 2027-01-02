@@ -27,7 +27,7 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the pag
   `tools/walker/rig.py`) gives the pace of the cycle: the foot on the ground does not slide.
 - **Feet:** a ray down at each foot, up to 0.55 m over and 0.6 m under the walker. The hips come down for the lower foot, two-bone legs
   reach for the ground, soles lie along a slope.
-- **Turning:** the body turns the way it goes and leans into it; the head turns to where the visitor looks, up to 63 degrees.
+- **Turning:** the body turns the way it goes and leans into it; the head turns to where the visitor looks, up to 63 degrees, or to a card that the walker sees within 12 m (`player.notice`, `cards.js`).
 - **Camera:** 3.6 m back over the right shoulder, right behind on an upright phone, where the thumb is on the left. It trails the walker a little, and stairs and
   jumps more softly. A ray from the head keeps it on this side of walls, first behind the head. When something comes between, the camera
   comes in within about a fifth of a second with no jump (`createReach` in `avatar-math.js`), so it can look through a wall's end for a few frames; it goes out gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
