@@ -27,7 +27,7 @@ export async function cardBacks(browser, base) {
         const from = f => import(new URL(f, location).href), [{ createCardView }, { createCardType }, { parseCards }] = await Promise.all(['./viewer/card-view.js', './viewer/card-type.js', './viewer/cards-math.js'].map(from)), none = () => {};
         const view = createCardView({ canvas: document.querySelector('canvas'), on: none }, { open(o) { o.written.style.visibility = 'visible'; }, turn: none, place: none, lean: none, close: ({ then }) => then() });
         window.view = Object.assign(view, { turned: () => document.querySelector('.card-tools button').click() }); window.all = parseCards(await (await fetch('./viewer/cards.json')).json()).flatMap(s => s.cards);
-        await new Promise(put => { createCardType({ held: () => false, put }).load(); }); await document.fonts.ready; return window.all.map(c => c.id);
+        await new Promise((put, no) => { setTimeout(no, 60000, new Error('the type of the cards did not load')); createCardType({ held: () => false, put }).load(); }); await document.fonts.ready; return window.all.map(c => c.id);
       });
       count = ids.length; const long = [];
       for (const id of ids) { const { over, type } = await show(id); if (over > 1) long.push(`${id} by ${over} px at ${type} px type`); }
