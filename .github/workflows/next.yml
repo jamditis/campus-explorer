@@ -1,0 +1,138 @@
+name: next
+# The required check `viewer-smoke` of a pull request (tools/ci/merge_next.py). It is queued, which blocks the merge, until the
+# label `next` says that the change merges next. Then every test runs on the join of the change with main, and the check has the result.
+# A push, another base, a hold or a main that touches the same files takes the label away and ends the run.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, converted_to_draft, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # a new text or another label is no reason to end a run: such an event gets a group of its own, and its jobs are skipped
+  group: >-
+    next-${{ github.event.pull_request.number || 'main' }}${{
+    ((github.event.action == 'edited' && !github.event.changes.base) ||
+    (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) && !contains(fromJSON('["next","hold:merge"]'), github.event.label.name)))
+    && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mark:
+    name: turn
+    # the label `hold:merge` taken off changes nothing: the one who wants the tests adds `next`
+    if: >-
+      github.event_name == 'pull_request' &&
+      (github.event.action != 'edited' || github.event.changes.base) &&
+      (github.event.action != 'labeled' || contains(fromJSON('["next","hold:merge"]'), github.event.label.name)) &&
+      (github.event.action != 'unlabeled' || github.event.label.name == 'next')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write
+      statuses: read
+      pull-requests: write
+    outputs:
+      join: ${{ steps.turn.outputs.join }}
+      main: ${{ steps.turn.outputs.main }}
+      head: ${{ steps.turn.outputs.head }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - id: turn
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          STEP: ${{ github.event.action == 'labeled' && github.event.label.name == 'next' && 'start' || 'wait' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/merge_next.py "$STEP"
+
+  moved:
+    name: main moved
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/merge_next.py main
+
+  quick:
+    # two minutes on the join: what fails here ends the run before the slow part starts
+    name: quick tests of the join
+    needs: mark
+    if: needs.mark.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.mark.outputs.join }}
+      - run: python3 tools/ci/repo_guard.py
+      - uses: ./.github/actions/lint
+      - uses: ./.github/actions/viewer-tests
+
+  python:
+    name: python-tests of the join, part ${{ matrix.part }}
+    needs: [mark, quick]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.mark.outputs.join }}
+      - uses: ./.github/actions/python-tests
+        with:
+          part: ${{ matrix.part }}/4
+
+  slow:
+    name: slow tests of the join
+    needs: [mark, quick]
+    uses: ./.github/workflows/slow.yml
+    with:
+      ref: ${{ needs.mark.outputs.join }}
+
+  result:
+    name: result
+    needs: [mark, quick, python, slow]
+    if: always() && needs.mark.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ needs.mark.outputs.head }}
+          MAIN: ${{ needs.mark.outputs.main }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/merge_next.py finish

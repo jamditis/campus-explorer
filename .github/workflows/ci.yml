@@ -1,7 +1,7 @@
 name: checks
 
 # Required checks on main: lint, viewer, viewer-smoke, repo-guard.
-# The workflow starts for every PR so all required checks can report.
+# The workflow starts for every PR so the quick ones can report; next.yml has the slow one, viewer-smoke.
 on:
   pull_request:
   push:
@@ -119,11 +119,9 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
-      - name: Unit tests (plan geometry, terrain, tree finding and plan files of the scripted builds)
-        # numpy and Pillow: without them the terrain and tree tests are skipped; shapely, scipy, pyproj and matplotlib: the same for the towns. One process per file on all cores: one after the other they take far longer
-        run: |
-          python3 -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 scipy==1.16.3 pyproj==3.7.2 pillow==11.3.0 shapely==2.1.2 matplotlib==3.10.7
-          python3 tools/ci/py_tests.py --part ${{ matrix.part }}/4
+      - uses: ./.github/actions/python-tests
+        with:
+          part: ${{ matrix.part }}/4
 
   lint:
     name: lint
@@ -137,19 +135,7 @@ jobs:
         env:
           RESULT: ${{ needs.python-tests.result }}
       - uses: actions/checkout@v7
-      - name: Install pinned Ruff
-        run: python3 -m pip install --disable-pip-version-check ruff==0.11.13
-      - name: Ruff (tools, blender helpers, CI scripts)
-        run: python3 -m ruff check --output-format github .
-      - name: Syntax-check the Blender session archive
-        # Historical one-off bpy scripts: only real syntax and comparison errors fail.
-        run: >
-          python3 -m ruff check --isolated --target-version py311
-          --select E9,F63,F7 --output-format github
-          blender/montclair-state/scripts
-      - name: Shell syntax
-        run: |
-          find . -name '*.sh' -not -path './vendor/*' -print0 | xargs -0 -r -n1 bash -n
+      - uses: ./.github/actions/lint
 
   viewer:
     name: viewer
@@ -159,145 +145,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        if: needs.affected.outputs.docs-only != 'true'
+      - uses: ./.github/actions/viewer-tests
         with:
-          node-version: 22
-      - name: JavaScript syntax (viewer and export helpers)
-        if: needs.affected.outputs.skip-viewer-code != 'true'
-        run: |
-          set -e
-          for f in $(git ls-files '*.js' '*.mjs' | grep -v '^vendor/'); do
-            echo "node --check $f"
-            cp "$f" "$RUNNER_TEMP/check.mjs"
-            node --check "$RUNNER_TEMP/check.mjs"
-          done
-      - name: Unit tests (pure viewer modules)
-        if: needs.affected.outputs.docs-only != 'true'
-        run: node --test
-      - name: HTML validation
-        if: needs.affected.outputs.skip-viewer-code != 'true'
-        run: |
-          files=$(git ls-files '*.html' | grep -v '^vendor/' || true)
-          if [ -n "$files" ]; then npx --yes html-validate@9 $files; else echo "no HTML yet"; fi
-      - name: Local references in HTML, import map and model manifest resolve
-        run: python3 tools/ci/check_viewer_refs.py
-      - name: Markdown and HTML links (offline, local targets only)
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: >-
-            --offline --no-progress
-            --exclude-path vendor
-            './**/*.md' './**/*.html'
-          fail: true
+          docs-only: ${{ needs.affected.outputs.docs-only }}
+          skip-viewer-code: ${{ needs.affected.outputs.skip-viewer-code }}
 
-  viewer-smoke-site:
-    # one job builds the site that the browser parts test and, on main, the `pages` job publishes: a build is 3 to 25 minutes, by the runner and the cache
-    name: viewer-smoke site
+  slow:
+    # Of main alone. No job here has the name `viewer-smoke`: next.yml writes that check of a pull request, and GitHub counts a skipped job as passed
+    name: slow tests of main
     needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: tools/web-export/package-lock.json
-      - name: Node tools of the export
-        run: npm ci --prefix tools/web-export
-      - name: No tree grows through a building
-        run: node tools/web-export/tree_walls.mjs
-      - name: Check Bloomfield for trees in houses, props in each other and blank street signs
-        run: node tools/web-export/town_clash.mjs --limit 10
-      - name: Check Bloomfield for faces that lie in one plane and flicker
-        run: node tools/web-export/oneplane.mjs --limit 60
-      - name: The cut under the scripted areas, the detail levels, new paint, the ground's light and the sheets for phones, on small tiles
-        # needs the export's node tools, which the unit test job does not install
-        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
-      - name: Ground steps and detail levels from the site builds
-        uses: actions/cache/restore@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.sha }}
-          restore-keys: site-
-      - name: Build the site
-        run: tools/web-export/site.sh _site
-      - name: Sizes
-        run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep the ground steps and detail levels for later builds
-        # before the checks: what is kept is named by a hash of all that it is made of, so it is right even when a check fails.
-        # GitHub gives the cache of a pull request to that pull request alone, so no run on main can take it
-        uses: actions/cache/save@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.sha }}
-      - name: A phone loads every tile it stands on, and none from far away
-        run: node tools/ci/phone_tiles.mjs
-      - name: Curbs, walks, covers and roads agree in height
-        # 10 seconds; a new plan or another order of the ground steps can bring back curbs that stand over the walk like walls
-        run: node tools/web-export/curb_check.mjs _site/models/main --limits
-      - name: Pack the site for the browser parts
-        run: tar -cf site.tar _site
-      - uses: actions/upload-artifact@v7
-        with:
-          name: smoke-site
-          path: site.tar
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
-
-  viewer-smoke-part:
-    # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
-    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Eight parts at the
-    # same time, each with its own page: software rendering makes the steps slow one after the other
-    name: viewer-smoke part ${{ matrix.part }}
-    needs: viewer-smoke-site
-    if: ${{ !cancelled() && needs.viewer-smoke-site.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v8
-        with:
-          name: smoke-site
-      - name: Unpack the site
-        run: tar -xf site.tar && rm site.tar
-      - name: Playwright library (the runner's own Chrome, no browser download)
-        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Smoke test
-        env:
-          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-        run: |
-          /opt/google/chrome/chrome --version
-          node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}
-
-  viewer-smoke:
-    # This required check reports even when a docs-only PR, or a merge of files that already passed, has no smoke parts.
-    name: viewer-smoke
-    if: always()
-    needs: [affected, viewer-smoke-part]
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Every part passed
-        run: |
-          if [[ "$RESULT" == skipped && ( "$DOCS_ONLY" == true || "$PASSED" == true ) ]]; then
-            exit 0
-          fi
-          test "$RESULT" = success
-        env:
-          RESULT: ${{ needs.viewer-smoke-part.result }}
-          DOCS_ONLY: ${{ needs.affected.outputs.docs-only }}
-          PASSED: ${{ needs.affected.outputs.passed }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.affected.outputs.passed != 'true' }}
+    uses: ./.github/workflows/slow.yml
+    with:
+      ref: ${{ github.sha }}
 
   repo-guard:
     name: repo-guard
@@ -311,12 +171,12 @@ jobs:
   pages:
     # lint is skipped, not failed, when these files passed in their pull request
     if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (needs.lint.result == 'success' || needs.affected.outputs.passed == 'true') }}
-    needs: [affected, lint, viewer, viewer-smoke-site, viewer-smoke, repo-guard]
+    needs: [affected, lint, viewer, slow, repo-guard]
     uses: ./.github/workflows/pages.yml
     with:
       deploy: true
       # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
-      tested: ${{ needs.viewer-smoke-site.result == 'success' && 'smoke-site' || '' }}
+      tested: ${{ needs.slow.result == 'success' && 'smoke-site' || '' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:
