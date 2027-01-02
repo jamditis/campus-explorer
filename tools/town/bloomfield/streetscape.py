@@ -20,7 +20,7 @@ import props
 import sixpoints
 import streetpark
 import towngreen
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 # the shopping streets: Broad Street to the green, Bloomfield Avenue, Washington Street, Glenwood
@@ -103,7 +103,14 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("flowerpot", (8.5, -246.5), 0.95, 0),
     ("sign_crossing", (10.0, -236.0), 0.6, 0),
     ("bench", (12.0, -222.0), 0.95, 0),
+    # before the parking deck on Lackawanna Place, as in street photographs of July 2018; how far
+    # along the wall each one stands is UNVERIFIED by a few metres
+    ("lamp_goose_banner", (-184.3, -423.1), 0.75, 0),
+    ("lamp_goose_banner", (-189.1, -406.9), 0.75, 0),
 ]
+# that wall, which has no other lamps, and the two young trees on both sides of its second lamp
+DECK = box(-200, -434, -178, -397)
+DECK_TREES = [(-187.9, -411.2), (-190.3, -403.0)]
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
 # stops whose shelter is drawn by hand; the last two have none (seen in October 2026)
 OWN_SHELTERS = [streetpark.SHELTER, (-345, 262), (116, -538.7)]
@@ -143,6 +150,10 @@ AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
 LEFT = [(-53.7, -313.4), (-63.3, -295.8)]  # its young trees before the shops by the Leo building
 
 
+def at_deck(row):
+    return DECK.contains(Point(row[1:3]))
+
+
 def parking(street, q):
     """The share of the curb with a car at it (UNVERIFIED)."""
     if street["name"].startswith(NO_PARKING):
@@ -169,7 +180,7 @@ def lamp(name, q, out):
     if name == "Farrand Street":
         return ["lamp_cobra"], 36
     if name == "Lackawanna Place":
-        return (GOOSE[:3], 20) if out[0] > 0.3 else None
+        return (GOOSE[:3], 20) if out[0] > 0.3 and not DECK.contains(Point(q)) else None
     if name == "Broad Street" and broadstreet.lamp_here(q):
         return None
     if name == "Broad Street" and -90 < q[1] < 350:  # the side of the green
@@ -322,10 +333,13 @@ def green(x):
 
 
 def young(s, x, p):
-    """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026."""
+    """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026,
+    and the DECK."""
+    n = sum(s.tree(*at, YOUNG) for q in DECK_TREES if (at := s.nearest(q, 14)))
     rows, trees = len(x.rows), len(p.d["trees"])
-    n = s.trees(YOUNG)
+    n += s.trees(YOUNG)
     way = unary_union([LineString(q) for q in AVENUE]).buffer(16)
+    way = way | DECK
     bare = lambda q: way.contains(Point(q)) and all(math.dist(q, k) > 4 for k in LEFT)  # noqa: E731
     keep = [r for r in x.rows[rows:] if r[0] != "grate_tree" or not bare(r[1:3])]
     gone = len(x.rows) - rows - len(keep)
@@ -438,6 +452,7 @@ def build(m, p, streets):
         ),
     ):
         count[name] = rule()
+    x.keep(lambda row: row[0] != "cafe_set" or not at_deck(row))  # no table before its blank wall
     count["yellow curb"] = s.paint(m, ("asphalt", "painted_street", mesh.ROAD["yellow"]))
     count["crossing plates"] = s.plates(m, ("concrete", "tactile_plate", "#8a3a2c"))
     s.string(m, props.kinds()["utility_pole"]["wires"], ("metal", "wire", "#25272a"))

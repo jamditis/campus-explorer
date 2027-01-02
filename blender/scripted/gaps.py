@@ -9,11 +9,15 @@ and two cuts over one strip would leave the slot open. Pure, tested in tests/py/
 
 import math
 
+import geom
+
 REACH = 0.16  # metres: a neighbour's outline this near lies across a gap
 CORNER = 0.2  # metres: a corner of the neighbour this near is what a corner here points at
 CUT = -0.01  # metres past the neighbour's outline the cut goes: just short of its ground
 UNDER = 0.03  # metres past it that this area's ground reaches under the neighbour's
 SINK = 0.012  # metres it goes down on the way, so that the neighbour's surface lies on top
+SHORT = 0.04  # metres: paving that ends this near to its own outline was meant to reach it
+PAST = 0.02  # metres past the outline that it goes then: the triangulation ends at the outline
 
 
 def _nearest(ring, x, y):
@@ -43,6 +47,38 @@ def across(point, neighbours, over):
         k = (d + over) / d
         return x + k * (at[0] - x), y + k * (at[1] - y)
     return None
+
+
+def _beside(outline):
+    """The 1 m cells within SHORT of an outline: a quick test for the many corners far from it."""
+    cells = set()
+    for i, (ax, ay) in enumerate(outline):
+        bx, by = outline[(i + 1) % len(outline)]
+        n = max(1, math.ceil(math.hypot(bx - ax, by - ay) / 0.5))
+        for k in range(n + 1):
+            x, y = math.floor(ax + (bx - ax) * k / n), math.floor(ay + (by - ay) * k / n)
+            cells.update((x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1))
+    return cells
+
+
+def to_outline(rings, outline):
+    """The rings of an area's paving with each corner that ends up to SHORT inside the area's own
+    outline moved PAST it. Otherwise a sliver of lawn lies along the outline: the face under the
+    edge is lawn then, the site build lowers it beside the paving, and the sky shows through the
+    joint."""
+    flat = [(p[0], p[1]) for p in outline]
+    near, out = _beside(flat), []
+    for ring in rings:
+        moved = []
+        for p in ring:
+            if (math.floor(p[0]), math.floor(p[1])) in near:
+                d, (x, y) = _nearest(flat, *p[:2])
+                if 1e-6 < d <= SHORT and geom.inside(flat, *p[:2]):
+                    k = PAST / d
+                    p = (x + k * (x - p[0]), y + k * (y - p[1]), *p[2:])
+            moved.append(p)
+        out.append(moved)
+    return out
 
 
 def _spare(ring, there, kept):

@@ -30,6 +30,7 @@ import { isWideAndLow } from './land-math.js';
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const FIRST_TILES = 4;       // centred tiles that must be in before the view is shown
+const TOWN_HALF = 100;       // m from the middle of what stands on a square of a town to its edges, at most
 const PARALLEL = 3;          // tiles on their way at once while every tile is asked for; else near-math.js says
 const LOOK_MS = 600;         // the way of the visitor is looked at so often, beside each camera move
 const DROP_MS = 16;          // between two tiles that leave the memory: no more than one a frame
@@ -107,6 +108,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let resting = false, light = new AbortController(); // resting: another place loads, and has the whole line; light: the levels that are on their way
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
   let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
+  let townViews = [];                    // the same in another place, whose squares come by themselves: these only say which come first
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
@@ -488,15 +490,20 @@ export function createWorld(app, prepare, release = () => {}) {
    * What the film or the tour is about to show: `list` of { position, target, fov, later, around }, in place of the last one. `later`: 1 for the next
    * shot, 2 for what comes after: once all that is needed now is in, and only where the cap has room. `around`: the whole ring round that place counts,
    * not the picture alone. `only`: nothing beside the picture on the screen and those views is needed. A phone does the same within its own ring and cap.
+   * In another place all its squares come anyway: those that the views show come before the others.
    */
   function foresee(list = [], { only = false } = {}) {
-    if (!near) return;
-    views = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
+    if (!near && !guest) return;
+    const all = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
       return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
-    narrow = only; levels.pump(); ask(token, true);
+    if (guest) { townViews = all.filter(v => !v.around).sort((a, b) => a.later - b.later); guest.squares?.inTurn(townViews.flatMap(lackingIn)); return; }
+    views = all; narrow = only; levels.pump(); ask(token, true);
   }
+  /** The middle [x, z] of each square of the town that a view shows and that is still to come. */
+  const lackingIn = ({ sees }) => (guest.squares?.left ?? []).filter(({ at, wide }) => !wide && !isLoaded(...at) && sees([at[0] - TOWN_HALF, app.bounds.min.y, at[1] - TOWN_HALF, at[0] + TOWN_HALF, app.bounds.max.y, at[1] + TOWN_HALF])).map(s => s.at);
   /** Whether all that the views of `foresee` need, but for the later ones, is in, or will not come: failed, or no place for it under the cap. */
   function foreseen() {
+    if (guest) return !townViews.some(v => !v.later && lackingIn(v).length);
     const now = views.filter(v => !v.later).flatMap(viewPoints); if (!near || !now.length) return true;
     const { want } = choose(), r = ring();
     return !levels.lacks && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
@@ -1068,7 +1075,7 @@ export function createWorld(app, prepare, release = () => {}) {
     useGuest({ level = null, squares = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; },
     addGuest(root) { collect(root); },
     clearGuest() {
-      solids = campusSolids ?? solids; campusSolids = guest = null; changes++;
+      solids = campusSolids ?? solids; campusSolids = guest = null; townViews = []; changes++;
     },
     /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
     addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },

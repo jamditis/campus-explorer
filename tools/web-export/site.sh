@@ -161,7 +161,8 @@ fi
 # them, and before the town's trees are asked whether one of these stands there already (ground_far.mjs)
 find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/(([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+|(n_)?context)\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
 awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
-# a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's
+# a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's,
+# and one on a street, a lot or a curb goes to the soil beside it
 node trees_ground.mjs "$S"
 
 # 4. the lite profile's far ground (skirt_lite.mjs: the skirt as one light mesh, lite/skirt.glb) and campus ground

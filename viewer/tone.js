@@ -44,9 +44,9 @@ export const MEASURED = {
 
 /** What the viewer makes of an asphalt's colour. Colours sampled from the ortho come out far too pale (up to linear
  * 0.58, like fresh concrete): each surface keeps its relative tone, between the tones the photographs show, `low` (the
- * old roads) and `high` (grey lots and the roads of the scripted build). Then `warm` in surfaces.js: channel gains, and the
+ * old roads) and `high` (the roads of the scripted build; the photographs' grey lots are lighter, 0.19). Then `warm` in surfaces.js: channel gains, and the
  * share of its hue it loses. */
-export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.19, warm: [1.04, 1, 0.92], desat: 0.55 };
+export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.155, warm: [1.01, 1, 0.97], desat: 0.9 };
 /** `warm` of each kind in surfaces.js that has one: [r, g, b, share of hue lost]. It stands here, with what else the detail levels of the site
  * build take from the viewer's surfaces, so that no other number of a surface has them made again (tools/web-export/tool_files.mjs). */
 export const WARM = { asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], brick: [1.22, 1.18, 1.14, 0] };
@@ -56,6 +56,14 @@ export const snowyRoof = (name, base) => /roof|membrane/i.test(name ?? '') && ba
 export function asphaltGain(color) {
   const l = lum(color);
   return l > 0 ? Math.min(ASPHALT.high, Math.max(ASPHALT.low, l * ASPHALT.gain)) / l : 1;
+}
+/** The lightest asphalt of a paint sheet; what is lighter is paint (the shader of look.js counts it as such between 0.22 and 0.32). */
+export const SHEET = { asphalt: 0.19, paint: [0.22, 0.32] };
+/** The factor on a colour of light `l` in a paint sheet: its asphalt keeps under `high` like every other, its paint stays as it is. */
+export function sheetGain(l) {
+  const t = Math.min(1, Math.max(0, (l - SHEET.paint[0]) / (SHEET.paint[1] - SHEET.paint[0]))), paint = t * t * (3 - 2 * t);
+  const k = l > 0 ? Math.min(1, ASPHALT.high / Math.min(l, SHEET.asphalt)) : 1;
+  return k + (1 - k) * paint;
 }
 /** A linear [r, g, b] asphalt as it is drawn: the tone every road has whose picture is the plain asphalt texture (its mean is 1). */
 export function asphaltTone([r, g, b]) {

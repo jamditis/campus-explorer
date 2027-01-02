@@ -129,7 +129,7 @@ const PACKED = 0.5;
 export const downloadOf = bytes => `${Math.max(1, Math.round(bytes * PACKED / 1e6))} MB`;
 
 /**
- * The panel's button for the whole campus: { text, busy }, null when there is nothing left to load. `lite`: the profile; `whole`: every tile is asked for;
+ * The menu's button for the whole campus: { text, busy }, null when there is nothing left to load. `lite`: the profile; `whole`: every tile is asked for;
  * `paused`: data saver holds the rest back; `share`: of the bytes that are in, 0 to 1; `left`: megabytes to come, as words; `done`: every tile is in.
  */
 export function detailWords({ lite, whole, paused, share, left, done }) {
