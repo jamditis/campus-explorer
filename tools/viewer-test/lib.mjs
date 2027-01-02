@@ -46,6 +46,8 @@ export function again(times, kept, done) {
   for (const key of Object.keys(done)) if (lost.has(key.slice(key.indexOf('/') + 1))) delete done[key];
   return kept.filter(t => !lost.has(t.pose));
 }
+/** Whether every build has its picture of a pose: `done` has them by build and pose, as shots-run.mjs `shootBuild` names them. */
+export const shot = (builds, done, name) => builds.every(b => done[`${b.label || 'shot'}/${name}`]);
 // Older Chromium builds carry known security holes; the fleet keeps nothing older than this one.
 const MIN_CHROME = [156, 0, 8078, 73];
 const SYSTEM_CHROME = '/opt/google/chrome/chrome';

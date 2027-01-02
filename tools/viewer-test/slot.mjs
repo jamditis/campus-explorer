@@ -21,7 +21,9 @@ export const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
 export const slotsFor = (threads, bytes) => Math.max(1, Math.min(Math.floor(threads / 6), Math.floor(bytes / 8e9)));
 /** The same where Windows' Chrome draws on a graphics card: it takes less of the processor, and none of WSL's memory. Measured on a4000 (3) and Legion (5: each run takes 7 % longer than with 4; with 7 it takes 57 % longer, and the processors are full). */
 export const cardSlotsFor = threads => Math.max(1, Math.min(5, Math.floor(threads / 5)));
-export const SLOTS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop') ? cardSlotsFor(availableParallelism()) : slotsFor(availableParallelism(), totalmem());
+/** For a browser that draws in software: inside WSL on such a machine, where WSL's memory is the limit. */
+export const SOFT_SLOTS = slotsFor(availableParallelism(), totalmem());
+export const SLOTS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop') ? cardSlotsFor(availableParallelism()) : SOFT_SLOTS;
 /** How long a run works before it lets others past, in ms, and the exit code of a command that has more to do (EX_TEMPFAIL). */
 export const TURN = 60000 * (Number(process.env.SHOTS_TURN) || 5), MORE = 75;
 
@@ -51,7 +53,7 @@ export const workerOf = (at = process.cwd(), name = process.env.SHOTS_WORKER) =>
  * Who may start now: first come, first served. `line`: the tickets { n: number in order of arrival, alone, endless: a command that may not know of turns, state: 'wait' | 'run', who }. Gives the tickets that start.
  * What a run waits for is always the end of another run, never a time:
  *  - A run alone waits for its turn, then for the runs before it to end, and has the machine to itself. Pictures behind it may start in a free slot only while a run from
- *    before it still works, for it could not start then anyway. They end their own turn soon after (TURN), and no more come: so it waits one turn more at most. An endless one stays behind it.
+ *    before it still works, for it could not start then anyway. They end their own turn soon after (TURN), and no more come: so it waits one turn more at most. An endless one stays behind it, and so does one of the same worker, which would not end its turn for its own.
  *  - Pictures start in order while slots are free. A worker has at most half of the slots while another one waits for pictures too: those of the other go past. While nobody
  *    else waits it leaves one free, where there are three or more.
  * 'batch' is a mark that older copies of this tool give to runs alone: they wait until the first so marked has run, and so does everyone.
@@ -61,7 +63,7 @@ export function next(line, slots) {
   if (run.some(t => t.alone)) return [];
   if (batch) return run.length ? [] : [batch];
   const turn = wait.findIndex(t => t.alone), pictures = turn < 0 ? [...wait] : wait.slice(0, turn), start = []; // those whose turn comes before the first run alone
-  if (turn >= 0 && run.some(t => t.n < wait[turn].n)) pictures.push(...wait.slice(turn + 1).filter(t => !t.alone && !t.endless));
+  if (turn >= 0 && run.some(t => t.n < wait[turn].n)) pictures.push(...wait.slice(turn + 1).filter(t => !t.alone && !t.endless && t.who !== wait[turn].who));
   if (!pictures.length) return turn < 0 || run.length ? [] : [wait[turn]];
   const has = who => [...run, ...start].filter(t => t.who === who).length, half = Math.ceil(slots / 2);
   for (const t of pictures) {
@@ -165,8 +167,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   process.on('exit', () => { leave(); rmSync(keep, { recursive: true, force: true }); });
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { if (child) group(sig); else process.exit(128 + constants.signals[sig]); });
   for (;;) {
-    const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SLOTS} browser slots`} (${LOCK})`), 1000);
-    const back = await takeSlot({ alone, endless: !alone, holders }); clearTimeout(say);
+    const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SOFT_SLOTS} browser slots`} (${LOCK})`), 1000);
+    const back = await takeSlot({ alone, slots: SOFT_SLOTS, endless: !alone, holders }); clearTimeout(say);
     child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json') } });
     let ended = false, eye = null;
     const late = alone ? setTimeout(async () => { // a ticket that comes is what ends it from now on

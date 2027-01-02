@@ -95,6 +95,7 @@ test('next: while a run alone waits for one that came before it, pictures behind
 test('next: a command that may not know of turns does not pass a run alone; in its own turn it starts like pictures', () => {
   const line = [{ n: 1, alone: false, state: 'run', who: 'b' }, { n: 2, alone: true, state: 'wait', who: 'a' }, { n: 3, alone: false, endless: true, state: 'wait', who: 'c' }, { n: 4, alone: false, state: 'wait', who: 'd' }];
   assert.deepEqual(next(line, 3).map(t => t.n), [4]); assert.deepEqual(next(line.toSpliced(1, 1), 3).map(t => t.n), [3, 4]);
+  assert.deepEqual(asks('b:run A a d', 3), [4], 'nor does a picture run of the same worker');
 });
 
 test('next: a mark of an older copy of the tool is heeded, so that neither waits for the other', () => {
