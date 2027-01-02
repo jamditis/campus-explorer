@@ -52,7 +52,7 @@ function watch({ shift, LONG }) {
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 async function until(what, ok) {
   for (const end = Date.now() + LIMIT * 1000; ;) {
-    let got; try { got = await ok(); } catch (e) { if (!/context|navigat/i.test(e.message)) throw e; } // the page reloads itself for a new version
+    let got; try { got = await ok(); } catch (e) { if (/closed/i.test(e.message) || !/context|navigat/i.test(e.message)) throw e; } // the page reloads itself for a new version
     if (got) return got;
     if (Date.now() > end) throw new Error(`${what} did not come in ${LIMIT} s`);
     await sleep(50);
@@ -75,7 +75,8 @@ async function visit(context, n) {
   await line.send('Emulation.setCPUThrottlingRate', { rate: +o.cpu });
   await page.goto(o.url, { waitUntil: 'commit' });
   const start = first ?? Date.now(), since = t => +((t - start) / 1000).toFixed(2);
-  const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json/.test(f.url) && f.came); // the list of the files may come before the choice (docs/areas/loading.md)
+  const campus = f => /\/models\/(main|bloomfield)\//.test(f.url) && !/\/manifest\.json/.test(f.url); // the list of the files may come before the choice, and what both places need (viewer/ahead.js: the character, the street props)
+  const models = own => [...files.values()].filter(f => /\/models\//.test(f.url) && f.came && campus(f) === own);
 
   const chooser = await until('the start card', () => notes.findLast(e => /^card/.test(e.what))?.what === 'card' && notes.findLast(e => e.what === 'card').at);
   if (n === 1) {
@@ -83,7 +84,7 @@ async function visit(context, n) {
     await until('the viewer', () => page.evaluate(() => !!window.__campus?.app)); quiet = Date.now();
     await until('a quiet line', async () => { await page.evaluate(() => new Promise(done => requestIdleCallback(done))); return Date.now() - quiet > 3000; });
   }
-  const before = models().map(f => ({ file: new URL(f.url).pathname, bytes: f.bytes }));
+  const shared = models(false).reduce((s, f) => s + f.bytes, 0), before = models(true).map(f => ({ file: new URL(f.url).pathname, bytes: f.bytes }));
   const chose = Date.now();
   await until('the button of the place', () => page.evaluate(id => { const b = document.getElementById(id); if (!b?.checkVisibility()) return !!window.campusAsked; b.click(); return true; }, o.place === 'bloomfield' ? 'welcome-bloomfield' : 'welcome-walk'));
   await until('the walk', () => page.evaluate(() => { const a = window.__campus?.app, l = document.getElementById('load'); return !!a && a.state.mode === 'walk' && !a.covered && !a.gliding && (!l || getComputedStyle(l).opacity < 0.5); }));
@@ -102,7 +103,7 @@ async function visit(context, n) {
   return {
     visit: n, place: o.place, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
     crest: crests.filter(e => e.what === 'crest').length, crests: crests.map(e => `${since(e.at)} s ${e.what}${e.where ? ` (${e.where})` : ''}`),
-    before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file) },
+    before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file), shared },
     loading, trains: Object.entries(trips).map(([to, { ms, frames, long, longest, drawn }]) => ({ to, seconds: +(ms / 1000).toFixed(1), worker: !!drawn, // drawn: the pictures of the train that a worker drew; else the page drew them
       ...(drawn ? { frames: drawn.frames, long: drawn.over50, longest: drawn.longest } : { frames, long: long.length, longest: Math.round(longest) }), page: { long: long.length, longest: Math.round(longest), when: long.sort((a, b) => b[1] - a[1]).slice(0, 12) } })), errors,
   };
@@ -127,7 +128,7 @@ try {
     console.log(`\n${o.place}, visit ${n} (${n === 1 ? 'empty cache' : 'cache of visit 1'}; ${card ? 'graphics card' : 'software'}, CPU ${o.cpu}x slower, ${o.mbps} Mbit/s)`);
     console.log(`  start card after ${r.chooser} s; from the choice to the walk ${r.walk} s`);
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
-    console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
+    console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}; models that both places need, and the list: ${r.before.shared} bytes`);
     if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms (it draws in a worker, which the slower CPU does not slow: a phone can do worse)`);
     for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker, which the slower CPU does not slow,' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
