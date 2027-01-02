@@ -7,7 +7,7 @@ import { bringOr, fetchBytes } from './fetching.js';
 import { resolveUri } from './texshare.js';
 import { readTarget, TARGET } from './treecards.js';
 
-const isWords = name => /sign_words$/.test(name ?? '');
+export const isWords = name => /sign_words$/.test(name ?? '');
 const SPREAD = 4; // pixels of the sheet from a letter's edge to where the distances end (glyphs.mjs)
 const empty = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat); empty.needsUpdate = true;
 const sheets = new Map(); // address -> { value, here }: the one uniform of all its words, so a sheet that comes late is on all of them. Two in a page that stays open while the site gets a new one

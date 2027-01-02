@@ -463,7 +463,9 @@ app.wear = async id => {
   figure ??= (figureFails ? import(`./viewer/avatar.js?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
   try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
 };
-app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
+// A visit that begins through the walker's own eyes gets the body after the first picture: until then the network and the graphics chip have that to do
+const wearLater = () => { if (app.covered) return; app.off('drawn', wearLater); setTimeout(() => app.wear(), 1500); };
+app.on('mode', ({ mode }) => { if (mode !== 'walk') return; if (app.covered && app.state.view === 'first') { app.off('drawn', wearLater); app.on('drawn', wearLater); } else app.wear(); });
 
 // ---- the campus ----
 /** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
