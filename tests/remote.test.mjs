@@ -44,9 +44,9 @@ test('remote.sh: a run there ends when the script here is stopped', async t => {
   await comes('began'); run.kill('SIGTERM'); await ended; await comes('end');
 });
 
-test('remote.sh: no machine named: pictures are drawn here where there is a card, a run that measures time goes to a4000; nothing goes to Legion while it is closed', async t => {
+test('remote.sh: no machine named: pictures are drawn here where there is a card, a run that measures time goes to a4000; a name is heeded', async t => {
   const timed = '[{"name":"a"},{"name":"b","frametime":true}]', plain = '[{"name":"a"}]';
-  for (const [poses, card, named, host] of [[plain, 'yes', '', null], [plain, '', '', 'a4000'], [timed, 'yes', '', 'a4000'], [plain, 'yes', 'legion2025', null]]) {
+  for (const [poses, card, named, host] of [[plain, 'yes', '', null], [plain, '', '', 'a4000'], [timed, 'yes', '', 'a4000'], [plain, 'yes', 'legion2025', 'legion2025']]) {
     const m = await machine(t, 'mkdir -p "$3"'); writeFileSync(join(m.dir, 'poses.json'), poses);
     const run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: named, SHOTS_CARD: card, PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
     assert.equal(await end(run), 0);
@@ -82,12 +82,6 @@ echo > "${'$'}{0%/bin/node}/ran"; exit 69`);
   writeFileSync(join(m.dir, 'poses.json'), '[{"name":"a"},{"name":"b"},{"name":"c"}]');
   const run = spawn('bash', [TOOL, '--on', 'there', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url, '--only', 'c,a'], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
   assert.equal(await end(run), 0); assert.equal(m.read('rest'), '[{"name":"a"},{"name":"c"}]');
-});
-
-test('remote.sh: frame times asked of Legion while it is closed are refused, not measured on another machine', async t => {
-  const m = await machine(t, 'mkdir -p "$3"'); writeFileSync(join(m.dir, 'poses.json'), '[{"name":"a","frametime":true}]');
-  const run = spawn('bash', [TOOL, '--on', 'legion2025', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
-  assert.equal(await end(run), 69); assert.ok(!existsSync(join(m.dir, 'ssh')) && !existsSync(join(m.dir, 'node')), 'no connection and no run');
 });
 
 test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {
