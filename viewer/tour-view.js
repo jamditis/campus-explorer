@@ -10,6 +10,7 @@ const RISES = [16, 22, 29, 37], TURNS = [0, 20, -20, 40, -40]; // degrees: over 
 const LOW_RAYS = [[-0.5, -0.5], [0, -0.5], [0.5, -0.5], [-0.25, -0.8], [0.25, -0.8]]; // shares of half the picture, for what stands before the place
 // shares of the distance, and what it costs to come nearer. An upright picture is taken from farther off, so more stands before the place: it may lose the sides of the place to come before that
 const WIDE = { shares: [1, 0.8], price: 4, rays: LOW_RAYS }, UPRIGHT = { shares: [1, 0.8, 0.65, 0.5], price: 2, rays: [...LOW_RAYS, [-0.6, -0.75], [0.6, -0.75]] };
+const CLOSE = 0.5, CROWN = 0.4; // a crown within this share of the way to the place is large in the picture; and how much it counts beside a wall
 const WALL_M = 3; // metres over the ground: a building, no step or car
 const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
 
@@ -66,10 +67,15 @@ export async function frameStop(app, place, sweep = 0) {
   const trees = (app.treesNear?.(x, z, far + 20) ?? []), eye = new THREE.Vector3(), to = new THREE.Vector3(), dir = new THREE.Vector3();
   const from = (bearing, rise, m) => { const flat = at(bearing, m * Math.cos(rise * DEG)); return new THREE.Vector3(flat.x, target.y + m * Math.sin(rise * DEG), flat.z); };
   const shape = app.camera.aspect < 1 ? UPRIGHT : WIDE, lens = app.camera.clone(); lens.fov = BASE_FOV; lens.updateProjectionMatrix();
-  /** The share of the picture's lower half from `p` that a roof or a wall between it and the place takes. */
+  /** The share of the picture's lower half from `p` that a roof, a wall or the crown of a tree close to the camera takes. */
   const filled = p => {
     lens.position.copy(p); lens.lookAt(target); lens.updateMatrixWorld(); const reach = p.distanceTo(target) - face - 3;
-    return shape.rays.filter(([a, b]) => { dir.set(a, b, 0.5).unproject(lens).sub(p).normalize(); const hit = world.raycast(p, dir, reach); return hit && p.y + dir.y * hit.distance > low + WALL_M; }).length / shape.rays.length;
+    let n = 0;
+    for (const [a, b] of shape.rays) {
+      dir.set(a, b, 0.5).unproject(lens).sub(p).normalize(); const hit = world.raycast(p, dir, reach);
+      n += hit && p.y + dir.y * hit.distance > low + WALL_M ? 1 : treeAt(trees, p, dir) < reach * CLOSE ? CROWN : 0;
+    }
+    return n / shape.rays.length;
   };
   /** The share of the place's front that something hides from `p`. */
   const hidden = (p, bearing) => {
