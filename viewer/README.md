@@ -89,6 +89,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/glass-look.js` | The look of window glass: panes with a lit room, a shop or a garage drawn in them, church windows, and real glass where rooms stand behind it, with the light in those rooms |
 | `viewer/ground-look.js` | The look of the ground and of every surface with a picture: land, woods and streets (`canopy`), pictures and wear (`texturize`), painted markings (`setPaint`); `look.js` dresses materials with it |
 | `viewer/surfaces.js` | Pure. The kinds of surface, one row each: picture, tone, roughness, weather and wear, and which material is of which kind |
+| `viewer/terrazzo-math.js` | Pure. Draws the picture of the polished floors inside the college: a grey ground full of small long chips |
 | `viewer/mix-math.js` | Shader text. The picture of the asphalt without a visible repeat, and the road paint on it that wears (`mix` in `viewer/surfaces.js`) |
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |

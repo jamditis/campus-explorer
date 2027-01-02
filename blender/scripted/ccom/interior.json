@@ -5165,48 +5165,44 @@
      "height": 3.4
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [6.445, 12.121],
       [11.09, 10.992],
       [12.136, 15.297],
       [7.491, 16.426]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [9.259, 15.996],
       [12.136, 15.297],
       [12.832, 18.163],
       [9.956, 18.862]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [9.989, 18.998],
       [12.865, 18.299],
       [13.527, 21.02],
       [10.65, 21.719]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [8.882, 22.149],
       [13.527, 21.02],
       [14.332, 24.334],
       [9.687, 25.462]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
      "kind": "basins",
@@ -8207,48 +8203,54 @@
      "height": 2.98
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [5.59, 8.603],
       [10.448, 7.422],
       [11.008, 9.726],
       [6.15, 10.906]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [7.86, 10.408],
       [10.989, 9.648],
       [11.303, 10.94],
       [8.174, 11.7]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [8.212, 11.856],
       [11.341, 11.096],
       [11.65, 12.368],
       [8.522, 13.129]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
     },
     {
-     "kind": "rug",
+     "kind": "tiles",
+     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
      "ring": [
       [6.775, 13.481],
       [11.634, 12.3],
       [12.715, 16.751],
       [7.857, 17.932]
-     ],
-     "colour": "#b9bab6",
-     "finish": "stone"
+     ]
+    },
+    {
+     "kind": "tiles",
+     "unverified": "dark tiles after the photograph of the lounge; their size by eye, 0.45 by 0.3 m",
+     "ring": [
+      [5.973, 11.026],
+      [7.747, 10.595],
+      [8.337, 13.024],
+      [6.564, 13.455]
+     ]
     },
     {
      "kind": "basins",
