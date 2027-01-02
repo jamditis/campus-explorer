@@ -17,6 +17,13 @@ CLEAR = [
     (72.8, -82, 108, -75.5),
     (-142.5, 247, -127.5, 266),
     (-655.5, -252.5, -644, -239),  # a pool
+    (123.4, 128, 142.5, 158.2),  # the drive round a walled terrace
+    (117, 138.9, 136, 146.9),
+    (171, 97, 187.5, 155.2),  # the drive that bends round a tree
+    (-48.3, -30.6, 0, 15.8),  # shadows in the beds round the Library Esplanade
+    (-56, -45, -26, -30.6),
+    (-44, 15.8, -37.5, 31.4),
+    (-77.5, 8, -74.5, 16),
 ]
 NO_YARD = [  # a drive that spread before the porch of a house with its own drive on the other side
     [(-357.0, 474.1), (-353.7, 480.4), (-361.3, 484.3), (-364.6, 478.0)],
@@ -34,20 +41,49 @@ DRIVES = {
                (104.3, -55.4), (84.8, -53.8), (73.5, -53.6)],
     "south of the church": [(72.5, -80.3), (81.2, -79.4), (107.5, -80.6), (107.5, -83.3),
                             (84.8, -83.3), (72.5, -83.3)],
+    # south of the long street at the green's north end
+    "round the terrace": [(136.9, 158.6), (136.7, 150), (136.1, 143), (135.7, 140.6),
+                          (134.6, 138.6), (132.6, 137.4), (130, 137.1), (124.6, 137.5),
+                          (124.6, 129.6),
+                          (141.2, 128.4), (141.3, 133.5), (139.5, 136.5), (139.7, 147),
+                          (140.9, 158.6)],
+    "before the barn": [(172.7, 103), (172.6, 99.6), (187, 98.4), (187, 101.2), (180, 103.2),
+                        (176.1, 107.5), (172.7, 107.5)],
     # Park Avenue: the left lane to the garages of the flats, the right one to the brick house
     "flats": [(-149.4, 254.9), (-147.6, 263.4), (-144.5, 276.9), (-139.5, 300), (-139.3, 316),
               (-131.5, 316), (-133.2, 308.5), (-137, 282), (-140, 265.6), (-142.1, 253.6)],
     "beside the flats": [(-141.7, 261.3), (-135.8, 260.1), (-136.4, 254.8), (-142.2, 256)],
 }  # fmt: skip
+# the end of a lot, where no car stands: the walk to the Library Esplanade begins there
+LOT = [(-45.8, -30.6), (-36.5, -32.6), (-35.2, -37.4), (-40, -40), (-45.8, -41)]
+# a drive of one width along its middle: the points and metres across
+BENT = {
+    "round the tree": ([(177.8, 155.8), (177.3, 148), (178.7, 143.6), (181.3, 140), (182.6, 136.6),
+                        (182.4, 132.5), (180.4, 128.4), (177.2, 125), (174.9, 121), (174.4, 116),
+                        (174.4, 105)], 3.4),
+}  # fmt: skip
 # paving of the survey behind the walk that the aerial does not have, and a front walk it does
 NO_PAVING = [[(-144.5, 257), (-136, 255.8), (-136, 252.95), (-144.5, 254.55)]]
-WALKS = [[(-135.2, 264.6), (-133.4, 264.3), (-134.9, 252.3), (-136.4, 252.6)]]
+WALKS = [
+    [(-135.2, 264.6), (-133.4, 264.3), (-134.9, 252.3), (-136.4, 252.6)],
+    # the terrace
+    [(117.8, 146), (135, 147), (134.9, 143.4), (133.8, 140.6), (132, 139), (117.8, 138.9)],
+    [(-43.6, 25), (-38.4, 25), (-38.1, 31), (-43.6, 31.2)],  # between the library's halves
+]
 PATHS = [  # Park Avenue: at the west corner of each of the three flats, a thin walk to its side
     ((-209.7, 277.0), (-211.7, 267.4), 1.1),
     ((-187.1, 272.2), (-188.5, 263.2), 1.1),
     ((-163.9, 267.4), (-165.8, 257.6), 1.1),
     ((-180.7, 261.5), (-181.0, 257.5), 2.5),  # and two ways over the strip at the curb
     ((-157.6, 257.4), (-158.0, 253.0), 2.6),
+    ((-48.2, -25.8), (-43.0, -21.6), 1.4),  # from the library's lot to the esplanade
+    ((122.9, 154.4), (122.6, 160.8), 1.1),  # a front walk
+]
+# a walk with lawn on both sides, where the scan had paving up to the curb: what goes, its middle
+# and its width
+VERGES = [
+    ([(106.5, 166), (112.6, 166), (112.6, 159), (106.5, 159)], ((106, 162.2), (113, 161.6)), 1.3),
+    ([(142.2, 164), (168.6, 161), (168.6, 153), (142.2, 156)], ((141, 159), (169.5, 156.35)), 1.3),
 ]
 # the ground round the pumps of the filling stations, as the aerial has it: no lawn there
 FORECOURTS = [
@@ -58,22 +94,43 @@ FORECOURTS = [
 ]
 # the paving between a drive and the roadway
 APRONS = [[(-149.6, 255.3), (-141.4, 253.7), (-142.6, 249.5), (-150.8, 251.5)]]
-OVERCAST = ("corner house", "south of the church", "flats")
+OVERCAST = ("corner house", "south of the church", "flats", "round the tree", "before the barn",
+            "LOT")  # fmt: skip
 DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
 BROAD, HIGH = 0.35, 0.15
 STONE = looks.material("concrete", "#c4beb1")
 
 
+def eased(line, times=3):
+    """The line with its corners cut, so that it bends (Chaikin)."""
+    for _ in range(times):
+        cut = [((3 * a[0] + b[0]) / 4, (3 * a[1] + b[1]) / 4, (a[0] + 3 * b[0]) / 4,
+                (a[1] + 3 * b[1]) / 4) for a, b in zip(line, line[1:], strict=False)]  # fmt: skip
+        line = [line[0], *(q for c in cut for q in (c[:2], c[2:])), line[-1]]
+    return LineString(line)
+
+
+def lanes():
+    """The drives of this file as one shape."""
+    bent = [eased(line).buffer(w / 2, cap_style="flat") for line, w in BENT.values()]
+    return unary_union([*(Polygon(r).buffer(0) for r in DRIVES.values()), *bent])
+
+
 def redraw(d):
-    gone = unary_union([Polygon(r) for r in NO_PAVING]).intersection(d["pave"])
+    gone = unary_union([Polygon(r) for r in NO_PAVING])
+    for frame, line, wide in VERGES:
+        gone |= Polygon(frame).difference(LineString(line).buffer(wide / 2))
+    gone = gone.intersection(d["pave"])
     d["pave"], d["lawn"] = d["pave"].difference(gone), d["lawn"] | gone
     old = unary_union([Polygon([(a, b), (c, b), (c, e), (a, e)]) for a, b, c, e in CLEAR]
                       + [Polygon(r) for r in NO_YARD])  # fmt: skip
-    new = unary_union([Polygon(r).buffer(0) for r in DRIVES.values()])
+    new = lanes()
     new = new.difference(unary_union([d["road"], d["white"], d["yellow"], d["pave"], d["lot"]]))
     scraps = d["yard"].intersection(old).difference(new)
     d["yard"] = d["yard"].difference(old) | new
-    d["lawn"] = (d["lawn"] | scraps).difference(new)
+    lot = Polygon(LOT).difference(d["pave"])
+    d["lot"] |= lot
+    d["lawn"] = (d["lawn"] | scraps).difference(new | lot)
     apron = unary_union(
         [
             *(Polygon(r) for r in APRONS + WALKS),
@@ -88,7 +145,7 @@ def drawn():
     """What is no strip: the drives above, and the courts of the college's halls and the plaza at
     the green, pale paving with curved edges that the survey has as asphalt (open)."""
     courts = [box(75, -300, 170, -135), box(-50, -50, 12, 15)]
-    return unary_union([*(Polygon(r).buffer(0) for r in DRIVES.values()), *courts])
+    return unary_union([lanes(), *courts])
 
 
 def forecourts():

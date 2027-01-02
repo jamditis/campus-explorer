@@ -5,6 +5,9 @@ import { CROSSING, STEEP, STEPS, STREET } from './route-math.js';
 export const SEE_M = 3.5; // metres: a wall nearer than this is all that the walker would see
 export const WALKS_M = 45; // metres: how far from the building a walk is looked for
 const VIEW_M = 6.5; // metres: from nearer than this a front fills a phone's picture
+export const FAN = 0.14; // radians to each side of the way one looks: a gap between two walls is no view
+const ALONG_M = 5; // metres along a front from the spot before it: farther on is the next house
+const PAST_M = 1.5; // metres: a way that is free this much farther than the line of the front goes past its end, not into a shop's doorway
 const EVERY = 2; // metres from one spot on a walk to the next
 const ROAD_M = 8; // metres that a walk beside a street may be farther off than the street itself
 const AWAY_M = 25, CELLS = 500, RISE = 0.7, DROP = 3; // metres on foot that prove a way out; spots looked at; the highest step up and down
@@ -50,14 +53,19 @@ export function shutIn(x, y, z, { ground, wall }, { wide = 1, known = null } = {
 }
 
 /**
- * The way to look from a spot: { turn, clear }, `turn` in radians from the building. Straight at it where there are `want` metres between, else
- * as little along its front as gives the eye as much; with no such way the one with the most room. `free(turn)`: metres that are free that way.
+ * The way to look from a spot: { turn, clear, front }, `turn` in radians from the building. Straight at it where there are `want` metres between,
+ * else as little along its front as gives the eye as much; with no such way the one along it with the most room. Past the end of the
+ * front (`front`: false) only where along it a wall would be all that one sees. `free(turn)`: metres that are free that way: [a little
+ * to one side of it, straight, a little to the other side].
  */
 export function glance(free, want = VIEW_M) {
-  let best = { turn: 0, clear: free(0) };
+  const near = Math.min(...free(0)), straight = { turn: 0, clear: near, front: true }; let along = straight, past = straight;
   for (const turn of [0.5, 0.8, 1.05, 1.25]) {
-    if (best.clear >= want) break;
-    for (const t of [turn, -turn]) { const clear = free(t); if (clear > best.clear + 0.5) best = { turn: t, clear }; }
+    if (along.clear >= want) return along;
+    for (const t of [turn, -turn]) {
+      const all = free(t), clear = Math.min(...all), front = near * Math.tan(turn) <= ALONG_M && all[1] <= near / Math.cos(t) + PAST_M && Math.max(...all) <= near / Math.cos(turn + FAN) + PAST_M;
+      if (front && clear > along.clear + 0.3) along = { turn: t, clear, front }; else if (!front && past.clear < want && clear > past.clear + 0.5) past = { turn: t, clear, front };
+    }
   }
-  return best;
+  return along.clear >= Math.min(want, SEE_M) ? along : past;
 }

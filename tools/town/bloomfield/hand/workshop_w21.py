@@ -1,8 +1,9 @@
 """The car workshop on Bloomfield Avenue: the kit's block as its look says it (looks/-2_-1.json) and
-the band over its front as it was on 30 December 2026: blue with the name on the left, a white slash
-that leans right, orange to the right end, a thin white top edge that rises a little to the right,
+the band over its front as it was on 30 December 2026, in greys and plain letters in place of the
+company's colours: dark with the name on the left, a white slash that leans right, lighter to the
+right end, a thin white top edge that rises a little to the right,
 and lamps on arms under it. No sign stands on the roof any more. The side toward the fuel station
-has a narrow blue band. UNVERIFIED: the heights of the bands, the lamps' number and places."""
+has a narrow dark band. UNVERIFIED: the heights of the bands, the lamps' number and places."""
 
 from pathlib import Path
 
@@ -31,8 +32,8 @@ def build(m, p):
     block = fronts.Block(m, ring, b["low"], top, known, {}, fronts.sides.compass(known["front"]))
     a, c, *_ = max((q for q in block.walls if q[2] == "front"), key=lambda q: q[4] - q[3])
     mats = {
-        "blue": looks.paint("#1f5fae", "metal"),
-        "orange": looks.paint("#d9622b", "metal"),
+        "left": looks.paint("#4a4d50", "metal"),
+        "right": looks.paint("#6d6f70", "metal"),
         "white": looks.paint("#f1f2f0"),
         "dark": looks.paint("#232527", "metal"),
         "steel": looks.paint("#4a4d50", "metal"),
@@ -46,14 +47,14 @@ def build(m, p):
     # the slash: from its foot to the top edge it runs LEAN to the right
     s0, s1, lean = w.len * 0.24, w.len * 0.285, 0.9
     cut = [0, s0, s1, w.len]
-    for k, mat in enumerate(("blue", "white", "orange")):
+    for k, mat in enumerate(("left", "white", "right")):
         l0, l1 = (lean if 0 < q < w.len else 0 for q in cut[k : k + 2])
         q0, q1 = cut[k], cut[k + 1]
         face = [(q0, foot), (q1, foot), (q1 + l1, edge(q1 + l1)), (q0 + l0, edge(q0 + l0))]
         m.poly([w.at(s, z, 0.2) for s, z in face], mats[mat])
         m.poly([w.at(q0, foot, 0), w.at(q1, foot, 0), w.at(q1, foot, 0.2), w.at(q0, foot, 0.2)],
                mats[mat])  # fmt: skip
-    for s, mat in ((0, "blue"), (w.len, "orange")):  # its ends, down to the wall behind it
+    for s, mat in ((0, "left"), (w.len, "right")):  # its ends, down to the wall behind it
         ring = [w.at(s, foot, -0.3), w.at(s, foot, 0.2), w.at(s, edge(s), 0.2),
                 w.at(s, edge(s), -0.3)]  # fmt: skip
         m.poly(ring if s == 0 else ring[::-1], mats[mat])
@@ -71,7 +72,7 @@ def build(m, p):
     for s in (0.335, 0.735):  # narrow dark sign panels beside the two bays
         w.slab(w.len * s - 0.35, w.len * s + 0.35, low + 0.5, low + 2.85, 0.05, "dark")
     bay = w.len * 0.635
-    w.slab(bay - 1.7, bay + 1.7, low + 2.3, low + 3.0, 0.1, "blue", back=0.02)
+    w.slab(bay - 1.7, bay + 1.7, low + 2.3, low + 3.0, 0.1, "left", back=0.02)
     write(w, "DIAGNOSTIC", 0.22, bay, low + 2.7, "white", 0.12)
     write(w, "EXPERTS", 0.22, bay, low + 2.39, "white", 0.12)
     with m.inferred():
@@ -82,5 +83,5 @@ def build(m, p):
             m.box(tip[:2], w.u, (0.17, 0.1), tip[2] - 0.05, tip[2] + 0.2, mats["dark"], bottom=True)
     far = max((q for q in block.walls if q[2] == "left"), key=lambda q: q[4] - q[3])
     side = Wall(m, far[0], far[1], mats)
-    side.slab(0, side.len, low + 3.3, low + 4.1, 0.08, "blue")
+    side.slab(0, side.len, low + 3.3, low + 4.1, 0.08, "left")
     write(side, "TRANSMISSIONS & TOTAL CAR CARE", 0.45, side.len / 2, low + 3.48, "white", 0.1)

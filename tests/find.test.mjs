@@ -35,6 +35,11 @@ test('a number that is not on the map gives the nearest ones of that street', ()
   assert.deepEqual(found('5 elm grove road'), { hits: [], near: null });
 });
 
+test('the green and The Glen are found as parks', () => {
+  const hits = names('park', { here: 'bloomfield' });
+  for (const park of ['Bloomfield Town Green', 'The Glen']) assert.ok(hits.includes(park), hits.join());
+});
+
 test('Six Points is the crossing first, then the pub of that name', () => {
   for (const here of [null, 'bloomfield']) {
     const [crossing, pub] = found('six points', { here }).hits.map(h => h.place);

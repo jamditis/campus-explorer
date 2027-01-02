@@ -66,7 +66,7 @@ def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, **font):
 def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
     """`text` in the middle of a board from s0 to s1 and z0 to z1, `tall` of its height at the
     most; a list is so many lines, the first with a little more of the height. Without a text the
-    board gets the trade that the map has there, else strokes."""
+    board gets the trade that the map has there, else a worn face (`worn`)."""
     if isinstance(text, list) and len(text) > 1:
         cut = z1 - (z1 - z0) * 1.2 / (len(text) + 0.2)
         fill(wall, s0, s1, cut, z1, mat, out, text[0], tall)
@@ -74,33 +74,19 @@ def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
     text = text[0] if isinstance(text, list) else text
     text = text or trade(wall, s0, s1, z0)
     if not text:
-        return strokes(wall, s0, s1, z0, z1, mat, out, tall)
+        return worn(wall, s0, s1, z0, z1, out)
     high = min((z1 - z0) * tall, (s1 - s0) * 0.85 / max(word(text, 1.0)[1], 0.1))
     write(wall, text, high, (s0 + s1) / 2, (z0 + z1 - high) / 2, mat, out)
 
 
-def strokes(wall, s0, s1, z0, z1, mat, out, tall=0.5):
-    """A line of writing that nobody read: thin upright strokes in groups like words, most as high
-    as small letters, some as high as capitals."""
-    high = min((z1 - z0) * tall * 0.8, (s1 - s0) / 5)
+def worn(wall, s0, s1, z0, z1, out):
+    """A board that nobody read stays without words: a field a little nearer to the letters' colour,
+    where older ones kept the sun off. Walls without "worn" get nothing."""
+    if "worn" not in wall.mats:
+        return
     x, y = wall.at(s0, z0)[:2]
-    seed, step = round(x) * 7 + round(y) * 13, high * 0.34
-    line, room = [], min(int((s1 - s0) * 0.8 / step), 26)
-    while len(line) < room:
-        many = 5 + (seed + len(line)) % 5
-        line += [1.0, *(1.0 if (seed + k * k) % 5 == 0 else 0.66 for k in range(many)), 0]
-    line = line[:room]
-    s, z = (s0 + s1 - step * len(line)) / 2, (z0 + z1 - high) / 2
+    seed, long, high = round(x) * 7 + round(y) * 13, s1 - s0, z1 - z0
+    a = s0 + long * (0.12 + 0.04 * (seed % 5))
+    b = a + min(long * 0.56, high * 6)
     with wall.m.inferred():
-        for k, up in enumerate(line):
-            if up:
-                wall.flat(s + k * step, s + (k + 0.42) * step, z, z + high * up, mat, out)
-
-
-def advert(wall, s0, s1, z0, z1, mat, out):
-    """The poster of a billboard that nobody read: a large line over a small one, a bar between."""
-    cut = z0 + (z1 - z0) * 0.42
-    strokes(wall, s0, s1, cut, z1, mat, out, 0.6)
-    strokes(wall, s0, s1, z0, cut, mat, out, 0.42)
-    with wall.m.inferred():
-        wall.flat(s0 + 0.15 * (s1 - s0), s1 - 0.15 * (s1 - s0), cut - 0.05, cut + 0.05, mat, out)
+        wall.flat(a, b, z0 + high * 0.28, z1 - high * 0.24, "worn", out)

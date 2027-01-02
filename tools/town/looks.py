@@ -120,12 +120,19 @@ def ink(board):
     return "#26282b" if 0.3 * r + 0.59 * g + 0.11 * b > 135 else "#f2f0ea"
 
 
+def mixed(colour, other, k):
+    """`k` of the way from one colour to the other."""
+    a, b = ([int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in (colour, other))
+    return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(a, b, strict=True))
+
+
 def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
     w = material(wall, colour)
     return {"wall": w, "base": material(*base) if base else w,
             "trim": ("concrete", "trim_" + trim[1:], trim),
             "frame": ("metal", "trim_" + frame[1:], frame),
             "sign": ("metal", "trim_" + sign[1:], sign), "ink": paint(ink(sign), "metal"),
+            "worn": paint(mixed(sign, ink(sign), 0.08), "metal"),
             "sill": paint("#b9b3a6"),
             "head": material("brick", "#7a4436"), "door": paint("#4a3b32", "metal"),
             "garage": paint("#e4e2dc", "metal"), "iron": paint("#26282a", "metal"),

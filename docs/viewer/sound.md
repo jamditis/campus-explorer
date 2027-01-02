@@ -59,7 +59,7 @@ far -27 (from -43 to -17 as they come and go), the street 12 m away -31, wind an
 blackbirds at the ponds, geese overhead, an owl on winter nights. `callsNow` lists what can be heard now and `callGap`
 says when the next comes. A bird sings on from the same tree for a few calls (`bout`), never the same take twice in a row, some loud and
 some soft. A call comes from a real tree near the visitor (`app.treesNear`) through a panner, so it has a
-direction and a distance. The nearest running train within 900 m is heard from where it is, and one that slows into the
+direction and a distance. The loudest running train within 900 m (`loudestTrain`) is heard from where it is, and one that slows into the
 station with its bell and brakes.
 
 **The hour bell** (`BELL`, `strokes` in `viewer/sound-math.js`): while the campus goes by the clock, the bell in the south

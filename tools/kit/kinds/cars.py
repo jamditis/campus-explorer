@@ -20,7 +20,7 @@ TRIM, SEAM, GRILLE = "#27292b", "#3b3d3f", "#202224"
 ALLOY, RED = "#aeb2b5", "#8f1a1d"
 LAMP, GLOW = ("#767d82", "#a3abb0", "#a3abb0"), "#e4e9ec"  # the housing at each lod, and its light
 PLATE = "#ece2ae"
-MOST = (3600, 800, 120)
+MOST = (3600, 804, 120)
 ARCH = 2.25  # how square a wheel arch is (2 is an ellipse)
 
 
@@ -510,15 +510,19 @@ def wheel(s, c, x, lod):
         ]
         s.poly(q if w > 0 else q[::-1], "paint", RUBBER)
         return
-    n = [18, 9][lod]
+    n = [18, 10][lod]
     with s.move(x, y, r, roll=-90):
         if lod == 1:
             s.lathe(
                 [(r, -wide), (r, -0.02), (rim, 0)], "paint", [TREAD, RUBBER], n, turn=math.pi / 2
             )
             a = [math.pi / 2 + 2 * math.pi * k / n for k in range(n)]
-            s.poly([(rim * math.cos(v), rim * math.sin(v), 0) for v in a], "paint", "#74787b")
-            s.poly([(r * math.cos(v), r * math.sin(v), -wide) for v in a[::-1]], "paint", HOLE)
+            edge = [(rim * math.cos(v), rim * math.sin(v), 0) for v in a]
+            gap = "#3c3f42" if not c.steel else "#5b5e61"
+            for k in range(n):  # a fan: five light spokes and the dark between them
+                s.poly([(0, 0, 0), edge[k], edge[(k + 1) % n]], "paint", gap if k % 2 else alloy)
+            back = [(r * 0.97 * math.cos(v), r * 0.97 * math.sin(v), -wide) for v in a[9::-4]]
+            s.poly(back, "paint", HOLE)
             return
         prof = [(0, -wide), (r * 0.97, -wide), (r, -0.03), (r * 0.93, -0.003), (rim, -0.006)]
         s.lathe(prof[1:], "paint", [TREAD, RUBBER, RUBBER], n, turn=math.pi / 2)

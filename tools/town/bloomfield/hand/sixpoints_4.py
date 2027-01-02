@@ -66,7 +66,7 @@ MATS = {
     "cream": looks.material("stucco", "#d8d2be"),
     "ashlar": looks.material("stucco", "#d6cdb6"),
     "black": looks.paint("#2e2f31"),
-    "blade": looks.paint("#2c3f7d", "metal"),
+    "blade": looks.paint("#3a3d42", "metal"),
     "dark": looks.paint("#93704f"),
     "white": looks.material("brick", "#e6e3da"),
     "line": looks.paint("#cfccc2"),
@@ -93,6 +93,7 @@ MATS = {
     "quoin": looks.paint("#b9b5a6"),
     "frame": looks.paint("#2b2b2b", "metal"),
     "panel": looks.paint("#e9eae6", "metal"),
+    "worn": looks.paint("#dadbd6", "metal"),
 }
 WAY = {"avenue": (-0.887, -0.462), "ne": (0.885, 0.466), "e": (0.997, -0.07), "s": (-0.316, -0.949)}
 
@@ -347,9 +348,9 @@ def pent_front(w, z):  # 786595793, after photographs of July 2018
     for way in (1, -1):  # its words to both sides, seen in December 2026
         far, near = w.at(s + 0.16 * way, 0, 2.2)[:2], w.at(s + 0.16 * way, 0, 0.45)[:2]
         v = Wall(w.m, *((far, near) if way > 0 else (near, far)), w.mats)
-        letters.write(v, "Aaron's", 0.26, v.len / 2, z + 11.0, "pale", 0.03)
+        letters.write(v, "AARON'S", 0.26, v.len / 2, z + 11.0, "pale", 0.03)
         c = 0.95 if way > 0 else v.len - 0.95  # the middle of the upright board
-        for k, sign in enumerate("Aaron's"):
+        for k, sign in enumerate("AARON'S"):
             letters.write(v, sign, 0.5, c, z + 9.95 - 0.82 * k, "pale", 0.0)
 
 
@@ -690,7 +691,8 @@ def buffet(m, z, top):
 
 def billboard(m, z):
     """The double billboard across the roof of 1238417699, seen in July and August 2018: one face to
-    the northwest, one to the southeast, strokes for their words; it still stood in December 2026.
+    the northwest, one to the southeast, blank, for nobody read them; it still stood in December
+    2026.
     UNVERIFIED: its place on the roof and all its measures."""
     front = Wall(m, (-90.57, -199.86), (-83.91, -212.01), MATS)
     spot = lambda s, deep: front.at(s, 0, -deep)[:2]  # noqa: E731
@@ -703,7 +705,7 @@ def billboard(m, z):
         m.poly([w.at(n, z0, -0.15), w.at(0, z0, -0.15), w.at(0, z1, -0.15), w.at(n, z1, -0.15)],
                MATS["frame"])  # fmt: skip
         w.flat(0.12, n - 0.12, z0 + 0.12, z1 - 0.12, "panel", 0.01)
-        letters.advert(w, 0.3, n - 0.3, z0 + 0.3, z1 - 0.3, "ink", 0.025)
+        letters.worn(w, 0.3, n - 0.3, z0 + 0.3, z1 - 0.3, 0.025)
         w.slab(0, n, z0 - 0.3, z0 - 0.22, 0.6, "iron", back=-0.3)  # the walk before the board
         for k in range(4):
             s = 0.5 + (n - 1.0) * k / 3

@@ -74,6 +74,32 @@ class Plants(unittest.TestCase):
         # paved up to the wall: no tree
         self.assertEqual([], trees(asphalt=box(-9, -9, 19, 0)))
 
+    def test_a_bush_keeps_its_leaves_off_the_walk(self):
+        from shapely.geometry import box
+
+        def bush(row, **laid):
+            grown = []
+            p = SimpleNamespace(d={}, z=lambda x, y: 40.0, laid=laid)
+            x = SimpleNamespace(grow=lambda *a: grown.append(a), hold=lambda *a: None)
+            plants.place(p, x, [row], HOUSE, SOUTH)
+            return [(a[1], a[2], a[5]) for a in grown]
+
+        cone = {"kind": "cone", "out": 1.5, "high": 3.6}
+        reach = lambda size: plants.KIT["cone"][2] * size - plants.OVER  # noqa: E731
+        ((x, y, full),) = bush(cone, lawn=box(-9, -9, 19, 0))
+        self.assertEqual((x, y), (5, -1.5))
+        # a walk from 1.6 m before the wall: nearer to the wall, as large as it was
+        ((_, y, size),) = bush(cone, pave=box(-9, -5, 19, -1.6))
+        self.assertEqual(size, full)
+        self.assertGreaterEqual(y + 1.6, reach(size))
+        self.assertGreaterEqual(-y, plants.KIT["cone"][2] * size)  # and out of the wall
+        # a bed of 0.6 m only: a smaller one
+        ((_, y, size),) = bush(cone, pave=box(-9, -5, 19, -0.6))
+        self.assertLess(size, full)
+        self.assertGreaterEqual(y + 0.6, reach(size))
+        self.assertGreaterEqual(-y, plants.KIT["cone"][2] * size)
+        self.assertEqual([], bush(cone, yard=box(-9, -9, 19, 0)))  # paved up to the wall
+
     def test_a_word_it_does_not_know_stops_the_build(self):
         plants.check("a", [{"kind": "ball", "at": 0.5}])
         for row in (
