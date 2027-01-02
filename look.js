@@ -44,7 +44,7 @@ import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
-import { SURFACES, surfaceOf } from './viewer/surfaces.js';
+import { SURFACES, surfaceOf, weatherOf } from './viewer/surfaces.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -1169,7 +1169,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpSky = { value: row.sky }; // a uniform, not baked into the source: the kinds share programs
       sh.uniforms.tpSpec = { value: row.spec };
       if (worn) sh.uniforms.tpAge = { value: new THREE.Vector4(...Array.from({ length: 4 }, (_, i) => row.wear[worn.numbers[i]] ?? 0)) };
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...row.weather) };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...weatherOf(m.name, row)) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
@@ -1973,6 +1973,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         const raw = /(ground|skirt)_ortho/i.test(m.name) ? 'grass' : m.userData?.cat || '';
         const cat = fixCat(m.name || '', raw);
         fixTone(m.name || '', m.color, !!m.map);
+        if (m.userData.roofs) (m.defines ??= {}).WX_ROOFS = '';
         if (cat !== 'glass' && cat !== (m.userData?.cat || '')) m.userData.glass = false;
         if ((m.userData?.glass || cat === 'glass') && !m.userData.glassDone) {
           m.userData.glassDone = true; // shared materials: tint once
@@ -1992,8 +1993,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           texturize(m, cat);
           finishMetal(m.name || '', m);
         }
-        // a line of paint that is a mesh of its own holds as little snow as the road under it
-        if (!cat && /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '')) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.asphalt) }; };
+        if (!cat) { // a line of paint that is a mesh of its own holds as little snow as the road under it
+          const own = /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '') ? SURFACE.asphalt : weatherOf(m.name, { weather: SURFACE[''] });
+          if (own[3] !== SURFACE[''][3]) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...own) }; };
+        }
         if (m.userData.leaf) leafLight(m);
         if (STATUE_RE.test(m.name)) statue(m);
         const shrub = shrubPart(m.name || ''); if (shrub === 'body') roundOff(o.geometry); if (shrub && !m.userData.shrub) { m.userData.shrub = true; (m.userData.leaf ? shrubLeaf : shrubBody)(m); }

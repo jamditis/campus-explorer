@@ -109,6 +109,17 @@ test('levels: the tiles of a square become one light file for each distance, wit
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('levels: a roof and a walk of concrete are one part, and the vertices of the roof say that it holds its snow', { skip }, async () => {
+  const { buildSquare } = await at('levels.mjs'), { KINDS } = await at('level_look.mjs'), { reader } = await at('level_file.mjs'), io = await reader(), dir = mkdtempSync(join(tmpdir(), 'levels-')), a = tileMaker();
+  const slab = y => [[20, y, -20, 40, y, -20, 40, y, -40, 20, y, -40], [0, 1, 2, 0, 2, 3]];
+  try {
+    a.add('Hall', { name: 'SW_concrete_hall_roof', cat: 'concrete' }, ...slab(12)); a.add('Walk', { name: 'SW_concrete_walk', cat: 'concrete' }, ...slab(0)); await a.save(join(dir, 't_0_0.glb'));
+    const doc = await io.readBinary((await buildSquare(io, dir, 0, 0)).files[0]), [node] = doc.getRoot().listNodes(), parts = node.getMesh().listPrimitives(); assert.equal(parts.length, 1);
+    assert.deepEqual([parts[0].getMaterial().getName(), parts[0].getMaterial().getExtras()], [KINDS.concrete.name, { cat: 'concrete', roofs: true }]);
+    const colour = parts[0].getAttribute('COLOR_0'); placesOf(parts[0], node).forEach((p, i) => assert.equal(colour.getElement(i, [])[3], p[1] > 6 ? 0 : 1));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('levels: the leaf cards of a shrub, a file of their own in the site, are no plants: its core stands for it', { skip }, async () => {
   const { readTile } = await at('level_tiles.mjs'), { reader } = await at('level_file.mjs'), dir = mkdtempSync(join(tmpdir(), 'levels-')), a = tileMaker();
   try {

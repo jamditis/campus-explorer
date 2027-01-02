@@ -104,7 +104,11 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
     #endif
     // snow: grass and roofs fill first, trodden paths and salted roads last (wxMat.w), in patches
     float n = 0.5 * wxNoise( q * 0.3 ) + 0.3 * wxNoise( q * 0.77 + 4.1 ) + 0.2 * mix( wxNoise( q * 1.9 + 7.7 ), 0.5, smoothstep( 0.15, 0.5, px ) );
-    float v = 1.25 * wxGround.y * open * wxHold * wxMat.w, afar = smoothstep( 0.6, 2.0, px );
+    float holds = wxMat.w;
+    #if defined( WX_ROOFS ) && defined( USE_COLOR_ALPHA )
+      holds = max( holds, 1.0 - vColor.a ); // the roofs in a mesh of a lighter square (tools/web-export/level_file.mjs)
+    #endif
+    float v = 1.25 * wxGround.y * open * wxHold * holds, afar = smoothstep( 0.6, 2.0, px );
     float snow = mix( smoothstep( 0.0, 0.25, v - n ), smoothstep( 0.25, 1.0, v ), afar )
                * smoothstep( 0.55, 0.8, up + 0.3 * ( n - 0.5 ) * ( 1.0 - afar ) );
     #ifdef WX_LIMB
@@ -113,7 +117,7 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
     #ifdef WX_LEAF
       float trod = 0.0;
     #else
-      float trod = wxGround.y * ( 1.0 - smoothstep( 0.55, 0.70, wxMat.w ) ); // salted roads and trodden paths: wet where no snow lies
+      float trod = wxGround.y * ( 1.0 - smoothstep( 0.55, 0.70, holds ) ); // salted roads and trodden paths: wet where no snow lies
     #endif
     float dry = open * ( 1.0 - snow ), wet = max( wxGround.x, trod ) * dry * smoothstep( - 0.2, 0.6, up );
     float pool = wxGround.x * dry * smoothstep( 0.985, 0.998, up ) * ( 1.0 - smoothstep( 0.2, 0.8, px ) )

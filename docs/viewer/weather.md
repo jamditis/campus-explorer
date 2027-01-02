@@ -54,7 +54,9 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   cloud's laid over them in JavaScript (`mixHorizon`), so nothing is read back from the GPU while the weather moves. Cloud,
   drops and flakes grey the haze (`hazeBlue`): a ridge that is blue on a clear day is grey in rain.
 - **Wet and white ground.** One block at the top of three's `lights_physical_fragment` darkens and glosses what is wet, stands
-  puddles on level paving and lays snow on what faces up. How each surface takes it is in `SURFACE`, by texture category. Soft ground
+  puddles on level paving and lays snow on what faces up. How each surface takes it is in `SURFACE`, by texture category. A roof
+  or membrane holds its snow, unless it is of metal (`weatherOf` in `viewer/surfaces.js`, by its name and kind);
+  in a lighter version of a square its vertices say so (`WX_ROOFS`). Soft ground
   takes snow whatever its normal says, so the low steps of a lawn drift over, and near the eye the snow lies in low drifts.
 - **Leaves.** Between a tenth and half white (`bareOf`) the trees that shed lose their leaves, each leaf by a number
   of its own, the far cards texel by texel. From the first one on, branches grown for that day stand inside the leaves
