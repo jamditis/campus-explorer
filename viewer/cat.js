@@ -69,3 +69,6 @@ export function shrubPart(name) {
 }
 /** The colour of a shrub that is not green (tools/town/bloomfield/garden.py leafy), six hex digits, or null. */
 export const ownGreen = name => /_own_([0-9a-f]{6})/.exec(name ?? '')?.[1] ?? null;
+
+/** Trim: a coping, a soffit, a sill, a band or a metal edge. It rests against a wall, a deck or the ground, often in one plane with it. */
+export const isTrim = name => /coping|soffit|cornice|lintel|(^|_)(sill|band|cap_stone)(_|\.|$)|_metal_\w*_edge/i.test(name ?? '');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from '../viewer/cat.js';
+import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, isTrim, shrubPart } from '../viewer/cat.js';
 
 test('a category from the export is kept when nothing is known against it', () => {
   assert.equal(fixCat('WS27_curb_concrete_UNVERIFIED', 'concrete'), 'concrete');
@@ -68,4 +68,9 @@ test('a shrub is a body with leaves on it, or with twigs of needles', () => {
   for (const n of ['ShrubCore_Yew', 'ShrubCore_BurningBush', 'WS182_shrub_mass_UNVERIFIEDspecies', 'WS35_boxwood', 'Shrub_leaves']) assert.equal(shrubPart(n), 'body', n);
   assert.equal(shrubPart('SW_foliage_hedge_evergreen'), 'hedge'); assert.equal(fixCat('ShrubCore_Boxwood.001', 'wood'), '', 'box is no plank'); assert.equal(fixCat('WS35_boxwood', 'wood'), ''); assert.equal(fixCat('dH_bench_wood', 'wood'), 'wood');
   for (const n of ['Leaf_RedMaple', 'WS141_BK_E_wall_shrub_bed_mulch_ortho2020', 'SW_foliage_clump_red', 'bv_shrub_3', 'WS99_boxwood_label', '', undefined]) assert.equal(shrubPart(n), null, String(n));
+});
+
+test('trim is told by its name; a wall, a walk and a lawn edge are none', () => {
+  for (const n of ['SW_concrete_coping_977f70', 'SW_metal_reid_white_edge', 'SW_stucco_kasser_soffit', 'SW_brick_sprague_purple_band', 'SW_stone_sill_8a8a8a', 'MH_win_sill_cast_stone.001']) assert.equal(isTrim(n), true, n);
+  for (const n of ['SW_brick_reid_brick', 'SW_concrete_base', 'SW_lawn_bank_edge', 'SW_concrete_step_edge', 'QT_walk_soil_edge_UNVERIFIED', 'SW_metal_dinallo_window_frame', 'SW_asphalt_husband', undefined]) assert.equal(isTrim(n), false, String(n));
 });

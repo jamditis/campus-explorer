@@ -10,7 +10,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal } from './viewer/tone.js';
 import { crownLook } from './trees.js';
-import { fixCat, isSeeThroughSolid, shrubPart } from './viewer/cat.js';
+import { fixCat, isSeeThroughSolid, isTrim, shrubPart } from './viewer/cat.js';
 import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrubs.js';
 import { nearVolumes } from './viewer/rooms-math.js';
 import { twilight, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
@@ -1095,6 +1095,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           // drawn a little nearer, so it never flickers through it
           if (m.userData.cat === 'decal') { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
         }
+        // where trim lies in one plane with what it rests against, it is drawn a little nearer, so the two never flicker
+        else if (isTrim(m.name)) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
       }
     });
   }
