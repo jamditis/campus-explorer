@@ -159,7 +159,7 @@ export function createBloomfield(app, { away }) {
   async function leave(stop, stand = null, at = null) {
     if (busy || app.away !== 'bloomfield') return;
     if (!stand) stop ??= STOPS.heights;
-    busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
+    busy = true; app.follow?.stop?.(); document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
     const stay = () => { halt = null; resume?.(); more?.(); app.world.stow(); return restore(from); }; // the walker may stand where a square is still to come: the squares go on first
     let rush = false; halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
