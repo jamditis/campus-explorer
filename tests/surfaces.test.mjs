@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PICTURES } from '../viewer/aside-jobs.js';
 import { MIX_GLSL, OLD, WORN } from '../viewer/mix-math.js';
-import { SURFACES, surfaceOf } from '../viewer/surfaces.js';
+import { SURFACES, surfaceOf, weatherOf } from '../viewer/surfaces.js';
 import { wearDice } from '../viewer/wear-math.js';
 
 const kind = (name, category, own) => surfaceOf(name, category, own)?.kind;
@@ -54,4 +54,10 @@ test('the asphalt has no seam where one step of its noise goes over to the next'
   const ways = Array.from({ length: 8 }, (_, k) => { assert.deepEqual(read('b', k), read('a', k + 1), `step ${k}`); return turn(g, k); });
   for (const w of ways) assert.ok(Math.abs(Math.hypot(...w) - Math.hypot(g.x, g.y)) < 1e-12, 'a turn, no stretch');
   assert.equal(new Set(ways.map(String)).size, 4, 'four ways to lie');
+});
+
+test('a roof holds its snow, a metal one and a walk keep what their kind holds', () => {
+  for (const name of ['roof_concrete', 'roof_plaster', 'SW_concrete_bond_flat_roof', 'SW_rubber_ccis_roof', 'TI_roof_membrane_UNVERIFIED']) for (const row of Object.values(SURFACES).filter(r => r.base !== 'metal')) { const own = weatherOf(name, row); assert.ok(own[3] >= 1, name); assert.deepEqual(own.slice(0, 3), row.weather.slice(0, 3)); }
+  for (const name of ['kerb', 'roof_metal', 'BF_walk_squares_7', 'wall_brick', undefined]) assert.deepEqual(weatherOf(name, SURFACES.squares), SURFACES.squares.weather);
+  for (const row of [SURFACES.metal, SURFACES.metal_roof]) assert.deepEqual(weatherOf('clove_red_roof', row), row.weather, 'metal by its kind');
 });

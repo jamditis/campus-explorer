@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { alwaysLit, beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, groundLit, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
@@ -125,6 +126,12 @@ test('every kind of lamp says how high it hangs', () => {
 });
 test('the lamps\' shader text finds its place in the vendored three.js', async () => {
   const { ShaderChunk } = await import('../vendor/three.module.js'), { joinLamps } = await import('../viewer/lamp-glsl.js'); assert.deepEqual(joinLamps({ ...ShaderChunk }), []);
+});
+test('wet ground mirrors the lamps on High alone: what draws straight to the screen, and a phone, does not even compile it', async () => {
+  const { ShaderChunk } = await import('../vendor/three.module.js'), { joinLamps } = await import('../viewer/lamp-glsl.js'), { MAPS_TAIL } = await import('../viewer/weather-glsl.js'), look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  for (const n of [0, 11]) { const chunk = { ...ShaderChunk }; joinLamps(chunk, n); assert.match(chunk.lights_physical_pars_fragment, new RegExp(`#ifdef TONE_MAPPING[^\\n]*\\n#define WET_LAMPS 0\\n#else\\n#define WET_LAMPS ${n}\\n#endif`)); }
+  assert.match(MAPS_TAIL, /#if WET_LAMPS > 0\n[^#]*wetLamps\[ 2 \* i \][^#]*#endif/); assert.match(look, /MIRRORED = COARSE \? 0 : 11/);
+  const levels = [...look.matchAll(/ mirrors: (\d+) }/g)].map(m => +m[1]), signals = +look.match(/SIGNALS = (\d+)/)[1]; assert.deepEqual(levels, [0, 0, 8]); assert.equal(levels[2] + signals, 11);
 });
 
 test('lampsOf: the lamps among a model\'s meshes, and the same again from the manifest\'s numbers', () => {
