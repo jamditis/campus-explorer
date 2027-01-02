@@ -61,6 +61,7 @@ git reset -q --hard 2> /dev/null || true; git clean -fdqx -e node_modules; git f
 lock=$(sha256sum tools/web-export/package-lock.json | cut -c1-16); [ "$(cat "$d/npm" 2> /dev/null)" = "$lock" ] || { npm ci --no-audit --no-fund --silent --prefix tools/web-export >&2; echo "$lock" > "$d/npm"; }
 # what another build folder has made is not made again; site.sh takes the parts away that it does not use
 mkdir -p "$d/cache"; for o in "$top"/*/cache; do [ "$o" = "$d/cache" ] || cp -aln "$o/." "$d/cache/" 2> /dev/null || true; done
+find "$d/cache" -name "*.part" -delete # what another build still writes is not shared
 LOD_CACHE=$d/cache bash tools/web-export/site.sh "$d/site" >&2
 export LC_ALL=C; cd "$d/site"; find . -type f -print0 | sort -z | xargs -0 sha256sum > "$in/sums"
 echo ==sums; cat "$in/sums"; echo ==files

@@ -498,7 +498,7 @@ async function main(job) {
   let browser = null, code = 0;
   try {
     // Windows: somebody may sit at that machine, and the browser inherits this. Frame times are taken at the usual priority
-    if (process.platform === 'win32' && !job.poses?.some(p => p.frametime)) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
+    if (process.platform === 'win32' && !job.builds?.some(b => b.groups.some(g => g.poses.some(p => p.frametime)))) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
     browser = await launch(job.gpu);
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, winStart: Math.round(performance.timeOrigin), version: browser.version() });
     if (job.gpu && !job.probe) { stalls = { browser, ms: job.stallMs }; await gpuSettled(browser); }
