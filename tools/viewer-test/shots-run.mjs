@@ -6,10 +6,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { launch, still, viewTools } from './lib.mjs';
+import { LOST, launch, still, viewTools } from './lib.mjs';
 
 const ipc = Boolean(process.send);
-const send = msg => new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
+let ending = false; // a page lost its WebGL context (lostContext): what the rest of the run still says is about a browser that is gone
+const send = (msg, last = false) => ending && !last ? new Promise(() => {}) : new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
 const log = text => send({ log: text });
 // what this process is doing now; shots.mjs ends the run when it stays the same for --stall minutes
 const step = (text, more = {}) => send({ step: text, ...more });
@@ -458,12 +459,11 @@ async function gpuSettled(browser) {
   await log('no WebGL context lasted 2 s in 5 tries: the pages may lose theirs');
 }
 
-let ending = false;
-/** On the GPU a page that loses its WebGL context ends the run: it may never get it back, and what it timed or drew is not to be trusted. */
+/** On the GPU a page that loses its WebGL context ends this browser: it may never get it back, and what it timed is not to be trusted. shots.mjs starts another one. */
 async function lostContext(browser, { browser: name = 'Chrome' }, where) {
   if (ending) return; ending = true;
-  await send({ problems: [`LOST CONTEXT: ${where}: the graphics process of ${name} ${browser.version()} ended, so this run stops and its frame times do not count. Start it again; when it comes back, use another browser (GPU_BROWSER)`], fatal: true });
-  await browser.close().catch(() => {}); process.exit(1);
+  await send({ log: `LOST CONTEXT: ${where}: the graphics process of ${name} ${browser.version()} ended; what this browser timed does not count` }, true);
+  await browser.close().catch(() => {}); process.exit(LOST);
 }
 
 async function main(job) {

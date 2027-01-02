@@ -12,7 +12,7 @@ import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync,
 import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { ROOT, checkChrome, serve } from './lib.mjs';
+import { LOST, ROOT, again, checkChrome, serve } from './lib.mjs';
 import { LOCK, QUIET, SLOTS, hold, pressure, takeSlot } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
@@ -334,7 +334,7 @@ async function gpuRunner() {
   return runner;
 }
 /** frametime.json: every frame time so far, rewritten as each pose's arrives. */
-function writeFrametimes() { writeFileSync(join(out, 'frametime.json'), `${JSON.stringify({ browser: browserVersion, gpu, size, slow, line, results: times }, null, 1)}\n`); }
+function writeFrametimes() { writeFileSync(join(out, 'frametime.json'), `${JSON.stringify({ browser: browserVersion, gpu, size, slow, line, browsers, results: times }, null, 1)}\n`); }
 // renderers that mean the GPU was not used
 const SOFTWARE = /SwiftShader|Basic Render|llvmpipe|software/i;
 
@@ -342,6 +342,8 @@ let failed = false;
 const written = new Set(); // pictures in the output folder, from this run or a resumed one
 const renderers = []; // { renderer, page } for every page loaded
 let browserVersion = null;
+let browsers = 1; // how many this run started, one after another
+const STARTS = 3; // browsers one after another when a page loses its WebGL context
 try {
   // the sites first, without a browser slot: a cold build takes minutes, and another run can shoot in them
   const servers = [];
@@ -361,49 +363,63 @@ try {
   runner ??= asUser();
   loadProgress();
 
-  browserStep('starting the browser');
-  const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
-  groups.add(child.pid);
-  const onMessage = msg => {
-    // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
-    if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
-    if (msg.version) {
-      browserVersion = msg.version;
-      if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
-      else { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+  /** One browser from its start to its end, for the poses not done yet: the exit code. */
+  const start = async () => {
+    browserStep('starting the browser');
+    const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
+    groups.add(child.pid);
+    const onMessage = msg => {
+      // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
+      if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
+      if (msg.version) {
+        browserVersion = msg.version;
+        if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
+        else { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+      }
+      if (msg.frametime) {
+        // a pose stopped after its timing and before its picture is timed again on --resume: keep the newer result
+        const i = times.findIndex(t => t.pose === msg.frametime.pose && t.build === msg.frametime.build);
+        if (i >= 0) times.splice(i, 1);
+        times.push(msg.frametime); writeFrametimes();
+      }
+      if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
+      if (msg.renderer) {
+        renderers.push(msg);
+        if (gpu) console.log(`${msg.page}: ${msg.renderer}`);
+        // kept in progress.json at once, so neither a stop nor --resume loses it
+        if (gpu && SOFTWARE.test(msg.renderer)) { failed = true; progress.problems.push(`--gpu, but ${msg.page} rendered in software: ${msg.renderer} (--software allows it)`); saveProgress(); }
+      }
+      if (msg.log) console.log(msg.log);
+      if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
+      if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) { failed = true; progress.problems.push(...msg.problems); saveProgress(); } }
+    };
+    // the pictures of finished poses, for the compare sheets this run still has to draw
+    const have = {};
+    if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
+    const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
+    if (runner.pipe) {
+      // one JSON message a line; anything else on node.exe's stdout is passed through
+      createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
+      child.stdin.write(`${JSON.stringify(job)}\n`);
+    } else {
+      child.on('message', onMessage);
+      child.send(job);
     }
-    if (msg.frametime) {
-      // a pose stopped after its timing and before its picture is timed again on --resume: keep the newer result
-      const i = times.findIndex(t => t.pose === msg.frametime.pose && t.build === msg.frametime.build);
-      if (i >= 0) times.splice(i, 1);
-      times.push(msg.frametime); writeFrametimes();
-    }
-    if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
-    if (msg.renderer) {
-      renderers.push(msg);
-      if (gpu) console.log(`${msg.page}: ${msg.renderer}`);
-      // kept in progress.json at once, so neither a stop nor --resume loses it
-      if (gpu && SOFTWARE.test(msg.renderer)) { failed = true; progress.problems.push(`--gpu, but ${msg.page} rendered in software: ${msg.renderer} (--software allows it)`); saveProgress(); }
-    }
-    if (msg.log) console.log(msg.log);
-    if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
-    if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) { failed = true; progress.problems.push(...msg.problems); saveProgress(); } }
+    // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
+    return new Promise(done => child.on('close', c => done(c ?? 1)));
   };
-  // the pictures of finished poses, for the compare sheets this run still has to draw
-  const have = {};
-  if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
-  const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
-  if (runner.pipe) {
-    // one JSON message a line; anything else on node.exe's stdout is passed through
-    createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
-    child.stdin.write(`${JSON.stringify(job)}\n`);
-  } else {
-    child.on('message', onMessage);
-    child.send(job);
+  let code, n = 1;
+  for (; ; n++) {
+    const kept = [...times]; browsers = n;
+    code = await start();
+    if (code !== LOST) break;
+    // what that browser timed does not count: both builds of such a pose are timed again, in one browser
+    if (times.length) { times.splice(0, times.length, ...again(times, kept, progress.done)); writeFrametimes(); saveProgress(); }
+    if (n === STARTS) { console.error(`LOST CONTEXT in ${STARTS} browsers one after another: another browser may keep it (GPU_BROWSER)`); break; }
+    console.log(`starting browser ${n + 1} of ${STARTS}`);
   }
-  // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
-  const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
   setStep('finishing');
+  if (gpu) console.log(`browsers this run started: ${n}, of them lost a WebGL context: ${code === LOST ? n : n - 1}`);
   if (code !== 0) failed = true;
   // a run that ends without a pose's picture failed, whatever the exit codes say
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture

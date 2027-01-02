@@ -48,3 +48,10 @@ test('remote.sh: no machine named, no run', async t => {
   assert.equal(await end(run), 2);
   assert.ok(!existsSync(join(m.dir, 'ssh')));
 });
+
+test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {
+  const { again } = await import('../tools/viewer-test/lib.mjs'), t = (pose, build) => ({ pose, build }), kept = [t('hill', 'before'), t('hill', 'after'), t('road', 'before')], all = [...kept, t('road', 'after'), t('lake', 'before')];
+  const done = { 'before/hill': 1, 'after/hill': 1, 'compare/hill': 1, 'before/road': 1, 'after/road': 1, 'compare/road': 1, 'before/lake': 1, 'before/plain': 1 };
+  assert.deepEqual(again(all, kept, done), kept.slice(0, 2)); assert.deepEqual(Object.keys(done), ['before/hill', 'after/hill', 'compare/hill', 'before/plain'], 'a pose without a time keeps its picture');
+  assert.deepEqual(again(kept, kept, done), kept);
+});

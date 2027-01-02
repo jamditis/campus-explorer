@@ -38,6 +38,14 @@ export async function playwright(path = null) {
   try { return require('playwright'); } catch { return require('playwright-core'); }
 }
 
+/** The exit code of shots-run.mjs when a page on the GPU lost its WebGL context. */
+export const LOST = 76;
+/** The frame times that still count after such an end: those in `kept`, from before that browser, but for the poses it timed. These leave `done` too, so that the next browser times both builds of them. */
+export function again(times, kept, done) {
+  const lost = new Set(times.filter(t => !kept.includes(t)).map(t => t.pose));
+  for (const key of Object.keys(done)) if (lost.has(key.slice(key.indexOf('/') + 1))) delete done[key];
+  return kept.filter(t => !lost.has(t.pose));
+}
 // Older Chromium builds carry known security holes; the fleet keeps nothing older than this one.
 const MIN_CHROME = [156, 0, 8078, 73];
 const SYSTEM_CHROME = '/opt/google/chrome/chrome';
