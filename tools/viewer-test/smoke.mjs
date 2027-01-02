@@ -5,7 +5,8 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { comes, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
+import { phoneBoxes } from './boxes.mjs';
+import { comes, drawNothing, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
@@ -74,15 +75,6 @@ const filmStarts = async pg => {
   const fails = why => async () => assert.fail(`?film= did not start the film: ${why}: ${await pg.evaluate(() => JSON.stringify(window.__film.state()))}`);
   while (await comes(pg, QUIET_S, fails(`nothing more came in for ${QUIET_S} s and the view is not open`), () => window.__film.step()) !== 'open');
   if (await comes(pg, QUIET_S, fails(`no 5 pictures in ${QUIET_S} s with the view open`), () => window.__film.started()) === 'late') await fails('5 pictures drawn with the view open')();
-};
-/**
- * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
- * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw).
- */
-const drawNothing = () => {
-  const P = WebGL2RenderingContext.prototype, get = P.getExtension, still = o => { for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) o[n] = () => {}; return o; };
-  still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
-  window.__campus?.app.renderer.getContext().getExtension('WEBGL_multi_draw'); // the one that the page holds already
 };
 /** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
 const beginPart = async n => {
@@ -451,6 +443,37 @@ try {
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
+  await step('a walker keeps the keys after a click on any button, the view has no ring, and Tab still reaches and presses each control', async () => {
+    for (const [place, at] of [['montclair', 'm=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'], ['bloomfield', 'p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0']]) {
+      const own = await open(`${base}?lite=1&quality=low&tiles=2#v=1&${at}&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 2 });
+      try {
+        const p = own.page; await p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? 'montclair') === w && document.getElementById('load').hidden && !document.getElementById('do-trains').disabled; }, place);
+        await p.evaluate(() => window.__campus.app.setMode('walk')); await comes(p, 60, `${place}: no walker on a loaded square`, () => { const { player: { placed, busy, position: { x, z } }, world } = window.__campus.app; return placed && !busy && world.isLoaded(x, z); });
+        // the phone is where the walker stands: this light page has no ground elsewhere
+        const spot = await p.evaluate(async () => { const { x, z } = window.__campus.app.player.position, g = (await import('./viewer/geo.js')).localToLatLon(x, z); return { latitude: g.lat, longitude: g.lon, accuracy: 8 }; });
+        await p.context().grantPermissions(['geolocation']); await p.context().setGeolocation(spot);
+        await p.evaluate(() => { window.__jumps = 0; window.__campus.app.on('jump', () => { window.__jumps++; }); });
+        const now = () => p.evaluate(() => { const a = document.activeElement, { app } = window.__campus, line = getComputedStyle(a); return { focus: a.id, ring: line.outlineStyle === 'none' ? '0px' : line.outlineWidth, names: document.getElementById('do-names').ariaPressed, menu: !document.getElementById('menu').hidden, follow: app.follow.active }; });
+        /** Walks a step with W and jumps with Space; gives what the page holds then. */
+        const walks = async what => {
+          await p.keyboard.press('KeyW', { delay: 300 }); await comes(p, 10, `${place}: the walker does not stand`, () => { const { grounded, busy } = window.__campus.app.player; return grounded && !busy; }); // busy: a square came in under them, and they are put on its ground
+          const before = await p.evaluate(() => window.__jumps);
+          await p.keyboard.press('Space', { delay: 60 }); await comes(p, 10, `${place}: no jump after ${what}`, n => window.__jumps > n, before);
+          const s = await now(); assert.deepEqual([s.focus, s.ring], ['canvas', '0px'], `${place}: after ${what}`); return s;
+        };
+        await p.mouse.click(500, 200); await walks('a click on the view'); await p.evaluate(() => document.exitPointerLock()); await p.waitForFunction(() => !document.pointerLockElement);
+        await p.click('#menu-call'); await p.click('#do-names'); const was = await now(); let s = await walks('a click on Names'); assert.equal(s.names, was.names, `${place}: Space pressed Names`);
+        await p.click('#do-locate'); await comes(p, 30, `${place}: My location did not start`, () => window.__campus.app.follow.active); await p.click('#menu-call'); await p.click('#do-locate');
+        s = await walks('My location on and off'); assert.equal(s.follow, false, `${place}: Space started My location`);
+        // Tab: the control has a ring and takes Space; a key that walks gives the keys back to the walker
+        const tab = async id => { for (let i = 0; i < 80; i++) { await p.keyboard.press('Tab'); const n = await now(); if (n.focus === 'canvas') assert.equal(n.ring, '0px', `${place}: a ring round the view after Tab`); if (n.focus === id) return n; } assert.fail(`${place}: Tab does not reach ${id}`); };
+        assert.equal((await tab('menu-call')).ring, '2px'); await p.keyboard.press('Space'); assert.equal((await now()).menu, true, `${place}: Space did not press the menu's button`);
+        const names = (await tab('do-names')).names; await p.keyboard.press('Space'); s = await now(); assert.deepEqual([s.focus, s.names === names], ['do-names', false], `${place}: Space did not press Names`);
+        s = await walks('Tab to Names'); assert.notEqual(s.names, names, `${place}: Space pressed Names on foot`);
+        assert.deepEqual(own.problems, [], `${place}: the page reported problems`);
+      } finally { await own.browser.close(); }
+    }
+  });
   await step('nothing is drawn while the view is still', async () => {
     // the sway is off (lighten), so only stray draws are left. In software the GPU process can still work through frames
     // already sent, and the frame loop does not tick until it is done. A window counts only once the loop runs freely
@@ -465,6 +488,29 @@ try {
     assert.ok(w.ticks >= 20, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
     w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
     assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
+  });
+  await step('My location on, then W: the walker moves, stays where it went, and the button shows that it is off', async () => {
+    for (const [place, at] of [['montclair', 'm=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'], ['bloomfield', 'p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0']]) {
+      const own = await open(`${base}?lite=1&quality=low&tiles=2#v=1&${at}&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 2 });
+      try {
+        const p = own.page; await p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? 'montclair') === w && document.getElementById('load').hidden && !document.getElementById('do-trains').disabled; }, place);
+        await p.evaluate(() => window.__campus.app.setMode('walk')); await comes(p, 60, `${place}: no walker`, () => window.__campus.app.player.placed && !window.__campus.app.player.busy);
+        // the phone is where the walker stands: this light page has no ground elsewhere
+        const phone = await p.evaluate(async () => { const { x, z } = window.__campus.app.player.position, g = (await import('./viewer/geo.js')).localToLatLon(x, z); return { latitude: g.lat, longitude: g.lon, accuracy: 8 }; });
+        const context = p.context(); await context.grantPermissions(['geolocation']); await context.setGeolocation(phone);
+        const now = () => p.evaluate(() => { const { app } = window.__campus, { x, z } = app.player.position; return { x, z, on: app.follow.active, pressed: document.getElementById('do-locate').ariaPressed }; });
+        const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), follows = () => comes(p, 30, `${place}: My location does not lead the walker`, () => window.__campus.app.player.guide && !window.__campus.app.player.busy);
+        await p.click('#menu-call'); await p.click('#do-locate'); await follows(); const from = await now(); assert.deepEqual([from.on, from.pressed], [true, 'true'], place);
+        await p.mouse.move(700, 250); await p.mouse.down(); await p.mouse.move(760, 250, { steps: 4 }); await p.mouse.up(); assert.ok((await now()).on, `${place}: a look around ended My location`);
+        await p.evaluate(() => document.exitPointerLock()); await p.waitForFunction(() => !document.pointerLockElement);
+        await p.keyboard.down('KeyW'); await comes(p, 20, `${place}: W does not move the walker`, f => Math.hypot(window.__campus.app.player.position.x - f.x, window.__campus.app.player.position.z - f.z) > 1, from); await p.keyboard.up('KeyW');
+        await comes(p, 10, `${place}: the walker does not stop`, () => !window.__campus.app.player.moving); const went = await now(); assert.deepEqual([went.on, went.pressed], [false, 'false'], `${place}: My location after W`);
+        await context.setGeolocation({ ...phone, accuracy: 9 }); await p.evaluate(() => window.__within(2, () => false, null)); // a new fix, and two seconds of the page to bring the walker back
+        const then = await now(); assert.ok(far(then, went) < 0.05 && far(then, from) > 0.9, `${place}: the walker went from ${JSON.stringify(from)} to ${JSON.stringify(went)} and then to ${JSON.stringify(then)}`);
+        await p.click('#menu-call'); await p.click('#do-locate'); await follows(); await comes(p, 20, `${place}: one press does not follow again`, f => Math.hypot(window.__campus.app.player.position.x - f.x, window.__campus.app.player.position.z - f.z) < 0.6, from);
+        assert.deepEqual(own.problems, [], `${place}: the page reported problems`);
+      } finally { await own.browser.close(); }
+    }
   });
   await step('a train stops at the campus by the timetable, and Watch flies there', async () => {
     await comes(page, 60, 'the trains did not load', () => !!window.__campus.app.trains);
@@ -505,8 +551,8 @@ try {
     await app(() => window.__campus.tools.tour.stop());
     // input during a landing: a lite page (the tiles near the view in memory) flies to the place farthest from its view with every
     // tile download held 5 s, so once the camera is there the landing waits for its tiles
-    // The harness uses SwiftShader: a desktop visit without an override should start lite.
-    const lite = await open(base, { width: 800, height: 500 });
+    // In software a desktop visit without an override should start lite.
+    const lite = await open(base, { width: 800, height: 500, gpu: null });
     try {
       const lp = lite.page;
       await viewReady(lp);
@@ -634,11 +680,18 @@ try {
       assert.fail(`phone profile: ${what}; the page: ${await Promise.race([said.catch(e => e.message), new Promise(r => setTimeout(r, 20000, 'no answer in 20 s'))])}`);
     };
     try {
+      // a visit opens on the start card over a still, and nothing of either place loads until the choice
+      await comes(p, PHONE_S, 'phone profile: the start card did not show', () => !!window.__campus?.app.manifest && document.activeElement?.id === 'welcome');
+      assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the start card');
+      assert.equal(await p.evaluate(() => { const b = document.getElementById('menu-call'), r = b.getBoundingClientRect(); return !b.inert && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) && b.getAttribute('aria-label'); }), 'Close', 'the button under the start card does not close it');
+      assert.ok(await p.evaluate(() => window.__campus.app.world.tiles.every(t => t.state === 'queued') && !window.__campus.app.state.ready), 'phone profile: the campus loads before the choice');
+      await comes(p, PHONE_S, inVain('the start card does not give the time and the weather'), () => /^3:3\d\spm · fog · 62\s°F$/.test(document.getElementById('welcome-now').textContent)); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
+      await p.tap('#welcome-find');
+      assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.load-body')).visibility === 'visible' && document.getElementById('welcome').hidden), 'phone profile: nothing shows after the choice that the campus loads');
       await viewReady(p); await lighten(p, FAR.lite);
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
-      assert.match(await p.textContent('#welcome-now'), /^3:3\d\spm · fog · 62\s°F$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
       await p.evaluate(() => document.getElementById('do-weather').click()); assert.equal(await p.textContent('#weather-note'), 'Fog, 62 °F');
@@ -647,17 +700,6 @@ try {
       await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
       await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
-      // a first visit (a page of its own) opens on the welcome card, and the button under it closes it
-      await comes(p, PHONE_S, 'phone profile: the welcome card did not show', shows, '#welcome');
-      assert.ok(await p.evaluate(() => { // once the overlay has lifted, Tab leads into the card
-        const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
-        return up || document.activeElement.id === 'welcome';
-      }), 'phone profile: the welcome card does not have the focus after loading');
-      await p.tap('#welcome-find');
-      assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
-        const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
-        return l.hidden || l.classList.contains('lift') || !document.documentElement.classList.contains('poster') && bar;
-      }), 'phone profile: nothing shows after the welcome tap that the campus still loads');
       await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.evaluate(() => document.activeElement.blur());
@@ -679,6 +721,9 @@ try {
         await p.evaluate(() => document.getElementById('do-map').click());
         await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('do-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
       }
+      // nothing that stands on the view lies on another thing, here and in Bloomfield
+      const clear = async place => { const { faults, seen } = await phoneBoxes(p); assert.deepEqual(faults, [], `${place}: what stands on the view of a phone`); assert.equal(seen.length, 10, `${place}: only ${seen} came out`); };
+      await clear('Montclair');
       // the position readout waits in the info panel, which the menu opens
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#menu-call'); await p.tap('#do-info');
@@ -733,6 +778,7 @@ try {
       await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', arrived, 'bloomfield');
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
+      await clear('Bloomfield');
       // the menu has the trains and the stations of the place
       const menu = () => p.evaluate(() => { const r = document.getElementById('menu-trains'); return [document.getElementById('do-trains').disabled, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
       assert.deepEqual(await menu(), [false, true, 'Bloomfield', 'Glen Ridge']);

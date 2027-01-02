@@ -1,62 +1,27 @@
 name: checks
 
-# Required checks on main: lint, viewer, viewer-smoke, repo-guard.
-# The workflow starts for every PR so all required checks can report.
+# The quick required checks of a pull request: lint, viewer, repo-guard. next.yml has the one that builds the site, viewer-smoke.
+# main gets no second run: what merges passed on its join with main, and pages.yml publishes it.
 on:
   pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
-  # a merge waits for the publish in progress: cancelling it kept the site behind for over an hour on Dec. 19, 2026
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   affected:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      checks: read
-      pull-requests: read
     outputs:
-      passed: ${{ steps.passed.outputs.passed }}
       docs-only: ${{ steps.scope.outputs.docs-only }}
       skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
+      skip-python: ${{ steps.scope.outputs.skip-python }}
     steps:
-      - name: Did these same files pass in their pull request
-        # a merge ran the browser parts a second time on the files that had just passed, and the site waited 25 minutes for it.
-        # The tree hash names every file: only an equal tree with green checks counts, and a failed read means a full run
-        id: passed
-        if: github.event_name == 'push'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          repo="repos/$GITHUB_REPOSITORY"
-          read -r pull head < <(gh api "$repo/commits/$GITHUB_SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$GITHUB_SHA\")][0] // empty | \"\(.number) \(.head.sha)\"")
-          test -n "$head"
-          # a pull request that changed its base keeps the checks of the old base: they tested other files
-          moved=$(gh api --paginate "$repo/issues/$pull/events" --jq '.[] | select(.event | test("base")) | .event')
-          test -z "$moved"
-          here=$(gh api "$repo/git/commits/$GITHUB_SHA" --jq .tree.sha)
-          there=$(gh api "$repo/git/commits/$head" --jq .tree.sha)
-          echo "merged $here, pull request $there"
-          test "$here" = "$there"
-          for check in lint viewer viewer-smoke repo-guard; do
-            state=$(gh api "$repo/commits/$head/check-runs?check_name=$check&filter=latest" --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion // empty')
-            echo "$check: $state"
-            test "$state" = success
-          done
-          echo 'passed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         id: checkout
-        if: github.event_name == 'pull_request'
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -92,17 +57,27 @@ jobs:
               - 'blender/montclair-state/scripts/**/*.{py,sh,json,md}'
               - 'models/**/*.glb'
               - 'models/**/labels/*.json'
+            # what the files of tests/py read: the Python tools, the plans and data they build from, the data and tiles they wrote, four scripts of the viewer
+            python:
+              - '**/*.py'
+              - '{blender/scripted,tools}/**/*.json'
+              - 'viewer/*.json'
+              - 'viewer/{cards-math,lamp-math,schedule,surfaces}.js'
+              - 'models/{bloomfield,main}/*.glb'
+              - '.github/{actions/python-tests/action,workflows/ci}.yml'
       - name: Confirm each skip against the complete diff
         id: scope
         if: steps.changes.outcome == 'success'
         env:
           CHANGED_COUNT: ${{ steps.paths.outputs.count }}
           DOCS: ${{ steps.changes.outputs.docs_count }}
+          PYTHON: ${{ steps.changes.outputs.python_count }}
           VIEWER_CODE_UNAFFECTED: ${{ steps.changes.outputs.viewer_code_unaffected_count }}
         shell: bash
         run: |
           {
             if [[ "$CHANGED_COUNT" -eq "$DOCS" ]]; then printf 'docs-only=true\n'; fi
+            if [[ "$PYTHON" = 0 ]]; then printf 'skip-python=true\n'; fi
             if [[ "$CHANGED_COUNT" -eq "$VIEWER_CODE_UNAFFECTED" ]]; then printf 'skip-viewer-code=true\n'; fi
           } >> "$GITHUB_OUTPUT"
 
@@ -110,7 +85,7 @@ jobs:
     # one job had all files: it came to 13 minutes, then past its limit of 15 (#773). A limit here is only for a hang
     name: python-tests part ${{ matrix.part }}
     needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
+    if: ${{ !cancelled() && needs.affected.outputs.skip-python != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -119,37 +94,24 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
-      - name: Unit tests (plan geometry, terrain, tree finding and plan files of the scripted builds)
-        # numpy and Pillow: without them the terrain and tree tests are skipped; shapely, scipy, pyproj and matplotlib: the same for the towns. One process per file on all cores: one after the other they take far longer
-        run: |
-          python3 -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 scipy==1.16.3 pyproj==3.7.2 pillow==11.3.0 shapely==2.1.2 matplotlib==3.10.7
-          python3 tools/ci/py_tests.py --part ${{ matrix.part }}/4
+      - uses: ./.github/actions/python-tests
+        with:
+          part: ${{ matrix.part }}/4
 
   lint:
     name: lint
     needs: [affected, python-tests]
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every part of the Python tests passed
-        run: test "$RESULT" = success
+      - name: Every part of the Python tests passed, or this change touches nothing that they read
+        run: test "$RESULT" = success || test "$RESULT,$SKIP" = skipped,true
         env:
           RESULT: ${{ needs.python-tests.result }}
+          SKIP: ${{ needs.affected.outputs.skip-python }}
       - uses: actions/checkout@v7
-      - name: Install pinned Ruff
-        run: python3 -m pip install --disable-pip-version-check ruff==0.11.13
-      - name: Ruff (tools, blender helpers, CI scripts)
-        run: python3 -m ruff check --output-format github .
-      - name: Syntax-check the Blender session archive
-        # Historical one-off bpy scripts: only real syntax and comparison errors fail.
-        run: >
-          python3 -m ruff check --isolated --target-version py311
-          --select E9,F63,F7 --output-format github
-          blender/montclair-state/scripts
-      - name: Shell syntax
-        run: |
-          find . -name '*.sh' -not -path './vendor/*' -print0 | xargs -0 -r -n1 bash -n
+      - uses: ./.github/actions/lint
 
   viewer:
     name: viewer
@@ -159,145 +121,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        if: needs.affected.outputs.docs-only != 'true'
+      - uses: ./.github/actions/viewer-tests
         with:
-          node-version: 22
-      - name: JavaScript syntax (viewer and export helpers)
-        if: needs.affected.outputs.skip-viewer-code != 'true'
-        run: |
-          set -e
-          for f in $(git ls-files '*.js' '*.mjs' | grep -v '^vendor/'); do
-            echo "node --check $f"
-            cp "$f" "$RUNNER_TEMP/check.mjs"
-            node --check "$RUNNER_TEMP/check.mjs"
-          done
-      - name: Unit tests (pure viewer modules)
-        if: needs.affected.outputs.docs-only != 'true'
-        run: node --test
-      - name: HTML validation
-        if: needs.affected.outputs.skip-viewer-code != 'true'
-        run: |
-          files=$(git ls-files '*.html' | grep -v '^vendor/' || true)
-          if [ -n "$files" ]; then npx --yes html-validate@9 $files; else echo "no HTML yet"; fi
-      - name: Local references in HTML, import map and model manifest resolve
-        run: python3 tools/ci/check_viewer_refs.py
-      - name: Markdown and HTML links (offline, local targets only)
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: >-
-            --offline --no-progress
-            --exclude-path vendor
-            './**/*.md' './**/*.html'
-          fail: true
-
-  viewer-smoke-site:
-    # one job builds the site that the browser parts test and, on main, the `pages` job publishes: a build is 3 to 25 minutes, by the runner and the cache
-    name: viewer-smoke site
-    needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: tools/web-export/package-lock.json
-      - name: Node tools of the export
-        run: npm ci --prefix tools/web-export
-      - name: No tree grows through a building
-        run: node tools/web-export/tree_walls.mjs
-      - name: Check Bloomfield for trees in houses, props in each other and blank street signs
-        run: node tools/web-export/town_clash.mjs --limit 10
-      - name: Check Bloomfield for faces that lie in one plane and flicker
-        run: node tools/web-export/oneplane.mjs --limit 60
-      - name: The cut under the scripted areas, the detail levels, new paint, the ground's light and the sheets for phones, on small tiles
-        # needs the export's node tools, which the unit test job does not install
-        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/etc2.test.mjs
-      - name: Ground steps and detail levels from the site builds
-        uses: actions/cache/restore@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.sha }}
-          restore-keys: site-
-      - name: Build the site
-        run: tools/web-export/site.sh _site
-      - name: Sizes
-        run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep the ground steps and detail levels for later builds
-        # before the checks: what is kept is named by a hash of all that it is made of, so it is right even when a check fails.
-        # GitHub gives the cache of a pull request to that pull request alone, so no run on main can take it
-        uses: actions/cache/save@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.sha }}
-      - name: A phone loads every tile it stands on, and none from far away
-        run: node tools/ci/phone_tiles.mjs
-      - name: Curbs, walks, covers and roads agree in height
-        # 10 seconds; a new plan or another order of the ground steps can bring back curbs that stand over the walk like walls
-        run: node tools/web-export/curb_check.mjs _site/models/main --limits
-      - name: Pack the site for the browser parts
-        run: tar -cf site.tar _site
-      - uses: actions/upload-artifact@v7
-        with:
-          name: smoke-site
-          path: site.tar
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
-
-  viewer-smoke-part:
-    # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
-    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Eight parts at the
-    # same time, each with its own page: software rendering makes the steps slow one after the other
-    name: viewer-smoke part ${{ matrix.part }}
-    needs: viewer-smoke-site
-    if: ${{ !cancelled() && needs.viewer-smoke-site.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v8
-        with:
-          name: smoke-site
-      - name: Unpack the site
-        run: tar -xf site.tar && rm site.tar
-      - name: Playwright library (the runner's own Chrome, no browser download)
-        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Smoke test
-        env:
-          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-        run: |
-          /opt/google/chrome/chrome --version
-          node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}
-
-  viewer-smoke:
-    # This required check reports even when a docs-only PR, or a merge of files that already passed, has no smoke parts.
-    name: viewer-smoke
-    if: always()
-    needs: [affected, viewer-smoke-part]
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Every part passed
-        run: |
-          if [[ "$RESULT" == skipped && ( "$DOCS_ONLY" == true || "$PASSED" == true ) ]]; then
-            exit 0
-          fi
-          test "$RESULT" = success
-        env:
-          RESULT: ${{ needs.viewer-smoke-part.result }}
-          DOCS_ONLY: ${{ needs.affected.outputs.docs-only }}
-          PASSED: ${{ needs.affected.outputs.passed }}
+          docs-only: ${{ needs.affected.outputs.docs-only }}
+          skip-viewer-code: ${{ needs.affected.outputs.skip-viewer-code }}
 
   repo-guard:
     name: repo-guard
@@ -307,17 +134,3 @@ jobs:
       - uses: actions/checkout@v7
       - name: Block .blend files, reference photos, imagery, rasters, oversize files
         run: python3 tools/ci/repo_guard.py
-
-  pages:
-    # lint is skipped, not failed, when these files passed in their pull request
-    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (needs.lint.result == 'success' || needs.affected.outputs.passed == 'true') }}
-    needs: [affected, lint, viewer, viewer-smoke-site, viewer-smoke, repo-guard]
-    uses: ./.github/workflows/pages.yml
-    with:
-      deploy: true
-      # the site that the browser parts tested; without one (these files passed in their pull request) pages.yml builds it
-      tested: ${{ needs.viewer-smoke-site.result == 'success' && 'smoke-site' || '' }}
-    secrets:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    permissions:
-      contents: read

@@ -10,7 +10,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain, ASPHALT, SHEET } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
-import { crownLook } from './trees.js';
+import { crownLook, FAR as TREES_END } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
 import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
@@ -37,6 +37,7 @@ import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
+import { sharpness } from './viewer/far-lists.js';
 import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
@@ -47,9 +48,10 @@ import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
 import { SURFACES, surfaceOf, weatherOf } from './viewer/surfaces.js';
 import { layWindows } from './viewer/house-windows.js';
-import { drawnAs } from './viewer/land-math.js';
+import { bigEnough, drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
+import { bring } from './viewer/fetching.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -882,7 +884,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = t => { renderer.initTexture(t); onChange(true); };
-  const fill = (t, url, rgba) => { loadInto(t, url, { pictures, rgba }).then(arrive, e => console.warn('texture did not load', e)); };
+  const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba })).then(arrive); };
   const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
@@ -920,6 +922,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     paintUniforms.pMap.value = maps; paintUniforms.pBox.value = boxes; paintUniforms.pN.value = paint.length;
   }
+  setPaint([]); // none until the campus comes: a town's asphalt has the samplers too
   const macroUniform = { value: 1 };
 
   // --- far view: tree canopy where the USFS canopy cover map (viewer/canopy.webp) puts it, on the far ground and
@@ -937,6 +940,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     farOn: { value: 0 }, // the same for the land cover map
     farMap: { value: EMPTY },
     farBox: { value: box4(FARCOVER.box) },
+    treeOn: { value: 0 }, // the same for the chart of the trees that are drawn (setChart)
+    treeMap: { value: EMPTY },
+    treeBox: { value: new THREE.Vector4(0, 0, 1, 1) },
     landOn: { value: 0 }, // the same for the skirt's land cover map (setLand)
     landMap: { value: EMPTY },
     landBox: { value: new THREE.Vector4(-2000, -2000, 4000, 4000) },
@@ -953,6 +959,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
     CANOPY_U.streetOn.value = 0; CANOPY_U.streetMap.value = EMPTY; clearTimeout(retry.streetMap);
     if (LAND.used) loadLand();
+  }
+  /** Where trees stand and are drawn (viewer/tree-chart-math.js treeChart), or null: litter lies under them, and no crowns are painted on the ground there. */
+  function setChart(chart) {
+    CANOPY_U.treeMap.value.dispose(); CANOPY_U.treeOn.value = chart ? 1 : 0; CANOPY_U.treeMap.value = EMPTY;
+    if (chart) {
+      const t = CANOPY_U.treeMap.value = new THREE.DataTexture(chart.data, chart.size, chart.size, THREE.RGFormat);
+      t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; CANOPY_U.treeBox.value.fromArray(chart.box); arrive(t);
+    }
+    onChange();
   }
   function loadLand() {
     LAND.used = true;
@@ -1005,7 +1020,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
-          uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
+          uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;${land ? ' uniform sampler2D treeMap; uniform vec4 treeBox; uniform float treeOn;' : ''}
           uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun; uniform vec3 wxLawn;
           uniform sampler2D streetMap; uniform float streetOn;${houses ? '' : ' uniform float cityK;'}
           ${cellDiceGLSL('caHash')}
@@ -1026,6 +1041,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${far ? 'float caLean = 0.0; // how far its normal leans toward the eye' : ''}
           float caDist = length(vCaPos - cameraPosition);
           float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
+          ${land ? `vec2 caPx = fwidth(vCaPos.xz), caTrees = treeOn * texture2D(treeMap, (vCaPos.xz - treeBox.xy) / treeBox.zw).rg; // nothing at its rim
+          caNear *= 1.0 - caTrees.g * (1.0 - smoothstep(${(0.8 * TREES_END).toFixed(1)}, ${TREES_END.toFixed(1)}, caDist)); // where the trees are drawn, none is painted; past their end they are painted again` : ''}
           ${land ? `
           {
             // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), brought to the lawns of the
@@ -1087,10 +1104,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
-            // the map is read only where its crowns or its litter show
-            float cover = caIn && (caNear > 0.0${houses ? '' : ` || wxWoods[${2 * SORTS.length}].a > 0.0`}) ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
-            ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
-            if (wxWoods[${2 * SORTS.length}].a > 0.0 && cover > 0.35) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
+            // the map is read only where its crowns show
+            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
+            // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
+            float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `
+            if (bare > 0.0 && lie > 0.0) {
+              float px = max(caPx.x, caPx.y);
+              leaf = mix(caNoise(mat2(0.8, 0.6, -0.6, 0.8) * vCaPos.xz / 0.43), 0.5, smoothstep(0.15, 0.5, px));
+              float drift = 0.55 * (caNoise(mat2(0.6, -0.8, 0.8, 0.6) * vCaPos.xz / 2.3) - 0.5) * (1.0 - smoothstep(0.8, 2.5, px)) + 0.45 * (caNoise(vCaPos.xz / 9.1 + 5.0) - 0.5) + 0.5 * (leaf - 0.5);
+              // the grass picture's own light and dark is the grain of the leaves, and its blades stand through
+              float grain = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * ${(1 / (0.2126 * LAWN_TONE[0] + 0.7152 * LAWN_TONE[1] + 0.0722 * LAWN_TONE[2])).toFixed(2)}, 0.3, 1.8);
+              lie = smoothstep(0.3, 0.85, lie + drift - 0.25 * (grain - 1.0)); leaf = mix(leaf, 2.0 * grain - 1.25, 0.6);
+            }` : ''}
+            lie = max(lie * step(0.001, bare), smoothstep(0.35, 0.8, cover) * caNear);
+            if (bare > 0.0 && lie > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * leaf), 0.85 * lie * bare * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
               ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
@@ -1366,7 +1394,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
       const { culled, casts } = drawnAs(bs.radius, o.userData); // a piece of the land goes by the whole it is cut from
-      if (culled) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, on: false });
+      const { gone = Infinity } = o.geometry.userData; // metres a pixel is wide where nobody misses it (far-lists.js)
+      if (culled || gone < Infinity) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, gone, root, vol: -1, on: false });
       else { o.visible = true; wide.push({ o, c: bs.center, r: bs.radius, root, on: false }); }
       if (!casts) o.castShadow = false; // far-field ground: receives only
     });
@@ -1376,11 +1405,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const now = performance.now(); if (!force && now - lastCull < 200) return; lastCull = now;
     const p = camera.position;
     // near or inside a building with a real interior, everything inside it stays drawn (see setInteriors)
-    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov); // a long lens shows small things large
+    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov), sharp = sharpness(camera.fov, innerHeight * fullRatio()); // a long lens shows small things large; a slow moment's softer picture drops nothing more
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || it.r * zoom > d * cullK;
+      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || bigEnough(it, d, { zoom, share: cullK, sharp });
       if (v === it.o.visible) continue; it.o.visible = v;
       if (inside) throwsNow(it); else if (it.r > 1.5) throwsLater(it.c, it.r); // a building's rooms show all at once; else what shows from here on is small yet, and tiny things do not move the shadow map
     }
@@ -1415,11 +1444,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   // --- adaptive resolution: a share of the full one while the view moves on a slow GPU (viewer/pace.js says which and when) ---
   let applied = 1;
+  // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
+  function fullRatio() { return Math.min(devicePixelRatio, COARSE && qName === 'low' ? 1.5 : q.pixelRatio); }
   function applyScale(s) {
     applied = s;
-    // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
-    const cap = COARSE && qName === 'low' ? 1.5 : q.pixelRatio;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s);
+    renderer.setPixelRatio(fullRatio() * s);
     resize();
   }
 
@@ -2071,7 +2100,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

@@ -43,15 +43,41 @@ test('remote.sh: a run there ends when the script here is stopped', async t => {
   await comes('began'); run.kill('SIGTERM'); await ended; await comes('end');
 });
 
-test('remote.sh: no machine named, no run', async t => {
-  const m = await machine(t, 'true'), run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: '', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
-  assert.equal(await end(run), 2);
-  assert.ok(!existsSync(join(m.dir, 'ssh')));
+test('remote.sh: no machine named: pictures are drawn here where there is a card, a run that measures time goes to a4000; nothing goes to Legion while it is closed', async t => {
+  const timed = '[{"name":"a"},{"name":"b","frametime":true}]', plain = '[{"name":"a"}]';
+  for (const [poses, card, named, host] of [[plain, 'yes', '', null], [plain, '', '', 'a4000'], [timed, 'yes', '', 'a4000'], [plain, 'yes', 'legion2025', null]]) {
+    const m = await machine(t, 'mkdir -p "$3"'); writeFileSync(join(m.dir, 'poses.json'), poses);
+    const run = spawn('bash', [TOOL, join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_HOST: named, SHOTS_CARD: card, PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+    assert.equal(await end(run), 0);
+    if (host) assert.ok(m.read('ssh').includes(` ${host} wsl.exe `), m.read('ssh')); else { assert.ok(!existsSync(join(m.dir, 'ssh')), 'no connection'); assert.ok(m.read('node').endsWith(`--url ${m.url} --gpu --stall 3`), m.read('node')); }
+  }
+});
+
+test('remote.sh: a run that steps aside there keeps its finished pairs, and the poses that are left are drawn here; frame times do not move', async t => {
+  const there = `[ "$1" != - ] || exec ${process.execPath} "$@"
+if [ -e "${'$'}{0%/bin/node}/ran" ]; then mkdir -p "$3"; cat "$2" > "${'$'}{0%/bin/node}/rest"; echo here > "$3/b.compare.png"; exit 0; fi
+echo > "${'$'}{0%/bin/node}/ran"; mkdir -p "$3"; echo there > "$3/a.compare.png"; echo '{"done":{"after/a":{},"before/a":{},"compare/a":{},"after/b":{}}}' > "$3/progress.json"; exit 143`;
+  for (const [b, code] of [['{"name":"b"}', 0], ['{"name":"b","frametime":true}', 143]]) {
+    const m = await machine(t, there); writeFileSync(join(m.dir, 'poses.json'), `[{"name":"a"},${b}]`);
+    const run = spawn('bash', [TOOL, '--on', 'there', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url, m.url], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+    assert.equal(await end(run), code); assert.equal(m.read('out/a.compare.png'), 'there'); assert.equal(existsSync(join(m.dir, 'out/b.compare.png')), code === 0);
+    if (code === 0) assert.equal(m.read('rest'), '[{"name":"b"}]', 'the pose with one build only is drawn again, in both');
+  }
+});
+
+test('remote.sh: a run that does not start there draws every pose here, whatever an earlier run left in the folder', async t => {
+  const m = await machine(t, `[ "$1" != - ] || exec ${process.execPath} "$@"
+if [ -e "${'$'}{0%/bin/node}/ran" ]; then mkdir -p "$3"; cat "$2" > "${'$'}{0%/bin/node}/rest"; echo new > "$3/a.png"; exit 0; fi
+echo > "${'$'}{0%/bin/node}/ran"; exit 69`);
+  mkdirSync(join(m.dir, 'out')); writeFileSync(join(m.dir, 'out/progress.json'), '{"done":{"shot/a":{}}}'); writeFileSync(join(m.dir, 'out/a.png'), 'old');
+  const run = spawn('bash', [TOOL, '--on', 'there', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+  assert.equal(await end(run), 0); assert.equal(m.read('rest'), '[{"name":"a"}]'); assert.equal(m.read('out/a.png'), 'new');
 });
 
 test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {
-  const { again } = await import('../tools/viewer-test/lib.mjs'), t = (pose, build) => ({ pose, build }), kept = [t('hill', 'before'), t('hill', 'after'), t('road', 'before')], all = [...kept, t('road', 'after'), t('lake', 'before')];
+  const { again, shot } = await import('../tools/viewer-test/lib.mjs'), t = (pose, build) => ({ pose, build }), kept = [t('hill', 'before'), t('hill', 'after'), t('road', 'before')], all = [...kept, t('road', 'after'), t('lake', 'before')];
   const done = { 'before/hill': 1, 'after/hill': 1, 'compare/hill': 1, 'before/road': 1, 'after/road': 1, 'compare/road': 1, 'before/lake': 1, 'before/plain': 1 };
   assert.deepEqual(again(all, kept, done), kept.slice(0, 2)); assert.deepEqual(Object.keys(done), ['before/hill', 'after/hill', 'compare/hill', 'before/plain'], 'a pose without a time keeps its picture');
   assert.deepEqual(again(kept, kept, done), kept);
+  assert.ok(shot([{ label: '' }], { 'shot/hill': {} }, 'hill'), 'a run of one build'); assert.ok(!shot([{ label: 'after' }, { label: 'before' }], { 'after/hill': {} }, 'hill'));
 });

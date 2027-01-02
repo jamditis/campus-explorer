@@ -30,6 +30,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
 | `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
+| `horizon.py` | The land farther out that the campus's far land leaves open, as a net of heights (`viewer/horizon-bloomfield.json`; needs numpy, pillow, pyproj and the network) |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
@@ -56,6 +57,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
+| `montclair/` | The places outdoors with things on them on the campus in Montclair: `place.json` and `rooms/` only, without a plan |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
@@ -180,13 +182,17 @@ in the viewer:
 
 ```sh
 /tmp/town/bin/python tools/town/rooms.py tools/town/bloomfield /tmp/rooms
+/tmp/town/bin/python tools/town/rooms.py tools/town/montclair /tmp/rooms
 node tools/web-export/room_pack.mjs /tmp/rooms models/rooms viewer/smallrooms.json
 ```
+
+`tools/town/montclair/` has only a `place.json` and `rooms/`: the campus model has the ground and the buildings there, so `room(p)` gets no plan and
+brings its own heights, read from the tiles in `models/main`. `tests/left-things.test.mjs` checks them against those tiles.
 
 Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
 place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
 
-`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 35,514
+`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it the rooms of both places and not one. The parkhouse's room has 35,514
 triangles in 10 meshes and 258 KB.
 
 ## Build

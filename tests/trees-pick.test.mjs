@@ -45,6 +45,15 @@ test('a tile that comes and goes while its list shows the same trees changes non
   const tile = new THREE.Group(); tile.userData.treeList = treeRows(rowTrees(root.userData.treeList).slice(0, -1)); trees.prepare(tile); trees.add(tile, 'a.glb'); assert.equal(cards.count, 71); trees.remove(tile); trees.update(true); assert.equal(cards.count, 71);
 });
 
+test('the ground gets a chart of the trees that stand: of the campus, of the place that is shown, and of the campus again', async () => {
+  const p = await page(72, 40), { trees, look, root } = p, charts = []; look.setChart = c => charts.push(c);
+  const next = async n => { for (let i = 0; i < 400 && charts.length < n; i++) await wait(5); assert.equal(charts.length, n); return charts.at(-1); }, mid = c => [c.box[0] + c.box[2] / 2, c.box[1] + c.box[3] / 2];
+  const town = new THREE.Group(); town.userData.treeList = treeRows([treeRecord('RedMaple', standIn([5000, 0, 5000, 4, 9])), treeRecord('RedMaple', standIn([5040, 0, 5000, 4, 9]))]); trees.prepare(town);
+  trees.visit([town]); assert.ok(mid(await next(1))[0] > 4900);
+  trees.leave(); trees.update(true); assert.ok(Math.abs(mid(await next(2))[0]) < 100); // what was asked for before is not laid over it
+  trees.setLite(true); assert.equal((await next(3)).size, 512); void root;
+});
+
 test('near the eye the meshes of the trees in the picture draw, all of them, however fast the camera turns, and those behind the eye throw their shadow', async () => {
   const p = await page(24, 25); p.turn(0); await p.grown();
   const crowns = () => crownsIn(p.scene), places = list => new Set(list.flatMap(o => Array.from({ length: o.count }, (_, i) => `${Math.round(o.instanceMatrix.array[i * 16 + 12])} ${Math.round(o.instanceMatrix.array[i * 16 + 14])}`)));
