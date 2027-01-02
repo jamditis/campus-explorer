@@ -14,6 +14,7 @@ import stationbridge
 import stationstairs
 import strips
 from frame import Frame
+from letters import write
 from openings import Face
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
@@ -114,16 +115,28 @@ def raised():
 # the bank at both ends of the terrace, from the scan of 2023: s, the height beside the platform,
 # how far from it the path's level begins, that level, where it ends, the foot at the street's walk
 # (the place of the foot is the plan's walk) and its height
-BANK = [(-82, 39.3, 5.0, 37.4, 9.5, 10.8, 37.3), (-68, 39.6, 4.0, 38.68, 9.2, 10.9, 37.55),
-        (-60, 39.95, 3.5, 39.42, 8.2, 10.9, 37.66), (-52, 40.6, 3.0, 40.2, 7.8, 11.0, 37.75),
-        (-45, 40.87, 1.7, 40.82, 7.5, 11.0, 37.85), (-40, 41.28, 1.7, 41.27, 6.2, 11.0, 37.88),
-        (-35, 41.7, 1.7, 41.68, 5.8, 11.1, 37.9), (-31, 41.95, 1.7, 41.92, 5.5, 11.1, 37.95),
-        (-24, DECK, 1.7, DECK, 5.3, 11.2, 38.0), (29, DECK, 1.7, DECK, 5.8, 12.0, 38.0),
-        (33, 41.95, 1.7, 41.89, 6.3, 12.1, 38.0), (36, 41.85, 1.7, 41.64, 7.3, 12.2, 37.93),
-        (40, 41.8, 1.8, 41.37, 7.5, 12.3, 37.9), (45, 41.65, 3.0, 41.06, 8.3, 12.4, 37.83),
-        (50, 41.55, 3.7, 40.69, 8.8, 12.5, 37.78), (56, 41.4, 4.0, 40.24, 9.3, 12.6, 37.72),
-        (62, 41.3, 4.8, 39.76, 10.0, 12.7, 37.66), (70, 41.1, 5.5, 39.13, 11.0, 12.8, 37.55),
-        (80, 41.0, 6.8, 38.35, 12.0, 12.9, 37.4), (100, 40.8, 7.7, 37.3, 12.0, 12.8, 37.1)]
+BANK = [
+    (-82, 39.3, 5.0, 37.4, 9.5, 10.8, 37.3),
+    (-68, 39.6, 4.0, 38.68, 9.2, 10.9, 37.55),
+    (-60, 39.95, 3.5, 39.42, 8.2, 10.9, 37.66),
+    (-52, 40.6, 3.0, 40.2, 7.8, 11.0, 37.75),
+    (-45, 40.87, 1.7, 40.82, 7.5, 11.0, 37.85),
+    (-40, 41.28, 1.7, 41.27, 6.2, 11.0, 37.88),
+    (-35, 41.7, 1.7, 41.68, 5.8, 11.1, 37.9),
+    (-31, 41.95, 1.7, 41.92, 5.5, 11.1, 37.95),
+    (-24, DECK, 1.7, DECK, 5.3, 11.2, 38.0),
+    (29, DECK, 1.7, DECK, 5.8, 12.0, 38.0),
+    (33, 41.95, 1.7, 41.89, 6.3, 12.1, 38.0),
+    (36, 41.85, 1.7, 41.64, 7.3, 12.2, 37.93),
+    (40, 41.8, 1.8, 41.37, 7.5, 12.3, 37.9),
+    (45, 41.65, 3.0, 41.06, 8.3, 12.4, 37.83),
+    (50, 41.55, 3.7, 40.69, 8.8, 12.5, 37.78),
+    (56, 41.4, 4.0, 40.24, 9.3, 12.6, 37.72),
+    (62, 41.3, 4.8, 39.76, 10.0, 12.7, 37.66),
+    (70, 41.1, 5.5, 39.13, 11.0, 12.8, 37.55),
+    (80, 41.0, 6.8, 38.35, 12.0, 12.9, 37.4),
+    (100, 40.8, 7.7, 37.3, 12.0, 12.8, 37.1),
+]
 
 
 def bank(s, v):
@@ -215,6 +228,21 @@ def platforms(f, p):
         for line in stationstairs.EDGES:  # lamps along the fences
             for s, v, _ in stationstairs.along(line, 9.0):
                 lamp(f, s, v)
+            for s, v, _ in stationstairs.along(line, 27.0):
+                name_board(f, s + 4.0, v)
+
+
+def name_board(f, s, v):
+    """The station's name between two black posts at the fence, toward the tracks (photograph
+    without a date, before 2018). UNVERIFIED: how many there are and where each stands."""
+    way = 1 if v < -8 else -1
+    v += 0.12 * way
+    for k in (-0.95, 0.95):
+        f.box((s + k - 0.04, s + k + 0.04), (v - 0.04, v + 0.04), (FLOOR, FLOOR + 2.35), BLACK)
+    f.box((s - 0.9, s + 0.9), (v - 0.025, v + 0.025), (FLOOR + 1.9, FLOOR + 2.25), BLACK, True)
+    a, b = (f.xy(s + k * way, v + 0.026 * way) for k in (0.9, -0.9))
+    face = Face(f.m, a, b, {"white": WHITE})
+    write(face, "BLOOMFIELD", 0.17, 0.9, FLOOR + 1.99, "white", 0.006, 0.9)
 
 
 def lamp(f, s, v):

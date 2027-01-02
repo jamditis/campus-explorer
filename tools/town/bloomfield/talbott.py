@@ -494,8 +494,8 @@ def yard(m, ground):
     for s in (0.3, 2.7):
         w.slab(s - 0.02, s + 0.02, foot - 1.0, foot, 0.02, "ink", back=-0.02)
     write(w, "CARLOZZI COMMONS", 0.16, 1.5, foot, "gold", 0.03, 1.05)
-    w = Wall(m, f.at(-0.56, 24.6), f.at(-0.56, 23.4), MATS)  # the name on the north wing
-    plate(w, 0.6, 44.15, ("STUDENT CENTER",), 1.15, 0.42, 0.075)
+    w = Wall(m, f.at(-0.59, 24.6), f.at(-0.59, 23.4), MATS)  # the name on the north wing
+    plate(w, 0.6, 44.15, ("TALBOTT HALL",), 1.15, 0.42, 0.075)
 
 
 def bank_top(e, n):

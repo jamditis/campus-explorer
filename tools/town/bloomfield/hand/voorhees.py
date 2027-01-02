@@ -11,7 +11,7 @@ import math
 
 import garden
 import kerbside
-import letters
+import signs
 from facade import Wall
 from houseparts import balustrade, barrel, clad, hipped, pitch, porch, stairs, win
 from quad import Frame
@@ -126,13 +126,8 @@ def front(f):
     w.slab((a + b) / 2 - 0.02, (a + b) / 2 + 0.02, FLOOR, 42.95, 0.08, "brown")
     for c in (-0.1, 0.1):  # the two handles
         w.slab((a + b) / 2 + c - 0.02, (a + b) / 2 + c + 0.02, 41.3, 41.62, 0.12, "iron")
-    sign, k = b + 0.2, 0.62  # a white board with a brown edge, between the door and the shutter
-    for d, out, mat in ((0.03, 0.045, "brown"), (0.0, 0.055, "case")):
-        x = [(-d, -d), (1.4 + d, -d), (1.4 + d, 0.47 + d), (1.1, 0.47 + d),
-             (0.7, 0.67 + d), (0.3, 0.47 + d), (-d, 0.47 + d)]  # fmt: skip
-        w.m.poly([w.at(sign + q * k, 42.02 + z * k, out) for q, z in x], w.mats[mat])
-    letters.write(w, "VOORHEES HALL", 0.13 * k, sign + 0.7 * k, 42.02 + 0.22 * k, "iron", 0.062)
-    w.flat(sign + 0.35 * k, sign + 1.05 * k, 42.02 + 0.1 * k, 42.02 + 0.14 * k, "brown", 0.062)
+    # the college's plate between the door and the shutter; its second line cannot be read
+    signs.plate(w, b + 0.2 + 0.7 * 0.62, 42.02, ("VOORHEES HALL",), 0.86, 0.42, 0.065)
     teeth(w, 0.05, s(MID) - HALF, 47.72)
     teeth(w, s(MID) + HALF, w.len - 0.05, 47.72)
     corners(w)

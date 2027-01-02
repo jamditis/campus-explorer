@@ -397,14 +397,29 @@ def build(m, p):
 
 def street(m, p, f):
     """At the sidewalk: a white wooden post with two hanging boards, two parking meters, a wooden
-    pole with the college's red banner. UNVERIFIED: their places."""
+    pole with the college's red banner. The boards were too far to read in October 2026: their
+    words are those of a photograph of 2010. UNVERIFIED: these and the places."""
     at = lambda s, o: f.at(s, 0, o)[:2]  # noqa: E731
     c, u = at(f.len / 2 - 3.2, 9.0), f.u
     z = p.z(*c)
     m.box(c, u, (0.06, 0.06), z - 0.2, z + 2.15, WHITE, True)
     arm = (c[0] + u[0] * 0.5, c[1] + u[1] * 0.5)
     m.box(arm, u, (0.5, 0.04), z + 1.92, z + 2.02, WHITE, True, True)
+    words = {1.42: (("BLOOMFIELD", 0.24), ("COLLEGE", 0.14), ("FOUNDED 1868", 0.05)),
+             0.94: (("KNOX HALL", 0.17),)}  # fmt: skip
     for z0, z1 in ((1.42, 1.84), (0.94, 1.36)):
+        for way in (1, -1):  # both sides can be read
+            ends = [
+                (
+                    arm[0] + u[0] * (0.05 + k * way) + u[1] * 0.02 * way,
+                    arm[1] + u[1] * (0.05 + k * way) - u[0] * 0.02 * way,
+                )
+                for k in (-0.38, 0.38)
+            ]
+            w = Wall(m, *ends, MATS)
+            for text, up in words[z0]:
+                write(w, text, 0.03 if up == 0.05 else 0.075, 0.38, z + z0 + up, "iron", 0.006, 0.9,
+                      bold=False, face="DejaVu Serif")  # fmt: skip
         m.box((arm[0] + u[0] * 0.05, arm[1] + u[1] * 0.05), u, (0.38, 0.02), z + z0, z + z1, WHITE,
               True)  # fmt: skip
         for k in (-0.25, 0.35):

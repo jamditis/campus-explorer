@@ -114,6 +114,8 @@ def _shapes(c, f):
         return [_box(0.28, 0.46, 0, 1 - PEN), _box(0, 0.74, 1 - PEN, 1)]
     if c == "U":
         return _pull([(H, 1), *_arc(0.38, H + 0.29, 0.29, 0.29, 180, 360, f), (0.67, 1)])
+    if c == "V":
+        return [_lean(0.3, 0, 0, 1), _lean(0.3, 0.6, 0, 1)]
     if c == "W":
         half = [_lean(0.24, 0, 0, 1), _lean(0.24, 0.44, 0, 1)]
         return [*half, *[[(x + 0.44, y) for x, y in ring] for ring in half]]
@@ -151,6 +153,8 @@ def _shapes(c, f):
         return [small, *_arch(0, f)]
     if c == "o":
         return _oval(0, 0.72, -0.005, LOW + 0.005, f)
+    if c == "p":
+        return [_box(0, PEN, -0.26, LOW), *_oval(0, 0.68, 0, LOW, f, -145, 145)]
     if c == "r":
         return [small, *_pull(_arc(0.34, 0.42, 0.24, LOW - H - 0.42, 165, 75, f))]
     if c == "s":
@@ -172,6 +176,9 @@ def _shapes(c, f):
     if c == "y":
         tail = _box(0.02, 0.24, -0.26, -0.11)
         return [_lean(0.24, 0, 0.02, LOW), _lean(0.135, 0.48, -0.26, LOW), tail]
+    if c == "z":
+        bars = [_box(0, 0.56, LOW - 0.15, LOW), _box(0, 0.56, 0, 0.15)]
+        return [*bars, _lean(0.0, 0.34, 0.15, LOW - 0.15, 0.22)]
     if c == "2":
         bow = [*_arc(0.33, 0.68, 0.24, 0.32 - H, 170, -35, f), (0.12, H)]
         return [*_pull(bow), _box(0.02, 0.66, 0, PEN)]
@@ -196,26 +203,38 @@ def _shapes(c, f):
         return [_box(0, PEN, 0.68, 1)]
     if c == ".":
         return [_box(0, PEN, 0, PEN)]
+    if c == "-":
+        return [_box(0, 0.4, 0.34, 0.34 + PEN)]
     if c == "/":
         return [_lean(0, 0.26, -0.03, 1.03, 0.13)]
     raise KeyError(c)
+
+
+def _line(text, fine):
+    """The faces of a line of text with capitals one unit high, from x = 0, and its length."""
+    x, drawn = -GAP, []
+    for c in text:
+        if c == " ":
+            x += SPACE - GAP
+            continue
+        faces = _shapes(c, fine)
+        left = min(p[0] for ring in faces for p in ring)
+        x += GAP - left
+        drawn += [[(x + a, b) for a, b in ring] for ring in faces]
+        x += max(p[0] for ring in faces for p in ring)
+    return drawn, x
+
+
+def length(text, high):
+    """How long `text` is with capitals `high` metres high, neither pressed nor spread."""
+    return _line(text, 1)[1] * high
 
 
 def word(text, at, toward, high, long):
     """`text` with capitals `high` metres high and `long` metres from end to end, its middle and
     its feet at `at` (s, u, z), read toward `toward` degrees from +s."""
     way = math.cos(math.radians(toward)), math.sin(math.radians(toward))
-    x, drawn = -GAP, []
-    for c in text:
-        if c == " ":
-            x += SPACE - GAP
-            continue
-        faces = _shapes(c, 3 if high > 0.2 else 2)
-        left = min(p[0] for ring in faces for p in ring)
-        x += GAP - left
-        drawn += [[(x + a, b) for a, b in ring] for ring in faces]
-        x += max(p[0] for ring in faces for p in ring)
-    out = []
+    (drawn, x), out = _line(text, 3 if high > 0.2 else 2), []
     for ring in drawn:
         turn = sum(
             a[0] * b[1] - a[1] * b[0] for a, b in zip(ring, [*ring[1:], ring[0]], strict=True)

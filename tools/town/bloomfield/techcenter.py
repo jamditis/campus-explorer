@@ -495,7 +495,7 @@ def porch(t):
         turned(t.m, at(e, -0.95), [(0.24, FLOOR), (0.24, 43.3)], WHITE, 16)
     for e in (16.9, 20.0):
         t.box(e - 0.06, e + 0.06, -1.55, -1.43, FLOOR, 43.3, STEEL)
-    name = t.wall((-1.25, front), (20.2, front), {"ink": STEEL})
+    name = t.wall((-1.25, front), (20.2, front), {"ink": WHITE})
     letters.write(name, "CENTER FOR TECHNOLOGY + CREATIVITY", 0.42, name.len / 2, 43.46, "ink",
                   0.012)  # fmt: skip
     stairs(t, 14.0, 18.6, -1.5, FLOOR, 5, 0.34, -1, 39.95)
