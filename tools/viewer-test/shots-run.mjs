@@ -15,12 +15,13 @@ const log = text => send({ log: text });
 // what this process is doing now; shots.mjs ends the run when it stays the same for --stall minutes
 const step = (text, more = {}) => {
   const now = `${text} ${more.key ?? ''}`;
-  if (stalls && now !== stalls.now) { clearTimeout(stalls.timer); stalls.now = now; stalls.timer = setTimeout(() => cardAnswers(stalls.browser), stalls.ms * 0.8 + (more.wait ?? 0)); }
+  if (stalls && now !== stalls.now) { clearTimeout(stalls.timer); stalls.now = now; stalls.timer = setTimeout(() => askCard(stalls.browser, now), stalls.ms * 0.8 + (more.wait ?? 0)); }
   return send({ step: text, ...more });
 };
 let stalls = null; // on a GPU: { browser, ms: the time limit of one step, now, timer }
 /** Shortly before a step reaches its limit: whether the graphics card still draws for this browser. A page that only never becomes still is no fault of the card. */
-async function cardAnswers(browser) {
+async function askCard(browser, now) {
+  await send({ card: now, answers: false });
   try {
     const page = await browser.newPage();
     const drew = await page.evaluate(() => {
@@ -28,7 +29,7 @@ async function cardAnswers(browser) {
       g.clearColor(0, 1, 0, 1); g.clear(g.COLOR_BUFFER_BIT); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, pixel);
       return pixel[1] === 255;
     });
-    if (drew) await send({ answers: true });
+    if (drew) await send({ card: now, answers: true });
     await page.close();
   } catch { /* no answer */ }
 }

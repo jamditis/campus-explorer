@@ -92,11 +92,14 @@ function loadProgress() {
 // ---- process groups, the time limit and the signals ----
 // what the run is doing now, for the time-limit and stall messages; a browser step that does not change for --stall
 // minutes ends the run (a page that hangs still answers nothing, so nothing else would say so before --timeout)
-let step = 'starting', stepKey, stallTimer = null, answers = false; // answers: the graphics card drew for this browser shortly before the limit of this step
-function setStep(text) { step = text; answers = false; clearTimeout(stallTimer); }
+let step = 'starting', stepKey, stallTimer = null, card = null; // card: what shots-run says when it asks the graphics card for a pixel, shortly before the limit of a step
+function setStep(text) { step = text; clearTimeout(stallTimer); }
 function browserStep(text, wait = 0) {
   setStep(text);
-  stallTimer = setTimeout(() => killAll(`stalled: no progress for ${stallMin} min in step "${step}"${gpu && !answers ? ', and the graphics card does not answer' : ''}; killed the browser and everything this run started`, gpu && !answers ? STALLED : 124), stallMin * 60000 + wait);
+  stallTimer = setTimeout(() => {
+    const dead = card?.card === `${step} ${stepKey ?? ''}` && !card.answers; // asked in this step
+    killAll(`stalled: no progress for ${stallMin} min in step "${step}"${dead ? ', and the graphics card does not answer' : ''}; killed the browser and everything this run started`, dead ? STALLED : 124);
+  }, stallMin * 60000 + wait);
 }
 const groups = new Set(); // process group ids this run started, except the lock holder
 const lockHolders = []; // killed last, so the next run starts only after this run's browser is gone
@@ -147,7 +150,7 @@ async function browserSlot(alone = timing) {
   const used = mayStart(); if (used) await killAll(`no browser starts here now: ${used}`, BUSY); // somebody works at this machine: what is finished stays, remote.sh takes the rest elsewhere
   if (!alone || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
-  console.log(busy); browserStep(busy); answers = true; // no browser yet, so the card has no part in this; --stall ends the wait, so the runs behind this one go on
+  console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
   while (pressure() > QUIET) await new Promise(r => setTimeout(r, 2000)); // the kernel makes the number new every 2 s
 }
 /** Take the kernel lock on folder `dir`; returns a function that gives it back before the run ends. */
@@ -377,7 +380,7 @@ try {
     const onMessage = msg => {
       // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
       if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
-      if (msg.answers) { answers = true; return; }
+      if (msg.card !== undefined) { if (msg.answers === false || msg.card === card?.card) card = msg; return; }
       if (msg.version) {
         browserVersion = msg.version;
         if (msg.winPid) { windowsProcess(msg); console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
