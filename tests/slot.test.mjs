@@ -6,7 +6,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hold, next, pressure, slotsFor, takeSlot, workerOf } from '../tools/viewer-test/slot.mjs';
+import { draws, hold, next, pressure, slotsFor, takeSlot, workerOf } from '../tools/viewer-test/slot.mjs';
 
 const none = spawnSync('flock', ['--version']).error ? 'flock is not installed' : false;
 const folder = t => { const dir = mkdtempSync(join(tmpdir(), 'slot-')); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
@@ -64,29 +64,43 @@ test('pressure: the share of the last 10 seconds, null where the kernel has none
 /** A line from words such as 'a:run', 'A' (alone), 'b' (pictures of worker b), in order of arrival; its answer as the words' numbers. */
 const asks = (words, slots = 5) => {
   const line = words.split(' ').map((w, i) => { const [who, state = 'wait'] = w.split(':'); return { n: i + 1, alone: who !== who.toLowerCase(), state, who: who.toLowerCase() }; });
-  const { start, batch } = next(line, slots); return [start.map(t => t.n), batch.map(t => t.n)];
+  return next(line, slots).map(t => t.n);
 };
 
 test('next: pictures start in order while slots are free', () => {
-  assert.deepEqual(asks('a b c d e f'), [[1, 2, 3, 4, 5], []]);
-  assert.deepEqual(asks('a:run b:run c:run d:run e f'), [[5], []]);
-  assert.deepEqual(asks('a:run b:run', 2), [[], []]);
+  assert.deepEqual(asks('a b c d e f'), [1, 2, 3, 4, 5]);
+  assert.deepEqual(asks('a:run b:run c:run d:run e f'), [5]);
+  assert.deepEqual(asks('a:run b:run', 2), []);
 });
 
 test('next: one worker does not take every slot', () => {
-  assert.deepEqual(asks('a a a a a a b'), [[1, 2, 3, 7], []], 'half while another waits');
-  assert.deepEqual(asks('a a a a a a'), [[1, 2, 3, 4], []], 'one stays free for who comes next');
-  assert.deepEqual(asks('a a a', 2), [[1, 2], []]); assert.deepEqual(asks('a', 1), [[1], []]);
+  assert.deepEqual(asks('a a a a a a b'), [1, 2, 3, 7], 'half while another waits');
+  assert.deepEqual(asks('a a a a a a'), [1, 2, 3, 4], 'one stays free for who comes next');
+  assert.deepEqual(asks('a a a', 2), [1, 2]); assert.deepEqual(asks('a', 1), [1]);
 });
 
-test('next: runs alone go one after another, and what came later stands behind the pictures', () => {
-  assert.deepEqual(asks('A B c'), [[1], [1, 2]], 'an empty machine: the batch begins');
-  assert.deepEqual(asks('A:run B:batch c D'), [[], []]);
-  assert.deepEqual(asks('B:batch c D'), [[1], []], 'the next of the batch, not the pictures');
-  assert.deepEqual(asks('c D'), [[1], []], 'the batch is over');
-  assert.deepEqual(asks('c:run D e'), [[3], []], 'slots do not stand empty while a long run ends');
-  assert.deepEqual(asks('c:run D e f g h i j k', 2), [[3], []]); assert.deepEqual(asks('c:run D e:run f:run g h', 2), [[], []]);
-  assert.deepEqual(asks('c:run D e:run f:run g:run h:run i j'), [[], []], 'only as many places as there are slots');
+test('next: first come, first served: a run alone has its turn like any other, and nobody behind it starts before it', () => {
+  assert.deepEqual(asks('A B c'), [1]); assert.deepEqual(asks('A:run B c'), []);
+  assert.deepEqual(asks('b A c'), [1], 'the pictures that came first'); assert.deepEqual(asks('b:run A c d'), [], 'c and d came after A');
+  assert.deepEqual(asks('b A B'), [1], 'a timed run does not pass pictures'); assert.deepEqual(asks('A B'), [1]);
+  assert.deepEqual(asks('a:run a:run a:run b b A', 5), [4, 5]); assert.deepEqual(asks('a:run a a b C', 2), [4], 'the half of a worker is no place for a timed run');
+});
+
+test('next: a mark of an older copy of the tool is heeded, so that neither waits for the other', () => {
+  assert.deepEqual(asks('c A:batch B:batch d'), [2]); assert.deepEqual(asks('c:run A:batch d'), []);
+});
+
+test('draws: a worker has one timed run in line; its next one goes to the end', () => {
+  const line = [{ n: 1, alone: true, state: 'run', who: 'a' }, { n: 2, alone: false, state: 'wait', who: 'b' }];
+  assert.equal(draws(line, { alone: true, who: 'a' }), false); assert.equal(draws(line, { alone: false, who: 'a' }), true); assert.equal(draws(line, { alone: true, who: 'b' }), true);
+});
+
+test('two timed runs of a worker asked for at once: pictures that wait meanwhile come between them', { skip: none }, async t => {
+  const dir = folder(t), order = [], take = (name, who, alone) => takeSlot({ dir, slots: 2, who, alone }).then(back => { order.push(name); return back; }), tickets = () => readdirSync(join(dir, 'line')).length;
+  const first = await take('a1', 'a', true), second = take('a2', 'a', true), pictures = take('b', 'b', false);
+  while (tickets() < 2) await new Promise(f => setImmediate(f));
+  assert.equal(await now(second, t), 'waits'); assert.equal(tickets(), 2, 'the second has no number yet');
+  first(); (await pictures)(); (await second)(); assert.deepEqual(order, ['a1', 'b', 'a2']); assert.ok(allFree(dir));
 });
 
 test('next: in any order of arrivals every run has its turn, and never more than its limit is at work', () => {
@@ -96,14 +110,14 @@ test('next: in any order of arrivals every run has its turn, and never more than
     for (let step = 0; step < 300; step++) {
       if (step < 200 && rnd(3)) line.push({ n: ++n, alone: rnd(3) === 0, state: 'wait', who: 'abc'[rnd(3)] });
       for (;;) {
-        const { start, batch } = next(line, slots); for (const t of batch) t.state = 'batch'; if (!start.length) break;
+        const start = next(line, slots); if (!start.length) break;
         start[0].state = 'run'; for (const t of line) if (t.state === 'wait' && t.n < start[0].n) passed.set(t.n, (passed.get(t.n) ?? 0) + 1);
       }
       const run = line.filter(t => t.state === 'run'); assert.ok(run.length || !line.length, 'somebody works while somebody waits');
       assert.ok(run.some(t => t.alone) ? run.length === 1 : run.length <= slots);
       if (run.length && (step >= 200 || rnd(2))) { const gone = run[rnd(run.length)]; line = line.filter(t => t !== gone); }
     }
-    while (line.length) { const { start, batch } = next(line, slots); for (const t of batch) t.state = 'batch'; for (const t of start) t.state = 'run'; line = line.filter(t => t !== line.find(r => r.state === 'run')); }
+    while (line.length) { for (const t of next(line, slots)) t.state = 'run'; line = line.filter(t => t !== line.find(r => r.state === 'run')); }
     for (const [t, by] of passed) assert.ok(by < 60, `run ${t} was passed ${by} times`);
   }
 });
