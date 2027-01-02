@@ -15,6 +15,8 @@
 // sky      the sky's diffuse light on it (1). White stucco in shade is lit almost only by the sky. UNVERIFIED, set by measuring the plaza arcade against photographs
 // env      how much of a material's own sky picture it mirrors
 // weather  [colour when wet, roughness when wet, puddle threshold (2: none), snow it holds (over 1: soft ground, where the snow drifts over low steps too)]
+// pave     what sets the kinds of plain concrete apart, numbers that the points of a part name with its colour (parts.js), so that all of it is one kind of draw:
+//          `slab`, metres between the joints of a walk, [of a narrow one, of broad paving], with `tone`, how far the tones of its slabs differ; or `dirt` on the side of a kerb
 // wear     what time leaves on it, a recipe of viewer/wear-math.js and its strengths; none: it stays clean
 // winter   what its colour (linear albedo) is taken times in the dead of winter, as far as it is green; season-math.js lawnOn has the days
 // of       the row that gives all that this one does not say
@@ -30,10 +32,11 @@ const ROWS = {
   street: { of: 'road', wear: { mends: 0.35 } }, // in a town's grid: a mended place lies along its streets
   yard: { of: 'street', wear: { drops: 0.25 } }, // where the cars of such a street stand
 
-  concrete: { picture: 'concrete', size: 2.5, k: 0.7, first: true, relief: 0.7, rough: 0.85, spec: 0.6, env: 0.28, weather: [0.52, 0.27, 0.704, 0.45] },
-  squares: { of: 'concrete', wear: { recipe: 'squares', tone: 0.22 } }, // a walk whose points say where its joints are (walk-math.js)
+  concrete: { picture: 'concrete', size: 2.5, k: 0.7, first: true, relief: 0.7, rough: 0.85, spec: 0.6, env: 0.28, weather: [0.52, 0.27, 0.704, 0.45], pave: {} },
+  squares: { of: 'concrete', pave: { slab: [1.5, 1.5], tone: 0.22 } }, // a walk whose points say how its joints run (walk-math.js)
+  slabs: { of: 'concrete', pave: { slab: [2, 2.6], tone: 0.08 } }, // the campus: longer slabs of nearly one tone, after the photographs of its walks and the plaza (2 to 3 m)
   aggregate: { of: 'concrete', picture: 'gravel', size: 0.8, k: 0.6, first: false }, // concrete whose stones show, 5 to 15 mm: the gravel picture, half as large
-  kerb: { of: 'concrete', wear: { recipe: 'side', dirt: 0.35 } },
+  kerb: { of: 'concrete', pave: { dirt: 0.2 } },
 
   pavers: { picture: 'pavers', drawn: true, k: 0.85, relief: 1, rough: 0.85, spec: 0.6, env: 0.28, weather: [0.55, 0.24, 0.680, 0.45] },
   herringbone: { of: 'pavers', picture: 'herringbone' },
@@ -82,7 +85,7 @@ const NAMES = [
   ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
   ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p|^fn_lot_/, 'lot'], ['asphalt', /^(?!.*roof)/i, 'road'],
   ...['plaster', 'concrete', 'metal', 'ribbed', 'shingle'].map(category => [category, /^roof_/, `${category}_roof`]),
-  ['concrete', /walk_squares/i, 'squares'], ['concrete', /aggregate/i, 'aggregate'], ['concrete', /^kerb/, 'kerb'],
+  ['concrete', /walk_squares/i, 'squares'], ['concrete', /^SW_concrete(_worn)?_base$/, 'slabs'], ['concrete', /aggregate/i, 'aggregate'], ['concrete', /^kerb|^SW_concrete_curb_/, 'kerb'],
 ];
 
 /**
