@@ -106,11 +106,15 @@ export async function frameStop(app, place, sweep = 0) {
     }
     return n / 9;
   };
+  // the camera looks from the whole arc, and a tree can stand before its middle only; the middle and the ends first: most of the bad ones go there
+  const ends = sweep ? [0.5, 0.25, 0, -0.25, -0.5].map(a => a * sweep) : [0], order = sweep ? [2, 0, 4, 1, 3] : [0];
   let best = null;
   for (const [i, rise] of RISES.entries()) for (const near of shape.shares) for (const turn of TURNS) {
-    const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise, far * near));
+    const asked = Math.abs(turn) / 40 + i * 0.7 + (1 - near) * shape.price; if (best && asked >= best.cost) continue;
+    const eyes = ends.map(a => from(side + turn + a, rise, far * near));
     if (limit && eyes.some(p => p.x < limit.x0 || p.x > limit.x1 || p.z < limit.z0 || p.z > limit.z1)) continue;
-    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 4 + Math.max(...eyes.map(filled)) * 6 + Math.abs(turn) / 40 + i * 0.7 + (1 - near) * shape.price;
+    let worst = 0, most = 0, cost = asked; // the moment of the turn in which the place is seen worst counts
+    for (const k of order) { worst = Math.max(worst, hidden(eyes[k], side + turn + ends[k])); most = Math.max(most, filled(eyes[k])); cost = asked + worst * 4 + most * 6; if (best && cost >= best.cost) break; }
     if (!best || cost < best.cost) best = { cost, position: eyes[0] };
     await new Promise(done => setTimeout(done)); // one at a time: a phone draws between two
   }

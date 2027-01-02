@@ -92,6 +92,9 @@ test('a stop is seen from its street, nearer and lower when it is small, and ove
   const walled = await shot([house, [-60, 18, 60, 20, 12]]); assert.ok(walled.position.y > free.position.y + 3, 'over a wall');
   const tree = { c: new THREE.Vector3(0, 6, 20), s: new THREE.Vector3(6, 6, 4) }, past = await shot([house], { trees: [tree] }); assert.ok(past.position.distanceTo(free.position) > 3, 'past a tree');
   const two = await shot([house], { sweep: 28 }); assert.ok(Math.abs(Math.atan2(two.position.x - two.target.x, two.position.z - two.target.z) * 180 / Math.PI + 14) < 0.1, 'the circle has the front in its middle');
+  const slim = { c: new THREE.Vector3(0, 5, 20), s: new THREE.Vector3(3.5, 7, 3.5) }, arc = await shot([house], { trees: [slim], sweep: 28 }); // it stands before the middle of the turn
+  const middle = arc.position.clone().sub(arc.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), 14 * Math.PI / 180).add(arc.target), sight = new THREE.Ray(middle, arc.target.clone().sub(middle).normalize()), at = new THREE.Vector3(); sight.closestPointToPoint(slim.c, at);
+  assert.ok(Math.hypot((at.x - slim.c.x) / 3.5, (at.y - slim.c.y) / 7, (at.z - slim.c.z) / 3.5) > 1, 'no tree before the place in the middle of the turn');
   assert.ok(distanceFor(30, 20, 1.6) > distanceFor(11, 9, 1.6) && distanceFor(20, 45, 1.6) > distanceFor(20, 10, 1.6) && distanceFor(20, 10, 0.46) > distanceFor(20, 10, 1.6), 'by size, height and the shape of the screen');
   assert.equal(await frameStop({ world: { isReady: () => false }, landing: { bring: async () => {} }, route: {} }, place), null, 'its ground is not in');
 });
