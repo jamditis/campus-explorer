@@ -51,6 +51,7 @@ import { layWindows } from './viewer/house-windows.js';
 import { bigEnough, drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
+import { bring } from './viewer/fetching.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -883,7 +884,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = t => { renderer.initTexture(t); onChange(true); };
-  const fill = (t, url, rgba) => { loadInto(t, url, { pictures, rgba }).then(arrive, e => console.warn('texture did not load', e)); };
+  const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba })).then(arrive); };
   const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)

@@ -10,6 +10,7 @@ import { createCardView } from './card-view.js';
 import { dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
 import { createAsker } from './pace.js';
+import { bring, fetchJson } from './fetching.js';
 
 const HIGH = 0.12; // metres: a card's height. A real one of 9 cm is too small to see on a shelf
 const HUM = 0.05, HUM_HERTZ = [196, 293.66, 392.6]; // how loud a card is at its place; its three soft tones
@@ -20,13 +21,13 @@ const GLINT_FPS = 15; // pictures a second for a glint in a still view
 const PILE = 0.5; // share of a card's picture in the pile
 
 export async function createCards(app) {
-  const sets = parseCards(await (await fetch('./viewer/cards.json')).json()), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
+  const sets = parseCards(await bring(() => fetchJson('./viewer/cards.json'))), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet }
   let record = load(), t = 0, hum = null, near = null, way = null; // the card that the walker can pick up; how they walk since one is in the hand
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   grab.innerHTML = '<kbd aria-hidden="true">E</kbd><span>Pick up</span>'; grab.setAttribute('aria-keyshortcuts', 'E'); document.body.append(grab);
   const pictures = new Map(); // a card's picture, once it was asked for
-  const type = createCardType({ held: () => large.shown, put: () => { for (const e of here.values()) e.sheet.paint(); show(); } });
+  const type = createCardType({ held: () => held.shown, put: () => { for (const e of here.values()) e.sheet.paint(); show(); } });
   const pile = createCardStack({ pick: id => open(all.find(e => e.card.id === id), { closed: () => pile.open(id) }), opened: () => type.load() });
   let back = null; // the empty back, one for all cards
 
