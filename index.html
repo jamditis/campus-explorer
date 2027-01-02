@@ -160,6 +160,33 @@ try {
     };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
+  // The viewer's scripts themselves may not come, and then none of them is there to say so: this does. The browser tells when one failed.
+  // For one that only hangs it tells nothing for minutes, so what counts is the time since a file of the page last came in
+  const WORDS_MS = 15000, CARD_MS = 30000, SLOW = 'The campus is still loading. You can wait or try again.'; // the words as in viewer/ui.js (STALL_MS), then a way on
+  const error = (title, text) => { $('error-title').textContent = title; $('error-text').textContent = text; $('error').hidden = false; $('retry').onclick = again; $('retry').focus(); };
+  const shut = () => { for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', 'welcome'].includes(el.id)) el.inert = true; }; // what the loading screen hides takes no focus; viewer/ui.js (cover) opens it again
+  const again = () => { // what was chosen on the card stays chosen (viewer/offline.js carryOn, read in the head)
+    try { sessionStorage.setItem('campus-reload', JSON.stringify({ ran: 2000, way: window.campusAsked, day: window.campusDay })); } catch { /* storage is off: the card comes again */ }
+    location.reload();
+  };
+  const words = $('load-text').textContent; let last = performance.now(), told = false, slow = false;
+  const calm = () => { if (!slow) return; slow = false; $('error').hidden = true; $('error-title').textContent = 'Couldn’t open the campus'; $('load-text').focus(); };
+  const files = new PerformanceObserver(() => { last = performance.now(); if (told) { told = false; $('load-text').textContent = words; } calm(); }); files.observe({ type: 'resource' });
+  const watch = setInterval(() => {
+    const quiet = performance.now() - last;
+    if (quiet > WORDS_MS && !told) { told = true; $('load-text').textContent = 'Slow connection…'; }
+    if (quiet > CARD_MS && !slow && $('welcome').hidden) { slow = true; shut(); error('Slow connection', SLOW); }
+  }, 1000);
+  /** The viewer's scripts are in and have run (`came`), or one of them did not come. */
+  window.campusScripts = came => {
+    clearInterval(watch); files.disconnect();
+    if (slow) $('error-title').textContent = 'Couldn’t open the campus';
+    if (came && window.__campus) { calm(); return; }
+    if (!$('error').hidden && $('error-text').textContent !== SLOW) return; // the viewer has said itself why it does not run (viewer/startup-error.js)
+    shut(); $('welcome').hidden = true; page.classList.remove('poster', 'start'); $('load').classList.add('failed'); $('load-text').textContent = 'The campus did not open.';
+    error('Couldn’t open the campus', navigator.onLine ? 'Part of the page did not load.' : 'You are offline. The campus opens when you are online again.');
+    window.addEventListener('online', again, { once: true });
+  };
 }
 </script>
 <section id="error" class="card" role="alert" hidden><h2 id="error-title">Couldn’t open the campus</h2><p id="error-text"></p><button type="button" id="retry">Try again</button></section>
@@ -181,8 +208,8 @@ try {
 <p id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></p>
 <section id="info" class="card" aria-labelledby="info-title" hidden>
   <div class="info-head"><h2 id="info-title">About this map</h2><button type="button" id="info-close" class="icon" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · skyline © <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> · addresses: <a href="https://nj.gov/njgin/edata/addresses" target="_blank" rel="noopener">NJ Office of Information Technology, Office of GIS</a> · houses in Bloomfield © <a href="https://gis-fema.hub.arcgis.com/pages/usa-structures" target="_blank" rel="noopener">USA Structures</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
-  <p>Surfaces: <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0) · Walkers: <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> (CC0) · Heights: NJ and USGS LiDAR · Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, Caldwell airport · Trains: NJ Transit</p>
+  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · skyline © <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> · addresses: <a href="https://nj.gov/njgin/edata/addresses" target="_blank" rel="noopener">NJ Office of Information Technology, Office of GIS</a> · Bloomfield's houses © <a href="https://gis-fema.hub.arcgis.com/pages/usa-structures" target="_blank" rel="noopener">USA Structures</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
+  <p>Surfaces: <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0) · Walkers: <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> (CC0) · Heights: NJ and USGS LiDAR · Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, Caldwell airport · Trains: NJ Transit · Artwork © <a href="https://michaelhoeweler.com/" target="_blank" rel="noopener">Michael Hoeweler</a></p>
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
@@ -193,13 +220,13 @@ try {
   <details>
     <summary>Notes</summary>
     <ul>
-      <li>Estimates: room positions, routes inside, some entrances, trains between stations, houses and trees far off, the skyline's colours and lit windows.</li>
+      <li>Estimates: room positions, routes inside, some entrances, trains between stations, far houses and trees, the skyline's colours and lit windows.</li>
       <li>Made up: weather you pick, some rooms in Bloomfield, and the light, weather and trains of a film.</li>
       <li>Your location and compass stay on your device.</li>
       <li>Weather comes from the National Weather Service, train delays from our server at Cloudflare. Both see your internet address, not what you look at.</li>
     </ul>
   </details>
 </section>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js" onload="campusScripts(true)" onerror="campusScripts(false)"></script>
 </body>
 </html>

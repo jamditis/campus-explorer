@@ -1,7 +1,7 @@
 name: site
-# Publishes each commit of main at Cloudflare (redhawk.world). When the pull request's tests (next.yml) passed on the same files, the site
-# that they kept goes out as it is (tools/ci/merge_next.py tested); else it is built here from the committed files (tools/web-export/site.sh:
-# detail levels, shared images and geometry, tree lists, manifest).
+# Builds each commit of main (tools/web-export/site.sh: detail levels, shared images and geometry, tree lists, manifest) and publishes it at
+# Cloudflare (redhawk.world). Only a build that fails stops it: after.yml looks at the live page. The builds run side by side; one release goes
+# out at a time, and it takes the newest site that is built.
 
 on:
   push:
@@ -11,45 +11,37 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  # one deploy at a time; a newer push to main replaces a queued one (each build covers everything merged so far)
-  group: site-${{ github.event_name }}-${{ github.ref }}
-
 jobs:
   build:
     name: site
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
     outputs:
-      run: ${{ steps.tested.outputs.run || github.run_id }}
-      site: ${{ steps.tested.outputs.site || 'site' }}
+      built: ${{ steps.pack.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
-      - name: The site that the tests of this commit kept
-        id: tested
+      - name: Whether main has moved on while this run waited for a machine
+        # the run of the newer commit builds this change too
+        id: main
         if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # without an answer the site is built
-        run: python3 tools/ci/merge_next.py tested || echo "No answer"
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1) # empty when GitHub gives no answer: then the site is built
+          if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then echo moved=true >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v7
-        if: '!steps.tested.outputs.run'
+        if: '!steps.main.outputs.moved'
         with:
           node-version: 22
       - name: Node tools of the export
-        if: '!steps.tested.outputs.run'
+        if: '!steps.main.outputs.moved'
         run: npm ci --prefix tools/web-export
       - uses: ./.github/actions/site
-        if: '!steps.tested.outputs.run'
+        if: '!steps.main.outputs.moved'
       - name: Pack the site
-        if: '!steps.tested.outputs.run'
+        id: pack
+        if: '!steps.main.outputs.moved'
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
-        if: '!steps.tested.outputs.run'
+        if: '!steps.main.outputs.moved'
         with:
           name: site
           path: site.tar
@@ -59,51 +51,89 @@ jobs:
 
   cloudflare:
     # tools/edge/README.md. The environment gives its key to main alone, and only the publish step gets it
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.build.outputs.built == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       actions: read
+    outputs:
+      run: ${{ steps.newest.outputs.run }}
+      commit: ${{ steps.newest.outputs.commit }}
+    concurrency:
+      # one release at a time. A run that comes later can replace one that waits, and loses nothing: each takes the newest site
+      group: cloudflare
     environment:
       name: cloudflare
       url: https://redhawk.world/
     steps:
       - uses: actions/checkout@v7
         with:
+          sparse-checkout: tools/edge
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Cloudflare's tool
-        run: npm ci --ignore-scripts --prefix tools/edge
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.build.outputs.site }}
-          run-id: ${{ needs.build.outputs.run }}
-          github-token: ${{ github.token }}
-      - name: Unpack the site
-        run: tar -xf site.tar && rm site.tar
       - name: The last site and what the releases before it dropped
         uses: actions/cache/restore@v6
         with:
           path: .past
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: past-
-      - name: Publish
+      - name: The newest site that is built, if it is not live yet
+        id: newest
         env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newest=$(tools/edge/newest.sh); echo "$newest"
+          if [ "$newest" != "$(cat .past/live 2> /dev/null)" ]; then
+            echo "run=${newest% *}" >> "$GITHUB_OUTPUT"; echo "commit=${newest#* }" >> "$GITHUB_OUTPUT"
+          fi
+      - name: The Worker and the headers of that commit
+        if: steps.newest.outputs.run
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.newest.outputs.commit }}
+          sparse-checkout: tools/edge
+          persist-credentials: false
+          clean: false # .past stays
+      - uses: actions/setup-node@v7
+        if: steps.newest.outputs.run
+        with:
+          node-version: 22
+      - name: Cloudflare's tool
+        if: steps.newest.outputs.run
+        run: npm ci --ignore-scripts --prefix tools/edge
+      - uses: actions/download-artifact@v8
+        if: steps.newest.outputs.run
+        with:
+          name: site
+          run-id: ${{ steps.newest.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Unpack the site
+        if: steps.newest.outputs.run
+        run: tar -xf site.tar && rm site.tar
+      - name: Publish
+        if: steps.newest.outputs.run
+        env:
+          RUN: ${{ steps.newest.outputs.run }}
+          COMMIT: ${{ steps.newest.outputs.commit }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
-        run: tools/edge/publish.sh _site
+        run: GITHUB_SHA=$COMMIT tools/edge/publish.sh _site && echo "$RUN $COMMIT" > .past/live
       - uses: actions/cache/save@v6
+        if: steps.newest.outputs.run
         with:
           path: .past
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Keep what the tests' build made new, which only the pull request had, for every later build
-        if: hashFiles('.lodcache/**') != ''
-        uses: actions/cache/save@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.run_id }}-${{ github.run_attempt }}
+
+  checks:
+    name: after the release
+    needs: cloudflare
+    if: needs.cloudflare.outputs.run
+    uses: ./.github/workflows/after.yml
+    with:
+      run: ${{ needs.cloudflare.outputs.run }}
+      commit: ${{ needs.cloudflare.outputs.commit }}
+    permissions:
+      contents: read
+      actions: read

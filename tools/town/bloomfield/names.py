@@ -1,7 +1,7 @@
 """The names of Bloomfield's places for the viewer's labels and its search (pure): the college's
-buildings, churches, schools, libraries, the town's houses and both stations, as on
-OpenStreetMap; the town green and The Glen; and Six Points, the crossing in the middle of the town.
-Shops and offices are left out: they change."""
+buildings, churches, schools, libraries, the town's houses, the post office and both stations, as
+on OpenStreetMap or on their fronts; the town green and The Glen; and Six Points, the crossing in
+the middle of the town. Shops and offices are left out: they change."""
 
 import math
 import re
@@ -14,10 +14,14 @@ SPELLED = {
 }
 NAMED = {  # buildings whose name stands on the map's point or grounds, not on their outline
     "1231077357": "Bloomfield High School",
-    "1238387531": "Union Baptist Church",
+    "1238387564": "Union Baptist Church",  # the white church; the garage beside it is no church
     "1238417689": "Sacred Heart Church",
     "1202455691": "Bloomfield Municipal Building",
+    "1126027208": "Bloomfield Civic Center",
+    "1075610646": "Children's Library",
+    "786603408": "Bloomfield Post Office",  # the letters over its columns
 }
+ALSO = {"1202455691": "Bloomfield Town Hall"}  # bloomfieldtwpnj.com/m/faq
 MIDDLE = {  # where the outline on the map takes in more than the building of that name
     "1202455691": (156.0, -550.0),  # the police headquarters too
 }
@@ -68,10 +72,12 @@ def more(use, key, move):
     return {k: v for k, v in (("use", use), ("foot", at), ("built", when)) if v}
 
 
-def places(buildings, stations, move, crossings=(), parks=()):
-    """`stations`, `crossings` and `parks`: name, x, y, ground. `move`: from the plan's frame to the
-    campus's (x, y). `floor`: the ground there, for a view that goes to a square that has not come
-    yet. `use`: what it is. `foot`: the street or walk before its front. `built`: year, source."""
+def places(buildings, stations, move, crossings=(), parks=(), halls=()):
+    """`stations`, `crossings` and `parks`: name, x, y, ground. `halls`, parts of one outline with
+    names of their own, and grounds that have no outline: name, kind, x, y, ground, radius. `move`:
+    from the plan's frame to the campus's (x, y). `floor`: the ground there, for a view that goes to
+    a square that has not come yet. `use`: what it is. `foot`: the street or walk before its front.
+    `built`: year, source."""
     out = []
     for b in buildings:
         name = NAMED.get(b["id"]) or SPELLED.get(b.get("name"), b.get("name"))
@@ -85,6 +91,8 @@ def places(buildings, stations, move, crossings=(), parks=()):
                     "z": round(-y - move[1], 1), "floor": b["low"],
                     "r": round(math.sqrt(size / math.pi), 1),
                     "osm": f"way/{b['id']}", **more(use, b['id'], move)})  # fmt: skip
+        if b["id"] in ALSO:  # found by that name too
+            out[-1]["tags"] = {"alt_name": ALSO[b["id"]]}
     for kind, rows in (("station", stations), ("intersection", crossings), ("landmark", parks)):
         for name, x, y, z in rows:
             use = "park" if kind == "landmark" else None
@@ -93,4 +101,7 @@ def places(buildings, stations, move, crossings=(), parks=()):
                         **more(use, name, move)})  # fmt: skip
             if kind == "landmark":  # found by the word too
                 out[-1]["tags"] = {"alt_name": "park"}
+    for name, kind, x, y, z, r in halls:
+        out.append({"name": name, "kind": kind, "x": round(x + move[0], 1),
+                    "z": round(-y - move[1], 1), "floor": z, "r": r})  # fmt: skip
     return sorted(out, key=lambda p: (p["name"], p["x"]))

@@ -39,6 +39,7 @@ test('a card can be picked up from near by one who looks its way', () => {
   const eye = { x: 0, y: 1.6, z: 0 }, at = d => ({ x: 0, y: 1.6, z: -d }), ahead = { x: 0, y: 0, z: -1 };
   assert.ok(finds(at(FOUND_AT - 0.1), eye, ahead)); assert.ok(!finds(at(FOUND_AT + 0.1), eye, ahead)); assert.ok(!finds(at(1), eye, { x: 0, y: 0, z: 1 }));
   assert.ok(finds({ x: 0, y: 1, z: -1 }, eye, ahead), 'it lies lower than the eye');
+  assert.ok(finds(at(1), eye, ahead, { x: 0, y: 0, z: 1 })); assert.ok(!finds(at(1), eye, ahead, { x: 0, y: 0, z: -1 }), 'it hangs on the other side of a wall');
 });
 
 test('a card in the hand stays for one who still walks up to its place, and is put away for one who walks on', () => {

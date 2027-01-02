@@ -1,5 +1,5 @@
 {
-  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them; \"grade\" is a slope in percent measured on the walk itself, where the bare earth heights do not have it. A walk with \"free_end\" (it stops at a door, or the next walk goes on there) needs no path at its last point. \"steps\" marks a stair. \"closed\" lists lines of OpenStreetMap that no path follows: today a hedge, a bed or a wall stands on them.",
+  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them; \"grade\" is a slope in percent measured on the walk itself, where the bare earth heights do not have it. A walk with \"free_end\" (it stops at a door, or the next walk goes on there) needs no path at its last point. \"steps\" marks a stair, \"street\" the edge of a road with no walk. \"closed\" lists lines of OpenStreetMap that no path follows: today a hedge, a bed or a wall stands on them.",
   "closed": [
     {
       "name": "Feliciano School of Business: the old path across the south lawn, through the hedge and the bed",
@@ -156,6 +156,18 @@
       "steps": true,
       "points": [[-5.4, 57.5], [-4.4, 60.6], [0.0, 60.7], [4.5, 61.3], [6.5, 62.2], [9.0, 65.2], [14.0, 66.1], [17.4, 66.2], [38.0, 78.9], [40.0, 80.3], [41.0, 84.4]],
       "source": "the model (blender/scripted/eastbank/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Valley Road, east side: the walk that goes on north of where the one of the map ends",
+      "free_end": true,
+      "points": [[346.2, -485.4], [348.3, -491.5], [372.9, -551.7], [399.1, -615.5]],
+      "source": "the model's strip of concrete behind the curb, after the NJ 2020 ortho"
+    },
+    {
+      "name": "Valley Road, east side along Surgent Park: the edge of the road",
+      "street": true,
+      "points": [[399.1, -615.5], [399.4, -621.9], [408.6, -644.4], [449.4, -743.9], [475.5, -807.5], [488.3, -825.9]],
+      "source": "the NJ 2020 ortho shows a curb and poles on this side and no walk; the line keeps 1 m inside the road's edge in the model"
     },
     {
       "name": "Montclair Heights station: along the east platform to the opening in its fence",

@@ -86,6 +86,8 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .menu-page .route-search{min-height:48px;font-size:16px}
 .menu-page p{margin:0 0 10px;font-size:15px}#trains-watch{display:flex;flex-wrap:wrap;gap:6px}#trains-watch-name{flex:0 0 100%}#trains-watch button{flex:1 1 auto}
 #menu .menu-page button{font-size:14px}
+/* a short page: the card is as high as its text */
+#menu[data-page=trains] :is(#menu-main,#menu-grab){display:none}#menu[data-page=trains] .menu-page{position:static;padding:4px 0}
 #search-results{top:calc(100% + 4px)}
 #menu,#menu-call,#top{-webkit-tap-highlight-color:transparent}
 body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint){visibility:hidden}
@@ -119,8 +121,8 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons,.touch-hint)
 @media (max-width:359px){.menu-head>img{display:none}} /* the time and the weather need the room */
 /* a phone held upright: the card takes the screen down to its button, and the pictures take what the rest leaves */
 @media (max-width:700px) and (min-height:521px),(max-width:639px){
-  #menu:not(.finding,[data-page=way]){top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column}
-  #menu:not(.finding,[data-page=way]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}.menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
+  #menu:not(.finding,[data-page=way],[data-page=trains]){top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column}
+  #menu:not(.finding,[data-page=way],[data-page=trains]) #menu-main{flex:1 0 auto;grid-template-rows:1fr auto}.menu-half:first-child{grid-template-rows:auto minmax(88px,1fr)}
   #menu-place button{height:auto}#menu-go{flex-wrap:wrap}#menu-go .search{flex:1 0 100%}#menu:not(.finding) #menu-go>button{flex:1;width:auto}#menu:not(.finding) #menu-go>button span{position:static;width:auto;height:auto;clip-path:none}
 }
 @media (max-height:780px){
@@ -192,6 +194,7 @@ body:has(#sky:not([hidden])) :is(.ride-board,#ride-near,#card-near){bottom:calc(
 
 /* ---- loading, errors, toast, help ---- */
 #error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
+#load:not([hidden])~#error{top:min(50% + 92px,100% - 160px);transform:translateX(-50%)} /* under the crest, the name and the words of the loading screen */
 #error h2{font-size:16px;margin:0 0 6px}#error p{font-size:13px;margin:0 0 10px}
 #toast{position:fixed;left:50%;width:max-content;top:calc(var(--out-end,12px) + 8px);transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20}
 @media (min-width:701px) and (max-width:1100px) and (min-height:521px){#toast{top:max(calc(var(--out-end,12px) + 8px),76px)}} /* under the search */

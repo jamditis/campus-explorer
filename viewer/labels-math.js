@@ -73,9 +73,13 @@ export function distanceOpacity(distance, near = 800, far = 1400) {
  * air a label 1.4 km off sits over the place it names. At eye level (walk) the same label floats over
  * the lawn and the trees in front of the place, which the walker cannot see (leaves do not block the
  * view rays), so walk reaches 250 m: about the farthest a building shows between the campus trees.
+ * From the air the reach is 1400 m, and more in a view that stands farther from its middle than that:
+ * the campus overview stands 1.4 km from the middle of the campus.
  */
-export function labelReach(mode) {
-  return mode === 'walk' ? { far: 250, fadeFrom: 150 } : { far: 1400, fadeFrom: 800 };
+export function labelReach(mode, range = 0) {
+  if (mode === 'walk') return { far: 250, fadeFrom: 150 };
+  const far = Math.max(1400, range * 1.6); // range: the eye's distance to what it looks at, so a view from far off has its names
+  return { far, fadeFrom: far * 4 / 7 };
 }
 
 /** Whether a place of `kind` may show at `distance` metres. Parking only shows close up, never beyond `far`. */

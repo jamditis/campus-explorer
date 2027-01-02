@@ -43,6 +43,13 @@ test('walk mode reaches less far than the air; parking never past the reach', ()
   assert.equal(distanceOpacity(walk.far, walk.fadeFrom, walk.far), 0);
 });
 
+test('a view from far off reaches past the middle it looks at, and a near one keeps the air reach', () => {
+  assert.deepEqual(labelReach('orbit', 747), labelReach('orbit')); // Bloomfield's overview
+  const far = labelReach('orbit', 1414); // the campus overview: eye to the middle of the model
+  assert.ok(far.fadeFrom > 1244 && far.far > 1414); // the campus's nearest place is 1244 m from that eye
+  assert.deepEqual(labelReach('walk', 1414), labelReach('walk'));
+});
+
 test('declutter keeps the best label of an overlapping pair', () => {
   const items = [
     { x: 0, y: 0, w: 100, h: 20, priority: 1 },

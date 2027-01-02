@@ -176,7 +176,7 @@ export function createLabels(app) {
     const onFoot = app.state.mode === 'walk';
     if (!visible || !labels.length) return;
     const moving = app.state.mode !== 'orbit';
-    const { far, fadeFrom } = labelReach(app.state.mode); // walk (eye level) reaches less far than the air
+    const { far, fadeFrom } = labelReach(app.state.mode, app.state.mode === 'orbit' ? camera.position.distanceTo(app.controls.target) : 0); // walk (eye level) reaches less far than the air
     const items = [], owners = [];
     const rooms = app.rooms?.rooms.length ? roomsInSight() : null;
     // inside a building with rooms, place names (seen through its walls and roof) give way to room numbers

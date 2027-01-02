@@ -25,9 +25,9 @@ const PILE = 0.5; // share of a card's picture in the pile
 
 export async function createCards(app) {
   const sets = parseCards(await bring(() => fetchJson('./viewer/cards.json'))), all = sets.flatMap(set => set.cards.map(card => ({ card, set })));
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), _look = new THREE.Vector3(), here = new Map(); // room -> { card, set, mesh, glint, at, sheet, front }
   let record = load(), t = 0, hum = null, near = null, way = null; // the card that the walker can pick up; how they walk since one is in the hand
-  let lit = null, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null, clear: false }, _to = new THREE.Vector3(), _from = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
+  let lit = null, noticed = null; const sight = { eye: new THREE.Vector3(Infinity, 0, 0), at: 0, entry: null }, _to = new THREE.Vector3(), _from = new THREE.Vector3(), _eye = new THREE.Vector3(); // noticed: the card in the walker's sight
   const held = createHeld(app, () => calm.matches), large = createCardView(app, held), grab = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   grab.innerHTML = '<kbd aria-hidden="true">E</kbd><span>Pick up</span>'; grab.setAttribute('aria-keyshortcuts', 'E'); document.body.append(grab);
   const pictures = new Map(); // a card's picture, once it was asked for
@@ -85,27 +85,25 @@ export async function createCards(app) {
     const was = near, walking = walks && app.player.placed && !app.player.busy; let loud = 0; near = null; notice(walking);
     if (walking && here.size) {
       app.camera.getWorldDirection(_look);
-      for (const e of here.values()) if (finds(e.at, _eye, _look)) near = e;
+      for (const e of here.values()) if (finds(e.at, _eye, _look, e.front)) near = e;
       if (noticed) loud = loudness(noticed.at.distanceTo(_eye));
     }
     grab.hidden = !near || large.shown; if (near && near !== was && !large.shown) app.say('A card lies here. You can pick it up.');
     humAt(loud);
   }
 
-  /** Which card the walker sees: the nearest within NOTICED_AT with nothing between. One ray, asked for again when the eye has moved or the model may have changed. */
+  /** Which card the walker sees: the nearest within NOTICED_AT with nothing between, also where a nearer one hangs behind a wall. Asked for again when the eye has moved, a card came or went, or the model may have changed. */
   function notice(walking) {
     const was = noticed; noticed = null;
     if (walking) {
       if (app.state.view === 'third') _eye.copy(app.player.position).setY(app.player.position.y + 1.6); else _eye.copy(app.camera.position);
-      let best = null, d = NOTICED_AT; for (const e of here.values()) { const far = e.at.distanceTo(_eye); if (far < d) { best = e; d = far; } }
-      if (best) {
-        const now = performance.now() / 1000;
-        if (sight.entry !== best || now - sight.at > LOOK_S || sight.eye.distanceTo(_eye) > LOOK_M) {
-          const { from, dir, far } = sightLine(best.at, _eye);
-          Object.assign(sight, { entry: best, at: now, clear: !app.world.raycast(_from.copy(from), _to.copy(dir), far) }); sight.eye.copy(_eye);
-        }
-        if (sight.clear) noticed = best;
+      const now = performance.now() / 1000;
+      if (now - sight.at > LOOK_S || sight.eye.distanceTo(_eye) > LOOK_M) {
+        const close = [...here.values()].map(e => ({ e, far: e.at.distanceTo(_eye) })).filter(({ far }) => far < NOTICED_AT).sort((a, b) => a.far - b.far);
+        const seen = close.find(({ e }) => { const { from, dir, far } = sightLine(e.at, _eye, e.front ?? undefined); return !app.world.raycast(_from.copy(from), _to.copy(dir), far); });
+        Object.assign(sight, { entry: seen?.e ?? null, at: now }); sight.eye.copy(_eye);
       }
+      noticed = sight.entry;
     }
     if (noticed !== was) { app.player.notice = noticed?.at ?? null; app.invalidate(); }
   }
@@ -133,6 +131,7 @@ export async function createCards(app) {
   const cardIn = room => all.find(e => e.card.room === room);
   /** Out of the world. Its front stays for as long as it is in the hand. */
   function away({ mesh, glint }) {
+    sight.at = -Infinity; sight.entry = null;
     app.look.forget(mesh); for (const o of [mesh, glint]) { o.removeFromParent(); o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } glint.material.map.dispose();
   }
   function lay({ id, root, card: place }) {
@@ -146,7 +145,7 @@ export async function createCards(app) {
     glint.name = 'card_glint'; glint.matrix.copy(mesh.matrix).setPosition(_look.copy(at).addScaledVector(z, 0.003)); glint.matrixAutoUpdate = false; glint.visible = false;
     const inv = root.matrixWorld.clone().invert(); for (const o of [mesh, glint]) { o.matrix.premultiply(inv); root.add(o); o.updateMatrixWorld(true); }
     app.look.decorate(mesh); // the room's own light, and its shadows
-    here.set(id, { ...own, room: id, mesh, glint, at, sheet }); type.load(); held.ready(sheet.map, backOf()).catch(e => console.warn(e)); check();
+    here.set(id, { ...own, room: id, mesh, glint, at, sheet, front: y.y > 0.9 ? z : null }); sight.at = -Infinity; type.load(); held.ready(sheet.map, backOf()).catch(e => console.warn(e)); check();
   }
   // one spark for all cards: of one size on the screen, and behind whatever is nearer than its card
   const star = new THREE.CanvasTexture(drawSpark()); star.colorSpace = THREE.SRGBColorSpace;

@@ -106,6 +106,11 @@
    "id": "map",
    "name": "Map",
    "icon": "M2 5 8.3 2.5V19L2 21.5ZM9.7 2.5 14.3 5V21.5L9.7 19ZM15.7 5 22 2.5V19L15.7 21.5Z"
+  },
+  {
+   "id": "art",
+   "name": "Art",
+   "icon": "M2 3H22V20H2ZM4 5V18H20V5ZM5.5 16.5 10 9.5 13 13.5 15 11.5 18.5 16.5ZM15 8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z"
   }
  ],
  "cards": [
@@ -1260,6 +1265,57 @@
     {
      "name": "GitHub",
      "url": "https://github.com/jamditis/campus-explorer"
+    }
+   ]
+  },
+  {
+   "id": "hoeweler-artwork",
+   "set": "story",
+   "room": "montclair_office_picture",
+   "number": "23",
+   "place": "Montclair",
+   "year": "2022",
+   "title": "10th Anniversary Celebration Art",
+   "what": "New Jersey artist Michael Hoeweler drew the state and the tools of its reporters for a center that supports local news.",
+   "kind": "art",
+   "of": "Montclair State",
+   "picture": {
+    "file": "hoeweler-artwork.webp",
+    "sha256": "3c997817019a55bdead8b8450ab59ccafda50cc403d498043cdd248562508e6a",
+    "alt": "A colourful drawn map of New Jersey under a camera, a press pass, headphones, a Garden State Parkway sign, photos, shells, blueberries, violets and a goldfinch.",
+    "title": "10th Anniversary Celebration Art",
+    "author": "Michael Hoeweler",
+    "license": "Copyright Michael Hoeweler",
+    "url": "https://michaelhoeweler.com/",
+    "changes": "Cropped."
+   },
+   "facts": [
+    [
+     "Artist",
+     "Michael Hoeweler"
+    ],
+    [
+     "From",
+     "Bloomfield, New Jersey"
+    ],
+    [
+     "Occasion",
+     "10th anniversary, 2022"
+    ]
+   ],
+   "text": "The Center for Cooperative Media at Montclair State supports local news. For its 10th anniversary it asked Hoeweler for this map of New Jersey. Look for the tools of a reporter: a camera, a press pass and headphones. Near them lie a Parkway sign and a picture of the Stone Pony. The goldfinch is the state bird, and the violet is the state flower. Hoeweler has also drawn for The Washington Post.",
+   "sources": [
+    {
+     "name": "Michael Hoeweler",
+     "url": "https://michaelhoeweler.com/"
+    },
+    {
+     "name": "The Center, about",
+     "url": "https://centerforcooperativemedia.org/about/"
+    },
+    {
+     "name": "State of New Jersey, symbols",
+     "url": "https://www.nj.gov/nj/about/symbols/"
     }
    ]
   }

@@ -47,6 +47,15 @@ test('the street kit that comes after the squares gets its props beside them, on
   away.leave(stop); await heard.kit(); assert.equal(dressed.length, 2);
 });
 
+test('props that came after their square go with it, and its trees are not planted twice when it comes again', async () => {
+  const lacks = new Set(), joined = [], shown = [], gone = [], props = { missed: r => lacks.delete(r) ? Object.assign(new THREE.Group(), { name: `${r.name}_props` }) : null, visit: r => shown.push(r?.map(x => x.name)) };
+  const { app, away, heard } = page({ props, trees: { join: list => joined.push(list.map(r => r.name)) } }), named = name => Object.assign(root(), { name }), a = named('a'), b = named('b');
+  Object.assign(app.look, { roundApart: none, decorateApart: none }); app.world.dropGuest = r => gone.push(r.name);
+  await away.enter({ ...place, id: 'bloomfield', places: [] }, [a, b]); lacks.add(a).add(b); await heard.kit(); assert.deepEqual(shown.at(-1), ['a', 'b', 'a_props', 'b_props']);
+  away.remove(a); assert.deepEqual(gone, ['a', 'a_props']); assert.deepEqual(shown.at(-1), ['b', 'b_props']);
+  joined.length = 0; away.add(named('a')); away.plant(); assert.deepEqual(joined, [[]]); assert.deepEqual(shown.at(-1), ['b', 'b_props', 'a']);
+});
+
 test('squares wear one material where their own are equal; it goes with the last of them, and the pictures of the campus stay', async () => {
   const { app, away } = page(), gone = [], watch = (x, name) => { x.addEventListener('dispose', () => gone.push(name)); return x; }, brick = watch(new THREE.Texture(), 'the brick of the campus');
   Object.assign(app.look, { roundApart: async () => {}, decorateApart: async r => r.traverse(o => { if (o.isMesh && o.material.name === 'brick') o.material.map = brick; }), decorate() {} });

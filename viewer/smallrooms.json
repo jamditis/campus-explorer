@@ -716,6 +716,109 @@
    "sha256": "8fcd37619ef450b1a72fb5f2f71fb2076932721c5ee9ac8ca0a21f65aa41d9b8"
   },
   {
+   "id": "montclair_office_picture",
+   "place": "montclair",
+   "door": [
+    -4.71,
+    143.2,
+    -4.9
+   ],
+   "ring": [
+    [
+     -5.19,
+     -5.02
+    ],
+    [
+     -3.73,
+     -4.66
+    ],
+    [
+     -3.81,
+     -4.37
+    ],
+    [
+     -5.26,
+     -4.73
+    ]
+   ],
+   "y0": 143.15,
+   "y1": 143.72,
+   "ceiling": 143.67,
+   "open": true,
+   "card": {
+    "at": [
+     -3.9879,
+     143.09,
+     -4.7214
+    ],
+    "across": [
+     0.97112,
+     -0.0349,
+     0.23602
+    ],
+    "up": [
+     0.03391,
+     0.99939,
+     0.00824
+    ]
+   },
+   "pictures": [
+    {
+     "at": [
+      -4.7138,
+      142.82,
+      -4.8679
+     ],
+     "across": [
+      0.97171,
+      0,
+      0.23616
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      0.984,
+      1.7
+     ],
+     "file": "hoeweler-2022.webp",
+     "sha256": "7616cfe6a5053dbc28be12d46b591fb424ba1baf3aea5bab65abe1b0a62c6890",
+     "small": {
+      "file": "hoeweler-2022-small.webp",
+      "sha256": "b588ec10e134163790f2601d1162e3afd57c0bbaa8f654df549af8a692e074e5"
+     }
+    },
+    {
+     "at": [
+      -3.9886,
+      143.355,
+      -4.7184
+     ],
+     "across": [
+      0.97171,
+      0,
+      0.23616
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      0.34,
+      0.21
+     ],
+     "file": "hoeweler-2022-label.webp",
+     "sha256": "aa16dc28bad763479e85c1aea64ecd49c8523f4fdf9df8fd5bcbd37dbd44fb78"
+    }
+   ],
+   "file": "office_picture.glb",
+   "bytes": 4596,
+   "sha256": "1bf0d064f833d8e89786604fda146a3d030ec81d667265b4883aee726f408c2e"
+  },
+  {
    "id": "bloomfield_park_bench",
    "place": "bloomfield",
    "door": [
