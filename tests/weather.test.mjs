@@ -107,6 +107,11 @@ test('at sunset the grey sky fades with the light on the ground: it does not go 
   for (let el = 4; el > -4; el -= 0.25) assert.ok(W.daylight(el - 1) > 0.7 * W.daylight(el), `from ${el} degrees: ${W.daylight(el)} to ${W.daylight(el - 1)}`);
   assert.equal(W.daylight(-10), 0); near(W.daylight(41.5), 1, 1e-12);
 });
+test('a fold of the lawn that shows its back is lit as the lawn: no black line in the grass, and no other surface changes', async () => {
+  const { SURFACE_MAIN } = await import('../viewer/weather-glsl.js'), line = SURFACE_MAIN.split('\n').find(l => l.includes('normal = - normal'));
+  const [, mark] = line.match(/wxMat\.w > ([\d.]+) &&/), lawns = Object.keys(W.SURFACE).filter(k => W.SURFACE[k][3] > Number(mark)).sort();
+  assert.deepEqual(lawns, ['grass', 'turf']); assert.ok(SURFACE_MAIN.indexOf(line) < SURFACE_MAIN.indexOf('if ( wxGround.x'), 'in every weather');
+});
 test('snow lies on no water', () => { assert.equal(W.SURFACE.water[3], 0); });
 test('from below one sees the dark side of the snowy boughs, from above their snow', () => {
   assert.equal(W.boughSnow(1), 1); assert.ok(W.boughSnow(0) > 0.9, 'across the lawn they are white'); let last = 0;
