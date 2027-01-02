@@ -153,11 +153,13 @@ class Volumes(unittest.TestCase):
     def test_no_area_grows_into_a_claimant(self):
         # it lies over the areas it claims: growing into it would change their rules and so the
         # marks in every tile they cut
-        claimants = [d for d in layout.areas() if layout.load(d)["claim"]]
-        for d in claimants:
-            for other in layout.areas():
-                if other != d and (other / "footprint.json").exists():
-                    self.assertNotIn(layout.load(d)["footprint"], supersede.grow_into(other.name))
+        claimants = {d: layout.load(d) for d in layout.areas() if layout.load(d)["claim"]}
+        for other in layout.areas():
+            if (other / "footprint.json").exists():
+                grown = supersede.grow_into(other.name)
+                for d, lay in claimants.items():
+                    if d != other:
+                        self.assertNotIn(lay["footprint"], grown)
 
     def test_an_area_with_ground_writes_what_it_wrote_before(self):
         r = supersede.area_rules(ROOT / "blender" / "scripted" / "southwest", False)

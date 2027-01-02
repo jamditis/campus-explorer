@@ -14,7 +14,7 @@ CLEAR = {"porches": [{"kind": "none"}], "dormers": []}
 
 
 def near(m, mat, colour):
-    """The points of a painted part in one colour."""
+    """The points of a painted part in one colour; letters have no surface of the kit: `""`."""
     return [p for key, (pos, _, _) in m.parts.items() if colour[1:] in str(key) for p in pos
             if key[0][0] == mat]  # fmt: skip
 

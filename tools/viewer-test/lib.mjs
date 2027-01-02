@@ -199,8 +199,8 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  *   no tile or detail level downloading, and every tree in its last form and season (#938), for `quietMs`; then a redraw and its two frames. A build from before the detail levels (the base of a
  *   comparison, shots.mjs) has far versions in their place.
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
- * - `film(id, k, { light, weather, turn, after, date })`: the view at share `k` of a film shot (its name in
- *   viewer/film-shots.js, or its data, to try a shot that is not in there yet) with its lens, light, shadow box and
+ * - `film(id, k, { light, weather, turn, after, date })`: the view at share `k` of a film shot of the place shown (its name in
+ *   viewer/film-shots.js or film-bloomfield.js, or its data, to try a shot that is not in there yet) with its lens, light, shadow box and
  *   train, held still. `date`: a day (YYYY-MM-DD, the shown one without it); the rest as in a row of film-plan.js planPlay (of two
  *   weathers the second once its change has ended), without it the shot's own light and the first weather it is made for. The caller waits (`settle`) and takes the picture; `film(null)`
  *   gives back the lens, the light, the weather and the trains.
@@ -211,7 +211,8 @@ export function viewTools() {
   let polar = null;
   const comes = () => { if (app.away) return false; const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
   // from high up the viewer leaves the square at the focus to its detail level, and it never comes in full
-  const left = () => { const near = !app.away && w.near, t = near && w.tileAt(focus.x, focus.z); return !!t && t.state === 'queued' && !near.waiting.includes(t.file); };
+  // (several can lie there, one of them in and another not): then none waits, none loads and none is asked for again after a failure
+  const left = () => !app.away && !!w.near && !comes() && !w.tiles.some(t => t.state === 'loading' || (t.state !== 'ready' && t.fails && t.fails < 3));
   const grows = () => (c.trees?.settled === undefined ? c.trees?.stats?.grown?.waiting > 0 : !c.trees.settled); // a build from before `settled` tells only of the growing, not of a season on its way
   const busy = () => { app.focus(focus); return grows() || comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !(w.isLoaded(focus.x, focus.z) || left()); };
   window.__view = {
@@ -236,12 +237,13 @@ export function viewTools() {
         if (polar !== null) { controls.maxPolarAngle = polar; polar = null; }
         return;
       }
-      const [{ SHOTS }, { shotPose, lensFor }, { lightInstant, railFor }, { sunTimes }, { CAMPUS }, { montclairClock }] = await Promise.all(
-        ['film-shots', 'shot-math', 'cinema-math', 'sun', 'geo', 'finds-math'].map(f => import(new URL(`viewer/${f}.js`, location.href).href)));
-      const s = typeof id === 'string' ? SHOTS[id] : id; if (!s) throw new Error(`no film shot named ${id}`);
+      const [place, { shotPose, lensFor }, { lightInstant, railFor }, { sunTimes }, { CAMPUS }, { montclairClock }] = await Promise.all(
+        [app.away ? `film-${app.away}` : 'film-shots', 'shot-math', 'cinema-math', 'sun', 'geo', 'finds-math'].map(f => import(new URL(`viewer/${f}.js`, location.href).href)));
+      // a build from before the records of the places (the base of a comparison) has the campus's list alone
+      const { shots, rail: line } = place[(app.away ?? 'montclair').toUpperCase()] ?? { shots: place.SHOTS }, s = typeof id === 'string' ? shots[id] : id; if (!s) throw new Error(`no film shot named ${id}`);
       const day = sunTimes(date ? new Date(`${date}T17:00:00Z`) : app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
       if (s.train !== undefined) await until(() => app.trains !== undefined); // they load after the campus
-      const rail = s.train === undefined ? null : railFor(app.trains?.plan, montclairClock(day.sunset).minute * 60);
+      const rail = s.train === undefined ? null : railFor(app.trains?.weekday?.() ?? app.trains?.plan, montclairClock(day.sunset).minute * 60, line);
       if (app.state.mode !== 'orbit') await app.setMode('orbit'); // on foot (a town comes that way) the walker keeps the camera
       await until(() => app.view.modeOf('film')); app.view.take('film'); // as cinema.js: else app.js holds a low camera over the ground
       polar ??= controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01; // an eye-level shot may look up

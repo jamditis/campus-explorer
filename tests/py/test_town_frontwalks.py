@@ -1,5 +1,6 @@
 """Every front door of the town has a walk that reaches paving, or a named reason why not."""
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -41,6 +42,7 @@ class FrontWalks(unittest.TestCase):
         walks, why = self.one({"b": box(-30, -8, 38, -7)})
         self.assertEqual((walks, why), ([], {("a", 0): "something in the way"}))
 
+    @unittest.skipUnless(os.environ.get("WHOLE_TOWN"), "lays out the whole town: after a release")
     def test_every_door_of_bloomfield_has_a_walk_or_a_reason(self):
         folder = TOWN / "bloomfield"
         p, table = build.Plan(build.read(folder, "plan"), own), looks.table(folder)

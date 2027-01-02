@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
-import { planPlay, nextProgramme, trainShots, newness, placeOf, hourOf, hoursOf, lightIn, showsIn, HOURS, NEAR_YOU, MIDDLE } from '../viewer/film-plan.js';
-import { SHOTS, PROGRAMMES } from '../viewer/film-shots.js';
+import { planPlay, nextProgramme, trainShots, newness, placeOf, hourOf, hoursOf, lightIn, showsIn, HOURS, NEAR_YOU } from '../viewer/film-plan.js';
+import { SHOTS, PROGRAMMES, MONTCLAIR } from '../viewer/film-shots.js';
+import { BLOOMFIELD } from '../viewer/film-bloomfield.js';
 import { poseAt } from '../viewer/cinema-math.js';
 import { parsePaths } from '../viewer/route-math.js';
 import { parseRooms } from '../viewer/rooms-math.js';
@@ -64,7 +66,7 @@ test('the first shot is near the visitor, the others are all over the campus', (
 test('it does not stay in one place: neighbours differ in place and in kind, and a third of a film at most looks at the middle of the campus', () => {
   let same = 0, close = 0, pairs = 0;
   for (const { id, rows } of films(40, {}, 9)) {
-    const free = rows.filter(r => r.train === null && r.shot.kind !== 'inside'), middle = free.filter(r => gap(spotOf(r), MIDDLE) < MIDDLE.r).length;
+    const free = rows.filter(r => r.train === null && r.shot.kind !== 'inside'), middle = free.filter(r => gap(spotOf(r), MONTCLAIR.middle) < MONTCLAIR.middle.r).length;
     assert.ok(middle <= Math.ceil(rows.length * 0.5), `${id}: ${middle} of ${rows.length} in the middle`);
     for (let i = 1; i < rows.length; i++) { const [a, b] = [rows[i - 1], rows[i]]; if (a.train !== null || b.train !== null || b.join === 'match') continue; pairs++; same += a.shot.theme === b.shot.theme; close += gap(spotOf(a), spotOf(b)) < 150; }
     assert.ok(rows.filter(r => r.shot.theme === 'inside').length <= 1, `${id}: one interior at most`);
@@ -106,4 +108,29 @@ test('the next programme: one that suits the weather that is on, never the last 
   assert.ok([...many([], {})].every(id => !PROGRAMMES[id].needs.length), 'without weather only the clear ones can play');
   assert.ok(![...many([], { weathers: all, preset: false, month: 7 })].includes('winter'), 'no snow for a user who set a day in July');
   const played = []; for (let i = 0; i < 24; i++) played.push(nextProgramme(played, { weathers: all }, rng)); assert.equal(new Set(played).size, Object.keys(PROGRAMMES).length, 'each has its turn');
+});
+
+test('the films of Montclair are what they were before the film knew of other places: the same numbers give the same rows', () => {
+  // 40 films of the 69 shots that the library had on January 1, 2027; the hash is of the planner as it was then. A change of the planner that means to change the films writes it again
+  const shots = Object.fromEntries(Object.entries(SHOTS).slice(0, 69)), rng = seeded(9), out = [], ids = ['evening', 'front', 'fog', 'spring', 'summer', 'autumn', 'night', 'winter'];
+  for (let n = 0; n < 5; n++) for (const id of ids) out.push(planPlay({ place: { ...MONTCLAIR, shots }, id, rng, rail: CAMPUS.rail, focus: [-60, 0] }).map(({ shot, light, train, weather, after, join }) => [shot.id, light, train, weather, after, join]));
+  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'), 'fd9948ca5b943b2ec5d801d98d7ef04530b482f62c84070e4509e297ac5e7b8a');
+});
+
+test('a film of Bloomfield shows only Bloomfield, goes one way through its day, and has its train', () => {
+  const town = json('bloomfield.json'), rng = seeded(7), seen = [], order = Object.keys(HOURS), rail = { at: 66015, light: ['set', -34], caption: 'The 6:21 PM toward Montclair' }, { min, max } = town.bounds;
+  for (let n = 0; n < 24; n++) for (const lite of [false, true]) for (const [id, p] of Object.entries(BLOOMFIELD.programmes)) {
+    const rows = planPlay({ place: BLOOMFIELD, id, places: town.places, rng, rail, seen, lite, focus: n % 2 ? [-230, 7449] : [49, 7010] }), ids = rows.flatMap(r => r.shot.id ?? []); seen.push(...ids); let at = 0;
+    assert.ok(rows.length >= 7, `${id}: ${rows.length} rows`); assert.equal(new Set(ids).size, ids.length, `${id}: ${ids}`);
+    assert.equal(rows.filter(r => r.train !== null).length, 2, `${id}: the train comes in two shots`);
+    for (const r of rows) {
+      const hour = r.train === null ? order.indexOf(hourOf(r.light)) : order.indexOf('gold'), spot = spotOf(r); assert.ok(hour >= at, `${id} ${nameOf(r)}`); at = hour;
+      assert.ok(spot.x > min[0] && spot.x < max[0] && spot.z > min[2] && spot.z < max[2], `${id} ${nameOf(r)}: in the town`);
+      for (const w of [...r.weather, r.after ?? 'clear']) assert.ok(w === 'clear' || p.needs.includes(w), `${id}: ${w}`);
+      assert.ok(!(r.after && r.shot.dry), `${id} ${nameOf(r)}: in the mist after ${r.after}`);
+      if (!r.shot.id) assert.ok(['day', 'gold'].includes(order[hour]) && town.places.some(q => q.name === r.shot.caption && BLOOMFIELD.about(q)), `${id} ${nameOf(r)} in the ${order[hour]}`);
+      const q = poseAt({ base: 40, ...r.shot }, 1); assert.ok([...q.position, ...q.target].every(Number.isFinite), nameOf(r));
+    }
+  }
+  assert.ok(Object.keys(BLOOMFIELD.shots).every(id => seen.includes(id)), `never: ${Object.keys(BLOOMFIELD.shots).filter(id => !seen.includes(id))}`);
 });

@@ -60,3 +60,5 @@ MATERIALS = {
     "unit": ("metal", "sprague_roof_unit", "#b9bab0", 0.6, 0.2),
     "duct": ("metal", "sprague_duct", "#c3c6c7", 0.45, 0.4),
 }
+# letters that stand off their wall: they keep their depth, all others are drawn flat
+RAISED = ("white", "dark")

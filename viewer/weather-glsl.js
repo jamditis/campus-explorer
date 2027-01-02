@@ -3,7 +3,7 @@
 // The numbers behind the uniforms are in weather-math.js. UNVERIFIED looks, set by calculation and by eye.
 
 import { MAP, BOUGH } from './weather-math.js';
-import { cellDiceGLSL } from './noise-math.js';
+import { cellNoiseGLSL } from './noise-math.js';
 import { SORTS, lawnOn, woodsOn } from './season-math.js';
 
 const DEEP = MAP.deep.toFixed(1); // metres from the height map's top to its bottom
@@ -34,14 +34,15 @@ export const SOAKED = 0.3;
 /** weather-math.js boughSnow in a fragment shader, for the needles of the grown trees and of their cards. */
 export const BOUGH_SNOW = `(${BOUGH[0].toFixed(3)} + ${(1 - BOUGH[0]).toFixed(3)} * smoothstep(${BOUGH[1].toFixed(3)}, ${BOUGH[2].toFixed(3)}, dot(normalize(vViewPosition), viewMatrix[1].xyz)))`;
 const NOISE = `
-${cellDiceGLSL('wxHash')}
-float wxNoise( vec2 p ) {
-  vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
-  return mix( mix( wxHash( i ), wxHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( wxHash( i + vec2( 0.0, 1.0 ) ), wxHash( i + 1.0 ), f.x ), f.y );
-}`;
+${cellNoiseGLSL('wxNoise')}`;
 
 // ---- every Standard material: ground that is wet or white, cloud shade ----
+// WX_GROUND: the program knows water and snow on the ground. They are half of the work of building it with Direct3D, so a dry day's programs leave them out. A light probe without light
+// in the scene says it, for three.js makes other programs for a scene with one (wet-ground.js).
 export const SURFACE_PARS = `#ifdef STANDARD
+#ifdef USE_LIGHT_PROBES
+#define WX_GROUND
+#endif
 uniform vec4 wxGround; // wet, white, gain of a full mirror (1 / environmentIntensity), bare
 uniform vec4 wxShade;  // cloud shade: depth, how far it has drifted x and z (m), 1 / cell (1/m)
 uniform vec4 wxBox;    // height map: centre x, centre z, 1 / size (0: none yet), height of its top (m)
@@ -85,6 +86,7 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
     float c = smoothstep( 0.43, 0.61, 0.65 * wxNoise( q ) + 0.35 * wxNoise( q * 2.03 + 5.1 ) );
     wxSun = 1.0 - wxShade.x * mix( c, 0.45, smoothstep( 0.25, 1.0, length( fwidth( q ) ) ) );
   }
+  #ifdef WX_GROUND
   if ( wxGround.x + wxGround.y > 0.0 ) {
     float px = length( fwidth( wxP.xz ) ); // metres in a pixel
     vec2 q = mat2( 0.8, 0.6, - 0.6, 0.8 ) * wxP.xz; // turned, so that the pattern follows no wall or car park
@@ -140,6 +142,7 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
     #endif
     wxGloss = max( wet * ( 1.0 - wxMat.y ), pool );
   }
+  #endif
 }
 #endif
 `;
@@ -149,7 +152,7 @@ export const SUN_SHADE = `${SUN_LINE}
       directLight.color *= wxSun;
     #endif`;
 export const MAPS_TAIL = `
-#if defined( STANDARD ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+#if defined( WX_GROUND ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
   if ( wxGloss > 0.0 ) { // wet ground mirrors the sky in full; a low ray meets walls and trees before it meets sky
     float wxR = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).y;
     radiance *= mix( 1.0, wxGround.z * mix( 0.45, 1.0, smoothstep( 0.05, 0.35, wxR ) ), wxGloss );
