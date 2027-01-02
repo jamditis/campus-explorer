@@ -138,7 +138,7 @@ docs/STATE-MACHINES.md "View owner".
 
 ## Styles
 
-One stylesheet. Colours and sizes come from the custom properties at the top of `style.css` (`--ink`, `--muted`, `--line`, `--card`, `--accent`, `--radius`, `--shadow`). Each module prefixes its classes: `hud-`, `lbl-`, `tour-`, `msr-`, `touch-`. Overlays live in `<div id="overlay">`, which ignores pointer events; give interactive children `pointer-events: auto`. Respect `prefers-reduced-motion`. Controls need visible focus and an accessible name.
+Each area of the page has its own sheet in `styles/`. `style.css` names them in the order in which one overrules another, and the site build puts them all into it (`tools/web-export/join_styles.mjs`), so a visitor loads one file. An address in a sheet starts at `styles/` (`url(../viewer/...)`). Colours and sizes come from the custom properties at the top of `styles/base.css` (`--ink`, `--muted`, `--line`, `--card`, `--accent`, `--radius`, `--shadow`). Each module prefixes its classes: `hud-`, `lbl-`, `tour-`, `msr-`, `touch-`. Overlays live in `<div id="overlay">`, which ignores pointer events; give interactive children `pointer-events: auto`. Respect `prefers-reduced-motion`. Controls need visible focus and an accessible name.
 
 ## Words on the screen
 

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createContext, runInContext } from 'node:vm';
+import { joinedStyles } from '../tools/web-export/join_styles.mjs';
+import { fileURLToPath } from 'node:url';
 
 const base = 'https://fixture.invalid/map/', source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
@@ -30,7 +32,7 @@ test('the style sheet, the crest and the stills come from the shell of this vers
   const w = worker('b1'); w.install();
   const stored = w.routes.filter(r => r.source !== 'network'), names = stored.map(r => r.condition.urlPattern.pathname);
   assert.ok(stored.every(r => r.source.cacheName === 'shell-b1'));
-  const page = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), stills = [...page.matchAll(/--still:url\(([^)]+)\)/g)].map(m => m[1]);
+  const page = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), stills = [...page.matchAll(/--still:url\(([^)]+)\)/g)].map(m => m[1]);
   assert.ok(stills.length > 5);
   for (const f of ['style.css', 'viewer/crest.svg', ...stills]) assert.ok(names.some(n => { const [head, tail] = n.split('*'), at = `/map/${f}`; return tail === undefined ? at === n : at.startsWith(head) && at.endsWith(tail); }), f);
   const dev = worker('dev'); dev.install(); assert.ok(dev.routes.length && dev.routes.every(r => r.source === 'network'));

@@ -16,8 +16,9 @@ async function machine(t, work) {
   t.after(() => { server.close(); rmSync(dir, { recursive: true, force: true }); });
   mkdirSync(bin);
   const put = (name, text) => { writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${text}\n`); chmodSync(join(bin, name), 0o755); };
-  put('ssh', `echo "$*" > "${dir}/ssh"; exec bash -s`);
+  put('ssh', `echo "$*" > "${dir}/ssh"; bash -s || exit 1`); // PowerShell, the ssh shell of a4000, gives 1 for every code that is not 0
   put('node', `echo "$*" > "${dir}/node"; cat "$2" > "${dir}/poses"; echo "$1" > "${dir}/at"; ${work}`);
+  put('jawn-ops', `[ "$1 $2 $3 $4 $6" = 'heavy run --end --worker --' ] && shift 6 && exec "$@"`);
   writeFileSync(join(dir, 'poses.json'), '[{"name":"a"}]');
   const url = `http://127.0.0.1:${server.address().port}/`, read = name => readFileSync(join(dir, name), 'utf8').trim();
   const start = (...args) => spawn('bash', [TOOL, '--on', 'there', join(dir, 'poses.json'), join(dir, 'out'), url, ...args], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, stdio: 'ignore' });

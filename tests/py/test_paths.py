@@ -32,6 +32,34 @@ class Walkable(unittest.TestCase):
         self.assertIsNone(bpaths.walkable({"highway": "cycleway"}))
 
 
+class KnownDoor(unittest.TestCase):
+    def test_a_door_that_says_which_way_it_faces_goes_to_the_viewer(self):
+        door = {"x": 1.0, "z": 2.0, "out": [0.0, -1.0]}
+        entrance = bpaths.door_entrance("way/1", 7, door)
+        self.assertEqual(entrance["door"], [1.0, 2.0])
+        self.assertEqual(entrance["out"], [0.0, -1.0])
+        # the campus's list gives no facing: a plain mapped entrance
+        plain = bpaths.door_entrance("way/1", 7, {"x": 1.0, "z": 2.0})
+        self.assertEqual(plain, {"osm": "way/1", "node": 7, "mapped": True})
+        # a spot set by hand goes with its door
+        hand = bpaths.door_entrance("way/1", 7, door | {"from": [1.0, 8.0]})
+        self.assertEqual(hand["from"], [1.0, 8.0])
+
+    def test_the_town_list_has_one_door_a_building(self):
+        doors = json.loads((ROOT / "tools" / "places" / "known_doors_bloomfield.json").read_text())
+        places = json.loads((ROOT / "viewer" / "bloomfield.json").read_text())["places"]
+        chosen = {p.get("osm") for p in places if p.get("kind") == "building"}
+        seen = [d["osm"] for d in doors["doors"]]
+        self.assertEqual(len(seen), len(set(seen)))
+        self.assertLessEqual(set(seen), chosen)
+        for d in doors["doors"]:
+            self.assertAlmostEqual(math.hypot(*d["out"]), 1.0, places=2, msg=d["name"])
+            if "from" in d:  # before the door, on the side it faces
+                dx, dz = d["from"][0] - d["x"], d["from"][1] - d["z"]
+                ahead = dx * d["out"][0] + dz * d["out"][1]
+                self.assertGreater(ahead, 4.0, msg=d["name"])
+
+
 class Slope(unittest.TestCase):
     def test_window_ignores_one_bad_cell(self):
         pts = [(i * 10.0, 0.0) for i in range(5)]

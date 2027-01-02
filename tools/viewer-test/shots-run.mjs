@@ -13,7 +13,26 @@ let ending = false; // a page lost its WebGL context (lostContext): what the res
 const send = (msg, last = false) => ending && !last ? new Promise(() => {}) : new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
 const log = text => send({ log: text });
 // what this process is doing now; shots.mjs ends the run when it stays the same for --stall minutes
-const step = (text, more = {}) => send({ step: text, ...more });
+const step = (text, more = {}) => {
+  const now = `${text} ${more.key ?? ''}`;
+  if (stalls && now !== stalls.now) { clearTimeout(stalls.timer); stalls.now = now; stalls.timer = setTimeout(() => askCard(stalls.browser, now), stalls.ms * 0.8 + (more.wait ?? 0)); }
+  return send({ step: text, ...more });
+};
+let stalls = null; // on a GPU: { browser, ms: the time limit of one step, now, timer }
+/** Shortly before a step reaches its limit: whether the graphics card still draws for this browser. A page that only never becomes still is no fault of the card. */
+async function askCard(browser, now) {
+  await send({ card: now, answers: false });
+  try {
+    const page = await browser.newPage();
+    const drew = await page.evaluate(() => {
+      const g = new OffscreenCanvas(1, 1).getContext('webgl2'), pixel = new Uint8Array(4);
+      g.clearColor(0, 1, 0, 1); g.clear(g.COLOR_BUFFER_BIT); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, pixel);
+      return pixel[1] === 255;
+    });
+    if (drew) await send({ card: now, answers: true });
+    await page.close();
+  } catch { /* no answer */ }
+}
 
 // The parent is gone (killed, or it crashed): stop, so this browser does not outlive the run.
 if (ipc) process.on('disconnect', () => process.exit(1));
@@ -478,8 +497,8 @@ async function main(job) {
   let browser = null, code = 0;
   try {
     browser = await launch(job.gpu);
-    await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, version: browser.version() });
-    if (job.gpu && !job.probe) await gpuSettled(browser);
+    await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, winStart: Math.round(performance.timeOrigin), version: browser.version() });
+    if (job.gpu && !job.probe) { stalls = { browser, ms: job.stallMs }; await gpuSettled(browser); }
     const results = [];
     if (job.probe && job.gpu?.angle === 'vulkan') { // Linux: Chrome also starts where it cannot use the card, and draws in software
       const page = await browser.newPage(), name = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; });
