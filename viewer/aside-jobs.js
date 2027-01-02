@@ -45,7 +45,7 @@ export const JOBS = {
   /** The trees of a list: trees-math.js. */
   trees: ({ list }) => rowTrees(list),
   /** Where trees stand, for the ground under them: tree-chart-math.js. */
-  chart: ({ trees, beside, size }) => treeChart(trees, beside, size),
+  chart: ({ trees, beside, size, all }) => treeChart(trees, beside, size, all),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
   async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
   /** What is in a gzip file (blocks.js). The browser unpacks it where it is asked, and on a phone that is some ms of the page for each sheet. */

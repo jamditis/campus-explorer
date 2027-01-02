@@ -197,8 +197,8 @@ export function createTrees(app, onChange = () => {}) {
   function chart(after = 0) {
     const mine = ++charts; clearTimeout(charting);
     charting = setTimeout(async () => {
-      const spot = t => [t.c.x, t.c.z, (t.s.x + t.s.z) / 2], beside = guest || lite ? null : farAt; // of the far trees the lite profile draws a share
-      try { const made = await aside('chart', { trees: standing().map(spot), beside, size: lite ? CHART.lite : CHART.full }); if (mine === charts) app.look.setChart?.(made); } catch (e) { console.warn('ground without its trees', e); }
+      const spot = t => [t.c.x, t.c.z, (t.s.x + t.s.z) / 2], beside = guest ? null : farAt, size = lite ? CHART.lite : CHART.full; // of the far trees the lite profile draws a share
+      try { const made = await aside('chart', { trees: standing().map(spot), beside, size, all: !lite }); if (mine === charts) app.look.setChart?.(made); } catch (e) { console.warn('ground without its trees', e); }
     }, after);
   }
   /** `key` names the tile (its file), as in addLists. */
