@@ -16,6 +16,7 @@ import json
 import sys
 from pathlib import Path
 
+import blas  # noqa: F401, before numpy
 import numpy as np
 import shapely
 
