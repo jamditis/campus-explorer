@@ -79,6 +79,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
 | `byhand.py` | Finds the modules in a place's `hand/` |
+| `blas.py` | One thread for numpy's linear algebra, set before numpy loads: as fast as 32 here, for less than half the processor time, and two builds give the same file |
 | `square.py` | One square alone: what stands there, a build of a few seconds, and the views of each building for `tools/viewer-test/preview.mjs` |
 | `woods.py` | The trees of the land round a place from the laser scan, one for each patch of canopy (`woods.json`), and where each trunk may stand: not on a street, a track, in water or in a house. `outskirts.py` plants them; `build.py` writes those more than 60 m from the town to `woods.bin`, which `town_pack.mjs` packs, with a share for phones |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Where the traffic signals stand; words as faces; the far country; helpers |

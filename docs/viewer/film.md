@@ -16,15 +16,17 @@ camera and for the point it looks at, its seconds, its lens in degrees (or `hold
 while the city grows behind it), its light in minutes from sunrise or sunset, and what else it needs. The file's head
 explains every field. `shotPose` (`viewer/shot-math.js`) turns a shot and a time into a pose: centripetal splines walked by
 their length, an eased speed that never falls to nothing under a cross-fade, no roll. The teaser (`tools/teaser/path.mjs`)
-uses the same splines. A lens is given for a 16:9 screen; `lensFor` gives a narrower screen part of the lost width back.
+uses the same splines. A shot with `fly` has someone in it (`viewer/flier.js`): the character that the visitor walks as flies along its keys on open wings, and the
+camera looks at them from one side and comes round behind them (`chase`). Each place has one such shot, `wings` and `townwings`, in clear evening light. A film draws it like any other, and a film that
+starts while the visitor is on open wings is an `evening` and begins with it. When the file of the character does not come, the shot is skipped. A lens is given for a 16:9 screen; `lensFor` gives a narrower screen part of the lost width back.
 
 **One film, a record for each place.** All that differs between Montclair and Bloomfield stands in one record (`MONTCLAIR` in `viewer/film-shots.js`, `BLOOMFIELD` in `viewer/film-bloomfield.js`): the
 shots, the programmes, the middle that a film does not stay in, the train (its stop, and what the caption says of it), which places of the map a shot may be made about, and whether there are rooms. The planner and the
 player read it and hold no name of a place. Another place needs a record and a row in `PLACES` (`viewer/cinema.js`). `trains.weekday()` gives the trains of an ordinary weekday of the place that is shown.
 
-**In Bloomfield** the film has 15 shots: the town and the church tower with New York behind them, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
-a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. Each of the 15 can come in `evening`, on a phone too. A film shows 8 to 12 of them. After rain or snow the
-mist hides the plain before New York, so the three shots with the city stay out of `front` and `winter`. The film starts there
+**In Bloomfield** the film has 16 shots: the town and the church tower with New York behind them, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
+a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. Each of the 16 can come in `evening`, on a phone too. A film shows 8 to 12 of them. After rain or snow the
+mist hides the plain before New York, so the four shots with the city stay out of `front` and `winter`. The film starts there
 from the menu, the key or a link, `?film=evening#p=bloomfield`. It does not start by itself after 30 seconds. Its file comes when a film starts there.
 
 **A screen reader** hears that the film plays and that any key stops it, the name of each shot, and that the film has stopped (`viewer/ui.js`). The focus then goes back to the control that had it.
@@ -73,8 +75,8 @@ at the end of its programme. A programme goes one way through the day; only the 
 and interiors in the data get shots with no code change. None goes to a building that the film has shown, nor to the plants and
 yards that serve the campus (`subjects`):
 
-- a move round a building, quad or field of `viewer/places.json` (`moveFor`): round it, up and away from it, down to it, or
-  from straight above. The other three are its alternates, should something stand in the way;
+- a move round a building, quad or field of `viewer/places.json` (`moveFor`): round it, up and away from it, or down to it. In Montclair none is made about a building where
+  people live (`about`). The other two are its alternates, should something stand in the way;
 - `walk`: a glide at eye height along footways of
   `viewer/paths.json` (no streets, no steps) toward a building: from a node 30 to 120 m out, each step the edge
   heading most directly at it, up to 60 m, ending at least 15 m from its edge and before its roof leaves the frame
@@ -119,6 +121,9 @@ skyline needs no setting: each pixel shows the floors and lit windows it can hol
 the box that casts shadows, so that their edges stay as sharp all through a shot. The ambient occlusion of the High setting
 fades out from 1.5 to 3 km (`buildComposer` in `look.js`): beyond that the depth buffer is too coarse for it, and a long lens
 showed the faults as black specks on the skyline.
+
+**Waiting** (`getReady`, `hold`, `lead` in `viewer/cinema.js`). A film waits in a moving picture, not in a still one. While a shot plays, all that the next one needs gets ready: its tiles, and for a shot that is made while the film runs its collision and its
+checks. If that takes longer than the shot, the camera gets slower in the last 6 s, which then take up to 18 (`paceOn`). Before the first shot the view of the user goes on and turns a little, 12 s at most.
 
 **Joins** (`show`, `stage`, `compileNew` in `viewer/cinema.js`). The last frame of a shot is drawn and copied to a page canvas
 (same task, so the drawing buffer is still there). Behind it the camera goes to the next shot's start, the tiles under it are

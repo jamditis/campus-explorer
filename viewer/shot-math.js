@@ -91,9 +91,28 @@ export function lensFor(fov, aspect) {
  * metres at the look point as tall as half the frame, whatever the distance (a dolly zoom).
  */
 export function shotPose(shot, t, still = false) {
+  if (shot.fly) return chasePose(shot, still ? (shot.still ?? 0.5) * shot.seconds : t);
   const k = travel(still ? shot.still ?? 0.5 : t / shot.seconds, ...(shot.ends ?? ENDS));
   const position = splineOf(shot.pos).at(k), target = splineOf(shot.look).at(k);
   return { position, target, fov: shot.hold ? 2 * Math.atan(shot.hold / len(sub(target, position))) / DEG : shot.fov, near: shot.near ?? 0.3 };
+}
+
+/**
+ * Who flies through a shot with `fly` (film-shots.js), `t` seconds into it: { position, heading, turning, lean }. Heading in radians as the walker's (0: toward -z),
+ * turning in radians a second, and how far it leans into that, as its speed asks for. It flies evenly.
+ */
+export function flyingAt(shot, t) {
+  const way = splineOf(shot.fly), at = q => way.at(q / shot.seconds), along = q => {
+    const k = Math.min(shot.seconds - 0.2, Math.max(0.2, q)), a = at(k - 0.2), b = at(k + 0.2); return Math.atan2(a[0] - b[0], a[2] - b[2]);
+  };
+  const d = along(t + 0.25) - along(t - 0.25), turning = 2 * Math.atan2(Math.sin(d), Math.cos(d));
+  return { position: at(t), heading: along(t), turning, lean: Math.atan(turning * way.length / shot.seconds / 9.81) };
+}
+/** The camera of such a shot: round the flier, from the first way to look of `chase` to the second, which it has at the share `by`. */
+function chasePose(shot, t) {
+  const { from, to, by = 1, ahead = 14 } = shot.chase, p = splineOf(shot.fly).at(t / shot.seconds), x = clamp01(t / shot.seconds / by), e = x * x * (3 - 2 * x);
+  const [view, back, up] = from.map((v, i) => lerp(v, to[i], e)), dx = Math.sin(view * DEG), dz = -Math.cos(view * DEG);
+  return { position: [p[0] - dx * back, p[1] + up, p[2] - dz * back], target: [p[0] + dx * ahead, p[1] + up, p[2] + dz * ahead], fov: shot.fov, near: shot.near ?? 0.3 };
 }
 
 /** Draw one display frame in this many, for a display whose frames come every `ms` milliseconds: about 60 a second at most (viewer/pace.js). */
