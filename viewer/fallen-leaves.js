@@ -95,14 +95,16 @@ export function createFallenLeaves(scene, world, changed) {
   function lay(trees, day) {
     const want = []; for (const t of trees) { if (t.d > FALLEN_FAR || !t.sheds) continue; const cover = coverOf(day, t.down); if (cover > 0.02) want.push([t, cover]); }
     want.sort((a, b) => a[0].d - b[0].d); want.length = Math.min(want.length, FALLEN_MOST);
-    line = want.filter(([t]) => !t.lie).map(([t]) => t); if (line.length && world()) ask(); const now = want.filter(([t]) => t.lie).map(([t, cover]) => [t, cover, t.lie]);
+    line = want.filter(([t]) => !t.lie || t.lie.again).map(([t]) => t); if (line.length && world()) ask(); const now = want.filter(([t]) => t.lie).map(([t, cover]) => [t, cover, t.lie]);
     if (!now.length) { if (mesh) mesh.visible = false; shown = []; return; }
-    if (!mesh) build(); mesh.visible = true; if (now.length === shown.length && now.every(([t, c], i) => shown[i][0] === t && shown[i][1] === c)) return;
+    if (!mesh) build(); mesh.visible = true; if (now.length === shown.length && now.every(([t, c], i) => shown[i][0] === t && shown[i][1] === c && shown[i][2] === t.lie)) return;
     shown = now; const { position, fall, rim } = mesh.geometry.attributes; let n = 0;
     for (const [t, cover, { R, out }] of now) for (const [i, [a, b]] of corners.entries()) {
       position.setXYZ(n, t.base.x + a * R, out[i][0] + LIFT, t.base.z + b * R); fall.setXYZW(n, ...(t.turn ?? t.colour).slice(0, 3), cover * out[i][1]); rim.setX(n++, Math.hypot(a - LEE * DOWNWIND[0], b - LEE * DOWNWIND[1]));
     }
     position.needsUpdate = fall.needsUpdate = rim.needsUpdate = true; mesh.geometry.setDrawRange(0, now.length * triangles().length);
   }
-  return { lay, clear() { if (mesh) mesh.visible = false; shown = []; } };
+  /** More ground is there: the sheets of `trees` that had none under a part of them are measured again, and stay as they are until then. */
+  function again(trees) { for (const { lie } of trees) if (lie?.out.some(c => !c[1])) lie.again = true; }
+  return { lay, again, clear() { if (mesh) mesh.visible = false; shown = []; } };
 }

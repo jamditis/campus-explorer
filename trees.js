@@ -207,7 +207,7 @@ export function createTrees(app, onChange = () => {}) {
   function add(root, key) {
     ensureCards(); if (suns && !suns.length) suns = null;
     const e = entry(key); e.full = root; if (bring(e, found.get(root) ?? [])) relist(); e.known = true;
-    root.updateMatrixWorld(true);
+    root.updateMatrixWorld(true); litter?.again?.(standing()); // ground that was not there
     const beds = new Map(), low = [];
     root.traverse(o => {
       if (!o.isInstancedMesh || o.count < 2 || o.userData.treeLod) return;
@@ -242,12 +242,12 @@ export function createTrees(app, onChange = () => {}) {
    */
   function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
   /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
-  function join(roots) { roots.forEach(settle); grown?.renew(); turn(); } // renew: the new trees take light from meshes that stand
+  function join(roots) { roots.forEach(settle); grown?.renew(); litter?.again?.(guest); turn(); } // renew: the new trees take light from meshes that stand
   let guestCrowd = null; // `crowd`, for the trees of that place
   function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
-  function turn() { stale = true; chart(); if (far) far.visible = !guest; ensureCards(); update(true); }
+  function turn() { stale = true; askAgain(); chart(); if (far) far.visible = !guest; ensureCards(); update(true); }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
   // A shrub leaf-card batch and its thinned stand-in: one card in SHRUB_THIN, each grown by sqrt(SHRUB_THIN).
@@ -321,7 +321,7 @@ export function createTrees(app, onChange = () => {}) {
     wearSeason(S);
   }
   /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
-  function wearSeason(S) {
+  function wearSeason(S) { askAgain();
     season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0); stale = true;
     for (const t of known()) if (S) dressTree(t); else { t.down = 0; t.colour = t.leaf = t.green; t.turn = null; }
     grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null), S?.lawn ?? lawnOn(null)); update(true); onChange(true);
@@ -349,10 +349,11 @@ export function createTrees(app, onChange = () => {}) {
   }
   let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
   let litter = null; // viewer/fallen-leaves.js, from the first day on which leaves lie (then a promise till it is in)
+  const askAgain = () => { if (litter && !litter.lay && !litter.then) litter = null; }; // the file did not come
   /** The leaves that lie under the trees near the eye, on a day in fall without snow. */
   function layFallen() {
     const on = season?.day > 200 && season.most > 0 && !(bare > 0);
-    if (on && !litter) litter = import('./viewer/fallen-leaves.js').then(m => { litter = m.createFallenLeaves(scene, () => app.world, () => { layFallen(); onChange(false); }); layFallen(); onChange(false); }, e => { litter = {}; /* the lawns stay as they are until the next visit */ console.warn('fallen leaves:', e); });
+    if (on && !litter) litter = import('./viewer/fallen-leaves.js').then(m => { litter = m.createFallenLeaves(scene, () => app.world, () => { layFallen(); onChange(false); }); layFallen(); onChange(false); }, e => { litter = {}; /* the lawns stay as they are until another day or place */ console.warn('fallen leaves:', e); });
     else if (on) litter.lay?.(standing(), season.day); else litter?.clear?.();
   }
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
