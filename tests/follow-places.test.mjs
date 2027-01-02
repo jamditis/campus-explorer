@@ -22,7 +22,7 @@ function page(place = null) {
   made = []; on = null; asked.length = 0;
   const heard = new Map(), trips = [];
   const app = {
-    route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips,
+    route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips, out: { add() {}, show() {} },
     landing: { bring: () => app.route.loadGraph(), stands: () => true, passes: () => false, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
     world: { groundsAt: () => [40], groundAt: (x, z, from = Infinity) => app.world.groundsAt(x, z).find(y => y <= from) ?? null, topAt: () => null, raycast: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
     player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z, y, { outside } = {}) { const to = await outside?.() ?? { x, z }; this.position.set(to.x, 40, to.z); return true; } },
@@ -32,32 +32,45 @@ function page(place = null) {
     async toBloomfield({ at, stand }) { app.follow.stop(); trips.push(['bloomfield', at]); app.away = 'bloomfield'; app.bounds = TOWN; await stand(); },
     async toMontclair(stop, stand, at) { app.follow.stop(); trips.push(['campus', at]); app.away = null; app.bounds = CAMPUS; await stand(); },
   };
-  app.follow = createFollow(app); const [, button, info, go] = made;
+  app.follow = createFollow(app); const [box, go] = made, button = box.querySelector('button'), label = box.querySelector('b'), info = box.querySelector('.follow-info');
   let t = 0; const settle = () => new Promise(r => setTimeout(r));
   const fix = async (x, z, accuracy = 5) => { const { lat, lon } = localToLatLon(x, z); on({ timestamp: t += 1000, coords: { latitude: lat, longitude: lon, accuracy, altitude: null, altitudeAccuracy: null, heading: null, speed: null } }); await settle(); };
-  return { app, fix, button, info, go, settle };
+  return { app, fix, button, label, info, go, settle };
 }
 
 test('in Bloomfield a fix puts the walker at its spot in the town, and the next ones lead on', async () => {
   const { app, fix, info } = page('bloomfield'); await app.follow.start(); await fix(-21, 7385);
-  assert.ok(Math.hypot(app.player.position.x + 21, app.player.position.z - 7385) < 0.01); assert.equal(info.textContent, '±5 m');
+  assert.ok(Math.hypot(app.player.position.x + 21, app.player.position.z - 7385) < 0.01); assert.equal(info.textContent, '±20 ft');
   for (let i = 1; i <= 20; i++) await fix(-21, 7385 - 1.4 * i); app.emit('frame', { dt: 0.016 });
   assert.ok(Math.hypot(app.player.guide.x + 21, app.player.guide.z - 7357) < 0.5, 'the point to walk to is the last fix');
 });
 
 test('a visitor in the other place is offered it, and only the tap goes there, to their own spot', async () => {
-  for (const [from, there, x, z, text, label] of [[null, 'bloomfield', -21, 7385, 'You are in Bloomfield', 'Go to Bloomfield'], ['bloomfield', 'campus', -168, 78, 'You are on the campus', 'Go to the campus']]) {
-    const { app, fix, info, go } = page(from); assert.ok(go.hidden); await app.follow.start(); await fix(x, z);
-    assert.deepEqual([info.textContent, go.hidden, go.textContent, app.trips.length, app.away], [text, false, label, 0, from]);
+  for (const [from, there, x, z, text, leads] of [[null, 'bloomfield', -21, 7385, 'You are in Bloomfield', 'Go to Bloomfield'], ['bloomfield', 'campus', -168, 78, 'You are on the campus', 'Go to the campus']]) {
+    const { app, fix, label, info, go } = page(from); assert.ok(go.hidden); await app.follow.start(); await fix(x, z);
+    assert.deepEqual([label.textContent, go.hidden, go.textContent, app.trips.length, app.away], [text, false, leads, 0, from]);
     await go.onclick(); const [[to, at]] = app.trips; assert.equal(to, there); assert.ok(Math.hypot(at.x - x, at.z - z) < 0.01);
-    assert.ok(app.follow.active && go.hidden, 'it goes on there'); await fix(x, z); assert.equal(info.textContent, '±5 m');
+    assert.ok(app.follow.active && go.hidden, 'it goes on there'); await fix(x, z); assert.equal(info.textContent, '±20 ft');
+  }
+});
+
+test('a second press on My location on the way down ends it', async () => {
+  const { app } = page(); app.state.mode = 'orbit'; let land; app.setMode = mode => new Promise(r => { land = () => { app.state.mode = mode; r(); }; });
+  const first = app.follow.toggle(); app.follow.toggle(); land(); await first; assert.deepEqual([app.follow.active, on], [false, null]);
+});
+
+test('a tour that starts on the way down to the ground keeps the view', async () => {
+  for (const [owner, active] of [[null, true], ['tour', false]]) {
+    const { app } = page(), taken = []; app.state.mode = 'orbit'; Object.assign(app.view, { owner: null, take: name => taken.push(name) });
+    app.setMode = async mode => { app.state.mode = mode; app.view.owner = owner; };
+    await app.follow.start(); assert.deepEqual([app.follow.active, taken], [active, active ? ['follow'] : []]);
   }
 });
 
 test('a trip that is called off or fails leaves follow me on in the place where the visitor still is', async () => {
   for (const [what, trip] of [['called off', async () => false], ['failed', async () => { throw new Error('no download'); }]]) {
-    const { app, fix, info, go } = page(); app.toBloomfield = () => { app.follow.stop(); return trip(); }; await app.follow.start(); await fix(-21, 7385); await go.onclick().catch(() => {});
-    assert.ok(app.follow.active, what); await fix(-21, 7385); assert.deepEqual([info.textContent, go.hidden], ['You are in Bloomfield', false], what);
+    const { app, fix, label, go } = page(); app.toBloomfield = () => { app.follow.stop(); return trip(); }; await app.follow.start(); await fix(-21, 7385); await go.onclick().catch(() => {});
+    assert.ok(app.follow.active, what); await fix(-21, 7385); assert.deepEqual([label.textContent, go.hidden], ['You are in Bloomfield', false], what);
     await go.onclick().catch(() => {}); await fix(-168, 78); assert.ok(Math.hypot(app.player.position.x + 168, app.player.position.z - 78) < 0.01, what);
   }
   const { app, fix, go } = page(); app.toBloomfield = async () => { app.follow.stop(); app.state.mode = 'orbit'; }; await app.follow.start(); await fix(-21, 7385); await go.onclick(); assert.ok(!app.follow.active, 'not where the visitor has left the walk');
@@ -76,7 +89,7 @@ test('a visitor under a bridge stays on the walk that passes there, and is not p
 
 test('far from both places, or with a weak fix, no place is offered', async () => {
   for (const from of [null, 'bloomfield']) {
-    const { app, fix, info, go } = page(from); await app.follow.start(); await fix(-3000, 3000); assert.ok(go.hidden); assert.match(info.textContent, from ? /from Bloomfield$/ : /from the campus$/);
+    const { app, fix, label, go } = page(from); await app.follow.start(); await fix(-3000, 3000); assert.ok(go.hidden); assert.match(label.textContent, from ? /^You are .* mi from Bloomfield$/ : /^You are .* mi from the campus$/);
     await fix(from ? -168 : -21, from ? 78 : 7385, 900); assert.ok(go.hidden, 'a fix of 900 m says nothing about the place');
   }
 });

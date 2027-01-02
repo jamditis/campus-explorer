@@ -51,9 +51,9 @@ test('degenerate paths', () => {
 });
 
 test('formatting', () => {
-  assert.equal(formatRise(2.4), '+2.4 m · +7.9 ft');
-  assert.equal(formatRise(-0.6), '−0.6 m · −2.0 ft');
-  assert.equal(formatRise(0.01), '0.0 m · 0.0 ft');
+  assert.equal(formatRise(2.4), '+7.9 ft · +2.4 m');
+  assert.equal(formatRise(-0.6), '−2.0 ft · −0.6 m');
+  assert.equal(formatRise(0.01), '0.0 ft · 0.0 m');
   assert.equal(formatSlope(6), '+6.0 %');
   assert.equal(formatSlope(-12.34), '−12.3 %');
   assert.equal(formatSlope(250), '+250 %');

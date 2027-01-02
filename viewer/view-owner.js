@@ -69,6 +69,8 @@ export function createViewOwner({ cancel = () => {}, changed = () => {} } = {}) 
   return {
     define, take, release, moved, mode, input,
     get owner() { return owner; },
+    /** Whether the user works in the view: nobody owns it, or one that leaves it to them (`userDriven`). */
+    get byUser() { return owner === null || owners.get(owner).userDriven; },
     /** The mode `name` runs in, or null. */
     modeOf: name => owners.get(name)?.mode ?? null,
   };

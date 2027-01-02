@@ -23,9 +23,9 @@ async function page(away, x, z, files) {
   const set = place => { const p = place ? TOWN : CAMPUS, [x0, z0, x1, z1] = p.bounds; app.away = place; app.bounds = new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 300, z1)); app.route = { graph: p.graph, async loadGraph() {} }; };
   if (away) { const roots = app.scene.children.flatMap(g => g.children); app.world.useGuest({ level: (a, b) => levelOf(LAND, a, b) }); for (const root of roots) app.world.addGuest(root); } // as away.js enters a town
   const go = (to, show) => async () => { app.follow.stop(); set(to); await show(); }; // viewer/bloomfield.js go and leave stop it first
-  Object.assign(app, { state: { mode: 'walk', view: 'first' }, scene: new THREE.Group(), rooms: { volumes: [] }, view: { take() {}, release() {}, define() {} }, toast() {}, home: { x, z }, async setMode(mode, { put }) { app.state.mode = mode; assert.equal(await put(), true); },
+  Object.assign(app, { state: { mode: 'walk', view: 'first' }, scene: new THREE.Group(), rooms: { volumes: [] }, out: { add() {}, show() {} }, view: { take() {}, release() {}, define() {} }, toast() {}, home: { x, z }, async setMode(mode, { put }) { app.state.mode = mode; assert.equal(await put(), true); },
     toBloomfield: ({ stand }) => go('bloomfield', stand)(), toMontclair: (_, stand) => go(null, stand)() });
-  set(away); app.player = createPlayer(app); app.landing = createLanding(app); app.follow = createFollow(app); const offer = made[3]; let t = 0;
+  set(away); app.player = createPlayer(app); app.landing = createLanding(app); app.follow = createFollow(app); const offer = made[1]; let t = 0;
   const fix = async ({ altitude = null } = {}) => { const { lat, lon } = localToLatLon(x, z); on({ timestamp: t += 1000, coords: { latitude: lat, longitude: lon, accuracy: 5, altitude, altitudeAccuracy: altitude && 2, heading: null, speed: null } }); for (let looks = 250; looks && offer.hidden && !app.player.guide; looks--) await new Promise(r => setTimeout(r, 20)); };
   return { app, set, fix, offer, close };
 }
