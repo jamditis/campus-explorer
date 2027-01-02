@@ -5,6 +5,7 @@
 import { cpus, loadavg } from 'node:os';
 import { open } from './lib.mjs';
 import { kept, roundDone } from './slot.mjs';
+process.env.CAMPUS_HERE = '1'; // it compares times: every build and round on one machine
 
 const args = process.argv.slice(2), i = args.indexOf('--rounds'), rounds = i < 0 ? 10 : Number(args.splice(i, 2)[1]);
 const builds = args.map(a => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1).replace(/\/$/, '')]), times = new Map(builds.map(([name]) => [name, []]));

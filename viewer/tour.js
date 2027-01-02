@@ -24,7 +24,7 @@ export function createTour(app) {
   const { camera, controls } = app;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SWEEP = calm ? 0 : DEG_PER_SECOND * CIRCLE_SECONDS; // degrees that a stop turns the camera
-  let running = false, index = 0, stops = [], token = 0;
+  let running = false, index = 0, stops = [], token = 0, there = false; // there: the camera has arrived at the stop
   let circling = null;          // { over, resolve, spin } while holding at a stop
   const offset = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
 
@@ -50,9 +50,12 @@ export function createTour(app) {
     if (!running) return;
     const place = stops[index];
     const c = tourCaption(place, index, stops.length);
-    card.querySelector('.tour-name').textContent = c.title;
     card.querySelector('.tour-count').textContent = c.counter;
-    card.querySelector('.tour-details').textContent = c.details.map(d => ` · ${d}`).join('');
+    card.classList.toggle('on-its-way', !there); // the name comes with the picture of the place, and the last one fades as the camera leaves
+    if (there) {
+      card.querySelector('.tour-name').textContent = c.title;
+      card.querySelector('.tour-details').textContent = c.details.map(d => ` · ${d}`).join('');
+    }
     card.querySelector('.tour-prev').disabled = index === 0;
     const on = card.querySelector('.tour-next'); on.title = index === stops.length - 1 ? 'Finish' : 'Next'; on.setAttribute('aria-label', on.title);
   }
@@ -88,7 +91,7 @@ export function createTour(app) {
     const my = ++token;
     while (running && my === token && index < stops.length) {
       const place = stops[index], next = stops[index + 1];
-      announce();
+      there = false; announce();
       app.emit('place', { place });
       if (next) app.world.prioritize(next.x, next.z); // by name: a phone's small ring leaves it for the flight
       app.world.prioritize(place.x, place.z);
@@ -96,6 +99,7 @@ export function createTour(app) {
       const arrived = await app.flyTo(viewOf(place), { duration: FLY_SECONDS, by: 'tour', land: false });
       if (my !== token) return;
       if (!arrived) { stop(); return; }
+      there = true; render();
       await hold(next); if (my !== token) return;
       index++;
     }

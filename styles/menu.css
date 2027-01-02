@@ -86,7 +86,7 @@ body.menu-open :is(.ride-board,#card-near,.touch-buttons,.touch-hint){visibility
   #menu{left:var(--gap);right:var(--gap);margin:0 auto;width:auto;max-width:420px}
   #menu-go>button{flex:none;width:48px}#menu-go>button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   /* the search or the directions have the keyboard under them: the card stands at the top with that alone */
-  #menu:is(.finding,[data-page=way]){bottom:auto;top:max(8px,env(safe-area-inset-top));max-height:calc(100dvh - 16px)}
+  #menu:is(.finding,[data-page=way]){bottom:auto;top:max(8px,env(safe-area-inset-top));max-height:calc(100dvh - 8px - max(8px,env(safe-area-inset-top)) - var(--keyboard,0px))}
   #menu.finding :is(.menu-head,#menu-place,#menu-go>button,.menu-half+.menu-half,#menu-last,#menu-about,#menu-grab){display:none}
   #menu.finding #search-results{position:static;max-height:none;margin-top:6px;border:0;box-shadow:none;padding:0}
   #menu:is(.finding,[data-page=way]):not([hidden])~#menu-call{display:none}

@@ -38,10 +38,14 @@ export function boardingTrain(trains, x, z, carsOf, reach = BOARD_M) {
   return best;
 }
 
-/** The train that stands at the one of `stations` (trains.js STATIONS) which the wide view looks at (its middle within 60 m, its eye within 260 m), or null. */
-export function watchedTrain(trains, target, eye, stations) {
+/** The one of `stations` (trains.js STATIONS) that the wide view looks at (its middle within 60 m, its eye within 260 m): its key, or null. */
+export function watchedStop(target, eye, stations) {
   const seen = ([x, , z]) => Math.hypot(target.x - x, target.z - z) < 60 && Math.hypot(eye.x - x, eye.z - z) < 260;
-  return (trains || []).find(t => stations[t.at] && seen(stations[t.at].target)) ?? null;
+  return Object.keys(stations).find(k => seen(stations[k].target)) ?? null;
+}
+/** The train that stands at the station which the wide view looks at, or null. */
+export function watchedTrain(trains, target, eye, stations) {
+  const stop = watchedStop(target, eye, stations); return (stop && trains?.find(t => t.at === stop)) || null;
 }
 
 /** Where a train stands at the stops, on every track there: [{ at, cars: [{ x, z }, ...] }], for a platform with no train at it. */
