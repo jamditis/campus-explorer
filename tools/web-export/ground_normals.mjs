@@ -1,17 +1,20 @@
 // Ground normals: in the site build (site.sh), after the ground steps, the lying ground of every campus tile (lawn, beds,
 // paving) is lit as lying ground up to its edges (normals.mjs): a corner whose normal leans toward a steep face
-// beside it, or that a cut took from such a corner, showed as a dark line along the seams of the scripted areas.
+// beside it, or that a cut took from such a corner, showed as a dark line along the seams of the scripted areas. A
+// standing face is lit from above only where it is ground itself (volume.mjs groundTest): a wall under a coping has
+// paving-like ground over both its sides, and lit as ground its brick came out in upright streaks.
 // Runs on the committed tiles' copies in _site; no committed tile changes.
 //   node ground_normals.mjs MODELS_DIR      (can be shared out, share.mjs)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { kind, upness } from './pave.mjs';
 import { toModel } from './glbcut.mjs';
 import { Cells, Ground, UP } from './edges.mjs';
 import { ASTRAY, inOrder, probes, straighten, underSeam } from './normals.mjs';
 import { having } from './outline.mjs';
+import { groundTest } from './volume.mjs';
 import { mine, out as outOf } from './share.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -19,6 +22,7 @@ const dir = process.argv[2];
 if (!dir) { console.error('usage: node ground_normals.mjs MODELS_DIR'); process.exit(2); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const isGround = groundTest(JSON.parse(readFileSync(new URL('../../blender/scripted/ground_patterns.json', import.meta.url), 'utf8')));
 const PLANT = 0.7; // soft ground whose middle triangle stands steeper than this is a plant (grass blades)
 const WIDE = /^(context|skirt)\.glb$/; // the wide LiDAR terrain: rough, mostly under the campus's own ground: no seam is looked for in it, and the skirt is left as it is
 
@@ -34,7 +38,7 @@ function surface(mesh, w) {
     const ups = [];
     for (let t = 0; t < ix.length; t += 3) ups.push(upness(Q[ix[t]], Q[ix[t + 1]], Q[ix[t + 2]]));
     if (what === 'soft' && ups.sort((a, b) => a - b)[ups.length >> 1] < PLANT) continue;
-    parts.push({ prim, off: P.length, n: Q.length, t0: tris.length, t1: tris.length + ix.length });
+    parts.push({ prim, off: P.length, n: Q.length, t0: tris.length, t1: tris.length + ix.length, own: isGround(mesh.getName(), mat?.getName() ?? '') });
     for (const i of ix) tris.push(P.length + i);
     Q.forEach((p, i) => {
       const v = toModel(turn, nor.getElement(i, e)), l = Math.hypot(...v) || 1;
@@ -70,7 +74,8 @@ for (const f of todo.filter(f => f !== 'skirt.glb')) {
   const doc = await io.read(`${dir}/${f}`);
   let here = 0;
   for (const { w, P, N, tris, parts } of grounds(doc)) {
-    const now = WIDE.test(f) ? straighten(P, N, tris, undefined, ASTRAY) : straighten(P, N, tris, hidden);
+    const own = parts.flatMap(p => Array((p.t1 - p.t0) / 3).fill(p.own));
+    const now = WIDE.test(f) ? straighten(P, N, tris, undefined, ASTRAY) : straighten(P, N, tris, (a, b, c, k) => own[k] && hidden(a, b, c));
     if (!now.changed) continue;
     here += now.changed;
     for (const { prim, off, n, t0, t1 } of parts) {
