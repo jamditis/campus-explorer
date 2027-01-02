@@ -30,7 +30,7 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
 ## Weather
 
 `app.weather` (`viewer/weather.js`) puts one of seven weathers over the campus: clear, cloudy, overcast, rain, storm, snow
-or fog. It opens with the one over Montclair now (see above); one a visitor chooses is made up for the view. The buttons are in the bar for sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
+or fog. Fog, and the mist after rain, lie on the land of the place that is shown (`layerOf`, `app.land`), and thin out with the height over it. The view opens with the weather over Montclair now (see above); one a visitor chooses is made up for the view. The buttons are in the bar for sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
 
 `set(name, { seconds = 6, by = null, after = null, amount = 1, wind = null })` eases to a weather and emits `weather` `{ name, by }`; `seconds: 0` cuts to
 it, ground and all. `after` goes with 0: as if that weather had stopped this moment, so `set('clear', { seconds: 0, after: 'rain' })`

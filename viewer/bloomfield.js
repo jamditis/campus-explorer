@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
+import { FINE, beginWith, campusReady, covers, eyeFrom, heightsOf, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
@@ -129,7 +129,8 @@ export function createBloomfield(app, { away }) {
         for (const square of squares.left) if (!square.wide) lay(square, lawn);
         app.trains?.visit(line); follow(squares, my);
       };
-      await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
+      const { low, usual } = heightsOf(meta.ground), [[x0, , z0], top] = [meta.bounds.min, meta.bounds.max];
+      await away.enter({ id: 'bloomfield', ...meta, bounds: { min: [x0, low, z0], max: top }, land: usual, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');

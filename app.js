@@ -43,6 +43,7 @@ import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewe
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
 import { viewCentre } from './viewer/bloomfield-math.js';
+import { FOG_Y } from './viewer/weather-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 
@@ -82,7 +83,7 @@ const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
-  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
+  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], names: { places: [], rooms: [] }, land: FOG_Y,
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
@@ -277,12 +278,12 @@ app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } =
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
  * from the south-west (`southwest`, the tour). The ground is a first guess (collision that is already
- * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the campus
- * floor); `land` corrects it on arrival.
+ * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the usual
+ * height of the land there); `land` corrects it on arrival.
  */
 app.placePose = (place, from = 'heading') => {
-  const w = app.world, floor = isFinite(app.bounds.min.y) ? app.bounds.min.y + 20 : 130;
-  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? floor;
+  const w = app.world;
+  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? app.land;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
   const { foot } = place, dist = foot ? Math.max(45, place.r * 2.4) : Math.max(70, (place.r || 20) * 2.4);
@@ -314,7 +315,7 @@ app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
  * A. Cole Hall with the afternoon sun on their faces, the rest of the campus behind. Chosen from renders. The
  * overview where the campus has no tile there (?tiles=n).
  */
-app.arrivalPose = () => (app.world.tileAt(-150, 50)
+app.arrivalPose = () => (!app.away && app.world.tileAt(-150, 50)
   ? { position: new THREE.Vector3(-390, 250.7, 280), target: new THREE.Vector3(-150, 140.7, 50) }
   : app.overviewPose());
 /**
@@ -338,8 +339,11 @@ let opens = 0;
 app.openView = async view => {
   const my = ++opens; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
-  if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
-  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand }); else await app.toMontclair(undefined, stand, stand && at); }
+  const { place = null, mode, position, target } = view, here = (app.away ?? null) === place, at = viewCentre(view);
+  // a link with a place and a mode from above, but no spot, shows all of the place
+  const all = () => { const pose = app.overviewPose(); return app.goToView({ mode, position: pose.position.toArray(), target: pose.target.toArray() }); };
+  const stand = position && target ? () => app.goToView(view) : mode === 'orbit' || mode === 'fly' ? all : null;
+  if (here) await stand?.(); else if (place) await app.toBloomfield({ at, stand }); else await app.toMontclair(undefined, stand, stand && at);
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {
@@ -479,11 +483,11 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.roomsReady = (async () => {
     try { return params.get('interiors') === '0' ? parseRooms(null) : parseRooms(await (await fetch('./viewer/rooms.json')).json()); } catch { return parseRooms(null); }
   })().then(r => (app.roomsLoaded = r)); // for closedDoor before places.json lets app.rooms be set
-  try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
+  let places = []; try { places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { /* no names */ }
   app.rooms = await app.roomsReady;
-  app.roomPlaces = roomPlaces(app.rooms);
+  app.names = { places, rooms: roomPlaces(app.rooms) }; // of the campus; they can come while another place is shown, which has its own (away.js)
   app.look.setInteriors(app.interiors = app.rooms.volumes);
-  app.emit('places');
+  if (!app.away) { app.places = places; app.roomPlaces = app.names.rooms; app.emit('places'); }
 });
 app.on('scene:ready', () => {
   app.state.ready = true; setLimit();

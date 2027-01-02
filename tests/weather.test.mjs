@@ -61,6 +61,7 @@ test('fog grows out of the mist that rain leaves: the layer rises, nothing is sw
     let was = null; for (let k = 0; k <= 1.0001; k += 0.004) { const v = hidden(W.between(W.STATES[a], W.STATES[b], Math.min(1, k)), y, d); if (was !== null) near(v, was, 0.03, `${a}>${b} at ${k.toFixed(3)}, ${d} m`); was = v; }
   }
   assert.deepEqual(W.layerOf(W.STATES.fog, 0), { d: W.STATES.fog.fog, y: W.FOG_Y, h: W.FOG_H }); assert.deepEqual(W.layerOf(W.STATES.clear, 1), { d: W.MIST.d, y: W.MIST.y, h: W.MIST.h });
+  for (const [n, air] of [['fog', 0], ['clear', 1]]) assert.equal(W.layerOf(W.STATES[n], air, 40).y, W.layerOf(W.STATES[n], air).y - 55, 'as high over a town on lower land');
 });
 test('the sky light tells one closed sky from another, and from an open one', () => {
   const sky = n => { const s = W.STATES[n]; return W.skyOf({ cover: s.cover, white: s.white, zen: [s.zr, s.zg, s.zb], hor: [s.hr, s.hg, s.hb] }); }, far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));

@@ -96,7 +96,7 @@ export function createHud(app) {
   function eyeAway() {
     if (app.state.mode === 'orbit') return camera.position.distanceTo(controls.target);
     const { x, y, z } = camera.position;
-    return 2 * Math.max(0, y - (app.world.groundAt(x, z, null, { builtOnly: true }) ?? app.world.roughGroundAt(x, z) ?? 100));
+    return 2 * Math.max(0, y - (app.world.groundAt(x, z, null, { builtOnly: true }) ?? app.world.roughGroundAt(x, z) ?? app.land));
   }
 
   // ---- compass ----
