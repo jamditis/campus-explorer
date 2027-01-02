@@ -38,6 +38,14 @@ export async function playwright(path = null) {
   try { return require('playwright'); } catch { return require('playwright-core'); }
 }
 
+/** The exit code of shots-run.mjs when a page on the GPU lost its WebGL context. */
+export const LOST = 76;
+/** The frame times that still count after such an end: those in `kept`, from before that browser, but for the poses it timed. These leave `done` too, so that the next browser times both builds of them. */
+export function again(times, kept, done) {
+  const lost = new Set(times.filter(t => !kept.includes(t)).map(t => t.pose));
+  for (const key of Object.keys(done)) if (lost.has(key.slice(key.indexOf('/') + 1))) delete done[key];
+  return kept.filter(t => !lost.has(t.pose));
+}
 // Older Chromium builds carry known security holes; the fleet keeps nothing older than this one.
 const MIN_CHROME = [156, 0, 8078, 73];
 const SYSTEM_CHROME = '/opt/google/chrome/chrome';
@@ -48,7 +56,7 @@ const older = (v, min) => { for (let i = 0; i < min.length; i++) if ((v[i] ?? 0)
  * Uses CHROME_PATH, else the system Chrome, else Playwright's own browser. Refuses a build older than MIN_CHROME,
  * and refuses to start as root, where Chrome only runs without its sandbox.
  * `gpu` ({ browser, playwright }: Windows paths, from shots.mjs --gpu): that Chrome or Edge on the machine's GPU
- * through Direct3D 11 instead. `gpu` { angle: 'vulkan' } (shots.mjs --gpu on Linux with a render node): this
+ * through Direct3D 11 instead, or with `angle: 'd3d11on12'` through Direct3D 11 on 12. `gpu` { angle: 'vulkan' } (shots.mjs --gpu on Linux with a render node): this
  * Chrome on the machine's GPU through Vulkan.
  */
 export async function launch(gpu = null) {
@@ -71,7 +79,7 @@ export function chromeOptions() {
  */
 export function gpuOptions({ browser, angle }) {
   if (angle === 'vulkan') return { ...chromeOptions(), args: ['--use-angle=vulkan', '--ignore-gpu-blocklist'] };
-  return { executablePath: browser, chromiumSandbox: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] };
+  return { executablePath: browser, chromiumSandbox: true, args: [`--use-angle=${angle ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-gpu'] };
 }
 /** Throws for a Chrome build older than MIN_CHROME. */
 export function checkChrome(version) {

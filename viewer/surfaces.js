@@ -24,7 +24,7 @@ import { ASPHALT } from './tone.js';
 const ROOF = { recipe: 'flatroof', dirt: 0.28, sheet: 3, narrow: 1, mends: 0.45 };
 
 const ROWS = {
-  asphalt: { picture: 'asphalt', size: 2.2, mix: true, k: 1, relief: 1, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
+  asphalt: { picture: 'asphalt', size: 2.2, mix: true, k: 2.2, relief: 1, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
   road: { of: 'asphalt', wear: { recipe: 'ground', wide: 0.40, cracks: 0.45 } },
   lot: { of: 'road', wear: { drops: 0.25 } },
   street: { of: 'road', wear: { mends: 0.35 } }, // in a town's grid: a mended place lies along its streets
@@ -70,6 +70,11 @@ export const SURFACES = Object.fromEntries(Object.keys(ROWS).map(kind => {
   const whole = k => { const { of, wear, ...own } = ROWS[k]; if (!of) return { spec: 1, sky: 1, warm: [1, 1, 1, 0], ...own, base: k, wear }; const up = whole(of); return { ...up, ...own, wear: wear || up.wear ? { ...up.wear, ...wear } : undefined }; };
   return [kind, { ...whole(kind), kind }];
 }));
+
+/** Whether a material of the category `base` is a roof that holds its snow, for nobody treads or salts there; only from metal it slides. */
+export const snowyRoof = (name, base) => /roof|membrane/i.test(name ?? '') && base !== 'metal' && !/metal/i.test(name);
+/** The `weather` of a material from the row of its kind. */
+export const weatherOf = (name, { base, weather: [dark, shine, pools, holds] }) => [dark, shine, pools, snowyRoof(name, base) ? Math.max(holds, 1) : holds];
 
 /** The names that say more than their category: [category, name, kind], the first that fits counts. */
 const NAMES = [
