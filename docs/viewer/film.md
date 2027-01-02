@@ -120,6 +120,9 @@ the box that casts shadows, so that their edges stay as sharp all through a shot
 fades out from 1.5 to 3 km (`buildComposer` in `look.js`): beyond that the depth buffer is too coarse for it, and a long lens
 showed the faults as black specks on the skyline.
 
+**Waiting** (`getReady`, `hold`, `lead` in `viewer/cinema.js`). A film waits in a moving picture, not in a still one. While a shot plays, all that the next one needs gets ready: its tiles, and for a shot that is made while the film runs its collision and its
+checks. If that takes longer than the shot, the camera gets slower in the last 6 s, which then take up to 18 (`paceOn`). Before the first shot the view of the user goes on and turns a little, 12 s at most.
+
 **Joins** (`show`, `stage`, `compileNew` in `viewer/cinema.js`). The last frame of a shot is drawn and copied to a page canvas
 (same task, so the drawing buffer is still there). Behind it the camera goes to the next shot's start, the tiles under it are
 asked for first, up to 8 s, and light, weather, train, shadow box and lens change in one task; the shot starts once two

@@ -512,12 +512,12 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** The middle [x, z] of each square of the town that a view shows and that is still to come. */
   const lackingIn = ({ sees }) => (guest.squares?.left ?? []).filter(({ at, wide }) => !wide && !isLoaded(...at) && sees([at[0] - TOWN_HALF, app.bounds.min.y, at[1] - TOWN_HALF, at[0] + TOWN_HALF, app.bounds.max.y, at[1] + TOWN_HALF])).map(s => s.at);
-  /** Whether all that the views of `foresee` need, but for the later ones, is in, or will not come: failed, or no place for it under the cap. */
-  function foreseen() {
-    if (guest) return !townViews.some(v => !v.later && lackingIn(v).length);
-    const now = views.filter(v => !v.later).flatMap(viewPoints); if (!near || !now.length) return true;
+  /** Whether all that the views of `foresee` need up to the rank `later` is in, or will not come: failed, or no place for it under the cap. */
+  function foreseen(later = 0) {
+    if (guest) return !townViews.some(v => v.later <= later && lackingIn(v).length);
+    const now = views.filter(v => v.later <= later).flatMap(viewPoints).map(p => ({ ...p, later: 0 })); if (!near || !now.length) return true;
     const { want } = choose(), r = ring();
-    return !levels.lacks && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
+    return !(later ? levels.lacksNext : levels.lacks) && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
   }
   /** Whether a tile whose file is here is still to come into memory. */
   const stillNear = tile => !near || away() || !tile.center || choose().want.has(tile);

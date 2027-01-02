@@ -214,6 +214,18 @@ export function railFor(runs, sunset, { stop, dir, through = false }) {
   return at === null ? null : { at, time, light: ['set', Math.min(-14.2, (at - sunset) / 60)] };
 }
 
+// ---- the pace of a shot ----
+
+const SLOW_S = 6, CRAWL = 0.15, PACE_S = 0.8; // seconds of a shot before its end in which it slows down, its least pace, and the time in which the pace follows
+/**
+ * The pace of a shot one step of `dt` seconds on, as a share of its own: 1, but while it `waits` for the next one to be ready it gets slower toward its
+ * end (`left`: seconds of it that are still to come). So a wait is a slow move and no still: the last 6 s take up to 18. Ready, it takes up its pace again.
+ */
+export function paceOn(pace, { left, waits, dt }) {
+  const goal = waits ? Math.min(1, Math.max(CRAWL, left / SLOW_S)) : 1;
+  return pace + (goal - pace) * (1 - Math.exp(-dt / PACE_S));
+}
+
 // ---- poses ----
 
 /**
