@@ -144,6 +144,7 @@ export function createRoute(app, { picked }) {
 
   app.on('away', ({ place }) => { // the paths and the names there are others, and the town's search has no rooms
     clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
+    if (pick.offsetParent) picked(); // the picker shows the names of the other place
   });
   app.on('mode', ({ mode }) => { if (mode !== 'walk') clear(); });
 

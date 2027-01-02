@@ -503,7 +503,7 @@ stateDiagram-v2
   closed --> open: Weather in the menu (on a phone the menu closes)
   open --> drawer: the weather or the season button
   drawer --> open: the same button again (the other button changes the drawer)
-  open --> closed: X, Escape, the menu's button when it hides the menu, Weather again, Back on an Android phone
+  open --> closed: X, Escape, the menu's button when it hides the menu, Back on an Android phone
   drawer --> closed: the same
 ```
 

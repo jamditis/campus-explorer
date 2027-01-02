@@ -231,7 +231,7 @@ export function createUI(app) {
   }
   // the start card gives the time and the weather of now, and after dark offers the day; the menu's line gives those that the view shows
   function tellSky() {
-    const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null, what = r ? `${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : live ? '' : app.weather.name;
+    const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null, what = r ? `${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : live && app.weatherNow.on ? '' : app.weather.name; // on with no report yet: nothing is known of the sky
     const line = [fmtTime(p.hour, p.minute), what].filter(Boolean).join(' · ').replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
     $('welcome-now').textContent = live ? line : ''; $('welcome-now').hidden = !live;
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
