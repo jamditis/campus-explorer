@@ -17,7 +17,7 @@ test('the card is a ticket 1 high with its picture on the whole of each side', (
 });
 
 test('each character has a hand that leaves the name, the picture and the ends of the stub free', async () => {
-  for (const id of ['hawk', 'hoodie', 'tee', 'screech']) {
+  for (const id of ['hawk', 'hawkette', 'screech']) {
     const url = new URL(`../models/walkers/hand-${id}.glb`, import.meta.url), b = readFileSync(url); assert.ok(statSync(url).size < 80e3);
     const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), './'), meshes = []; scene.updateMatrixWorld(true); scene.traverse(o => { if (o.isMesh) meshes.push(o); });
     assert.equal(meshes.length, 1); const [{ geometry: g, matrixWorld }] = meshes, v = new THREE.Vector3(); assert.ok(g.index.count / 3 < 12500 && g.attributes.color);

@@ -3,7 +3,7 @@
 ## Ambient sound
 
 `viewer/sound.js` plays the campus's sound behind the speaker button at the top. It is off by default; the choice is
-kept in localStorage. Every sound is a real recording, free of copyright or under a Creative Commons licence; nothing is
+kept in localStorage. Every sound is a real recording, free of copyright, under a Creative Commons licence, or the maintainer's own (the trains); nothing is
 synthesised but Screech's call (below) and the hum and the two notes of a card (`viewer/cards.js`, `chime-math.js`), which stand for no real sound; the walker's steps make no sound (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721); `tests/sound.test.mjs` holds
 the modules to the first). Everything goes one of two ways to the master gain: what sounds outdoors through `outside`, a
 low-pass filter and a gain that stand for the walls, and what sounds in the room through `inside`.
@@ -59,8 +59,29 @@ far -27 (from -43 to -17 as they come and go), the street 12 m away -31, wind an
 blackbirds at the ponds, geese overhead, an owl on winter nights. `callsNow` lists what can be heard now and `callGap`
 says when the next comes. A bird sings on from the same tree for a few calls (`bout`), never the same take twice in a row, some loud and
 some soft. A call comes from a real tree near the visitor (`app.treesNear`) through a panner, so it has a
-direction and a distance. The loudest running train within 900 m (`loudestTrain`) is heard from where it is, and one that slows into the
-station with its bell and brakes.
+direction and a distance.
+
+**The trains** (`trains` in `viewer/sound-life.js`) sound the same way in Montclair and in Bloomfield: recordings of NJ Transit trains, each
+part from its own place on the train, within 900 m. What is heard follows from the train's speed and its way to the next stop (`trainPhase` in
+`viewer/sound-math.js`), not from a clock:
+
+| The train | Heard | From |
+|---|---|---|
+| rolls | its wheels (`train`), faster and louder with its speed, 9 dB for twice the speed | the part of the train nearest to the visitor |
+| has its locomotive on | `engine`: soft while it stands or rolls, 13 dB louder while the train gains speed | the locomotive |
+| is 200 m from a stop | `trainhorn`, one of three takes, by every second train of each direction (`blows`) | its front |
+| is 180 m from a stop, until it stands | `trainbell` | its front |
+| is 12 m from a stop | `trainbrake`, the squeal | the nearest part |
+| stands, and again as it leaves | `trainbrake`, the air, one of two takes | the nearest part |
+| closes its doors | nothing: the warning is not recorded yet | |
+| passes a stop | its wheels and its locomotive, no bell and no horn | |
+
+Of several trains each part is heard from the one that is loudest in it. **The horn:** no train blows for a level crossing. All 12 in Montclair are in
+the township's [quiet zone](https://montclair.ss19.sharpschool.com/our_community/train_safety) since 31 January 2011, and Bloomfield's modelled
+line has none (OpenStreetMap). None blows at Montclair Heights, where one of these crossings is. At a station no federal rule asks for a horn; [the railroad
+decides](https://railroads.dot.gov/regulations/federal-register-documents/2026-17786). The recordings have one, and then the bell, as trains come into
+a station; that it is every second train is UNVERIFIED, as are the distances. A real horn has over 100 dB(A) at 10 m; here it has 96, so it is
+never louder than near thunder, and it swells over its first 60 ms.
 
 **The hour bell** (`BELL`, `strokes` in `viewer/sound-math.js`): while the campus goes by the clock, the bell in the south
 gable of Cole Hall strikes the full hours, one stroke for each: three at 3, twelve at noon and at midnight (Joe,
