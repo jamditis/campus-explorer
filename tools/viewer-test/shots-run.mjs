@@ -67,9 +67,9 @@ async function poseAndSettle({ pose, time, quietMs }) {
   await v.settle(quietMs);
   if (pose.walk) {
     // so many seconds on foot in steps of 1/60 s, whatever a frame takes to draw; then the walker is held in mid stride for the picture
-    const { as = null, move = [0, 0], run = false, seconds = 0, jump = false, turn = 0, tilt = 0, after = 0 } = pose.walk, w = app.player, rest = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, zoom: 0, run: false, jump: false };
+    const { as = null, move = [0, 0], run = false, seconds = 0, jump = false, glide = null, turn = 0, tilt = 0, after = 0 } = pose.walk, w = app.player, rest = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, zoom: 0, run: false, jump: false };
     await app.wear?.(as); // without `as`, the one that is chosen: its file must be in before the steps
-    for (let i = 0, n = Math.round(seconds * 60); i < n; i++) { app.emit('frame', { dt: 1 / 60, time: performance.now() }); w.step(1 / 60, { ...rest, moveX: move[0], moveZ: move[1], run, jump: jump && i === 0 }); }
+    for (let i = 0, n = Math.round(seconds * 60); i < n; i++) { app.emit('frame', { dt: 1 / 60, time: performance.now() }); w.step(1 / 60, { ...rest, moveX: move[0], moveZ: move[1], run, jump: (jump && i === 0) || (glide !== null && i === Math.round(glide * 60)) }); }
     w.step(1 / 60, { ...rest, moveX: seconds ? move[0] : 0, moveZ: seconds ? move[1] : 0, run, lookX: turn, lookY: tilt }); for (let i = 0; i < Math.round(after * 60); i++) w.step(1 / 60, rest);
     w.held = w.step; w.step = () => {}; await v.settle(quietMs);
   }

@@ -63,7 +63,7 @@ A JSON array. Each pose:
 | `ground` | Optional `[x, z]`: `camera` and `target` heights are then above the ground there (eye level is `1.65`). The height is read once the tile there is in (the lite profile asks for it first); a pose with no ground there fails |
 | `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly`. Use `walk` at eye level: `orbit` cannot look up and raises the camera instead |
 | `view` | `"third"`: a `walk` pose from behind the walker (default `"first"`) |
-| `walk` | A `walk` pose in motion: `{"as": "screech", "move": [0, 1], "run": false, "seconds": 1.4, "jump": false, "turn": 0, "tilt": 0, "after": 0}` walks from the pose for so many seconds in even steps (`move`: right and ahead, `jump` at the start), turns the view by `turn` and `tilt` (radians), stands for `after` seconds, and holds the walker there for the picture |
+| `walk` | A `walk` pose in motion: `{"as": "screech", "move": [0, 1], "run": false, "seconds": 1.4, "jump": false, "glide": null, "turn": 0, "tilt": 0, "after": 0}` walks from the pose for so many seconds in even steps (`move`: right and ahead, `jump` at the start, `glide`: so many seconds after it jump is pressed again, and the wings open), turns the view by `turn` and `tilt` (radians), stands for `after` seconds, and holds the walker there for the picture |
 | `away` | `"bloomfield"`: the picture is of Bloomfield. The page goes there and waits for every square; `ground` is then read there, and only one tile of the campus loads, since it is hidden |
 | `lite` | `true` or `false` forces the lite profile (`?lite=1` or `?lite=0`); absent, the viewer decides (desktop: off) |
 | `quality` | Overrides `--quality` for this pose |

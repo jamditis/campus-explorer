@@ -88,6 +88,7 @@ app = {
 | `scene:complete` | none | The round of loading is over for the tiles near the visitor, or every one (`world.whole`). A tile that failed is not in. Sent again after `world.loadAll`. |
 | `mode` | `{ mode, view }` | Navigation mode or walking view changed. |
 | `jump` | `{}` | The walker leaves the ground by a jump, once for each. |
+| `glide` | `{ on }` | The walker of third person opens the wings in the air (`true`), or the glide ends: by a press, a wall, the ground or a move (`false`). |
 | `sun` | `{ azimuth, elevation, date, preset, live, step }` | The sun moved: once a minute while the campus follows the clock. `step`: one of many small steps of a time lapse (the film), so what costs a while can wait. |
 | `weather` | `{ name, by }` | A weather was set (`app.weather.set`); the change itself takes some seconds. `by`: `live`, `link`, `film`, or null for the visitor. |
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |

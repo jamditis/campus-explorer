@@ -58,6 +58,17 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the pag
   opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s they wobble for 1.15 s; they stumble through a landing.
   After 15 to 20 s of standing they look the wrong way and scratch their belly for 3.4 s, and nothing is drawn between; never with reduced motion
   or a hidden page. All of it is their look: the walker's place, speed and control stay the same as for the others.
+- **The glide** (`viewer/wings-math.js`, `spread` and `fold` in `player.js`): in third person, a second press of jump in the air opens the wings with one beat, and the walker
+  sinks slowly and keeps the speed of the run. Another press, a wall, the end of the model or the ground ends it. The numbers are for feel, near those of a hawk in a wind
+  tunnel (the source is in the file):
+  - *Speed:* a hawk goes 6 m/s, or 10 m/s with the run held, and 6 m ahead for each metre down. It gains 0.12 m/s for each metre that it has lost, up to 3 m/s. From a jump on flat
+    ground a glide is about 10 m long. There is one beat for each time off the ground, so no one climbs by pressing again and again.
+  - *Turns:* a push to a side turns it by up to 1.3 rad/s, and the view comes round behind it, unless the visitor turned the view less than a second ago. A push back brakes.
+  - *Walls:* the walker stays as slim as on foot. Where there is room, it moves off what the open wings would touch (`aside`).
+  - *Pose:* `glide` lies flat; `flare` stands up against the air from 1.3 m over the ground (`tools/walker/glide.py`). The body leans into a curve round its middle.
+  - *Camera:* 5.2 m back. With reduced motion, the camera keeps its distance and does not turn by itself.
+  - *Screech* holds their breath, and with it their screech: belly and cheeks fill, the mouth is shut, the eye is wide (`breathe` in `screech.js`). They float at 3 to 4.5 m/s and sway from side to side.
+    On the ground the air and the screech come out together (the sound only with sound on). With reduced motion they are round at once, and do not sway.
 - **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
   The character does not breathe while it stands, for nothing is drawn while nothing moves.
 - **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.
