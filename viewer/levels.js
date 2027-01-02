@@ -73,6 +73,7 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
     needs.forEach((k, j) => { const f = s.files[Math.max(1, k) - 1]; if (v.later) f.later = Math.min(f.later, (v.later - 1) * LATER + away[j]); else { f.away = Math.min(f.away, away[j]); f.shown = true; } });
   }
   const holdsView = f => f.seen && (f.base || f.off > ROUGH);
+  const lacking = needs => { const { want } = plan(); return files.some(f => !f.root && !f.fails && want.has(f) && needs(f)); };
   const missing = want => [...want].filter(f => !f.root && !f.job);
 
   /** Let go of what is to go, and keep PARALLEL files on their way while something is asked for. A failed one waits (fetching.js) and comes again. */
@@ -151,7 +152,9 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
     get reach() { return squares.length ? reachOf(squares[0].errors[1], full()) : 0; },
     reachAt: fov => (squares.length ? reachOf(squares[0].errors[1], sharpAt(fov)) : 0),
     /** Whether a level that a view about to be shown needs (`views`, not the later ones) is still to come. */
-    get lacks() { const { want } = plan(); return files.some(f => f.shown && !f.root && want.has(f) && !f.fails); },
+    get lacks() { return lacking(f => f.shown); },
+    /** The same with the views that come next. */
+    get lacksNext() { return lacking(f => f.shown || f.later < LATER); },
     get squares() { return squares; },
     /** `in`: files in memory; `loading`: on their way; `waiting`: asked for and not in; `cut`: those that find no place under the `cap`; `held`: bytes. */
     get stats() { const { want, cut } = plan(), here = files.filter(f => f.root); return { in: here.length, loading: jobs.size, waiting: [...want].filter(f => !f.root).map(f => f.file), cut: cut.map(f => f.file), held: chooseFiles(here.map(f => ({ ...f, base: true }))).held, cap: cap() }; },

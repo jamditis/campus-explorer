@@ -13,7 +13,7 @@ const INTERIOR_LIGHT = 0.6;
 const IN_DAY = 0.25, IN_FALL = 2.5, IN_LAMP = 0.5;
 
 /** `CITY`: the uniform of look.js for the lights after dark. `parts`: viewer/parts.js. `items()`: the meshes that the culling asks after. `changed()`: the rooms are others. */
-export function createGlass({ CITY, parts, items, changed }) {
+export function createGlass({ CITY, DULL, parts, items, changed }) {
   // Window glass of a building with no modelled interior: a solid, opaque pane, with nothing drawn behind it. A building
   // stays solid until its interior is built (fake rooms in perspective stood here before: they slid as one walked past).
   // `vol` (glass near a building with a real interior, see setInteriors): vertical glass inside a volume
@@ -37,7 +37,7 @@ export function createGlass({ CITY, parts, items, changed }) {
           if (giQ < 1.0) { if (${town ? '!giHome || giQ < 0.5' : 'true'}) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
           vGiTone = vec4(giShop ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
           bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
-          float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
+          float giDusk = min(1.0, 1.6 * giCity + giDull); // the lamps go on before it is dark, and show on a dull day
           float giFull = giShop ? mix(0.05, 0.5, giDusk) * ${town ? '(giTrade < 0.5 ? 0.6 + 0.6 * giD : giTrade < 2.5 ? 1.1 + 0.5 * giD : 0.7 + 0.5 * giD)' : '1.0'} : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (giNave ? 0.15 : 0.2 + 0.16 * giD);
           vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : giShop ? ${town ? '(giTrade < 0.5 ? 0.02 + 0.35 * giF : giTrade < 1.5 ? 0.95 : 0.4 + 0.5 * giF)' : '0.5'} : giNave ? 0.1 : 0.85 + 0.15 * giF) * (giNave ? 1.15 - 0.7 * vGi.y : 0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
           vGiGlow.a = giShop ? ${town ? '0.6 + 0.2 * giTrade' : '1.0'} : 0.0;${town ? '' : `
@@ -156,9 +156,9 @@ ${PANE_SHOP}
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
-      sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT;
+      sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT; sh.uniforms.giDull = DULL;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
+        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit; uniform float giDull;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
         // no two panes hang quite alike, and old glass is not flat: each mirrors its own piece of the sky
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           if (room.w < 0.999) objectNormal = normalize(objectNormal + 0.03 * (fract(room.y * vec3(91.7, 57.3, 33.1)) - 0.5) + vec3(-objectNormal.z * (room.w - 0.5), room.z - 0.5, objectNormal.x * (room.w - 0.5)) * 0.03);`)

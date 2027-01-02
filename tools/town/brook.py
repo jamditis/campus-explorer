@@ -4,6 +4,7 @@ two bridges: a list of stations [left x, left y, right x, right y, water], looki
 
 import math
 
+import blas  # noqa: F401, before numpy
 import numpy as np
 import shapes
 from shapely.geometry import LineString, Point, Polygon, box

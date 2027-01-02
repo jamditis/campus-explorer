@@ -22,7 +22,7 @@ const D = Math.PI / 180;
 /** What the tests need of each place: its record, how far its visitor may fly, its trains and what its captions may say. */
 const town = json('bloomfield.json'), townTrains = parseTracks(town), campusTrains = parseTracks(json('tracks.json'));
 const PLACES = {
-  montclair: { place: MONTCLAIR, limit: flightLimit(campusTiles(), { skirtHalf: 2000, floorY: 100 }), routes: campusTrains.routes, plan: planDay(json('service.json').timetables[0], campusTrains), follow: ['line', 'approach'] },
+  montclair: { place: MONTCLAIR, limit: flightLimit(campusTiles(), { skirtHalf: 2000, floorY: 100 }), routes: campusTrains.routes, plan: planDay(json('service.json').timetables[0], campusTrains), follow: ['line', 'approach', 'follow'] },
   bloomfield: { place: BLOOMFIELD, limit: { ...town.limit, y1: ceilingOver(heightsOf(town.ground).low, Math.max(...[0, 2].map(i => town.bounds.max[i] - town.bounds.min[i]))) }, // as viewer/away.js sets it
     routes: townTrains.routes, plan: planTown(json('bloomfield-trains.json').timetables[0], townTrains), follow: ['townline'] },
 };
@@ -68,7 +68,8 @@ test('every shot is whole: a lens, a light, keys for the camera and for what it 
   for (const [id, s] of ALL) {
     assert.ok(s.seconds >= 10 && s.seconds <= 60, id);
     assert.ok((s.fov >= 8 && s.fov <= 60) !== (s.hold > 0), `${id}: a lens or a dolly zoom`);
-    assert.ok(s.pos.length >= 1 && s.look.length >= 1 && [...s.pos, ...s.look].every(p => p.length === 3 && p.every(Number.isFinite)), id);
+    assert.ok(s.fly ? s.fly.length > 2 && !s.pos && !s.look && [s.chase.from, s.chase.to].every(c => c.length === 3) : s.pos.length >= 1 && s.look.length >= 1, id);
+    assert.ok([...s.pos ?? [], ...s.look ?? [], ...s.fly ?? []].every(p => p.length === 3 && p.every(Number.isFinite)), id);
     if (s.light === 'train') assert.ok(Number.isFinite(s.train), `${id}: when the train comes`);
     else assert.ok(['set', 'rise'].includes(s.light[0]) && s.light.slice(1).every(Number.isFinite), id);
     // a far near plane only where nothing is near: from the lens it cuts a thing open
@@ -88,6 +89,8 @@ test('captions are names of the place, or say what is in view', () => {
     'Montclair State University station', // NJ Transit's name for it (njtransit.com, station list)
     'US 46', // the highway below Overlook Terrace, with its signs
     'Toward Manhattan, 20 km east', 'The skyline after dark', 'Sunrise behind Manhattan',
+    'College Avenue', // it begins between the two gate houses on Normal Avenue (search.json)
+    'The Village', 'Hawk Crossings', // the groups of halls by these names (AGENTS.md rule 16)
     'train', // the planner writes the train's own time here
   ]), bloomfield: new Set([
     'The skyline after dark', 'Bloomfield', 'Toward Manhattan, 18 km east', // from the Green to the Empire State Building: 18.6 km

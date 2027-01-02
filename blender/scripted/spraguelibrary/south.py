@@ -9,7 +9,7 @@ import math
 
 from facade.mass import upright
 
-from .plain import Front, split
+from .plain import Front, rooms, split
 
 
 def grid(f, left, v, plain=None):
@@ -51,6 +51,7 @@ def lower(f, left, v):
     w, foot, head, e = v["wide"], v["sill"], v["head"], v["stile"]
     face = (v["frame"], v["deep"])
     out = [f.off(left, (0, w), (-0.1, v["deep"]), (foot, head), None)]
+    out.append(f.off(left, (0, w), (v["deep"], v["wall"]), (foot, head), None))
     out.append(f.off(left, (0, w), (v["pane"], v["deep"]), (foot, head), "glass"))
     for a in ((0, e), (w - e, w), ((w - v["mullion"]) / 2, (w + v["mullion"]) / 2)):
         out.append(f.off(left, a, face, (foot, head), "frame"))
@@ -181,7 +182,7 @@ def boxes(plan):
     tall, low = lefts(plan)
     upper = {k: Front(k, f[k][0]) for k in ("east", "south", "north")}
     under = {k: Front(k, f[k][1]) for k in ("east", "south", "north")}
-    out = body(plan)
+    out = [*body(plan), *rooms(plan)]
     for way, left, plain in tall:
         out += grid(upper[way], left, plan["window"], plain)
     for way, left in low:

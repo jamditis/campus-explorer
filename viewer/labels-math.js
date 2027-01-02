@@ -44,9 +44,12 @@ const KIND_TEXT = {
   room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner',
   // what a building or a landmark is used for, where the place says so (`use`, tools/town/bloomfield/names.py)
   church: 'Church', college: 'College building', school: 'School', library: 'Library', townhall: 'Town hall', firehouse: 'Fire station', park: 'Park',
+  university: 'University building', theater: 'Theater', rink: 'Ice rink', residence: 'Residence hall',
 };
+/** The use of a building that the map says by its tags. */
+const useOf = ({ amenity, leisure, building } = {}) => (amenity === 'theatre' ? 'theater' : leisure === 'ice_rink' ? 'rink' : { dormitory: 'residence', university: 'university' }[building]);
 /** What a place is, in words: its use where that is known, else its kind. */
-export const kindOf = place => KIND_TEXT[place?.use] ?? KIND_TEXT[place?.kind] ?? '';
+export const kindOf = place => KIND_TEXT[place?.use ?? useOf(place?.tags)] ?? KIND_TEXT[place?.kind] ?? '';
 
 /**
  * Label priority: kind weight x footprint size x nearness. Bigger is more important.
@@ -120,13 +123,14 @@ export function selectStops(places, names) {
 }
 
 /**
- * Caption text for a tour stop: the name, what it is and when it was built, where the place has that with its source (`built`)
+ * Caption text for a tour stop: the name, what it is and when it was built or opened, where the place has that with its source (`built`, `opened`)
  * or OpenStreetMap has a start_date.
  */
 export function tourCaption(place, index, count) {
   const details = [kindOf(place)].filter(Boolean);
   const start = place?.built?.year ?? place?.tags?.start_date;
   if (typeof start === 'string' && start.trim()) details.push(`Built ${start.trim()}`);
+  else if (place?.opened) details.push(`Opened ${place.opened.year}`);
   return { title: place?.name ?? '', counter: `${index + 1} of ${count}`, details };
 }
 

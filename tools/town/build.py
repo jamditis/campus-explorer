@@ -21,6 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
 
+import blas  # noqa: F401, before numpy
 import boards
 import byhand
 import crowns

@@ -9,6 +9,8 @@ const FLY_SECONDS = 3.2;
 const CIRCLE_SECONDS = 7;
 const HOLD_SECONDS = 5;        // reduced motion: hold still instead of circling
 const DEG_PER_SECOND = 4;
+const WAIT_SECONDS = 12;       // longest that the camera goes on round a stop while the view of the next one gets ready,
+const PRESS_SECONDS = 1;       // and after a press on Next, which wants to go now
 const TURN_SECONDS = 1.6;      // from the guess at a view to the view itself, once the place is in
 // keys that move the camera in fly or walk; pressing one means the user wants the view back
 const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyC', 'Space',
@@ -94,12 +96,20 @@ export function createTour(app) {
     });
   }
 
+  /** What `get` comes to, asked again until it is something, or null after `seconds`. Meanwhile the camera turns on round what it shows: it does not stand still. */
+  async function meanwhile(get, seconds) {
+    const mine = { until: performance.now() + seconds * 1000, spin: !calm }, over = new Promise(done => { mine.resolve = () => done(null); }); circling = mine;
+    const found = async () => { for (;;) { const got = await get(); if (got || circling !== mine) return got; await new Promise(done => setTimeout(done, 250)); } };
+    const got = await Promise.race([found(), over]); if (circling === mine) circling = null;
+    return got;
+  }
+
   function endHold() {
     if (!circling) return;
     const c = circling; circling = null; c.resolve();
   }
 
-  async function run() {
+  async function run(wait = WAIT_SECONDS) {
     const my = ++token;
     while (running && my === token && index < stops.length) {
       const place = stops[index];
@@ -108,18 +118,19 @@ export function createTour(app) {
       app.world.prioritize(place.x, place.z);
       const next = stops[index + 1], ahead = (here, then) => app.world.foresee([here, then].flatMap((pose, i) => (pose ? viewsAt(pose, i) : []))); // the next one comes while this one is shown
       ahead(guess(place), next && guess(next));
-      let view = null; if (views) { view = await look(place); if (my !== token) return; if (view) ahead(view, next && guess(next)); }
+      let view = null; if (views) { view = plain(place) ? null : await meanwhile(() => look(place), wait); if (my !== token) return; if (view) ahead(view, next && guess(next)); }
       let arrived = await app.flyTo(view ?? guess(place), { duration: FLY_SECONDS, by: 'tour', land: !view });
       if (my !== token) return;
       if (arrived && views && !view && !plain(place)) { // its ground came during the flight
-        view = await look(place); if (my !== token) return;
+        view = await meanwhile(() => look(place), WAIT_SECONDS); if (my !== token) return;
         if (view) { arrived = await app.flyTo(view, { duration: TURN_SECONDS, by: 'tour' }); if (my !== token) return; }
       }
       if (!arrived) { stop(); return; }
       soon = async () => { const then = await look(next); if (then && soon && my === token && stops[index] === place) { soon = null; ahead(view ?? guess(place), then); } };
       if (views && next) soon();
-      await hold(); soon = null;
-      if (my !== token) return;
+      await hold(); if (my !== token) return;
+      if (views && next && !plain(next)) { await meanwhile(() => look(next), WAIT_SECONDS); if (my !== token) return; } // the card names a stop once the camera goes there
+      soon = null; wait = 0;
       index++;
     }
     if (my !== token || !running) return;
@@ -156,7 +167,7 @@ export function createTour(app) {
     endHold();
     if (to >= stops.length) { index = stops.length; finish(); return; }
     index = Math.max(0, to);
-    run();
+    run(PRESS_SECONDS);
   }
   /** Go on to the next stop (or finish after the last). */
   function next() { jump(index + 1); }
