@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { creditOf, MOTE_HIGH, MOTE_SECONDS, moteAt, MOTES, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
+import { creditOf, MOTE_HIGH, MOTE_SECONDS, moteAt, MOTES, STRAY_FAR, STRAYS, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 import { joinedStyles } from '../tools/web-export/join_styles.mjs';
 import { fileURLToPath } from 'node:url';
@@ -114,5 +114,11 @@ test('the specks over a card rise from it, fade in and out, and stay near it', (
     const [x, y, z, a] = moteAt(i, t);
     assert.ok(Math.hypot(x, z) <= 0.6 && y > 0 && y <= MOTE_HIGH + 0.11 && a >= 0 && a <= 1);
   }
+  const round = [0, 0, 0, 0]; // the strays lie all round their card, so they do not point to it
+  for (let i = MOTES; i < MOTES + STRAYS; i++) {
+    const [x, y, z, a] = moteAt(i, 3), far = Math.hypot(x, z);
+    assert.ok(far >= 1 && far <= STRAY_FAR && y > 0.2 && y < 2.1 && a >= 0.5 && a <= 1); round[(x > 0) + 2 * (z > 0)]++;
+  }
+  assert.ok(round.every(n => n >= STRAYS / 8), `${round}`);
   assert.ok(moteAt(0, 0)[3] === 0 && moteAt(0, MOTE_SECONDS / 2)[3] === 1 && moteAt(0, MOTE_SECONDS / 2)[1] > moteAt(0, MOTE_SECONDS / 4)[1]);
 });

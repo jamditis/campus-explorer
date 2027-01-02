@@ -20,11 +20,19 @@ export function sightLine(at, eye, front = { x: 0, y: 1, z: 0 }) {
 }
 /** A glint lasts `GLINT` seconds, once in `EVERY`. */
 export const GLINT = 1.8, EVERY = 6;
-/** The specks over a card: how many, metres they rise above it, seconds that one takes, and its width on the screen in CSS pixels, the same at any distance:
- * at 15 m the column is still about 90 pixels high on a phone, over the back of a bench. */
+/** The specks of a card: how many rise over it, metres they rise, seconds that one takes, and a speck's width on the screen in CSS pixels, the same at any
+ * distance: at 15 m the column is still about 90 pixels high on a phone, over the back of a bench. */
 export const MOTES = 22, MOTE_HIGH = 2.2, MOTE_SECONDS = 5, MOTE_PX = 11;
-/** Speck `i` after `t` seconds: [x, y, z] metres from the card and its strength (0 to 1). It rises on a widening turn and fades in and out. */
+/** And how many drift loose round it, up to so many metres away: a phone's view is narrow, and a walker passes some cards 8 m to the side of it. They lie
+ * all round the card, thicker near it, so they say that something is near and not where. */
+export const STRAYS = 26, STRAY_FAR = 6.5;
+/** Speck `i` of MOTES + STRAYS after `t` seconds: [x, y, z] metres from the card and its strength (0 to 1). One of the first rises on a widening turn and fades
+ * in and out; a stray goes slowly round the card and bobs. */
 export function moteAt(i, t) {
+  if (i >= MOTES) {
+    const j = i - MOTES, out = 1 + (STRAY_FAR - 1) * (j + 0.5) / STRAYS, turn = j * 2.4 + t * (j % 2 ? 0.07 : -0.07);
+    return [Math.cos(turn) * out, 0.5 + 1.3 * ((j * 0.618) % 1) + 0.2 * Math.sin(t * 0.9 + j), Math.sin(turn) * out, 0.75 + 0.25 * Math.sin(t * 1.7 + j * 2)];
+  }
   const k = (t / MOTE_SECONDS + i / MOTES) % 1, turn = i * 2.4 + t * 0.7, out = 0.08 + 0.45 * k * (0.4 + 0.6 * ((i * 7) % MOTES) / MOTES);
   return [Math.cos(turn) * out, 0.1 + MOTE_HIGH * k, Math.sin(turn) * out, Math.min(1, 8 * k, 3 * (1 - k))];
 }

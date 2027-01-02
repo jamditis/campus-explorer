@@ -8,7 +8,7 @@ import { cardShape, createHeld } from './card-held.js';
 import { createCardStack } from './card-stack.js';
 import { createCardType } from './card-type.js';
 import { createCardView } from './card-view.js';
-import { sightLine, dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, MOTE_PX, moteAt, MOTES, NOTICED_AT, parseCards, readRecord, SENSED_AT, walkedOn, withCard, wordsOf } from './cards-math.js';
+import { sightLine, dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, MOTE_PX, moteAt, MOTES, NOTICED_AT, parseCards, readRecord, SENSED_AT, STRAYS, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
 import { createAsker } from './pace.js';
 import { bring, fetchJson } from './fetching.js';
@@ -147,9 +147,9 @@ export async function createCards(app) {
     app.look.decorate(mesh); // the room's own light, and its shadows
     here.set(id, { ...own, room: id, mesh, glint, at, sheet, front: y.y > 0.9 ? z : null }); sight.at = -Infinity; type.load(); held.ready(sheet.map, backOf()).catch(e => console.warn(e)); check();
   }
-  // one column of specks for all cards, over the nearest
+  // one set of specks for all cards, at the nearest
   const dot = new THREE.CanvasTexture(drawMote()); dot.colorSpace = THREE.SRGBColorSpace;
-  const where = new THREE.BufferAttribute(new Float32Array(3 * MOTES), 3), tint = new THREE.BufferAttribute(new Float32Array(4 * MOTES).fill(1), 4), cloud = new THREE.BufferGeometry().setAttribute('position', where).setAttribute('color', tint);
+  const where = new THREE.BufferAttribute(new Float32Array(3 * (MOTES + STRAYS)), 3), tint = new THREE.BufferAttribute(new Float32Array(4 * (MOTES + STRAYS)).fill(1), 4), cloud = new THREE.BufferGeometry().setAttribute('position', where).setAttribute('color', tint);
   const motes = new THREE.Points(cloud, new THREE.PointsMaterial({ map: dot, size: MOTE_PX, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
   motes.name = 'card_motes'; motes.frustumCulled = false; motes.visible = false; app.scene.add(motes);
   const ask = createAsker(() => app.redraw(), GLINT_FPS);
@@ -163,7 +163,7 @@ export async function createCards(app) {
     if (drifts) drift += dt;
     if (s) {
       motes.position.copy(s.at); if (s.front) motes.position.addScaledVector(s.front, OFF_WALL);
-      for (let i = 0; i < MOTES; i++) { const [x, y, z, a] = moteAt(i, drift); where.setXYZ(i, x, y, z); tint.setW(i, a); }
+      for (let i = 0; i < MOTES + STRAYS; i++) { const [x, y, z, a] = moteAt(i, drift); where.setXYZ(i, x, y, z); tint.setW(i, a); }
       where.needsUpdate = tint.needsUpdate = true;
     }
     ask(time, drifts || (moves && (k !== null || was)));
