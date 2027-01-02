@@ -32,6 +32,6 @@ test('the style sheet, the crest and the stills come from the shell of this vers
   assert.ok(stored.every(r => r.source.cacheName === 'shell-b1'));
   const page = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), stills = [...page.matchAll(/--still:url\(([^)]+)\)/g)].map(m => m[1]);
   assert.ok(stills.length > 5);
-  for (const f of ['style.css', 'viewer/crest.svg', ...stills]) assert.ok(names.some(n => new RegExp(`^${n.replaceAll('.', '\\.').replace('*', '[^/]*')}$`).test(`/map/${f}`)), f);
+  for (const f of ['style.css', 'viewer/crest.svg', ...stills]) assert.ok(names.some(n => { const [head, tail] = n.split('*'), at = `/map/${f}`; return tail === undefined ? at === n : at.startsWith(head) && at.endsWith(tail); }), f);
   const dev = worker('dev'); dev.install(); assert.ok(dev.routes.length && dev.routes.every(r => r.source === 'network'));
 });
