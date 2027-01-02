@@ -3,7 +3,7 @@
 // the light coping showed through the black roof of the library, issue #782). oneplane.mjs finds what is left.
 import { pairs } from './oneplane_geom.mjs';
 
-export const APART = 0.006, ROOF = 0.03, WIDE = 0.5; // metres; WIDE: square metres of a face over a roof that a far eye sees
+export const APART = 0.008, ROOF = 0.03, WIDE = 0.5; // metres; APART: the 4 mm that oneplane.mjs asks for and a step of the packed grid, 3.3 mm; WIDE: square metres of a face over a roof that a far eye sees
 const SAME = 0.001, MOST = 0.12; // metres under which two faces have no order of their own; the farthest that a face comes forward
 
 const find = (up, i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };

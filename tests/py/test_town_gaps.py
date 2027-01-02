@@ -14,11 +14,12 @@ if HAS_LIBS:
     from facade import Wall
     from shapely.geometry import Polygon, box
 
+    CUT = box(10, 10, 20, 18)
+
 LAWN = ("grass", "city_lawn", "#7fae5a")
 STONE = ("stone", "trim_888888", "#888888")
 MATS = {"wall": STONE, "trim": STONE}
 RING = [(10, 10), (20, 10), (20, 18), (10, 18)]
-CUT = box(10, 10, 20, 18)
 
 
 def flat(m, x0, y0, x1, y1, z=0.0, mat=LAWN):
