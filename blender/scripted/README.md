@@ -349,10 +349,18 @@ A house of the town round the campus, seen from the street and from the air and 
 - **Round porches.** An entry in `rounds` is a round porch of several floors: `at`, `r` and `top` (its roof), a core in the material `core` (`glass` for a glazed one) and a band of the trim round it for each `[low, high]` in `bands`. Ten-sided, 36 triangles for the core, the roof and each band.
 - **Windows.** Each wall gets its rows by itself, a window each 3.4 m along the front, 5 m along the back and 6 m along the sides, where the wall is high enough and no wing or door stands there, ten in all, those of the front first (`most`). A house or a block may say `"windows": false`, or for a face a number (`{"back": 3}`) or every window by itself (`{"front": [[place, sill, wide, high], ...]}`). `rails` lists the faces whose windows get the bar between two sashes (8 triangles each).
 - **Timber frames.** An entry in `timbers` puts boards in the colour of the trim on one wall: its `face` and `block`, and `boards`, each `[place, height, place, height, width]` along its middle line (12 triangles each). `valleybank/houses.json` has one house of this kind.
-- **Doors.** `face`, `at` (along s or u), the `block` whose wall it is in; `porch` is how far the porch reaches, so that the steps start at its edge; `ground` where the steps end, if not at `foot`. `"kind": "garage"` makes a garage door at the ground. `"steps": 0` leaves the steps out, and `"leaf": false` makes only the steps, for a porch that is climbed at its end. No post of a porch stands before a door: leave 0.8 m from its middle.
+- **Doors.** `face`, `at` (along s or u), the `block` whose wall it is in; `porch` is how far the porch reaches, so that the steps start at its edge; `ground` where the steps end, if not at `foot`. `"kind": "garage"` makes a garage door; its sill lies on the drive before it, and the ground before it is paved (`doorways.py`, "Ways in for cars"). `"steps": 0` leaves the steps out, and `"leaf": false` makes only the steps, for a porch that is climbed at its end. No post of a porch stands before a door: leave 0.8 m from its middle.
 - **Colours.** `wall`, `roof`, `trim`, `base` (`foundation`: a masonry foot up to 0.2 m under the ground floor, so a house on a slope shows its foundation on the low side; no scan shows its height, so it is a mesh of its own marked UNVERIFIED; off by default) and `leaf` are keys of `plainhouse.MATERIALS`, which are the materials of the houses on Normal Avenue: a tile pays one draw call for each material in it, so choose from few.
 - **Cost.** A house under one roof takes about 180 triangles, one with a wing or a porch 230 to 280, each further roof about 30, a garage 50. `plainhouse.triangles` counts them.
 - **What is measured.** Roofs, heights and colours; what no picture shows (windows, doors, posts, steps) comes in a mesh of its own, `..._openings_UNVERIFIED`. Private houses: the outside only, no names, no house numbers, nothing of who lives there.
+
+## Ways in for cars
+
+Before every garage and truck door the paving reaches the door and the sill lies on it. `layout.load` looks ahead from five points of the door, 5.5 m far, and paves what is left of the lawn in the kind of the drive that it meets (`doorways.pave`). The build stops where no drive lies ahead of more than half of the door: draw the drive from the evidence, or make the door one for people. Garage doors of plain houses are found by themselves. A building with a builder of its own has its doors in the plan of the ground before them, and `sill` where the building fixes the height (the build stops if the ground lies more than 0.1 m off it):
+
+```json
+"ways_in": [{"name": "deck, south entrance", "at": [-103.26, 970.6], "out": [-0.157, -0.988], "wide": 9.65, "sill": 110.45}]
+```
 
 ## Files
 
@@ -367,6 +375,7 @@ A house of the town round the campus, seen from the street and from the air and 
 | `ground.py` | One seamless ground mesh from the plan: terrain, paving, turf, curbs |
 | `paint.py` | Draws the marking textures (lines, stalls, field markings) from the plan. System Python with Pillow |
 | `layout.py` | Loads the plan files: dense outlines, layers, which surface gets which paint sheet. No bpy |
+| `doorways.py` | Ways in for cars: paving up to every garage and truck door, sills on their drive (pure, tested) |
 | `marks.py` | Shapes of arrows, crosswalks and pavement words as paint outlines. No bpy |
 | `stand.py` | Grandstand, press box and low bleacher builders |
 | `seating.py` | Aluminium stands measured row by row: planks, aisles with hoops, wheelchair bays, the frame under them, guards and a press box (pure part tested) |
