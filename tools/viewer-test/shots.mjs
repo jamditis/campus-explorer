@@ -79,7 +79,7 @@ let progress = null, times = []; // times: frame time results (poses with "frame
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
 function loadProgress() {
   sameRun = runHash();
-  progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [], frametime: [] };
+  progress = { run: sameRun, gpu, total: poses.length * (compare ? 3 : 1), done: {}, problems: [], frametime: [] };
   if (resume && existsSync(PROGRESS)) {
     const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
     if (old.run !== sameRun) throw new Error(`--resume: ${PROGRESS} is from another run (other poses, options, working tree or before commit); run without --resume to start again`);
@@ -361,7 +361,8 @@ async function wherever(urls) {
   const code = await new Promise((done, no) => { child.on('error', no); child.on('close', c => done(c ?? 1)); });
   // what came back counts as this run's own, so that --resume carries it on; not with frame times, which two machines never share. A pose without all of its builds is drawn again, as one card draws a pair
   if (!timing && existsSync(PROGRESS)) {
-    progress = JSON.parse(readFileSync(PROGRESS, 'utf8')); progress.run = runHash(); progress.total = poses.length * (compare ? 3 : 1);
+    progress = JSON.parse(readFileSync(PROGRESS, 'utf8')); if (!progress.gpu) return code; // drawn in software after all: --resume on a card refuses it
+    progress.run = runHash(); progress.total = poses.length * (compare ? 3 : 1);
     if (compare) for (const key of Object.keys(progress.done)) if (!progress.done[`compare/${key.slice(key.indexOf('/') + 1)}`]) delete progress.done[key];
     saveProgress();
   }
