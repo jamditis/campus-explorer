@@ -84,7 +84,7 @@ test('the viewer reads the files\' codes as the tool writes them', () => {
   for (const text of [VERTEX_MAIN, COLOUR, NORMAL, LAMP_VERTEX]) assert.ok(!/#(define|if)/.test(text));
 });
 
-test('the street lamps light the lowest floors, never a roof', () => {
+test('the street lamps light the lowest floors, never a level roof', () => {
   const lines = COLOUR.split('\n').filter(l => /skLamps \+=.*exp\( - max\( skHigh/.test(l));
   assert.equal(lines.length, 1); assert.match(lines[0], /^\s*if \( ! mast && ! level \)/);
 });
