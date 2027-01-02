@@ -8,8 +8,7 @@
 export const OUT = {
   way: { place: 'top', order: 1 },       // the next step of the directions
   follow: { place: 'top', order: 2 },    // the visitor's own position leads the view
-  measure: { place: 'top', order: 3 },
-  compass: { place: 'top', order: 4, linger: 2 },
+  compass: { place: 'top', order: 3, linger: 2 },
   tour: { place: 'bottom', order: 1 },
 };
 /** How many stand in a place at once: the others wait until one goes. */

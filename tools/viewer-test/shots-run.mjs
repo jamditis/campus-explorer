@@ -267,6 +267,7 @@ async function goAway(place) {
 async function openGroup(browser, job, build, group, t0) {
   const context = await browser.newContext({ viewport: { width: job.width, height: job.height }, deviceScaleFactor: job.scale });
   await context.addInitScript(holdFrames);
+  await context.addInitScript(() => { try { localStorage.setItem('campus-stick', '1'); } catch { /* no storage on this page */ } }); // no hint of the stick in a picture: it comes and goes by the clock
   const page = await context.newPage();
   let slow = async () => {};
   if (job.slow > 1 || job.line) { // for the page itself: its workers keep their speed

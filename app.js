@@ -153,11 +153,11 @@ app.flyTo = (pose, opts = {}) => {
 };
 /**
  * Who drives the view (viewer/view-owner.js, docs/STATE-MACHINES.md "View owner"): null (the user), 'tour', 'film',
- * 'measure', 'follow' or 'ride'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
+ * 'follow' or 'ride'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
  * move, a mode switch or input on the view that the owner did not make gives it back to the user. Emits `view`.
  */
 app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit('view', d) });
-// input on the view: the user takes it (the tour and the film stop; measure, which the user works in, stays) and any
+// input on the view: the user takes it (the tour and the film stop; follow me, which the user works in, stays) and any
 // move or landing under way stops
 for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => app.view.input(), { passive: true });
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
@@ -630,7 +630,7 @@ app.on('scene:complete', () => pace.reset()); // frames between arriving tiles s
 addEventListener('gamepadconnected', () => { pads++; loop.rouse(); });
 addEventListener('gamepaddisconnected', () => { pads = Math.max(0, pads - 1); });
 function idles(now) {
-  if (params.has('capture') || app.covered || dirty > 0 || pace.going || (app.view.owner && app.view.owner !== 'measure')) return false; // the film and the tour go by the clock, follow me by the phone
+  if (params.has('capture') || app.covered || dirty > 0 || pace.going || app.view.owner) return false; // the film and the tour go by the clock, follow me by the phone
   if (cam.busy || app.player.moving || (pads > 0 && app.state.mode !== 'orbit')) return false; // a stick has no event
   return now - Math.max(lastMove, arrivedAt) > AWAKE_MS && performance.now() - drawnAt > LINGER_MS;
 }

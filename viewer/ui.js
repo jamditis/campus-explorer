@@ -1,5 +1,5 @@
 // What the controls of the menu do, the search box, help, toasts, share link
-// and the loading display. The optional tools (map, labels, tour, measure) load after the
+// and the loading display. The optional tools (map, labels, tour, film) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
@@ -8,6 +8,7 @@ import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
 import { createSkyBar, fmtTime } from './sky-bar.js';
+import { createStickHint } from './stick-hint.js';
 import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
 
@@ -47,12 +48,12 @@ export function createUI(app) {
     montclair: () => travel('montclair'), bloomfield: () => travel('bloomfield'),
     weather: () => sky.setOpen(true),
     locate: () => app.follow.toggle(),
-    way: () => setPage('way'), trains: () => setPage('trains'), settings: () => setPage('settings'),
+    way: () => setPage('way'), trains: () => setPage('trains'),
     earlier: () => sky.nudge(-15), later: () => sky.nudge(15), sky: e => sky.next(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     names: () => tools.labels?.setVisible(!tools.labels.visible), map: () => tools.hud?.setMap(!tools.hud.map),
-    // tour, measure and film take the view when they start (app.view), which stops whichever of them ran before
-    tour: () => startStop(tools.tour), film: () => startStop(tools.cinema), measure: () => tools.measure?.setActive(!tools.measure.active),
-    link: share, overview: () => app.overview(), top: () => app.topView(), north: () => tools.hud?.faceNorth(),
+    // tour and film take the view when they start (app.view), which stops the other
+    tour: () => startStop(tools.tour), film: () => startStop(tools.cinema),
+    link: share, overview: () => app.overview(), top: () => app.topView(),
     help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
     find: () => { if (document.pointerLockElement) document.exitPointerLock(); toSearch(); },
     fullscreen: () => fullscreen(), info: () => setInfo(info.hidden),
@@ -235,7 +236,7 @@ export function createUI(app) {
     const line = [fmtTime(p.hour, p.minute), what].filter(Boolean).join(' · ').replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
     $('welcome-now').textContent = live ? line : ''; $('welcome-now').hidden = !live;
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
-    const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`);
+    const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`); sky.classList.toggle('night', app.sun.elevation < 0);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
   $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
@@ -267,7 +268,7 @@ export function createUI(app) {
   canvas.addEventListener('pointerdown', endWelcome);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden && !app.covered && !waiting) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
-  app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
+  app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view
   $('search').addEventListener('focus', endWelcome);
 
   // ---- modes ----
@@ -288,7 +289,7 @@ export function createUI(app) {
   app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); showSpeed(); });
   // double-click in orbit mode: centre the orbit on that spot
   canvas.addEventListener('dblclick', e => {
-    if (app.state.mode !== 'orbit' || tools.measure?.active) return;
+    if (app.state.mode !== 'orbit') return;
     const hit = app.world.pick(e.clientX, e.clientY); if (!hit) return;
     const offset = camera.position.clone().sub(controls.target).multiplyScalar(0.6);
     app.flyTo({ position: hit.point.clone().add(offset), target: hit.point }, { duration: 0.9, lift: 0 });
@@ -428,7 +429,6 @@ export function createUI(app) {
     };
     await Promise.all([
       load('hud', 'map', import('./hud.js'), 'createHud'), load('labels', 'names', import('./labels.js'), 'createLabels'), load('tour', 'tour', import('./tour.js'), 'createTour'),
-      load('measure', 'measure', import('./measure.js'), 'createMeasure'),
       load('cinema', 'film', import('./cinema.js'), 'createCinema'),
     ]);
     menu.set('names', tools.labels?.visible); menu.set('map', tools.hud?.map);
@@ -494,6 +494,9 @@ export function createUI(app) {
   function layout() { if (narrow.matches) $('menu-go').prepend(document.querySelector('.search')); else $('top').append(document.querySelector('.search')); }
   layout(); narrow.addEventListener('change', layout); showCall();
 
+  // ---- the hint of the move stick, while the view is all there is ----
+  createStickHint(app, () => app.covered || waiting || !!app.view.owner || app.gliding || app.travelling || sky.open || !card.hidden || !welcome.hidden || !$('info').hidden || !!document.querySelector('dialog[open]'));
+
   // ---- info: the credits, the position, the drawing stats and notes on the model, from the last line of the card ----
   // The short credit shows at the bottom on load and folds into the card on the first touch of the view, or five seconds
   // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
@@ -512,7 +515,7 @@ export function createUI(app) {
     if (had) (viaKeys ? call : canvas).focus(); // focus was inside the info that just closed
   }
   $('info-close').onclick = closeInfo;
-  // Escape with the info open closes only the info: captured first, so measure and the tour do not also see it
+  // Escape with the info open closes only the info: captured first, so the tour does not also see it
   addEventListener('keydown', e => { if (e.key === 'Escape' && !info.hidden) { closeInfo(); e.stopPropagation(); } }, { capture: true });
   // scroll keys with focus in the info scroll it (the browser's default) and do not reach fly or walk movement
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Space']);

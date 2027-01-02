@@ -87,7 +87,7 @@ export function createHud(app) {
 
   // ---- state ----
   const stored = load();
-  let mapOn = stored === '1' ? true : stored === '0' ? false : innerWidth >= 900;
+  let mapOn = stored !== '0';
   map.hidden = !mapOn;
   let canvasH = app.canvas.clientHeight || innerHeight, aspect = camera.aspect;
   let pending = true, lastReadout = -Infinity;
@@ -297,7 +297,7 @@ export function createHud(app) {
   updateMarks(updateCompass());
 
   return {
-    setMap, faceNorth,
+    setMap,
     get map() { return mapOn; },
     setVisible(on) { root.hidden = !on; },
     dispose() {

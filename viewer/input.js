@@ -182,6 +182,8 @@ export function createInput(canvas, overlay, options = {}) {
   const thumbEl = doc.createElement('div');
   thumbEl.className = 'touch-thumb';
   stickEl.appendChild(thumbEl);
+  const overFns = new Set();
+  on(stickEl, 'animationend', (e) => { if (e.target === stickEl) for (const fn of overFns) fn(); });
 
   const buttonsEl = doc.createElement('div');
   buttonsEl.className = 'touch-buttons';
@@ -209,7 +211,16 @@ export function createInput(canvas, overlay, options = {}) {
     upBtn.hidden = mode !== 'fly';
     downBtn.hidden = mode !== 'fly';
     jumpBtn.hidden = mode !== 'walk';
-    if (!show || !stick) stickEl.hidden = true;
+    if (!show || !stick) { stickEl.classList.remove('touch-hint'); stickEl.hidden = true; }
+  }
+
+  /** The stick as a picture of itself, in its place for the thumb (style.css .touch-hint), until `onHintOver` or the first touch. It takes none. */
+  function hint(on) {
+    if (on ? stick || !enabled : !stickEl.classList.contains('touch-hint')) return;
+    stickEl.classList.toggle('touch-hint', on);
+    for (const el of [stickEl, thumbEl]) el.removeAttribute('style');
+    stickEl.hidden = !on && !stick;
+    if (!on) drawStick();
   }
 
   function drawStick() {
@@ -593,6 +604,8 @@ export function createInput(canvas, overlay, options = {}) {
     setMode,
     get locked() { return locked; },
     get kind() { return kind; },
+    hint,
+    onHintOver(fn) { overFns.add(fn); return () => overFns.delete(fn); },
     onChange(fn) {
       changeFns.add(fn);
       return () => changeFns.delete(fn);

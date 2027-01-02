@@ -99,26 +99,21 @@ try {
     </div>
     <div class="menu-half">
       <div id="menu-mode" role="group" aria-label="Navigation mode"></div>
+      <div id="menu-view" role="group" aria-label="From above"></div>
       <div id="flight-controls" hidden>
         <label for="speed">Speed</label><input type="range" id="speed" min="5" max="200" step="5" value="40"><output id="speed-label" for="speed">89 mph</output>
       </div>
       <div id="menu-figure" role="group" aria-label="Walk as"></div>
       <div id="menu-tool" role="group" aria-label="Tools"></div>
     </div>
-    <p id="menu-about">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · </p>
+    <div id="menu-last" role="group" aria-label="This page"></div>
+    <p id="menu-about">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></p>
   </div>
   <div id="menu-way" class="menu-page" hidden><h2>Directions</h2></div>
   <div id="menu-trains" class="menu-page" hidden>
     <h2>Trains</h2>
     <p id="trains-next"></p>
     <div id="trains-watch" role="group" aria-labelledby="trains-watch-name"><span id="trains-watch-name">Watch</span></div>
-  </div>
-  <div id="menu-settings" class="menu-page" hidden>
-    <h2>Settings</h2>
-    <div id="menu-setting"></div>
-    <button type="button" id="load-rest" hidden></button>
-    <label class="label" for="quality">Quality</label>
-    <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
   </div>
   <button type="button" id="menu-back" class="icon" aria-label="Back to the menu" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </section>
@@ -185,7 +180,9 @@ try {
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
+    <dt><label for="quality">Quality</label></dt><dd><select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></dd>
   </dl>
+  <button type="button" id="load-rest" hidden></button>
   <p id="model-updated"></p>
   <details>
     <summary>Notes</summary>
@@ -194,7 +191,6 @@ try {
       <li>Made up: weather you pick, some rooms in Bloomfield, and the light, weather and trains of a film.</li>
       <li>Your location and compass stay on your device.</li>
       <li>Weather comes from the National Weather Service, train delays from our server at Cloudflare. Both see your internet address, not what you look at.</li>
-      <li>This is a light copy of the Blender model.</li>
     </ul>
   </details>
 </section>
