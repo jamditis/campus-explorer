@@ -27,16 +27,16 @@ test('a camera that walks and turns asks for no shadow map; a cut does', () => {
   p.scenery.refresh(clock); assert.equal(p.n.shadows, 1);
 });
 
-test('a level of a square is dressed as one, its trees come from its lists, and the light behind its panes under the name that look.js reads', () => {
+test('a level of a square is dressed as one, its trees come from its lists, and the light behind its panes under the name that look.js reads', async () => {
   const p = page(), root = new THREE.Group(), g = new THREE.BufferGeometry(), light = new THREE.BufferAttribute(new Uint8Array(4), 4, true), seen = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)); g.setAttribute('_room', light);
-  root.add(new THREE.Mesh(g)); root.userData.treeLists = {}; p.app.look.decorate = (r, level) => seen.push([r, level, r.children[0].geometry.attributes.room]); p.scenery.trees.addLists = lists => seen.push(lists);
-  p.scenery.prepare(root, { file: 'levels/3_0_0.glb' }, { level: 3 }); assert.deepEqual(seen, [[root, 3, light], root.userData.treeLists]); assert.equal(g.attributes._room, undefined);
+  root.add(new THREE.Mesh(g)); root.userData.treeLists = {}; p.app.look.decorateApart = async (r, turn, { level }) => seen.push([r, level, r.children[0].geometry.attributes.room]); p.scenery.trees.addLists = lists => seen.push(lists);
+  await p.scenery.prepare(root, { file: 'levels/3_0_0.glb' }, job => job(), { level: 3 }); assert.deepEqual(seen, [[root, 3, light], root.userData.treeLists]); assert.equal(g.attributes._room, undefined);
 });
 
-test('a level of the skirt wears one material for all its pieces, that of the ground round the campus, when the land has its map', () => {
+test('a level of the skirt wears one material for all its pieces, that of the ground round the campus, when the land has its map', async () => {
   const p = page(), piece = name => Object.assign(new THREE.Mesh(new THREE.BufferGeometry()), { name }), make = () => { const root = new THREE.Group(); root.add(piece('Context_skirt_a'), piece('Context_skirt_b')); return root; };
-  const own = new THREE.MeshStandardMaterial(); p.app.look.lawnGround = () => own; p.app.look.decorate = p.app.look.setLand = () => {}; const level = make(), before = make(); p.scenery.prepare(before, { file: 'skirt.glb' }, { level: 2 }); assert.notEqual(before.children[0].material, own);
-  p.app.emit('scene:start', { manifest: { landcover: { file: 'x' }, tiles: [] }, base: '' }); p.scenery.prepare(level, { file: 'skirt.glb' }, { level: 2 }); assert.deepEqual(level.children.map(o => o.material === own), [true, true]);
+  const own = new THREE.MeshStandardMaterial(); p.app.look.lawnGround = () => own; p.app.look.decorateApart = p.app.look.setLand = () => {}; const level = make(), before = make(); await p.scenery.prepare(before, { file: 'skirt.glb' }, job => job(), { level: 2 }); assert.notEqual(before.children[0].material, own);
+  p.app.emit('scene:start', { manifest: { landcover: { file: 'x' }, tiles: [] }, base: '' }); await p.scenery.prepare(level, { file: 'skirt.glb' }, job => job(), { level: 2 }); assert.deepEqual(level.children.map(o => o.material === own), [true, true]);
 });
 
 test('a view that comes to rest at its full resolution looks at the levels once more', () => {
@@ -94,10 +94,10 @@ test('the shader of the grass blades is built when the campus is in and for each
   p.app.look.quality = 'low'; p.app.emit('quality', { name: 'low' }); p.app.look.quality = 'medium'; p.world.profile = 'lite'; p.app.emit('scene:ready'); assert.equal(p.n.warmed.length, 2);
 });
 
-test('the beds follow the date, and those of a campus that is gone are let go', () => {
-  const p = page(), make = name => { const root = new THREE.Group(), material = Object.assign(new THREE.MeshStandardMaterial(), { name }); root.add(new THREE.Mesh(new THREE.BufferGeometry(), material)); p.scenery.prepare(root, { file: 'x.glb' }, { level: 1 }); return [root, material]; };
-  Object.assign(p.app.look, { decorate() {}, forget() {} }); Object.assign(p.app, { season: true, time: { date: new Date('2027-01-10T17:00:00Z') } });
-  const [dropped, a] = make('SW_foliage_clump_bedding'), [, b] = make('SW_foliage_clump_bedding'), [, shrub] = make('SW_foliage_clump_green'); p.scenery.release(dropped);
+test('the beds follow the date, and those of a campus that is gone are let go', async () => {
+  const p = page(), make = async name => { const root = new THREE.Group(), material = Object.assign(new THREE.MeshStandardMaterial(), { name }); root.add(new THREE.Mesh(new THREE.BufferGeometry(), material)); await p.scenery.prepare(root, { file: 'x.glb' }, job => job(), { level: 1 }); return [root, material]; };
+  Object.assign(p.app.look, { decorateApart() {}, forget() {} }); Object.assign(p.app, { season: true, time: { date: new Date('2027-01-10T17:00:00Z') } });
+  const [dropped, a] = await make('SW_foliage_clump_bedding'), [, b] = await make('SW_foliage_clump_bedding'), [, shrub] = await make('SW_foliage_clump_green'); p.scenery.release(dropped);
   p.app.emit('sun'); assert.deepEqual([a.visible, b.visible, shrub.visible], [true, false, true]);
   p.app.emit('scene:start', { manifest: {}, base: 'x/' }); p.app.time.date = new Date('2027-07-10T17:00:00Z'); p.app.emit('sun'); assert.equal(b.visible, false, 'nobody holds the old campus');
 });

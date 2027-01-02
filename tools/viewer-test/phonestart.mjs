@@ -119,7 +119,7 @@ const faults = r => [
   ...r.errors.map(e => `page error: ${e}`),
 ].filter(Boolean);
 
-const browser = await launch(card), version = browser.version(), results = [];
+const browser = await launch(card, { here: true }), version = browser.version(), results = [];
 try {
   const context = await browser.newContext({ viewport: { width: 412, height: 783 }, screen: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, timezoneId: 'America/New_York',
     userAgent: `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version.split('.')[0]}.0.0.0 Mobile Safari/537.36 EdgA/${version.split('.')[0]}.0.0.0` });

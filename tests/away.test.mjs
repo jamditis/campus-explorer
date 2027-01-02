@@ -53,7 +53,7 @@ test('props that came after their square go with it, and its trees are not plant
   Object.assign(app.look, { roundApart: none, decorateApart: none }); app.world.dropGuest = r => gone.push(r.name);
   await away.enter({ ...place, id: 'bloomfield', places: [] }, [a, b]); lacks.add(a).add(b); await heard.kit(); assert.deepEqual(shown.at(-1), ['a', 'b', 'a_props', 'b_props']);
   away.remove(a); assert.deepEqual(gone, ['a', 'a_props']); assert.deepEqual(shown.at(-1), ['b', 'b_props']);
-  joined.length = 0; away.add(named('a')); away.plant(); assert.deepEqual(joined, [[]]); assert.deepEqual(shown.at(-1), ['b', 'b_props', 'a']);
+  joined.length = 0; away.add(named('a')); await away.plant(); assert.deepEqual(joined, [[]]); assert.deepEqual(shown.at(-1), ['b', 'b_props', 'a']);
 });
 
 test('squares wear one material where their own are equal; it goes with the last of them, and the pictures of the campus stay', async () => {

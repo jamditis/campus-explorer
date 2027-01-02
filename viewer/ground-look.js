@@ -58,7 +58,7 @@ export function createGround({ renderer, onChange, pictures, hold, HAZE, CITY })
   // --- textures per category ---
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
-  const arrive = t => { renderer.initTexture(t); onChange(true); };
+  const arrive = async t => { await pictures?.toChip?.(t); renderer.initTexture(t); onChange(true); }; // in the line of the tiles, where there is one (world.js)
   const fill = (t, url, rgba) => { bring(() => loadInto(t, url, { pictures, rgba })).then(arrive); };
   const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture

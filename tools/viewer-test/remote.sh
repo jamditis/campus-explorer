@@ -8,6 +8,7 @@
 # The run takes a browser slot there (slot.mjs). Nothing stays there but Playwright.
 set -euo pipefail
 host=${SHOTS_HOST:-} stay=; case ${1:-} in --on|--stay) [ "$1" = --on ] || stay=yes; host=${2:-}; shift 2 || true;; esac; named=$host
+only_ask=; if [ "${1:-}" = --free ]; then only_ask=yes; set -- /dev/null /dev/null -; fi # says the machine with a free place for a picture and ends: 1 when there is none
 [ $# -ge 3 ] || { sed -n '2,7p' "$0" >&2; exit 2; }
 poses=$1 out=$2 after=$3; shift 3
 before=; case ${1:-} in http*) before=$1; shift;; esac
@@ -25,15 +26,17 @@ pack=$(mktemp -d); trap 'rm -r -- "$pack"' EXIT
 # What a machine says when it is asked: "FREE WAITING WORKING", its free places, the runs that wait and those that work; nothing when somebody uses it. Read from the line of slot.mjs.
 ask='d=${SHOTS_LINE:-/tmp/campus-shots}; n=$(cat "$d/places" 2>/dev/null || echo 3); g=/mnt/c/ProgramData/jawn-fleet/heavy.json
 if [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] && ! tr -d " \r\n" < "$g" 2>/dev/null | grep -q "\"start\":true"; then exit 0; fi
-run=0 wait=0; for t in "$d"/line/*; do if [ ! -e "$t" ] || flock -n -s "$t" true; then continue; fi; case $t in *.run.*) run=$((run + 1));; *) wait=$((wait + 1));; esac; done
+run=0 wait=0; for t in "$d"/line/*; do if [ ! -e "$t" ] || flock -n -s "$t" true; then continue; fi; case $t in *.alone.run.*) run=$((run + 1)) n=0;; *.run.*) run=$((run + 1));; *) wait=$((wait + 1));; esac; done
+over=0; if [ ! -e /proc/sys/fs/binfmt_misc/WSLInterop ] && [ -z "${SHOTS_LINE:-}" ]; then over=$(awk -v n="$(nproc)" "{ print int(\$1 - n) }" /proc/loadavg); fi # halo: more wants to run than it has threads
+if [ "$over" -gt 0 ]; then n=0 wait=$((wait + over)); fi
 echo "$((n > run + wait ? n - run - wait : 0)) $wait $run"'
 bash_on() { case $1 in halo) echo 'bash -s';; *) echo 'wsl.exe -u root -- bash -s';; esac; } # halo is a Linux machine
 says() { if [ "$1" = here ]; then bash -c "$ask"; else printf '%s\n' "$ask" | timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" "$(bash_on "$1") places" 2>/dev/null | tr -d '\r'; fi; }
 # choose FREE NOT...: sets `host` to the first machine with room, but for those named after it; fails when there is none, or, with FREE empty, takes the shortest line.
-# Legion stands before halo, so that the checks that only run on halo find room, and a4000 comes last, as runs that measure time go there.
-# Those want a card that nobody works on, a4000 first. Halo is the last one for them: it is never alone, and such a run starts there beside the others (slot.mjs TIMED_BESIDE).
+# The two desktops stand before halo, which has the other workers' builds and checks. With more work than threads halo has no free place, and what is over counts as runs that wait.
+# Those want a card that nobody works on, a4000 first. On Legion and halo, which are never alone, such a run starts beside the others (slot.mjs TIMED_BESIDE); halo is the last one for them.
 choose() {
-  local h only_free=$1 list=(legion2025 halo a4000) free wait run least= best=; shift; [ -z "$timed" ] || list=(a4000 legion2025)
+  local h only_free=$1 list=(legion2025 a4000 halo) free wait run least= best=; shift; [ -z "$timed" ] || list=(a4000 legion2025)
   rm -rf -- "$pack/asked"; mkdir "$pack/asked"; for h in "${list[@]}"; do case " $* " in *" $h "*) ;; *) says "${h/#$me/here}" > "$pack/asked/$h" & done_asking+=($!);; esac; done; wait "${done_asking[@]}" || true; done_asking=()
   for h in "${list[@]}"; do
     [ -s "$pack/asked/$h" ] && read -r free wait run < "$pack/asked/$h" || continue
@@ -98,7 +101,7 @@ draw() {
     echo 'wait $run; code=$?; [ ! -d "$dir/out" ] || tar -cz -C "$dir" out | base64; echo "exit $code"; kill $line 2> /dev/null; exit $code; }'
   } > "$dir/run.sh"
   mkfifo "$dir/in"
-  setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" "$(bash_on "$host")" < "$dir/in" > "$dir/back" 2> >(tr -d '\r' | tee "$dir/said" >&2) & session=$!
+  setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" "$(bash_on "$host")" < "$dir/in" > "$dir/back" 2> >(sed -u 's/\r$//' | tee "$dir/said" >&2) & session=$!
   exec 3> "$dir/in"; { cat "$dir/run.sh" >&3; } 2> /dev/null || true
   attend "$session" "$dir" || true
   exec 3>&- # the run there is over, or it ends now
@@ -107,6 +110,8 @@ draw() {
   tr -d '\r' < "$dir/back" > "$dir/text"; local said; said=$(sed -n 's/^exit \([0-9]*\)$/\1/p' "$dir/text"); code=${said:-$code}; sed -i '/^exit /d' "$dir/text"
   [ ! -s "$dir/text" ] || base64 -d "$dir/text" | { mkdir "$dir/now" && tar -xz -C "$dir/now" --strip-components=1; }
 }
+
+if [ -n "$only_ask" ]; then choose free || exit 1; echo "${host/#$me/here}"; exit; fi
 
 # ---- from machine to machine until every pose has its picture ----
 mkdir -p "$out"; cp "$poses" "$pack/poses.json"; list=$pack/poses.json next= some= not=()

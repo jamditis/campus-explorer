@@ -215,7 +215,7 @@ export function createParts(renderer, scene) {
     root.traverse(o => {
       if (o.userData.part || !canBePart(o)) return; const k = kindOf(o); if (!k) return;
       const [n, c] = sizeOf(o.geometry), ways = waysOf(o.geometry); if (ways.length > TONES) return; // no table holds them
-      o.userData.part = { o, k, n, c, ways, page: null }; k.wait += n; k.waitCorners += c; own.add(o);
+      o.userData.part = { o, k, n, c, ways, page: null, of: o.material }; k.wait += n; k.waitCorners += c; own.add(o);
     });
   }
 
@@ -282,7 +282,7 @@ export function createParts(renderer, scene) {
     /** Other materials for some meshes under `root` (glass-look.js claim): each goes to the pages of its new kind, or stands for itself again. */
     again(root) {
       const own = byRoot.get(root); if (!own) return; const back = [];
-      for (const o of [...own]) { const { part } = o.userData; if (canBePart(o) && kindOf(o) === part.k) continue; if (part.page) back.push(o); take(o); own.delete(o); }
+      for (const o of [...own]) { const { part } = o.userData; if (o.material === part.of || (canBePart(o) && kindOf(o) === part.k)) continue; if (part.page) back.push(o); take(o); own.delete(o); }
       plan(root); for (const o of back) put(o);
     },
     release(root) { for (const o of byRoot.get(root) ?? []) take(o); byRoot.delete(root); },

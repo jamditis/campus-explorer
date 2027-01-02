@@ -9,7 +9,7 @@ import { followTrains } from './live-trains.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf, paceDue } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
-import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
+import { trainParts, BODY, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 import { bring, fetchJson } from './fetching.js';
 
@@ -34,7 +34,8 @@ const STATIONS = {
 export async function createTrains(app, params, late) {
   const { THREE } = app;
   const [lines, service] = await bring(() => Promise.all(['tracks', 'service'].map(f => fetchJson(`./viewer/${f}.json`))), { failed: late });
-  const tracks = parseTracks(lines), plan = planDay(service.timetables[0], tracks); // the ordinary weekday's, for the film
+  const piece = job => app.world.inTurn(job); // the trains come while the visitor walks: a piece of the work after a picture
+  const tracks = parseTracks(lines), plan = await piece(() => planDay(service.timetables[0], tracks)); // the ordinary weekday's, for the film
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [text, places] = ['next', 'watch'].map(k => document.getElementById(`trains-${k}`));
@@ -88,7 +89,7 @@ export async function createTrains(app, params, late) {
   const uniforms = { trainNight: { value: 0 } };
   // one drawn sheet for windows, letters and stripes; half as large on the lite profile (2.8 MB on the GPU, not 11)
   const scale = app.world.profile === 'lite' ? 0.5 : 1;
-  const map = canvasTexture(SHEET.w * scale, g => { g.scale(scale, scale); paintTrain(g); }, SHEET.h * scale);
+  const map = await piece(() => canvasTexture(SHEET.w * scale, g => { g.scale(scale, scale); paintTrain(g); }, SHEET.h * scale));
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; // a train is seen along its side
   const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.42, metalness: 0.25 });
   material.onBeforeCompile = sh => {
@@ -105,7 +106,7 @@ export async function createTrains(app, params, late) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.78, 0.48 ) * trainGlass * max( vFin.x * trainNight * 0.8, vFin.z );');
   };
   material.customProgramCacheKey = () => 'train';
-  const model = buildTrainModel(THREE), meshes = {};
+  const { track, parts } = trainParts(THREE), model = {}, meshes = {}; for (const [k, make] of Object.entries(parts)) model[k] = await piece(make);
   const coaches = cars.filter(c => c.kind === 'coach').length;
   const perTrain = { loco: 1, coach: coaches, cab: 1, bogie: (coaches + 1) * 2, leaf: (coaches + 1) * LEAVES.length * 2, pantograph: 1 };
   for (const [kind, n] of Object.entries(perTrain)) {
@@ -131,12 +132,12 @@ export async function createTrains(app, params, late) {
 
   // the railway goes on past the model's rails: a plain track there, so a train does not run over a lawn
   const bed = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-  function trackBeyond(routes) {
-    const m = new THREE.Mesh(model.track(bareTrack({ routes })), bed);
+  function trackBeyond(routes, shape = track(bareTrack({ routes }))) {
+    const m = new THREE.Mesh(shape, bed);
     m.name = 'track_beyond_the_modelled_rails_UNVERIFIED'; m.receiveShadow = true; m.matrixAutoUpdate = false;
     app.scene.add(m); app.look.arrive([m]); return m;
   }
-  const beyond = trackBeyond(tracks.routes);
+  const bare = await piece(() => bareTrack(tracks)), laid = await piece(() => track(bare)), beyond = await piece(() => trackBeyond(tracks.routes, laid));
 
   // ---- one train's parts ----
   const _m = new THREE.Matrix4(), _o = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();
