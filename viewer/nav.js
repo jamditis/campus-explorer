@@ -258,7 +258,7 @@ export function createNav(app) {
     const step = next.angle || next.event || next.inM < 20 ? next.text : `Straight on to ${nav.place.name}`;
     const round = Math.abs(to) > BEHIND_DEG && !gps;
     put(stepEl, round ? 'Turn around' : next.inM < 8 ? step : `${roundDistance(next.inM)} · ${step}`);
-    if (!sameStep(told, { text: step, s: next.s })) { told = { text: step, s: next.s }; app.say(`${step}, in ${roundDistance(next.inM)}.`); } // each step once, not each metre
+    if (!sameStep(told, { text: step, s: next.s })) { app.say(`${step}, in ${roundDistance(next.inM)}${told ? '' : nav.notes}.`); told = { text: step, s: next.s }; } // each step once, not each metre; the notes with the first
     put(thenEl, then ? `Then ${then.text[0].toLowerCase()}${then.text.slice(1)}` : '');
     put(leftEl, `${roundDistance(left)} · ${walkMinutes(left)} min${nav.notes} · ${nav.place.name}`);
     bar.style.transform = `scaleX(${(nav.line.length ? nav.s / nav.line.length : 1).toFixed(3)})`;
