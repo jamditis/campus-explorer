@@ -32,8 +32,8 @@ test('the tour brings the stop it flies to and the one after it, from where it w
 });
 
 test('every stop of each tour is a place of that tour’s own town or campus', () => {
-  for (const [id, places] of [['montclair', json('places').places], ['bloomfield', json('bloomfield').places]]) {
-    const { names, except = [] } = TOURS[id]; assert.ok(except.every(n => names.includes(n)), `${id}: a stop it does not have`); assert.ok(names.length >= 8 && new Set(names).size === names.length, id);
+  for (const [id, count, places] of [['montclair', 15, json('places').places], ['bloomfield', 10, json('bloomfield').places]]) {
+    const { names, except = [] } = TOURS[id]; assert.ok(except.every(n => names.includes(n)), `${id}: a stop it does not have`); assert.equal(names.length, count, id); assert.equal(new Set(names).size, count, `${id}: a stop comes twice`);
     assert.deepEqual(selectStops(places, names).map(p => p.name), names, id);
   }
 });
