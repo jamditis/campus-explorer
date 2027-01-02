@@ -1,0 +1,61 @@
+name: site cache
+# What the site builds keep for each other (.lodcache, .github/actions/site). Each week the whole site is built once without it and compared
+# with the one built from it, so a key that misses an input (tools/web-export/tool_files.mjs, site.sh) shows by itself.
+# The caches of a closed pull request go: no other run can read them, and they push out those of main.
+
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: '20 9 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  closed:
+    name: Drop the caches of closed pull requests
+    # a pull request from a fork has no right to delete; the weekly run takes its caches
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Delete them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          caches=$(gh api --paginate "$repo/actions/caches?per_page=100" --jq '.actions_caches[] | select(.ref | test("^refs/pull/[0-9]+/merge$")) | "\(.ref | split("/")[2]) \(.id)"')
+          for pull in $(cut -d' ' -f1 <<< "$caches" | sort -un); do
+            state=$(gh api "$repo/pulls/$pull" --jq .state)
+            [ "$state" = closed ] || continue
+            for id in $(awk -v p="$pull" '$1 == p {print $2}' <<< "$caches"); do
+              # another run of this job can have taken it
+              gh api -X DELETE "$repo/actions/caches/$id" || echo "cache $id of pull request $pull is not there"
+            done
+          done
+
+  whole:
+    name: The site from the cache equals the whole build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Node tools of the export
+        run: npm ci --prefix tools/web-export
+      - uses: ./.github/actions/site
+      - name: Build it again with nothing kept
+        run: LOD_CACHE="$RUNNER_TEMP/empty" tools/web-export/site.sh "$RUNNER_TEMP/whole"
+      - name: Compare every file
+        run: python3 tools/ci/same_site.py _site "$RUNNER_TEMP/whole"

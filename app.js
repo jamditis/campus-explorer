@@ -28,6 +28,7 @@ import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
+import { bring, bringOr, fetchJson } from './viewer/fetching.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
@@ -44,7 +45,7 @@ import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewe
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
 import { viewCentre } from './viewer/bloomfield-math.js';
-import { fetchBytes } from './viewer/fetching.js';
+import { FOG_Y } from './viewer/weather-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 
@@ -84,7 +85,7 @@ const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
-  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], modelDate: null,
+  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], names: { places: [], rooms: [] }, land: FOG_Y, modelDate: null,
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
@@ -169,6 +170,7 @@ app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** The trunks near (x, z) that stop a walker (trees.js trunksNear). */
 app.trunksNear = (x, z, r) => scenery.trees.trunksNear(x, z, r);
+Object.defineProperty(app, 'treesChanges', { get: () => scenery.trees.changes }); // counts up when trees come or go
 let lens = null; // the film's own lens, degrees; null: the mode's
 /**
  * A lens (degrees) and near plane (m) of the film's own, at once; null gives the mode's back, with `ease` over about half
@@ -286,12 +288,12 @@ app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } =
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
  * from the south-west (`southwest`, the tour). The ground is a first guess (collision that is already
- * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the campus
- * floor); `land` corrects it on arrival.
+ * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the usual
+ * height of the land there); `land` corrects it on arrival.
  */
 app.placePose = (place, from = 'heading') => {
-  const w = app.world, floor = isFinite(app.bounds.min.y) ? app.bounds.min.y + 20 : 130;
-  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? floor;
+  const w = app.world;
+  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? app.land;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
   const { foot } = place, dist = foot ? Math.max(45, place.r * 2.4) : Math.max(70, (place.r || 20) * 2.4);
@@ -323,7 +325,7 @@ app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
  * A. Cole Hall with the afternoon sun on their faces, the rest of the campus behind. Chosen from renders. The
  * overview where the campus has no tile there (?tiles=n).
  */
-app.arrivalPose = () => (app.world.tileAt(-150, 50)
+app.arrivalPose = () => (!app.away && app.world.tileAt(-150, 50)
   ? { position: new THREE.Vector3(-390, 250.7, 280), target: new THREE.Vector3(-150, 140.7, 50) }
   : app.overviewPose());
 /**
@@ -347,8 +349,11 @@ let opens = 0;
 app.openView = async (view, { opens: page = false } = {}) => {
   const my = ++opens, under = page && !app.travelling; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
-  if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
-  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand, opens: under }); else await app.toMontclair(undefined, stand, stand && at); }
+  const { place = null, mode, position, target } = view, here = (app.away ?? null) === place, at = viewCentre(view);
+  // a link with a place and a mode from above, but no spot, shows all of the place
+  const all = () => { const pose = app.overviewPose(); return app.goToView({ mode, position: pose.position.toArray(), target: pose.target.toArray() }); };
+  const stand = position && target ? () => app.goToView(view) : mode === 'orbit' || mode === 'fly' ? all : null;
+  if (here) await stand?.(); else if (place) await app.toBloomfield({ at, stand, opens: under }); else await app.toMontclair(undefined, stand, stand && at);
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {
@@ -444,13 +449,13 @@ app.setView = view => {
 };
 
 // ---- who walks in third person (viewer/avatar.js): loaded with the first walk, and kept as this device's choice ----
-let figure = null; // a promise of the module's character
+let figure = null, figureFails = 0; // a promise of the module's character
 app.walker = walkerOf((() => { try { return localStorage.getItem('campus-walker'); } catch { return null; } })());
 /** Walk as `id` from now on; without one, bring the character that is chosen. */
 app.wear = async id => {
   if (id) { app.walker = walkerOf(id); try { localStorage.setItem('campus-walker', app.walker); } catch { /* private mode */ } app.emit('walker', { id: app.walker }); }
   // a file that fails is asked for again with the next walk or choice, by the same avatar: the body that is there stays its own
-  figure ??= import('./viewer/avatar.js').then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; throw e; });
+  figure ??= (figureFails ? import(`./viewer/avatar.js?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
   try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
 };
 app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
@@ -459,7 +464,7 @@ app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 /** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
 Object.defineProperty(app, 'saver', { get: () => navigator.connection?.saveData === true && !params.has('all') });
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
-app.load = async ({ view = null } = {}) => {
+app.load = async ({ view = null, place = null } = {}) => {
   app.state.ready = app.state.complete = false;
   if (app.state.mode !== 'orbit') await app.setMode('orbit');
   if (startup.profile === 'lite') app.hold.close();
@@ -469,30 +474,35 @@ app.load = async ({ view = null } = {}) => {
     await app.world.load({
       limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
       begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
-      profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
+      place, profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
   } catch (e) {
     if (e.name === 'AbortError') return;
     console.error(e); app.emit('scene:error', { error: e });
   }
 };
-app.on('scene:start', async ({ manifest, base }) => {
+app.on('scene:start', async ({ manifest }) => {
   app.manifest = manifest;
   app.look.setLamps(manifest.lamps); // only the site build writes them
   setLimit();
-  // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
-  // `small`): the full sheets take about 180 MB of GPU memory
-  app.look.setPaint((manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
   // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
-  app.roomsReady = (async () => {
-    try { return params.get('interiors') === '0' ? parseRooms(null) : parseRooms(await (await fetch('./viewer/rooms.json')).json()); } catch { return parseRooms(null); }
-  })().then(r => (app.roomsLoaded = r)); // for closedDoor before places.json lets app.rooms be set
-  try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
-  app.rooms = await app.roomsReady;
-  app.roomPlaces = roomPlaces(app.rooms);
-  app.look.setInteriors(app.interiors = app.rooms.volumes);
-  app.emit('places');
+  // the page goes on without a list that does not come, and takes it when it is there
+  const wanted = () => app.manifest === manifest, none = parseRooms(null); let rooms = none, places = [], begun = false;
+  const show = () => {
+    if (!begun) return; const was = app.rooms.volumes; app.rooms = rooms;
+    app.look.setInteriors(app.interiors = [...rooms.volumes, ...(app.interiors ?? []).filter(v => !was.includes(v))]); // the small rooms that stand keep theirs
+    elsewhere.nameCampus(places.filter(p => app.world.tileAt(p.x, p.z)), roomPlaces(rooms)); app.invalidate();
+  };
+  app.roomsReady = (params.get('interiors') === '0' ? Promise.resolve() : bringOr(async () => parseRooms(await fetchJson('./viewer/rooms.json')), got => { rooms = app.roomsLoaded = got; show(); }, { wanted }))
+    .then(() => { if (wanted()) app.roomsLoaded = rooms; }); // for closedDoor before places.json lets app.rooms be set
+  await bringOr(async () => (await fetchJson('./viewer/places.json')).places, got => { places = got; show(); }, { wanted });
+  await app.roomsReady; if (wanted()) { begun = true; show(); }
+});
+app.on('campus:start', ({ base }) => {
+  // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
+  // `small`): the full sheets take about 180 MB of GPU memory
+  app.look.setPaint((app.manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
 });
 app.on('scene:ready', () => {
   app.state.ready = true; setLimit();
@@ -685,22 +695,21 @@ const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
-const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
-/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. A download that fails is tried once more, and after that the next trip asks again. */
+const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => bring(n => (n ? import(`./viewer/finds.js?${n}`) : import('./viewer/finds.js'))).then(m => m.createFinds(app)).then(f => { app.finds = f; app.invalidate(); }).catch(e => console.warn(e))); });
+/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. */
 let roomList = null;
-const askRooms = () => fetchBytes('./viewer/smallrooms.json');
-app.bringSmallRooms = () => (roomList ??= Promise.all([import('./viewer/smallrooms.js'), askRooms().catch(askRooms)]).then(([m, b]) => { app.smallRooms = m.createSmallRooms(app, JSON.parse(new TextDecoder().decode(b))); }).catch(e => { roomList = null; console.warn(e); }));
+app.bringSmallRooms = () => (roomList ??= bring(async n => [await (n ? import(`./viewer/smallrooms.js?${n}`) : import('./viewer/smallrooms.js')), await fetchJson('./viewer/smallrooms.json')]).then(([m, list]) => { app.smallRooms = m.createSmallRooms(app, list); app.invalidate(); }).catch(e => console.warn(e)));
 const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
 // cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; app.invalidate(); }).catch(e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
-let town = null;
-const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));
+let town = null, townFails = 0;
+const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
 /** Someone is about to go there: its code and the list of its files come (50 KB), no models. */
 app.expectBloomfield = () => { const asked = townCode(); asked.then(t => t.know().catch(() => {}), () => { town = null; }); }; // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
 app.toBloomfield = how => travel(async () => {
-  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
+  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.world.rest(false); app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
 app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
@@ -711,11 +720,12 @@ function travel(go) {
   app.travelling = true; trip = go().finally(() => { app.travelling = false; app.emit('travel'); }); return trip;
 }
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
-const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
-  app.trains = t; app.trainsLost = !t; app.emit('trains:there'); // Bloomfield can be on the screen before them
+const trainsLate = () => { if (!app.trains) app.trainsLost = true; }; // nothing waits for them; they can still come
+const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => bring(n => (n ? import(`./viewer/trains.js?${n}`) : import('./viewer/trains.js')), { failed: trainsLate }).then(m => m.createTrains(app, params, trainsLate)).then(t => {
+  app.trains = t; app.trainsLost = false; app.emit('trains:there'); app.invalidate(); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
-}, e => { app.trainsLost = true; console.warn(e); })); });
+  return bring(n => (n ? import(`./viewer/ride.js?${n}`) : import('./viewer/ride.js'))).then(m => m.createRide(app)).then(r => { app.ride = r; });
+}).catch(e => { trainsLate(); console.warn(e); })); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();

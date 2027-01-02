@@ -72,27 +72,38 @@ export const JOIN = { level: 0, ease: 2 }; // where a road sheet's rim lies over
 export const RAMP = 2.5; // metres (13 cm at 1 in 12 at the steepest, as a ramp may be: UNVERIFIED for each place) over which curb and ground come down to an open end, an open road edge or a door
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 
-/** Things found by plan position, on a grid. */
+/** Things found by plan position, on a grid: a Map of rows, each a Map of cells, for small whole numbers are the keys that a Map finds fastest. */
 export class Near {
-  constructor(cell) { this.cell = cell; this.cells = new Map(); this.n = 0; }
-  key(i, j) { return (i + 1e5) * 4e5 + j + 1e5; }
+  constructor(cell) { this.cell = cell; this.rows = new Map(); this.n = 0; }
   add(x, y, v) {
-    const k = this.key(Math.floor(x / this.cell), Math.floor(y / this.cell)), l = this.cells.get(k), e = [x, y, v];
-    if (l) l.push(e); else this.cells.set(k, [e]);
+    const i = Math.floor(x / this.cell), j = Math.floor(y / this.cell);
+    let row = this.rows.get(i); if (!row) this.rows.set(i, row = new Map());
+    const l = row.get(j), e = [x, y, v];
+    if (l) l.push(e); else row.set(j, [e]);
     this.n++;
   }
-  /** [distance, x, y, value] of what lies within r of (x, y). */
-  *within(x, y, r) {
-    const c = this.cell, i0 = Math.floor((x - r) / c), i1 = Math.floor((x + r) / c), j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const [a, b, v] of this.cells.get(this.key(i, j)) ?? []) {
-      const d = Math.hypot(a - x, b - y);
-      if (d <= r) yield [d, a, b, v];
+  /** Calls `tell(distance, [x, y, value])` for what lies within r of (x, y). */
+  each(x, y, r, tell) {
+    const c = this.cell, i1 = Math.floor((x + r) / c), j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
+    for (let i = Math.floor((x - r) / c); i <= i1; i++) {
+      const row = this.rows.get(i); if (!row) continue;
+      for (let j = j0; j <= j1; j++) {
+        const l = row.get(j); if (!l) continue;
+        for (let k = 0; k < l.length; k++) {
+          const e = l[k], u = e[0] - x, v = e[1] - y;
+          if (u > r || u < -r || v > r || v < -r) continue;
+          const d = Math.hypot(u, v);
+          if (d <= r) tell(d, e);
+        }
+      }
     }
   }
+  /** [distance, x, y, value] of what lies within r of (x, y). */
+  within(x, y, r) { const out = []; this.each(x, y, r, (d, e) => { out.push([d, e[0], e[1], e[2]]); }); return out; }
   /** The least distance to (x, y), up to r (r when nothing is nearer). */
   least(x, y, r, test = () => true) {
     let best = r;
-    for (const [d, , , v] of this.within(x, y, r)) if (d < best && test(v)) best = d;
+    this.each(x, y, r, (d, e) => { if (d < best && test(e[2])) best = d; });
     return best;
   }
 }
@@ -105,12 +116,12 @@ export const keeps = d => smooth(d / RAMP);
  * road's side of a curb does not move. `sheet`: only sources of that sheet count (the rims of road sheets). */
 export function lift(curbs, held, x, y, z, { level = LEVEL, ease = EASE, sheet } = {}) {
   let sum = 0, weight = 0, first = ease;
-  for (const [d, a, b, c] of curbs.within(x, y, ease)) {
-    if (sheet !== c.sheet || (x - a) * c.n[0] + (y - b) * c.n[1] > OVER || Math.abs(z - c.z) > 0.3 + 0.25 * d) continue;
+  curbs.each(x, y, ease, (d, [a, b, c]) => {
+    if (sheet !== c.sheet || (x - a) * c.n[0] + (y - b) * c.n[1] > OVER || Math.abs(z - c.z) > 0.3 + 0.25 * d) return;
     const w = 1 / (d + 0.02) ** 4;
     sum += w * c.up; weight += w;
     if (d < first) first = d;
-  }
+  });
   if (!weight) return 0;
   return sum / weight * (1 - smooth((first - level) / (ease - level))) * smooth(held.least(x, y, RAMP, h => Math.abs(h - z) < 0.5) / RAMP);
 }

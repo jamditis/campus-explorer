@@ -5,12 +5,12 @@
 import { parseFinds, findAt, nearestDistance } from './finds-math.js';
 import { createMoments } from './finds-moments.js';
 import { createArt } from './finds-art.js';
+import { bring, fetchJson } from './fetching.js';
 
 const FAST_WALK = 8; // m/s, faster than a run: a place this far away cannot be reached sooner
 
 export async function createFinds(app) {
-  let json, finds;
-  try { json = await (await fetch('./viewer/finds.json')).json(); finds = parseFinds(json); } catch { return null; }
+  const json = await bring(() => fetchJson('./viewer/finds.json')), finds = parseFinds(json);
   const moments = createMoments(app);
   createArt(app, json.art);
   let here = null, nextAt = 0, endMoment = () => {};

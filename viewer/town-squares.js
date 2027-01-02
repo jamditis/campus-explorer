@@ -29,6 +29,8 @@ export function createSquares(list, covers, now = () => performance.now()) {
     },
     came(square) { Object.assign(all.get(square), { state: 'ready', fails: 0 }); },
     failed(square) { const s = all.get(square); s.state = 'queued'; s.fails++; s.due = now() + retryWait(s.fails); },
+    /** Whether each square is in, or has failed so often that nobody waits for it any more. */
+    get settled() { return [...all.values()].every(s => ready(s) || s.fails >= SETTLE_FAILS); },
     get left() { return [...all].filter(([, s]) => !ready(s)).map(([square]) => square); },
   };
 }

@@ -9,6 +9,7 @@ import { createBed } from './sound-bed.js';
 import { DEPTH } from './sound-levels.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
+import { bring } from './fetching.js';
 
 const KEY = 'campus-sound';
 const FADE = 0.25;      // seconds, time constant of a master fade in or out
@@ -120,7 +121,7 @@ export function createSound(app) {
     mix(true);
     await Promise.all(LAYERS.filter(k => target[k] > 0.005).map(open));
     ready = true;
-    Promise.all([import('./sound-life.js'), import('./sound-walk.js')]).then(([a, b]) => {
+    bring(n => Promise.all([(n ? import(`./sound-life.js?${n}`) : import('./sound-life.js')), (n ? import(`./sound-walk.js?${n}`) : import('./sound-walk.js'))])).then(([a, b]) => {
       const bus = { ctx, outside, inside, clip, loop, get playing() { return state === 'playing'; }, get height() { return height; } };
       walk = b.createSoundWalk(app, bus); life = a.createSoundLife(app, bus);
       mix(true);

@@ -173,6 +173,18 @@ export const taps = q => {
   e.click(); return true;
 };
 
+/**
+ * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
+ * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw). `window.__still = false` lets it draw again.
+ */
+export const drawNothing = () => {
+  window.__still = true;
+  const P = WebGL2RenderingContext.prototype, get = P.getExtension, seen = new WeakSet();
+  const still = o => { if (o && !seen.has(o)) { seen.add(o); for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) { const draw = o[n]; o[n] = function (...a) { if (!window.__still) return draw.apply(this, a); }; } } return o; };
+  still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
+  window.__campus?.app.renderer.getContext().getExtension('WEBGL_multi_draw'); // the one that the page holds already
+};
+
 /** Wait until the first tiles are in (`ready`) or all that is asked for is (`loaded`: near the view; every tile with `?all` or `?tiles=N`). */
 export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus?.[f], flag, { polling: 500 });
 

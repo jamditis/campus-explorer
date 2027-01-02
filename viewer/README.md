@@ -55,6 +55,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the schedule of the day and Montclair's clock, with "Watch" in the menu; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |
 | `viewer/service.js` (pure), `service.json`, `live-trains.js` | Which trains stop at the station on each date, from NJ Transit's open schedule by `tools/places/build_trains.py` (run it again for a new schedule; it writes `bloomfield-trains.json` too), and how late they are, from the relay in `tools/live-trains` once its address is set |
 | `viewer/away.js` | Another place in the campus's scene (Bloomfield): the campus hidden and held, the other place's ground, trees, lamps, clocks and limits, and the way back |
+| `viewer/horizon.js`, `horizon-math.js` (pure), `horizon-bloomfield.json` | The far country that Montclair and Bloomfield share: the land out to 29 km, the plain before New York and the city's towers, in a group that neither place hides; the land of the town is left out of it. The JSON file is a net of heights for the land that only the town sees (`tools/town/horizon.py`) |
 | `viewer/far-lists.js` | Lighter triangle lists for what is far away in Bloomfield: a mesh is drawn with the lightest list whose error is under a pixel (`tools/web-export/town_levels.mjs` makes them) |
 | `viewer/town-squares.js` | Pure: which squares of Bloomfield are in, which comes next, and the lines that bring them, with their waits after a failure |
 | `viewer/bloomfield.js`, `bloomfield-math.js`, `town-trains.js` (pure), `bloomfield.json`, `bloomfield-trains.json`, `models/bloomfield/` | Bloomfield: from the pictures in the menu, the start card or the search; squares of the map, those round the visitor first; NJ Transit's trains of the day at its two stations |
@@ -82,7 +83,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
-| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |
+| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from; and whether a mesh is big enough on the screen to be drawn |
 | `viewer/farview-math.js` | Pure. Where the far view's maps lie in the viewer frame, how a cover share becomes crowns, and the far ground's colours |
 | `viewer/house-windows.js` | Lays the grid of windows (`house-math.js`) on a mesh of bare walls, for the wall's shader: the campus's far houses and the land past Bloomfield |
 | `viewer/crest.svg` | The university's crest: the icon file of montclair.edu, unchanged (README.md "Licence"). Never redrawn or recoloured |
@@ -106,7 +107,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/cinema-math.js` | Pure. The film's shots made from the campus data, poses, the train, idle gate, restore |
 | `viewer/shot-math.js` | Pure. A planned camera move: splines walked by length, eased speed, lenses; the teaser uses it too |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, `shot`, `house`, ...) | Pure logic, unit tested in `tests/` |
-| `viewer/fetching.js`, `hold.js` | Downloads of tiles (stall limit, retries); what waits until the first view is done on the lite profile |
+| `viewer/fetching.js`, `hold.js` | Downloads (stall limit, retries; `bring` for what nobody asks for twice); what waits until the first view is done on the lite profile |
 | `viewer/fit.js`, `bitmap.js`, `canvas-texture.js`, `compile.js` | Texture size limits for phones; images decoded before their first draw; small textures drawn on a canvas; shader compiles that always settle |
 | `viewer/sky.js`, `stars.json` | The night sky: bright stars and the moon where they are |
 | `viewer/startup-profile.js`, `startup-error.js` | Picks the startup profile without identifying the device; the error when the renderer cannot start |

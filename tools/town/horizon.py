@@ -1,0 +1,88 @@
+"""The land round a place that the campus's own far land leaves open, as a net of heights.
+
+The model's far land (models/main/context.glb, BD_farfield_3DEP_ortho) was made for the eye on the
+campus: it ends 1.4 km west and 3.3 km north of it, and has a hole where the campus stands. From a
+place south of the campus that is a hole in the ground and an edge in the sky. This net lies under
+it and goes on to 29 km: 300 m wide near the place and the campus, 2 km wide far out.
+
+usage: python tools/town/horizon.py OUT.json HEIGHTS.tif        (fetches HEIGHTS.tif once)
+
+Heights from the USGS 3D Elevation Program (public domain), less what the earth's curve takes off
+from the campus on, as in the far land itself (tools/skyline/build.py, DROP).
+"""
+
+import json
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+DEM = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
+E0, N0, FT = 575880.0, 738340.0, 3937 / 1200  # the campus's frame in the state's (plan.py)
+DROP = 6.83e-8  # m per m2
+FINE, WIDE = 300, 2000  # metres between two heights
+X = (-26400, -9000, 2400, 28400)  # metres east: from, where the fine part begins and ends, to
+Z = (-19100, -3300, 11100, 35100)  # metres south
+
+
+def axis(a, b, c, d):
+    n = round((b - a) / WIDE), round((d - c) / WIDE)
+    first = [round(a + (b - a) * i / n[0]) for i in range(n[0])]
+    last = [round(c + (d - c) * (i + 1) / n[1]) for i in range(n[1])]
+    return first + list(range(b, c + 1, FINE)) + last
+
+
+def fetch(path):
+    """The heights of the whole box as one picture of numbers, FINE metres to a point."""
+    w, h = round((X[3] - X[0]) / FINE), round((Z[3] - Z[0]) / FINE)
+    west, north = E0 + X[0] * FT, N0 - Z[0] * FT
+    box = (west, north - h * FINE * FT, west + w * FINE * FT, north)
+    ask = {"bbox": ",".join(f"{v:.1f}" for v in box), "bboxSR": 6527, "imageSR": 6527,
+           "size": f"{w},{h}", "format": "tiff", "pixelType": "F32",
+           "interpolation": "RSP_BilinearInterpolation", "f": "image"}  # fmt: skip
+    req = urllib.request.Request(f"{DEM}?{urllib.parse.urlencode(ask)}",
+                                 headers={"User-Agent": "places-builder/1.0"})  # fmt: skip
+    with urllib.request.urlopen(req, timeout=180) as r:
+        Path(path).write_bytes(r.read())
+
+
+def samples(points, path):
+    """Heights in metres at (x, z) of the campus's frame, between the four points round each."""
+    import numpy as np
+    from PIL import Image
+
+    img = np.asarray(Image.open(path), dtype=float)
+    img = np.where((img > -100) & (img < 2000), img, 0.0)
+    h, w = img.shape
+    out = []
+    for x, z in points:
+        u, v = ((x - X[0]) / FINE - 0.5, (z - Z[0]) / FINE - 0.5)
+        u, v = min(max(u, 0), w - 1.001), min(max(v, 0), h - 1.001)
+        i, j, s, t = int(u), int(v), u % 1, v % 1
+        top = img[j, i] * (1 - s) + img[j, i + 1] * s
+        low = img[j + 1, i] * (1 - s) + img[j + 1, i + 1] * s
+        out.append(top * (1 - t) + low * t)
+    return out
+
+
+def net(xs, zs, heights):
+    """Whole metres, row by row from the north; no land lies under the sea."""
+    flat = [(x, z) for z in zs for x in xs]
+    return [round(max(h, 0.0) - DROP * (x * x + z * z)) for (x, z), h in
+            zip(flat, heights, strict=True)]  # fmt: skip
+
+
+def main(out, cache):
+    xs, zs = axis(*X), axis(*Z)
+    cache = Path(cache)
+    if not cache.exists():
+        fetch(cache)
+    y = net(xs, zs, samples([(x, z) for z in zs for x in xs], cache))
+    about = ("The land round Bloomfield that the far land of the campus leaves open, heights in "
+             "whole metres, rows from the north (tools/town/horizon.py)")  # fmt: skip
+    data = {"about": about, "source": "USGS 3DEP, public domain", "xs": xs, "zs": zs, "y": y}
+    Path(out).write_text(json.dumps(data, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

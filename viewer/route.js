@@ -7,6 +7,7 @@ import { roundDistance } from './nav-math.js';
 import { asWalked, frontsOf, parsePaths, route as findRoute, walkMinutes } from './route-math.js';
 import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
+import { fetchJson } from './fetching.js';
 
 /**
  * Builds the destination picker. Returns { go(place), clear(), pick(), get current }. Emits `route` with { route, place,
@@ -27,11 +28,11 @@ export function createRoute(app, { picked }) {
   let indoor = null, indoorLoading = null, current = null, ask = 0;
   // a failed fetch is not kept, so the next try fetches again
   // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
-  // missing list blocks nothing
+  // missing list blocks nothing, and is asked for again with the next route
   const loadGraph = () => {
-    const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetch(`./viewer/paths-blocked${of}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetchJson(`./viewer/paths-blocked${of}.json`).catch(() => { without = true; return null; }); let without = false;
     return map.loading ??= Promise.all([fetch(`./viewer/paths${of}.json`).then(r => r.json()), blocked()])
-      .then(([j, b]) => { map.unblocked = b ? parsePaths(j, { rooms: b.rooms }) : null; return (map.graph = parsePaths(j, b)); })
+      .then(([j, b]) => { map.unblocked = b ? parsePaths(j, { rooms: b.rooms }) : null; if (without) map.loading = null; return (map.graph = parsePaths(j, b)); })
       .catch(() => { map.loading = null; return (map.graph = null); });
   };
   // a place every way to which crosses a blocked edge still gets a route, over it: better than none

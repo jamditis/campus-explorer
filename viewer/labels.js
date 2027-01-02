@@ -45,10 +45,6 @@ export function createLabels(app) {
     try { return localStorage.getItem(STORE) !== 'off'; } catch { return true; }
   }
 
-  function floorY() {
-    return Number.isFinite(app.bounds.min.y) ? app.bounds.min.y + 25 : 150;
-  }
-
   function build() {
     for (const l of labels) l.el.remove();
     const rooms = app.roomPlaces || [];
@@ -68,7 +64,7 @@ export function createLabels(app) {
       el.addEventListener('click', () => { if (!room && text.textContent !== place.name) app.toast(place.name); app.pickPlace(place); });
       layer.appendChild(el);
       // a room's anchor is given (its floor plus ROOM_ABOVE): no ground lookup
-      const anchor = new THREE.Vector3(place.x, room ? place.y + ROOM_ABOVE : floorY() + ABOVE, place.z);
+      const anchor = new THREE.Vector3(place.x, room ? place.y + ROOM_ABOVE : app.land + ABOVE, place.z);
       return { place, el, w: 0, h: 0, anchor, room: room ? rooms.indexOf(place) : -1, hit: false, checks: CONFIRMS, found: room, nextTry: 0, shown: false, key: '', opacity: -1 };
     });
     measure();
@@ -111,7 +107,7 @@ export function createLabels(app) {
       } else {
         l.nextTry = now + RETRY_MS;
         l.rough ??= app.world.roughGroundAt(l.place.x, l.place.z); // far off: the level that stands there
-        const fallback = (l.rough ?? l.place.floor ?? floorY()) + ABOVE;
+        const fallback = (l.rough ?? l.place.floor ?? app.land) + ABOVE;
         if (!l.hit && l.anchor.y !== fallback) { l.anchor.y = fallback; dirty = true; }
       }
     }
