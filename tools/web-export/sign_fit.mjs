@@ -32,7 +32,7 @@ function write({ prim, w, P }, moved) {
   const pos = prim.getAttribute('POSITION'), [a, b, c] = [0, 4, 8].map(k => [w[k], w[k + 1], w[k + 2]]), size = dot(a, cross(b, c)), rows = [cross(b, c), cross(c, a), cross(a, b)];
   const values = P.map((p, i) => moved.has(p) ? [i, rows.map(r => dot(r, sub(p, [w[12], w[13], w[14]])) / size)] : null).filter(Boolean); if (!values.length) return;
   if (pos.getNormalized() && values.some(([, v]) => v.some(x => Math.abs(x) > 1))) { // past what the file's whole numbers reach
-    const all = new Float32Array(3 * P.length); for (let i = 0, v = [0, 0, 0]; i < P.length; i++) all.set(old.getElement(i, v), 3 * i); pos.setNormalized(false).setArray(all);
+    const all = new Float32Array(3 * P.length); for (let i = 0, v = [0, 0, 0]; i < P.length; i++) all.set(pos.getElement(i, v), 3 * i); pos.setNormalized(false).setArray(all);
   }
   for (const [i, v] of values) pos.setElement(i, v);
   prim.setAttribute('POSITION', pos);
