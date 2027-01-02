@@ -101,3 +101,10 @@ test('another place has solids of its own while it is shown, and a tile that com
     world.clearGuest(); world.holdCampus(false); assert.equal(top(x).name, 'Shed'); assert.notEqual(top(0), town); globalThis.fetch = get;
   } finally { close(); }
 });
+
+test('a tile that fails after it was prepared is given back to who prepared it', async () => {
+  const held = new Set(), was = console.error; console.error = () => {}; let failed = 0;
+  const { app, close } = await campus({ ...row(2), levels: undefined, wait: false, prepare(root, tile) { if (tile.file === 't_1_0.glb') { held.add(root); throw new Error('no room'); } }, release: root => held.delete(root) });
+  app.on('tile:error', () => failed++);
+  try { await until(() => failed > 0); assert.equal(held.size, 0); } finally { close(); console.error = was; }
+});

@@ -167,7 +167,8 @@ export function nearestPlace(places, x, z, maxDistance = Infinity) {
 }
 
 /** The places most visitors look for: what the destination picker offers before anything is typed. */
-const SOUGHT = ['Student Center', 'Sprague Library', 'University Hall', 'Susan A. Cole Hall', 'Montclair State University', 'Student Recreation Center', 'Alexander Kasser Theater', 'Red Hawk Diner'];
+const SOUGHT = ['Student Center', 'Sprague Library', 'University Hall', 'Susan A. Cole Hall', 'Montclair State University', 'Student Recreation Center', 'Alexander Kasser Theater', 'Red Hawk Diner',
+  'Bloomfield station', 'Glen Ridge station', 'Bloomfield Public Library', 'College Hall', 'College library', 'Westminster Arts Center'];
 
 /**
  * Places to offer a walker at (x, z) with an empty box: the last ones walked to first, then the sought ones, nearest
