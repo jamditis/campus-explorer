@@ -46,7 +46,7 @@ stateDiagram-v2
   none --> routed: place picked, route found
   loading --> routed: map in, route found
   loading --> none: cleared or walk mode left (ask changed), or map failed
-  none --> noroute: no route (card says why)
+  none --> noroute: no route (the card says so)
   routed --> routed: another place picked
   routed --> none: Clear or walk mode left
   noroute --> none: Clear or walk mode left
@@ -54,7 +54,7 @@ stateDiagram-v2
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
 
-- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), `holdUntil` (no new route is looked for before this time, after none was found), `told` (the step a screen reader was last told), and whether the route card is open (`route-open-card` on the `.way` box: a tap on the banner or its details button toggles it, a `route` event closes it, except a new way of the same walk, `again`).
+- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), `holdUntil` (no new route is looked for before this time, after none was found), `told` (the step a screen reader was last told), and `notes` (Stairs or else Steep, Step-free or how far the way goes, for the banner's last line). The banner says all of the route; the card of `viewer/route.js` comes out only to say that there is no route.
 - **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the arrow and the marker (`viewer/nav-marker.js`) updated, the words five times a second. More than 5 m off the way, and not with follow me, a later part of the route within 4 m counts as progress (`rejoin`), not past a floor change still to do. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
 
 ```mermaid
