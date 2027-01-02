@@ -35,7 +35,7 @@ import { compileGently, compileReady, drawOnce, shadeOf } from './viewer/compile
 import { createWetGround } from './viewer/wet-ground.js';
 import { aside } from './viewer/aside.js';
 import * as WXG from './viewer/weather-glsl.js';
-import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
+import { STATES, SURFACE, light, duskAt, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { sharpness } from './viewer/far-lists.js';
 import { createAgain } from './viewer/again.js';
@@ -149,6 +149,7 @@ const GLOW_DIR = [Math.sin(124 * Math.PI / 180), 0, -Math.cos(124 * Math.PI / 18
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const SWAY = { time: { value: 0 }, k: { value: CALM.matches ? 0 : 1 }, wind: { value: 1 } }; // wind: the weather's strength (applyLight)
 CALM.addEventListener?.('change', () => { SWAY.k.value = CALM.matches ? 0 : 1; }); // followed live
+const DULL = { value: 0 }; // how dark the clouds make the day (weather-math.js `dull`): lit rooms show through the glass
 const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (shared by the materials that show them)
 // the second lobe of the night sky's light dome: Newark and its airport (40.735 N, 74.164 W), bearing 168 degrees
 const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 180)];
@@ -413,6 +414,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   });
   const shadowPx = () => (keyTop ? 512 : q.shadows); // an overcast sky's shadows are blobs
   function applyLight() {
+    CITY.value = 1 - smooth(-6, 2, duskAt(wx.s, elevation)); DULL.value = wx.s.dull;
     const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation), L = light(wx.s, elevation), grey = front(wx.cover, 0.5);
     // one light casts the shadows: the sun, or under a grey sky the sky overhead. It turns while it is dark (weather-math between)
     const top = wx.s.top > 0 || (keyTop && wx.s.sun === 0);
@@ -431,7 +433,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     hemi.groundColor.copy(SOIL_DAY).lerp(SOIL_GREY, grey).lerp(SOIL_SNOW, 0.9 * wx.white);
     hemi.groundColor.lerp(SOIL_NIGHT, 1 - day);
     // by day a warm fill from the sky and the sunlit ground, so walls in shade stay warm cream, not blue-grey
-    hemi.intensity = L.hemi + 0.6 * wx.flash; scene.environmentIntensity = L.env;
+    hemi.intensity = L.hemi * L.up + 0.6 * wx.flash; hemi.groundColor.multiplyScalar(1 / L.up); // more from above, no more from below
+    scene.environmentIntensity = L.env;
     ENV_NOW.copy(ENV_WARM).lerp(NO_WARM, grey);
     ground.material.color.copy(DISC).lerp(DISC_GREY, grey).lerp(DISC_SNOW, 0.9 * wx.white * Math.min(1, L.daylight)).multiplyScalar(0.22 + 0.78 * smooth(-7, 1, elevation)); // the ground throws less light up in the night
     Object.assign(WX.ground.value, { x: wx.wet * wetGround.share, y: wx.white * wetGround.share, z: 1 / L.env, w: wx.bare });
@@ -449,11 +452,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
     FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
-    beacons.light(beaconsUp(elevation, wx.s)); signals.light(beaconsUp(elevation, wx.s));
+    const red = beaconsUp(duskAt(wx.s, elevation), wx.s); beacons.light(red); signals.light(red);
   }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
-    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) wetGround.want(); applyLight(); mixHorizon();
+    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) wetGround.want(); applyLight(); mixHorizon(); if (lampsUp(duskAt(wx.s, elevation)) !== lampK) lightLamps();
     if (shadeStep(wx.bare) !== leafStep) { leafStep = shadeStep(wx.bare); shadowDirty = true; } // the shadow of a crown goes with its leaves, and comes back with them
     // the sky light follows in steps: a third of the way (skyOf), not oftener than every 0.9 s, and once at the end
     const moved = Math.max(...skyOf(wx).map((v, i) => Math.abs(v - bakedSky[i]))), now = performance.now();
@@ -479,13 +482,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // the last sun colours the clouds; without it they stand dark before the blue
     CLOUDS.cloudWarm.value = (1 - smooth(1, 14, elevation)) * smooth(-4.5, -1.5, elevation); CLOUDS.cloudDim.value = 0.5 + 0.5 * smooth(-5, -1.5, elevation);
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
-    CITY.value = 1 - smooth(-6, 2, elevation);
     applyLight();
     const turned = envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
     const bake = !envTarget || turned && !(step && !lapse && performance.now() - bakedAt < LAPSE_MS); // under a hand on the slider as often as the shadows
     if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
-    lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
+    lightLamps();
   }
+  /** The lamps, by the sun and the clouds before it. */
+  function lightLamps() { lampK = lampsUp(duskAt(wx.s, elevation)); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null); }
 
   /** The moon (viewer/sky.js): `k` its lit fraction times how far it is above the horizon, 0 to 1. Brightens the night sky; the sky light follows, in a time lapse (`step`) at every tenth. */
   let moonK = 0, moonBaked = 0;
@@ -1087,7 +1091,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     });
   }
   // window glass, and the rooms that were modelled behind it (viewer/glass-look.js)
-  const { LIT, glassInterior, churchGlass, decorated, claim, setInteriors, giUniforms, volumes } = createGlass({ CITY, parts, items: () => items, changed() { cull(true); shadowDirty = true; onChange(); } });
+  const { LIT, glassInterior, churchGlass, decorated, claim, setInteriors, giUniforms, volumes } = createGlass({ CITY, DULL, parts, items: () => items, changed() { cull(true); shadowDirty = true; onChange(); } });
   // lamp heads often reuse a building's clear window glass, which the window treatment turns near-black:
   // give lamp meshes their own frosted (opal) globe with a faint warm glow instead
   const LAMP_RE = /lamp|acorn|lantern|bollard_light|light_pole|streetlight/i;
@@ -1268,7 +1272,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     lampLights: pools, // the lamps nearest the view: place, colour, candela (precip.js: what falls shines in them)
     weatherMap: { texture: WX.cover.value[0], box: WX.box }, // precip.js: where a roof keeps the rain off
     /** The light a white drop sends on, linear: the sky's fill and a share of the key light. */
-    skyLight: () => hemi.intensity / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
+    skyLight: () => (light(wx.s, elevation).hemi + 0.6 * wx.flash) / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
     /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
     warm(meshes, shade = false) { // `shade`: meshes that wear their shadow material, drawn into a shadow map
       const g = new THREE.Group(); g.children = [...meshes, ...shade ? [plainShade] : [sky, glow, beacons.points]]; // borrowed, not re-parented; the sky, the glow of the lamps and the shadow of a plain wall go along: no tile brings them

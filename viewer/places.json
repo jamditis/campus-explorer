@@ -41,6 +41,10 @@
       "lon": -74.1997511,
       "r": 40.0,
       "osm": "way/312849089",
+      "opened": {
+        "year": "2004",
+        "source": "https://web.archive.org/web/20240205000627/https://www.montclair.edu/about-montclair/timeline/"
+      },
       "tags": {
         "building": "yes",
         "amenity": "theatre"
@@ -232,6 +236,10 @@
       "lon": -74.1959944,
       "r": 37.1,
       "osm": "way/313026393",
+      "opened": {
+        "year": "2015",
+        "source": "https://web.archive.org/web/20250613170323/https://www.montclair.edu/csam/virtual-tour/cels/"
+      },
       "tags": {
         "building": "university",
         "short_name": "CELS"
@@ -299,6 +307,10 @@
       "r": 38.5,
       "osm": "way/1188721159",
       "name_from": "university",
+      "opened": {
+        "year": "2017",
+        "source": "https://web.archive.org/web/20240205000627/https://www.montclair.edu/about-montclair/timeline/"
+      },
       "tags": {
         "building": "university",
         "building:levels": "2",
@@ -410,6 +422,10 @@
       "lon": -74.1998298,
       "r": 39.3,
       "osm": "way/375626230",
+      "opened": {
+        "year": "2015",
+        "source": "https://inside.montclair.edu/news/feliciano-school-business-celebrates-10th-anniversary-buildings-opening"
+      },
       "tags": {
         "building": "university"
       }
@@ -1269,6 +1285,10 @@
       "lon": -74.198143,
       "r": 56.6,
       "osm": "way/233324743",
+      "opened": {
+        "year": "1998",
+        "source": "https://spaces4learning.com/articles/2020/03/02/montclair-state-ice-rink.aspx"
+      },
       "tags": {
         "building": "yes",
         "leisure": "ice_rink",
@@ -1311,6 +1331,10 @@
       "lon": -74.1981726,
       "r": 66.3,
       "osm": "way/233913197",
+      "opened": {
+        "year": "2004",
+        "source": "https://www.progressiverailroading.com/rail_industry_trends/news.aspx?id=12162"
+      },
       "tags": {
         "building": "yes",
         "amenity": "parking",
@@ -1434,6 +1458,10 @@
       "lon": -74.2005835,
       "r": 53.3,
       "osm": "way/312849085",
+      "opened": {
+        "year": "2003",
+        "source": "https://web.archive.org/web/20240422162943/https://www.montclair.edu/facilities/our-services/capital-planning-project-management/projects/"
+      },
       "tags": {
         "building": "yes",
         "amenity": "parking",
@@ -1638,6 +1666,10 @@
       "lon": -74.198529,
       "r": 58.3,
       "osm": "way/312932811",
+      "opened": {
+        "year": "1908",
+        "source": "https://web.archive.org/web/20240205000627/https://www.montclair.edu/about-montclair/timeline/"
+      },
       "tags": {
         "building": "university",
         "building:levels": "3"
@@ -1692,6 +1724,10 @@
       "lon": -74.1990514,
       "r": 55.9,
       "osm": "relation/4198963",
+      "opened": {
+        "year": "2006",
+        "source": "https://web.archive.org/web/20240422162943/https://www.montclair.edu/facilities/our-services/capital-planning-project-management/projects/"
+      },
       "tags": {
         "building": "university",
         "short_name": "UH"

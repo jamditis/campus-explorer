@@ -40,6 +40,8 @@ MATERIALS = {
     "alloy": ("metal", "sprague_door_alloy", "#b9b7b2", 0.45, 0.2),
     "grey_door": ("metal", "sprague_grey_door", "#5c666e", 0.6, 0.1),
     "pole": ("metal", "sprague_canopy_column", "#a9aba8", 0.55, 0.2),
+    # the walls of its rooms on the first level, as blender/scripted/interior.py has them
+    "lining": ("plaster", "interior_wall", "#d6d0c6", 0.9, 0),
     # the panes, and what hangs on the walls and stands on the roof
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
     "lamp_glass": ("glass", "lamp_downlight", "#e9e3d2", 0.3, 0),

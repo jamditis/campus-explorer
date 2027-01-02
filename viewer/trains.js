@@ -77,11 +77,12 @@ export async function createTrains(app, params, late) {
   let sleepUntil = 0;
   /** The trains of an ordinary weekday on the line that runs. */
   const weekday = () => (line.weekday ??= line.plan(line.service.timetables[0], {}));
-  // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at.
+  // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at. `clock(now)`: the seconds
+  // since then, for a shot that goes slower than the real clock.
   // The menu's line keeps the real clock
   let filmAt = null;
-  function film(second, { held = false, plan: day = weekday() } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held, plan: day }; sleepUntil = 0; }
-  const filmSecond = now => filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000);
+  function film(second, { held = false, clock: since = null, plan: day = weekday() } = {}) { const asked = performance.now(); filmAt = second === null ? null : { second, held, plan: day, since: since ?? (now => Math.max(0, now - asked) / 1000) }; sleepUntil = 0; }
+  const filmSecond = now => filmAt.second + (filmAt.held ? 0 : filmAt.since(now));
 
   // ---- the meshes ----
   const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false; group.userData.noShelter = true;
