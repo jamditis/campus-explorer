@@ -20,7 +20,7 @@ To build the files again after a building or a street changes: `python tools/pla
 ## Walking character
 
 `viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
-and the chosen character (`models/walkers/<id>.glb`, 125 and 162 KB), not the page's start.
+and the chosen character (`models/walkers/<id>.glb`, 125 to 162 KB), not the page's start.
 
 - **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
   a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by
@@ -47,6 +47,8 @@ and the chosen character (`models/walkers/<id>.glb`, 125 and 162 KB), not the pa
     lamps it draws in, fades and comes out on the other side; no lamp takes over from another, so nothing jumps.
   - *The sun's shadow on Low* (`sunShadow`), from the same capsules: Low, which phones start with, has no shadow map.
   The character wears the define `WALKER` and takes none of it itself. UNVERIFIED looks, set by eye.
+- **Hawk and Hawkette** share their skeleton, clips and size. Hawk is a dark red-tailed hawk with a scarf; Hawkette is a pale one with the barred tail of a young bird,
+  a ruff, and wings that are whole when they open. From behind the tail, the nape and the white on the back tell them apart.
 - **Screech** (`viewer/screech.js`, loaded with them): a friendly cyclops 1.1 m high, on a skeleton of their own without knees. Their feet hang from the hips
   and move by themselves, and on a stair they stand between them. The eye goes first to where they look and blinks while they move; the mouth
   opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s they wobble for 1.15 s; they stumble through a landing.

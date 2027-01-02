@@ -15,6 +15,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 from hawk import hawk
+from hawkette import hawkette
 from rig import BONES, JOINT, PARENT, Clips, first_step, ground, local, stride
 from screech import JOINTS, SKELETON, clips, screech
 
@@ -37,6 +38,11 @@ PLUMAGE = {
     "scale": "#dba63a",
     "amber": "#e9a21f",
     "pupil": "#120d0b",
+    "snow": "#efe6d5",
+    "sand": "#cbb08a",
+    "fawn": "#a67c55",
+    "ash": "#6f4f38",
+    "lemon": "#f2c43c",
 }
 
 
@@ -214,7 +220,7 @@ def main():
     made["idle"] = motion(ground([(turn, Vector())] * 2), 1)
     made["air"] = motion(*library.sample("Jump_Loop", 12))
     made["land"] = motion(*library.sample("Jump_Land", 20))
-    bodies = {"hawk": painted(hawk(), PLUMAGE)}
+    bodies = {"hawk": painted(hawk(), PLUMAGE), "hawkette": painted(hawkette(), PLUMAGE)}
     for name, faces in bodies.items():
         write(out, name, bones_of(PARENT, JOINT), made, finish(faces))
     parent = {b: up for b, (up, _) in SKELETON.items()}

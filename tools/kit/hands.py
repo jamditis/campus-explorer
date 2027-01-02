@@ -31,6 +31,16 @@ HAWK = {
     "tan": "#c39a6e",
 }
 
+# the colours of tools/walker/hawkette.py for the same feathers
+HAWKETTE = {
+    **HAWK,
+    "cream": "#efe6d5",
+    "tan": "#efe6d5",
+    "rust": "#cbb08a",
+    "bark": "#a67c55",
+    "umber": "#6f4f38",
+}
+
 
 def linear(hexa):
     c = [int(hexa[i : i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -93,15 +103,15 @@ def screech(p):
     return d, linear(PLUM) * (1 - 0.3 * pale) + linear("#d9a3c4") * 0.3 * pale
 
 
-def hawk(p):
+def hawk(p, dye=HAWK):
     """A scaly toe with its claw on the stub, two behind the card, and the wing's feathers."""
-    d, tint = np.full(len(p), 9e9), np.tile(linear(HAWK["scale"]), (len(p), 1))
+    d, tint = np.full(len(p), 9e9), np.tile(linear(dye["scale"]), (len(p), 1))
 
     def put(one, colour):
-        """`colour`: a name of HAWK, or one colour for each point."""
+        """`colour`: a name of `dye`, or one colour for each point."""
         nonlocal d
         near = one < d
-        tint[near] = linear(HAWK[colour]) if isinstance(colour, str) else colour[near]
+        tint[near] = linear(dye[colour]) if isinstance(colour, str) else colour[near]
         d = np.minimum(d, one)
 
     toes = [
@@ -144,7 +154,7 @@ def hawk(p):
             s += n
         put(
             chain(p, t, 0.4) - 0.035 * ring,
-            linear(HAWK["scale"])[None] * (0.5 + 0.55 * ring[:, None] ** 0.5),
+            linear(dye["scale"])[None] * (0.5 + 0.55 * ring[:, None] ** 0.5),
         )
     for c in claws:
         put(chain(p, c, 0.12), "horn")
@@ -181,7 +191,7 @@ def hawk(p):
                     np.abs(q[:, 2] + 0.16 * q[:, 0] ** 2) - 0.13,
                 ]
             )
-            dark = linear(HAWK[colour]) * (1 - 0.45 * np.clip(tip - 0.55, 0, 1) / 0.45)[:, None]
+            dark = linear(dye[colour]) * (1 - 0.45 * np.clip(tip - 0.55, 0, 1) / 0.45)[:, None]
             dark = np.where((np.abs(q[:, 0]) < 0.07)[:, None], dark * 1.5, dark)
             put(one * 0.75, dark)
     return d, tint
@@ -189,6 +199,7 @@ def hawk(p):
 
 HANDS = {
     "hawk": hawk,
+    "hawkette": lambda p: hawk(p, HAWKETTE),
     "screech": screech,
 }
 
@@ -252,7 +263,7 @@ def look(path, size=560):
 
 
 LOW, HIGH = np.array((-3.0, -13.0, -10.0)), np.array((22.0, 5.5, 6.0))  # what a screen shows of it
-FINE = {"hawk": 0.09}  # cm between the points of the field; the feathers are thin
+FINE = {"hawk": 0.09, "hawkette": 0.09}  # cm between the points of the field; the feathers are thin
 STEP = 0.14
 
 
