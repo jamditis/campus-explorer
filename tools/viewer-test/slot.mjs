@@ -20,7 +20,7 @@ export const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
 /** How many browsers work side by side: drawing in software takes about 6 threads and 8 GB each. */
 export const slotsFor = (threads, bytes) => Math.max(1, Math.min(Math.floor(threads / 6), Math.floor(bytes / 8e9)));
 /** The same where Windows' Chrome draws on a graphics card: it takes less of the processor, and none of WSL's memory. Measured on a4000 (3) and Legion (4). */
-export const cardSlotsFor = threads => Math.max(1, Math.min(4, Math.floor(threads / 5)));
+export const cardSlotsFor = threads => Math.max(1, Math.min(6, Math.floor(threads / 5)));
 export const SLOTS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop') ? cardSlotsFor(availableParallelism()) : slotsFor(availableParallelism(), totalmem());
 /** How long a run works before it lets others past, in ms, and the exit code of a command that has more to do (EX_TEMPFAIL). */
 export const TURN = 60000 * (Number(process.env.SHOTS_TURN) || 5), MORE = 75;

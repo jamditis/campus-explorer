@@ -177,7 +177,7 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  *   is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
  *   and says so when no tile of the page covers the point (`?tiles=N` keeps only the N nearest tiles in its list).
  * - `settle(quietMs)`: the first load over, the WebGL context not lost, the tiles under the view's focus in (the
- *   target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile near the view still to come and
+ *   target in orbit, the camera in fly, the walker in walk: `app.focus`) unless the viewer leaves them to a detail level, as it does from high up, and no tile near the view still to come and
  *   no tile or detail level downloading for `quietMs`; then a redraw and its two frames. A build from before the detail levels (the base of a
  *   comparison, shots.mjs) has far versions in their place.
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
@@ -192,7 +192,9 @@ export function viewTools() {
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
   let polar = null;
   const comes = () => { if (app.away) return false; const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
-  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  // from high up the viewer leaves the square at the focus to its detail level, and it never comes in full
+  const left = () => { const near = !app.away && w.near, t = near && w.tileAt(focus.x, focus.z); return !!t && t.state === 'queued' && !near.waiting.includes(t.file); };
+  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !(w.isLoaded(focus.x, focus.z) || left()); };
   window.__view = {
     until,
     async groundAt(x, z) {
