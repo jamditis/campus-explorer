@@ -326,7 +326,9 @@ export function createPlayer(app) {
     return false;
   }
 
+  /** Event `player:walks`: the user's own keys, stick or gamepad move the walker. Follow me ends with it (follow.js), before this step. */
   function step(dt, intent) {
+    if (app.state.mode === 'walk' && (intent.moveX || intent.moveZ)) app.emit('player:walks', {});
     if (guide && app.state.mode === 'walk') { if (guide.look) turn(intent); basis(); glide(dt); return; }
     turn(intent); basis();
     if (app.state.mode === 'fly') fly(dt, intent); else walk(dt, intent);
