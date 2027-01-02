@@ -20,7 +20,7 @@ export function openEdges(P, ix, weld = 0.005) {
       let i = ix[t + k], j = ix[t + (k + 1) % 3];
       if (!left) [i, j] = [j, i];
       if (id[i] === id[j]) continue;
-      const key = id[i] < id[j] ? `${id[i]} ${id[j]}` : `${id[j]} ${id[i]}`;
+      const key = id[i] < id[j] ? id[i] * at.size + id[j] : id[j] * at.size + id[i];
       seen.set(key, seen.has(key) ? null : [P[i], P[j]]);
     }
   }
