@@ -136,6 +136,7 @@ const loop = createTicker({ pace, run, idle: idles });
 app.parts = createParts(renderer, scene);
 app.pictures = createPictures({ changed: () => app.invalidate(true) });
 app.look = createLook(renderer, scene, camera, lazy => app.invalidate(lazy), app.hold, app.parts, app.pictures);
+app.on('sky', ({ open }) => { if (open) app.look.foreseeNight(); }); // the slider for the time is in this bar
 const nightSky = createSky(app);
 const scenery = createScenery(app);
 app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); app.clocks.forget(root); });

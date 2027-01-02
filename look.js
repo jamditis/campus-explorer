@@ -460,11 +460,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
     const red = beaconsUp(duskAt(wx.s, elevation), wx.s); beacons.light(red); signals.light(red);
   }
+  /** The visitor may soon ask for night: the lamps' programs are built now. */
+  const foreseeNight = () => extras.want('lit');
   /** The lamps' light is asked for while the sun is still over the horizon, so that its programs are there when the lamps come on. */
   function wantLamps() { if (duskAt(wx.s, elevation) < 4) extras.want('lit'); }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
-    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) extras.want('wet'); wantLamps(); applyLight(); mixHorizon(); if (lampsUp(duskAt(wx.s, elevation)) !== lampK) lightLamps();
+    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) extras.want('wet'); wantLamps(); applyLight(); mixHorizon(); if (lampsNow() !== lampK) lightLamps();
     if (shadeStep(wx.bare) !== leafStep) { leafStep = shadeStep(wx.bare); shadowDirty = true; } // the shadow of a crown goes with its leaves, and comes back with them
     // the sky light follows in steps: a third of the way (skyOf), not oftener than every 0.9 s, and once at the end
     const moved = Math.max(...skyOf(wx).map((v, i) => Math.abs(v - bakedSky[i]))), now = performance.now();
@@ -497,7 +499,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     lightLamps();
   }
   /** The lamps, by the sun and the clouds before it. */
-  function lightLamps() { lampK = lampsUp(duskAt(wx.s, elevation)); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null); }
+  /** How far the lamps are on. Glass, glow and the light on the ground come together: a lamp does not shine before the programs that know its light are there. */
+  const lampsNow = () => lampsUp(duskAt(wx.s, elevation)) * extras.share('lit');
+  function lightLamps() { lampK = lampsNow(); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null); }
 
   /** The moon (viewer/sky.js): `k` its lit fraction times how far it is above the horizon, 0 to 1. Brightens the night sky; the sky light follows, in a time lapse (`step`) at every tenth. */
   let moonK = 0, moonBaked = 0;
@@ -757,14 +761,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // of the scene. One that moves to another lamp fades out first (lamp-math.js nearestLamps)
   const POOL_CD = 37, POOL_RGB = LAMPS.rgb.value;
   const pools = Array.from({ length: Math.max(...Object.values(QUALITY).map(v => v.lamps)) }, () => ({ position: new THREE.Vector3(), color: new THREE.Color(), intensity: 0 }));
-  let lampK = 0; // how far the lamps are on (lampsUp)
+  let lampK = 0; // how far the lamps are on (lampsNow)
   const lampsOn = () => lampK > 0.02;
   const poolsAt = new THREE.Vector3(Infinity, 0, 0);
   /** The light of the lamps for a view on `at` (null: again at the last point, after the lamps or the light changed). */
   function placePools(at) {
     const k = lampsOn() ? q.lamps : 0;
     for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + groundLit(m.name) * WX.sky.value.z + (litSurface(m.name) || (lampKind(m.name)?.field && !floods ? 0 : GLASS_LIT)) * lampK;
-    LAMPS.box.value.w = k ? LAMP_LUX * lampK * extras.share('lit') : 0;
+    LAMPS.box.value.w = k ? LAMP_LUX * lampK : 0;
     if (!k) { for (const l of pools) l.intensity = 0; return; }
     if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;
     paintLampMap();
@@ -1015,7 +1019,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     placePools(focus); mirrorLamps(); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
-    if (extras.step(now)) { applyLight(); placePools(null); }
+    if (extras.step(now)) { applyLight(); if (lampsNow() !== lampK) lightLamps(); }
     clear(); // after a draw that threw
     if (came && sun.castShadow) standing();
     if (lapsing && now - shadowMs >= LAPSE_MS && keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
@@ -1274,7 +1278,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); shops.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, dressAhead, atRoom, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, foreseeNight, setFloods, resize, reset, sun, setInteriors, canopy, setLand, readStreets, onStreet, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
