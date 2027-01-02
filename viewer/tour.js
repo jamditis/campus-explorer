@@ -22,6 +22,7 @@ const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Key
 export function createTour(app) {
   const { camera, controls } = app;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SWEEP = calm ? 0 : DEG_PER_SECOND * CIRCLE_SECONDS; // degrees that a stop turns the camera
   let running = false, index = 0, stops = [], token = 0;
   let views = null;             // a framed tour: each stop -> its view (viewer/tour-view.js), from when it is worked out
   let circling = null;          // { until, resolve, spin } while holding at a stop
@@ -73,17 +74,17 @@ export function createTour(app) {
   /** The view of a stop of a framed tour, or null while its ground is not in: then the next call works it out. */
   async function look(place) {
     const mine = views; if (!mine || !place) return null;
-    if (!mine.has(place)) mine.set(place, import('./tour-view.js').then(m => m.frameStop(app, place, calm ? 0 : DEG_PER_SECOND * CIRCLE_SECONDS)).catch(e => { console.warn('tour:', e); return null; }));
+    if (!mine.has(place)) mine.set(place, import('./tour-view.js').then(m => m.frameStop(app, place, SWEEP)).catch(e => { console.warn('tour:', e); return null; }));
     const view = await mine.get(place); if (!view) mine.delete(place);
     return view;
   }
 
   /** The view of a place as the tour shows it, for pictures (tools/viewer-test/shots.mjs `stop`). */
-  const viewOf = async (place, framed = TOURS[app.away ?? 'montclair'].framed) => (framed && await (await import('./tour-view.js')).frameStop(app, place)) || guess(place);
+  const viewOf = async (place, framed = TOURS[app.away ?? 'montclair'].framed) => (framed && await (await import('./tour-view.js')).frameStop(app, place, SWEEP)) || guess(place);
 
   /** What the camera looks at while it circles a place seen in this pose, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
   function viewsAt({ position, target }, later) {
-    const turn = calm ? 0 : THREE.MathUtils.degToRad(DEG_PER_SECOND) * CIRCLE_SECONDS;
+    const turn = THREE.MathUtils.degToRad(SWEEP);
     return [0, turn].map(a => ({ position: position.clone().sub(target).applyAxisAngle(_y, a).add(target).toArray(), target: target.toArray(), fov: BASE_FOV, later }));
   }
 
