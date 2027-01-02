@@ -81,7 +81,7 @@ test('a file that fails leaves the one that is there, and the next try puts the 
   await avatar.wear('screech'); assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
 });
 
-test("Screech's foot stands still too, with no knees, and on a stair he stands between his feet", async () => {
+test("Screech's foot stands still too, with no knees, and on a stair they stand between their feet", async () => {
   for (const speed of [1.2, 2.8, 7]) {
     const w = await stand(undefined, 'screech'); for (let i = 0; i < 120; i++) w.go(1 / 60, 0, -speed);
     const seen = Array.from({ length: 120 }, () => { w.go(1 / 60, 0, -speed); return ['toeL', 'toeR'].map(w.bone); }), low = Math.min(...seen.flat().map(p => p.y)); assert.ok(Math.abs(low - 0.03) < 0.025, `the ball of the foot at ${low}`);
@@ -92,7 +92,7 @@ test("Screech's foot stands still too, with no knees, and on a stair he stands b
   assert.ok(Math.abs(w.bone('footL').y - w.bone('footR').y - 0.17) < 0.02); assert.ok(Math.abs(flat.bone('hips').y - w.bone('hips').y - 0.085) < 0.01);
 });
 
-test('Screech wobbles after a run, stays where the walker is, rests, and fidgets while he stands, unless the visitor wants less motion', async t => {
+test('Screech wobbles after a run, stays where the walker is, rests, and fidgets while they stand, unless the visitor wants less motion', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const w = await stand(undefined, 'screech'), rest = () => { let n = 0, tilt = 0; while (w.avatar.step(1 / 60, { at: w.at, yaw: 0, grounded: true }) && n < 600) { n++; tilt = Math.max(tilt, Math.abs(w.group.getObjectByName('spine1').rotation.x)); assert.deepEqual(w.group.position, w.at); } return { n, tilt }; };
   for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); assert.ok(w.group.getObjectByName('tongue').scale.x > 0.95); // the tongue is out
@@ -117,7 +117,7 @@ test('a wide body is drawn off a wall, in the middle of a narrow way, and rests 
   const door = await stand(undefined, 'screech', between(0.45, 0.45)); assert.ok(Math.abs(door.group.position.x) < 0.06, `${door.group.position.x}`);
   const free = await stand(undefined, 'screech', between(2, 2)); assert.equal(free.group.position.x, 0);
   let shut = true; const by = await stand(undefined, 'screech', (...a) => between(9, shut ? 0.3 : 9)(...a)), idle = () => { for (let i = 0; i < 120; i++) by.avatar.step(1 / 60, { at: by.at, yaw: 0, grounded: true }); return by.group.position.x; };
-  assert.ok(idle() < -0.3); shut = false; assert.equal(idle(), 0); shut = true; assert.ok(idle() < -0.3); by.seen.draws = 0; idle(); assert.equal(by.seen.draws, 0); // a door beside him while he stands
+  assert.ok(idle() < -0.3); shut = false; assert.equal(idle(), 0); shut = true; assert.ok(idle() < -0.3); by.seen.draws = 0; idle(); assert.equal(by.seen.draws, 0); // a door beside them while they stand
   for (let i = 0; i < 60; i++) one.go(1 / 60, 0, -2); let n = 0; while (one.avatar.step(1 / 60, { at: one.at, yaw: 0, grounded: true }) && n < 300) n++; assert.ok(n < 90, `${n} frames`);
 });
 

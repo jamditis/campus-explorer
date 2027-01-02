@@ -75,7 +75,7 @@ TIP = np.array((0.8, 0.2, 0.0))
 
 
 def screech(p):
-    """Thick and soft, a thumb and three fingers, as on his body."""
+    """Thick and soft, a thumb and three fingers, as on their body."""
     t = [(6.6, -6.6, 0.9, 2.1), (3.6, -3.6, 1.9, 1.75), (0.9, -0.35, 1.25, 1.14)]
     f = [
         [(7.6, -3.3, -3.2, 1.8), (4.6, 0.0, -4.9, 1.6), (1.4, -0.4, -1.9, 1.35)],
