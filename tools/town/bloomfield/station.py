@@ -520,6 +520,9 @@ def canopy(f, s0, s1, bays, v0, z0, v1, z1):
                 f.face(mat, *(q if k * turn > 0 else q[::-1]))
         top = [(a, v0, z0), (b, v0, z0), (b, v1, z1), (a, v1, z1)]
         f.face(FELT, *(top if k > 0 else top[::-1]))
+        for v, w in ((v0, v0 + k * 0.12), (v1 - k * 0.12, v1)):  # its raised metal edge
+            f.box((a, b), (min(v, w), max(v, w)), (at((v + w) / 2) + 0.27, at((v + w) / 2) + 0.38),
+                  EDGE, True, False)  # fmt: skip
         low = [(x, y, z - 0.3) for x, y, z in top]
         f.face(CEILING, *(low[::-1] if k > 0 else low))
         if i in (1, bays - 2):
