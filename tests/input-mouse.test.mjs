@@ -56,7 +56,7 @@ test('the touch buttons show while touch is the last way of steering', () => {
   p.doc.send('mousemove'); p.canvas.send('pointermove'); see(true, 'a mouse that only passes, and what a browser sends after a touch');
   p.win.send('keydown', { code: 'KeyW', target: p.canvas }); see(false, 'a key'); tap(); see(true, 'and a touch again');
   p.canvas.send('pointerdown', { buttons: 1 }); see(false, 'a press of the mouse'); tap();
-  p.canvas.send('pointerdown', { ...touch, clientX: 1 }); assert.equal(stick.hidden, false); p.win.send('keydown', { code: 'KeyW', target: p.canvas }); assert.equal(stick.hidden, true, 'the stick goes with them'); p.canvas.send('pointerup', touch);
+  p.canvas.send('pointerdown', { ...touch, clientX: 1 }); assert.equal(stick.hidden, false); p.win.send('keydown', { code: 'KeyW', target: p.canvas }); assert.equal(stick.hidden, true, 'the stick goes with them'); p.canvas.send('pointermove', { ...touch, clientX: 30 }); assert.deepEqual([stick.hidden, buttons.hidden], [false, false], 'a finger that goes on steering brings both'); p.canvas.send('pointerup', touch);
   tap(); p.doc.pointerLockElement = p.canvas; p.doc.send('pointerlockchange'); see(false, 'the mouse is taken'); tap(); p.doc.send('mousemove', { movementX: 0, movementY: 0 }); see(true); p.doc.send('mousemove', { movementX: 3, movementY: 0 }); see(false, 'and looks round');
   p.input.setEnabled(false); tap(); see(false, 'not in the view from above'); p.input.setEnabled(true); see(true, 'whose touch counts for the walk');
 });
