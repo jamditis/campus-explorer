@@ -145,14 +145,11 @@ export function createBloomfield(app, { away }) {
   /** The other squares, each in the place of its plain ground: the nearest to the visitor first, and before them one that somebody waits for, which comes also while the visitor arrives. With data saver on, those round the visitor. */
   function follow(squares, my) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
-    const known = new Set(), wanted = () => my === trip;
-    /** Dressed, its shaders built and all of it on the chip: then it joins the scene and holds no picture up. */
-    const ready = async (root, turn) => {
-      await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, pause: () => turn(() => {}) });
-      await app.world.sendGuest(root, wanted);
-    };
+    const known = new Set();
+    /** Dressed, and its shaders built before it joins the scene: a picture that has to build one stands still for a second or two on some drivers. */
+    const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, pause: () => turn(() => {}) }); };
     more = bringSquares(squares, {
-      lines: LINES, held: () => halt, wanted, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
+      lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
       load: f => fetchBytes(urlOf(f)), unpack, dress: ready, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (covers(meta.ground, f, app.player.position.x, app.player.position.z)) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: plant,
     });
     squares.onAsk(more);
