@@ -1,7 +1,7 @@
 // The traffic lights of a place after dark: each lit lens shines, and has a soft halo. One draw call for all of them, no light of the scene, and nothing that moves:
 // they stand as the models show them. Which lenses: signals-math.js, from the street kit's masts and from the squares (props.js).
 import * as THREE from 'three';
-import { facing, lensBody } from './signals-math.js';
+import { lensBody } from './signals-math.js';
 
 const LEAST = 0.0016; // the smallest radius a lens shows, as a share of how far off it is: a light is seen from the end of the street
 const THROUGH = 0.4; // of the haze on the way: a light is seen through more of it than a wall is
@@ -34,8 +34,7 @@ export function signalLight() {
     mesh,
     /** Every lens there is (signals-math.js); none: no place with signals is shown. */
     set,
-    /** Those that `eye` sees from the front (signals-math.js). */
-    facing: eye => facing(shown, eye),
+    get lenses() { return shown; },
     /** How far they are on, 0 to 1. By day the glass keeps the colour it has in the model. */
     light(k) { material.opacity = k; see(); },
     /** Metres from which the kit's signals have a closed front (props-math.js LEVELS). */

@@ -27,6 +27,7 @@ import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
 import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
 import { beaconGlow } from './viewer/beacons.js';
 import { signalLight } from './viewer/signals.js';
+import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady, shadeOf } from './viewer/compile.js';
@@ -734,12 +735,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
-  let lights = [], lampXyz = [], mapped = [], mirrored = [], mirroredXyz = []; // what the real lights can go to, the places alone, what the map is painted from, and what wet ground can mirror
+  let lights = [], lampXyz = [], mapped = [], mirrored = []; // what the real lights can go to, the places alone, what the map is painted from, and what wet ground can mirror
   function showLamps() {
     const all = guest ? guest.map(r => lamps.get(r)).filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
-    mirrored = lights.filter(l => !l.kind.field); mirroredXyz = mirrored.flatMap(l => l.at); // a field's masts stand in the list at a height made for the map, whose light has its own sheen
+    mirrored = lights.filter(l => !l.kind.field); // a field's masts stand in the list at a height made for the map, whose light has its own sheen
     mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); // the map holds one colour: a blue phone keeps its glow alone
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
@@ -785,14 +786,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   const MIRROR_K = 0.5, SIGNAL_CD = 12, SIGNALS = 3; // UNVERIFIED, set by eye; of the traffic lights the nearest few
   const AHEAD = 30, MIRROR_REACH = 110, _ahead = new THREE.Vector3(); // metres: the lamps round a point before the eye, for a lamp down the street is mirrored near the eye
+  const close = { of: null, lenses: null, at: new THREE.Vector3(), lamps: [], xyz: [], signals: [] }, ROAM = 20; // what may come near before the eye has gone ROAM metres on: a town has thousands, and each frame asks
+  function gather(eye) {
+    if (close.of === mirrored && close.lenses === signals.lenses && close.at.distanceTo(eye) < ROAM) return;
+    const near = far => l => Math.hypot(l.at[0] - eye.x, l.at[2] - eye.z) < far + AHEAD + ROAM;
+    close.of = mirrored; close.lenses = signals.lenses; close.at.copy(eye); close.lamps = mirrored.filter(near(MIRROR_REACH)); close.xyz = close.lamps.flatMap(l => l.at); close.signals = signals.lenses.filter(near(MIRROR_REACH / 2));
+  }
   /** The lamps and the traffic lights that wet ground shows. */
   function mirrorLamps() {
     if (!MIRRORED) return; let i = 0;
     const put = (at, rgb, cd) => { if (cd <= 0) return; WET.value.set([...at, cd, ...rgb], 8 * i++); };
     if (q.mirrors && lampsOn() && wx.wet + wx.white > 0.02) {
-      const eye = camera.position; camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye);
-      for (const n of nearestLamps(mirroredXyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = mirrored[n.i]; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
-      const seen = signals.facing(eye); for (const n of nearestLamps(seen.flatMap(l => l.at), _ahead.x, _ahead.y, _ahead.z, SIGNALS, MIRROR_REACH / 2, 15)) put(seen[n.i].at, seen[n.i].rgb, SIGNAL_CD * lampK * n.w * seen[n.i].k);
+      const eye = camera.position; gather(eye); camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye);
+      for (const n of nearestLamps(close.xyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = close.lamps[n.i]; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
+      const seen = facing(close.signals, eye); for (const n of nearestLamps(seen.flatMap(l => l.at), _ahead.x, _ahead.y, _ahead.z, SIGNALS, MIRROR_REACH / 2, 15)) put(seen[n.i].at, seen[n.i].rgb, SIGNAL_CD * lampK * n.w * seen[n.i].k);
     }
     if (i < MIRRORED) WET.value[8 * i + 3] = 0;
   }

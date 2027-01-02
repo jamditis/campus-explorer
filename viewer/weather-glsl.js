@@ -159,8 +159,8 @@ export const MAPS_TAIL = `
         vec4 lamp = wetLamps[ 2 * i ]; if ( lamp.w <= 0.0 ) break;
         vec3 to = lamp.xyz - wetP; float far = dot( to, to ); to *= inversesqrt( far );
         float nl = dot( wetN, to ); if ( nl <= 0.0 ) continue;
-        vec3 h = normalize( to + wetV ); float nh = dot( wetN, h ), d = nh * nh * ( wetA - 1.0 ) + 1.0;
-        wetSum += wetLamps[ 2 * i + 1 ].rgb * F_Schlick( material.specularColor, material.specularF90, saturate( dot( wetV, h ) ) )
+        vec3 h = to + wetV; float hh = dot( h, h ), nh = dot( wetN, h ), d = nh * nh / hh * ( wetA - 1.0 ) + 1.0; if ( d > 100.0 * wetA ) continue; // under a ten-thousandth of the streak's middle
+        wetSum += wetLamps[ 2 * i + 1 ].rgb * F_Schlick( material.specularColor, material.specularF90, saturate( dot( wetV, h ) * inversesqrt( hh ) ) )
           * ( lamp.w * nl / ( max( far, 1.0 ) * d * d * max( nl * wetGV + wetNV * sqrt( wetA + ( 1.0 - wetA ) * nl * nl ), EPSILON ) ) );
       }
       reflectedLight.directSpecular += wetSum * ( 0.5 * RECIPROCAL_PI * wetA * wxGloss );
