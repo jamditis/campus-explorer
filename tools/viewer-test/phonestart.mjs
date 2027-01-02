@@ -1,7 +1,7 @@
 // The start of the page on a phone, and the film of the train, in numbers (README.md, "The start on a phone").
 //   node tools/viewer-test/phonestart.mjs [--url https://redhawk.world/] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--json FILE]
 // Visit 1 has an empty cache and chooses Montclair once nothing more comes; visit 2 has the cache of visit 1 and chooses as soon as the card shows. Each then
-// takes the train to Bloomfield, where there is a graphics card (halo): in software the drawing itself takes longer than a frame may. Exit code 1: a limit of `faults` is passed.
+// takes the train to Bloomfield and back, where there is a graphics card (halo): in software the drawing itself takes longer than a frame may. Exit code 1: a limit of `faults` is passed.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { drawsOn, launch } from './lib.mjs';
@@ -89,10 +89,11 @@ async function visit(context, n) {
   await sleep(1500); // the crest of the top bar comes and goes within the fade
 
   const loading = card ? await page.evaluate(() => window.__campus.app.firstRide ?? null) : null; // the train over the loading screen: it draws in a worker, which counts its own frames (viewer/ride-run.js)
-  let ride = null;
-  if (card) {
-    await page.evaluate(() => { window.__campus.app.toBloomfield(); });
-    ride = await until('the end of the film', () => page.evaluate(() => !window.__campus.app.travelling && window.__ride));
+  const trips = {};
+  if (card) for (const [to, go] of [['Bloomfield', 'toBloomfield'], ['Montclair', 'toMontclair']]) {
+    await page.evaluate(go => { const { app } = window.__campus; window.__ride = app.tripRide = null; app[go](); }, go);
+    trips[to] = await until(`the end of the film to ${to}`, () => page.evaluate(() => !window.__campus.app.travelling && window.__ride && { ...window.__ride, drawn: window.__campus.app.tripRide }));
+    await sleep(3000); // the visitor looks round before the way back
   }
   await page.close();
   const crests = notes.filter(e => e.at < walks + 1500 && /^(crest|page)/.test(e.what));
@@ -100,7 +101,8 @@ async function visit(context, n) {
     visit: n, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
     crest: crests.filter(e => e.what === 'crest').length, crests: crests.map(e => `${since(e.at)} s ${e.what}${e.where ? ` (${e.where})` : ''}`),
     before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file) },
-    loading, train: ride && { seconds: +(ride.ms / 1000).toFixed(1), frames: ride.frames, long: ride.long.length, longest: Math.round(ride.longest), when: ride.long.sort((a, b) => b[1] - a[1]).slice(0, 12) }, errors,
+    loading, trains: Object.entries(trips).map(([to, { ms, frames, long, longest, drawn }]) => ({ to, seconds: +(ms / 1000).toFixed(1), worker: !!drawn, // drawn: the pictures of the train that a worker drew; else the page drew them
+      ...(drawn ? { frames: drawn.frames, long: drawn.over50, longest: drawn.longest } : { frames, long: long.length, longest: Math.round(longest) }), page: { long: long.length, longest: Math.round(longest), when: long.sort((a, b) => b[1] - a[1]).slice(0, 12) } })), errors,
   };
 }
 
@@ -109,7 +111,7 @@ const faults = r => [
   r.crest > 1 && `the logo comes ${r.crest} times`,
   r.reloads > 0 && `the page reloads itself ${r.reloads} times`,
   r.before.files > 0 && `${r.before.files} files of a campus (${(r.before.bytes / 1e6).toFixed(2)} MB) come before the choice`,
-  r.train?.long > 0 && `${r.train.long} frames of the train take more than ${LONG} ms, the longest ${r.train.longest} ms`,
+  ...r.trains.map(t => t.long > 0 && `${t.long} frames of the train to ${t.to} take more than ${LONG} ms, the longest ${t.longest} ms`),
   r.loading?.over50 > 0 && `${r.loading.over50} frames of the train over the loading screen take more than ${LONG} ms, the longest ${r.loading.longest} ms`,
   ...r.errors.map(e => `page error: ${e}`),
 ].filter(Boolean);
@@ -125,7 +127,7 @@ try {
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
     console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
     if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms`);
-    if (r.train) console.log(`  train to Bloomfield: ${r.train.seconds} s, ${r.train.frames} frames, ${r.train.long} over ${LONG} ms, longest ${r.train.longest} ms; [ms into the film, ms long] ${JSON.stringify(r.train.when)}`);
+    for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
   }
 } finally { await browser.close(); }
