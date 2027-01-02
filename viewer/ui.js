@@ -32,10 +32,10 @@ export function createUI(app) {
   app.on('toast', ({ text }) => toast(text));
   app.on('say', ({ text }) => { $('say').textContent = ''; requestAnimationFrame(() => { $('say').textContent = text; }); });
   // a film hides the controls and with them the focus: say that it plays, and give the focus back after it
-  let held = null;
+  let beforeFilm = null;
   app.on('cinema', ({ running }) => {
     app.say(running ? 'The film plays. Any key stops it.' : 'The film has stopped.');
-    if (running) held = document.activeElement; else { if (document.activeElement === document.body) held?.focus({ preventScroll: true, focusVisible: false }); held = null; }
+    if (running) beforeFilm = document.activeElement; else { if (document.activeElement === document.body) beforeFilm?.focus({ preventScroll: true, focusVisible: false }); beforeFilm = null; }
   });
 
   // ---- what each control of the menu does, by its id in controls.js ----

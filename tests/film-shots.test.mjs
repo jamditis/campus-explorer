@@ -76,7 +76,7 @@ test('every shot is whole: a lens, a light, keys for the camera and for what it 
 
 test('captions are names of the place, or say what is in view', () => {
   const streets = json('search.json').streets.filter(s => s.map === 1).map(s => s.name), names = {
-    montclair: new Set([...json('places.json').places.map(p => p.name), ...json('finds.json').finds.map(f => f.place), ...streets]),
+    montclair: new Set([...json('places.json').places.map(p => p.name), ...json('finds.json').finds.map(f => f.place)]),
     bloomfield: new Set([...town.places.map(p => p.name), ...streets]),
   };
   const others = { montclair: new Set([
