@@ -134,19 +134,24 @@ export function createBloomfield(app, { away }) {
       const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, hidden: () => app.covered, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
       const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
       const grove = bringWoods(how, alone);
-      await inLines(files, LINES, async f => {
+      const left = (f, e, root = null) => { if (needed(f) || stop.signal.aborted) throw e; console.warn(e); if (root) { load.roots.splice(load.roots.indexOf(root), 1); away.drop(root); } };
+      const build = async (f, file) => {
         let root = null;
         try {
-          const file = await (needed(f) ? bytes : once)(urlOf(f), { ...how, onBytes: n => { got += n; app.emit('town:bytes', { share: Math.min(1, got / total) }); } });
           await kit; root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
           await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, ...gently }));
           sent.push(app.world.sendGuest(root, () => !stop.signal.aborted));
           load.came.set(f, root);
-        } catch (e) {
-          if (needed(f) || stop.signal.aborted) throw e;
-          console.warn(e); if (root) { load.roots.splice(load.roots.indexOf(root), 1); away.drop(root); }
-        }
+        } catch (e) { left(f, e, root); }
+      };
+      const built = []; // beside the downloads: a line that waited for the work on its square would bring nothing meanwhile
+      const come = inLines(files, LINES, async f => {
+        try {
+          const file = await (needed(f) ? bytes : once)(urlOf(f), { ...how, onBytes: n => { got += n; app.emit('town:bytes', { share: Math.min(1, got / total) }); } });
+          const work = build(f, file); work.catch(() => {}); built.push(work);
+        } catch (e) { left(f, e); }
       });
+      await come.catch(() => {}); await Promise.allSettled(built); await Promise.all([come, ...built]); // all of it has ended before a failure is told, so that drop() finds every root
       if (!load.roots.length) throw new Error('nothing of the town came');
       await grove; await made; await Promise.all([...flying, ...sent]); // every shader asked for is built
     })();

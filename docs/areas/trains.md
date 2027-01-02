@@ -52,7 +52,7 @@ stateDiagram-v2
 
 A picture that has to build a shader, or to send much to the graphics chip, stands still: on a graphics card behind Direct3D for a second or more. So both are done before a square of Bloomfield joins the scene.
 
-- **The squares of the arrival** (`prepare` in `viewer/bloomfield.js`): while the film plays, their shaders are built (`compileGently`), and their shapes and pictures go to the chip in steps (`world.sendGuest`).
+- **The squares of the arrival** (`prepare` in `viewer/bloomfield.js`): their files come four at a time, and the work on each goes on beside the downloads, so that the line is never empty. While the film plays, their shaders are built (`compileGently`), and their shapes and pictures go to the chip in steps (`world.sendGuest`).
 - **Each later square** (`follow`): its shaders are built between its dressing and its joining. Its shapes and pictures go in the first picture that shows them, so a phone holds nothing of a square that nobody has looked at.
 
 ## Ambient sound
