@@ -2,7 +2,7 @@
 // where rooms stand behind it, with the light in those rooms (`setInteriors`, `claim`). look.js dresses each material with these.
 import * as THREE from 'three';
 import { isClearGlass, isDarkGlass } from './cat.js';
-import { inVolume, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './rooms-math.js';
+import { inVolume, roomVolume, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './rooms-math.js';
 import { INWARD } from './window-math.js';
 
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
@@ -267,7 +267,7 @@ ${PANE_SHOP}
   const decorated = new Set(), seeThroughs = new WeakMap(), clearUnits = new WeakMap(), lits = new WeakMap(), units = new WeakMap(), _gb = new THREE.Box3();
   /** Use these volumes ({ ring: [[x, z]], y0, y1 }, viewer metres) for the interior rule. */
   function setInteriors(volumes) {
-    interiors = volumes.map(v => {
+    interiors = volumes.map(roomVolume).map(v => {
       const xs = v.ring.map(p => p[0]), zs = v.ring.map(p => p[1]), g = GLASS_GROW;
       return { ...v, box: new THREE.Box3(new THREE.Vector3(Math.min(...xs) - g, v.y0 - g, Math.min(...zs) - g), new THREE.Vector3(Math.max(...xs) + g, v.y1 + g, Math.max(...zs) + g)) };
     });
@@ -323,8 +323,8 @@ ${PANE_SHOP}
             for (int v = 0; v < giN; v++) {
               vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
               if (p.y < b.z - 0.3 || p.y > b.w || (p.y > b.w - 0.5 && ny > -0.5) || p.x < bx.x || p.z < bx.y || p.x > bx.z || p.z > bx.w) continue;
-              vec4 ce = giAt(${2 * VOL_TEX_W} + v); // ceiling, edge
-              if (ny > 0.5 && p.y > ce.x + 0.5) continue;
+              vec4 ce = giAt(${2 * VOL_TEX_W} + v); // ceiling, edge, rough, the highest ceiling
+              if (ny > 0.5 && p.y > ce.x + 0.5 || ny < -0.5 && p.y > ce.w) continue;
               int s = ${3 * VOL_TEX_W} + int(b.x), n = int(b.y);
               bool odd = false; float d2 = 1e9;
               for (int i = 0; i < n; i++) {

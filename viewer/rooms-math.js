@@ -192,8 +192,19 @@ export const ROOM_HERE = 5;
 export function interiorLit(v, x, y, z, ny) {
   if (y < v.y0 - 0.3 || y > v.y1) return false;
   if (y > v.y1 - 0.5 && ny > -0.5) return false; // the top half metre: parapets, but the roof's underside is lit
-  if (ny > 0.5 && y > v.ceiling + 0.5) return false;
+  if (ny > 0.5 && y > v.ceiling + 0.5 || ny < -0.5 && y > (v.under ?? v.y1)) return false; // `under`: no ceiling is higher
   return inRing(v.ring, x, z) && (ny < -0.5 || edgeGap(v.ring, x, z) > (v.edge ?? EDGE));
+}
+
+/** The volume of a small room (smallrooms.js) for that light: its outline is the inner face of its walls and its top the ceiling, so both go out
+ * by the edge, or the walls themselves stay as dark as the night outside. A building's volume, which has no `door`, stays as it is. */
+export function roomVolume(v) {
+  if (!v.door) return v;
+  const n = v.ring.length, g = (v.edge ?? EDGE) + 0.09, // as far as the boards of its door, not as far as the outer face
+     turn = Math.sign(v.ring.reduce((s, [x, z], i) => { const [a, b] = v.ring[(i + 1) % n]; return s + x * b - a * z; }, 0));
+  const out = i => { const [a, b] = [v.ring[i % n], v.ring[(i + 1) % n]], d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [turn * (b[1] - a[1]) / d, turn * (a[0] - b[0]) / d]; }; // the way out of its side i
+  const ring = v.ring.map(([x, z], i) => { const a = out(i + n - 1), b = out(i), k = g / (1 + a[0] * b[0] + a[1] * b[1]); return [x + k * (a[0] + b[0]), z + k * (a[1] + b[1])]; });
+  return { ...v, ring, y1: Math.max(v.y1, (v.ceiling ?? v.y1) + 0.55), under: v.y1 };
 }
 
 /** How far (metres) a point that takes the interior light (interiorLit) lies in from the rooms' edge (the outline moved
@@ -289,7 +300,7 @@ export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
     const xs = v.ring.map(p => p[0]), zs = v.ring.map(p => p[1]);
     put(k, at, v.ring.length, v.y0, v.y1);
     put(W + k, Math.min(...xs) - grow, Math.min(...zs) - grow, Math.max(...xs) + grow, Math.max(...zs) + grow);
-    put(2 * W + k, v.ceiling ?? v.y1, v.edge ?? EDGE, v.rough ? 1 : 0, 0);
+    put(2 * W + k, v.ceiling ?? v.y1, v.edge ?? EDGE, v.rough ? 1 : 0, v.under ?? v.y1);
     v.ring.forEach((p, j) => put(3 * W + at + j, p[0], p[1], 0, 0));
     at += v.ring.length;
   });
