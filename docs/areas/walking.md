@@ -40,6 +40,8 @@ stateDiagram-v2
 - **The pose** (`viewer/avatar.js`): `soar` eases to 1 in about 0.3 s as the wings open and back as they close; `flare` to 1 while a glider sinks and is less than 0.7 m over the ground; `wingbeat` counts the beats.
 - **The view:** `hands` counts 1 s from the visitor's last turn of the view; at 0 `yaw` eases to the glider's heading. Never with reduced motion.
 
+**In flight** (mode `fly`, `soars` in `viewer/player.js`) the character of third person flies 5.2 m ahead of the camera on open wings. It keeps its pose from 3 s after the last movement, so that a still view draws nothing. A flight stays 1.6 m over the land, and its character too (`holdOverGround`, `app.js`); buildings and roofs do not stop it.
+
 **The camera of third person** (`place` in `viewer/player.js`): `sideFree` tells whether the seat over the shoulder is clear; when it is not, the seat moves behind the head (`side` eases to 0), and `open` is the share of the way back that is clear: smaller within about 0.2 s, larger over about a second, and its pace never jumps. While the walker moves, `soon` is the share that will be clear in 0.3 s, asked for 20 times a second, and `open` eases down to it before the wall is there. It looks again when the walker or the view moves, and four times a second at rest.
 
 **The landing rule** (`viewer/landing.js`, `spot`; its pure part in `viewer/landing-math.js`): one rule for every way to arrive on foot: a press on the small map (`go`), a search (`app.standBefore`), a view from above (`app.setMode`), follow me (`aim`) and a link that a walker cannot stand in. In this order:
