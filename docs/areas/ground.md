@@ -31,3 +31,16 @@ On Medium and High the viewer lays grass tufts within 15 m of the camera (`viewe
 towns. The streets past campus are drawn on the lawn itself, from the street map. `viewer/ground-look.js` reads that map once more
 for the page (`readStreets`, `onStreet`), when the first tufts are laid, and no tuft stands on a street. A phone lays no tufts and
 does not read the map. The blades are not in the pass that reckons the soft shadows in corners.
+
+## Thin layers on the ground of Bloomfield
+
+The town's ground is one net of wide triangles, which lies some centimetres over or under the surveyed heights between its
+corners. A module that lays a drive or pavers 3 to 5 cm over the ground names that place in `sheets()`; there the net gets a
+point every 2.5 m, and the sheet (`shapes.py` `sheet`) has the same points. Curb paint and the soil round a street tree start
+from the net as it is drawn (`Plan.drawn`).
+
+Asphalt of less than 10 m² that touches no street is walk or lawn, whichever it borders on most (`paving.py` `no_yards`): it is a
+slip between a walk and a wall, or a spot in a lawn.
+
+The survey files a bridge under no ground. `bloomfield/parkway.py` `BRIDGES` has the two streets that cross the Garden State
+Parkway: their ends, their width and the height of the deck, read from the same scan.

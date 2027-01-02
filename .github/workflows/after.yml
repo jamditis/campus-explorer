@@ -63,6 +63,15 @@ jobs:
       - name: Curbs, walks, covers and roads agree in height
         if: '!cancelled()'
         run: node tools/web-export/curb_check.mjs _site/models/main --limits
+      - name: No new hole that a visitor sees into, in either town
+        if: '!cancelled()'
+        run: node tools/web-export/holes.mjs _site --pictures "$RUNNER_TEMP/holes"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: holes
+          path: ${{ runner.temp }}/holes
+          if-no-files-found: ignore
       - name: No tree grows through a building
         if: '!cancelled()'
         run: node tools/web-export/tree_walls.mjs

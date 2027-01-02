@@ -387,9 +387,9 @@
   {"name": "st walk at the foot of the door ramp", "kind": "concrete", "ring": [[-6.45, 347.7], [-5.7, 349.0], [-4.9, 350.72], [-3.5, 352.45], [-2.5, 351.5], [-3.0, 348.2], [-4.9, 349.0], [-5.75, 345.2], [-6.4, 345.3], [-6.9, 346.6]], "layer": 5.05, "evidence": "NJ 2020 ortho"},
   {"name": "st stair head", "kind": "concrete", "ring": [[-5.25, 340.67], [-3.33, 339.84], [-2.31, 341.69], [-4.6, 342.68]], "field": "stair head", "layer": 5.3, "evidence": "3DEP 2017 LiDAR"},
   {"name": "st basement floor", "kind": "concrete", "ring": [[-7.96, 334.43], [-6.21, 333.68], [-5.85, 334.5], [-7.6, 335.26]], "field": "basement", "layer": 5.3, "evidence": "3DEP 2017 LiDAR (136.85 m)"},
-  {"name": "st basement stair opening", "kind": "concrete", "ring": [[-7.6, 335.26], [-5.85, 334.5], [-3.47, 340.01], [-5.21, 340.76]], "opening": true, "layer": 9, "evidence": "3DEP 2017 LiDAR"},
+  {"name": "st basement stair opening", "kind": "concrete", "ring": [[-7.6, 335.26], [-5.85, 334.5], [-3.49, 339.96], [-5.23, 340.71]], "opening": true, "layer": 9, "evidence": "3DEP 2017 LiDAR"},
   {"name": "st ramp kerb west opening", "kind": "concrete", "ring": [[-10.03, 335.0], [-9.94, 334.96], [-6.56, 342.76], [-5.77, 345.14], [-5.86, 345.18], [-6.65, 342.8]], "opening": true, "layer": 9, "evidence": "3DEP 2017 LiDAR"},
-  {"name": "st stair side opening", "kind": "concrete", "ring": [[-8.02, 334.4], [-6.23, 333.63], [-6.19, 333.72], [-7.89, 334.46], [-5.17, 340.74], [-4.4, 343.3], [-4.52, 343.34], [-5.26, 340.78]], "opening": true, "layer": 9, "evidence": "3DEP 2017 LiDAR"},
+  {"name": "st stair side opening", "kind": "concrete", "ring": [[-8.02, 334.4], [-6.23, 333.63], [-6.19, 333.72], [-7.89, 334.46], [-5.17, 340.74], [-5.05, 340.74], [-4.3, 343.3], [-4.39, 343.33], [-5.14, 340.8], [-5.26, 340.78]], "opening": true, "layer": 9, "evidence": "3DEP 2017 LiDAR"},
   {
    "name": "st corner bed",
    "kind": "mulch",
@@ -534,7 +534,7 @@
  "buildings": [
   {"name": "st picnic tables", "style": "picnic_tables", "at": [[-51.05, 301.32, 140.5, -20], [-54.72, 298.88, 140.5, -28], [-56.51, 317.41, 140.51, -25]], "colour": "#a3262a", "legs": "#2a2b2c", "evidence": "photos of April 2023 and spring 2026 (red planks on black frames)", "unverified": "movable; their places within a metre, their frames by eye"},
   {"name": "st landing steps", "style": "court_steps", "line": [[-74.6, 294.4], [-74.6, 299.3]], "run": 0.36, "risers": 2, "rise": 0.12, "upper": "landing", "lower": "terrace", "colour": "#c9c5ba", "evidence": "3DEP 2017 LiDAR (140.79 to 140.5 m); photo September 2026 (two steps with pale lips)"},
-  {"name": "st basement stair", "style": "court_steps", "line": [[-4.92, 337.37], [-6.31, 337.97]], "run": 5.95, "risers": 19, "rise": 0.14, "upper": "stair head", "lower": "basement", "colour": "#c9c5ba", "evidence": "3DEP 2017 LiDAR", "unverified": "the number of the risers is read from the slope; the door at its foot stands in the wall of the wing"}
+  {"name": "st basement stair", "style": "court_steps", "line": [[-6.31, 337.97], [-4.92, 337.37]], "run": 5.95, "risers": 19, "rise": 0.14, "upper": "stair head", "lower": "basement", "colour": "#c9c5ba", "evidence": "3DEP 2017 LiDAR", "unverified": "the number of the risers is read from the slope; the door at its foot stands in the wall of the wing"}
  ],
  "points": [
   {
