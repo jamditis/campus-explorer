@@ -120,8 +120,8 @@ def strip(m):
 def sign(w, a, b):
     """The green board over a lane, curved out to the street, white letters on it."""
     n = b - a
-    line = [(a, 0.05), (a + n * 0.12, 0.3), (a + n * 0.25, 0.45), (b - n * 0.25, 0.45),
-            (b - n * 0.12, 0.3), (b, 0.05)]  # fmt: skip
+    line = [(a, 0.05), (a + n * 0.05, 0.3), (a + n * 0.12, 0.45), (b - n * 0.12, 0.45),
+            (b - n * 0.05, 0.3), (b, 0.05)]  # fmt: skip
     z0, z1 = 4.55, 5.75
     for (s, o), (t, q) in zip(line, line[1:], strict=False):
         face = [w.at(s, z0, o), w.at(t, z0, q), w.at(t, z1, q), w.at(s, z1, o)]

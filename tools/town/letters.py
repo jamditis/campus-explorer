@@ -2,11 +2,10 @@
 
 from functools import cache
 
+import boards
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from shapes import cdt
-
-past = []  # (text, east, north) of the words that `write` set beyond an end of their wall
 
 trades = []  # [east, north, word] of each shop on the map (the place's trades.json)
 drawn = {}  # {(east, north) of a board that nobody read: whether the map has its trade}
@@ -52,15 +51,23 @@ def cdt_all(shape):
     return [t for g in getattr(shape, "geoms", [shape]) for t in cdt(g)]
 
 
-def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, **font):
-    """`text` on a facade.Wall: its middle at s, its foot at z.
+def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, free=False, **font):
+    """`text` on a facade.Wall: its middle at s, its foot at z. `boards.fit` puts it right on the
+    board behind it when the town is built; not letters that stand `free` before a wall.
     `wide`: the letters' width beside their own. `font`: bold and face, as for `word`."""
     shape, long = word(text, height, **font)
-    half = long * wide / 2
-    if s - half < -0.05 or s + half > wall.len + 0.05:
-        past.append((text, *wall.at(s, z, out)[:2]))
+    m, mat, at = wall.m, wall.mats[mat], wall.at(s, z, out)
+    number, faces = {}, []
     for t in shape:
-        wall.m.poly([wall.at(s + x * wide, z + y, out) for x, y in t], wall.mats[mat])
+        faces.append([number.setdefault((x * wide, y), len(number)) for x, y in t])
+    part = m._part(mat, at[0], at[1])
+    a, (x0, x1), (y0, y1) = len(part[0]), *((min(v), max(v)) for v in zip(*number, strict=True))
+    along, off = (tuple(q - p for p, q in zip(at, e, strict=True))
+                  for e in (wall.at(s + 1, z, out), wall.at(s, z, out + 1)))  # fmt: skip
+    m.tris([wall.at(s + x, z + y, out) for x, y in number], faces, mat, [off] * len(number), at)
+    m.words.append(
+        boards.Word(text, part, a, len(part[0]), at, along, off, (x0, y0, x1, y1), height, free)
+    )
 
 
 def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
