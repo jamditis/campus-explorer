@@ -1,1 +1,1 @@
-{"name": "valleyroad", "title": "Valley Road", "mark": "VR", "origin": [0.0, 0.0], "square": 160, "box": [90, -75, 770, 1310], "about": "The houses on Valley Road east of the campus."}
+{"name": "valleyroad", "title": "Valley Road", "mark": "VR", "origin": [0.0, 0.0], "square": 160, "box": [90, -75, 770, 1310], "about": "The houses on Valley Road east of the campus.", "outlines": true}
