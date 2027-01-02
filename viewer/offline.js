@@ -53,6 +53,7 @@ export async function startOffline(app, params) {
   performance.setResourceTimingBufferSize?.(2000); // the default 250 entries run out before the first tiles are in
   const offReady = app.on('scene:ready', () => { offReady(); if (app.world.profile !== 'lite') register(); });
   const offComplete = app.on('scene:complete', () => { offComplete(); register(); });
+  const offTown = app.on('town:complete', () => { offTown(); register(); }); // a visit that begins in the town: the campus comes only with the way back
   let registered = false;
   function register() {
     if (registered) return;

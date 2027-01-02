@@ -2,6 +2,10 @@
 
 How the files of the viewer and of the two places come to a device, what the page does when one does not come, and what it keeps. It describes the viewer as it is now. `docs/STATE-MACHINES.md` has the flows that were written down before this file: "Startup", "Downloads and retries", "Offline cache" and "Bloomfield". Each section here adds to the one that it names.
 
+## When the offline store begins
+
+Adds to "Offline cache" in `docs/STATE-MACHINES.md`. On a phone the worker is registered when the campus is complete (`scene:complete`), or when all squares of Bloomfield are in (`town:complete`), whichever comes first. A visit that begins in Bloomfield has no complete campus before the way back.
+
 ## A square of Bloomfield that is out
 
 Adds to "Bloomfield" in `docs/STATE-MACHINES.md`.
