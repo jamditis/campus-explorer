@@ -40,6 +40,7 @@
     {"osm": "way/1288467576", "name": "Social/Behavioral Sciences Division", "x": 217.2, "z": 7313.9, "out": [0.11, 0.994], "source": "the door as our model draws it, placed by eye from a picture of redhawk.world, January 2, 2027; UNVERIFIED, about 1 m"},
     {"osm": "way/1288159040", "name": "St. John's Lutheran Church", "x": 177.0, "z": 7208.3, "out": [-0.995, -0.095], "source": "the door as our model draws it, placed by eye from a picture of redhawk.world, January 2, 2027; UNVERIFIED, about 1 m"},
     {"osm": "way/786595801", "name": "Talbott Hall", "x": 131.4, "z": 7218.7, "out": [-0.999, 0.033], "source": "the door as our model draws it, placed by eye from a picture of redhawk.world, January 2, 2027; UNVERIFIED, about 1 m"},
+    {"osm": "way/1238387564", "name": "Union Baptist Church", "x": -73.2, "z": 7572.5, "out": [0.417, 0.909], "source": "the door as our model draws it, placed by eye from a picture of redhawk.world, January 2, 2027; UNVERIFIED, about 1 m"},
     {"osm": "way/786595797", "name": "Voorhees Hall", "x": 84.5, "z": 7275.7, "out": [-0.903, 0.43], "source": "the door as our model draws it, placed by eye from a picture of redhawk.world, January 2, 2027; UNVERIFIED, about 1 m"},
     {"osm": "way/1288160285", "name": "Westminster Arts Center", "x": 106.4, "z": 7327.8, "out": [-0.977, 0.213], "source": "the model's own door panel (the town's tiles); that it is the building's front door is UNVERIFIED"}
   ]
