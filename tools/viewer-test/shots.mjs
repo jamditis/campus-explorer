@@ -13,7 +13,7 @@ import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { LOST, ROOT, again, checkChrome, drawsOn, renderNode, serve, shot } from './lib.mjs';
-import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, STALLED, TURN, hold, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
+import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, STALLED, TIMED_BESIDE, TURN, hold, load, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -143,12 +143,12 @@ function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recur
 let giveBack = null, since = 0; // the slot, and when this turn in it began (slot.mjs TURN)
 /** Pictures take one of the machine's slots. A run with a frame time has the machine alone, and starts once nothing else there waits for a processor. */
 async function browserSlot(alone = timing) {
-  const slots = gpu ? SLOTS : SOFT_SLOTS, what = alone ? 'the machine alone, to measure frame times' : `one of ${slots} browser slots`;
+  const slots = gpu ? SLOTS : SOFT_SLOTS, what = alone ? TIMED_BESIDE ? 'its start, beside the other runs' : 'the machine alone, to measure frame times' : `one of ${slots} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
   clearTimeout(hardStop); if (since) budget -= Date.now() - started; giveBack = await takeSlot({ alone, slots, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
   const used = mayStart(); if (used) await killAll(`no browser starts here now: ${used}`, BUSY); // somebody works at this machine: what is finished stays, remote.sh takes the rest elsewhere
-  if (!alone || !(pressure() > QUIET)) return;
+  if (!alone || TIMED_BESIDE || !(pressure() > QUIET)) return; // beside others the load stands with each number
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
   while (pressure() > QUIET) await new Promise(r => setTimeout(r, 2000)); // the kernel makes the number new every 2 s
@@ -390,7 +390,7 @@ try {
         // a pose stopped after its timing and before its picture is timed again on --resume: keep the newer result
         const i = times.findIndex(t => t.pose === msg.frametime.pose && t.build === msg.frametime.build);
         if (i >= 0) times.splice(i, 1);
-        times.push(msg.frametime); writeFrametimes();
+        times.push(TIMED_BESIDE ? { ...msg.frametime, load: load() } : msg.frametime); writeFrametimes();
         if (timed(msg.frametime.pose)) { saveProgress(); turnOver(); } // a pose timed in every build is a piece too: all of them are timed before the first picture
       }
       if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); turnOver(); }
