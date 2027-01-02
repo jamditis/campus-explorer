@@ -23,6 +23,12 @@ test('the cover waits for one last pass, and the next cover for its own', async 
   app.covered = false; assert.equal(asked[0].wanted(), false, 'a pass ends when the view shows');
 });
 
+test('a last pass that nobody waited for does not count for the next cover', async () => {
+  const { app, asked, emit, drawn } = rig();
+  drawn(); await turn(); app.covered = false; asked[0].done(); await turn(); emit('frame'); app.covered = true;
+  assert.equal(drawn(), false); await turn(); assert.equal(asked.length, 2);
+});
+
 test('two things of one program, layout and blend are one kind', () => {
   const attr = (n, T) => ({ itemSize: n, normalized: false, array: new T(n) }), mesh = (o = {}) => ({ type: 'Mesh', geometry: { attributes: { position: attr(3, Float32Array) }, index: null, ...o } }), m = { side: 0, blending: 1 };
   assert.equal(kindOf(mesh(), m, 7), kindOf(mesh(), { ...m }, 7));

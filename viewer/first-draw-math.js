@@ -17,7 +17,7 @@ export function drawUnderCover(app, draw) {
   const ahead = () => line = line.then(() => draw(() => app.covered));
   app.on('progress', p => { if (p.tiles !== tiles) { tiles = p.tiles; fresh = true; } });
   app.on('level', () => { fresh = true; });
-  app.on('frame', () => { if (!app.covered || !fresh || busy || app.away) return; fresh = false; busy = true; ahead().then(() => { busy = false; }); });
+  app.on('frame', () => { if (!app.covered) last = null; if (!app.covered || !fresh || busy || app.away) return; fresh = false; busy = true; ahead().then(() => { busy = false; }); });
   return function drawn() {
     if (!last) { const own = last = { done: false }; ahead().then(() => { own.done = true; }); }
     if (!last.done) return false;
