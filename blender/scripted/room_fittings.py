@@ -4,7 +4,9 @@ vents, sprinklers, loudspeakers and smoke detectors, a light switch and a wall s
 `rounded.py`.
 
 The sizes are those that are common in the United States: a module of 2 feet, a tee with a face of
-15/16 inch, a wall plate of 2.75 by 4.5 inches. Pure, tested."""
+15/16 inch, a wall plate of 2.75 by 4.5 inches. `tiles` is a floor. Pure, tested."""
+
+import math
 
 import rounded
 
@@ -238,4 +240,40 @@ def socket(f, e):
     return out
 
 
-KINDS = {"ceiling": ceiling, "switch": switch, "socket": socket}
+TILE, JOINT = (0.45, 0.3), 0.004  # a dark floor tile, after the photograph of the way in
+
+
+def tiles(f, e):
+    """A floor of dark tiles in straight rows over the plan's rectangle `ring`, or `width` by
+    `depth` round `at`: `tile` is a tile's length along the ring's first side and its width,
+    `colour` and `joint` are their colours. Only the faces that look up: the floor is a centimetre
+    thick, as a `rug` is."""
+    w, deep = e.get("width", 1.8) / 2, e.get("depth", 1.8) / 2
+    ring = e.get("ring") or f.box(-w, w, -deep, deep, 0.0, 0.01, "", "", "")[3]
+    (ax, ay), (bx, by), (cx, cy) = (p[:2] for p in ring[:3])
+    size = math.dist(ring[0], ring[1]), math.dist(ring[1], ring[2])
+    ux, uy, vx, vy = bx - ax, by - ay, cx - bx, cy - by
+    z = f.z + 0.01
+
+    def flat(s0, s1, d0, d1, top, part, colour):
+        """A flat part between shares of the two sides."""
+        own = [
+            (ax + s * ux + d * vx, ay + s * uy + d * vy)
+            for s, d in ((s0, d0), (s1, d0), (s1, d1), (s0, d1))
+        ]
+        up = [(x, y, top) for x, y in own]
+        order = (0, 1, 2, 3) if ux * vy - uy * vx > 0 else (3, 2, 1, 0)
+        return (part, "paint", colour, own, f.z, top, (up, [], [order]))
+
+    out = [flat(0, 1, 0, 1, z, "floor_tiles", e.get("colour", "#3f3d3a"))]
+    joint = ("floor_joints", e.get("joint", "#8d8a84"))
+    for axis, (long, step) in enumerate(zip(size, e.get("tile", TILE), strict=True)):
+        half = JOINT / 2 / long
+        for i in range(1, math.ceil(long / step - 1e-6)):
+            s = i * step / long
+            ends = (s - half, s + half, 0, 1) if axis == 0 else (0, 1, s - half, s + half)
+            out.append(flat(*ends, z + 0.002, *joint))
+    return out
+
+
+KINDS = {"ceiling": ceiling, "switch": switch, "socket": socket, "tiles": tiles}

@@ -2,6 +2,7 @@
 import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, RUBBLE, flagstonePixels, herringbonePixels, octagonPixels, paverPixels } from './pavers-math.js';
 import { RIB, ribPixels } from './ribs-math.js';
 import { SHINGLE, SIDING, shinglePixels, sidingPixels } from './cladding-math.js';
+import { TERRAZZO, terrazzoPixels } from './terrazzo-math.js';
 import { TILE, tileNormals, tilePixels } from './roof-math.js';
 import { reliefPixels } from './relief-math.js';
 import { wavePicture } from './water-math.js';
@@ -24,6 +25,7 @@ export const PICTURES = {
   flagstone: inRelief(FLAG, flagstonePixels), // named so too: the amphitheatre's stage
   rubble: inRelief(RUBBLE, flagstonePixels), // rough stone walls of the towns
   octagon: inRelief(OCTAGON, octagonPixels), // and so: the court before the Student Center
+  terrazzo: inRelief(TERRAZZO, terrazzoPixels), // the polished floors of the college; it asks for no relief
   ribbed: inRelief(RIB, ribPixels), // Student Center precast ribs
   siding: inRelief(SIDING, sidingPixels), // the wooden houses of the towns, and their roofs
   shingle: inRelief(SHINGLE, shinglePixels),
