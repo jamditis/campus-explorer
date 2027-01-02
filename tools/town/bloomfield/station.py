@@ -638,7 +638,8 @@ def shelter(f):
     for i in range(800):  # creeper on the north gable, leaf by leaf, densest at its foot
         a, t = (i * 0.6180339) % 1, ((i * 0.7548777) % 1) ** 1.5
         top = 2.4 + 2.6 * math.sin(math.pi * a) + 0.7 * math.sin(a * 23)
-        s, z, r, turn = 0.15 + a * (w.len - 0.3), foot + 0.3 + top * t, 0.12 + 0.07 * (i % 3), i * 1.3
+        s, z = 0.15 + a * (w.len - 0.3), foot + 0.3 + top * t
+        r, turn = 0.12 + 0.07 * (i % 3), i * 1.3
         f.m.poly([w.at(s + r * math.cos(turn + j * math.pi / 2),
                        z + r * math.sin(turn + j * math.pi / 2),
                        0.03 + 0.05 * (i * 3 % 5) / 5 + 0.03 * (j % 2)) for j in range(4)],

@@ -14,7 +14,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `plan.json` | Written by `plan.py` from the evidence |
 | `grades.json` | Written by `grades.py` from the scan (optional): the levels of the streets, every four metres at five places across |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional). A body of it that a module of `hand/` covers stays out |
-| `gaps.json` | `known`: the gaps that `gaps.py` finds and nobody has closed yet, `[x, y, lowest, highest]`; take a row out when it is closed |
+| `gaps.json` | `known`: the gaps that `gaps.py` finds and `shut.py` does not close, `[x, y, lowest, highest]`; take a row out when it is closed |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
 | `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
 | `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
@@ -68,6 +68,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `gaps.py` | Looks from the walk down to the foot of each building, terrace and bridge: a recess without a floor, a step without a face, two sides of a base that do not meet. The build ends with an error at one that the place's `gaps.json` does not list |
+| `shut.py` | Closes what `gaps.py` finds before the squares are written: earth, as high as the ground, under a recess or beside a base that is smaller than its cut; a strip of the same wall between two walls that do not meet. A real floor, ledge or door belongs in the module of its building |
 | `hanging.py` | Looks level from both sides of the railway, each metre along both tracks, in under the bed: a wall must close the bank wherever no street or walk runs below. The build ends with an error at a track that hangs free |
 | `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
 | `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |

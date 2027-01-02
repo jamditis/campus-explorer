@@ -89,6 +89,7 @@ def window(w, s, z, out=0.0, wide=WIDE, high=HIGH, depth=0.1, stone=True):
                        (s0, s1, z1 - 0.08, z1), (s0, s1, z + high / 2 - 0.04, z + high / 2 + 0.04),
                        (s - 0.02, s + 0.02, z, z1)):  # fmt: skip
         w.flat(a, b, c, d, "sash", o)
+    put("trim", at(s0, z, out), at(s1, z, out), at(s1, z, out - depth), at(s0, z, out - depth))
     if stone:
         w.slab(s0 - 0.05, s1 + 0.05, z - 0.13, z, out + 0.05, "trim")
 
