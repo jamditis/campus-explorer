@@ -46,19 +46,23 @@ export function createSoundWalk(app, bus) {
   });
 
   // ---- Screech's try at a hawk's call: once for a jump, in third person, never over the last one ----
-  let calling = false;
+  let now = null; // the call that is asked for or that plays, with `stop`
   const call = () => bus.clip('screech'), ready = () => { if (app.walker === 'screech' && app.state.mode === 'walk' && app.state.view === 'third') call().catch(e => console.warn('sound:', e)); };
   app.on('walker', ready); app.on('mode', ready); ready();
-  app.on('jump', () => {
-    if (!bus.playing || calling || app.walker !== 'screech' || app.state.mode !== 'walk' || app.state.view !== 'third') return;
-    calling = true; const asked = performance.now();
+  // They float on a held breath, and the screech with it: it comes out with the air.
+  app.on('glide', ({ on }) => { if (on) now?.stop(); else screech(); });
+  app.on('jump', screech);
+  function screech() {
+    if (!bus.playing || now || app.walker !== 'screech' || app.state.mode !== 'walk' || app.state.view !== 'third') return;
+    const over = () => { if (now === me) now = null; }, me = now = { stop: over }, asked = performance.now();
     call().then(({ buf, takes }) => {
-      if (!bus.playing || performance.now() - asked > LATE_MS) { calling = false; return; } // they are down again
+      if (now !== me || !bus.playing || performance.now() - asked > LATE_MS) { over(); return; } // they hold their breath, or are down again
       const [start, seconds] = takes[Math.floor(Math.random() * takes.length)], src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf;
       g.gain.value = clipGain(fromAfar(LEVELS.screech, app.camera.position.distanceTo(app.player.avatar.position)));
-      src.connect(g).connect(bus.inside); src.start(0, start, seconds); src.onended = () => { calling = false; src.disconnect(); g.disconnect(); };
-    }).catch(e => { calling = false; console.warn('sound:', e); });
-  });
+      src.connect(g).connect(bus.inside); src.start(0, start, seconds); src.onended = () => { over(); src.disconnect(); g.disconnect(); };
+      me.stop = () => { over(); g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); src.stop(ctx.currentTime + 0.15); };
+    }).catch(e => { over(); console.warn('sound:', e); });
+  }
 
   return { room, get last() { return last; } };
 }
