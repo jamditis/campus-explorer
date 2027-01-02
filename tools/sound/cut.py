@@ -2,10 +2,11 @@
 
     python tools/sound/cut.py --src DIR [--only NAME ...]
 
-`DIR` keeps the downloaded recordings and stays outside the repository. Each entry of `BEDS` becomes
-a mono stretch of steady sound that `viewer/sound-bed.js` plays in passages, each entry of `CLIPS` a
-file with one or more takes and their places in `viewer/sound/clips.json`. The sources and their
-licences are in viewer/sound/CREDITS.md.
+`DIR` keeps the recordings and stays outside the repository: what has an address is downloaded to
+it, and the recording of the trains (`TRAINS`), which is not public, is put there by hand. Each
+entry of `BEDS` becomes a mono stretch of steady sound that `viewer/sound-bed.js` plays in passages,
+each entry of `CLIPS` a file with one or more takes and their places in `viewer/sound/clips.json`.
+The sources and their licences are in viewer/sound/CREDITS.md.
 Needs ffmpeg (libopus), numpy and scipy.
 """
 
@@ -34,9 +35,12 @@ SHELF = [1.0, -1.69065929318241, 0.73248077421585]  # of the loudness filter, at
 GAP = 0.15  # silence round each take of a clip: a codec's delay never cuts into one
 IA = "https://archive.org/download/"
 NPS = "https://www.nps.gov/nps-audiovideo/legacy/mp3/"
+TRAINS = "nj-transit.flac"  # no address: the owner's own recording of trains at stations
 HB = IA + "ecolore-hamont-bioacoustic-observation-{0}/hamont-bioacoustic-observation-{0}.flac"
 
-# name: (source, from second, length, (high-pass, low-pass) in Hz, kbit/s)
+# name: (source, from second, length, (high-pass, low-pass) in Hz, kbit/s), or for a sound that
+# swells and fades in its recording: (source, [(from second, length), ...], None, ...), the
+# stretches at one level, each faded into the next
 BEDS = {
     "birds": (IA + "aporee_72177_84281/081626OldTownRoadExt.mp3", 38.5, 62.0, (1800, 12000), 32),
     "insects": (IA + "aporee_33186_38154/16082202mp3.mp3", 434.0, 40.0, (2000, 9000), 32),
@@ -93,7 +97,9 @@ BEDS = {
         (90, 3000),
         24,
     ),
-    "train": (IA + "aporee_50783_57917/03Train3.mp3", 344.4, 5.6, (40, 1700), 24),
+    # the wheels of a train, and its locomotive
+    "train": (TRAINS, [(107.6, 4.8), (28.0, 3.5), (149.7, 2.8)], None, (70, 9000), 21),
+    "engine": (TRAINS, [(54.5, 4.1), (95.1, 2.6)], None, (45, 6000), 21),
     # soft rain on leaves, single drops under trees near the ear, a heavy shower, and rain on a
     # window as it is heard in a room
     "rain": (
@@ -184,7 +190,22 @@ CLIPS = {
         14,
         (0.15, 0.4),
     ),
-    "arrival": (IA + "aporee_50783_57917/03Train3.mp3", [(333.0, 25.0)], (60, None), None),
+    "trainbell": (TRAINS, [(146.38, 2 * 0.735)], (1700, 9000), 12),  # two strokes, see ROUND
+    # brakes that squeal, then two times the air that leaves them
+    "trainbrake": (
+        TRAINS,
+        [(153.2, 2.3), (160.25, 1.2), (161.45, 1.15)],
+        (200, None),
+        None,
+        (0.12, 0.6),
+    ),
+    "trainhorn": (
+        TRAINS,
+        [(102.48, 1.95), (194.38, 2.35), (225.62, 2.1)],
+        (250, 9000),
+        None,
+        (0.06, 0.3),
+    ),
     # near, at a middle distance, far off: weather-sound.js takes one by the distance of a strike
     "thunder": (
         IA + "aporee_28772_33142/MKEStorm201507180748.mp3",
@@ -254,12 +275,19 @@ CLIPS = {
 }
 
 
+# clips that go round without a seam: a whole number of strokes, faded into themselves, and a little
+# of the other end before and after, so that the delay of a codec does not open a gap
+ROUND = {"trainbell"}
+SEAM = 0.1  # seconds
+
 # name: takes that are made in code, not recorded
 MADE = {"screech": screech.takes}
 
 
 def fetch(url, folder):
-    """The recording's file in `folder`, downloaded once."""
+    """The recording's file in `folder`, downloaded once if it has an address."""
+    if "://" not in url:
+        return folder / url
     path = folder / url.rsplit("/", 1)[1]
     if not path.exists():
         request = urllib.request.Request(url, headers={"User-Agent": "reference-check/1.0"})
@@ -337,6 +365,35 @@ def master(x, target=LOUDNESS, loudest=False):
     return y * min(1, 10 ** (CEILING / 20) / np.abs(y).max())
 
 
+def even(x):
+    """`x` without its slow swells; what comes and goes in a second or two, as bogies do, stays."""
+    round_it = np.sqrt(np.maximum(0, uniform_filter1d(x**2, 5 * RATE // 2)) + 1e-12)
+    return x * np.median(round_it) / round_it
+
+
+def joined(path, stretches, cut, fade=0.5):
+    """Stretches of a recording one after the other, equally loud, each faded into the next."""
+    k, out = int(fade * RATE), None
+    for start, length in stretches:
+        x = even(band(read(path, start - 0.5, length + 1), *cut)[RATE // 2 :][: int(length * RATE)])
+        x *= 10 ** ((LOUDNESS - loudness(x)) / 20)
+        if out is not None:
+            t = np.linspace(0, np.pi / 2, k)
+            x[:k] = x[:k] * np.sin(t) + out[-k:] * np.cos(t)
+            x = np.concatenate([out[:-k], x])
+        out = x
+    return out
+
+
+def closed(x):
+    """`x`, longer by SEAM than a round, as a round with SEAM of its other end on each side."""
+    k = int(SEAM * RATE)
+    t = np.linspace(0, np.pi / 2, k)
+    body = x[:-k].copy()
+    body[:k] = body[:k] * np.sin(t) + x[-k:] * np.cos(t)
+    return np.concatenate([body[-k:], body, body[:k]])
+
+
 def edges(x, fade_in=0.03, fade_out=0.03):
     """`x` faded in and out over so many seconds."""
     x = x.copy()
@@ -403,14 +460,27 @@ def main():
     wanted = args.only or [*BEDS, *CLIPS, *MADE]
     for name in (n for n in BEDS if n in wanted):
         url, start, length, cut, kbit = BEDS[name]
-        x = band(read(fetch(url, args.src), start - 0.5, length + 1), *cut)[RATE // 2 :]
-        write(name, master(x[: int(length * RATE)]), kbit)
+        path = fetch(url, args.src)
+        if isinstance(start, list):
+            x = joined(path, start, cut)
+        else:
+            x = band(read(path, start - 0.5, length + 1), *cut)[RATE // 2 :][: int(length * RATE)]
+        write(name, master(x), kbit)
     table = OUT / "clips.json"
     old = json.loads(table.read_text()) if table.exists() else {}
     clips = {name: takes for name, takes in old.items() if name in CLIPS or name in MADE}
     for name in (n for n in [*CLIPS, *MADE] if n in wanted):
         parts, at, clips[name] = [np.zeros(int(GAP * RATE))], GAP, []
         fades = CLIPS[name][4:] if name in CLIPS else ()
+        if name in ROUND:
+            url, takes, cut, floor = CLIPS[name]
+            for x in recorded(url, [(a, n + SEAM) for a, n in takes], cut, floor, args.src):
+                x = closed(master(even(x), CALL, loudest=True))
+                parts += [x, np.zeros(int(GAP * RATE))]
+                clips[name].append([round(at + SEAM, 3), round(len(x) / RATE - 2 * SEAM, 3)])
+                at += len(x) / RATE + GAP
+            write(name, np.concatenate(parts), 32)
+            continue
         for x in recorded(*CLIPS[name][:4], args.src) if name in CLIPS else MADE[name]():
             parts += [
                 edges(master(x, CALL, loudest=True), *(fades[0] if fades else ())),

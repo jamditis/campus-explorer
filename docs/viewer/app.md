@@ -13,7 +13,7 @@ app = {
   world,             // see viewer/world.js
   input,             // see viewer/input.js
   player,            // see viewer/player.js. player.guide = { x, z, look } makes walk mode glide to (x, z) (follow me)
-  walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee', 'screech'), kept on the device; wear(): bring it in. Event `walker`
+  walker, wear(id),  // the character of third person ('hawk', 'hawkette', 'screech'), kept on the device; wear(): bring it in. Event `walker`
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another

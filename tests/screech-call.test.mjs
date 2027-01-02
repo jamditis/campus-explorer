@@ -1,4 +1,4 @@
-// Screech's call (viewer/sound-walk.js): once for a jump, only as him in third person, only with the sound on, and never over the last one.
+// Screech's call (viewer/sound-walk.js): once for a jump, only as Screech in third person, only with the sound on, and never over the last one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSoundWalk } from '../viewer/sound-walk.js';

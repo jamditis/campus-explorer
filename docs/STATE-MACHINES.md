@@ -38,7 +38,7 @@ stateDiagram-v2
 
 - **State:** `app.walker` (the chosen id, in `localStorage` as `campus-walker`), `body` (null until the first file is in), `asked` (a token: only the newest choice comes in), and in each frame `pace`, `phase`, `air`, `landing`, `heading`, `still`.
 - **Events in:** `mode` with walk loads the chosen one; the Walk as buttons (shown in third person) call `app.wear(id)`; `player.place` calls `step` each frame in third person, and with `dt` 0 after a teleport, a change of view or `faceToward`, which sets the character down facing the way of the view.
-- **Screech** (`viewer/screech.js`) adds two moments, both over the standing pose: `stop` (1.15 s, when he slows below 1.2 m/s within 0.8 s after more than 4 m/s) and `fidget` (3.4 s, 15 to 20 s after he came to rest, by one timer that each frame of movement clears). Going or leaving the ground ends either; `reset` (set down elsewhere, another character) ends both and the timer. With reduced motion neither starts; on a hidden page or in first person the timer starts anew. He rests only when moments, blink, mouth and eye have ended.
+- **Screech** (`viewer/screech.js`) adds two moments, both over the standing pose: `stop` (1.15 s, when they slow below 1.2 m/s within 0.8 s after more than 4 m/s) and `fidget` (3.4 s, 15 to 20 s after they came to rest, by one timer that each frame of movement clears). Going or leaving the ground ends either; `reset` (set down elsewhere, another character) ends both and the timer. With reduced motion neither starts; on a hidden page or in first person the timer starts anew. They rest only when moments, blink, mouth and eye have ended.
 - **A file that fails** leaves the one that is there (or nobody) and is asked for again with the next walk or choice.
 
 ```mermaid
@@ -649,6 +649,8 @@ stateDiagram-v2
   suspended --> off: speaker button off
   starting --> off: speaker button off
 ```
+
+**A train's sound** (`trains` in `viewer/sound-life.js`, `trainPhase` in `viewer/sound-math.js`): each train within 900 m is in one phase, worked out four times a second from `app.trains.now`: `runs`, `comes` (under 200 m before its next stop), `slows` (180 m), `brakes` (12 m), `stands`. A change of phase plays one sound: `comes` the horn of a train that `blows`, `brakes` the squeal, `stands` and the way out of it the air. The bell goes on through `slows` and `brakes`. A train seen for the first time plays none for the phase it is in, and a recording that arrives when its phase is over is not played.
 
 The AudioContext is created only inside a user gesture (`start`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page. The same gestures resume a context the browser interrupted. Off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
 
