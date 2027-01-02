@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import worker from '../tools/edge/worker.js';
@@ -43,7 +43,14 @@ test('a release keeps the files of the pages that are open, and has its own ther
   assert.deepEqual(release({ 'index.html': '3', 'tex/b': 'b' }), ['./index.html=2 ./tex/a=a ./tex/b=b', './index.html=3 ./tex/a=a ./tex/b=b']);
   for (let i = 4; i <= 10; i++) release({ 'index.html': String(i) });
   assert.equal(release({ 'index.html': '11' }).at(-1), './index.html=11 ./tex/a=a ./tex/b=b');
-  assert.equal(release({ 'index.html': '12' }).at(-1), './index.html=12 ./tex/b=b'); // ten releases after the one that dropped it
+  const later = hours => { for (const d of readdirSync(join(dir, '.past'))) { const t = Date.now() / 1000 - hours * 3600; utimesSync(join(dir, '.past', d), t, t); } };
+  assert.equal(release({ 'index.html': '12' }).at(-1), './index.html=12 ./tex/a=a ./tex/b=b', 'more than ten releases in a day: a page that is open keeps its files');
+  later(25); release({ 'index.html': '13' });
+  assert.equal(release({ 'index.html': '14' }).at(-1), './index.html=14', 'older than a day and more than ten releases ago');
+  release({ 'index.html': '15', 'tex/c': 'c' }); release({ 'index.html': '16' }); later(25);
+  for (let i = 17; i <= 24; i++) release({ 'index.html': String(i) });
+  assert.equal(release({ 'index.html': '25' }).at(-1), './index.html=25 ./tex/c=c', 'older than a day, but of the last ten releases');
+  assert.equal(release({ 'index.html': '26' }).at(-1), './index.html=26');
 });
 
 test('the old address forwards to the same path, query and place in the map', () => {
