@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
 import { createPlants } from '../viewer/plants.js';
-import { PLANT_BANDS, PLANT_SEEN } from '../viewer/plant-math.js';
+import { PLANT_BANDS, PLANT_SEEN, thinPlants } from '../viewer/plant-math.js';
 
 const everywhere = { intersectsSphere: () => true };
 /** A kind of plant 1 m high and wide, 60 cards of a triangle and more, one plant at each x. */
@@ -42,7 +42,7 @@ test('plants out of the picture are left out, and still throw their shadow: the 
 });
 
 test('nothing goes to the GPU while the same plants draw', () => {
-  const o = plant(xs), sent = [], plants = createPlants(THREE, fn => fn(), (a, n) => sent.push([a, n])), left = { intersectsSphere: s => s.center.x - s.radius < 80 };
+  const o = plant(xs), sent = [], plants = createPlants(THREE, fn => fn(), undefined, (a, n) => sent.push([a, n])), left = { intersectsSphere: s => s.center.x - s.radius < 80 };
   plants.add([o]); plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(sent.map(([, n]) => n), [1, 2, 1]); sent.length = 0;
   plants.update(new THREE.Vector3(1, 0, 0), everywhere); assert.equal(sent.length, 0);
   plants.update(new THREE.Vector3(), left); assert.deepEqual(sent.map(([, n]) => n), [1], 'one version changed'); assert.deepEqual(drawn(o), [1, 1, 0]);
@@ -52,8 +52,17 @@ test('until the lighter versions are made every plant in view draws whole', () =
   const o = plant(xs), work = [], plants = createPlants(THREE, fn => work.push(fn));
   plants.add([o]); plants.update(new THREE.Vector3(), everywhere);
   assert.deepEqual(drawn(o), [4]);
-  work.forEach(fn => fn()); plants.update(new THREE.Vector3(), everywhere);
+  for (const fn of work) fn(); plants.update(new THREE.Vector3(), everywhere);
   assert.deepEqual(drawn(o), [1, 2, 1]);
+});
+
+test('the lighter versions are asked for once for each shape, and a dropped tile takes none', () => {
+  const o = plant(xs), asked = [], plants = createPlants(THREE, fn => fn(), (shapes, done) => asked.push({ shapes, done })); plants.add([o]);
+  assert.equal(asked.length, 1); const { position, index } = asked[0].shapes[0]; assert.equal(position.length, 540); assert.equal(index.length, 180); assert.notEqual(index, o.geometry.index.array, 'a copy: the worker gets only these');
+  plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(drawn(o), [4]);
+  asked[0].done(thinPlants(asked[0].shapes)); plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(drawn(o), [1, 2, 1]);
+  const same = new THREE.InstancedMesh(o.geometry, o.material, 1); new THREE.Group().add(same); plants.add([same]); assert.equal(asked.length, 1, 'kept on the shape'); assert.equal(same.parent.children.length, 3);
+  const gone = plant([1]); plants.add([gone]); plants.remove(x => x === gone); asked[1].done(thinPlants(asked[1].shapes)); assert.equal(gone.parent.children.length, 1);
 });
 
 test('a dropped tile is forgotten', () => {

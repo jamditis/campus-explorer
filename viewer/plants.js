@@ -1,16 +1,20 @@
 // Bed plants by distance (trees.js calls this for the instanced meshes that LOW_PLANT names): each update writes the
 // plants in view to their whole meshes (near) or to one of two lighter versions of them (viewer/plant-math.js), which
-// are made once per mesh in idle time. The opening view has thousands of plants in it, each of 100 to 360 triangles.
+// are made once per mesh, in a worker (aside.js). The opening view has thousands of plants in it, each of 100 to 360 triangles.
 // Their shadows come from meshes of their own (`cast`), which hold the plants in the box of the shadow map.
-import { PLANT_BANDS, PLANT_KEEP, plantBand, thinPlant } from './plant-math.js';
+import { PLANT_BANDS, PLANT_KEEP, plantBand, thinPlants } from './plant-math.js';
 
-/** The lighter version of a plant's geometry with one piece in `keep`, kept on the geometry. */
-function lighter(THREE, geo, keep) {
+/** A plant's points as the GPU sees them, quantized ones too, and its triangles: what thinPlant needs. */
+function shapeOf(geo) {
+  const p = geo.attributes.position, position = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { position[i * 3] = p.getX(i); position[i * 3 + 1] = p.getY(i); position[i * 3 + 2] = p.getZ(i); }
+  return { position, index: geo.index?.array.slice() ?? Uint32Array.from({ length: p.count }, (_, i) => i) };
+}
+/** The lighter version of a plant's geometry with one piece in `keep`, from what thinPlant made of it; kept on the geometry. */
+function lighter(THREE, geo, keep, thin) {
   const made = geo.userData.lighter ??= {};
   if (made[keep]) return made[keep];
-  const p = geo.attributes.position, position = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) position.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3); // as the GPU sees them: quantized ones too
-  const thin = thinPlant(position, geo.index?.array ?? Uint32Array.from({ length: p.count }, (_, i) => i), keep), out = new THREE.BufferGeometry();
+  const out = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(geo.attributes)) {
     if (a.isInstancedBufferAttribute) continue;
     const array = name === 'position' ? thin.position : new Float32Array(thin.vertices.length * a.itemSize);
@@ -22,8 +26,8 @@ function lighter(THREE, geo, keep) {
   return made[keep] = out;
 }
 
-/** @param THREE three.js, @param later runs a piece of work in idle time, @param send (attribute, n) sends the first `n` places of an instanced attribute to the GPU */
-export function createPlants(THREE, later = fn => fn(), send = a => { a.needsUpdate = true; }) {
+/** @param THREE three.js, @param later runs a piece of work in idle time, @param thin (shapes, done) hands the lighter versions of some shapes to `done`, [one for each of PLANT_KEEP] for each shape, @param send (attribute, n) sends the first `n` places of an instanced attribute to the GPU */
+export function createPlants(THREE, later = fn => fn(), thin = (shapes, done) => done(thinPlants(shapes)), send = a => { a.needsUpdate = true; }) {
   let groups = [], bands = PLANT_BANDS.medium;
   const lists = g => g.light ? [g.list, ...g.light] : [g.list], eye = new THREE.Vector3();
 
@@ -38,7 +42,11 @@ export function createPlants(THREE, later = fn => fn(), send = a => { a.needsUpd
     g.ball.setFromPoints(g.at.map(p => p.center)); g.ball.radius += Math.max(...g.at.map(p => p.radius));
     for (const o of list) { o.userData.treeLod = true; o.frustumCulled = o.castShadow = false; } // out of look.js's size culling: the picks are here
     groups.push(g);
-    later(() => { if (groups.includes(g)) g.light = PLANT_KEEP.map((keep, b) => list.map(o => twin(o, lighter(THREE, o.geometry, keep), b))); });
+    const here = fn => later(() => { if (groups.includes(g)) fn(); });
+    here(() => {
+      const light = made => { g.light = PLANT_KEEP.map((keep, b) => list.map((o, i) => twin(o, lighter(THREE, o.geometry, keep, made?.[i][b]), b))); };
+      if (list.every(o => PLANT_KEEP.every(k => o.geometry.userData.lighter?.[k]))) light(); else thin(list.map(o => shapeOf(o.geometry)), made => here(() => light(made)));
+    });
   }
   function twin(o, geo, b) {
     const t = new THREE.InstancedMesh(geo, o.material, o.instanceMatrix.count);

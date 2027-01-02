@@ -13,6 +13,7 @@ import { rowTrees } from './trees-math.js';
 import { treeChart } from './tree-chart-math.js';
 import { roomLightsOf } from './window-math.js';
 import { shopLamps } from './shine-math.js';
+import { thinPlants } from './plant-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
 const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
@@ -50,6 +51,8 @@ export const JOBS = {
   bodies: ({ meshes }) => meshes.map(({ at, index }) => bodies(worldOf(at), index)),
   /** The normals of round shrubs. */
   round: ({ bodies: list }) => list.map(([xyz, normals]) => roundNormals(worldOf(xyz), worldOf(normals))),
+  /** The lighter versions of bed plants: plant-math.js. */
+  plants: ({ shapes }) => thinPlants(shapes),
   /** The trees of a list: trees-math.js. */
   trees: ({ list }) => rowTrees(list),
   /** Where trees stand, for the ground under them: tree-chart-math.js. */

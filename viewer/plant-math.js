@@ -91,3 +91,5 @@ export function thinPlant(position, index, keep) {
     position: Float32Array.from(vertices.flatMap(v => at[v])),
   };
 }
+/** Every lighter version of each of some shapes { position, index }. */
+export const thinPlants = shapes => shapes.map(({ position, index }) => PLANT_KEEP.map(keep => thinPlant(position, index, keep)));

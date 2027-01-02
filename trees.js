@@ -82,13 +82,13 @@ export function createTrees(app, onChange = () => {}) {
   const standing = () => guest ?? list; let came = 0;
   let order = [], stale = true, sorted = null; // the trees as their cards lie, front to back; something in the cards is new (another tree, place, picture or colour); where the eye was when they were laid so
   let quality = 'medium', lite = false;
-  // the lighter versions of the bed plants are made in idle time, at least one a call: a busy page gives idle callbacks no time left once their timeout passes
-  const jobs = [], idle = fn => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(() => fn(null), 16));
-  const plants = createPlants(THREE, fn => { if (jobs.push(fn) === 1) idle(pump); }, (a, n) => upload(app.renderer, [a], n));
+  // what is left to the page of the lighter bed plants (a worker makes their shapes) comes in idle time, at least one a call: a busy page gives idle callbacks no time left once their timeout passes
+  let thins = 0; const jobs = [], idle = fn => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(() => fn(null), 16));
+  const plants = createPlants(THREE, fn => { if (jobs.push(fn) === 1) idle(pump); }, (shapes, done) => { thins++; aside('plants', { shapes }).then(done, e => console.warn('plants:', e)).then(() => { if (!--thins && !jobs.length) idle(pump); }); }, (a, n) => upload(app.renderer, [a], n));
   function pump(deadline) {
     const t0 = performance.now();
-    do { jobs[0](); jobs.shift(); } while (jobs.length && (deadline ? deadline.timeRemaining() > 2 : performance.now() - t0 < 8));
-    if (jobs.length) idle(pump); else { update(true); onChange(true); }
+    while (jobs.length) { jobs[0](); jobs.shift(); if (!(deadline ? deadline.timeRemaining() > 2 : performance.now() - t0 < 8)) break; }
+    if (jobs.length) idle(pump); else if (!thins) { update(true); onChange(true); } // once for all that came together
   }
   let bare = 0, picked = 0, cold = false; // the share of the leaves that the snow has taken, and at the last pick; it is or will be white
   const im4 = new THREE.Matrix4(), cq = new THREE.Quaternion(), cs = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
