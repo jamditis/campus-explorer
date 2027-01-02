@@ -30,7 +30,7 @@ export const subjects = places => (places ?? []).filter(p => ['building', 'landm
 
 /**
  * Camera moves round a place, each a part of a circle whose radius and height change: `orbit` round it, `rise` up and away from it until its
- * neighbours are in the picture, `dive` down to it from high up, `plan` from straight above, turning. They stay on the side of the sun: south to
+ * neighbours are in the picture, `dive` down to it from high up. They stay on the side of the sun: south to
  * west of it, in the morning south to east. Radius and height grow with the place.
  */
 const MOVES = {
