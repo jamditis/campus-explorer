@@ -16,6 +16,8 @@ app = {
   walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee', 'screech'), kept on the device; wear(): bring it in. Event `walker`
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
+  landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
+                     //   place to stand, or null, stands(x, y, z), here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   state,             // { mode: 'orbit'|'fly'|'walk', view: 'first'|'third', ready, complete }

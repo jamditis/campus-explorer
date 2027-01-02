@@ -4,9 +4,10 @@
 
 ```js
 world.tiles                      // [{ file, center: [x, z] | null, bytes, state, root }]
-world.raycast(origin, dir, far, { builtOnly, bigOnly })  // -> { point, normal, distance, object } | null. World space. Solid meshes only.
+world.raycast(origin, dir, far, { builtOnly, bigOnly, glass })  // -> { point, normal, distance, object } | null. World space. Solid meshes only.
                                  //    builtOnly: use only BVHs that already exist (never stalls a frame, may miss)
                                  //    bigOnly: wide surfaces only (ground, paving, roofs)
+                                 //    glass: a pane stops the ray too
 world.groundAt(x, z, fromY, opts) // -> y | null. The walkable ground: the first surface at or below fromY (default: above everything)
                                  //    a person can stand on (viewer/ground-math.js: normal y at least 0.45, not a tree's bark or branches).
                                  //    Every ground-height lookup goes through it; the walker's collision (player.js) uses raycast. A read for a walker starts CLIMB (1.5 m) over its feet,
@@ -43,7 +44,7 @@ world.near                       // { ring, cap, held, waiting, cut }, or null w
                                  //    the tiles in memory hold (bytes), the files asked for and not in, and those within the ring that find no place under the cap (viewer/near-math.js)
 ```
 
-Leaf cards and instanced meshes (trees, lamps) are not solid. Rays and picks pass through glass. For the walker, glass is a wall, inside a building with rooms too: its entrance doors open (`doors.js`) and the doors inside stand open in the model. With no interior volumes (`?interiors=0`, a failed `rooms.json`, or before it arrives; read at each contact) all glass stays open. Instanced meshes, instanced window glazing among them, have no collision at all.
+Leaf cards and instanced meshes (trees, lamps) are not solid. Rays and picks pass through glass, except a ray with `glass`. For the walker, glass is a wall, inside a building with rooms too: its entrance doors open (`doors.js`) and the doors inside stand open in the model. With no interior volumes (`?interiors=0`, a failed `rooms.json`, or before it arrives; read at each contact) all glass stays open. Instanced meshes, instanced window glazing among them, have no collision at all.
 
 The solids are filed by ground cell of 32 m (`viewer/solids-math.js`), so a ray, a push of the walker's capsule or a check for unbuilt collision tests the boxes on its way and not all 8,000. A collision tree (BVH) is made of at most 3,000 triangles (`PART_TRIS`): a bigger mesh comes apart into compact parts the first time something needs its tree, a mesh of more than 60,000 triangles (`SPLIT_TRIS`) when it arrives, and each part has a tree of its own, so one is built only where someone is. A hit still names the mesh of the tile. Trees are built at three times: ahead of a walker, 3 ms in a frame, for what comes next within 60 m on the way (`buildAhead`; the sides count three times as far, what lies behind six times); in idle time, within 250 m of a view that has stood still for 400 ms (`warmIdle`); and when a ray or a push without `builtOnly` meets one that is not there yet. A flight builds none.
 
