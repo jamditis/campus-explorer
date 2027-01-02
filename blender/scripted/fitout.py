@@ -374,6 +374,14 @@ KINDS = {
     "fridge": office.fridge,
     "printer": office.printer,
     "laptop": office.laptop,
+    "office_desk": office.desk,
+    "office_chair": office.office_chair,
+    "partition": office.partition,
+    "keyboard": office.keyboard,
+    "mouse": office.mouse,
+    "paper": office.paper,
+    "mug": office.mug,
+    "lamp": office.lamp,
     "mic_table": mic_table,
     "radio_desk": radio_desk,
     "sofa": sofa,
@@ -416,11 +424,14 @@ def furnish(f):
     z = f.get("top", f["floor"])
     made = {}
     for entry in f["fitout"]:
-        for part, kind, colour, ring, z0, z1 in _boxes(entry, z):
+        for part, kind, colour, ring, z0, z1, *mesh in _boxes(entry, z):
             key = (part, kind, colour)
-            made.setdefault(key, []).append(([tuple(p) for p in ring], z0, z1))
+            boxes, shapes = made.setdefault(key, ([], {}))
+            if mesh:  # a round or leaning piece (rounded.py)
+                shapes[len(boxes)] = mesh[0]
+            boxes.append(([tuple(p) for p in ring], z0, z1))
     items = []
-    for (part, kind, colour), boxes in made.items():
+    for (part, kind, colour), (boxes, shapes) in made.items():
         name = f"SW_{f['name']}_{part}_UNVERIFIED"
         if any(i["name"] == name for i in items):
             name = f"SW_{f['name']}_{part}_{colour[1:]}_UNVERIFIED"
@@ -428,4 +439,6 @@ def furnish(f):
         items.append(
             dict(name=name, ring=ring, z0=z0, z1=z1, kind=kind, colour=colour, boxes=boxes)
         )
+        if shapes:
+            items[-1]["shapes"] = shapes
     return dict(f, items=[*f.get("items", []), *items])
