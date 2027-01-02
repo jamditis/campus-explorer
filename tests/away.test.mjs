@@ -11,7 +11,7 @@ function page() {
   const said = [], hud = { map: true, setMap(on) { this.map = on; } }, labels = { visible: true, setVisible(on) { this.visible = on; } }, none = () => {};
   globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
   const app = {
-    said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none }, doors: { add: none, forget: none },
+    said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], names: { places: ['campus'], rooms: [] }, land: 95, scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none }, doors: { add: none, forget: none },
     bounds: { min: V(), max: V(), clone: none, copy: none }, look: { visit: none, invalidateShadows: none, forget: none }, world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none },
     camera: { position: V(), lookAt: none }, player: { faceToward: none, refresh: none }, setMode: async () => {}, invalidate: none, emit: (name, x) => name === 'ground' && said.push(x.fresh),
   };
@@ -25,6 +25,13 @@ test('the map is of the place that is shown: a new one for the place, for each p
   await away.enter({ ...place, id: 'bloomfield', places: ['town'] }, [root()]); assert.ok(hud.map && labels.visible); assert.deepEqual(app.places, ['town']);
   away.add(root()); hud.setMap(false); labels.setVisible(false); away.leave(stop);
   assert.deepEqual(app.said, [true, false, true]); assert.deepEqual([hud.map, labels.visible], [false, false], 'off, as the visitor left them'); assert.deepEqual(app.places, ['campus']);
+});
+
+test('a place brings the height of its land and a ceiling over its whole width; campus names that come meanwhile stand after the way back', async () => {
+  const { app, away } = page(), bounds = { min: [0, 33, 0], max: [1280, 160, 1120] };
+  await away.enter({ ...place, bounds, land: 40, limit: { x0: 5 }, id: 'bloomfield', places: ['town'] }, [root()]); assert.deepEqual([app.land, app.limit], [40, { x0: 5, y1: 33 + 1.25 * 1280 }]);
+  assert.ok(app.limit.y1 > 33 + 1.05 * 1280, 'the top view fits under it'); app.names = { places: ['late'], rooms: ['room'] };
+  away.leave(stop); assert.deepEqual([app.land, app.limit, app.places, app.roomPlaces], [95, 1, ['late'], ['room']]);
 });
 
 test('squares wear one material where their own are equal; it goes with the last of them, and the pictures of the campus stay', async () => {
