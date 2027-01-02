@@ -43,8 +43,8 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   joined to three's chunks once by `look.js`), and each block is skipped while its uniform is 0. A weather changes uniform
   values, light strengths and colours, the direction of the one shadow-casting light, and whether its own meshes show. It
   must never change the set of lights, `castShadow`, `shadowMap.enabled`, a define or a cache key: each of those compiles
-  every material again while the visitor watches. Water and snow on the ground are the one exception: their programs are
-  built in the background at the first rain or snow (`docs/areas/drawing-speed.md`).
+  every material again while the visitor watches. The exceptions are water and snow on the ground, and the lamps with the
+  walker's shade: their programs are built in the background at their first use (`viewer/extras.js`, `docs/areas/drawing-speed.md`).
 - **State** (`viewer/weather-math.js`, pure). One flat record of numbers per weather (`STATES`); `between` blends two of them
   in the order the eye expects: wind, cloud from the west, light, distance, and the rain last; when rain stops it stops
   first and its cloud leaves last, to the east. The ground remembers (`stepGround`): wet in 8 s and dry again in 90, white
