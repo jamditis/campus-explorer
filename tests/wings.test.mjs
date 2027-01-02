@@ -62,6 +62,11 @@ test('a wall ends it: the walker falls in front of it and is never in it', async
   assert.deepEqual(w.heard.filter(e => e[0] === 'glide').map(e => e[1].on), [true, false]);
 });
 
+test('a wall high over the ground ends it too: nobody hangs before it on open wings', async () => {
+  const w = await start({ ground: () => -40, wall: -14 }); w.player.position.y = 0; w.run(0.1, AHEAD); w.run(1 / 60, { ...AHEAD, jump: true }); w.run(4, AHEAD);
+  assert.deepEqual(w.heard.filter(e => e[0] === 'glide').map(e => e[1].on), [true, false]); assert.ok(w.player.position.y < -20, `${w.player.position.y} m`);
+});
+
 test('where the model ends the glide ends too, over the last ground', async () => {
   const w = (await start({ ground: (x, z) => (z < -12 ? null : 0) })).off().run(4, AHEAD);
   assert.ok(w.player.position.z >= -12.01); assert.equal(w.player.grounded, true); assert.equal(w.player.position.y, 0);

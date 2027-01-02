@@ -192,6 +192,7 @@ export function createPlayer(app) {
     _want.set(0, 0, 0).addScaledVector(fwd, intent.moveZ).addScaledVector(right, intent.moveX).multiplyScalar(speed);
     if (intent.jump && !grounded) spread(); else if (intent.jump) leap();
     if (wings.on && app.state.view !== 'third') fold();
+    const x0 = position.x, z0 = position.z;
     if (wings.on) {
       _want.multiplyScalar(1 / speed); wings.step(dt, vel, { x: _want.x, z: _want.z, run: intent.run, calm }, position.y);
       // the view comes round behind the glider, unless the visitor turns it: so a push to one side is a long curve
@@ -204,7 +205,7 @@ export function createPlayer(app) {
     if (grounded && _want.lengthSq() === 0 && Math.hypot(vel.x, vel.z) < WALK_END) vel.x = vel.z = 0;
     const dx = vel.x * dt, dz = vel.z * dt, d = Math.hypot(dx, dz);
     if (d > 1e-5) {
-      const n = Math.ceil(d / SUBSTEP), x0 = position.x, z0 = position.z;
+      const n = Math.ceil(d / SUBSTEP);
       for (let i = 0; i < n; i++) {
         if (tryStep(dx / n, dz / n)) continue;
         // blocked head on (a corner, a kerb end, a gap in the ground): slide along whichever axis still goes, so a
@@ -214,7 +215,7 @@ export function createPlayer(app) {
         vel.x = vel.z = 0; break;
       }
       if (grounded) stride += d;
-      if (wings.on && ((position.x - x0) * dx + (position.z - z0) * dz) / (d * d) < 0.35) { fold(); vel.x = vel.z = 0; } // a wall ends it
+      if (wings.on && ((position.x - x0) * dx + (position.z - z0) * dz) / (d * d) < 0.35) { fold(); vel.x = vel.z = 0; } // a wall ends it, also one that `aside` moves it off as fast as it comes
     }
     if (!grounded) {
       const y0 = position.y;

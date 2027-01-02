@@ -19,6 +19,8 @@ blender --background --python tools/walker/build.py -- ASSETS /tmp/walkers     #
 node tools/web-export/walker_pack.mjs /tmp/walkers models/walkers
 ```
 
+The pack prints a version for each file. Put it in `FILES` of `viewer/avatar-math.js`: the viewer asks for the file under it, so that the service worker never gives an older one.
+
 All loops begin with the left foot farthest ahead, so that they mix in step. A loop's stride is measured from how fast the foot
 that carries runs back under the body; the viewer runs the loops by it, so a change of a clip needs no number changed by hand.
 A new character: its body as a list of faces with weights on the bones of `rig.py`, an entry in `bodies` of `build.py`, its id in
