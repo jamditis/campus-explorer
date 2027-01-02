@@ -51,6 +51,13 @@ test('the grass stands where it stood while one walks, and a step on costs a few
   p.camera.position.y = 130; p.run(1, t => p.camera.position.set(10 + t, 130, 0)); assert.equal(p.grass().visible, false, 'too high for tufts');
 });
 
+test('in another place the grass grows on its own lawn, and no level of the campus is looked at; back home the campus has its grass again', () => {
+  const p = page(), { app } = p; let levels = 0; p.world.updateLevels = () => { levels++; return false; };
+  app.away = 'bloomfield'; app.emit('away', { place: 'bloomfield' }); assert.equal(p.grass().count, 0, 'none of the campus stays'); p.world.ground = () => 42; p.camera.position.set(80, 43.6, 6800); p.run(1, () => {});
+  assert.ok(p.grass().count > 0.9 * MOST); assert.equal(p.grass().instanceMatrix.array[13], 42); assert.equal(levels, 0);
+  app.away = null; app.emit('away', { place: null }); p.world.ground = () => 100; p.camera.position.set(0, 101.6, 0); p.run(1, () => {}); assert.equal(p.grass().instanceMatrix.array[13], 100); assert.ok(levels > 0);
+});
+
 test('in flight the shadows stand on the ground under the eye, evened out over roofs; on foot and in orbit there is no such height', () => {
   const p = page(); p.app.state.mode = 'fly'; p.app.emit('mode', { mode: 'fly' }); assert.equal(p.n.ground.at(-1), 100);
   p.world.ground = x => (x > 20 && x < 40 ? 125 : 100); p.run(3, t => p.camera.position.set(t * 20, 160, 0)); assert.ok(Math.max(...p.n.ground) > 101 && Math.max(...p.n.ground) < 113, `${Math.max(...p.n.ground)}`); assert.ok(p.n.ground.at(-1) < 102);
