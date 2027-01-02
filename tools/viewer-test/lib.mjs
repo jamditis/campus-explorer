@@ -71,7 +71,11 @@ export const drawsOn = ({ env = process.env, card = renderNode({ env }) } = {}) 
  */
 export async function launch(gpu = drawsOn()) {
   const { chromium } = await playwright(gpu?.playwright);
-  const browser = await chromium.launch(gpu ? gpuOptions(gpu) : chromeOptions());
+  // every browser on a shared Linux machine has a place in its line (slot.mjs): that of the run that starts it, else one of its own
+  const held = process.env.SHOTS_SLOT, placed = process.platform !== 'linux' || process.env.CI || (held && existsSync(held));
+  const back = placed ? null : await (await import('./slot.mjs')).slotForBrowser();
+  let browser; try { browser = await chromium.launch(gpu ? gpuOptions(gpu) : chromeOptions()); } catch (e) { back?.(); throw e; }
+  if (back) browser.on('disconnected', back);
   try { checkChrome(browser.version()); } catch (e) { await browser.close(); throw e; }
   return browser;
 }

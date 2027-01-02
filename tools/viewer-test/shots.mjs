@@ -13,7 +13,7 @@ import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { LOST, ROOT, again, checkChrome, drawsOn, renderNode, serve, shot } from './lib.mjs';
-import { LOCK, QUIET, SLOTS, SOFT_SLOTS, TURN, hold, othersWait, pressure, takeSlot } from './slot.mjs';
+import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, TURN, hold, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -142,6 +142,7 @@ async function browserSlot(alone = timing) {
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
   clearTimeout(hardStop); if (since) budget -= Date.now() - started; giveBack = await takeSlot({ alone, slots, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
+  const used = mayStart(); if (used) await killAll(`no browser starts here now: ${used}`, BUSY); // somebody works at this machine: what is finished stays, remote.sh takes the rest elsewhere
   if (!alone || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on
@@ -260,20 +261,6 @@ function asUser() {
 const GPU_PLAYWRIGHT = '1.65.1'; // the version CI's viewer-smoke job uses
 const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
-// Windows programs start through the WSL session socket that WSL_INTEROP names. A detached job (jawn-ops fleet run
-// --detach) inherits the socket of the wsl.exe session that started it, which closes when that session ends; the
-// sockets of the sessions still open under /run/WSL work. Use the first that answers `ask`, and keep it in this
-// process's environment, so node.exe and taskkill.exe go through it too.
-function windowsSession(ask) {
-  let sockets = [];
-  try { sockets = readdirSync('/run/WSL').filter(f => f.endsWith('_interop')).map(f => `/run/WSL/${f}`); } catch { /* no WSL session folder */ }
-  const own = process.env.WSL_INTEROP;
-  for (const socket of [own, ...sockets.filter(s => s !== own)]) {
-    if (socket) process.env.WSL_INTEROP = socket;
-    try { return ask(); } catch { /* this session's socket is closed */ }
-  }
-  throw new Error(`--gpu: no WSL session socket starts Windows programs (WSL_INTEROP ${own ?? 'unset'}, ${sockets.length} under /run/WSL); run it from a WSL shell or a foreground jawn-ops fleet run`);
-}
 /** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
 async function tryLaunch({ cmd, argv, opts = {}, gpu }) {
   const child = spawn(cmd, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true, ...opts });
@@ -374,7 +361,7 @@ try {
   let letPast = false; // this browser was ended after a pose, because its turn was over and another worker waits
   const start = async () => {
     browserStep('starting the browser'); letPast = false;
-    const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
+    const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts, env: { ...(runner.opts.env ?? process.env), SHOTS_SLOT: process.env.SHOTS_SLOT } });
     groups.add(child.pid); const own = [child.pid]; let asked = false;
     /** After a finished piece: what is done stands in progress.json, so a browser that ends here loses nothing but the next view's settling. */
     const turnOver = async () => {

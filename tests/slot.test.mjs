@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MORE, TURN, cardSlotsFor, draws, hold, kept, next, othersWait, pressure, roundDone, slotsFor, takeSlot, workerOf } from '../tools/viewer-test/slot.mjs';
+import { MORE, SOFT_SLOTS, TURN, cardSlotsFor, draws, hold, kept, mayStart, next, othersWait, pressure, recordOf, roundDone, runsOf, slotForBrowser, slotsFor, takeSlot, workerOf } from '../tools/viewer-test/slot.mjs';
 
 const none = spawnSync('flock', ['--version']).error ? 'flock is not installed' : false;
 const folder = t => { const dir = mkdtempSync(join(tmpdir(), 'slot-')); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
@@ -31,9 +31,9 @@ test('pictures: as many at the same time as there are slots, and the next one st
 });
 
 test('a run alone waits for every picture run; one that comes later works beside the first, and the next one stands behind it', { skip: none }, async t => {
-  const dir = folder(t), holders = [], take = alone => takeSlot({ dir, slots: 2, holders, alone }), tickets = n => new Promise(f => { const look = () => (readdirSync(join(dir, 'line')).length === n ? f() : setImmediate(look)); look(); });
+  const dir = folder(t), holders = [], take = (alone, who = 'a') => takeSlot({ dir, slots: 2, holders, alone, who }), tickets = n => new Promise(f => { const look = () => (readdirSync(join(dir, 'line')).length === n ? f() : setImmediate(look)); look(); });
   const first = await take(false), timing = take(true); await tickets(2);
-  const beside = await take(false), next = take(false); await tickets(4);
+  const beside = await take(false, 'b'), next = take(false, 'b'); await tickets(4);
   first(); await tickets(3); assert.equal(await now(next, t), 'waits', 'a slot is free, but it is the timed run\'s turn'); assert.equal(await now(timing, t), 'waits');
   beside(); const done = await timing; assert.equal(await now(next, t), 'waits');
   done(); (await next)(); assert.deepEqual(holders, []); assert.ok(allFree(dir));
@@ -178,4 +178,45 @@ test('roundDone: nothing before the turn is over or outside the slot tool; then 
   assert.equal(kept(file), null); assert.equal(kept(''), null);
   roundDone({ n: 1 }, { file, ms: TURN - 1, exit }); roundDone({ n: 1 }, { file: '', ms: TURN + 1, exit }); assert.deepEqual([codes, kept(file)], [[], null]);
   roundDone({ n: 2 }, { file, ms: TURN + 1, exit }); assert.deepEqual([codes, kept(file)], [[MORE], { n: 2 }]);
+});
+
+test('a run that is killed with all its children leaves no ticket in the way: the next one starts', { skip: none }, async t => {
+  const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), line = () => readdirSync(join(dir, 'line'));
+  const comes = async (ok, what) => { for (let i = 0; i < 400; i++) { if (ok()) return; await new Promise(f => setTimeout(f, 25)); } assert.fail(what); };
+  const child = spawn('node', [file, '--alone', 'sleep', '600'], { env: { ...process.env, SHOTS_LOCK: dir, SHOTS_WORKER: 'x' }, stdio: 'ignore' });
+  await comes(() => existsSync(join(dir, 'line')) && line().some(f => f.includes('.run.')), 'the first works');
+  const second = takeSlot({ dir, slots: 2, who: 'y' }); await comes(() => line().length === 2, 'the second waits'); assert.equal(await now(second, t), 'waits');
+  const all = pid => [pid, ...spawnSync('pgrep', ['-P', String(pid)], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).flatMap(p => all(Number(p)))];
+  for (const pid of all(child.pid)) try { process.kill(pid, 'SIGKILL'); } catch { /* it went with its parent */ }
+  (await second)(); assert.ok(allFree(dir));
+});
+
+test('a process that is held to one processor counts the slots of the whole machine', { skip: none || (spawnSync('taskset', ['--version']).status !== 0 && 'no taskset') }, () => {
+  const file = new URL('../tools/viewer-test/slot.mjs', import.meta.url).href;
+  assert.equal(spawnSync('taskset', ['-c', '0', process.execPath, '--input-type=module', '-e', `console.log((await import('${file}')).SOFT_SLOTS)`], { encoding: 'utf8' }).stdout.trim(), String(SOFT_SLOTS));
+});
+
+test('mayStart: not beside a large program of somebody else, and not when nobody can say', () => {
+  const at = (...all) => mayStart({ windows: true, look: () => all });
+  assert.equal(at({ mb: 400, name: 'dwm.exe' }, { mb: 215, name: 'NVIDIA Broadcast.exe' }), null);
+  assert.match(at({ mb: 400, name: 'dwm.exe' }, { mb: 6200, name: 'python.exe' }), /^python\.exe holds 6200 MB/); assert.match(at({ mb: 1500, name: 'a program without a name' }), /without a name/);
+  assert.match(at({ mb: NaN, name: 'x' }), /x holds/); assert.match(mayStart({ windows: true, look: () => { throw new Error('no answer'); } }), /not known.*no answer/);
+  assert.equal(mayStart({ windows: false, look: () => { throw new Error('not asked'); } }), null, 'a machine without a desktop');
+});
+
+test('the record: one row for each run, with its end; a run that is killed is written down as dead by the next one', { skip: none }, async t => {
+  const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), env = { ...process.env, SHOTS_LOCK: dir, SHOTS_WORKER: 'x' }, runs = () => runsOf(readFileSync(recordOf(dir), 'utf8'));
+  (await takeSlot({ dir, slots: 2, who: 'a' }))(); (await takeSlot({ dir, alone: true, who: 'b' }))();
+  assert.deepEqual(runs().map(r => [r.who, r.place, r.died, r.pid, r.start <= r.end]), [['a', 'slot 1', false, process.pid, true], ['b', 'alone', false, process.pid, true]]);
+  const child = spawn(process.execPath, [file, 'cat'], { env, stdio: ['pipe', 'ignore', 'ignore'] });
+  for (let i = 0; i < 400 && runs().length < 3; i++) await new Promise(f => setTimeout(f, 25));
+  assert.equal(runs()[2].end, null, 'it works'); child.kill('SIGKILL'); (await takeSlot({ dir, alone: true, who: 'c' }))();
+  assert.deepEqual(runs().map(r => [r.who, r.died]), [['a', false], ['b', false], ['x', true], ['c', false]]);
+  assert.match(spawnSync(process.execPath, [file, '--record'], { env, encoding: 'utf8' }).stdout, /\(died\) {2}x {2}slot 1 {2}\d+/);
+});
+
+test('slotForBrowser: the browsers of one process share one slot, and it is free when the last one is gone', { skip: none }, async t => {
+  const dir = folder(t), one = await slotForBrowser({ dir, slots: 1 }), two = await slotForBrowser({ dir, slots: 1 }), other = takeSlot({ dir, slots: 1, who: 'b' });
+  assert.ok(existsSync(process.env.SHOTS_SLOT), 'what this process starts works in its place'); one(); one(); assert.equal(await now(other, t), 'waits');
+  two(); (await other)(); assert.equal(process.env.SHOTS_SLOT, undefined); assert.ok(allFree(dir));
 });
