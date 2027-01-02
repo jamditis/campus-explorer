@@ -16,7 +16,9 @@ world.groundsAt(x, z, opts)      // -> [y, ...]. Every walkable surface at (x, z
 world.topAt(x, z, opts)          // -> { y, ny, name, mat, cat } | null. The first surface from the sky down at (x, z): object and material names
 world.roughGroundAt(x, z)        // -> y | null. The same where the full tiles are not in: on the last level of the square, within 1 m (labels, the readout, the end of a flight)
 world.pick(clientX, clientY)     // -> same as raycast, through the camera; `rough` where the full tiles are not in: on the last level of the square then, within 1 m of the real surface
+world.pickSure(clientX, clientY) // -> a promise of the same after the squares of a town that the ray could miss are back in the page (Walk from a view above, a double tap); false when they do not come
 world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried). In Bloomfield this, isReady and prioritize answer for its squares (viewer/town-squares.js)
+world.bringRound(x, z, r)       // -> a promise: true when what a walker meets there is in the page, false when a part of it does not come: then nobody goes there. In Bloomfield: the square under the spot, and those within r metres whose points are out (viewer/loan.js). On the campus always true: ask isLoaded
 world.isReady(x, z)              // -> true when the tiles that cover (x, z) are in the scene (not only settled after failing)
 world.addSolid(mesh), removeSolid(mesh) // a mesh outside the tiles (the finds' art, a standing train) that the walker and rays collide with
 world.viewState()                // -> { ready, loaded, total }: the centred tiles in the camera frustum, all in (themselves, or their square stands without them as well as it will, also where the cap of a phone leaves no place for a finer level, or settled; a square's shrub leaves never hold it, shownInView in schedule.js) and their bytes

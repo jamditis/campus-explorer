@@ -31,7 +31,7 @@ async function visit(set, { slow = null, lost = false, late = false, near = fals
     asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const tries = asked.filter(a => a === f).length, first = tries === 1; if (/_0_-3/.test(f)) { if (beside === 'late') await gate; return tries <= beside ? new Response('', { status: 404 }) : new Response(east); } return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : broken && first && /_-2_-3/.test(f) ? cutOff(square) : new Response(/_far/.test(f) ? far : square); }
     if (slow && f.endsWith(slow)) await gate; return get(url);
   };
-  Object.assign(app, { THREE, clocks, doors, bringSmallRooms() {}, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10 } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, async decorateApart() {}, async roundApart() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
+  Object.assign(app, { THREE, clocks, doors, bringSmallRooms() {}, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10, addEventListener() {} } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, async decorateApart() {}, async roundApart() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
   const player = app.player = createPlayer(app); app.settle = () => player.settle(() => null); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at } = {}) => { player.stop(); if (mode === 'orbit') { app.state.mode = mode; return; } player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
@@ -111,6 +111,21 @@ test('one who stands on plain ground is raised with it when the square that come
     await d.app.toBloomfield(); d.player.position.set(east, low + 0.02, START.z); d.app.home = new THREE.Vector3(START.x, START.y, START.z); d.open();
     await until(() => d.app.world.isReady(east, START.z)); await until(() => !d.player.busy && Math.abs(d.player.position.x - START.x) < 20); // not on a low roof: back to the start
   } finally { d.close(); }
+});
+
+test('on a phone a square far from the visitor leaves the page and is there again before one stands in it; offline, with its file gone from the device, a far tap says so and the visitor stays', async () => {
+  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, { warn } = console;
+  for (const profile of ['lite', 'full']) {
+    const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: profile === 'full' }, { beside: 0 }), { app, player, told } = c, { world } = app, p = player.position, timer = setInterval(() => app.emit('frame', { dt: 0.05, time: performance.now() }), 50), tries = () => c.asked.filter(f => /_0_-3/.test(f)).length; let asks = globalThis.fetch;
+    try {
+      await app.toBloomfield({ arrive: true }); await until(() => world.isReady(east, START.z)); const top = world.groundAt(east, START.z); app.scene.getObjectByName('bloomfield_0_-3').traverse(o => { if (o.isMesh) for (const a of Object.values(o.geometry.attributes)) (a.data ?? a).onUploadCallback?.(); });
+      p.x -= 60; await rest(400); assert.ok(world.isReady(east, START.z), 'this device does not keep its file'); const file = c.asked.find(f => /_0_-3/.test(f)), here = 'http://here/';
+      document.baseURI = here; globalThis.caches = { has: async () => true, open: async () => ({ keys: async () => [{ url: new URL(file, here).href }] }) }; Object.defineProperty(globalThis.navigator, 'serviceWorker', { value: { controller: {} }, configurable: true }); p.x -= 21; if (profile === 'full') { await rest(600); assert.ok(world.isReady(east, START.z), 'a computer keeps them'); continue; }
+      await until(() => !world.isReady(east, START.z)); const lot = app.scene.getObjectByName('bloomfield_0_-3').children[0]; assert.equal(lot.geometry.attributes.position.array, null); assert.equal(world.groundAt(east, START.z), null); assert.ok(Math.abs(world.roughGroundAt(east, START.z) - levelOf(TOWN.ground, east, START.z)) < 1e-6);
+      console.warn = () => {}; Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true }); globalThis.fetch = async () => { throw new TypeError('offline'); }; const stood = p.clone(); assert.equal(await player.teleport(east, START.z), null); assert.ok(p.equals(stood) && player.placed && !player.busy); assert.match(told.at(-1), /offline/);
+      delete globalThis.navigator.onLine; globalThis.fetch = asks; const n = tries(); assert.equal(await player.teleport(east, START.z), true); assert.equal(tries(), n + 1); assert.ok(Math.abs(p.y - top) < 0.05 && Math.abs(p.x - east) < 0.05); assert.ok(lot.geometry.attributes.position.array);
+    } finally { clearInterval(timer); console.warn = warn; delete globalThis.navigator.onLine; delete globalThis.navigator.serviceWorker; delete globalThis.caches; globalThis.fetch = asks; c.close(); }
+  }
 });
 
 test('a train to Bloomfield that does not get there leaves the visitor on the platform, on the campus, and able to try again', async () => {

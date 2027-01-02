@@ -14,7 +14,7 @@ const dice = (n = 7) => () => (n = n * 16807 % 2147483647) / 2147483647;
 async function walker(file, at, view = 'first') {
   const name = `t_${Math.round(at[0] / TILE_SIZE)}_${Math.round(-at[2] / TILE_SIZE)}.glb`, put = [];
   const { app, world, close } = await campus({ files: { [name]: file }, tiles: [{ file: name, center: [at[0], at[2]] }], at: { x: at[0], z: at[2] } });
-  Object.assign(app, { state: { mode: 'walk', view }, rooms: null, home: { x: at[0], z: at[2] } }); app.on('player:unstuck', p => put.push(p));
+  Object.assign(app, { toast() {}, state: { mode: 'walk', view }, rooms: null, home: { x: at[0], z: at[2] } }); app.on('player:unstuck', p => put.push(p));
   const player = app.player = createPlayer(app), stand = (x, y, z) => player.teleport(x, z, y);
   assert.equal(await stand(...at), true); return { app, world, player, put, close, stand };
 }
@@ -98,6 +98,24 @@ test('a door that is let open during the look for a way out counts', async () =>
       performance.now = () => (clock += 10); // every step of the look takes a frame of its own
       for (let i = 0; i < 6000 && !put.length; i++) { if (i % 24 === 0) player.yaw = (i % 48 ? 1 : -1) * Math.PI / 2; player.step(1 / 60, { ...REST, moveZ: 1 }); if (late && !free && asks >= all - 1) { free = true; changes++; } }
       if (late) { assert.ok(free); assert.equal(put.length, 0); } else { assert.equal(put.length, 1); all = asks; }
+    } finally { performance.now = real; close(); }
+  }
+});
+
+test('a square of the town that leaves the page during the look for a way out begins it again, and so does its return', async () => {
+  const { createLoan, placesIn } = await import('../viewer/loan.js'), [wall, ...three] = pen(2.4, 3), real = performance.now; let all = Infinity;
+  const root = parts => { const g = new THREE.Group(); for (const { name, at, size } of parts) { const o = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial()); o.name = name; o.position.set(...at); g.add(o); } g.updateMatrixWorld(true); return g; };
+  for (const leaves of [false, true]) { // first the whole look; then the square with one of the walls leaves when nearly all of it is done
+    const { app, world, player, put, close } = await walker(glb({ parts: [ground] }), [0, 0.1, 0]), near = root([ground, ...three]), far = root([wall]), loan = createLoan(far, placesIn(far)); let clock = 0;
+    const push = (frames, each = () => {}) => { for (let i = 0; i < frames && !put.length; i++) { if (i % 24 === 0) player.yaw = (i % 48 ? 1 : -1) * Math.PI / 2; player.step(1 / 60, { ...REST, moveZ: 1 }); each(i); } };
+    try {
+      app.away = 'bloomfield'; world.useGuest({ squares: { isReady: () => true, isLoaded: () => true, prioritize() {}, bring: async () => true, end() {} } }); world.addGuest(near); world.addGuest(far); await player.teleport(0, 0, 0.1);
+      for (const a of Object.values(far.children[0].geometry.attributes)) a.onUploadCallback(); // the chip has it
+      performance.now = () => (clock += 10); // every step of the look takes a frame of its own
+      if (!leaves) { push(6000, i => { all = i; }); assert.equal(put.length, 1); continue; }
+      push(all + 1500, i => { if (i === all - 2) { world.lendGuest(far); loan.lend(); } }); assert.equal(loan.whole, false); assert.equal(put.length, 0, 'there is a way out where the wall was');
+      loan.back(placesIn(root([wall]))); world.addGuest(far); push(6000); assert.equal(put.length, 1, 'the wall is back');
+      const [{ x, z }] = put; assert.ok(Math.min(Math.abs(x), Math.abs(z)) > 1.7 || Math.max(Math.abs(x), Math.abs(z)) > 4.6, `put into a wall: ${x}, ${z}`);
     } finally { performance.now = real; close(); }
   }
 });

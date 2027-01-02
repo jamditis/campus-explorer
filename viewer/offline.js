@@ -1,6 +1,6 @@
 // The offline cache (sw.js): registered once the first view is up, so it never slows the first load; on lite once the
 // campus round the visitor is in, since the worker's own download (7 MB) takes the slow wire from what is in view.
-// ?sw=0 unregisters it and deletes its caches on this device. docs/STATE-MACHINES.md "Offline cache".
+// ?sw=0 unregisters it and deletes its caches on this device. docs/areas/loading.md "Offline cache".
 
 // bytes of the campus's model files kept on the device (Bloomfield and the kit have a budget of their own, sw.js ELSE_BUDGET). All that one visit loads has to fit (75 to 90 MB on a phone; on full 100 MB as the campus opens, and all of models/main but the phone's own files, 198 MB on 26 December 2026, for who goes everywhere): the worker drops what came first,
 // the land and the last detail levels, and without those a visit offline has holes
@@ -20,6 +20,12 @@ async function askForNew(reg) {
   if (!reg.installing) await within(reg.update().catch(() => {}), ASK_MS); // no network: go on with what is stored
   const next = reg.installing;
   if (next) await within(new Promise(done => next.addEventListener('statechange', () => { if (next.state !== 'installing') done(); })), INSTALL_MS);
+}
+
+/** The addresses of the model files that this device keeps, and that a fetch of this page gets from there: none where the worker does not run. */
+export async function keptFiles() {
+  if (!navigator.serviceWorker?.controller || !await caches.has('models')) return new Set();
+  return new Set((await (await caches.open('models')).keys()).map(r => r.url));
 }
 
 /** For the page after the reload: how long the loading screen has run and what was chosen on it, so that it goes on there (the first script of index.html). */
@@ -47,6 +53,7 @@ export async function startOffline(app, params) {
   performance.setResourceTimingBufferSize?.(2000); // the default 250 entries run out before the first tiles are in
   const offReady = app.on('scene:ready', () => { offReady(); if (app.world.profile !== 'lite') register(); });
   const offComplete = app.on('scene:complete', () => { offComplete(); register(); });
+  const offTown = app.on('town:complete', () => { offTown(); register(); }); // a visit that begins in the town: the campus comes only with the way back
   let registered = false;
   function register() {
     if (registered) return;
