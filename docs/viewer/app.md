@@ -17,9 +17,11 @@ app = {
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   landing,           // viewer/landing.js, where a walker is put down: { go(x, z): for a press on the map, aim(x, z, prev): for a phone's fix, spot(x, z, y): another
-                     //   place to stand, or null, stands(x, y, z), passes(x, y, z): a public way under a roof or a bridge, here(at), bring(): the walking paths are in, or did not come }
+                     //   place to stand, or null (both promises: the search is done in pieces of 10 ms), stands(x, y, z), passes(x, y, z): a public way under a roof or a bridge,
+                     //   here(at), bring(): the walking paths are in, or did not come }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
+  interiors,         // the volumes with the light and the sound of an interior: of `rooms`, and of the small rooms that stand
   state,             // { mode: 'orbit'|'fly'|'walk', view: 'first'|'third', ready, complete }
   bounds,            // THREE.Box3 around the campus tiles
   home,              // { x, z }, with { y } where a roof lies over it: where loading began, or where a trip arrived

@@ -104,16 +104,19 @@ export function createFollow(app) {
   // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
   // level, not a roof. Under the roof of a platform or under a bridge: right there, else on a walk of the path map that
   // passes under it and is nearer than the place outside.
-  const aimAt = (x, z, y, current = null, prev = null) => {
+  const aimAt = async (x, z, y, current = null, prev = null) => {
     const top = app.world.groundsAt(x, z)[0], lv = levelAt(x, z, current);
     if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
-    const out = y === null ? app.landing.aim(x, z, prev) : { x, z }; if (out.x === x && out.z === z) return out;
+    const out = y === null ? await app.landing.aim(x, z, prev) : { x, z }; if (out.x === x && out.z === z) return out;
     const under = levelsAt(x, z); if (under.length > 1 && app.landing.passes(x, under.at(-1), z)) return { x, z };
     const walk = app.route.graph && walkNear(app.route.graph, x, z, WALK_M), lies = walk && walk.distance <= Math.hypot(out.x - x, out.z - z) ? app.world.groundsAt(walk.x, walk.z) : [];
     return lies.length > 1 && app.landing.stands(walk.x, lies.at(-1), walk.z) ? { x: walk.x, z: walk.z } : out;
   };
-  let aim = null, spot = null; // spot: the last fix, filtered
-  const lead = () => { aim = aimAt(spot.x, spot.z, standY(app.rooms.volumes, spot.x, spot.z, player.position), player.position.y, aim); };
+  let aim = null, spot = null, fixes = 0; // spot: the last fix, filtered
+  const lead = () => {
+    const my = ++fixes, of = gen; // a newer fix has its own
+    aimAt(spot.x, spot.z, standY(app.rooms.volumes, spot.x, spot.z, player.position), player.position.y, aim).then(to => { if (my === fixes && of === gen) aim = to; });
+  };
   const levelAt = (x, z, current = null) => pickLevel(levelsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
   /**
@@ -122,9 +125,9 @@ export function createFollow(app) {
    */
   async function putDown(x, z, wanted) {
     // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
-    const y = standY(app.rooms.volumes, x, z);
+    const y = standY(app.rooms.volumes, x, z); let out = null;
     // a building with no inside to stand in: before it, never on its roof (#584)
-    const outside = async () => { await app.landing.bring(); const out = aim = aimAt(x, z, y); return out.x === x && out.z === z ? null : out; };
+    const outside = async () => { await app.landing.bring(); out = await aimAt(x, z, y); if (wanted()) aim = out; return out.x === x && out.z === z ? null : out; };
     let move = player.teleport(x, z, y, { outside }); moveSeq = player.moveSeq;
     let ok = await move;
     if (!wanted()) return null;
@@ -136,8 +139,8 @@ export function createFollow(app) {
     const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
     if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(at.x, at.z, to); moveSeq = player.moveSeq; ok = await move; }
     if (!wanted()) return null;
-    // outside: facing the building (with a compass the phone's own heading turns the view)
-    if (ok && wantHeading === null && (at.x !== x || at.z !== z)) player.faceToward(x, z);
+    // outside: looking as the landing rule does, at the building or along its front (with a compass the phone's own heading turns the view)
+    if (ok && wantHeading === null && (at.x !== x || at.z !== z)) { const face = out?.face ?? { x, z }; player.faceToward(face.x, face.z); }
     return ok;
   }
   async function place(x, z) {
