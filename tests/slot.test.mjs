@@ -37,6 +37,16 @@ test('watchStill: a run that stands still while another one waits is told once; 
   const other = watchStill({ pid: 1, every: 1000, still: 1000, seen: true, waits: () => true, read: () => new Map(), onStill: () => told++ }); other(); run(5, 0); assert.equal(told, 1, 'a run that ended');
 });
 
+test('limit and watchStill: a pause of all workers does not end a run', async t => {
+  const { limit } = await import('../tools/viewer-test/lib.mjs');
+  t.mock.timers.enable({ apis: ['setInterval'] }); let now = 1e6, ends = 0, told = 0; t.mock.method(Date, 'now', () => now);
+  const run = (n, ms = 1000) => { for (let i = 0; i < n; i++) { now += ms; t.mock.timers.tick(1000); } }, timer = limit(() => ends++, 60000);
+  const stop = watchStill({ pid: 1, every: 1000, still: 30000, seen: true, waits: () => true, read: () => new Map(), onStill: () => told++ });
+  run(20); run(1, 600000); assert.equal(timer.passed, 25000); assert.equal(told, 0); run(8); assert.equal(told, 1, 'it stands still without a pause too'); stop();
+  run(26); assert.equal(ends, 0); run(1); assert.equal(ends, 1); run(70); assert.equal(ends, 1);
+  t.mock.timers.reset(); t.mock.restoreAll(); clearTimeout(limit(() => ends++, 5)); await new Promise(f => setTimeout(f, 50)); assert.equal(ends, 1, 'clearTimeout ends it');
+});
+
 test('usedBy: the processor time of a process and of what it started', { skip: !existsSync('/proc/self/stat') }, async t => {
   const sh = spawn('sh', ['-c', 'sh -c "i=0; while [ \\$i -lt 200000 ]; do i=\\$((i+1)); done; echo done; exec cat"; true'], { stdio: ['pipe', 'pipe', 'inherit'] }); t.after(() => sh.stdin.end());
   await new Promise(f => sh.stdout.once('data', f)); const used = usedBy(sh.pid); assert.equal(used.size, 2); assert.ok([...used.values()].reduce((a, b) => a + b) > 0);

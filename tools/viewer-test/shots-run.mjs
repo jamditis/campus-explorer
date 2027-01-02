@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { constants, setPriority } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { LOST, launch, optionsFor, still, viewTools } from './lib.mjs';
+import { LOST, launch, limit, optionsFor, still, viewTools } from './lib.mjs';
 
 // Starts Playwright's command line so that every port it opens is on this machine's loopback: its tunnel to the script's local servers (exposeNetwork) names no address, and would listen to the whole network
 const LOOPBACK = "const { Server } = require('net'), listen = Server.prototype.listen, here = '127.0.0.1'; Server.prototype.listen = function (at, ...rest) { if (typeof at === 'string' && !/^[0-9]+$/.test(at)) return listen.call(this, at, ...rest); if (at && typeof at === 'object') return listen.call(this, at.path ? at : { ...at, host: here }, ...rest); return listen.call(this, { port: Number(typeof at === 'function' ? 0 : at ?? 0), host: here }, ...[at, ...rest].filter(a => typeof a === 'function')); }; require(process.argv[1]);";
@@ -20,7 +20,7 @@ const log = text => send({ log: text });
 // what this process is doing now; shots.mjs ends the run when it stays the same for --stall minutes
 const step = (text, more = {}) => {
   const now = `${text} ${more.key ?? ''}`;
-  if (stalls && now !== stalls.now) { clearTimeout(stalls.timer); stalls.now = now; stalls.timer = setTimeout(() => askCard(stalls.browser, now), stalls.ms * 0.8 + (more.wait ?? 0)); }
+  if (stalls && now !== stalls.now) { clearTimeout(stalls.timer); stalls.now = now; stalls.timer = limit(() => askCard(stalls.browser, now), stalls.ms * 0.8 + (more.wait ?? 0)); }
   return send({ step: text, ...more });
 };
 let stalls = null; // on a GPU: { browser, ms: the time limit of one step, now, timer }

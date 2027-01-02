@@ -13,7 +13,7 @@ import { appendFileSync, chmodSync, chownSync, copyFileSync, existsSync, mkdirSy
 import { homedir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { LOST, ROOT, again, checkChrome, drawsOn, renderNode, serve, shot } from './lib.mjs';
+import { LOST, ROOT, again, checkChrome, drawsOn, limit, renderNode, serve, shot } from './lib.mjs';
 import { BUSY, LOCK, QUIET, SLOTS, SOFT_SLOTS, STALLED, TIMED_BESIDE, TURN, hold, load, mayStart, othersWait, pressure, takeSlot, windowsSession } from './slot.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
@@ -99,7 +99,7 @@ let step = 'starting', stepKey, stallTimer = null, card = null; // card: what sh
 function setStep(text) { step = text; clearTimeout(stallTimer); }
 function browserStep(text, wait = 0) {
   setStep(text);
-  stallTimer = setTimeout(() => {
+  stallTimer = limit(() => {
     const dead = card?.card === `${step} ${stepKey ?? ''}` && !card.answers; // asked in this step
     killAll(`stalled: no progress for ${stallMin} min in step "${step}"${dead ? ', and the graphics card does not answer' : ''}; killed the browser and everything this run started`, dead ? STALLED : 124);
   }, stallMin * 60000 + wait);
@@ -123,9 +123,9 @@ async function killAll(why, code) {
   cleanup();
   process.exit(left.length ? 1 : code);
 }
-let hardStop = null, budget = minutes * 60000, started = 0; // the limit counts the time in a slot, over all turns; not the time in line
+let hardStop = null, budget = minutes * 60000; // the limit counts the time in a slot, over all turns; not the time in line
 /** The time limit counts from here. The wait in the line for a browser slot has none: the order does it. */
-function startLimit() { clearTimeout(hardStop); started = Date.now(); hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), budget); }
+function startLimit() { clearTimeout(hardStop); hardStop = limit(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), budget); }
 startLimit();
 for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => killAll(`${sig}: killed the browser and everything this run started`, code));
 
@@ -149,7 +149,7 @@ async function browserSlot(alone = timing) {
   const slots = gpu ? SLOTS : SOFT_SLOTS, what = alone ? TIMED_BESIDE ? 'its start, beside the other runs' : 'the machine alone, to measure frame times' : `one of ${slots} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
-  clearTimeout(hardStop); if (since) budget -= Date.now() - started; giveBack = await takeSlot({ alone, slots, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
+  clearTimeout(hardStop); if (since) budget -= hardStop.passed; giveBack = await takeSlot({ alone, slots, holders: lockHolders }); startLimit(); clearTimeout(wait); since = Date.now();
   const used = mayStart(); if (used) await killAll(`no browser starts here now: ${used}`, BUSY); // somebody works at this machine: what is finished stays, remote.sh takes the rest elsewhere
   if (!alone || TIMED_BESIDE || !(pressure() > QUIET)) return; // beside others the load stands with each number
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;

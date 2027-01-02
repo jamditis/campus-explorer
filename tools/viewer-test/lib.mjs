@@ -31,6 +31,16 @@ export function serve(root = SITE_ROOT) {
   return new Promise(done => server.listen(0, '127.0.0.1', () => done({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
 }
 
+/**
+ * A time limit that stands still while this process does: halo can pause all workers (the group of processes is frozen), and a pause is no fault of a run. Each
+ * second counts as at most five. Returns a timer for clearTimeout; its `passed` is the time that counted, in ms.
+ */
+export function limit(act, ms) {
+  let last = Date.now();
+  const timer = setInterval(() => { const now = Date.now(); timer.passed += Math.min(now - last, 5000); last = now; if (timer.passed >= ms) { clearInterval(timer); act(); } }, Math.min(1000, ms));
+  timer.passed = 0; return timer;
+}
+
 /** Playwright from this project's environment: a normal install, or the folder named by PLAYWRIGHT_PATH (or `path`). */
 export async function playwright(path = null) {
   if (!path) for (const name of ['playwright', 'playwright-core']) { try { return await import(name); } catch { /* not installed next to the repo */ } }

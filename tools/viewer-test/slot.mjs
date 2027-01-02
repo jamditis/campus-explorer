@@ -287,7 +287,8 @@ export function watchStill({ pid = process.pid, onStill, every = 15000, still = 
   let before = read(pid), at = Date.now(), quiet = 0, over = false;
   const eye = setInterval(() => {
     const now = read(pid), t = Date.now(); let work = 0; for (const [p, s] of now) work += Math.max(0, s - (before.get(p) ?? 0));
-    quiet = work * 1000 < least * (t - at) ? quiet + t - at : 0; before = now; at = t;
+    const time = Math.min(t - at, 2 * every); // a pause of all workers also stops this watch
+    quiet = work * 1000 < least * time ? quiet + time : 0; before = now; at = t;
     if (quiet >= still && !over && waits()) { over = true; clearInterval(eye); onStill(); }
   }, every); eye.unref();
   return () => { over = true; clearInterval(eye); };
