@@ -110,3 +110,17 @@ test('a way from a link is looked up by its name and drawn once the visitor walk
   assert.equal(route.wish, null);
   assert.equal(drawn(), null);
 });
+
+test('a reload in the tab keeps the way, also from the other place, whose address holds none', async t => {
+  const kept = new Map(), was = { sessionStorage: globalThis.sessionStorage, performance: globalThis.performance };
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, writable: true, value: { setItem: (k, v) => kept.set(k, v), getItem: k => kept.get(k) ?? null } });
+  t.after(() => Object.assign(globalThis, was));
+  await page(t).route.go(HALL);
+  globalThis.performance = { getEntriesByType: () => [{ type: 'reload' }] };
+  const after = page(t);
+  assert.equal(after.route.wish.name, 'Hall');
+  await after.to('walk');
+  assert.equal(after.drawn(), 'Hall');
+  after.route.clear();
+  assert.equal(page(t).route.wish, null, 'End is the end, also after a reload');
+});

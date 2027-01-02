@@ -61,7 +61,7 @@ When there is no way from there, the old route stays and the next look is 5 s la
 
 ### Links to a way
 
-While a way is wished for, the address and **Copy link** carry the destination and the kind of way: `to` (the name), `at` (its spot, `x,z`), `sf=1` for step-free, and `f` (the spot where the walk began, `x,y,z`). A link with `to` draws the way from `f`, so that a friend gets the same way from its start; with no `f` it begins at the place's start. `f` is left out while Follow me gives the position, and the address then holds the place and the way alone, never the camera. A reload in the same tab keeps the walker where they stood. Links without these keys open as before.
+While a way is wished for, the address and **Copy link** carry the destination and the kind of way: `to` (the name), `at` (its spot, `x,z`), `sf=1` for step-free, and `f` (the spot where the walk began, `x,y,z`). A link with `to` draws the way from `f`, so that a friend gets the same way from its start; with no `f` it begins at the place's start. `f` is left out while Follow me gives the position, and the address then holds the place and the way alone, never the camera. A reload in the same tab keeps the walker where they stood. The tab also keeps the way (`sessionStorage`, `campus-way`), so that a reload in the other place does not lose it. Links without these keys open as before.
 
 ## Directions to a room
 

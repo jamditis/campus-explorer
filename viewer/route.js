@@ -34,8 +34,11 @@ export function createRoute(app, { picked }) {
   // { name, spot: [x, z], map, stepFree, from: [x, y, z] | null, place: null until looked up, back: {x, y, z} | null }
   let wish = null;
   const shown = () => app.away ?? null;
+  // the wish stays in the tab too: a reload in the other place, whose address holds none, brings it back
+  const KEPT = 'campus-way', keep = () => { try { sessionStorage.setItem(KEPT, JSON.stringify(wish && { ...wish, place: null, back: null })); } catch {} };
+  try { if (performance.getEntriesByType('navigation')[0]?.type === 'reload') wish = JSON.parse(sessionStorage.getItem(KEPT)); } catch {}
   const waiting = () => !!wish && !current && app.state.mode !== 'walk' && !app.travelling && app.view.owner === null && wish.map === shown();
-  const tell = (ended = false) => app.emit('way', { name: wish?.name ?? null, waiting: waiting(), ended });
+  const tell = (ended = false) => { keep(); app.emit('way', { name: wish?.name ?? null, waiting: waiting(), ended }); };
   // a failed fetch is not kept, so the next try fetches again
   // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
   // missing list blocks nothing, and is asked for again with the next route
