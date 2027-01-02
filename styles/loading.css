@@ -19,7 +19,7 @@ html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
 .load-run{display:grid;gap:14px;justify-items:center}
 #load:has(#welcome:not([hidden])) .load-run{display:none}
 html.start .load-body{width:min(440px,calc(100vw - 2*var(--gap)));opacity:1;animation:none;align-self:start;margin:max(calc(24px + env(safe-area-inset-top)),calc(44dvh - 250px)) 0 0}
-canvas.ride{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
+canvas.ride{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;pointer-events:none}
 canvas.ride.on{opacity:1}
 #load.lift canvas.ride.on{transition:none}
 /* the train's doors open on the place itself, which the page draws behind this screen */
@@ -37,7 +37,7 @@ canvas.ride.on{opacity:1}
    so that they come together. Not after a reload for a new version (`again`): there they are in view already */
 html:not(.again) .load-mark:not(.in){opacity:0}
 .load-body>*{transition:opacity .3s}
-html:not(.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*{opacity:0}
+html:not(.start,.again) #load:not(.failed) .load-body:has(.load-mark:not(.in))>*{opacity:0}
 .load-mark img{display:block;width:100%;height:100%;border-radius:inherit}
 /* the glow pulses by opacity (compositor only), not by animating the shadow */
 .load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;

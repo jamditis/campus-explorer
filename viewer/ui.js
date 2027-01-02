@@ -114,7 +114,7 @@ export function createUI(app) {
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   // the train (ride-host.js) runs over the loading screen from the choice until the view can be used
   let ride = null, boarded = 0, landed; const there = new Promise(r => { landed = r; }); // boarded: when the train came into view; there: the first view has nothing over it
-  const RIDE_MS = 4000, STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 6000; // the shortest ride; the pictures in a row that come in time before the doors open, and how long that is waited for at most
+  const RIDE_MS = 4000, STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the shortest ride; the pictures in a row that come in time before the doors open, and how long that is waited for at most
   async function board() { if (ride && await ride.ready && app.covered) { boarded = performance.now(); ride.play(); } }
   function leave() { ride?.end(); ride = null; }
   /** Resolves when the view under the train is drawn without stops. */
@@ -232,7 +232,7 @@ export function createUI(app) {
     const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Time and weather: ${line}`); sky.classList.toggle('night', app.sun.elevation < 0);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
-  $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
+  $('welcome-day').onclick = () => { window.campusDay = true; delete document.documentElement.dataset.dark; app.resetTime(); if (ride) { leave(); ride = createRide(app, { box: load }); } $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }

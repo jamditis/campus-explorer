@@ -61,7 +61,7 @@ test('the first paint has the campus: every still is also in the style sheet, un
 test('the crest, the bar and the words wait a moment in their own room, and a failure shows them at once', () => {
   const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(css, /\.load-body\{[^}]*opacity:0;animation:load-body [^}]*forwards\}/); assert.match(css, /#load\.failed \.load-body\{opacity:1;animation:none\}/);
-  assert.match(css, /html:not\(\.again\) #load:not\(\.failed\) \.load-body:has\(\.load-mark:not\(\.in\)\)>\*\{opacity:0\}/, 'all of them come with the crest');
+  assert.match(css, /html:not\(\.start,\.again\) #load:not\(\.failed\) \.load-body:has\(\.load-mark:not\(\.in\)\)>\*\{opacity:0\}/, 'all of them come with the crest');
   assert.match(css, /html:not\(\.again\) \.load-mark:not\(\.in\)\{opacity:0\}/); assert.match(page, /class="load-mark"><img [^>]*onload="this\.parentNode\.classList\.add\('in'\)"/);
 });
 /** Run the page's first script after a reload for a new version that left `kept` (viewer/offline.js). */

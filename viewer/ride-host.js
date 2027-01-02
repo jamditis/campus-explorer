@@ -10,13 +10,14 @@ export function createRide(app, { box }) {
   canvas.className = 'ride'; canvas.setAttribute('aria-hidden', 'true'); box.append(canvas);
   const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app.sun.elevation < 0, trees: document.documentElement.dataset.trees ?? 'summer' };
   const waits = new Map(), answer = type => new Promise(done => { waits.set(type, done); }); // type of an answer -> who waits for it
-  let send = null, run = null, over = false;
+  let send = null, run = null, over = false, lost = false; // lost: the worker had a fault, and nobody waits for it
+  const fault = () => { lost = true; for (const go of waits.values()) go(null); };
 
   function inWorker() {
     const worker = new Worker(new URL('./ride-worker.js', import.meta.url), { type: 'module' }), own = canvas.transferControlToOffscreen();
     return new Promise((done, fail) => {
-      worker.onmessage = ({ data }) => { if (data.type === 'failed') { fail(new Error(data.text)); for (const go of waits.values()) go(null); } else if (data.type === 'ready') done(); else waits.get(data.type)?.(data.stats); };
-      worker.onerror = e => fail(new Error(e.message || 'the worker did not start'));
+      worker.onmessage = ({ data }) => { if (data.type === 'failed') { fail(new Error(data.text)); fault(); } else if (data.type === 'ready') done(); else waits.get(data.type)?.(data.stats); };
+      worker.onerror = e => { fail(new Error(e.message || 'the worker did not start')); fault(); };
       send = (type, how) => worker.postMessage({ type, ...how });
       worker.postMessage({ type: 'start', canvas: own, light, calm, ...size() }, [own]);
     });
@@ -31,8 +32,8 @@ export function createRide(app, { box }) {
     /** The train comes over the loading screen. */
     play() { if (over) return; send?.('play'); run?.play(); canvas.classList.add('on'); },
     /** It brakes and its doors open on what lies behind the canvas. */
-    async arrive() { if (send) { const open = answer('arrived'); send('arrive'); await open; } else await run?.arrive(); },
-    async stats() { if (run || !send) return run?.stats() ?? null; const s = answer('stats'); send('stats'); return s; },
+    async arrive() { if (lost) return; if (send) { const open = answer('arrived'); send('arrive'); await open; } else await run?.arrive(); },
+    async stats() { if (run || !send || lost) return run?.stats() ?? null; const s = answer('stats'); send('stats'); return s; },
     end() { if (over) return; over = true; removeEventListener('resize', resize); send?.('end'); run?.end(); canvas.remove(); },
   };
 }
