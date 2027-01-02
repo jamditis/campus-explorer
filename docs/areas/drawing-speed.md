@@ -7,3 +7,11 @@
 - **After the first step:** the full tiles round the walker come beside the levels of the view (`runOff`), because a walker who runs off at once is at the next square before those levels are in.
 - **Order:** the files that lie within 45 m of the way to the place ahead come first, in the order in which the walker gets there (`loadOrder` in `viewer/near-math.js`).
 - **Ground not in yet:** the walker stops at the edge until it comes. The detail levels carry nobody.
+
+## Shaders before the first draw
+
+- **Rule:** three.js builds a shader at the first draw unless the page asks for it earlier, and the page stands still for it. So what joins the scene goes through `app.look.arrive(meshes)`: it builds the shaders and those of the shadows in the background, and the meshes draw when they are ready (`drawOnce` in `viewer/compile.js`).
+- **Who uses it:** the floor, the track beyond the station, the stars, the character and the cards of the trees. Tiles build theirs before they join (`toChip` in `viewer/world.js`).
+- **Not for squares of the other town:** they share materials with what is in view, and `arrive` hides a material until it can draw.
+- **Cover:** it also waits for the shaders of the tree cards (`cardsSettled` in `trees.js`).
+- **Upload:** the small shader of `viewer/upload.js` is built as the page starts, before the tiles ask for theirs.

@@ -59,6 +59,18 @@ for (const [place, file, at] of [['the campus', '../models/main/sw_quadsmcmb_t_-
   } finally { close(); }
 });
 
+test('low branches that nobody sees stop no walker: a tree that is a mesh of its own is met at its trunk from every side', async () => {
+  const { player, world, stems, close } = await among('../models/main/sw_quadsmbpb_t_-1_1.glb', [-100, -200]), t = stems.find(t => Math.hypot(t.x + 141.39, t.z + 212.55) < 0.5); // the pine beside the bench before Feliciano
+  try {
+    let met = 0, from = 0;
+    for (let n = 0; n < 8; n++) {
+      const a = n * Math.PI / 4, ux = Math.cos(a), uz = Math.sin(a), x = t.x + ux * 2.5, z = t.z + uz * 2.5, y = world.groundAt(x, z, t.low + 2.2); if (y === null || await player.teleport(x, z, y) !== true || Math.hypot(player.position.x - x, player.position.z - z) > 0.3) continue;
+      from++; player.yaw = Math.atan2(ux, uz); let near = Infinity; for (let i = 0; i < 120; i++) { player.step(1 / 60, { ...REST, moveZ: 1 }); assert.equal(inOne(stems, player.position, 0.02), null, `in the trunk from side ${n}`); near = Math.min(near, Math.hypot(player.position.x - t.x, player.position.z - t.z)); } if (near < t.r + 0.35) met++;
+    }
+    assert.ok(from >= 6, `${from} sides with room`); assert.equal(met, from);
+  } finally { close(); }
+});
+
 const paving = { name: 'Paving', at: [0, -0.5, 0], size: [60, 1, 60] }, trunk = (x, z, r = 0.25) => ({ x, z, r, low: -1, high: 5 }), wall = { name: 'Wall', at: [0, 2, -11.5], size: [20, 20, 20] }; // its face at z = -1.5; a cube, for the collision of a mesh takes one scale for all its axes
 test('nobody is held: two trunks that are too near, a trunk at a wall, and a place inside a trunk', async () => {
   for (const [which, own, from, to] of [['two trunks', [trunk(-0.4, 0), trunk(0.4, 0)], [0, 3], [0, -1]], ['a trunk at a wall', [trunk(0, -1.3)], [0, 2], [0, -1]]]) {
@@ -88,7 +100,7 @@ test('who leaves a trunk beside a closed building does not get into it', async (
 test('the far trees have trunks too, where their pictures stand, and none while another place is shown', async () => {
   const files = globalThis.fetch; globalThis.fetch = async url => new Response(readFileSync(new URL(url))); globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); globalThis.requestIdleCallback = () => 0;
   try {
-    const look = { setWoods() {}, warm: () => Promise.resolve() }, scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look });
+    const look = { setWoods() {}, warm: () => Promise.resolve(), arrive: async () => {} }, scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look });
     assert.deepEqual(trees.trunksNear(0, 0, 50), []); trees.addFar(Float32Array.from([...Array(40)].flatMap((_, i) => [i * 20, 3, -30, 5, 18]))); for (let i = 0; i < 400 && !scene.getObjectByName('far_trees'); i++) await new Promise(r => setTimeout(r, 5));
     const near = trees.trunksNear(200, -30, 30); assert.equal(near.length, 3); for (const [i, t] of near.entries()) { assert.ok(Math.hypot(t.x - (180 + i * 20), t.z + 30) < 2); assert.ok(t.r >= THIN && t.r < 1 && t.low === 2); }
     trees.visit([]); assert.deepEqual(trees.trunksNear(200, -30, 30), []);

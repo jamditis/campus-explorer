@@ -32,6 +32,7 @@ import fronts
 import frontwalks
 import gaps
 import grades
+import hanging
 import houses
 import letters
 import looks
@@ -319,6 +320,9 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
                 edge(m, a, b, sunk, p.top, look["kerb"])
 
 
+FOOT = 1.0  # metres that a bank's wall goes on down: dips cut the ground there later (dips.py)
+
+
 def decks(m, p, streets, ways):
     """Banks, cuttings and bridges of the railway and the freeway; the streets' bridges over them.
     Returns what hides the ground."""
@@ -361,8 +365,9 @@ def decks(m, p, streets, ways):
         rows = [q for q in rows if q[3] != q[2] and not (q[2] == "gap" and q[3])]
         for a, b, name, other, za, zb in cuttings.at_ramps(rows, ramps.buffer(0.3)):
             ga, gb = p.z(*a) - 0.3, p.z(*b) - 0.3
+            fa, fb = ga - FOOT, gb - FOOT
             if other == "gap":  # an abutment under the bridge
-                m.poly([(*a, ga), (*b, gb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
+                m.poly([(*a, fa), (*b, fb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
             elif name == "gap":
                 m.poly([(*a, za - thick), (*b, zb - thick), (*b, zb + 0.9), (*a, za + 0.9)],
                        DECK["girder"])  # fmt: skip
@@ -371,7 +376,12 @@ def decks(m, p, streets, ways):
                 top = 0.9 if kind == "freeway" else 0.25
                 mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                 if raised.distance(mid) < 0.6:
-                    continue  # a platform stands there
+                    # a platform stands there, or a deck that slopes to the ground, or it ends here:
+                    # the wall goes up to the bed and no further (hanging.py)
+                    if min(ga, gb) < min(za, zb) - 0.01:
+                        m.poly([(*a, min(fa, za)), (*b, min(fb, zb)), (*b, zb), (*a, za)],
+                               DECK["wall"])  # fmt: skip
+                    continue
                 if ramps.distance(mid) < 0.3:  # a ramp goes on: only what closes the joint
                     edge(m, a, b, lambda x, y, z=z: z(x, y) - 0.3, z, DECK[kind], 0.05)
                     edge(m, b, a, lambda x, y, z=on: z(x, y) - 0.3, on, DECK[kind], 0.05)
@@ -379,7 +389,7 @@ def decks(m, p, streets, ways):
                 # in a cutting the wall goes up to the ground, under a bridge to its underside
                 lip = 0.1 if over.distance(mid) < 0.1 else 0.4
                 ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)
-                m.poly([(*a, min(ga, za)), (*b, min(gb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
+                m.poly([(*a, min(fa, za)), (*b, min(fb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
                 m.poly([(*b, zb), (*a, za), (*a, ta), (*b, tb)], DECK["wall"])
         hidden.append(shape.difference(unary_union([gap, over]).buffer(0.01)))
     return unary_union(hidden)
@@ -899,7 +909,7 @@ def main(folder, out, window=None):
     print(f"boards that nobody read: {len(letters.drawn)}, {known} with the map's trade")
     for at, area in skyholes.town(m, p.window.bounds):
         print(f"no surface under the sky: {area} m2 round {at[0]}, {at[1]}")
-    new = []
+    new, hang = [], []
     if not window:
         cut = unary_union([holes, p.own.raised()])
         solid = unary_union([Polygon(b["body"][0][0]).buffer(0.2) for b in p.d["buildings"]])
@@ -908,6 +918,10 @@ def main(folder, out, window=None):
         print(f"gaps at the foot of what stands on a cut: {len(seen)}, {len(new)} of them new")
         for x, y, low, high, n in new:
             print(f"gap: {x}, {y}, {low} to {high} m over the ground, {n} looks")
+        hang = hanging.town(m, p.d["rails"], rail_z, road.union(p.shape("pave")), p.d["box"])
+        print("metres of track that hang free:", len(hang))
+        for x, y, _, low, high in hang:
+            print(f"the railway hangs free: {x}, {y}, open {high} to {low} m under its bed")
     if window:
         p.props.keep(lambda row: p.window.intersects(Point(row[1], row[2])))
         extras = {"treeList": tree_list(p, []),
@@ -959,10 +973,10 @@ def main(folder, out, window=None):
         if wood:
             (Path(out) / "woods.bin").write_bytes(woods.raw(wood, where["origin"]))
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free, astray, turned, split, past, new)
+    finish(free, astray, turned, split, past, new, hang)
 
 
-def finish(free, astray, turned=(), split=(), past=(), gap=()):
+def finish(free, astray, turned=(), split=(), past=(), gap=(), hang=()):
     """A town with parts that hang in the air or with a pole in the roadway is not done."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
@@ -976,6 +990,8 @@ def finish(free, astray, turned=(), split=(), past=(), gap=()):
         sys.exit(f"{len(past)} signs have words past their board (boards.py): {'; '.join(past)}")
     if gap:
         sys.exit(f"{len(gap)} gaps at the foot of buildings that gaps.json does not have (gaps.py)")
+    if hang:
+        sys.exit(f"{len(hang)} metres of track hang free where no bridge is (hanging.py)")
 
 
 def squared(trees, i, j, cell, origin):

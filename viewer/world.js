@@ -11,7 +11,7 @@ import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
-import { bring, fetchBytes, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
+import { bring, fetchBytes, fetchEither, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
@@ -20,6 +20,7 @@ import { createHorizon } from './horizon.js';
 import { HANDRAIL, createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
 import { readsBlocks } from './blocks.js';
+import { rayMesh } from './loan.js';
 import { createLevels } from './levels.js';
 import { createLand } from './land-levels.js';
 import { zoomOf, BASE_FOV } from './shot-math.js';
@@ -83,7 +84,7 @@ export function createWorld(app, prepare, release = () => {}) {
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
-    scene.add(floor); trimFloor();
+    scene.add(floor); trimFloor(); app.look?.arrive([floor]);
   }
   /** Level quads, one per rectangle [x0, z0, x1, z1], facing up. */
   function floorGeometry(rects) {
@@ -159,16 +160,16 @@ export function createWorld(app, prepare, release = () => {}) {
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     floorWanted = viewing = hurried = false; bringStart = wake = null; opening = []; levels.stop(); land.stop();
-    tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; campusHeld = farWanted = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
+    tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; gaps.clear(); campusHeld = farWanted = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
   // What is solid, filed by ground cell (solids-math.js): { mesh (what a ray is cast at), of (the mesh of the tile), box, tris, big, glass, tile, file (where it lies) }
-  const solidOf = new WeakMap(); let changes = 0; // mesh of a tile -> its solids; `changes` counts what came and went
+  const solidOf = new WeakMap(), gaps = new Map(), lean = new WeakSet(); let changes = 0; // mesh of a tile -> its solids; gaps: root of the guest whose points are out -> its box; lean: roots that have only places since then; `changes` counts what came and went
   function file(c, n) { c.file.add(c, n); const l = solidOf.get(c.of); if (l) l.push(c); else solidOf.set(c.of, [c]); }
   function collect(root, tile = null) {
     changes++;
-    const to = (tile && campusSolids) || solids; // a tile that finishes while another place is shown belongs to the campus, not to the guest
+    const to = (tile && campusSolids) || solids, few = lean.has(root); // a tile that finishes while another place is shown belongs to the campus, not to the guest
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand' || o.userData.waves) return; // a clock's hands turn (clocks.js), high on a wall; a flag waves (flags.js), high on its pole
@@ -182,7 +183,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const box = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       // `big`: wide and not tall, so ground, paving or a roof rather than a post or a bench (see raycast's bigOnly)
       const big = isWideAndLow(box.getSize(_ms), o.userData);
-      const c = { mesh: o, of: o, box, tris, big, glass, tile, file: to }; file(c); apart(c, SPLIT_TRIS);
+      const c = { mesh: few ? rayMesh(o) : o, of: o, box, tris, big, glass, tile, file: to }; file(c); apart(c, SPLIT_TRIS);
     });
   }
 
@@ -439,7 +440,7 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   async function loadTown(file, my) {
     try {
-      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
+      const g = await loader.parseAsync(await fetchEither(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
       if (my !== token) return;
       for (const part of [...g.scene.children]) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
@@ -814,7 +815,8 @@ export function createWorld(app, prepare, release = () => {}) {
    * the readout, the end of a flight), not for feet. null where the tiles are in, or before that level is.
    */
   function roughGroundAt(x, z) {
-    return guest ? null : scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); c.layers.enableAll(); return told(onLevel(c, top + 500)); }, skyTop());
+    if (guest) return isReady(x, z) ? null : guest.level?.(x, z) ?? null; // the net of the town's land
+    return scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); c.layers.enableAll(); return told(onLevel(c, top + 500)); }, skyTop());
   }
 
   const PICK_M = 8000; // how far a pick sees
@@ -832,7 +834,18 @@ export function createWorld(app, prepare, release = () => {}) {
     const normal = low.face.normal.clone().transformDirection(low.object.matrixWorld); if (normal.dot(caster.ray.direction) > 0) normal.negate();
     return { point: low.point, normal, distance: low.distance, object: low.object, rough: true };
   }
+  /** The middle of the nearest square of a town that `ray` enters within `far` metres and whose points are out, or null. */
+  function gapOn(ray, far) {
+    let best = null; for (const box of gaps.values()) { const d = box.containsPoint(ray.origin) ? 0 : ray.intersectBox(box, _p)?.distanceTo(ray.origin) ?? Infinity; if (d < far) { far = d; best = box; } }
+    return best?.getCenter(new THREE.Vector3()) ?? null;
+  }
+  /** The squares of a town that `ray` enters before `far()` and whose points are out come back, one after the other, `again()` after each: false when one does not, null when the visitor leaves the town. */
+  async function closeGaps(ray, far, again) { for (let gap, more = false; (gap = gapOn(ray, far())); more = true) { const ok = await bringRound(gap.x, gap.z, 0, more); if (!ok) return ok; again(); } return true; }
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
+  /** The same, after what the ray could miss in a town is back in the page; false when that does not come. */
+  async function pickSure(clientX, clientY) {
+    const caster = rayAt(clientX, clientY); let hit = firstOn(caster); const ok = await closeGaps(caster.ray, () => hit?.distance ?? PICK_M, () => { hit = firstOn(caster); }); return ok ? hit : ok;
+  }
 
   // ---- capsule against walls (walk mode) ----
   const _seg = new THREE.Line3(), _box = new THREE.Box3(), _lbox = new THREE.Box3(), _inv = new THREE.Matrix4();
@@ -963,6 +976,8 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Whether every tile over (x, z) is in, not only settled after failing. */
   const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
   const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  /** Ask by name for all that a walker meets within `r` metres of (x, z), in a town: a promise of true when its walls and ground are in the page, of false when they cannot come, of null when the visitor leaves the town (town-squares.js bring). On the campus a walk waits for its tile (isLoaded). */
+  const bringRound = async (x, z, r = 0, more = false, repeat = false) => guest?.squares?.bring(x, z, r, { offline: () => globalThis.navigator?.onLine === false, more, repeat }) ?? true;
   function prioritize(x, z) {
     if (guest) { guest.squares?.prioritize(x, z); return; }
     // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one
@@ -1020,7 +1035,7 @@ export function createWorld(app, prepare, release = () => {}) {
     load, loadAll, startIn,
     /** Bytes of the full versions that lite leaves out: `loadAll` brings them. */
     get fuller() { return tiles.reduce((s, t) => s + (t.full?.bytes ?? 0), 0); },
-    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pushOut, warm, unbuiltOver,
+    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickSure, pushOut, warm, unbuiltOver,
     /**
      * The `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked for and not
      * in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.
@@ -1036,7 +1051,7 @@ export function createWorld(app, prepare, release = () => {}) {
     get progress() { return progress; },
     get paused() { return paused; },
     resume() { resume?.(); resume = null; },
-    isLoaded, isReady, prioritize,
+    isLoaded, isReady, prioritize, bringRound,
     /**
      * The tiles the camera sees now and how far they are: { ready, loaded, total } (bytes). A tile counts as in when its
      * square stands (schedule.js shownInView: the lite profile keeps only the tiles near the visitor), when it is ready, or
@@ -1078,13 +1093,19 @@ export function createWorld(app, prepare, release = () => {}) {
     },
     /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
     useGuest({ level = null, squares = null, land = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; horizon.leaveOut(land); closeLand(); },
-    addGuest(root) { collect(root); },
+    addGuest(root) { collect(root); gaps.delete(root); },
+    /** The guest's `root` stays in the scene, and its points leave the page (loan.js): no ray meets it until addGuest. */
+    lendGuest(root) { const box = new THREE.Box3(); root.traverse(o => { if (!o.isMesh) return; for (const c of solidOf.get(o) ?? []) { box.union(c.box); c.file.remove(c); } solidOf.delete(o); o.geometry.boundsTree = null; }); gaps.set(root, box); lean.add(root); changes++; },
+    /** `root` of the guest goes for good. */
+    dropGuest(root) { this.lendGuest(root); gaps.delete(root); },
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
-    /** Counts up each time that something to walk into or to stand on came or went. */
+    /** The shapes and pictures of a guest's `root` go to the graphics chip in steps, before it joins the scene. */
+    sendGuest: (root, wanted) => upload.send(root, texturesOf(root), wanted),
+    /** Counts up each time that something to walk into or to stand on came or went, also when a guest's root lends its points or has them again. */
     get changes() { return changes; },
     clearGuest() {
-      solids = campusSolids ?? solids; campusSolids = guest = null; townViews = []; changes++; farWanted = false; horizon.leaveOut(null);
+      const left = guest?.squares; solids = campusSolids ?? solids; campusSolids = guest = null; gaps.clear(); townViews = []; changes++; farWanted = false; horizon.leaveOut(null); left?.end?.(); // who waits for a square of it goes on
     },
     /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
     addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },

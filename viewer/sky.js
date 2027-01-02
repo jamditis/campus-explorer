@@ -67,7 +67,7 @@ export function createSky(app) {
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       g.setAttribute('tint', new THREE.BufferAttribute(tint, 3));
       g.setAttribute('bright', new THREE.BufferAttribute(bright, 1));
-      starCount = n; place(); app.invalidate();
+      starCount = n; app.look.arrive([stars]); place(); app.invalidate();
     } catch (e) { console.warn('stars did not load', e); } finally { starsLoading = false; } // a later time change tries again
   }
 

@@ -9,6 +9,9 @@ const icon = d => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="
 const button = (label, d) => { const b = el('button', 'icon card'); b.type = 'button'; b.title = b.ariaLabel = label; b.innerHTML = icon(d); return b; };
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']);
+/** How far a key scrolls a text of `all` px in a frame of `frame` px. Pure. */
+export const scrollBy = (code, frame, all) => ({ ArrowDown: 40, ArrowUp: -40, PageDown: frame * 0.9, PageUp: -frame * 0.9, End: all, Home: -all })[code] ?? 0;
+const LEAST = 0.82;   // of the reader's own text size: smaller the type of a back does not go
 const PHONE_LEAN = 25; // degrees that a phone is turned for the whole lean of the card
 
 export function createCardView(app, held) {
@@ -24,8 +27,13 @@ export function createCardView(app, held) {
   const head = card => { const row = el('p', 'ticket-head'); row.append(el('span', '', card.place), el('span', 'ticket-number', `No. ${card.number}`)); return row; };
   const name = card => { const h = el('h2', '', card.title); h.style.fontSize = `${Math.min(1.7, nameSize(card.title))}em`; return h; };
   const link = ({ url }, text) => Object.assign(el('a', '', text), { href: url, target: '_blank', rel: 'noopener' });
-  /** A back that scrolls takes the keyboard. */
-  const reach = () => { const f = back.firstElementChild; if (f.scrollHeight > f.clientHeight + 1) f.tabIndex = 0; else f.removeAttribute('tabindex'); };
+  /** The type of a long back goes down to LEAST, so that all of it is in the frame. A back that is longer even so scrolls: then it takes the keyboard. */
+  const reach = () => {
+    const f = back.firstElementChild, long = () => f.scrollHeight > f.clientHeight + 1; back.style.fontSize = '';
+    const least = LEAST * parseFloat(getComputedStyle(document.documentElement).fontSize); let size = parseFloat(getComputedStyle(back).fontSize);
+    while (long() && size > least) back.style.fontSize = `${size = Math.max(least, size - 0.5)}px`;
+    if (long()) f.tabIndex = 0; else f.removeAttribute('tabindex');
+  };
   new ResizeObserver(() => { if (root.hidden) return; held.place(rect()); reach(); }).observe(place);
   addEventListener('resize', () => { if (!root.hidden) held.place(rect()); }); // the window moved round a card of the same size
 
@@ -67,7 +75,10 @@ export function createCardView(app, held) {
   turnBtn.addEventListener('click', () => turn()); closeBtn.addEventListener('click', () => close());
   addEventListener('keydown', e => {
     if (!up || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
-    if (SCROLL_KEYS.has(e.code) && back.contains(e.target)) { e.stopPropagation(); return; } // they scroll the text, and do not walk
+    if (SCROLL_KEYS.has(e.code) && over) { // they scroll a text that is longer than its frame, wherever the keyboard is, and do not walk
+      const f = back.firstElementChild; if (back.contains(e.target)) { e.stopPropagation(); return; }
+      if (f.tabIndex === 0) { f.scrollTop += scrollBy(e.code, f.clientHeight, f.scrollHeight); e.preventDefault(); e.stopPropagation(); return; }
+    }
     const own = e.target.closest?.('button, a'); // which has its own Enter and Space. Escape is stopped here, or it would close the pile that opens again after this
     if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.code === 'KeyE' || (!own && (e.code === 'Enter' || e.code === 'Space'))) { if (!e.repeat) turn(); e.preventDefault(); } else return;
     e.stopPropagation();

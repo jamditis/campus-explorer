@@ -1,0 +1,21 @@
+# Roads, walks, curbs and ground
+
+How this part works now, in Montclair and in Bloomfield. The pictures of each surface are in
+[the viewer's notes](../viewer/bloomfield.md); the build round them is in [build.md](build.md).
+
+## Concrete in the viewer
+
+- Plain concrete, a walk and a curb are one kind of draw. The table that gives a part its colour on a page
+  (`viewer/parts.js`) also says which of the three it is. `viewer/surfaces.js` has one row for each (`pave`),
+  and `viewer/walk-math.js` draws it.
+- A walk has joints square to its way. A point of the walk carries the way (`_way` in Bloomfield's squares, `_WAY` in the
+  campus tiles). A slab is 1.5 m in Bloomfield. On the campus it is 2 m, and 2.6 m on a plaza.
+- A curb has a little dirt on its side.
+- UNVERIFIED: the length of the slabs on each single walk, and how strong the dirt is.
+
+## Joints in the site build
+
+`site.sh` runs `walk_ways.mjs` after `leaves.mjs` and before `one_point.mjs`. It gives each point of a campus concrete walk
+the way along that walk, read from the walk's own edges, or from `viewer/paths.json` where it bends or forks. The way changes
+at a joint alone: the slab in a bend or a fork has no joint, and a plaza has one grid. The detail levels are made before this
+step, because no joint shows at their distance.

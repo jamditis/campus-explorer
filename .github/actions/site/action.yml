@@ -1,15 +1,10 @@
 name: Build the site
 description: Builds _site with what earlier builds kept (.lodcache), and keeps what this build made new. The export's Node tools must be installed.
-outputs:
-  new:
-    description: "'true': this build made something that no earlier one kept"
-    value: ${{ steps.build.outputs.new }}
 runs:
   using: composite
   steps:
     - name: Ground steps and detail levels from the site builds
       # the newest one fits any build: site.sh takes from it by the hash of all that a part is made of, and drops what it no longer uses.
-      # GitHub gives the cache of a pull request to that pull request alone, so no run on main can take it
       uses: actions/cache/restore@v6
       with:
         path: .lodcache
