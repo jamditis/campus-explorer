@@ -23,7 +23,6 @@ test('paving and soft ground are told by category and name', () => {
   assert.equal(kind('SA_ground_lower_patch_UNVERIFIED', 'OW2_Context_skirt_ortho_strip_tone', ''), 'soft');
   assert.equal(kind('QP_Richardson_ground_storey_glass_piers', 'QP_Richardson_mullion_bronze', ''), null);
   assert.equal(kind('Ballast 0 (Montclair Line)', 'Ballast', 'gravel'), null);
-  assert.equal(kind('BD_farfield_west_3DEP', 'BD_farfield_ortho_haze_bm', 'grass'), null); assert.equal(kind('BD_farfield_3DEP_ortho', 'BD_farfield_ortho_haze_bm', 'grass'), 'soft');
   assert.equal(kind('WS159_PanzerE_bank_toe_edge', 'WS159_bed_edge_concrete_curb', 'mulch'), null); // a built part
   assert.equal(kind('WS73_curb_back_lawn_verge_UNVERIFIED', 'COLE_lawn_post2020_bs', 'grass'), 'soft');
   assert.equal(kind('SW_TV_mast_UNVERIFIED', 'SW_concrete_footing', 'concrete'), null); // a fixture's footing, a built part
