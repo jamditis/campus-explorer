@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg } from './geo.js';
 import { equatorialToHorizon, moonPosition, starBrightness, starColor, starsShown } from './sky-math.js';
+import { ofRelease } from './fetching.js';
 
 const R = 31000;          // sphere the stars and moon are drawn on; inside the camera's far plane (app.js)
 const MOON_DEG = 0.52;    // the moon's angular diameter, drawn at its real size
@@ -55,7 +56,7 @@ export function createSky(app) {
   let starCount = 0, starsWanted = false, starsLoading = false;
   async function loadStars() {
     try {
-      const doc = await (await fetch('./viewer/stars.json')).json();
+      const doc = await (await fetch(ofRelease('./viewer/stars.json'))).json();
       const n = doc.stars.length, pos = new Float32Array(n * 3), tint = new Float32Array(n * 3), bright = new Float32Array(n);
       doc.stars.forEach(([ra, dec, vmag, bv], i) => {
         const a = THREE.MathUtils.degToRad(ra), d = THREE.MathUtils.degToRad(dec);

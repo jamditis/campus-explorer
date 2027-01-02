@@ -59,7 +59,7 @@ const OWN = {
 };
 test('every download of the viewer is asked for again after a failure', () => {
   const root = new URL('../', import.meta.url), files = ['app.js', 'look.js', 'trees.js', ...readdirSync(new URL('viewer/', root)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)], seen = new Set(), bare = [];
-  for (const f of files) if (f !== 'viewer/fetching.js') for (const line of readFileSync(new URL(f, root), 'utf8').split('\n')) for (const m of line.replace(/\/\/ .*$|^\s*\*.*$|^\s*\/\*\*.*$/g, '').matchAll(/(?<![.\w])(import|fetch|fetchBytes|fetchJson)\(([^)]*)/g)) {
+  for (const f of files) if (f !== 'viewer/fetching.js') for (const line of readFileSync(new URL(f, root), 'utf8').split('\n')) for (const m of line.replace(/\/\/ .*$|^\s*\*.*$|^\s*\/\*\*.*$/g, '').replace(/`\$\{import\.meta\.resolve\('([^']+)'\)\}/g, '`$1').replace(/\bofRelease\((['`][^'`]*['`]|\w+)\)/g, '$1').matchAll(/(?<![.\w])(import|fetch|fetchBytes|fetchJson)\(([^)]*)/g)) {
     const of = m[2].match(/^['"`]([^'"`$?]+)/)?.[1] ?? m[2].match(/^\w+ \? .* : '([^']+)'/)?.[1] ?? m[2].match(/\w+/)?.[0], who = Object.keys(OWN).find(k => k === `${f} ${of}`);
     if (who) seen.add(who); else if (!/\b(bring|bringOr)\(/.test(line) && !(f === 'viewer/ui.js' && /^ {4}load\(/.test(line)) && !((f === 'viewer/areas.js' || f === 'viewer/surprises.js') && /^ {2}\{ name: /.test(line))) bare.push(`${f}: ${m[0]}`);
   }
