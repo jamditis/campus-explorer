@@ -38,7 +38,7 @@ ${cellNoiseGLSL('wxNoise')}`;
 
 // ---- every Standard material: ground that is wet or white, cloud shade ----
 // WX_GROUND: the program knows water and snow on the ground. They are half of the work of building it with Direct3D, so a dry day's programs leave them out. A light probe without light
-// in the scene says it, for three.js makes other programs for a scene with one (wet-ground.js).
+// in the scene says it, for three.js makes other programs for a scene with one (extras.js).
 export const SURFACE_PARS = `#ifdef STANDARD
 #ifdef USE_LIGHT_PROBES
 #define WX_GROUND

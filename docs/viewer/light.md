@@ -92,7 +92,7 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
 - **Light after dark** (`look.js`). The hemisphere fill rises at night (sky `#5a6d96`, ground `#262a33`, up to 1.1). The one
   key light, by day the sun's, turns while its strength is 0 (`keyDirection`, `viewer/weather-math.js`): after dark it is a cool
   light (`#bcc8e2`, 0.3) from high toward the light dome over New York, so paths, lawns, walls and trees keep their shape at eye
-  level and from the air. The warm light that the ground throws up onto the walls falls to a fifth, so lit windows stand out. The scene has the same lights at every hour, so nothing compiles at dusk. The exposure grows from
+  level and from the air. The warm light that the ground throws up onto the walls falls to a fifth, so lit windows stand out. Each light that shines is there at every hour. The first time the sun is under 4 degrees, a dark point light joins them, and the programs that know the lamps are built in the background (`viewer/extras.js`, `docs/areas/drawing-speed.md`). The exposure grows from
   0.9 to 1.26 while the sun goes from 1 degree up to 5 down (`exposureAt`, `viewer/haze-math.js`; broad day has less).
 - **Lamps** (`look.js`, `viewer/lamp-math.js`, `viewer/lamp-glsl.js`). A lamp is known by its glass: posts placed as
   `Lamp_` instances, and every body of lamp glass in the scripted ground's meshes, by its material's name (`lampKind`,

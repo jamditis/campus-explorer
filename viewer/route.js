@@ -96,8 +96,8 @@ export function createRoute(app, { picked }) {
       // (the GPS point has no height: the walker's feet give it)
       const at = { x: from.x, y: player.position.y, z: from.z };
       const vols = app.rooms?.volumes ?? [], v = vols[volumeAt(vols, at)];
-      const here = app.rooms?.rooms[roomHere(app.rooms, { ...at, y: at.y + 0.6 })];
-      const inside = v && v.building === place.building ? { floor: floorAt(v.levels, at.y + 0.6), room: here?.building === v.building ? here.name : null } : null;
+      const roomAt = (x, z) => app.rooms?.rooms[roomHere(app.rooms, { x, y: at.y + 0.6, z })], here = roomAt(at.x, at.z);
+      const inside = v && v.building === place.building ? { floor: floorAt(v.levels, at.y + 0.6), room: here?.building === v.building ? here.name : null, same: (x, z) => !!here && roomAt(x, z) === here } : null;
       r = indoor ? roomRoute(graph, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })
         ?? (unblocked && roomRoute(unblocked, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })) : { missing: true };
       if (r?.missing) {
