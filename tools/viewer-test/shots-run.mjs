@@ -5,6 +5,7 @@
 // stdin and every message goes back as one JSON line on stdout. With --gpu on Linux it runs here over IPC as usual.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { constants, setPriority } from 'node:os';
 import { createInterface } from 'node:readline';
 import { LOST, launch, still, viewTools } from './lib.mjs';
 
@@ -496,6 +497,8 @@ async function lostContext(browser, { browser: name = 'Chrome' }, where) {
 async function main(job) {
   let browser = null, code = 0;
   try {
+    // Windows: somebody may sit at that machine, and the browser inherits this. Frame times are taken at the usual priority
+    if (process.platform === 'win32' && !job.poses?.some(p => p.frametime)) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
     browser = await launch(job.gpu);
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, winStart: Math.round(performance.timeOrigin), version: browser.version() });
     if (job.gpu && !job.probe) { stalls = { browser, ms: job.stallMs }; await gpuSettled(browser); }

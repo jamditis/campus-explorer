@@ -77,7 +77,8 @@ build() {
     printf 'export in base=%q repo=%q; ' "$base" "$repo"
     case $host in halo | shitbox) ;; *) printf 'PATH=/root/.local/lib/jawn-ops/current:$PATH ';; esac
     printf 'setsid '; case $host in halo | shitbox) ;; *) printf 'jawn-ops heavy run --end --worker %q -- ' "$who";; esac
-    echo 'nice -n 5 bash "$in/work.sh" < /dev/null & run=$!'
+    case $host in halo | shitbox) printf 'nice -n 5 ';; *) printf 'taskset -c 0-$(($(nproc) * 3 / 4 - 1)) nice -n 19 ';; esac # a person sits there: a quarter of the threads stays free
+    echo 'bash "$in/work.sh" < /dev/null & run=$!'
     echo '{ cat > /dev/null; kill -TERM -- -$run; } <&4 2> /dev/null & line=$!'
     echo 'code=0; wait $run || code=$?; kill $line 2> /dev/null; echo "==exit $code"; exit $code; }'
   } > "$dir/run.sh"
