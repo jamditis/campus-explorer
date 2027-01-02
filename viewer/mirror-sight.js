@@ -11,18 +11,20 @@ export function mirrorSpot(eye, [x, y, z], h) {
 
 /**
  * `blocked(from, dir, far)`: whether something stands on that way. An answer holds until the eye has gone `step` metres or for `age` draws, for houses
- * come in while one stands; each draw asks again for at most `most` lamps, and for those it has not asked about yet.
+ * come in while one stands; each draw asks again for at most `most` lamps, first those that had to wait in the last one, and for all it has not asked about yet.
  */
 export function createMirrorSight(blocked, { step = 1.5, age = 90, most = 3 } = {}) {
-  const known = new WeakMap(); let now = 0, left = 0;
+  const known = new WeakMap(); let now = 0, left = 0, due = new Set(), wait = new Set();
   const walled = (eye, to) => { const d = [to[0] - eye.x, to[1] - eye.y, to[2] - eye.z], far = Math.hypot(...d); return far > START && blocked([eye.x, eye.y, eye.z], d.map(v => v / far), far - START); };
   return {
     /** A new draw. */
-    next() { now++; left = most; },
+    next() { now++; left = most; due = wait; wait = new Set(); },
     /** Whether `lamp` ({ at, kind: { h } }) is mirrored to `eye`. */
     sees(lamp, eye) {
       const was = known.get(lamp), old = !was || now - was.now > age || Math.hypot(eye.x - was.x, eye.y - was.y, eye.z - was.z) > step;
-      if (was && (!old || left <= 0)) return was.sees;
+      if (was && !old) return was.sees;
+      if (was && due.size && !due.has(lamp)) return was.sees; // it had its turn: first those that wait
+      if (was && left <= 0) { wait.add(lamp); return was.sees; }
       if (was) left--;
       const [x, y, z] = lamp.at, to = mirrorSpot(eye, lamp.at, lamp.kind.h), d = [to[0] - x, to[1] - y, to[2] - z], far = Math.hypot(...d), dir = d.map(v => v / far);
       const from = [x + dir[0] * START, y + dir[1] * START, z + dir[2] * START], way = far - START - END; // walls stop a ray on their front side alone, so it is asked from both ends

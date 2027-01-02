@@ -31,4 +31,7 @@ test('a draw asks again for few lamps, and for a new one at once', () => {
   assert.equal(asked, 6);
   s.next(); for (const l of many) s.sees(l, { ...eye, x: 5 });
   assert.equal(asked, 8);
+  const on = new Set(), far = createMirrorSight(([x, , z]) => { if (x > 15) on.add(Math.round(z)); return false; }, { most: 2 });
+  for (let i = 0; i < 8; i++) { far.next(); if (i === 1) on.clear(); for (const l of many) far.sees(l, { ...eye, x: -2 * i }); } // the eye goes on and on
+  assert.equal(on.size, 6, 'the far lamps get their turn too');
 });
