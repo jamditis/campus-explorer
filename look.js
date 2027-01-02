@@ -447,8 +447,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const wetMark = new THREE.LightProbe(undefined, 0); let drew = false; wetMark.name = 'wet ground';
   const wetScene = Object.assign(Object.create(scene), { traverseVisible(f) { scene.traverseVisible(f); if (!wetMark.parent) f(wetMark); } });
   const turn = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
+  // three.js changes the program of a lit material when the lights change. An unlit one (sky, rain) keeps its own, and would draw with a new one as soon as it is asked for
+  const litOnly = root => ({ traverse: f => root.traverse(o => { if ([o.material ?? []].flat().some(m => m.lights || m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) f(o); }), traverseVisible() {} });
   const wetGround = createWetGround({
-    build: () => compileGently(renderer, parts?.toCompile(scene) ?? scene, camera, wetScene, { into: drawTarget(), pause: turn }),
+    build: () => compileGently(renderer, litOnly(parts?.toCompile(scene) ?? scene), camera, wetScene, { into: drawTarget(), pause: turn }),
     use: () => scene.add(wetMark), atOnce: () => !drew || renderer.getContextAttributes().preserveDrawingBuffer, change: () => onChange(false),
   });
   const shadowPx = () => (keyTop ? 512 : q.shadows); // an overcast sky's shadows are blobs
