@@ -88,7 +88,7 @@ def screech(p):
     """Thick and soft, a thumb and three fingers, as on their body."""
     t = [(0.6, -6.6, 1.0, 2.0), (-0.1, -3.6, 2.3, 1.7), (THUMB, -0.25, 1.3, 1.1)]
     f = [
-        [(-3.3, -6.6, -1.8, 1.6), (-3.9, -3.2, -3.9, 1.3), (FINGERS[0], 0.1, -0.95, 0.76)],
+        [(-3.3, -6.6, -1.8, 1.6), (-3.5, -3.2, -3.9, 1.3), (FINGERS[0], 0.1, -0.95, 0.76)],
         [(-1.5, -6.6, -2.2, 1.6), (-1.3, -3.0, -4.3, 1.3), (FINGERS[1], 0.1, -0.95, 0.76)],
         [(0.6, -6.8, -1.9, 1.6), (1.4, -4.0, -3.8, 1.3), (1.1, -1.35, -1.5, 1.0)],
     ]
@@ -98,7 +98,7 @@ def screech(p):
         1.6,
     )
     one, two, three = (chain(p, q, 0.6) for q in f)
-    d = join(d, join(join(one, two, 0.3), three, 0.3), 0.6)
+    d = join(d, join(join(one, two, 0.35), three, 0.35), 0.6)
     d = join(d, chain(p, t, 0.9), 0.8)
     pale = np.clip(1 - np.linalg.norm(p - np.array(t[2][:3]), axis=1) / 3.2, 0, 1)[:, None]
     return d, linear(PLUM) * (1 - 0.3 * pale) + linear("#d9a3c4") * 0.3 * pale
@@ -265,8 +265,8 @@ def look(path, size=560):
 
 
 LOW, HIGH = np.array((-7.5, -20.0, -8.0)), np.array((5.5, 3.0, 6.0))  # the arm ends there
-FINE = {"hawk": 0.09, "hawkette": 0.09}  # cm between the points of the field; the feathers are thin
-STEP = 0.14
+# cm between the points of the field; the feathers are thin
+STEP = {"hawk": 0.09, "hawkette": 0.09, "screech": 0.11}
 
 
 def sample(f, step):
@@ -331,7 +331,7 @@ def skin(f, step):
 def write(out):
     """Points for a card 1 high about its middle, as card-held.js has it; colours hold the shade."""
     for name, f in HANDS.items():
-        p, faces = skin(f, FINE.get(name, STEP))
+        p, faces = skin(f, STEP[name])
         n = normals(f, p)
         colour = f(p)[1] * shade(f, p, n)[:, None]
         at = (p - (0, CARD / 2, 0)) / CARD

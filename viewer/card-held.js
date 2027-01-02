@@ -12,6 +12,7 @@ const FLY = 0.45, LEAVE = 0.28; // seconds from its place to the eye, and away
 const LEAN = 0.24, REST = [-0.05, 0.1, -0.025]; // radians: the most it leans with the pointer, and how it is held
 const REACH = 0.16, LOW = 0.5; // seconds in which the hand comes to a card that lies somewhere, and from how far under it, in card heights
 const GRIP = [-0.08, -0.53]; // the middle of the grip, from the card's middle: the wrist turns the card about it
+const THUMB = -0.0768, FINGERS = [-0.1728, -0.064]; // where the digits lie on the stub, from its middle: tools/kit/hands.py
 const SWAY = 0.2, LIFT = 0.045; // what the wrist adds halfway through a turn: radians to the side, card heights upward
 // the arm of tools/kit/hands.py: where it leaves the hand, how long it is, and how many bones bend it. The elbow is right of the card and under the view
 const WRIST = [-0.0832, -1.0248, -0.0512], ARM = 0.72, BONES = 8, ELBOW = [0.55, -0.35, 0.3];
@@ -31,8 +32,8 @@ const TONE = 'vec3 tone(vec3 a, float l) { return mix(vec3(1.0), clamp(a / max(l
 const CARD_V = `varying vec2 vUv; varying vec3 vN, vSide, vEye;
   void main() { vUv = uv; vSide = normal; vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vEye = p.xyz; gl_Position = projectionMatrix * p; }`;
 // the light on it is that of the soft picture: its mean gives the strength and the tone, its sides the slope of it
-const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; uniform float grip; varying vec2 vUv; varying vec3 vN, vSide, vEye;
-  float shadow(vec2 p) { vec2 q = vec2((vUv.x - 0.5) * ${SHAPE.toFixed(4)}, vUv.y) - p, along = vec2(0.0, -1.0); return smoothstep(0.065, 0.02, length(q - along * max(0.0, dot(q, along)))); }
+const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; uniform float grip; uniform vec4 tips; varying vec2 vUv; varying vec3 vN, vSide, vEye;
+  float shadow(float x, vec2 tip) { vec2 q = vec2((vUv.x - 0.5) * ${SHAPE.toFixed(4)} - x - 0.01 * sign(vSide.z), max(0.0, vUv.y + 0.012 - tip.x + tip.y)); return smoothstep(tip.y + 0.022, tip.y * 0.6, length(q)); }
   ${cellDiceGLSL('hash')}
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 ${SHOWN}${TONE}
@@ -44,7 +45,7 @@ ${SHOWN}${TONE}
     c = mix(c, vec3(0.97, 0.94, 0.86), worn * 0.5) * (0.985 + 0.03 * noise(vUv * 260.0));
     vec3 a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
     c *= tone(a, l) * clamp(0.76 + 0.5 * l, 0.76, 1.04);
-    c *= 1.0 - 0.42 * grip * (vSide.z > 0.0 ? shadow(vec2(-0.077, 0.035)) : max(shadow(vec2(-0.173, 0.035)), shadow(vec2(-0.064, 0.035)))); // under the thumb, and under the two fingers
+    c *= 1.0 - 0.21 * grip * (vSide.z > 0.0 ? shadow(${THUMB}, tips.xy) : max(shadow(${FINGERS[0]}, tips.zw), shadow(${FINGERS[1]}, tips.zw))); // close under each digit, to the right as the light comes from the left
     c += 0.13 * pow(max(dot(reflect(normalize(vEye), n), normalize(vec3(-0.3, 0.55, 0.78))), 0.0), 14.0);
     gl_FragColor = vec4(c, 1.0);
   }`;
@@ -84,7 +85,7 @@ export function createHeld(app, calm) {
   const blur = mat(FLAT, BLUR, { from: { value: null }, step1: { value: new THREE.Vector2() } }, { depthTest: false, depthWrite: false });
   const wall = mat(FLAT, BACK, { sharp: { value: null }, soft: { value: soft[1].texture }, k: { value: 0 } }, { depthTest: false, depthWrite: false });
   const shade = mat('varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', SHADE, { k: { value: 0 } }, { transparent: true, depthWrite: false, depthTest: false });
-  const face = mat(CARD_V, CARD_F, { front: { value: null }, back: { value: null }, soft: { value: soft[1].texture }, grip: { value: 0 }, paper: { value: new THREE.Color().setRGB(0.937, 0.89, 0.776) } }, { transparent: true }); // it is not, but so it comes after its shadow; that one lies so near that a card cuts it as it turns
+  const face = mat(CARD_V, CARD_F, { front: { value: null }, back: { value: null }, soft: { value: soft[1].texture }, grip: { value: 0 }, tips: { value: new THREE.Vector4() }, paper: { value: new THREE.Color().setRGB(0.937, 0.89, 0.776) } }, { transparent: true }); // it is not, but so it comes after its shadow; that one lies so near that a card cuts it as it turns
   const bones = Array.from({ length: BONES + 1 }, () => new THREE.Matrix4()), flesh = mat(HAND_V, HAND_F, { soft: { value: soft[1].texture }, bones: { value: bones } }, { vertexColors: true, transparent: true }), palm = new THREE.Group(); // transparent as the card is, to come after its shadow
   const behind = new THREE.Mesh(plane, wall), under = new THREE.Mesh(one, shade), body = new THREE.Mesh(cardShape(), face), hand = new THREE.Group(); // hand: where the card is held; the palm follows it by its bones
   behind.frustumCulled = false; behind.renderOrder = -2; under.renderOrder = -1; body.renderOrder = 1; hand.add(body); palm.visible = false; scene.add(behind, under, hand, palm);
@@ -169,7 +170,15 @@ export function createHeld(app, calm) {
     try {
       const got = await fetch(`./models/walkers/hand-${id}.glb`); if (!got.ok) throw new Error(`hand-${id}.glb: ${got.status}`);
       const { scene: root } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (held !== id) return;
-      root.traverse(o => { if (o.isMesh) { o.material.dispose(); o.material = flesh; o.renderOrder = 1; o.frustumCulled = false; } });
+      const tips = face.uniforms.tips.value.set(0, 0, 0, 0); root.updateMatrixWorld(true);
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        o.material.dispose(); o.material = flesh; o.renderOrder = 1; o.frustumCulled = false; const p = o.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) { // how high over the lower edge the digits of each side lie, and how wide they are
+          const { x, y, z } = _v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (y < -0.48) continue;
+          if (z > 0) { tips.x = Math.max(tips.x, y + 0.5); tips.y = Math.max(tips.y, Math.abs(x - THUMB)); } else { tips.z = Math.max(tips.z, y + 0.5); tips.w = Math.max(tips.w, Math.min(...FINGERS.map(f => Math.abs(x - f)))); }
+        }
+      });
       palm.traverse(o => o.geometry?.dispose()); palm.clear(); palm.add(root); palm.visible = true; if (state) stir();
     } catch (e) { if (held === id) held = null; console.warn(e); }
   }
