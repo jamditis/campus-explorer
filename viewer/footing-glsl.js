@@ -1,14 +1,16 @@
 // What ties a walking body to the ground, in every Standard material: the shadow that the lamps throw of it, and the dark patch under its feet.
 // Analytic: a trunk and two legs as capsules, two soles, no map and no light. The idea is that of Unreal's capsule shadows
 // (dev.epicgames.com, "Capsule shadows overview") and of Inigo Quilez's sphere occlusion (iquilezles.org/articles/sphereao).
-// Strings only: no three import. look.js joins them into three's chunks once. UNVERIFIED looks, set by eye.
+// The programs of a view without a walking body leave it out (extras.js). Strings only: no three import. look.js joins them into three's chunks once. UNVERIFIED looks, set by eye.
+
+import { WALKER_NEAR } from './extras.js';
 
 /** What the uniform `footing` holds, by place (THREE.Vector4 each). */
 export const FOOTING = { hips: 0, head: 1, heelL: 2, toeL: 3, heelR: 4, toeR: 5, lamp: 6, sun: 7, size: 8 };
 const at = name => `footing[ ${FOOTING[name]} ]`;
 const REACH = 6; // m round the body
 
-const PARS = `#ifdef STANDARD
+const PARS = `#if defined( STANDARD ) && ${WALKER_NEAR}
 uniform vec4 footing[ ${FOOTING.size} ]; // hips (w: 1 when a body stands there), head (w: the trunk's half width), heel and toe of each foot at the sole (w of the left heel: how far the patch takes direct light; of the left toe: the height of the floor), to the lamps' light and to the sun (w: how dark)
 #ifndef WALKER
 // how near p is to the body: 1, and 0 at the reach of its shadows and on the floor below
@@ -38,12 +40,12 @@ float footingSole( vec3 p, vec3 a, vec3 b ) {
 `;
 /** In the lamps' light (lamp-glsl.js), at the point \`lampP\`: the share of \`e\` that is left. */
 export const LAMP_SHADE = `
-#ifndef WALKER
+#if ! defined( WALKER ) && ${WALKER_NEAR}
       float footK = footingNear( lampP );
       if ( footK > 0.0 ) e *= 1.0 - footK * ${at('lamp')}.w * footingShade( lampP, ${at('lamp')}.xyz );
 #endif`;
 const PATCH = `
-#if defined( STANDARD ) && ! defined( WALKER )
+#if defined( STANDARD ) && ! defined( WALKER ) && ${WALKER_NEAR}
 if ( ${at('hips')}.w > 0.0 ) {
   vec3 footP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
   float footK = footingNear( footP );

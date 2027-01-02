@@ -32,7 +32,7 @@ import { facing } from './viewer/signals-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileGently, compileReady, drawOnce, shadeOf } from './viewer/compile.js';
-import { createWetGround } from './viewer/wet-ground.js';
+import { createExtras, freeMarks } from './viewer/extras.js';
 import { aside } from './viewer/aside.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, duskAt, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
@@ -89,7 +89,9 @@ THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
   uniform vec3 fogColor; uniform float fogDensity;
   uniform vec3 hazeTint; uniform vec3 hazeSun; uniform vec4 hazeShape;
   varying float vFogDepth; varying vec3 vFogPos;
-  // three's ACES filmic and sRGB encoding, and their inverses (haze-math.js)${glslScreen('hzOut', 'hzIn', 'hazeSun.y')}
+  // three's ACES filmic and sRGB encoding, and their inverses (haze-math.js). TONE_MAPPING: three.js draws to the page itself and does both afterwards
+  #ifndef TONE_MAPPING${glslScreen('hzOut', 'hzIn', 'hazeSun.y')}
+  #endif
 #endif`;
 THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
   {
@@ -104,8 +106,10 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
     vec3 fogTint = hazeTint * pow( max( fogA, 0.0 ), hazeShape.z ); // toward the sun; in screen colours on every quality level
     // High draws to a linear target that the output pass tone maps and encodes afterwards (hazeSun.y is then the
     // exposure): mix as the screen does, after both, and undo them, so every quality level shows the same haze
-    if ( hazeSun.y > 0.0 ) gl_FragColor.rgb = hzIn( mix( hzOut( fogColor ) + fogTint, hzOut( gl_FragColor.rgb ), fogT ) );
-    else gl_FragColor.rgb = mix( fogColor + fogTint, gl_FragColor.rgb, fogT ) + ${GRAIN};
+    #ifndef TONE_MAPPING
+    if ( hazeSun.y > 0.0 ) gl_FragColor.rgb = hzIn( mix( hzOut( fogColor ) + fogTint, hzOut( gl_FragColor.rgb ), fogT ) ); else
+    #endif
+    gl_FragColor.rgb = mix( fogColor + fogTint, gl_FragColor.rgb, fogT ) + ${GRAIN};
   }
 #endif`;
 for (const lib of Object.values(THREE.ShaderLib)) {
@@ -129,8 +133,8 @@ const COARSE = matchMedia('(pointer: coarse)').matches;
 // material of every picture, wet or dry. None on a phone: what its chip pays for them was not measured
 const MIRRORED = COARSE ? 0 : 11, WET = { value: new Float32Array(8 * MIRRORED) };
 const FOOT = { value: Array.from({ length: FOOTING.size }, () => new THREE.Vector4()) };
-joinFooting(THREE.ShaderChunk);
-for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk, MIRRORED)]) console.warn('three.js changed, no place for', a);
+const noPlace = freeMarks(THREE.ShaderChunk); joinFooting(THREE.ShaderChunk);
+for (const a of [...noPlace, ...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk, MIRRORED)]) console.warn('three.js changed, no place for', a);
 for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, wetLamps: WET, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
@@ -396,21 +400,23 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const skyline = createSkyline(renderer, { through: { hazeShape: HAZE.shape, wxFog: WX.fog, wxGround: WX.ground, wxWoods: WXG.WOODS }, layer: WXG.LAYER }); // New York (viewer/skyline.js)
   // --- weather (viewer/weather.js calls setWeather; the numbers are in weather-math.js). Only uniform values, light
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
-  // which would compile every material again while the visitor watches. The one exception is built ahead (wetGround) ---
+  // which would compile every material again while the visitor watches. The one exception is built ahead (extras) ---
   const CLEAR_WX = { s: STATES.clear, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
   let wx = CLEAR_WX, keyTop = false, leafStep = 0, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false, film = false;
   const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3(); // where the key light comes from, and did for the shadows drawn last
   const GREY = new THREE.Color('#e6ebf2'), SOIL_GREY = new THREE.Color('#a8a296'), SOIL_SNOW = new THREE.Color('#b9c4d4');
   const DISC = ground.material.color.clone(), DISC_GREY = new THREE.Color('#a89c88'), DISC_SNOW = new THREE.Color('#c3ccd8');
-  // a light probe without light: the scene that has it draws with the programs that know water and snow (weather-glsl.js WX_GROUND)
-  const wetMark = new THREE.LightProbe(undefined, 0); let drew = false; wetMark.name = 'wet ground';
-  const wetScene = Object.assign(Object.create(scene), { traverseVisible(f) { scene.traverseVisible(f); if (!wetMark.parent) f(wetMark); } });
+  // what the programs know beside a dry day (extras.js), each by a light without light in the scene
+  const MARKS = { wet: new THREE.LightProbe(undefined, 0), lamps: new THREE.PointLight(0, 0), walker: new THREE.SpotLight(0, 0) }; let drew = false;
+  for (const [n, l] of Object.entries(MARKS)) { l.name = `mark ${n}`; l.matrixAutoUpdate = false; }
+  const marked = names => Object.assign(Object.create(scene), { traverseVisible(f) { scene.traverseVisible(f); for (const n of names) if (!MARKS[n].parent) f(MARKS[n]); } });
   const turn = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
   // three.js changes the program of a lit material when the lights change. An unlit one (sky, rain) keeps its own, and would draw with a new one as soon as it is asked for
   const litOnly = root => ({ traverse: f => root.traverse(o => { if ([o.material ?? []].flat().some(m => m.lights || m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) f(o); }), traverseVisible() {} });
-  const wetGround = createWetGround({
-    build: () => compileGently(renderer, litOnly(parts?.toCompile(scene) ?? scene), camera, wetScene, { into: drawTarget(), pause: turn }),
-    use: () => scene.add(wetMark), atOnce: () => !drew || renderer.getContextAttributes().preserveDrawingBuffer, change: () => onChange(false),
+  const extras = createExtras({
+    fade: { wet: 3000, lamps: 1200, walker: 400 },
+    build: names => compileGently(renderer, litOnly(parts?.toCompile(scene) ?? scene), camera, marked(names), { into: drawTarget(), pause: turn }),
+    use: names => scene.add(...names.map(n => MARKS[n]).filter(l => !l.parent)), atOnce: () => !drew || renderer.getContextAttributes().preserveDrawingBuffer, change: () => onChange(false),
   });
   const shadowPx = () => (keyTop ? 512 : q.shadows); // an overcast sky's shadows are blobs
   function applyLight() {
@@ -437,7 +443,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     scene.environmentIntensity = L.env;
     ENV_NOW.copy(ENV_WARM).lerp(NO_WARM, grey);
     ground.material.color.copy(DISC).lerp(DISC_GREY, grey).lerp(DISC_SNOW, 0.9 * wx.white * Math.min(1, L.daylight)).multiplyScalar(0.22 + 0.78 * smooth(-7, 1, elevation)); // the ground throws less light up in the night
-    Object.assign(WX.ground.value, { x: wx.wet * wetGround.share, y: wx.white * wetGround.share, z: 1 / L.env, w: wx.bare });
+    Object.assign(WX.ground.value, { x: wx.wet * extras.share('wet'), y: wx.white * extras.share('wet'), z: 1 / L.env, w: wx.bare });
     Object.assign(WX.shade.value, { x: wx.s.shade * smooth(0, 10, elevation), y: wx.drift[0], z: wx.drift[1] });
     Object.assign(WX.sky.value, { x: wx.cover, y: wx.front, z: L.daylight, w: wx.white });
     const t = wx.tint;
@@ -454,9 +460,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
     const red = beaconsUp(duskAt(wx.s, elevation), wx.s); beacons.light(red); signals.light(red);
   }
+  /** The lamps' light is asked for while the sun is still over the horizon, so that its programs are there when the lamps come on. */
+  function wantLamps() { if (duskAt(wx.s, elevation) < 8) extras.want('lamps'); }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
-    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) wetGround.want(); applyLight(); mixHorizon(); if (lampsUp(duskAt(wx.s, elevation)) !== lampK) lightLamps();
+    wx = w ?? CLEAR_WX; if (wx.s.wet + wx.s.white + wx.wet + wx.white > 0) extras.want('wet'); wantLamps(); applyLight(); mixHorizon(); if (lampsUp(duskAt(wx.s, elevation)) !== lampK) lightLamps();
     if (shadeStep(wx.bare) !== leafStep) { leafStep = shadeStep(wx.bare); shadowDirty = true; } // the shadow of a crown goes with its leaves, and comes back with them
     // the sky light follows in steps: a third of the way (skyOf), not oftener than every 0.9 s, and once at the end
     const moved = Math.max(...skyOf(wx).map((v, i) => Math.abs(v - bakedSky[i]))), now = performance.now();
@@ -482,7 +490,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // the last sun colours the clouds; without it they stand dark before the blue
     CLOUDS.cloudWarm.value = (1 - smooth(1, 14, elevation)) * smooth(-4.5, -1.5, elevation); CLOUDS.cloudDim.value = 0.5 + 0.5 * smooth(-5, -1.5, elevation);
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
-    applyLight();
+    wantLamps(); applyLight();
     const turned = envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
     const bake = !envTarget || turned && !(step && !lapse && performance.now() - bakedAt < LAPSE_MS); // under a hand on the slider as often as the shadows
     if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
@@ -657,7 +665,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     m.needsUpdate = true;
   }
   /** The film plays, or the teaser is drawn: the trees move in every weather, else only in a storm (weather-math.js treeWind). */
-  function setFilm(on) { film = on; SWAY.wind.value = treeWind(wx.s.sway, film); }
+  function setFilm(on) { film = on; if (on) extras.want('lamps'); SWAY.wind.value = treeWind(wx.s.sway, film); }
   /** The wind of the moment (weather.js wind) in the flags; under reduced motion they stand still in it. */
   function setWind(w) { if (flags.blow(w, !SWAY.k.value)) shadowLate = true; water.flow(SWAY.time.value, w); }
   /** Advance the sway clock (seconds). */
@@ -756,7 +764,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function placePools(at) {
     const k = lampsOn() ? q.lamps : 0;
     for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + groundLit(m.name) * WX.sky.value.z + (litSurface(m.name) || (lampKind(m.name)?.field && !floods ? 0 : GLASS_LIT)) * lampK;
-    LAMPS.box.value.w = k ? LAMP_LUX * lampK : 0;
+    LAMPS.box.value.w = k ? LAMP_LUX * lampK * extras.share('lamps') : 0;
     if (!k) { for (const l of pools) l.intensity = 0; return; }
     if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;
     paintLampMap();
@@ -996,7 +1004,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** `group` stands in the scene while someone walks there in third person; `write(points)` sets the places of its body (FOOTING). */
   function setWalker(group, write) { walker = { group, write }; }
   function lightFooting() {
-    const at = FOOT.value, on = !!walker?.group.visible && walker.write(at); at[FOOTING.hips].w = on ? 1 : 0; if (!on) return;
+    const at = FOOT.value, on = !!walker?.group.visible && walker.write(at); at[FOOTING.hips].w = on ? extras.share('walker') : 0; if (!on) return; extras.want('walker');
     const { x, y, z } = walker.group.position, sky = { mapped: q.shadows > 0, grey: keyTop, sun: wx.s.sun, shadow: wx.s.shadow };
     const lamp = lampsOn() ? lampShadow(mapped, x, y, z) : null; if (lamp) at[FOOTING.lamp].set(...lamp.to, lamp.dark); else at[FOOTING.lamp].w = 0;
     at[FOOTING.heelL].w = patchOnDirect(elevation, sky); at[FOOTING.sun].set(keyDir.x, keyDir.y, keyDir.z, sunShadow(elevation, sky));
@@ -1007,7 +1015,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     placePools(focus); mirrorLamps(); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
-    if (wetGround.step(now)) applyLight();
+    if (extras.step(now)) { applyLight(); placePools(null); }
     clear(); // after a draw that threw
     if (came && sun.castShadow) standing();
     if (lapsing && now - shadowMs >= LAPSE_MS && keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
