@@ -3,9 +3,9 @@
 // ground that an area has graded since, and a tree whose trunk its file does not tell has a foot that is a guess; one hung 13 m up.
 // The viewer brought them down in the page, with a ray for each street tree, and a phone, which never holds all the ground, left them hanging.
 // A tree on a street, a lot, a drive, a curb or in water goes to the nearest soil within 6 m
-// (under the sky, off the walks, 2 m from every other trunk), else out of the list, its solid trunk with it.
-//   node trees_ground.mjs TILES_DIR   (rewrites the lists of the tiles and their solid trunks; a second run changes nothing)
-// The ground under a tree is the highest surface of any tile up to 1 m over its foot, of any material but leaves and trunks; on a
+// (under the sky, off the walks, 2 m from every other trunk), else out of the list.
+//   node trees_ground.mjs TILES_DIR   (rewrites the lists of the tiles; a second run changes nothing)
+// The ground under a tree is the highest surface of any tile up to 1 m over its foot, of any material but leaves and bark; on a
 // bank the lowest such ground under the edge of its trunk (treefall.mjs). site.sh runs it right after trees_out.mjs: it needs each tile's geometry inside its file.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { rowTrees } from '../../viewer/trees-math.js';
 import { buildGlb, parseGlb } from './tex.mjs';
-import { APART, aroundOf, asideOf, fallOf, footOfWood, groundOf, NO_TREE, placed, rimOf, rooted, treeAt } from './treefall.mjs';
+import { APART, aroundOf, asideOf, fallOf, groundOf, NO_TREE, placed, rimOf, rooted } from './treefall.mjs';
 
 const dir = process.argv[2]; if (!dir) { console.error('usage: node trees_ground.mjs TILES_DIR'); process.exit(64); }
 await MeshoptDecoder.ready;
@@ -48,18 +48,11 @@ function under(prim, M) {
   }
 }
 const isGround = p => p.getMode() === 4 && !NOT_GROUND.test(p.getMaterial()?.getName() ?? '');
-// the trunks that the walker meets (trees_out.mjs): a node each, whose origin may lie far from the trunk
-const woods = new Map(); // tile -> [[node's place in the file, foot], ...]
 if (cells.size) for (const f of files) {
-  const doc = await io.read(join(dir, f)); woods.set(f, []);
-  for (const [at, node] of doc.getRoot().listNodes().entries()) {
+  const doc = await io.read(join(dir, f));
+  for (const node of doc.getRoot().listNodes()) {
     if (!node.getMesh() || node.getExtension('EXT_mesh_gpu_instancing')) continue; // copies are plants, posts and furniture
     const prims = node.getMesh().listPrimitives(), M = node.getWorldMatrix();
-    if (lists.has(f) && prims.every(p => p.getMaterial()?.getName() === 'Bark_tree')) {
-      const P = prims.map(p => worldOf(p, M)), I = []; let from = 0;
-      prims.forEach((p, k) => { const n = P[k].length / 3, ix = p.getIndices()?.getArray() ?? Array.from({ length: n }, (_, i) => i); for (const i of ix) I.push(from + i); from += n; });
-      woods.get(f).push([at, footOfWood(P.flatMap(a => [...a]), I)]);
-    }
     for (const p of prims) if (isGround(p)) under(p, M);
   }
 }
@@ -79,22 +72,14 @@ for (const { f, i, y, at } of astray) {
   if (!moves.has(f)) moves.set(f, []); moves.get(f)[i] = go; if (go) feet.push([x + go[0], z + go[2]]);
 }
 
-let all = 0, down = 0, most = 0, trunks = 0;
+let all = 0, down = 0, most = 0;
 for (const [f, trees] of lists) {
   const go = moves.get(f) ?? [], low = a => a.map(h => h.y), falls = trees.map((t, i) => (go[i] === undefined ? fallOf(t.y, low(t.hits), t.rim.map(low), t.r) : 0)), n = falls.filter(Boolean).length; all += trees.length; if (!n && !go.length) continue;
   down += n; most = Math.max(most, ...falls);
   const file = join(dir, f), { json, bin } = parseGlb(readFileSync(file)), extras = json.scenes[0].extras;
   extras.treeList = placed(rooted(extras.treeList, falls), go);
-  for (const [at, foot] of woods.get(f)) {
-    const i = treeAt(foot, trees), o = json.nodes[at], by = go[i] ?? [0, -(falls[i] ?? 0), 0];
-    if (go[i] === null) delete o.mesh; // the tree is out, and nobody runs into its trunk
-    else if (!by.some(Boolean)) continue;
-    else if (o.matrix) by.forEach((v, k) => { o.matrix[12 + k] += v; });
-    else o.translation = (o.translation ?? [0, 0, 0]).map((v, k) => v + by[k]);
-    trunks++;
-  }
   writeFileSync(file, buildGlb(json, bin));
 }
-console.log(`trees on the ground: ${down} of ${all} feet came down, ${most.toFixed(2)} m at the most, with ${trunks} solid trunks`);
+console.log(`trees on the ground: ${down} of ${all} feet came down, ${most.toFixed(2)} m at the most`);
 const gone = astray.filter(({ f, i }) => moves.get(f)[i] === null).length;
 console.log(`trees on streets, lots, curbs and water: ${astray.length - gone} moved to soil, ${gone} taken out`);
