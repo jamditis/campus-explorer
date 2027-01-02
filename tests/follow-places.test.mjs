@@ -24,7 +24,7 @@ function page(place = null) {
   const app = {
     route: { graph: null, async loadGraph() {} }, away: place, bounds: place ? TOWN : CAMPUS, state: { mode: 'walk' }, scene: new THREE.Group(), rooms: { volumes: [] }, trips,
     landing: { bring: () => app.route.loadGraph(), stands: () => true, passes: () => false, aim: (x, z) => { let at = z; while (app.world.groundsAt(x, at).length > 1) at++; return { x, z: at }; } }, // the rule itself: landing.test.mjs
-    world: { groundsAt: () => [40], groundAt: () => 40, topAt: () => null, raycast: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
+    world: { groundsAt: () => [40], groundAt: (x, z, from = Infinity) => app.world.groundsAt(x, z).find(y => y <= from) ?? null, topAt: () => null, raycast: () => null }, view: { take() {}, release() {}, define() {} }, toast() {}, invalidate() {},
     player: { position: new THREE.Vector3(), moveSeq: 0, guide: null, cancelMove() {}, faceToward() {}, async teleport(x, z, y, { outside } = {}) { const to = await outside?.() ?? { x, z }; this.position.set(to.x, 40, to.z); return true; } },
     on(k, f) { (heard.get(k) ?? heard.set(k, []).get(k)).push(f); }, emit(k, d = {}) { for (const f of heard.get(k) ?? []) f(d); },
     async setMode(mode, { put }) { app.state.mode = mode; await put(); },

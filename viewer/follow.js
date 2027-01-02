@@ -97,8 +97,8 @@ export function createFollow(app) {
     };
   }
 
-  /** The surfaces at (x, z) that a person can stand on, highest first: a hollow under a platform has no room for one. */
-  const levelsAt = (x, z) => app.world.groundsAt(x, z).filter((y, i) => i === 0 || !app.world.raycast(_from.set(x, y + 0.1, z), UP, TALL_M - 0.1));
+  /** The surfaces at (x, z) that a person can stand on, highest first: not a hollow under a platform, nor the height of a town's land where the model has no ground (world.js groundsAt). */
+  const levelsAt = (x, z) => app.world.groundsAt(x, z).filter((y, i) => i === 0 || Math.abs((app.world.groundAt(x, z, y + 0.1) ?? Infinity) - y) < 0.2 && !app.world.raycast(_from.set(x, y + 0.1, z), UP, TALL_M - 0.1));
 
   // the point to stand at for a fix at (x, z): itself, or before a building with no inside to stand in (y: standY; landing.js aim).
   // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
@@ -109,7 +109,7 @@ export function createFollow(app) {
     if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
     const out = y === null ? await app.landing.aim(x, z, prev) : { x, z }; if (out.x === x && out.z === z) return out;
     const under = levelsAt(x, z); if (under.length > 1 && app.landing.passes(x, under.at(-1), z)) return { x, z };
-    const walk = app.route.graph && walkNear(app.route.graph, x, z, WALK_M), lies = walk && walk.distance <= Math.hypot(out.x - x, out.z - z) ? app.world.groundsAt(walk.x, walk.z) : [];
+    const walk = app.route.graph && walkNear(app.route.graph, x, z, WALK_M), lies = walk && walk.distance <= Math.hypot(out.x - x, out.z - z) ? levelsAt(walk.x, walk.z) : [];
     return lies.length > 1 && app.landing.stands(walk.x, lies.at(-1), walk.z) ? { x: walk.x, z: walk.z } : out;
   };
   let aim = null, spot = null, fixes = 0; // spot: the last fix, filtered

@@ -13,14 +13,15 @@ const stand = {
 };
 for (const [k, value] of Object.entries(stand)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
 const { createFollow } = await import('../viewer/follow.js'), { createLanding } = await import('../viewer/landing.js'), { createPlayer } = await import('../viewer/player.js');
-const { parsePaths } = await import('../viewer/route-math.js'), { localToLatLon } = await import('../viewer/geo.js');
+const { levelOf } = await import('../viewer/bloomfield-math.js'), { parsePaths } = await import('../viewer/route-math.js'), { localToLatLon } = await import('../viewer/geo.js');
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), graph = f => parsePaths(JSON.parse(read(`viewer/${f}`)));
-const TOWN = { bounds: [-720, 6480, 560, 7600], graph: graph('paths-bloomfield.json') }, CAMPUS = { bounds: [-460, -1520, 590, 470], graph: graph('paths.json') };
+const TOWN = { bounds: [-720, 6480, 560, 7600], graph: graph('paths-bloomfield.json') }, LAND = JSON.parse(read('viewer/bloomfield.json')).ground, CAMPUS = { bounds: [-460, -1520, 590, 470], graph: graph('paths.json') };
 
 /** The place `away` (null: the campus) round (x, z), made of `files`. `from`: the visitor looks at the other place first. */
 async function page(away, x, z, files) {
   const bytes = Object.fromEntries(files.map((f, i) => [`t_${i}_0.glb`, plain(read(`models/${f}`))])), { app, close } = await campus({ files: bytes, tiles: Object.keys(bytes).map(file => ({ file, center: [x, z] })), at: { x, z }, whole: true }); made = []; on = null;
   const set = place => { const p = place ? TOWN : CAMPUS, [x0, z0, x1, z1] = p.bounds; app.away = place; app.bounds = new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 300, z1)); app.route = { graph: p.graph, async loadGraph() {} }; };
+  if (away) { const roots = app.scene.children.flatMap(g => g.children); app.world.useGuest({ level: (a, b) => levelOf(LAND, a, b) }); for (const root of roots) app.world.addGuest(root); } // as away.js enters a town
   const go = (to, show) => async () => { app.follow.stop(); set(to); await show(); }; // viewer/bloomfield.js go and leave stop it first
   Object.assign(app, { state: { mode: 'walk', view: 'first' }, scene: new THREE.Group(), rooms: { volumes: [] }, view: { take() {}, release() {}, define() {} }, toast() {}, home: { x, z }, async setMode(mode, { put }) { app.state.mode = mode; assert.equal(await put(), true); },
     toBloomfield: ({ stand }) => go('bloomfield', stand)(), toMontclair: (_, stand) => go(null, stand)() });
