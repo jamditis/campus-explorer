@@ -1,0 +1,80 @@
+// Nobody is held by the model: the real walker (viewer/player.js) and the real collision (viewer/world.js) on the station's own stair tile and in pockets made here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { THREE, campus, glb, plain } from './world-rig.mjs';
+import { TILE_SIZE } from '../viewer/schedule.js';
+
+globalThis.matchMedia ??= () => ({ matches: false });
+const { createPlayer } = await import('../viewer/player.js'), { HANDRAIL } = await import('../viewer/solids-math.js');
+const REST = { moveX: 0, moveZ: 0, rise: 0, lookX: 0, lookY: 0, zoom: 0, run: false, jump: false };
+/** Numbers from 0 to 1 that are the same in every run. */
+const dice = (n = 7) => () => (n = n * 16807 % 2147483647) / 2147483647;
+
+async function walker(file, at, view = 'first') {
+  const name = `t_${Math.round(at[0] / TILE_SIZE)}_${Math.round(-at[2] / TILE_SIZE)}.glb`, put = [];
+  const { app, world, close } = await campus({ files: { [name]: file }, tiles: [{ file: name, center: [at[0], at[2]] }], at: { x: at[0], z: at[2] } });
+  Object.assign(app, { state: { mode: 'walk', view }, rooms: null, home: { x: at[0], z: at[2] } }); app.on('player:unstuck', p => put.push(p));
+  const player = app.player = createPlayer(app), stand = (x, y, z) => player.teleport(x, z, y);
+  assert.equal(await stand(...at), true); return { app, world, player, put, close, stand };
+}
+/** Push for `seconds`, another way every half second, until `done(position)`; returns the seconds it took, or null. */
+function wander(player, seconds, done, { run = false, rnd = dice() } = {}) {
+  for (let i = 0; i < seconds * 60; i++) { if (i % 30 === 0) player.yaw = rnd() * 2 * Math.PI; player.step(1 / 60, { ...REST, moveZ: 1, run }); if (done(player.position)) return i / 60; }
+  return null;
+}
+
+// along and across the station's halls (blender/scripted/msustation/stairs.json `frame`), in viewer axes
+const hall = (s, u) => [-40.94 + 0.156917 * s - 0.987612 * u, -(981.656 + 0.987612 * s + 0.156917 * u)];
+const WEST = [[95, 12.7], [88.2, 12.7], [88.17, 15.4], [94.6, 15.4], [94.6, 12.7], [85, 12.7]], EAST = WEST.map(([s, u]) => [162.98 - s, 0.12 - u]); // the foot, two landings, the top
+
+test('visitors who steer badly go up and down both glazed stairs of the station, walking and running, in both views', async () => {
+  const file = plain(readFileSync(new URL('../models/main/sw_msustationmbpg_t_-1_6.glb', import.meta.url))), [x, z] = hall(...WEST[0]), { app, player, put, close, stand } = await walker(file, [x, 107.4, z]), rnd = dice();
+  try {
+    for (const [side, turns] of [['west', WEST], ['east', EAST]]) for (const up of [true, false]) for (const run of [false, true]) for (const view of ['first', 'third']) for (let n = 0; n < 3; n++) {
+      const way = up ? turns : turns.slice().reverse(), [sx, sz] = hall(...way[0]); let k = 1, t = 0, aim = 0; app.state.view = view; put.length = 0; await stand(sx, up ? 107.4 : 117.1, sz);
+      for (let i = 0; k < way.length && t < 40; i++, t += 1 / 60) { // the next turn, with an error of up to 20 degrees, looked for anew twice a second
+        const [tx, tz] = hall(...way[k]), { x, z } = player.position; if (Math.hypot(tx - x, tz - z) < 0.45) { k++; i = -1; continue; }
+        if (i % 30 === 0) aim = Math.atan2(x - tx, z - tz) + (rnd() - 0.5) * 0.7; player.yaw = aim; player.step(1 / 60, { ...REST, moveZ: 1, run });
+      }
+      const which = `${side}, ${up ? 'up' : 'down'}, ${run ? 'running' : 'walking'}, ${view} person`; assert.equal(k, way.length, `${which}: held at ${player.position.toArray().map(v => v.toFixed(2))}`); assert.equal(put.length, 0, `${which}: put back`);
+    }
+  } finally { close(); }
+});
+
+test('a handrail is no wall, a railing is', () => {
+  assert.ok(HANDRAIL.test('SW_metal_msu_station_handrail')); for (const name of ['SW_metal_msu_station_galvanised_rail', 'SW_metal_guard_rail', 'SW_metal_rail_1e1f21', 'SW_metal_deck_guard']) assert.ok(!HANDRAIL.test(name), name);
+});
+
+/** Four cubes of `size` metres round (0, 0) that leave a square of `side` metres between them, their tops at `top`. Cubes, for the collision of a mesh takes one scale for all its axes. */
+const pen = (side, top, size = side + 1) => [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([a, b], i) => ({ name: `Wall_${i}`, at: [a * (side + size) / 2, top - size / 2, b * (side + size) / 2], size: [size, size, size] }));
+const ground = { name: 'Paving', at: [0, -0.5, 0], size: [40, 1, 40] };
+
+test('who is put into a closed pen by a link comes out on open ground, pushing still or to and fro', async () => {
+  for (const side of [1, 2.4, 4]) {
+    const { player, put, close } = await walker(glb({ parts: [ground, ...pen(side, 3)] }), [0, 0.1, 0]), out = p => Math.max(Math.abs(p.x), Math.abs(p.z)) > side / 2 + 0.2;
+    try { const t = wander(player, 20, out); assert.ok(t !== null, `held in a pen of ${side} m`); assert.ok(t < 10, `${t} s`); assert.ok(put.length > 0); assert.ok(Math.abs(player.position.y) < 0.05); } finally { close(); }
+  }
+});
+
+test('who drops into a pit goes back to the edge they came from, though it is higher', async () => {
+  const { player, put, close } = await walker(glb({ parts: [ground, ...pen(2.4, 2, 12)] }), [-5, 2.1, 0]); // a deck at 2 m round a pit of 2.4 m
+  try {
+    player.yaw = -Math.PI / 2; for (let i = 0; i < 300 && player.position.y > 1; i++) player.step(1 / 60, { ...REST, moveZ: 1 }); assert.ok(player.position.y < 1, 'in the pit');
+    const t = wander(player, 20, p => p.y > 1.9); assert.ok(t !== null && t < 10, `${t} s`); assert.ok(put.at(-1).x < -1.2 && Math.abs(put.at(-1).z) < 0.5, JSON.stringify(put.at(-1)));
+  } finally { close(); }
+});
+
+test('who walks about in a small place with a way out stays there', async () => {
+  const [, ...three] = pen(2.4, 3), { player, put, close } = await walker(glb({ parts: [ground, ...three] }), [0, 0.1, -0.5]), rnd = dice(3);
+  try { // to and fro before the back wall for 20 s
+    for (let i = 0; i < 1200; i++) { if (i % 24 === 0) player.yaw = (i % 48 ? 1 : -1) * Math.PI / 2 + (rnd() - 0.5) * 0.2; player.step(1 / 60, { ...REST, moveZ: 1 }); } assert.equal(put.length, 0); assert.ok(Math.abs(player.position.x) < 1.2);
+  } finally { close(); }
+});
+
+test('a door that opens for a walker is a way out while it is shut', async () => {
+  const [door, ...three] = pen(2.4, 3); for (const opens of [true, false]) {
+    const { app, player, put, close } = await walker(glb({ parts: [ground, ...three, { ...door, name: 'DOOR_hall_1' }] }), [0, 0.1, 0]); app.doors = { opens: mesh => opens && mesh.name.startsWith('DOOR_') };
+    try { for (let i = 0; i < 900; i++) { if (i % 24 === 0) player.yaw = (i % 48 ? 1 : -1) * Math.PI / 2; player.step(1 / 60, { ...REST, moveZ: 1 }); } assert.equal(put.length > 0, !opens); } finally { close(); }
+  }
+});
