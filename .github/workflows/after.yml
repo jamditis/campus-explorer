@@ -37,8 +37,8 @@ jobs:
             name: The steps that have found faults
           - check: phonestart
             name: The start on a phone with a slow line
-          - check: trip
-            name: A whole trip to each town, and its doors at a platform
+          - check: visit
+            name: What a visitor does first, and the trips between the towns
     steps:
       - uses: actions/checkout@v7
         with:

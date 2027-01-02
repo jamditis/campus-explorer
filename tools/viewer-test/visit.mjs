@@ -1,39 +1,26 @@
 // What a visitor does first, by the controls that they press: the start card, the search, the menu, the trains and the trips between the towns.
 // A pull request that touches them runs it before the merge (.github/workflows/ci.yml), and each release after it.
-//   node tools/viewer-test/visit.mjs [--part start|controls|station|trips] [--url URL | --data URL]
-// --data: the page is this checkout as it is, without a build; what a build makes (tiles, lists) comes from that address.
+//   node tools/viewer-test/visit.mjs [--part start|controls|station|trips] [--url URL | --laid]
+// --laid: the page of this checkout without a build; the tiles and lists that a build makes come from the live page (lay.mjs).
 // It asks for facts of the page (visit-rule.mjs) and looks at no picture, so nothing of the page is drawn (`drawNothing`). The clock stands on a Saturday.
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { serveLaid, sort } from './lay.mjs';
 import { comes, drawNothing, open, serve, shows, taps, viewTools } from './lib.mjs';
-import { allDoors, footFaults, tripFaults } from './visit-rule.mjs';
+import { arrivalFaults, footFaults, tripFaults } from './visit-rule.mjs';
 
 const args = process.argv.slice(2), flag = n => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
 const WAIT_S = 60, TRIP_S = 240; // seconds in which the page answers (lib.mjs `comes`)
 const SATURDAY = '2026-12-19T12:00', NOW = '2026-12-19T17:00:00Z'; // no train runs near the campus then; the same moment for a page with the clock of now
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 
-/** This checkout as a site. `data`: where the files come from that a build makes; of models/ all, unless they are only here. */
-async function checkout(data) {
-  const root = resolve(import.meta.dirname, '../..'), here = path => readFile(join(root, path.endsWith('/') ? `${path}index.html` : path)).catch(() => null);
-  const there = async path => { const r = await fetch(new URL(path.slice(1), data)); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; };
-  const server = createServer(async (q, res) => {
-    const path = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname));
-    try {
-      const body = path.startsWith('/models/') ? await there(path) ?? await here(path) : await here(path) ?? await there(path);
-      if (body) res.writeHead(200, { 'content-type': TYPES[path.endsWith('/') ? '.html' : extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body); else res.writeHead(404).end('not found');
-    } catch (e) { res.writeHead(502).end(e.message); }
-  });
-  await new Promise(done => server.listen(0, '127.0.0.1', done)); return { url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
-}
-const server = flag('--url') ? null : flag('--data') ? await checkout(flag('--data')) : await serve(), base = flag('--url') ?? server.url;
+const ours = () => sort(execFileSync('git', ['ls-files', '-z'], { cwd: join(import.meta.dirname, '../..'), encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean)).laid;
+const server = flag('--url') ? null : args.includes('--laid') ? await serveLaid(ours()) : await serve(), base = flag('--url') ?? server.url;
 
-/** In the page: `__visit.start()` keeps what it shows from now on, ten times in a second, `__visit.stop()` gives it back with the tracks of each town, and `__visit.now()` says where the visitor is. */
+/** In the page: `__visit.start()` keeps what it shows from now on, ten times in a second, `__visit.stop()` gives it back, with whether the train over the view has the inside of a car (`inside`), and `__visit.now()` says where the visitor is. */
 async function watch() {
   const { app: a, THREE } = window.__campus, load = f => import(new URL(`viewer/${f}`, document.baseURI).href);
-  const { carPose, consist } = await load('trains-math.js'), { boardingTrain, berths } = await load('ride-math.js'), { cars } = consist(), dir = new THREE.Vector3(), p = new THREE.Vector3();
+  const { carPose, consist } = await load('trains-math.js'), { boardingTrain, berths } = await load('ride-math.js'), { cars } = consist(), p = new THREE.Vector3();
   const place = () => a.away ?? 'montclair', over = (x, z, y) => { const g = a.world.groundAt(x, z, y); return Number.isFinite(g) ? y - g : null; };
   const carsOf = t => cars.map(car => { const { x, y, z } = carPose(a.trains.tracks.routes[t.route], t.s, car, {}); return { x, y, z }; });
   let of = null, places = []; // where trains stand at the platforms of the town
@@ -41,21 +28,21 @@ async function watch() {
   const shown = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible'; };
   const sees = () => (a.trains?.now ?? []).some(t => carsOf(t).some(c => { p.set(c.x, c.y + 2, c.z).project(a.camera); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1; }));
   const sample = () => {
-    const { x, y, z } = a.camera.position; a.camera.getWorldDirection(dir);
-    return { ms: performance.now(), place: place(), mode: a.state.mode, film: shown('#ride-film'), doors: shown('canvas.ride.on'), seen: !a.covered, eye: [x, y, z], look: [dir.x, dir.z], up: over(x, z, y), stop: stop(x, z), train: sees() };
+    const { x, y, z } = a.camera.position;
+    return { ms: performance.now(), place: place(), mode: a.state.mode, film: shown('#ride-film'), car: shown('canvas.ride.on'), seen: !a.covered, eye: [x, y, z], up: over(x, z, y), stop: stop(x, z), train: sees() };
   };
-  let samples = [], routes = {}, timer = 0;
+  let samples = [], timer = 0;
   window.__visit = {
-    start() { samples = []; routes = {}; clearInterval(timer); timer = setInterval(() => { samples.push(sample()); if (a.trains) routes[place()] ??= Object.values(a.trains.tracks.routes).map(r => ({ points: [...r.points] })); }, 100); },
-    stop() { clearInterval(timer); return { samples, routes }; },
-    now() { const walks = a.state.mode === 'walk', { x, y, z } = walks ? a.player.position : a.controls.target, up = walks ? over(x, z, y + 1) : null; return { place: place(), mode: a.state.mode, feet: up === null ? null : up - 1, stop: stop(x, z), travelling: !!a.travelling, x, z }; },
+    start() { samples = []; clearInterval(timer); timer = setInterval(() => samples.push(sample()), 100); },
+    async stop() { clearInterval(timer); return { samples, inside: samples.some(s => s.car) && (await (await fetch(new URL('viewer/ride-loop.js', document.baseURI))).text()).includes('car_inside') }; },
+    now() { const walks = a.state.mode === 'walk', { x, y, z } = walks ? a.player.position : a.controls.target, up = walks ? over(x, z, y + 1) : null; return { place: place(), mode: a.state.mode, feet: up === null ? null : up - 1, free: walks && a.landing.stands(x, y, z), stop: stop(x, z), travelling: !!a.travelling, x, z }; },
   };
 }
 const where = ({ place, mode, x, z, stop }) => `${place}, ${mode === 'walk' ? 'on foot' : mode}, ${x.toFixed(0)} ${z.toFixed(0)}${stop ? `, platform ${stop}` : ''}`;
 /** What the page showed, one line for each change. */
 function tell(samples) {
   let last = ''; for (const s of samples) {
-    const what = [s.place, s.mode, s.film && 'film', s.doors && 'train over the view', s.seen ? 'view shown' : 'view covered', s.train && 'a train in the view'].filter(Boolean).join(', ');
+    const what = [s.place, s.mode, s.film && 'film', s.car && 'a worker\'s train', s.seen ? 'view shown' : 'view covered', s.train && 'a train in the view'].filter(Boolean).join(', ');
     if (what !== last) console.log(`  ${((s.ms - samples[0].ms) / 1000).toFixed(1).padStart(6)} s ${what}; the eye ${s.up === null ? 'over no ground' : `${s.up.toFixed(1)} m over the ground`}${s.stop ? `, platform ${s.stop}` : ''}`); last = what;
   }
 }
@@ -81,20 +68,21 @@ async function visit(query, steps, { ready = true, ...options } = {}) {
 }
 
 const PARTS = {
-  /** Each button of the start card, on a visit without a link, on a phone. */
-  start: () => Promise.all([['walk', 'montclair'], ['bloomfield', 'bloomfield'], ['find', 'montclair']].map(([way, to]) => visit('live=1&lite=1', async ({ page, app, wait, step, ease }) => {
-    await step(`${way} on the start card`, async () => {
-      await wait('the start card does not show', shows, `#welcome-${way}`); await wait('the page is not in', () => !!window.__campus?.app.world); await ease(); await app(() => window.__visit.start());
-      assert.ok(await app(() => !window.__campus.app.state.ready), 'the campus loads before the choice');
-      await page.tap(`#welcome-${way}`);
-      try {
-        await wait('the view does not open', () => { const { app: a } = window.__campus; return a.state.ready && document.getElementById('load').hidden && !a.covered && !a.travelling && a.trains; }, null, TRIP_S);
-        if (way !== 'find') await wait('nobody stands there', () => { const { state, player } = window.__campus.app; return state.mode === 'walk' && player.placed && !player.busy; });
-      } finally { const { samples } = await app(() => window.__visit.stop()); tell(samples); page.samples = samples; }
-      const end = await app(() => window.__visit.now()), { routes } = await app(() => ({ routes: Object.values(window.__campus.app.trains.tracks.routes).map(r => ({ points: [...r.points] })) })), faults = allDoors(page.samples, { [to]: routes });
-      if (end.place !== to) faults.push(`the visit begins in ${end.place}`);
-      if (way === 'find') { if (await app(() => document.activeElement?.id) !== 'search') faults.push('the search does not have the cursor'); if (!await app(shows, '#search')) faults.push('the search does not show'); } else faults.push(...footFaults(end));
-      return faults;
+  /** Each way in from the start card, on a phone that opens the page without a link: the two towns, and the search for a place in each. */
+  start: () => Promise.all([['Montclair', 'walk', 'montclair'], ['Bloomfield', 'bloomfield', 'bloomfield'], ['Alexander Kasser Theater', null, 'montclair'], ['Six Points', null, 'bloomfield']].map(([name, button, to]) => visit('live=1&lite=1', async ({ page, app, wait, step, ease }) => {
+    await step(`${name} on the start card`, async () => {
+      await wait('the start card does not show', shows, '#welcome-walk'); await wait('the page is not in', () => !!window.__campus?.app.world); await ease(); await app(() => window.__visit.start());
+      assert.ok(await app(() => !window.__campus.app.state.ready), 'a town loads before the choice');
+      let seen, inside; try {
+        if (button) await page.tap(`#welcome-${button}`);
+        else {
+          await page.tap('#search'); assert.equal(await app(() => document.activeElement?.id), 'search', 'the search does not have the cursor'); await page.fill('#search', name);
+          await wait(`${name} is not found`, name => document.querySelector('#search-results li[role=option]')?.textContent.startsWith(name), name); await wait(`${name} takes no click`, taps, '#search-results li[role=option]');
+        }
+        await wait('nobody stands there', () => { const { app: a } = window.__campus; return a.state.ready && document.getElementById('load').hidden && !a.covered && !a.travelling && a.trains && a.state.mode === 'walk' && a.player.placed && !a.player.busy; }, null, TRIP_S);
+      } finally { ({ samples: seen, inside } = await app(() => window.__visit.stop())); tell(seen); }
+      const end = await app(() => window.__visit.now()), goal = button ? null : await app(name => { const p = window.__campus.app.places.find(p => p.name === name); return { x: p.x, z: p.z }; }, name);
+      return arrivalFaults({ samples: seen, inside, end, to, goal });
     });
   }, { ready: false, width: 390, height: 844, touch: true, now: NOW }))),
 
@@ -130,7 +118,7 @@ const PARTS = {
   station: () => visit(`lite=0&trainclock=${SATURDAY}`, async ({ app, wait, press, step }) => {
     const clock = t => app(t => window.__campus.app.trains.setClock(t), t);
     await step('Watch flies to each station', async () => {
-      for (const [stop, x, z] of [['heights', -450, 286], ['msu', -25, -1075]]) { await press('trains'); await wait(`no ${stop} to watch`, taps, `#trains-watch [data-stop=${stop}]`); await wait(`Watch does not fly to ${stop}`, ([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); }
+      await clock('2026-12-22T16:10:00'); for (const stop of ['heights', 'msu']) { await press('trains'); await wait(`no ${stop} to watch`, taps, `#trains-watch [data-stop=${stop}]`); await wait(`Watch does not fly to ${stop}`, stop => { const { controls: { target: t }, app: a } = window.__campus, [x, , z] = a.trains.stations[stop].target; return Math.hypot(t.x - x, t.z - z) < 15 && !a.gliding; }, stop); }
     });
     await step('a train stops at the campus by the timetable, and a late one comes later', async () => {
       await clock('2026-12-22T16:18:05'); await wait('no train stands at the station', () => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu')); // from 4:18 PM, for 45 s
@@ -141,7 +129,7 @@ const PARTS = {
     });
     await step('the ride from the platform of the campus to Bloomfield', async () => {
       await app(async () => { const { STOPS: { msu: { x, y, z } } } = await import(new URL('viewer/ride-math.js', document.baseURI).href); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
-      assert.equal((await app(() => window.__visit.now())).stop, 'msu'); await clock('2026-12-22T16:18:05');
+      await app(() => { const back = document.getElementById('menu-call'); if (!document.getElementById('menu').hidden) back.click(); }); assert.equal((await app(() => window.__visit.now())).stop, 'msu'); await clock('2026-12-22T16:18:05');
       return trip({ app, wait }, 'bloomfield', () => wait('no train to board', taps, '#ride-board'));
     });
   }),
@@ -168,8 +156,8 @@ async function trip({ app, wait }, to, go, goal = null) {
     await go(); await wait(`the page does not leave for ${to}`, () => window.__campus.app.travelling);
     await wait('the trip does not end', () => { const { app: a } = window.__campus; return !a.travelling && !a.covered && document.getElementById('ride-film').hidden && !a.gliding && !(a.state.mode === 'walk' && (!a.player.placed || a.player.busy)); }, null, TRIP_S);
   } catch (e) { fault = e.message; }
-  const { samples, routes } = await app(() => window.__visit.stop()), end = await app(() => window.__visit.now()); console.log(`${where(before)} -> ${where(end)}`); tell(samples);
-  return [...fault ? [fault] : [], ...tripFaults({ samples, routes, end, to, goal })];
+  const { samples, inside } = await app(() => window.__visit.stop()), end = await app(() => window.__visit.now()); console.log(`${where(before)} -> ${where(end)}`); tell(samples);
+  return [...fault ? [fault] : [], ...tripFaults({ samples, inside, end, to, goal })];
 }
 
 const only = flag('--part'); assert.ok(!only || PARTS[only], `--part ${only}: ${Object.keys(PARTS).join(', ')}`);
