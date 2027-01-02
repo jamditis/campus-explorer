@@ -6,9 +6,10 @@
 //   so a deploy that changes only models keeps this worker; one that changes the shell installs a new worker, which
 //   downloads the changed files, takes the others from the stored shell, and waits. A page that starts asks for it, has
 //   it take over and reloads once, before anything is drawn: old code never draws new models.
-// - Model files the visitor loads are kept up to a byte budget (the page sends it: smaller in the lite profile),
-//   least recently used first out. Files under tex/ and geo/ have content-hash names and never change; the other
-//   model files keep their names across exports, so a stored copy is shown and fetched again in the background.
+// - Model files the visitor loads are kept up to a byte budget, least recently used first out: one for the campus (the
+//   page sends it: smaller in the lite profile) and one for all else, so that no place takes the room of the other. Files
+//   under tex/ and geo/ and addresses with ?v=HASH never change; the other model files keep their names across exports,
+//   so a stored copy is shown and fetched again in the background.
 // - KILL true (a deploy of this file) takes over like a new version, deletes every cache and unregisters; a page
 //   that registers it again gets the same, so it stays gone until KILL is false.
 const BUILD = 'dev';
@@ -30,7 +31,13 @@ function write(fn) {
   writes.add(p); p.finally(() => writes.delete(p)).catch(() => {});
   return p;
 }
-const HASHED = /^models\/main\/(tex|geo)\//;
+const HASHED = /^models\/main\/(tex|geo)\//, CAMPUS = /^models\/main\//;
+const CHECKED = 'x-checked'; // header of a stored file whose content has the hash of its ?v=: a worker before this one stored them unchecked
+const ELSE_BUDGET = 60e6; // bytes for Bloomfield, its rooms and the kit of both places: 51 MB on 2 January 2027
+const versionOf = url => /^[0-9a-f]{12}$/.exec(new URL(url).searchParams.get('v') ?? '')?.[0] ?? null;
+/** Whether what is at `url` never changes: its name or its ?v= is the hash of it. */
+const lasts = url => HASHED.test(rel(new URL(url)) ?? '') || versionOf(url) !== null;
+const ofCampus = url => CAMPUS.test(rel(new URL(url)) ?? '');
 // the files the browser asks for on its own (the web app manifest and its icons) go straight to the network, so they
 // never start the worker: Chrome downloads an install icon just after a page loads, the moment it stops the old worker
 // for an update, and a request then starts that worker again; the switch then waits for Chrome's 5-minute limit
@@ -116,9 +123,11 @@ function overBudget(map, keep) {
   for (const [url, [b]] of [...map].sort((x, y) => x[1][1] - y[1][1])) { if (total <= keep) break; out.push(url); total -= b; }
   return out;
 }
+/** The stored addresses of the same file with another ?v=. */
+const earlier = (map, url) => [...map.keys()].filter(u => u !== url && u.split('?')[0] === url.split('?')[0]);
 async function trim() {
-  const map = await loadIndex(), models = await caches.open(MODELS);
-  for (const url of overBudget(map, budget)) { map.delete(url); await models.delete(url); }
+  const map = await loadIndex(), models = await caches.open(MODELS), part = campus => new Map([...map].filter(([url]) => ofCampus(url) === campus));
+  for (const url of [...overBudget(part(true), budget), ...overBudget(part(false), ELSE_BUDGET)]) { map.delete(url); await models.delete(url); }
   saveIndex();
 }
 async function forget(url) {
@@ -127,12 +136,14 @@ async function forget(url) {
 }
 async function touch(url) { const map = await loadIndex(); const e = map.get(url); if (e) { e[1] = Date.now(); saveIndex(); } }
 async function store(req, res) {
-  const body = await res.arrayBuffer();
-  if (body.byteLength > budget) { await forget(req.url); return; } // never fits: no copy, not even an old one
-  const headers = new Headers(res.headers); headers.set('x-bytes', String(body.byteLength));
+  const body = await res.arrayBuffer(), version = versionOf(req.url);
+  if (version && await hashOf(body) !== version) { await forget(req.url); return; } // a release half way out gave another version: shown, not kept
+  if (body.byteLength > (ofCampus(req.url) ? budget : ELSE_BUDGET)) { await forget(req.url); return; } // never fits: no copy, not even an old one
+  const headers = new Headers(res.headers); headers.set('x-bytes', String(body.byteLength)); if (version) headers.set(CHECKED, '1');
   await write(async () => (await caches.open(MODELS)).put(req.url, new Response(body, { status: res.status, statusText: res.statusText, headers })));
   if (stopped()) return;
-  (await loadIndex()).set(req.url, [body.byteLength, Date.now()]);
+  const map = await loadIndex(); map.set(req.url, [body.byteLength, Date.now()]);
+  if (version) for (const url of earlier(map, req.url)) await forget(url);
   await trim();
 }
 async function fetchAndStore(req) {
@@ -146,11 +157,12 @@ async function refresh(req, stored) {
   const res = await fetch(req.url, { cache: 'no-store', headers: tag ? { 'if-none-match': tag } : {} });
   if (res.status === 200) await store(req, res);
 }
-async function model(e, hashed) {
+async function model(e) {
   const hit = await caches.match(e.request.url, { cacheName: MODELS });
   if (hit) {
     e.waitUntil(touch(e.request.url));
-    if (!hashed) e.waitUntil(refresh(e.request, hit).catch(() => {})); // shown now, fresh next time
+    if (!lasts(e.request.url)) e.waitUntil(refresh(e.request, hit).catch(() => {})); // shown now, fresh next time
+    else if (versionOf(e.request.url) && !hit.headers.has(CHECKED)) e.waitUntil(store(e.request, hit.clone()).catch(() => {})); // stays if it is right, else it is asked for next time
     return hit;
   }
   const res = await fetch(e.request);
@@ -159,7 +171,7 @@ async function model(e, hashed) {
 }
 // The manifest names every tile: from the network when it answers well in time, else the stored copy. A changed
 // manifest (its build time aside) is a new export: the stored model files whose names stay across exports go, so a
-// tile never meets the shared files (tex/, geo/: content-hash names) of another export; those stay.
+// tile never meets the shared files (tex/, geo/: content-hash names) of another export; those stay, and so does what has ?v=.
 // what identifies the models of a manifest: all of it but the time the site was built (`exported`)
 function modelVersion(text) {
   try { const m = JSON.parse(text); delete m.exported; return JSON.stringify(m); } catch { return text; }
@@ -171,7 +183,7 @@ async function adopt(res) {
     if (old && modelVersion(await old.text()) !== modelVersion(text)) {
       const models = await caches.open(MODELS), map = await loadIndex();
       for (const req of await models.keys()) {
-        if (HASHED.test(rel(new URL(req.url)) ?? '')) continue;
+        if (lasts(req.url)) continue;
         await models.delete(req); map.delete(req.url);
       }
       saveIndex();
@@ -202,7 +214,7 @@ self.addEventListener('fetch', e => {
   } else if (path === MANIFEST) {
     e.respondWith(manifest(e));
   } else if (path.startsWith('models/')) {
-    e.respondWith(model(e, HASHED.test(path)));
+    e.respondWith(model(e));
   } else if (BUILD === 'dev') {
     // an unbuilt checkout has no shell list, and its files change under the developer: network first, kept for offline
     e.respondWith(fetch(req).then(res => {

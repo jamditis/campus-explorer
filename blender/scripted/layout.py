@@ -8,6 +8,8 @@ import json
 import math
 from pathlib import Path
 
+import doorways
+import gaps
 import geom
 import letters
 import marks
@@ -203,6 +205,8 @@ def load(plan_dir):
         beside=[],
         # bridges, road heights, barriers and raised paint (network.py writes it; roadworks.py)
         roadworks=None,
+        # the garage and truck doors of buildings with a builder of their own (doorways.py)
+        ways_in=[],
         fields={},  # heights of paving on two levels (court_steps.py), by name
     )
     out["area"] = Path(plan_dir).name
@@ -264,6 +268,7 @@ def load(plan_dir):
         # floors from plans and rough floors from footprints and levels (rough.py)
         out["interiors"].extend(dict(p, zone=zone) for p in rough.expand(plan))
         out["fields"].update(plan.get("fields", {}))
+        out["ways_in"].extend(plan.get("ways_in", []))
         if plan.get("roadworks"):
             out["roadworks"] = plan["roadworks"]
         if plan.get("adopt"):
@@ -271,6 +276,17 @@ def load(plan_dir):
         out["volumes"].extend((plan.get("supersede") or {}).get("volumes", []))
         out["claim"].extend((plan.get("supersede") or {}).get("claim", []))
     take_fields(out)
+    doorways.pave(out)
+    if out["footprint"]:
+        # an opening has the outline of the stair in it
+        paved = [
+            s
+            for s in out["surfaces"]
+            if LAYER[s["kind"]] >= LAYER["asphalt"] and not s.get("opening")
+        ]
+        rings = gaps.to_outline([s["ring"] for s in paved], out["footprint"])
+        for s, ring in zip(paved, rings, strict=True):
+            s["ring"] = ring
     for i, s in enumerate(out["surfaces"]):
         s["layer"] = (s.get("layer", LAYER[s["kind"]]), i)
         if geom.area(s["ring"]) < 0:
