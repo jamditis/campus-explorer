@@ -1,5 +1,5 @@
-// Whether a walker can get into the parked cars and the other solid props of Bloomfield, and out again.
-//   node walkcars.mjs [--cars 24] [--lite] [--near x,z] URL
+// Whether a walker can get into the parked cars and the other solid props of Bloomfield or of the campus, and out again.
+//   node walkcars.mjs [--campus] [--cars 24] [--lite] [--near x,z] URL
 // It walks, runs and jumps at each car from its four sides, at 60 and at 10 frames a second, and puts the walker into it as a link or a trip can.
 // `in`: the walker stood in a box at the end of a try; `stuck`: still there after a push of a second in each of eight directions. A side with no ground to start from (a building stands there) is left out and told. Exits 1 when a try ended in a box, a walker was not placed, or a prop had no side to try.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -9,23 +9,27 @@ import { MeshoptDecoder } from '../web-export/node_modules/meshoptimizer/index.j
 import { createBoxes, rowProps } from '../../viewer/props-math.js';
 import { ROOT, open } from './lib.mjs';
 
-const args = process.argv.slice(2), take = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; }, lite = args.includes('--lite') && !!args.splice(args.indexOf('--lite'), 1);
-const many = Number(take('--cars', '24')), near = take('--near', '-43,7433').split(',').map(Number), [url] = args;
-if (!/^https?:/.test(url ?? '')) { console.error('usage: node walkcars.mjs [--cars N] [--lite] [--near x,z] URL'); process.exit(2); }
+const args = process.argv.slice(2), take = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; }, lite = args.includes('--lite') && !!args.splice(args.indexOf('--lite'), 1), campus = args.includes('--campus') && !!args.splice(args.indexOf('--campus'), 1);
+const many = Number(take('--cars', '24')), near = take('--near', campus ? '-300,-1245' : '-43,7433').split(',').map(Number), [url] = args;
+if (!/^https?:/.test(url ?? '')) { console.error('usage: node walkcars.mjs [--campus] [--cars N] [--lite] [--near x,z] URL'); process.exit(2); }
 
 const { kinds } = JSON.parse(readFileSync(`${ROOT}/viewer/kit.json`)), props = [];
 await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), dir = `${ROOT}/models/bloomfield`;
-for (const f of readdirSync(dir).filter(f => /^bloomfield_-?\d+_-?\d+\.glb$/.test(f))) { const { propList } = (await io.read(`${dir}/${f}`)).getRoot().listScenes()[0].getExtras(); if (propList) props.push(...rowProps(propList, kinds)); }
+if (campus) props.push(...rowProps(JSON.parse(readFileSync(`${ROOT}/viewer/campus-props.json`)), kinds));
+else for (const f of readdirSync(dir).filter(f => /^bloomfield_-?\d+_-?\d+\.glb$/.test(f))) { const { propList } = (await io.read(`${dir}/${f}`)).getRoot().listScenes()[0].getExtras(); if (propList) props.push(...rowProps(propList, kinds)); }
 const boxes = createBoxes(props, kinds), cars = props.filter(p => p.kind.startsWith('car_')).sort((a, b) => Math.hypot(a.x - near[0], a.z - near[1]) - Math.hypot(b.x - near[0], b.z - near[1]));
 const chosen = [...cars.slice(0, many / 2), ...Array.from({ length: Math.ceil(many / 2) }, (_, i) => cars[Math.floor((i + 1) * (cars.length - 1) / Math.ceil(many / 2))])]; // those near the place, and some all over the town
-for (const k of ['hedge', 'shelter_bus', 'box_signal', 'cabinet_utility', 'planter_town', 'fence_iron', 'cafe_set', 'arborvitae']) { const p = props.find(q => q.kind === k); if (p) chosen.push(p); }
+for (const k of ['signal_mast', 'bike_rack', 'hedge', 'shelter_bus', 'box_signal', 'cabinet_utility', 'planter_town', 'fence_iron', 'cafe_set', 'arborvitae']) { const p = props.find(q => q.kind === k); if (p) chosen.push(p); }
 
 const { browser, page } = await open(`${url}/?welcome=0${lite ? '&lite=1' : ''}`, lite ? { width: 390, height: 844, touch: true, minutes: 60 } : { minutes: 60 });
 let bad = 0;
 try {
   await page.waitForFunction(() => window.__campus?.ready, null, { polling: 500, timeout: 600000 });
-  await page.evaluate(() => { window.__campus.app.toBloomfield(); });
-  await page.waitForFunction(() => window.__campus.app.away === 'bloomfield' && !window.__campus.app.covered && !window.__campus.app.travelling, null, { polling: 500, timeout: 600000 });
+  if (campus) await page.waitForFunction(() => window.__campus.app.street && window.__campus.app.props.boxes, null, { polling: 500, timeout: 600000 });
+  else {
+    await page.evaluate(() => { window.__campus.app.toBloomfield(); });
+    await page.waitForFunction(() => window.__campus.app.away === 'bloomfield' && !window.__campus.app.covered && !window.__campus.app.travelling, null, { polling: 500, timeout: 600000 });
+  }
   await page.evaluate(async () => {
     const app = window.__campus.app, w = app.player; await app.setMode('walk'); const step = w.step; w.step = () => {}; // the page's own frames do not move the walker
     const rest = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, zoom: 0, run: false, jump: false };
