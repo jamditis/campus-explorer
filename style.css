@@ -350,7 +350,7 @@ body.tapped :is(#card-view,#card-stack) button:focus-visible{outline:0}
 @media (max-height:520px) and (orientation:landscape){
   #card-view{grid-template-columns:auto auto;place-content:center;gap:24px;padding:0}
   .card-place{height:calc(100dvh - 24px)}.card-tools{position:static;translate:none;align-self:center}
-  .ticket .ticket-stamp{align-self:center;width:auto;height:auto;margin:0;border:0;transform:none}.ticket-stub>span{font-size:.75rem}#card-near{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .ticket .ticket-stamp{align-self:center;width:auto;height:auto;margin:0;border:0;transform:none}.ticket-stub>span{font-size:.75rem}#card-near{bottom:calc(36px + env(safe-area-inset-bottom))} /* over the credit */
 }
 #quality{min-height:44px}#load-rest{width:100%;min-height:44px;margin-top:8px;font-variant-numeric:tabular-nums}
 #info details{margin-top:8px}
@@ -483,14 +483,18 @@ body.shoot>:not(#viewer){display:none!important}
   body:has(.tour-card:not([hidden])) .hud{display:none}
   /* the small map at the top, under what comes out there: the lower left is the thumb's that walks, and the credit stands over the button of the menu */
   .hud{top:calc(var(--out-end,12px) + 8px);bottom:auto}.hud-map .hud-map-close{--up:-.7071}
-  body:has(#sky:not([hidden])) .hud{visibility:hidden}
+  body:has(#sky:not([hidden])) :is(.hud,.nav-marker){visibility:hidden}
 }
 @media (max-width:700px) and (min-height:521px){
   body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
   body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
 }
 /* a low screen has its cards on the left: the map goes to the other side */
-@media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}}
+@media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}
+  /* what a walker can do here stands beside the directions, and the compass waits while the bar for sun and weather is under them */
+  body:has(.nav:not([hidden]),.route-card:not([hidden])) :is(.ride-board,#ride-near,#card-near){left:calc(50% + 139px);max-width:calc(100vw - 490px)}
+  body:has(#sky:not([hidden])):has(.nav:not([hidden]),.route-card:not([hidden])) .hud-compass{display:none}
+}
 
 /* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
    and the place name fades in and out in the lower left */
