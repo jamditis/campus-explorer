@@ -146,6 +146,7 @@ export function createBloomfield(app, { away }) {
       };
       const built = []; // beside the downloads: a line that waited for the work on its square would bring nothing meanwhile
       const come = inLines(files, LINES, async f => {
+        if (files.indexOf(f) >= LINES) await away.props.here; // all the work waits for the kit, so it has the line first
         try {
           const file = await (needed(f) ? bytes : once)(urlOf(f), { ...how, onBytes: n => { got += n; app.emit('town:bytes', { share: Math.min(1, got / total) }); } });
           const work = build(f, file); work.catch(() => {}); built.push(work);
