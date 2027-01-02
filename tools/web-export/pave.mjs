@@ -153,11 +153,11 @@ export class TopIndex {
     this.full = null; // meets(): counts of the cells that hold a triangle, summed over x and y; built when asked, dropped by add()
   }
 
-  /** Whether the plan box of triangle a, b, c meets a cell that holds a triangle, or one of `cells` (sumCells of some of them). */
-  meets(a, b, c, cells = this.full ??= sumCells(this.cells.keys())) {
+  /** Whether the plan box of triangle a, b, c meets a cell that holds a triangle. */
+  meets(a, b, c) {
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);
     const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
-    return meet(cells, x0, x1, y0, y1);
+    return meet(this.full ??= sumCells(this.cells.keys()), x0, x1, y0, y1);
   }
 
   /** Add triangle a, b, c (model frame) named `label`; one steeper than `flat` allows is left out. */

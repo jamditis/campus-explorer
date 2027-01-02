@@ -17,7 +17,7 @@ export function head(path) {
     return JSON.parse(json.toString());
   } finally { closeSync(fd); }
 }
-/** Each triangle mesh that stands in the scene and is no instanced one: [{ mat: the material's name, box: [x0, y0, x1, y1] in the model frame }]. */
+/** Each triangle mesh that stands in the scene and is no instanced one: [{ mat: the material's name, mesh: its name, box: [x0, y0, x1, y1] in the model frame }]. */
 export function outline(json) {
   const out = [];
   const visit = (i, up) => {
@@ -26,12 +26,12 @@ export function outline(json) {
       const a = json.accessors[p.attributes.POSITION]; if ((p.mode ?? 4) !== 4) continue;
       const [lo, hi] = [a.min, a.max].map(v => v.map(n => (a.normalized ? Math.max(-1, n / MOST[a.componentType]) : n))), box = [Infinity, Infinity, -Infinity, -Infinity];
       for (let k = 0; k < 8; k++) { const [x, y] = toModel(w, [k & 1 ? hi[0] : lo[0], k & 2 ? hi[1] : lo[1], k & 4 ? hi[2] : lo[2]]); box[0] = Math.min(box[0], x - SPARE); box[1] = Math.min(box[1], y - SPARE); box[2] = Math.max(box[2], x + SPARE); box[3] = Math.max(box[3], y + SPARE); }
-      out.push({ mat: json.materials?.[p.material]?.name ?? '', box });
+      out.push({ mat: json.materials?.[p.material]?.name ?? '', mesh: json.meshes[node.mesh].name ?? '', box });
     }
     for (const c of node.children ?? []) visit(c, w);
   };
   for (const s of json.scenes ?? []) for (const i of s.nodes ?? []) visit(i, ONE);
   return out;
 }
-/** Those of `files` in `dir` with a mesh that `test(material, box)` names. */
-export const having = (dir, files, test) => files.filter(f => outline(head(`${dir}/${f}`)).some(({ mat, box }) => test(mat, box)));
+/** Those of `files` in `dir` with a mesh that `test(material, box, mesh's name)` names. */
+export const having = (dir, files, test) => files.filter(f => outline(head(`${dir}/${f}`)).some(({ mat, box, mesh }) => test(mat, box, mesh)));

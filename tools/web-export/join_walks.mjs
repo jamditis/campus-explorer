@@ -230,11 +230,25 @@ const before = (p, o) => (old(p) !== old(o) ? old(o) : sinks(p) !== sinks(o) ? s
 const DECK = /deck/i;
 const hides = o => (h, p, z) => !(sinks(p) && !sinks(o) && !old(o)) && h < z + UNDER && (h > z + FLUSH_WITH || (h > z - FLUSH_WITH && before(p, o)));
 const flickers = o => (h, p, z) => h > z - FLUSH_WITH && h < z + (old(o) ? FLUSH_WITH : LAYER) && before(p, o);
-// the cells of `paving` with more than one source: elsewhere a triangle has no other paving over it
-const mixed = sumCells([...paving.cells].filter(([, l]) => l.some(i => paving.label[i].source !== paving.label[l[0]].source)).map(([k]) => k));
+// half metre squares with the paving of more than one source: elsewhere a triangle has no other paving over it
+const squares = (a, b, c, over = 0) => [0, 1].flatMap(k => [Math.floor((Math.min(a[k], b[k], c[k]) - over) * 2), Math.floor((Math.max(a[k], b[k], c[k]) + over) * 2)]);
+const mixed = (() => {
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity]; for (const t of paving.t) { const [l, h, d, u] = squares(...t); x0 = Math.min(x0, l); x1 = Math.max(x1, h); y0 = Math.min(y0, d); y1 = Math.max(y1, u); }
+  const w = y1 - y0 + 1, of = new Uint16Array(Math.max(0, (x1 - x0 + 1) * w)), MIXED = 65535, ids = new Map();
+  paving.t.forEach((t, i) => {
+    const { source } = paving.label[i], id = ids.get(source) ?? ids.set(source, ids.size + 1).get(source), [l, h, d, u] = squares(...t);
+    for (let x = l; x <= h; x++) for (let y = d, k = (x - x0) * w + d - y0; y <= u; y++, k++) of[k] = of[k] && of[k] !== id ? MIXED : id;
+  });
+  /** Whether triangle a, b, c lies on such a square. */
+  return (a, b, c) => {
+    const [l, h, d, u] = squares(a, b, c, 1e-6);
+    for (let x = Math.max(l, x0); x <= Math.min(h, x1); x++) for (let y = Math.max(d, y0), k = (x - x0) * w + y - y0; y <= Math.min(u, y1); y++, k++) if (of[k] === MIXED) return true;
+    return false;
+  };
+})();
 /** How much of triangle a, b, c (one of `paving`, or a piece of one) other paving takes as `test` says: 0 none, 1 some, 2 all. `whole`: only whether all of it, so 1 or 0 for less. */
 const share = (o, a, b, c, test, whole = false) => {
-  if ((o.road && !old(o)) || !paving.meets(a, b, c, mixed)) return 0;
+  if ((o.road && !old(o)) || !mixed(a, b, c)) return 0;
   // `test` takes a height from FLUSH_WITH under the place to UNDER over it
   const others = paving.beside(a, b, c, p => p.source !== o.source, Math.min(a[2], b[2], c[2]) - 2 * FLUSH_WITH, Math.max(a[2], b[2], c[2]) + UNDER + FLUSH_WITH), takes = test(o);
   if (!others.length) return 0;
