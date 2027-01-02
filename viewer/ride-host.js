@@ -3,12 +3,20 @@
 import * as THREE from 'three';
 import { createRun } from './ride-run.js';
 
+const STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the pictures of the page in a row that come in time before the doors open on it, and how long that is waited for at most
 const SHARP = 1.5; // pixels of the picture for one of the page, at most: it moves, and a phone pays for each
+
+/** Resolves when the view under the train is drawn without stops. */
+export const steady = app => new Promise(done => {
+  const from = performance.now(); let last = from, good = 0;
+  const look = () => { const t = performance.now(); good = t - last < STEADY_MS ? good + 1 : 0; last = t; if (good >= STEADY || t - from > STEADY_LIMIT) done(); else { app.invalidate(); requestAnimationFrame(look); } };
+  requestAnimationFrame(look);
+});
 
 export function createRide(app, { box }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = document.createElement('canvas');
   canvas.className = 'ride'; canvas.setAttribute('aria-hidden', 'true'); box.append(canvas);
-  const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app.sun.elevation < 0, trees: document.documentElement.dataset.trees ?? 'summer' };
+  const size = () => ({ width: innerWidth, height: innerHeight, dpr: Math.min(SHARP, devicePixelRatio) }), light = { dark: app.sun.elevation < 0, trees: document.documentElement.dataset.trees ?? 'summer', cloud: app.weather?.state.s.cover ?? 0 };
   const waits = new Map(), answer = type => new Promise(done => { waits.set(type, done); }); // type of an answer -> who waits for it
   let send = null, run = null, over = false, lost = false; // lost: the worker had a fault, and nobody waits for it
   const fault = () => { lost = true; for (const go of waits.values()) go(null); };
@@ -28,9 +36,11 @@ export function createRide(app, { box }) {
   const resize = () => { const s = size(); send?.('resize', s); run?.resize(s); };
   ready.then(ok => { if (ok && !over) { resize(); addEventListener('resize', resize); } });
   return {
-    ready,
+    ready, calm,
     /** The train comes over the loading screen. */
     play() { if (over) return; send?.('play'); run?.play(); canvas.classList.add('on'); },
+    /** It brakes, with plain light in its windows, until arrive(). */
+    brake() { send?.('brake'); run?.brake(); },
     /** It brakes and its doors open on what lies behind the canvas. */
     async arrive() { if (lost) return; if (send) { const open = answer('arrived'); send('arrive'); await open; } else await run?.arrive(); },
     async stats() { if (run || !send || lost) return run?.stats() ?? null; const s = answer('stats'); send('stats'); return s; },

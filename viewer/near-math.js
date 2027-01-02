@@ -135,14 +135,14 @@ export const downloadOf = bytes => `${Math.max(1, Math.round(bytes * PACKED / 1e
 
 /**
  * The menu's button for the whole campus: { text, busy }, null when there is nothing left to load. `lite`: the profile; `whole`: every tile is asked for;
- * `paused`: data saver holds the rest back; `share`: of the bytes that are in, 0 to 1; `left`: megabytes to come, as words; `done`: every tile is in.
+ * `paused`: data saver holds the rest back; `share`: of the bytes that are in, 0 to 1; `left`: megabytes to come, as words; `done`: every tile is in; `what`: the place.
  */
-export function detailWords({ lite, whole, paused, share, left, done }) {
+export function detailWords({ lite, whole, paused, share, left, done, what = 'campus' }) {
   if (paused && lite) return { text: 'Load more detail', busy: false };
-  const all = { text: `Load full campus · ${left}`, busy: false };
+  const all = { text: `Load full ${what} · ${left}`, busy: false };
   if (paused) return all;
   if (done && (whole || !lite)) return null;
-  return whole ? { text: `Loading full campus · ${Math.round(share * 100)}%`, busy: true } : all;
+  return whole ? { text: `Loading full ${what} · ${Math.round(share * 100)}%`, busy: true } : all;
 }
 
 const ASKED_MS = 60000;  // how long a tile stays that someone asked for by name and has not asked for again

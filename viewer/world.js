@@ -506,6 +506,8 @@ export function createWorld(app, prepare, release = () => {}) {
     cam.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     return b => f.intersectsBox(_viewBox.set(_lo.set(b[0], b[1], b[2]), _hi.set(b[3], b[4], b[5])));
   }
+  /** The same for a camera that stands still: it is asked again and again about the same boxes. */
+  const kept = (sees, known = new WeakMap()) => b => { let s = known.get(b); if (s === undefined) known.set(b, s = sees(b)); return s; };
   /** What is to be in memory now and what is to go (chooseTiles), or null when every tile stays. */
   function choose() {
     if (!near) return null;
@@ -520,18 +522,18 @@ export function createWorld(app, prepare, release = () => {}) {
   function foresee(list = [], { only = false } = {}) {
     if (!near && !guest) return;
     const all = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
-      return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
+      return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : kept(seesFrom(cam)) }; });
     if (guest) { townViews = all.filter(v => !v.around).sort((a, b) => a.later - b.later); guest.squares?.inTurn(townViews.flatMap(lackingIn)); return; }
     views = all; narrow = only; levels.pump(); ask(token, true);
   }
   /** The middle [x, z] of each square of the town that a view shows and that is still to come. */
   const lackingIn = ({ sees }) => (guest.squares?.left ?? []).filter(({ at, wide }) => !wide && !isLoaded(...at) && sees([at[0] - TOWN_HALF, app.bounds.min.y, at[1] - TOWN_HALF, at[0] + TOWN_HALF, app.bounds.max.y, at[1] + TOWN_HALF])).map(s => s.at);
-  /** Whether all that the views of `foresee` need, but for the later ones, is in, or will not come: failed, or no place for it under the cap. */
-  function foreseen() {
-    if (guest) return !townViews.some(v => !v.later && lackingIn(v).length);
-    const now = views.filter(v => !v.later).flatMap(viewPoints); if (!near || !now.length) return true;
+  /** Whether all that the views of `foresee` need up to the rank `later` is in, or will not come: failed, or no place for it under the cap. */
+  function foreseen(later = 0) {
+    if (guest) return !townViews.some(v => v.later <= later && lackingIn(v).length);
+    const now = views.filter(v => v.later <= later).flatMap(viewPoints).map(p => ({ ...p, later: 0 })); if (!near || !now.length) return true;
     const { want } = choose(), r = ring();
-    return !levels.lacks && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
+    return !(later ? levels.lacksNext : levels.lacks) && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
   }
   /** Whether a tile whose file is here is still to come into memory. */
   const stillNear = tile => !near || away() || !tile.center || choose().want.has(tile);

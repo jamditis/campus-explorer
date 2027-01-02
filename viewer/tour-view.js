@@ -22,6 +22,7 @@ export const SPOTS = {
   'Bloomfield Municipal Building': { at: [156, 45, 7590], side: 318, rise: 18, far: 58, upright: true }, // past the corner of the post office
   'Bloomfield Public Library': { at: [-44.3, 43.5, 7040.2], side: 98, rise: 12, far: 14 }, // on the plaza, before its trees
   'Bloomfield Town Green': { at: [49, 43, 7010], side: 50, rise: 9, far: 70 }, // from over the street beside it, where no crown is close
+  'Bloomfield High School': { at: [6, 51, 6738], side: 90, rise: 15, far: 76 }, // its front with the name, from before the church
   'Memorial Auditorium': { at: [64.3, 149, -101.1], side: 305, rise: 18, far: 82 }, // its round front, over the lawn
 };
 

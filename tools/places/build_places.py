@@ -91,6 +91,52 @@ OTHER_NAMES = {
     "way/313026393": {"short_name": "CELS"},
     "way/1188721159": {"short_name": "CCOM"},
 }
+# The year a building opened, as the page named with it says: the card of a tour shows it.
+OPENED = {
+    "way/312849089": (  # Alexander Kasser Theater
+        "2004",
+        "https://web.archive.org/web/20240205000627/https://www.montclair.edu/about-mon"
+        "tclair/timeline/",
+    ),
+    "way/313026393": (  # Center for Environmental and Life Sciences
+        "2015",
+        "https://web.archive.org/web/20250613170323/https://www.montclair.edu/csam/virt"
+        "ual-tour/cels/",
+    ),
+    "way/1188721159": (  # College of Communication and Media
+        "2017",
+        "https://web.archive.org/web/20240205000627/https://www.montclair.edu/about-mon"
+        "tclair/timeline/",
+    ),
+    "way/375626230": (  # Feliciano School of Business
+        "2015",
+        "https://inside.montclair.edu/news/feliciano-school-business-celebrates-10th-an"
+        "niversary-buildings-opening",
+    ),
+    "way/233324743": (  # Montclair State University Ice Arena
+        "1998",
+        "https://spaces4learning.com/articles/2020/03/02/montclair-state-ice-rink.aspx",
+    ),
+    "way/233913197": (  # NJ Transit Deck
+        "2004",
+        "https://www.progressiverailroading.com/rail_industry_trends/news.aspx?id=12162",
+    ),
+    "way/312849085": (  # Red Hawk Deck
+        "2003",
+        "https://web.archive.org/web/20240422162943/https://www.montclair.edu/facilitie"
+        "s/our-services/capital-planning-project-management/projects/",
+    ),
+    "way/312932811": (  # Susan A. Cole Hall
+        "1908",
+        "https://web.archive.org/web/20240205000627/https://www.montclair.edu/about-mon"
+        "tclair/timeline/",
+    ),
+    "relation/4198963": (  # University Hall
+        "2006",
+        "https://web.archive.org/web/20240422162943/https://www.montclair.edu/facilitie"
+        "s/our-services/capital-planning-project-management/projects/",
+    ),
+}
 # Buildings that are gone while OpenStreetMap still maps them: never offered as places.
 # Each with the date it came down and the source.
 DEMOLISHED = {
@@ -452,6 +498,11 @@ def geometry(data: OsmData, kind: str, oid: int):
     return x, z, r
 
 
+def opened(osm: str) -> dict:
+    year, source = OPENED.get(osm, (None, None))
+    return {"opened": {"year": year, "source": source}} if year else {}
+
+
 def collect(data: OsmData, tiles: list) -> list[dict]:
     candidates = []
     sources = (
@@ -483,6 +534,7 @@ def collect(data: OsmData, tiles: list) -> list[dict]:
                 "r": round(r, 1),
                 "osm": f"{osm_type}/{oid}",
                 **({"name_from": "university"} if f"{osm_type}/{oid}" in NAMES else {}),
+                **opened(f"{osm_type}/{oid}"),
                 "tags": {k: tags[k] for k in KEEP_TAGS if k in tags}
                 | OTHER_NAMES.get(f"{osm_type}/{oid}", {}),
             })

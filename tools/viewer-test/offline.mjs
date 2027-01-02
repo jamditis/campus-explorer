@@ -17,7 +17,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { MODEL_BUDGET } from '../../viewer/offline.js';
-import { ROOT, SITE_ROOT, checkChrome, chromeOptions, playwright, still } from './lib.mjs';
+import { ROOT, SITE_ROOT, checkChrome, optionsFor, playwright, still } from './lib.mjs';
 
 // run again under flock on the working tree, whose site this serves, in a browser slot (slot.mjs), and a time limit that stops this run's whole process group
 if (!process.env.CAMPUS_OFFLINE_LOCKED) {
@@ -61,7 +61,7 @@ const url = `http://127.0.0.1:${server.address().port}/`;
 const { chromium } = await playwright();
 // a profile on disk: Chrome does not offer to install from an incognito window
 const profile = mkdtempSync(join(tmpdir(), 'campus-offline-'));
-const context = await chromium.launchPersistentContext(profile, { ...chromeOptions(), viewport: { width: 390, height: 844 } });
+const context = await chromium.launchPersistentContext(profile, { ...optionsFor(), viewport: { width: 390, height: 844 } });
 const t0 = Date.now(), say = m => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s  ${m}`);
 const until = (page, fn, arg, minutes = 20) => page.waitForFunction(fn, arg, { polling: 1000, timeout: minutes * 60e3 });
 // the worker's own state (caches, registrations, requests seen here) settles on its own time: check it every second

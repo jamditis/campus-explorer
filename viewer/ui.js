@@ -112,25 +112,19 @@ export function createUI(app) {
     app.covered = on; app.emit('cover', on);
     for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = on || el.id === 'menu' && el.hidden;
   }
-  function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
+  function uncover() { if (app.covered) { cover(false); if (boarded) ride?.brake(); app.invalidate(); } } // the train brakes while the first picture is drawn
   // the train (ride-host.js) runs over the loading screen from the choice until the view can be used
-  let ride = null, boarded = 0, landed; const there = new Promise(r => { landed = r; }); // boarded: when the train came into view; there: the first view has nothing over it
-  const RIDE_MS = 4000, STEADY = 10, STEADY_MS = 50, STEADY_LIMIT = 3000; // the shortest ride; the pictures in a row that come in time before the doors open, and how long that is waited for at most
-  async function board() { if (ride && await ride.ready && app.covered) { boarded = performance.now(); ride.play(); } }
+  let ride = null, boarded = false, landed; const there = new Promise(r => { landed = r; }); // boarded: the train is in view; there: the first view has nothing over it
+  async function board() { if (ride && await ride.ready && app.covered) { boarded = true; ride.play(); } }
   function leave() { ride?.end(); ride = null; }
-  /** Resolves when the view under the train is drawn without stops. */
-  const steady = () => new Promise(done => {
-    const from = performance.now(); let last = from, good = 0;
-    const look = () => { const t = performance.now(); good = t - last < STEADY_MS ? good + 1 : 0; last = t; if (good >= STEADY || t - from > STEADY_LIMIT) done(); else { app.invalidate(); requestAnimationFrame(look); } };
-    requestAnimationFrame(look);
-  });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
-    if (boarded) { await steady(); const left = boarded + RIDE_MS - performance.now(); if (left > 0) await new Promise(r => setTimeout(r, left)); load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = 0; }
+    const clear = boarded && !ride?.calm; if (boarded) { // clear: the train has left nothing over the view
+      load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); boarded = false; }
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
-    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, FADE_MS);
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, clear ? 0 : FADE_MS);
     foldCreditLater();
   }
   cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
@@ -154,7 +148,6 @@ export function createUI(app) {
   app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
-  app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
   // A level that failed can settle and move the bar, but only one that is in counts as new data.
@@ -166,7 +159,7 @@ export function createUI(app) {
     if (!app.state.ready) return;
     showView();
     const { profile, whole, paused, fuller } = app.world, rest = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: downloadOf(p.total - p.loaded + fuller), done: p.tiles >= p.count });
-    offerRest(!!rest); if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
+    offerRest(rest);
   });
   // the date of the model that is shown: the campus's from its manifest, another place's its own (away.js)
   let campusModel = '';
@@ -196,10 +189,14 @@ export function createUI(app) {
     // walker stands; any other view needs it now
     if (asked === 'walk') walkNow(); else app.hold.open();
   });
-  app.on('scene:complete', () => { if (app.world.whole) offerRest(false); });
-  let rests = false; // something of the campus is left to load, which is offered there alone
-  function offerRest(on = rests) { rests = on; $('load-rest').hidden = !on || !!app.away; }
-  app.on('away', () => offerRest());
+  app.on('scene:complete', () => { if (app.world.whole) offerRest(null); });
+  let rests = null; // what is left to load of the campus (detailWords); in the town it is what data saver holds back
+  function offerRest(campus = rests) {
+    rests = campus; const town = app.away ? app.townRest() : null, b = $('load-rest');
+    const now = app.away ? town && detailWords({ lite: app.world.profile === 'lite', whole: town.whole, paused: !town.whole, share: town.share, left: downloadOf(town.left), done: false, what: 'town' }) : rests;
+    b.hidden = !now; if (now) { b.textContent = now.text; b.disabled = now.busy; }
+  }
+  for (const event of ['away', 'ground', 'town:complete']) app.on(event, () => offerRest());
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
   let lost = false;
   canvas.addEventListener('webglcontextlost', e => {
@@ -210,10 +207,12 @@ export function createUI(app) {
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load({ place }); } });
   app.on('scene:error', ({ error }) => {
-    clearInterval(stallTimer); leave(); boarded = 0; load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
-  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the map did not load. Trying again…'); });
+    clearInterval(stallTimer); leave(); boarded = false; load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
+  const missed = () => toast('Part of the map did not load. Trying again…');
+  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) missed(); }); app.on('town:missed', missed);
   $('retry').onclick = () => app.load({ place });
   $('load-rest').onclick = () => {
+    if (app.away) { app.loadTown(); offerRest(); return; }
     if (app.world.profile === 'full' || !app.world.paused) app.world.loadAll();
     app.world.resume(); // data saver held the rest back
   };
@@ -251,9 +250,9 @@ export function createUI(app) {
   }
   for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
   for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
-  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); if (here) { $('menu-name').textContent = words; menu.button(id).lastChild.append(back); back.textContent = place ? 'To the center' : 'Back to the start'; } } };
-  // on the picture of the place one is in, away from the start of its walks: the way there (in the town one comes in at the station, so it is no way back)
-  const back = document.createElement('small'), START_M = 40;
+  const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); if (here) { $('menu-name').textContent = words; menu.button(id).lastChild.append(back); } } };
+  // on the picture of the place one is in, once one has left the start of its walks: the way back there
+  const back = Object.assign(document.createElement('small'), { textContent: 'Back to the start' }), START_M = 40;
   const showBack = () => { const s = app.spawn(), { x, z } = app.player.position; back.hidden = !s || app.state.mode === 'walk' && Math.hypot(x - s.x, z - s.z) < START_M; };
   showPlace(app.away); app.on('away', ({ place }) => showPlace(place));
   if (start && !asked && document.activeElement === document.body) welcome.focus({ preventScroll: true }); // Tab leads to the two places

@@ -18,10 +18,10 @@ export function hopAt(out, i, t, a, b) {
   return k > 0 && k < 1;
 }
 
-/** The middle of the ball after `t` seconds: a round of `r` metres about `at` ([x, y, z]), never the same height twice. */
-export function ballAt(out, t, at, r) {
+/** The middle of the ball after `t` seconds: a round of `r` metres about `at` ([x, y, z]), smaller by `k`, never the same height twice. */
+export function ballAt(out, t, at, r, k = 1) {
   const a = t * 0.62 + at[0];
-  out[0] = at[0] + r * Math.sin(a); out[1] = at[1] + 2 * Math.sin(t * 0.47) + 1.1 * Math.sin(t * 1.13); out[2] = at[2] + r * 0.8 * Math.sin(a * 1.31 + 1);
+  out[0] = at[0] + r * Math.sin(a); out[1] = at[1] + k * (1.6 * Math.sin(t * 0.47) + 0.9 * Math.sin(t * 1.13)); out[2] = at[2] + r * 0.8 * Math.sin(a * 1.31 + 1);
   return out;
 }
 
@@ -30,33 +30,38 @@ const _c = [0, 0, 0];
  * Where bird `i` is `t` seconds after the hawk came: from `a` into the ball about `at`, round with it, and at the end to `b`. The ball is tight at first, then
  * it draws out and closes again, and each bird follows a little later than the one before it, so the turns run through the flock as waves.
  */
-export function flockAt(out, i, t, a, b, { at, r }) {
+export function flockAt(out, i, t, a, b, { at, r, k = 1 }) {
   const wait = own(i, 1) * 1.1, close = smooth(Math.min(1, Math.max(0, (t - wait) / CLOSE_S))), go = smooth(Math.min(1, Math.max(0, (t - (BALL_S - GO) - own(i, 6) * 1.6) / (GO - 1.6))));
   const u = own(i, 3) * 2 - 1, turn = own(i, 4) * 2 * Math.PI + t * 0.5, far = Math.cbrt(own(i, 5)), flat = Math.sqrt(1 - u * u);
-  const late = Math.max(0, t - 0.55 * (1 + u * far) - own(i, 7) * 0.15); ballAt(_c, late, at, r);
-  const open = 2.6 + 1.5 * Math.sin(Math.max(0, t - 5) * 0.55) ** 2 * Math.min(1, t / 9), fx = Math.cos(late * 0.45), fz = Math.sin(late * 0.45); // the long way of the flock turns slowly
-  const long = far * u * open * 1.7, wide = far * flat * Math.cos(turn) * open, tall = far * flat * Math.sin(turn) * open * 0.72 + 0.25 * Math.sin(t * 3 + i);
+  const late = Math.max(0, t - 0.55 * (1 + u * far) - own(i, 7) * 0.15); ballAt(_c, late, at, r, k);
+  const open = k * (2.6 + 1.5 * Math.sin(Math.max(0, t - 5) * 0.55) ** 2 * Math.min(1, t / 9)), fx = Math.cos(late * 0.45), fz = Math.sin(late * 0.45); // the long way of the flock turns slowly
+  const long = far * u * open * 1.45, wide = far * flat * Math.cos(turn) * open, tall = far * flat * Math.sin(turn) * open * 0.72 + 0.25 * k * Math.sin(t * 3 + i);
   const x = _c[0] + fx * long - fz * wide, y = _c[1] + tall, z = _c[2] + fz * long + fx * wide;
   const rise = Math.sin(Math.PI * close) * 1.5;
   out[0] = mix(mix(a[0], x, close), b[0], go); out[1] = mix(mix(a[1], y, close) + rise, b[1], go); out[2] = mix(mix(a[2], z, close), b[2], go);
   return t > wait && go < 1;
 }
 
+/** How far before the visitor the ball can hang (m), and how steep they look up at it. */
+const FARS = [8, 11, 15, 21], STEEP = [0.17, 0.22, 0.27], ON = 4; // ON: metres that the glide still goes
 /**
- * The place in the air for the ball: of `places` ([x, y, z]) the one that `eye` sees best: 21 m off or so, before the visitor (`ahead`, a unit vector), not
- * steeper than they look up nor down among the houses, and with the fewest `crowns` ({ c, s }: middle and half-size) in it or before it.
+ * The place in the air for the ball before `eye`, who looks along `ahead` (a unit vector): { at, r, k }, its middle, the round it flies and its size. A ball 21 m off
+ * has its full size, a nearer one is as much smaller. It goes where the fewest `crowns` ({ c, s }: middle and half-size) are before it or round it: before a tree, not behind it.
  */
-export function openSky(places, eye, ahead, crowns, r) {
+export function openSky(from, ahead, crowns) {
+  const eye = { x: from.x + ON * ahead.x, y: from.y, z: from.z + ON * ahead.z };
   let best = null, least = Infinity;
-  for (const p of places) {
-    const dx = p[0] - eye.x, dz = p[2] - eye.z, far = Math.hypot(dx, dz) || 1, rise = (p[1] - eye.y) / far; let cost = 0.5 * Math.abs(far - 21) + 90 * Math.max(0, rise - 0.34) + 20 * Math.max(0, 0.28 - rise) + 60 * (1 - (dx * ahead.x + dz * ahead.z) / far);
-    for (const { c, s } of crowns) {
-      const wide = Math.max(s.x, s.z), low = c.y - s.y, high = c.y + s.y;
-      if (Math.hypot(c.x - p[0], c.z - p[2]) < r + wide && p[1] + 3 > low && p[1] - 3 < high) cost += 6;
-      const k = ((c.x - eye.x) * dx + (c.z - eye.z) * dz) / (far * far); if (k <= 0 || k >= 1) continue;
-      const y = eye.y + k * (p[1] - eye.y); if (Math.hypot(eye.x + k * dx - c.x, eye.z + k * dz - c.z) < wide && y > low && y < high) cost += 9;
+  for (const far of FARS) for (const aside of [-0.4, -0.2, 0, 0.2, 0.4]) for (const steep of STEEP) {
+    const k = Math.max(0.5, far / 21), r = 3 * k, cos = Math.cos(aside), sin = Math.sin(aside), dx = far * (ahead.x * cos - ahead.z * sin), dz = far * (ahead.z * cos + ahead.x * sin), y = far * steep;
+    let cost = 0.4 * (21 - far) + 12 * Math.abs(aside) + 20 * Math.abs(steep - 0.22);
+    for (const u of [-0.7, 0, 0.7]) for (const v of [-0.5, 0, 0.5]) { // nine looks at it: how much of each goes through leaves
+      const tx = dx - dz / far * u * (r + 2 * k), tz = dz + dx / far * u * (r + 2 * k), ty = y + v * 3 * k;
+      for (const { c, s } of crowns) {
+        const a = (tx / s.x) ** 2 + (ty / s.y) ** 2 + (tz / s.z) ** 2, ex = (eye.x - c.x) / s.x, ey = (eye.y - c.y) / s.y, ez = (eye.z - c.z) / s.z, b = ex * tx / s.x + ey * ty / s.y + ez * tz / s.z, q = b * b - a * (ex * ex + ey * ey + ez * ez - 1);
+        if (q > 0 && (-b + Math.sqrt(q)) / a > 0 && (-b - Math.sqrt(q)) / a < 1) cost += 4;
+      }
     }
-    if (cost < least) { least = cost; best = p; }
+    if (cost < least) { least = cost; best = { at: [eye.x + dx, eye.y + y, eye.z + dz], r, k }; }
   }
   return best;
 }
