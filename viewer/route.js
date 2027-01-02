@@ -144,6 +144,8 @@ export function createRoute(app, { picked }) {
       app.emit('route', null); return null;
     }
     r = asWalked(r);
+    // beside a railway the first path can be far off (a platform): the line begins at the walker, and leads them there
+    if (bar && !r.indoor && r.offPath > 10) r = { ...r, points: [[from.x, from.z], ...r.points], length: r.length + r.offPath };
     current = { route: r, place, stepFree, again };
     if (wish) wish.back = null;
     if (!again) { const i = last.indexOf(place); if (i >= 0) last.splice(i, 1); last.unshift(place); last.length = Math.min(last.length, 2); }

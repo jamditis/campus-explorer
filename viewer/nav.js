@@ -44,7 +44,7 @@ function chevronTexture() {
 }
 
 /** What a walker may want to know of the route, for the banner: ' · Stairs'. */
-const notesOf = ({ route: r, place, stepFree }) => [r.steps ? 'Stairs' : r.steep && 'Steep', stepFree && !r.steps && 'Step-free', r.buildingOnly && `As far as ${place.building}`].filter(Boolean).map(s => ` · ${s}`).join('');
+const notesOf = ({ route: r, place, stepFree }) => [r.steps ? (stepFree ? 'Starts with stairs' : 'Stairs') : r.steep && 'Steep', stepFree && !r.steps && 'Step-free', r.buildingOnly && `As far as ${place.building}`].filter(Boolean).map(s => ` · ${s}`).join('');
 
 export function createNav(app) {
   const { scene, world, player, camera } = app;

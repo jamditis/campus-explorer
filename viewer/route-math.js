@@ -95,14 +95,6 @@ export function tracksBar(routes, x, y, z, reach = SNAP_M) {
   return (tx, tz) => near.some(([ax, az, bx, bz]) => side(x, z, tx, tz, ax, az) * side(x, z, tx, tz, bx, bz) < 0 && side(ax, az, bx, bz, x, z) * side(ax, az, bx, bz, tx, tz) < 0);
 }
 
-/** Whether the way from `from` to its start on a path runs down a whole flight of stairs. */
-function downStairs(g, from, start) {
-  const dx = start.x - from.x, dz = start.z - from.z, len2 = dx * dx + dz * dz;
-  if (len2 < 2 * 2) return false; // the walker stands on the path
-  const on = i => { const t = Math.max(0, Math.min(1, ((g.x[i] - from.x) * dx + (g.z[i] - from.z) * dz) / len2)); return Math.hypot(g.x[i] - from.x - t * dx, g.z[i] - from.z - t * dz) < 1.5; };
-  return g.edges.some(e => e.flags & STEPS && on(e.a) && on(e.b));
-}
-
 /** The nearest point of a walk (no roadway) to (x, z), or null past `reach` metres. */
 export function walkNear(g, x, z, reach) {
   return snaps(g, x, z, { reach, limit: Infinity }).find(s => !(g.edges[s.edge].flags & STREET)) ?? null;
@@ -221,11 +213,15 @@ export function route(g, from, place, { stepFree = false, goals: given = null, b
   const tiers = (all.length > first.length ? [first, all] : [first]).filter(t => t.length);
   if (!tiers.length) return null;
   const near = snaps(g, from.x, from.z, { stepFree, bar });
+  // step-free, and the nearest path on this side is a stair with the first path that is free of them well beyond it:
+  // the walker stands where only stairs lead down, such as a platform
+  const any = stepFree ? snaps(g, from.x, from.z, { bar, limit: 1 })[0] : null;
+  const byStairs = start => !!any && !!(g.edges[any.edge].flags & STEPS) && start.distance - any.distance > 5;
   if (bar) near.push(...snaps(g, from.x, from.z, { stepFree }).filter(s => bar(s.x, s.z)));
   for (const start of near) {
     for (const goals of tiers) {
       const r = search(g, start, goals, stepFree);
-      if (r) return stepFree && downStairs(g, from, start) ? { ...r, steps: true } : r;
+      if (r) return byStairs(start) ? { ...r, steps: true } : r;
     }
   }
   return null;
