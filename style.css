@@ -496,8 +496,8 @@ body.shoot>:not(#viewer){display:none!important}
 @media (max-height:520px) and (max-width:639px){body:has(.nav:not([hidden]),.route-card:not([hidden])) .hud{display:none}} /* no room for both */
 /* a low screen has its cards on the left: the map goes to the other side */
 @media (max-height:520px){.hud{top:12px;left:auto;right:calc(12px + env(safe-area-inset-right,0px))}.hud-map .hud-map-close{--across:-.7071}
-  /* the compass waits while the bar for sun and weather is under the directions, and what a walker can do here stands beside them */
-  body:has(#sky:not([hidden])):has(.nav:not([hidden]),.route-card:not([hidden])) .hud-compass{display:none}
+  /* the bar for sun and weather takes the place of the route card, and what a walker can do here stands beside the directions */
+  body:has(#sky:not([hidden])) .route-card{display:none}
 }
 @media (max-height:520px) and (min-width:640px){body:has(.nav:not([hidden]),.route-card:not([hidden])) :is(.ride-board,#ride-near,#card-near){left:calc(50% + 139px);max-width:calc(100vw - 490px)}}
 
