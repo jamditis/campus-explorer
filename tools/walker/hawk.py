@@ -159,17 +159,17 @@ BODY = [
 ]
 
 
-def section(z):
-    for a, b in zip(BODY, BODY[1:], strict=False):
+def section(z, body=BODY):
+    for a, b in zip(body, body[1:], strict=False):
         if z <= b[0]:
             k = max(0, (z - a[0]) / (b[0] - a[0]))
             return [a[i] + (b[i] - a[i]) * k for i in range(1, 4)]
-    return BODY[-1][1:]
+    return body[-1][1:]
 
 
-def on_body(turn, z, out=0.0):
+def on_body(turn, z, out=0.0, body=BODY):
     """A point of the trunk's skin and the way out of it there; turn 0 is the front."""
-    cy, rx, ry = section(z)
+    cy, rx, ry = section(z, body)
     n = Vector((sin(turn) / rx, -cos(turn) / ry, 0)).normalized()
     return Vector((sin(turn) * rx, cy - cos(turn) * ry, z)) + n * out, n
 

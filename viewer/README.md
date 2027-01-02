@@ -31,14 +31,14 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/beacons.js` | The TV tower's red obstruction lamps at night and in thick weather, some of them flashing (UNVERIFIED which) |
 | `viewer/signals.js`, `signals-math.js` (pure) | Traffic lights, walk signals and flashing lights of Bloomfield lit after dark and in thick weather, steady, all in one draw call |
 | `viewer/player.js` | Fly and walk movement and collision; a walker who is wedged or in a pocket of the model goes back to an open spot (`unstick-math.js`); one in the box of a parked car goes to the nearest free ground (`createBoxes` in `props-math.js`) |
-| `viewer/avatar.js`, `avatar-math.js` (pure), `screech.js`, `models/walkers/` | The walking character of third person, loaded with the first walk: clips mixed by the metres it goes, feet that find their ground, a choice of four; `screech.js` is what only Screech does; made by `tools/walker/` |
+| `viewer/avatar.js`, `avatar-math.js` (pure), `screech.js`, `models/walkers/` | The walking character of third person, loaded with the first walk: clips mixed by the metres it goes, feet that find their ground, a choice of three; `screech.js` is what only Screech does; made by `tools/walker/` |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/flags.js`, `flags-math.js` | The flags in the wind of the weather (the airport's own under the actual weather): one mesh a tile, laid by the vertex shader; `BUILT` follows `furniture.py` `flag_cloth` |
 | `viewer/water.js`, `water-math.js` | Every water surface: waves made in code (in the worker) that run with the wind, the sky and the woods of the shore mirrored, rings in rain |
 | `viewer/clocks.js` | The clocks on the towers: hands (`CLOCK_*` nodes from the build) that show the time of the campus |
-| `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
+| `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode on the campus and in Bloomfield (position never leaves the device) |
 | `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |
-| `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
+| `viewer/input.js` | Keyboard, mouse (held by the page after a click, or a drag while it is free), touch sticks, gamepad |
 | `viewer/clock.js`, `viewer/weather-now.js` | The campus as it is now: the clock's sun, and the weather from the National Weather Service's newest report (api.weather.gov, one of the two other hosts the viewer may ask; the other is the trains' relay); `?live=0` turns both off, for checks and stills |
 | `viewer/weather.js` | The weather: seven kinds, eased from one to the next, what the ground keeps of it, when to draw (`app.weather`) |
 | `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
@@ -63,7 +63,8 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
 | `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-story.js`, `ending-*.webp`, `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change and the one after, arrival); `viewer/nav-marker.js` is the marker over the end of the way |
-| `viewer/landing.js` | Where a walk from a view above begins: on the ground on the way to the entrance, in both places, never on a roof |
+| `viewer/landing.js` | Where a walker is put down, one rule for the map, the search, follow me, links and a change of mode: open ground as it is, a building without rooms from the walk before it |
+| `viewer/landing-math.js` | The pure part of it: spots on the walks near a building, whether a spot is shut in, the way to look |
 | `viewer/finder.js`, `find.js` (pure), `search.json` | The one search of both places: names, rooms, addresses, streets, corners, shops; it runs in the page, nothing typed leaves it. `search.json` comes from `tools/places/build_search.py` (NJOGIS address points, OpenStreetMap), loaded with the first search |
 | `viewer/ui.js` | Panel, search, shortcuts, share link |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
@@ -115,5 +116,6 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
 | `viewer/place-*.webp` | The two small pictures of the start card, one for each campus, shot from `tools/viewer-test/poses/places.json` |
+| `viewer/walker-*.webp` | The round pictures of the Walk as buttons, drawn from the models by `tools/walker/portraits.mjs` |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
 | `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield |

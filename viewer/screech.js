@@ -1,13 +1,13 @@
-// What only Screech does (avatar.js loads this with him): the eye that goes first and blinks, the mouth with its tongue, the wobble after a run,
-// and now and then, while he stands, a look the wrong way and a scratch at the belly. All of it is his look: where he stands is the walker's.
+// What only Screech does (avatar.js loads this with them): the eye that goes first and blinks, the mouth with its tongue, the wobble after a run,
+// and now and then, while they stand, a look the wrong way and a scratch at the belly. All of it is their look: where they stand is the walker's.
 import { clamp, ease, half, smooth } from './avatar-math.js';
 
-const WOBBLE_S = 1.15, FIDGET_S = 3.4; // his clips "stop" and "fidget" (tools/walker/screech.py)
-const LID = 0.2, SHUT = 1.6, BLINK_S = 0.42; // rad his lid hangs, and is down when it is shut
+const WOBBLE_S = 1.15, FIDGET_S = 3.4; // their clips "stop" and "fidget" (tools/walker/screech.py)
+const LID = 0.2, SHUT = 1.6, BLINK_S = 0.42; // rad their lid hangs, and is down when it is shut
 const HIDDEN = 1e-3; // the size of a mouth that is not open: no triangle of it is seen
-const RAN = 4, RAN_S = 0.8, STOPS = 1.2; // m/s from which a stop makes him wobble, how long he remembers it, and the m/s where the stop begins
+const RAN = 4, RAN_S = 0.8, STOPS = 1.2; // m/s from which a stop makes them wobble, how long they remember it, and the m/s where the stop begins
 
-/** `bone`: his bones. `wake`: asks for a frame when he wants to fidget; false when nobody would see it. */
+/** `bone`: their bones. `wake`: asks for a frame when they want to fidget; false when nobody would see it. */
 export function createScreech(bone, wake) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let open = 0, ran = 0, wobble = 1, fidget = 1, some = 0, blink = 1, next = 2.5, timer = 0, busy = false, last = 0, was = 0, off = false;
@@ -15,7 +15,7 @@ export function createScreech(bone, wake) {
 
   return {
     get busy() { return busy; },
-    /** The clips that play over his standing pose now, each with its share and its time, 0 to 1. */
+    /** The clips that play over their standing pose now, each with its share and its time, 0 to 1. */
     clips(dt, { speed, grounded }) {
       const slows = speed < STOPS && speed <= was + 1e-3, going = !grounded || (speed > 0.15 && !slows); was = speed; clearTimeout(timer); // the walker runs out over half a second
       if (speed > RAN) ran = RAN_S; else ran = Math.max(0, ran - dt);
@@ -26,7 +26,7 @@ export function createScreech(bone, wake) {
       const swung = wobble < 1 ? (off ? 1 - wobble : 1) * smooth(0, 0.08, wobble) : 0;
       return { stop: [swung, wobble], fidget: [some, fidget] };
     },
-    /** The face, after the clips. `ahead`: how far the eye still has to go to where he looks (rad). */
+    /** The face, after the clips. `ahead`: how far the eye still has to go to where they look (rad). */
     face(dt, { pace, air, ahead }) {
       const want = Math.max(smooth(3.2, 5, pace), air, wobble < 0.5 ? 1 : 0);
       open += (want - open) * ease(want > open ? 14 : 7, dt || 1); if (Math.abs(want - open) < 0.01) open = want;
@@ -39,9 +39,9 @@ export function createScreech(bone, wake) {
       bone.eye.rotation.set(0, last, 0); bone.lid.rotation.set(-(LID + (SHUT - LID) * down), 0, 0);
       busy = open !== want || blink < 1 || fidget < 1 || wobble < 1 || some > 0 || (last !== 0 && ahead === 0);
     },
-    /** He has come to rest: from here on the clock runs to his next fidget. */
+    /** They have come to rest: from here on the clock runs to their next fidget. */
     rest: later,
-    /** He is set down somewhere else, or is taken off. */
+    /** They are set down somewhere else, or are taken off. */
     reset() { clearTimeout(timer); open = ran = last = some = was = 0; off = false; wobble = fidget = blink = 1; busy = false; },
   };
 }

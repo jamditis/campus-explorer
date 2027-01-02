@@ -171,6 +171,13 @@ export function campusCheck(x, z, box, margin = 150) {
   return { on: distance === 0, distance };
 }
 
+/** The places that the model has, metres: the campus (all of viewer/places.json) and the town (`limit` of viewer/bloomfield.json). Here, so that no file is asked for because of where a visitor is. */
+export const AREAS = { campus: { x0: -460, x1: 590, z0: -1520, z1: 470 }, bloomfield: { x0: -715, x1: 555, z0: 6485, z1: 7595 } };
+/** The place other than `here` (app.away: null is the campus) that (x, z) lies in, or null. */
+export function otherPlace(x, z, here) {
+  return Object.keys(AREAS).find(id => id !== (here ?? 'campus') && campusCheck(x, z, AREAS[id], 0).on) ?? null;
+}
+
 /**
  * GEOID18 geoid height on the campus, metres (NGS geoid API, 40.8625 N, 74.198 W: -32.324, error 0.031). The model's
  * heights are NAVD88 (GEOID18): NAVD88 = ellipsoid height - GEOID_N.

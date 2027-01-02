@@ -1,0 +1,27 @@
+<!doctype html>
+<title>Portraits of the walkers</title>
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.js","three/addons/":"../../vendor/addons/"}}</script>
+<script type="module">
+// Draws one portrait a call for portraits.mjs: every figure under the same lens, sun and sky.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const LENS = 24, TURN = 0.5, OVER = 0.06; // degrees; how far it looks past the camera (radians); how far the camera looks down
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+/** `id`: a file of models/walkers; `back`: the colour behind it; `middle`, `tall`: the part of its height that shows (m). Returns a PNG of `px` a side. */
+window.portrait = async ({ id, back, middle, tall, turn = TURN }, px) => {
+  const { scene: figure, animations } = await loader.loadAsync(`../../models/walkers/${id}.glb`), scene = new THREE.Scene(); scene.add(figure);
+  const [, few] = figure.getObjectsByProperty('isSkinnedMesh', true); few.visible = false; // the one for the shadow map
+  const mixer = new THREE.AnimationMixer(figure); mixer.clipAction(THREE.AnimationClip.findByName(animations, 'idle')).play(); mixer.update(0);
+  figure.rotation.y = Math.PI + turn; // the figures look along -z
+  const sun = new THREE.DirectionalLight('#fff3e0', 3.2); sun.position.set(-2, 3, 3); scene.add(sun, new THREE.HemisphereLight('#e8f0ff', '#a89880', 1.6));
+  const far = tall / 2 / Math.tan(LENS / 2 * Math.PI / 180), camera = new THREE.PerspectiveCamera(LENS, 1, 0.1, 50);
+  camera.position.set(0, middle + far * Math.sin(OVER), far * Math.cos(OVER)); camera.lookAt(0, middle, 0);
+  renderer.setSize(px, px, false); renderer.setClearColor(0, 0); scene.background = null; renderer.render(scene, camera);
+  const c = Object.assign(document.createElement('canvas'), { width: px, height: px }), g = c.getContext('2d'); g.fillStyle = back; g.fillRect(0, 0, px, px); g.drawImage(renderer.domElement, 0, 0); return c.toDataURL('image/png');
+};
+window.ready = true;
+</script>

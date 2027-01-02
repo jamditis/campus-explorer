@@ -411,20 +411,22 @@ try {
       const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
       await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
-      // an address of the town, typed on the campus by a walker (the way back ends on the platform): there, before the house, and no request carries what was typed
+      // an address of the town, typed on the campus by a walker (the way back ends on foot): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
       await p.click('#search-results li'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
       await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
-      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
-        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
+      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it, or on a narrow walk along the front of the first house on the line to it
+        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3(), { ringGap } = await import('./viewer/rooms-math.js');
+        const houses = (await (await fetch('./viewer/map-bloomfield.json')).json()).buildings.map(([, , [x, z, ...steps]]) => { const ring = [[x / 4, z / 4]]; for (let i = 0; i < steps.length; i += 2) ring.push([(x += steps[i]) / 4, (z += steps[i + 1]) / 4]); return ring; }); // as viewer/map-draw.js reads them
+        const front = (p, to) => { const hit = way => a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), way, 25, { glass: true }), wall = hit(to)?.point, seen = hit(look)?.point; return !!wall && !!seen && houses.some(r => ringGap(r, wall.x, wall.z) < 1.5 && ringGap(r, seen.x, seen.z) < 1.5); };
         const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
         for (const ask of asks) {
           const [{ place, map }] = a.finder.find(ask).results; await a.goToFound(place, { map, walk: true });
           const p = a.player.position, to = new THREE.Vector3(place.x - p.x, 0, place.z - p.z), far = to.length(), wall = a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), to.normalize(), far)?.distance ?? far;
           a.camera.getWorldDirection(look).setY(0).normalize();
-          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || look.dot(to) < 0.9) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
+          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || (look.dot(to) < 0.9 && !front(p, to))) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
         }
         return asks.length > 90 ? out : ['too few addresses'];
       });
@@ -434,9 +436,9 @@ try {
       const way = await p.evaluate(() => {
         const { app: a } = window.__campus, { route: r, place } = a.route.current, end = r.points.at(-1), at = a.scene.getObjectByName('route-ribbon').geometry.getAttribute('position'), off = [];
         for (let i = 0; i < at.count; i += 2) { const x = (at.getX(i) + at.getX(i + 1)) / 2, z = (at.getZ(i) + at.getZ(i + 1)) / 2, y = a.world.groundAt(x, z, at.getY(i) + 1); if (y === null || Math.abs(at.getY(i) - y) > 0.5) off.push([x, at.getY(i), z].map(Math.round).join(' ')); }
-        return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, button: getComputedStyle(document.querySelector('.follow-btn:not(.route-open)')).display };
+        return { to: place.name, far: Math.hypot(end[0] - place.x, end[1] - place.z), off, mine: [...document.querySelectorAll('.follow-btn:not(.route-open)')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent) };
       });
-      assert.ok(way.to === 'Six Points' && way.far < 20 && way.button === 'none', JSON.stringify(way)); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
+      assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, ['Use my location'], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
@@ -585,7 +587,7 @@ try {
       await page.setViewportSize({ width, height: 844 });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
       // the page hears of the width with that frame too. ui.js `layout` then moves the mode switch and opens or closes the panel, in one go: a look at the panel before it is of the old width
-      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(w <= 700 ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
+      await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
       await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
       if (!await page.isVisible('#sky-open')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
       await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sky-open');
@@ -657,7 +659,13 @@ try {
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
-      assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
+      const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; });
+      assert.match(await jumpTap(), /touch-jump/, 'the jump button does not receive taps');
+      for (const [width, height] of [[844, 390], [820, 1180], [1180, 820], [390, 844]]) { // sideways, a tablet both ways, and back
+        await p.setViewportSize({ width, height });
+        await comes(p, PHONE_S, inVain(`the page did not change to ${width} by ${height}`), w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
+        assert.match(await jumpTap(), /touch-jump/, `the jump button does not receive taps at ${width} by ${height}`);
+      }
       // the Map button and the map agree, on foot too
       for (const on of [true, false]) {
         await p.evaluate(() => document.getElementById('tool-map').click());
@@ -698,7 +706,7 @@ try {
         });
         return { hands: seen.length, at: [...new Set(seen)].sort() };
       }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
-      // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, and with a train from there to the other stop: the town's own trees stand there, then the campus's again, and nothing of the town stays
+      // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, with a train from there to the stop that was chosen, and with the switch there and back: the town's own trees stand there, then the campus's again, and nothing of the town stays
       await comes(p, PHONE_S, 'phone profile: the ride did not load after the trains', () => !!window.__campus.ride);
       await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
       const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
@@ -720,11 +728,15 @@ try {
       // the menu has the trains and the stations of the place
       const menu = () => p.evaluate(() => { const r = document.getElementById('trains-row'); return [getComputedStyle(r).display, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
       assert.deepEqual(await menu(), ['block', true, 'Bloomfield', 'Glen Ridge']);
-      await boards('2026-12-22T10:01:30', '#ride-near [data-stop=heights]'); // train 1074
+      await boards('2026-12-22T10:01:30', '#ride-near [data-stop=msu]'); // train 1074
       await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', `() => !window.__campus.app.away && ${film}`);
       assert.deepEqual(await menu(), ['block', true, 'Campus', 'Montclair Heights']);
-      const back = await stands('heights'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `Montclair Heights: ${JSON.stringify(back)}`);
+      const back = await stands('msu'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `the chosen stop: ${JSON.stringify(back)}`);
       assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
+      // the panel's switch there and back: who chose no stop gets off at Montclair Heights. Here, because this page has every tile in its list (`?tiles=` leaves the platform out)
+      const goes = async (to, away) => { await p.evaluate(id => document.getElementById(id).click(), `campus-${to}`); await comes(p, PHONE_S, `phone profile: the switch does not lead to ${to}`, `() => (window.__campus.app.away ?? null) === ${JSON.stringify(away)} && !window.__campus.app.travelling && ${film}`); };
+      await goes('bloomfield', 'bloomfield'); await goes('montclair', null);
+      const end = await stands('heights'); assert.ok(end.mode === 'walk' && end.off < 0.5 && !end.town, `the way back ends at Montclair Heights: ${JSON.stringify(end)}`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });

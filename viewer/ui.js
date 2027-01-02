@@ -44,7 +44,7 @@ export function createUI(app) {
   // start: the card is there from the first paint, with the poster and on a first visit at any hour
   let asked = window.campusAsked ?? null, [poster, start] = ['poster', 'start'].map(c => document.documentElement.classList.contains(c));
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
-  let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
+  let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false, opens = false; // opens: the link that opens the page leads to a town, which loads under the overlay
   // what the first view still waits for, reckoned ten times a second at the most: frames and bytes come far oftener, and it goes over every square
   let viewIs = null, viewAt = -Infinity;
   const viewNow = () => { const now = performance.now(); if (now - viewAt > 100) { viewIs = app.world.viewState(); viewAt = now; } return viewIs; };
@@ -55,7 +55,7 @@ export function createUI(app) {
       const quiet = performance.now() - lastBytesAt;
       if (quiet < STALL_MS) return;
       // once the first tiles are in there is a campus to show: the rest keeps loading into it
-      if (waiting) uncover();
+      if (waiting && !opens) uncover();
       else loadText('Slow connection…');
     }, 1000);
   }
@@ -83,7 +83,7 @@ export function createUI(app) {
     $('load-bar').value = f;
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading… ${Math.round(f * 100)}%` : 'Almost there…');
   }
-  function showView() { if (waiting) { const v = viewNow(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
+  function showView() { if (waiting && !opens) { const v = viewNow(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the ground is in, and for a shared view the squares round it
   // (the first batch, scene:ready), and the trees have their pictures: then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
@@ -95,7 +95,9 @@ export function createUI(app) {
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
-  app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('frame', () => { if (waiting && !opens && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('travel', () => { opens = false; });
+  app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(0.25 + 0.75 * share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
@@ -127,7 +129,7 @@ export function createUI(app) {
     // the page guessed a visit with no view; a link the page could not tell apart, or a choice made, ends it
     if (chose || start0 || installed()) { dropStart(); asked = null; }
     if (chose) applyView(start0, { pose: false });
-    else if (start0?.place) { jump(app.overviewPose()); applyView(start0); } // the way back from there leads to the overview
+    else if (start0?.place) { jump(app.overviewPose()); applyView(start0, { opens: true }); opens = !!app.travelling; } // what it shows when the town does not come
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.world.startIn().then(() => app.walkIn()); }
       else if (poster || asked) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
@@ -250,7 +252,7 @@ export function createUI(app) {
   });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
-  $('jump').onclick = () => app.player.jump(); $('respawn').onclick = () => app.player.respawn();
+  $('respawn').onclick = () => app.player.respawn();
   $('reset').onclick = () => app.overview(); $('topview').onclick = () => app.topView();
   $('speed').oninput = () => { app.player.flySpeed = +$('speed').value; $('speed-label').textContent = `${$('speed').value} m/s`; };
   app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); $('speed-label').textContent = `${Math.round(speed)} m/s`; });
@@ -365,7 +367,7 @@ export function createUI(app) {
     const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(v?.time ?? ''); if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); return !!m;
   }
   /** Apply a decoded share link. `pose: false` applies only its time, weather, trees and labels, keeping the user's mode and camera. False when it set no pose. */
-  function applyView(v, { pose = true } = {}) {
+  function applyView(v, { pose = true, opens = false } = {}) {
     if (!v) return false;
     // its time and its weather are there at once; a view without them opens as it is now (with ?live=0, in the default light)
     const { weather } = lightIn(v), whole = pose && v.position; if (!applyDay(v) && whole) app.openTime();
@@ -373,7 +375,7 @@ export function createUI(app) {
     if (!pose) { applyLabels(v); return false; }
     const posed = !!v.position && !!v.target && Math.hypot(...v.position.map((n, i) => n - v.target[i])) >= 0.5;
     if (!posed && !v.place) return false;
-    app.openView(posed ? v : { ...v, position: undefined });
+    app.openView(posed ? v : { ...v, position: undefined }, { opens });
     applyLabels(v);
     return true;
   }
@@ -523,6 +525,7 @@ export function createUI(app) {
       applyDay(start0); if (window.campusDay) app.resetTime(); // See it by day, tapped before this script was in
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
+      if (start0?.place) app.expectBloomfield();
       app.load({ view: start0?.place ? null : start0 });
     },
   };

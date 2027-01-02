@@ -88,7 +88,7 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Curbs go down to the road at drives and crossings (`tools/town/dips.py`), and drains lie flat in the gutter.
    - Bushes and cones that a module draws wear leaves in the colour they are given (`garden.leafy`, `viewer/cat.js` `ownGreen`).
      A fir with boughs to the ground is a tree of the viewer (`garden.conifer`, kind `BlueSpruce` or `NorwaySpruce`).
-   - Words stay on their wall: the build of Bloomfield names each text that runs past an end of its wall ("reaches past its wall").
+   - Words stay on their boards: the build of Bloomfield fits them (`tools/town/boards.py`) and stops when one has no room, with its text and place.
    - Closed bodies look outside: `tools/town/outward.py` finds those whose faces point into them, and the build of Bloomfield ends
      with an error when there is one. It does not judge a shape that is open somewhere.
    - Private drives are straight strips from the curb to the garage (`tools/town/strips.py`), and each front door gets a walk.
@@ -103,8 +103,7 @@ both sides), build and pack once, run all tests, take the same views before and 
      build of Bloomfield ends with an error when there is one.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
-2. "Use my location" in the town. "Go to a place" works there (`docs/viewer/directions.md`, "Directions in Bloomfield").
-3. The rest of the town: a larger `box` in `place.json`, and more squares.
+2. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **The squares of Bloomfield** (31 December 2026, train 14). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.

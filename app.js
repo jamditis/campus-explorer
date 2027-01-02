@@ -263,10 +263,10 @@ app.standBefore = async place => {
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
-  if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
-app.settle = () => app.player.settle(at => landing.spot(at.x, at.z, null));
+app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
@@ -334,12 +334,12 @@ app.goToView = async ({ mode, position, target }) => {
   return true;
 };
 let opens = 0;
-/** The view of a link, in its own place: the visitor goes there first. A trip under way ends before, and of several links the last counts. */
-app.openView = async view => {
-  const my = ++opens; while (app.travelling) await trip.catch(() => {});
+/** The view of a link, in its own place: the visitor goes there first. A trip under way ends before, and of several links the last counts. `opens`: the link that opens the page; behind another trip, which lifts the loading cover, it is a link like any other. */
+app.openView = async (view, { opens: page = false } = {}) => {
+  const my = ++opens, under = page && !app.travelling; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
   if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
-  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand }); else await app.toMontclair(undefined, stand, stand && at); }
+  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand, opens: under }); else await app.toMontclair(undefined, stand, stand && at); }
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {
@@ -422,7 +422,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: () => (at ? null : aside = landing.spot(spot.x, spot.z, y)) });
+    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = landing.spot(spot.x, spot.z, y ?? null); } });
     if (ok === false) await app.player.respawn();
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
@@ -671,7 +671,7 @@ app.props = createProps(app);
 const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });
 app.follow = createFollow(app);
 app.route = createRoute(app);
-const landing = createLanding(app);
+const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
