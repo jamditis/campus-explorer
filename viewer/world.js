@@ -238,9 +238,9 @@ export function createWorld(app, prepare, release = () => {}) {
   const late = () => after < 2 && app.state.ready && app.state.mode === 'walk' && !hurried && !away();
   const firstPicture = () => holding ??= new Promise(done => { const end = () => { clearTimeout(timer); app.off('drawn', on); holding = null; done(); }, on = () => { if (after > 1) end(); }, timer = setTimeout(end, 3000); app.on('drawn', on); });
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
-  async function toChip(root, wanted, { alone = false, needed = false } = {}) { // alone: none of its meshes is a part; needed: somebody waits for it by name
+  async function toChip(root, wanted, { alone = false } = {}) { // alone: none of its meshes is a part
     if (!alone) parts.plan(root);
-    if (!needed && late()) await firstPicture();
+    if (late() && !asked.find(t => nameOf(t.file) === root.name)) await firstPicture(); // somebody waits for a tile that was asked for by name
     await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
     await upload.send(root, texturesOf(root), wanted);
   }
@@ -278,7 +278,7 @@ export function createWorld(app, prepare, release = () => {}) {
         if (my !== token) { free(root); release(root); return; }
       }
       const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
-      await toChip(root, wanted, { needed: !!asked.find(t => t === tile) }); if (far && far !== root) await toChip(far, wanted, { alone: true });
+      await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
       if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
       if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
       if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
