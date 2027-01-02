@@ -456,7 +456,7 @@ try {
       const own = await open(`${base}?lite=1&quality=low&tiles=2#v=1&${at}&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 2 });
       try {
         const p = own.page; await p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? 'montclair') === w && document.getElementById('load').hidden && !document.getElementById('do-trains').disabled; }, place);
-        await p.evaluate(() => window.__campus.app.setMode('walk')); await comes(p, 60, `${place}: no walker`, () => window.__campus.app.player.placed && !window.__campus.app.player.busy);
+        await p.evaluate(() => window.__campus.app.setMode('walk')); await comes(p, 60, `${place}: no walker on a loaded square`, () => { const { player: { placed, busy, position: { x, z } }, world } = window.__campus.app; return placed && !busy && world.isLoaded(x, z); });
         // the phone is where the walker stands: this light page has no ground elsewhere
         const spot = await p.evaluate(async () => { const { x, z } = window.__campus.app.player.position, g = (await import('./viewer/geo.js')).localToLatLon(x, z); return { latitude: g.lat, longitude: g.lon, accuracy: 8 }; });
         await p.context().grantPermissions(['geolocation']); await p.context().setGeolocation(spot);
@@ -464,7 +464,8 @@ try {
         const now = () => p.evaluate(() => { const a = document.activeElement, { app } = window.__campus, line = getComputedStyle(a); return { focus: a.id, ring: line.outlineStyle === 'none' ? '0px' : line.outlineWidth, names: document.getElementById('do-names').ariaPressed, menu: !document.getElementById('menu').hidden, follow: app.follow.active }; });
         /** Walks a step with W and jumps with Space; gives what the page holds then. */
         const walks = async what => {
-          await p.keyboard.press('KeyW', { delay: 300 }); await comes(p, 10, `${place}: the walker does not land`, () => window.__campus.app.player.grounded); const before = await p.evaluate(() => window.__jumps);
+          await p.keyboard.press('KeyW', { delay: 300 }); await comes(p, 10, `${place}: the walker does not stand`, () => { const { grounded, busy } = window.__campus.app.player; return grounded && !busy; }); // busy: a square came in under them, and they are put on its ground
+          const before = await p.evaluate(() => window.__jumps);
           await p.keyboard.press('Space', { delay: 60 }); await comes(p, 10, `${place}: no jump after ${what}`, n => window.__jumps > n, before);
           const s = await now(); assert.deepEqual([s.focus, s.ring], ['canvas', '0px'], `${place}: after ${what}`); return s;
         };
