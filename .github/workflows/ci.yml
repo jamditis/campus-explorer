@@ -215,24 +215,8 @@ jobs:
         run: node tools/web-export/oneplane.mjs --limit 60
       - name: The cut under the scripted areas, the detail levels, new paint, the ground's light and the sheets for phones, on small tiles
         # needs the export's node tools, which the unit test job does not install
-        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
-      - name: Ground steps and detail levels from the site builds
-        uses: actions/cache/restore@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.sha }}
-          restore-keys: site-
-      - name: Build the site
-        run: tools/web-export/site.sh _site
-      - name: Sizes
-        run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep the ground steps and detail levels for later builds
-        # before the checks: what is kept is named by a hash of all that it is made of, so it is right even when a check fails.
-        # GitHub gives the cache of a pull request to that pull request alone, so no run on main can take it
-        uses: actions/cache/save@v6
-        with:
-          path: .lodcache
-          key: site-${{ github.sha }}
+        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
+      - uses: ./.github/actions/site
       - name: A phone loads every tile it stands on, and none from far away
         run: node tools/ci/phone_tiles.mjs
       - name: Curbs, walks, covers and roads agree in height

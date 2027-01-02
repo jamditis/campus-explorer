@@ -10,22 +10,6 @@ const tool = new URL('../tools/web-export/', import.meta.url), at = f => import(
 const skip = !existsSync(new URL('node_modules/@gltf-transform/core', tool)) && 'the export\'s node tools are not installed';
 const need = createRequire(new URL('package.json', tool));
 
-test('levels: the key of the build cache covers every file that the tool is made of', () => {
-  const root = new URL('../', import.meta.url).href, site = readFileSync(new URL('site.sh', tool), 'utf8');
-  const seen = new Set(), todo = [new URL('levels.mjs', tool).href], NAMED = [/^(?:import|export|} from)\b[^;]*?from '([^']+)'/gm,
-    /\bimport\('([^']+)'\)/g, /\bregister\('([^']+)'/g, /new URL\('([^']+\.js)'/g];
-  while (todo.length) {
-    const file = todo.pop(); if (seen.has(file)) continue; seen.add(file);
-    const text = readFileSync(new URL(file), 'utf8');
-    for (const re of NAMED) for (const [, to] of text.matchAll(re)) if (to.startsWith('.')) todo.push(new URL(to, file).href);
-  }
-  const each = (_, a, list, b) => list.split(',').map(f => a + f + b).join(' '); // {a,b}.js of the shell
-  const key = /level_tools\(\) \{([\s\S]*?)\n\}/.exec(site)[1].replace(/([^\s"]*)\{([^}]*)\}(\S*)/g, each);
-  const short = file => file.slice(root.length).replace('tools/web-export/', '');
-  const inKey = file => key.includes(short(file)) || (/^level[^/]*\.mjs$/.test(short(file)) && key.includes('level*.mjs'));
-  assert.ok(seen.size > 15); assert.deepEqual([...seen].filter(f => !inKey(f)).map(f => f.slice(root.length)), []);
-});
-
 /** The places of a part of a node, in the world. */
 const placesOf = (p, n) => {
   const a = p.getAttribute('POSITION'), scale = n.getScale(), move = n.getTranslation();

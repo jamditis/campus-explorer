@@ -39,17 +39,7 @@ jobs:
           node-version: 22
       - name: Node tools of the export
         run: npm ci --prefix tools/web-export
-      - name: Ground steps and detail levels from earlier builds
-        uses: actions/cache@v6
-        with:
-          path: .lodcache
-          # the newest cache fits any build: site.sh takes from it by the hash of the tiles and tools, and drops what it no longer uses
-          key: site-${{ github.sha }}
-          restore-keys: site-
-      - name: Build the site
-        run: tools/web-export/site.sh _site
-      - name: Sizes
-        run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
+      - uses: ./.github/actions/site
       - name: Pack the site for Cloudflare
         if: inputs.deploy && github.ref == 'refs/heads/main'
         run: tar -cf site.tar _site
