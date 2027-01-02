@@ -78,8 +78,8 @@ ORIGIN = (0.0, -7040.0)  # place.json
 START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower
 PLATFORM = (
     (-230.3, -409.4),
-    (-246.9, -356.9),
-)  # Bloomfield station's west side, where trains to New York stop, and the stairs to the street
+    (-212.0, -425.0),
+)  # Bloomfield station's west side, where trains to New York stop, looking to the station house across
 SUNK = {"setts"}  # ground that lies as low as the roadway
 NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
