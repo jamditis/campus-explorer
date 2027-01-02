@@ -1,5 +1,5 @@
 {
- "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. A card needs a reason that matters in history, in culture or to this place, and `what` says it first; a private story is no reason. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
  "sets": [
   {
    "id": "story",
@@ -679,7 +679,7 @@
    "place": "Bloomfield",
    "year": "2021",
    "title": "Connie Chung",
-   "what": "This rest stop on the Parkway has the name of a TV news reporter, Connie Chung.",
+   "what": "Connie Chung was the first woman to co-anchor the CBS Evening News. This rest stop has her name.",
    "kind": "news",
    "of": "New Jersey",
    "picture": {
@@ -694,35 +694,35 @@
    },
    "facts": [
     [
-     "TV news job",
-     "CBS co-anchor, 1993"
+     "CBS co-anchor",
+     "1993–1995"
     ],
     [
-     "Joined Hall of Fame",
-     "2013"
+     "N.J. Hall of Fame",
+     "Class of 2016"
     ],
     [
      "Drivers going",
      "South"
     ]
    ],
-   "text": "This stop was once Brookdale South. In 2021, New Jersey named nine rest stops for Hall of Fame members. Connie Chung reported national TV news. She became the first woman to co-anchor the CBS Evening News. She was also the first Asian American to anchor a major American newscast.",
+   "text": "Chung read the evening news with Dan Rather. No Asian American had anchored a major American newscast before her. As a young reporter, she got an interview with President Nixon during the Watergate scandal. This rest stop was once Brookdale South. In 2021, New Jersey named nine stops on the Parkway for members of its Hall of Fame.",
    "sources": [
     {
      "name": "N.J. Hall of Fame",
-     "url": "https://njhalloffame.org/hall-of-famers/2013-inductees/connie-chung/"
+     "url": "https://njhof.org/hall-of-famers/2013-inductees/connie-chung/"
     },
     {
      "name": "NBC",
      "url": "https://www.nbcnewyork.com/news/local/9-garden-state-parkway-service-areas-to-be-renamed-after-nj-icons-hall-of-famers/3179128/"
     },
     {
-     "name": "Montclair Local",
-     "url": "https://montclairlocal.news/2023/08/connie-chung-service-area-is-officially-open/"
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Connie_Chung"
     },
     {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Garden_State_Parkway"
+     "name": "Montclair Local",
+     "url": "https://montclairlocal.news/2023/08/connie-chung-service-area-is-officially-open/"
     }
    ]
   },
@@ -832,7 +832,7 @@
    "place": "Montclair",
    "year": "1916–1993",
    "title": "Eugene Maleska",
-   "what": "Eugene Maleska studied here. He made a crossword for a fellow student, and later they married.",
+   "what": "Montclair State alum Eugene Maleska ran the New York Times crossword for 16 years.",
    "kind": "puzzle",
    "of": "Montclair State",
    "picture": {
@@ -847,23 +847,19 @@
    },
    "facts": [
     [
-     "Finished college here",
+     "Class of",
      "1937"
     ],
     [
-     "First clue for her",
-     "Most beautiful girl on campus"
+     "Times crossword editor",
+     "1977–1993"
     ],
     [
-     "The answer",
-     "Jean"
-    ],
-    [
-     "Wedding",
-     "1940"
+     "Has his name",
+     "A school in the Bronx"
     ]
    ],
-   "text": "He found his first crossword in a newspaper that somebody left on a train seat. Later, he sent his own puzzles to a New York newspaper. The paper turned down the first forty. The puzzles were so good that the editors thought he used other people's clues. In 1977, The New York Times made him its crossword editor. He chose more than 7,000 puzzles for the paper.",
+   "text": "The Times crossword began in 1942. Many people see it as the top crossword in the country. Maleska was its third editor. People sent in puzzles, and he chose which ones to print: more than 7,000 in all. The Times had already printed dozens of his own. But his start was hard. Another paper turned down his first forty. Its editors thought he had copied the clues.",
    "sources": [
     {
      "name": "Encyclopedia.com",
@@ -872,6 +868,10 @@
     {
      "name": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Eugene_T._Maleska"
+    },
+    {
+     "name": "Wikipedia, New York Times crossword",
+     "url": "https://en.wikipedia.org/wiki/The_New_York_Times_crossword"
     }
    ]
   },

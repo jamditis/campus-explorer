@@ -677,9 +677,10 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
-/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. After a failure the next trip asks again. */
+/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. A download that fails is tried once more, and after that the next trip asks again. */
 let roomList = null;
-app.bringSmallRooms = () => (roomList ??= Promise.all([import('./viewer/smallrooms.js'), fetchBytes('./viewer/smallrooms.json')]).then(([m, b]) => { app.smallRooms = m.createSmallRooms(app, JSON.parse(new TextDecoder().decode(b))); }).catch(e => { roomList = null; console.warn(e); }));
+const askRooms = () => fetchBytes('./viewer/smallrooms.json');
+app.bringSmallRooms = () => (roomList ??= Promise.all([import('./viewer/smallrooms.js'), askRooms().catch(askRooms)]).then(([m, b]) => { app.smallRooms = m.createSmallRooms(app, JSON.parse(new TextDecoder().decode(b))); }).catch(e => { roomList = null; console.warn(e); }));
 const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
 // cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
 const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
