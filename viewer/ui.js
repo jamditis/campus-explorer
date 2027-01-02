@@ -131,7 +131,7 @@ export function createUI(app) {
     if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
-    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, clear ? 0 : FADE_MS);
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; ride?.keep(); ride = null; }, clear ? 0 : FADE_MS);
     foldCreditLater();
   }
   cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive

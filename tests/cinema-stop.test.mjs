@@ -207,6 +207,16 @@ test('the train of a shot goes with the shot, also where the shot goes slower be
   while (a.cinema.phase === 'playing' && a.cinema.row.shot === shot) { assert.ok(clock(now) <= shot.seconds + 1e-6, `${clock(now)} of ${shot.seconds} s`); await a.step(); }
   assert.ok(now - from > 1000 * shot.seconds * 1.1, `it went slower: ${now - from} ms`); a.cinema.stop();
 });
+test('a shot that is made while the film runs and is not ready in time still plays: the film waits for it, not for the next one', async () => {
+  let made = 0;
+  for (let draw = 1; draw < 12 && !made; draw++) {
+    const a = campus({ draw }); a.world.foreseen = () => a.cinema.phase !== 'playing'; a.cinema.start({ programme: 'evening' }); await a.micro();
+    const { rows } = a.cinema, n = rows.findIndex((r, i) => i && r.shot.kind !== 'keys'); if (n < 0) { a.cinema.stop(); continue; }
+    for (let i = 0; i < 6000 && rows.indexOf(a.cinema.row) < n && a.cinema.rows[0] === rows[0]; i++) await a.step();
+    assert.equal(rows.indexOf(a.cinema.row), n, `${rows[n].shot.kind} ${rows[n].shot.caption}: ${a.cinema.skips}`); made++; a.cinema.stop();
+  }
+  assert.ok(made, 'no film of these makes a shot');
+});
 test('a film whose flying character never comes goes on without its shot', async t => {
   await import('../viewer/flier.js'); const a = campus(), { fetch } = globalThis; t.after(() => { globalThis.fetch = fetch; }); let asked = 0;
   globalThis.fetch = () => { asked++; return new Promise(() => {}); }; a.scene.add = () => {}; a.walker = 'hawk'; a.emit('glide', { on: true });
