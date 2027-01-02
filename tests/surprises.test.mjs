@@ -58,7 +58,8 @@ test('the flock closes into a ball, stays together and leaves without a jump', (
   at.forEach((p, i) => { flockAt(p, i, BALL_S, from[i], to[i], sky); assert.ok(gap(p, to[i]) < 1e-6); });
 });
 
-test('the ball goes where the visitor looks and no crown stands before it', () => {
-  const eye = { x: 0, y: 42, z: 0 }, ahead = { x: 0, z: -1 }, places = [[0, 49, -21], [9, 49, -19], [0, 49, 21]], tree = { c: { x: 0, y: 46, z: -10 }, s: { x: 3, y: 6, z: 3 } };
-  assert.equal(openSky(places, eye, ahead, [], 9), places[0]); assert.equal(openSky(places, eye, ahead, [tree], 4), places[1]);
+test('the ball hangs before the visitor, and before a tree that stands in the way', () => {
+  const eye = { x: 0, y: 42, z: 0 }, ahead = { x: 0, z: -1 }, free = openSky(eye, ahead, []), tree = { c: { x: 0, y: 48, z: -19 }, s: { x: 7, y: 7, z: 5 } }, near = openSky(eye, ahead, [tree]);
+  assert.ok(Math.abs(free.at[0]) < 1e-9 && free.at[2] < -18 && free.k === 1 && free.at[1] > 44);
+  assert.ok(near.at[2] + near.r > -19 && near.k < 1 || Math.abs(near.at[0]) > 7, JSON.stringify(near));
 });
