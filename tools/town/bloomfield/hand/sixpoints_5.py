@@ -291,9 +291,8 @@ def corner_shop(m, p, low):
             "post": looks.paint("#7f7c76")}  # fmt: skip
     w = Wall(m, (-4.29, -359.65), (5.75, -377.96), mats)
     v = Wall(m, (5.75, -377.96), (36.68, -388.45), mats)
-    for out in (0.05, 0.1):
-        write(w, "VALUE ZONE", 0.62, w.len * 0.55, low + 4.75, "blue", out)
-        write(w, "DEPARTMENT STORE", 0.3, w.len * 0.55, low + 4.25, "red", out)
+    write(w, "VALUE ZONE", 0.62, w.len * 0.55, low + 4.75, "blue", 0.1, raised=0.1)
+    write(w, "DEPARTMENT STORE", 0.3, w.len * 0.55, low + 4.25, "red", 0.1, raised=0.1)
     side = Wall(m, (36.68, -388.45), (49.67, -348.94), mats | {
         "frame": looks.paint("#3c4658", "metal"), "board": looks.paint("#c9ccc8"),
         "box": looks.paint("#b3262a", "metal")})  # fmt: skip

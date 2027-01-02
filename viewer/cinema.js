@@ -540,7 +540,7 @@ export function createCinema(app) {
 
   /**
    * Stop and give back what the film changed. `keepView`: the user took the view with a mode key, so only the light
-   * and the panel come back. `rest`: the play limit ran out; the idle start waits for input before it fires again.
+   * and the menu come back. `rest`: the play limit ran out; the idle start waits for input before it fires again.
    */
   function stop({ keepView = false, rest = false } = {}) {
     if (phase === 'starting') { asked++; phase = 'off'; app.view.release('film'); return; }
