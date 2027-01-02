@@ -4,9 +4,10 @@ south, where the lamps of lights.py end (fetch.py BOX, and what an eye on the ca
     python tools/skyline/wide.py DATA HEIGHTS.tif PLAIN_LAMPS.json OUT.glb
 
 DATA/roads_wide.parquet: the roads of fetch.py's map in the box WIDE (fetched once).
-HEIGHTS.tif: the heights of tools/town/horizon.py. PLAIN_LAMPS.json: where the plain has lamps, [x,
-z] in the viewer's frame (tools/web-export/lamps_out.mjs). tools/web-export/skyline_pack.mjs puts
-OUT.glb into plain.glb as a mesh of its own, BD_plain_lamps_wide.
+HEIGHTS.tif: the heights of tools/town/horizon.py (fetched once). PLAIN_LAMPS.json: where the plain
+has lamps, [x, z] in the viewer's frame (tools/web-export/lamps_out.mjs).
+tools/web-export/skyline_pack.mjs puts OUT.glb into plain.glb as a mesh of its own,
+BD_plain_lamps_wide.
 
 Near a place as many lamps stand on a square kilometre as at the edge of the plain (NEAR), farther
 out fewer, and none past END. Where the roads lie thin, so do the lamps. How many there are, their
@@ -119,6 +120,8 @@ def lamps(roads, plains: np.ndarray, cache: Path) -> list[tuple]:
 def main(folder: str, cache: str, own: str, out: str) -> None:
     if not (Path(folder) / "roads_wide.parquet").exists():
         fetch(Path(folder))
+    if not Path(cache).exists():
+        horizon.fetch(cache)
     plains = np.array(json.loads(Path(own).read_text()), float) * (1, -1)
     found = lamps(sources.roads(Path(folder), "roads_wide"), plains, Path(cache))
     print(glb.write_lamps(Path(out), found, "BD_plain_lamps_wide"))
