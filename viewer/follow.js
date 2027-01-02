@@ -74,11 +74,11 @@ export function createFollow(app) {
     if (acc > WEAK_M) { label.textContent = 'Finding you'; say(`Weak GPS · ±${roundDistance(acc)}`); return; }
     accuracy = acc;
     const s = spot = track.add(p.timestamp / 1000, x, z, acc);
-    if (placed && app.away && !app.world.isReady(s.x, s.z) && !app.world.groundsAt(s.x, s.z).length) { placed = false; if (player.guide) Object.assign(player.guide, { x: player.position.x, z: player.position.z }); } // the town's ground there has left the page (loan.js): the walker stays until it is back
+    if (placed && isOut(s)) { placed = false; if (player.guide) Object.assign(player.guide, { x: player.position.x, z: player.position.z }); } // the walker stays until it is back
     if (placed) lead(); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
     label.textContent = 'Following you'; say(`±${roundDistance(acc)}`);
-    if (!placed && !placing) place(s.x, s.z);
+    if (!placed && !placing) place();
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
     // a floor), never the next stretch of a slope
@@ -143,11 +143,15 @@ export function createFollow(app) {
     if (ok && wantHeading === null && (at.x !== x || at.z !== z)) { const face = out?.face ?? { x, z }; player.faceToward(face.x, face.z); }
     return ok;
   }
-  async function place(x, z) {
+  /** The town's ground at a fix has left the page (loan.js), or was never in it. */
+  const isOut = ({ x, z }) => !!app.away && !app.world.isReady(x, z) && !app.world.groundsAt(x, z).length;
+  /** Put the walker down at the last fix. */
+  async function place() {
     const my = gen;
     placing = true; shown = here(); // the camera moves to the user's position from here on
     try {
-      const ok = await putDown(x, z, () => my === gen, missing);
+      let ok, to;
+      do { to = spot; ok = await putDown(to.x, to.z, () => my === gen, missing); } while (my === gen && ok && spot !== to && isOut(spot)); // a fix that came meanwhile can lie where the ground is out
       if (my !== gen) return;
       missing = ok === null; // the next fix asks again, and the visitor was told
       if (ok) { placed = true; player.guide = { x: player.position.x, z: player.position.z, look: wantHeading === null }; lead(); } // to the last fix, with the ground and the walks there now

@@ -74,7 +74,7 @@ test('the dressing of a square does not begin behind a film, nor when the town i
 
 test('a phone lends the squares that nobody near needs, and has them again before the visitor is there', () => {
   let t = 0; const list = row(6), s = createSquares(list, on, () => t), idle = x => s.idle({ x, z: 0 }).map(q => q.file); for (const q of list) s.came(q);
-  assert.deepEqual(idle(0), ['3', '4', '5'], 'farther than LET'); assert.equal(400 - LET, 120); for (const q of s.idle(EYE)) s.lend(q); assert.deepEqual(idle(0), []); assert.deepEqual(s.left, [], 'they stand');
+  assert.deepEqual(idle(0), ['3', '4', '5'], 'farther than LET'); assert.deepEqual(s.idle(EYE, { x: 500, z: 0 }).map(q => q.file), [], 'nor what a walker stands on while the view waits for another place'); assert.equal(400 - LET, 120); for (const q of s.idle(EYE)) s.lend(q); assert.deepEqual(idle(0), []); assert.deepEqual(s.left, [], 'they stand');
   assert.ok(!s.isReady(480, 0)); assert.ok(!s.isLoaded(480, 0), 'nobody walks there yet'); assert.equal(s.next(EYE), null, 'farther than WALLS');
   assert.equal(s.next({ x: 400 - WALLS, z: 0 }), null); assert.equal(s.next({ x: 401 - WALLS, z: 0 }).file, '3'); assert.ok(WALLS < LET, 'a step back and forth brings and lends nothing');
   assert.ok(!s.lostNear(399, 0, 2)); s.failed(list[3]); assert.ok(s.lostNear(399, 0, 2)); assert.ok(!s.lostNear(390, 0, 2)); assert.ok(s.stands(list[3])); assert.equal(s.next({ x: 480, z: 0 }).file, '4', 'the one that failed waits'); t = 5000; assert.equal(s.next({ x: 480, z: 0 }).file, '3'); s.came(list[3]); assert.ok(s.isReady(480, 0));

@@ -103,6 +103,17 @@ test('a later fix where the ground of the town has left the page keeps the walke
   there = true; await fix(...at); app.emit('frame', { dt: 0.016 }); assert.ok(Math.hypot(app.player.position.x - at[0], app.player.position.z - at[1]) < 5);
 });
 
+test('a fix during the first placement, on ground of the town that is out, is brought before the walker is led there', async () => {
+  const { app, fix, settle } = page('bloomfield'), b = [-21, 6985], lands = []; let back = false;
+  const out = (x, z) => !back && Math.hypot(x - b[0], z - b[1]) < 90;
+  app.world.isReady = (x, z) => !out(x, z); app.world.groundsAt = (x, z) => (out(x, z) ? [] : [40]);
+  app.player.teleport = (x, z) => new Promise(r => lands.push(() => { app.player.position.set(x, 40, z); r(true); }));
+  await app.follow.start(); await fix(-21, 7385); for (let i = 0; i < 40; i++) await fix(...b); assert.equal(lands.length, 1, 'one placement at a time');
+  lands[0](); await settle(); app.emit('frame', { dt: 0.016 });
+  assert.equal(app.player.guide, null, 'it is not led over ground that is out'); assert.equal(lands.length, 2, 'the last fix is asked for with no new fix');
+  back = true; lands[1](); await settle(); app.emit('frame', { dt: 0.016 }); assert.equal(lands.length, 2); assert.ok(Math.hypot(app.player.guide.x - b[0], app.player.guide.z - b[1]) < 5);
+});
+
 test('far from both places, or with a weak fix, no place is offered', async () => {
   for (const from of [null, 'bloomfield']) {
     const { app, fix, label, go } = page(from); await app.follow.start(); await fix(-3000, 3000); assert.ok(go.hidden); assert.match(label.textContent, from ? /^You are .* mi from Bloomfield$/ : /^You are .* mi from the campus$/);

@@ -50,8 +50,8 @@ export function createSquares(list, off, now = () => performance.now()) {
     /** The network is back: no square waits any longer after its failures. */
     again() { for (const s of all.values()) s.due = -Infinity; },
     lend(square) { Object.assign(all.get(square), { state: 'out', fails: 0, due: -Infinity }); },
-    /** The squares whose points nobody near `eye` needs. */
-    idle: eye => [...all].filter(([q, s]) => ready(s) && !(want && s.want === want) && !q.wide && off(q, eye.x, eye.z) > LET).map(([q]) => q),
+    /** The squares whose points nobody near one of the `eyes` needs. */
+    idle: (...eyes) => [...all].filter(([q, s]) => ready(s) && !(want && s.want === want) && !q.wide && eyes.every(eye => off(q, eye.x, eye.z) > LET)).map(([q]) => q),
     /** The graphics context is lost, and with it what only the chip had: the squares that are out, and those that are not `whole(square)` in the page, have to come again. Returns them. */
     fell(whole = () => true) { const gone = [...all].filter(([q, s]) => s.stands && !(ready(s) && whole(q))); for (const [, s] of gone) Object.assign(s, { state: s.state === 'loading' ? 'loading' : 'queued', stands: false, due: -Infinity }); return gone.map(([q]) => q); },
     get left() { return [...all].filter(([, s]) => !s.stands).map(([square]) => square); },

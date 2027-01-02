@@ -57,11 +57,11 @@ export function createBloomfield(app, { away }) {
   let asking = false, lastAsk = '';
   /**
    * On a phone the squares far from the visitor lend their points: they are drawn as before, and no ray meets them. Only those whose file this device keeps (offline.js), so that they are back
-   * at once, also without a network. What was never drawn is in memory once, and stays. The device is asked again when there are more or fewer of them, or the visitor is at another place.
+   * at once, also without a network. While a walker waits for another place, the ground they stand on stays too. What was never drawn is in memory once, and stays. The device is asked again when there are more or fewer of them, or the visitor is at another place.
    */
   function lendFar() {
     if (!town || asking || app.world.profile !== 'lite') return;
-    const { x, z } = app.focus(_eye), far = () => town.idle(app.focus(_eye)).filter(f => stood.get(f).loan?.drawn), all = far(), ask = `${all.length} ${Math.round(x / 20)} ${Math.round(z / 20)}`; if (!all.length || ask === lastAsk) return;
+    const { x, z } = app.focus(_eye), far = () => town.idle(app.focus(_eye), ...(app.state.mode === 'walk' ? [app.player.position] : [])).filter(f => stood.get(f).loan?.drawn), all = far(), ask = `${all.length} ${Math.round(x / 20)} ${Math.round(z / 20)}`; if (!all.length || ask === lastAsk) return;
     lastAsk = ask; asking = true; const here = town;
     keptFiles().then(kept => {
       if (town !== here || busy) return;
