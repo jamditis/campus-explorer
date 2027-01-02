@@ -52,6 +52,11 @@ jobs:
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tools/viewer-test/smoke.mjs --url https://redhawk.world/
+      - name: The start on a phone with a slow line
+        if: '!cancelled()'
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/viewer-test/phonestart.mjs --url https://redhawk.world/
       - name: A phone loads every tile it stands on
         if: '!cancelled()'
         run: node tools/ci/phone_tiles.mjs
