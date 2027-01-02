@@ -9,18 +9,20 @@ export const KIND = { home: 0, shop: 1, office: 2, hall: 3 };
 const HALL_LOOK = 53; // all windows of a hall: bright and nearly white
 const NAVE = [90, 20]; // a wide window under a round arch is a church's or a school's hall: its dice (lit till about midnight) and its look, one dim warm light for all of them
 /**
- * What some buildings of the campus are for, each by its middle and how far it reaches (x, z and r of viewer/places.json, in whole metres): the residence halls and the decks as the map has them, the buildings for teaching by
+ * What some buildings of the college are for, each by its middle and how far it reaches (x, z and r of viewer/places.json, in whole metres; the halls in Bloomfield by circles over their outlines in
+ * tools/town/bloomfield/plan.json, and which they are by the university's list of its residence halls): the residence halls and the decks as the map has them, the buildings for teaching by
  * their names (UNVERIFIED), and some that are none of these: offices, theaters, the library and the Student Center. A place that no circle holds has the look that its glass alone gives it.
  */
 export const USES = {
-  home: [[142, -451, 61], [229, -383, 39], [-98, -1197, 37], [108, -596, 76], [-210, -1124, 38], [-199, -956, 38], [-92, 196, 28], [-282, -749, 37], [-256, -830, 43], [-311, -663, 46], [229, -728, 82], [-143, -1219, 37], [-151, 242, 30], [152, -260, 49], [-174, -1088, 37]],
+  home: [[142, -451, 61], [229, -383, 39], [-98, -1197, 37], [108, -596, 76], [-210, -1124, 38], [-199, -956, 38], [-92, 196, 28], [-282, -749, 37], [-256, -830, 43], [-311, -663, 46], [229, -728, 82], [-143, -1219, 37], [-151, 242, 30], [152, -260, 49], [-174, -1088, 37],
+    [24, 7279, 23], [30, 7244, 23], [48, 7282, 23], [93, 7070, 22], [106, 7071, 22], [140, 7116, 12], [140, 7129, 9], [138, 7141, 11], [117, 7268, 17], [129, 7258, 15], [147, 7251, 15], [137, 7180, 13], [147, 7187, 14], [195, 7271, 11], [188, 7235, 10]], // Bloomfield: Franklin Street, 23 Park Place, 225 Liberty, Schweitzer and Clee halls, 19 and 23 Austin Place
   deck: [[4, -590, 67], [-286, 8, 53], [-87, -1019, 66]],
   teach: [[-91, -184, 42], [22, -216, 30], [100, -185, 37], [-159, -121, 48], [-224, -196, 39], [-40, -107, 24], [102, -309, 37], [29, -57, 52], [-83, -257, 26], [84, -264, 35], [-3, -153, 46], [86, -131, 23], [-158, -267, 56]],
   other: [[-216, 30, 40], [-193, 189, 46], [3, -5, 38], [64, -101, 32], [-24, 44, 31], [-77, -32, 52], [-4, -305, 49], [-79, -318, 41], [-113, 95, 58]],
 };
 const BUSY = { home: 0.85, teach: 0.22 }, EVENING = 0.6; // the share of rooms with their light on in the evening, where `litShare` has EVENING (UNVERIFIED, by eye): students are in, and most lecture rooms are empty
 const TEACH_HALL = 130, DECK_LOOK = 5; // a hall for teaching goes dark with the last classes; the stairs of a deck are lit all night, plainly white
-/** What a place on the campus is for: a name of USES, or null. Of two circles the one that it lies deeper in. */
+/** What a place is for: a name of USES, or null. Of two circles the one that it lies deeper in. */
 export function useAt(x, z) {
   let use = null, best = 1;
   for (const k in USES) for (const [a, b, r] of USES[k]) { const d = Math.hypot(x - a, z - b) / r; if (d < best) { best = d; use = k; } }
