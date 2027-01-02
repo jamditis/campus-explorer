@@ -53,7 +53,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   only the list: in the site build `tools/web-export/trees_out.mjs` runs this same code on each tile and on the land's own files (`context.glb`, before its light version is made), writes what it finds
   (`treeRows`: kind, crown, foot, height, trunk, turn) into the tile, and `levels.mjs` into each level of its square, so the trees come with the first one; it takes the tree meshes out, which
   were a third of all tile bytes. A plain tree's trunk stays as a bare solid (`Bark_tree`), not drawn, for the walker meets it. A tree whose foot
-  hangs over the ground (on a bank the lowest ground under the trunk's edge counts, for the foot is flat) gets it onto the ground in the lists, and its top stays (`tools/web-export/trees_ground.mjs`): only the site build has all the ground at hand, a phone never has. The meshes are read only
+  hangs over the ground (on a bank the lowest ground under the trunk's edge counts, for the foot is flat) gets it onto the ground in the lists, and its top stays (`tools/web-export/trees_ground.mjs`): only the site build has all the ground at hand, a phone never has. The same step takes trees off streets, lots, curbs and water. The meshes are read only
   where the site build did not run (a local server on the checkout). What the file does not say (the
   turn, the form, the tint of the leaves) comes from the place to the metre. So a tree is the same tree in a tile and in its far
   version, and stays one object while one of them gives way to the other. The tree meshes of the files never reach the GPU. The bark of a

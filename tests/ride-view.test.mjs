@@ -99,10 +99,10 @@ test('a walk that waits for a square holds no trip up: Go back brings the square
 });
 
 test('one who stands on plain ground is raised with it when the square that comes lies higher than a step', async () => {
-  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, low = levelOf(TOWN.ground, east, START.z);
+  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, low = levelOf(TOWN.ground, east, START.z); // a curved sheet; the plain ground drawn there is two flat triangles in each cell of 40 m, up to a quarter of the cell's twist beside it
   const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3 }), { app, player } = c;
   try {
-    await app.toBloomfield(); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.05); player.position.set(east, low + 0.02, START.z); c.open();
+    await app.toBloomfield(); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.15); player.position.set(east, low + 0.02, START.z); c.open();
     await until(() => app.world.isReady(east, START.z)); await until(() => !player.busy); await rest(100); assert.deepEqual(player.position.toArray().map(v => +v.toFixed(1)), [east, low + 2.32, START.z].map(v => +v.toFixed(1)));
   } finally { c.close(); }
   const d = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3, roof: true });
