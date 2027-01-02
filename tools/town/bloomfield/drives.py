@@ -143,7 +143,7 @@ def ways(d):
             a, b = (ax + n[0] * off, ay + n[1] * off), (bx + n[0] * off, by + n[1] * off)
             lines.append(LineString([a, b]).buffer(0.08, cap_style="flat"))
     new, lines = unary_union(new), unary_union(lines)
-    for k in ("pave", "lawn", "yard", "lot", "stall"):
+    for k in d.keys() - {"road", "white", "yellow"}:
         d[k] = d[k].difference(new)
     d["road"] = d["road"] | new
     d["white"] = d["white"] | lines

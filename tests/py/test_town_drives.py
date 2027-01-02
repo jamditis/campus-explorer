@@ -36,6 +36,27 @@ class Drives(unittest.TestCase):
         total = sum(out[k].intersection(here).area for k in ("yard", "lawn", "pave", "lot"))
         self.assertAlmostEqual(total, here.area, places=3)
 
+    def test_a_way_for_cars_runs_from_the_street_to_the_wall(self):
+        import drives
+        from shapely.geometry import LineString, Point, Polygon, box
+
+        for ring, *_ in drives.WAYS:
+            (ax, ay), (bx, by), (cx, cy), (ex, ey) = ring
+            street = LineString([(3 * cx - 2 * ex, 3 * cy - 2 * ey),
+                                 (3 * ex - 2 * cx, 3 * ey - 2 * cy)]).buffer(6)  # fmt: skip
+            here = Polygon(ring).buffer(20)
+            d = {k: Polygon() for k in ("white", "yellow", "lot", "yard", "stall", "lawn")}
+            d |= {"road": street, "pave": here.difference(street)}
+            out = drives.ways(d)
+            drawn = out["road"] | out["white"]
+            inside = Point((ax + bx) / 2, (ay + by) / 2).buffer(0.3)
+            one = [g for g in getattr(drawn, "geoms", [drawn]) if g.intersects(street)]
+            self.assertEqual(len(one), 1)
+            self.assertTrue(one[0].intersects(inside))
+            self.assertLess(out["pave"].intersection(Polygon(ring)).area, 0.01)
+            lines = out["white"].intersection(box(*Polygon(ring).buffer(2).bounds))
+            self.assertEqual(len(lines.geoms), 2)  # of the walk across
+
 
 if __name__ == "__main__":
     unittest.main()
