@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FINE, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { readLists } from './far-lists.js';
+import { createFirstDraw } from './first-draw.js';
 import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
@@ -22,7 +23,7 @@ const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles
 
 /** `away`: another place in the campus's scene (away.js). */
 export function createBloomfield(app, { away }) {
-  const film = createRideFilm(app);
+  const film = createRideFilm(app), firstDraw = createFirstDraw(app, () => soonest());
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let meta = null, line = null, trip = 0, busy = false, back = null, halt = null, more = null; // more: fills the lines of the squares that are still to come; trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
@@ -133,7 +134,7 @@ export function createBloomfield(app, { away }) {
       };
       await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
-      await away.props.ready();
+      await away.props.ready(); await firstDraw(() => my === trip);
       app.say('Bloomfield.');
       app.world.stow();
     } catch (e) {
@@ -157,6 +158,8 @@ export function createBloomfield(app, { away }) {
   const apart = inOrder(sharing(() => picture())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
   /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
   const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
+  /** The next picture's turn; a hidden tab has none, and goes on by the clock. */
+  const soonest = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { trip++; more = null; [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
   async function leave(stop, stand = null, at = null) {
@@ -172,7 +175,7 @@ export function createBloomfield(app, { away }) {
       film.hold(); if (!went) { await stay(); return; }
       rush = true; // the film is over, or the visitor has skipped it: what is left comes at once
       try { await Promise.all([ready, campus]); } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await stay(); return; }
-      film.hold(); home(stop); await (stop ? away.land(stop) : stand());
+      film.hold(); home(stop); await (stop ? away.land(stop) : stand()); await firstDraw();
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
   }
