@@ -486,6 +486,8 @@ body.shoot>:not(#viewer){display:none!important}
   body:has(#sky:not([hidden])) :is(.hud,.nav-marker){visibility:hidden}
 }
 @media (max-width:700px) and (min-height:521px){
+  /* what a walker can do here, and when the next train comes, stand over the place of the stick and its hint */
+  :is(.ride-board,#ride-near,#card-near){bottom:calc(236px + env(safe-area-inset-bottom))}
   body:has(.hud-map:not([hidden])) #toast{top:calc(var(--out-end,12px) + 160px)}
   body:has(.route-open-card .route-card:not([hidden])) .hud{display:none}
 }
@@ -610,7 +612,7 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
 #ride-near button{display:flex;align-items:center;gap:10px}
 #ride-near{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100vw - 2*var(--gap))}
 @media (max-width:700px) and (min-height:521px){
-  #ride-near{bottom:calc(188px + env(safe-area-inset-bottom))} /* over the small map */
+  #ride-near{bottom:calc(188px + env(safe-area-inset-bottom))}
 }
 
 /* ---- the bar for sun and weather on a narrow screen: the full width; on foot and in flight it stands at the top, clear of the
