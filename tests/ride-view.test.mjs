@@ -34,7 +34,7 @@ async function visit(set, { slow = null, lost = false, late = false, near = fals
   const player = app.player = createPlayer(app); app.settle = () => player.settle(() => null); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at } = {}) => { player.stop(); if (mode === 'orbit') { app.state.mode = mode; return; } player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
-  const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, join() {}, leave() {} }, props: { dress() {}, visit() {}, load: async () => {}, ready: async () => {} } }) });
+  const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, join() {}, leave() {} }, props: { dress() {}, visit() {}, load: async () => {}, compile: async () => { app.kitMade = (app.kitMade ?? 0) + 1; await app.kitWait; }, ready: async () => {} } }) });
   app.toBloomfield = async how => { await town.go(how); return true; }; app.toMontclair = stop => town.leave(stop); // app.js
   return { ...c, town, player, said, told, asked, ride: createRide(app), open, close() { open(); c.close(); } };
 }
@@ -220,3 +220,13 @@ for (const [stop, { floorName, high, covered }] of Object.entries({ msu: { floor
     }
   });
 }
+
+test('Bloomfield is not shown before the shaders of the street kit are built, also those of what nothing shows yet', async () => {
+  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }];
+  const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite', whole: true }), { app } = c; let built;
+  try {
+    app.kitWait = new Promise(r => { built = r; }); const trip = app.toBloomfield();
+    await until(() => app.kitMade); await rest(300); assert.ok(!app.away, 'the film goes on');
+    built(); await trip; assert.equal(app.away, 'bloomfield'); assert.equal(app.kitMade, 1);
+  } finally { c.close(); }
+});

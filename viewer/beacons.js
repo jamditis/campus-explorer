@@ -44,6 +44,7 @@ export function beaconGlow({ scene, map, dress }) {
     /** The light of the flashing ones, 0 to 1. True when that changed. */
     beat(v) { if (v === beat.value) return false; beat.value = v; return true; },
     get on() { return count > 0 && strength > 0.02; },
+    points, // look.js warm() has their shader built
     get now() { return beat.value; },
     /** True when a flashing one is on the screen or its glow reaches in (it may stand behind a building). */
     inView(camera) { return moving.some(at => { _v.fromArray(at).applyMatrix4(camera.matrixWorldInverse); if (_v.z > SIZE) return false; _v.applyMatrix4(camera.projectionMatrix); return Math.abs(_v.x) < EDGE && Math.abs(_v.y) < EDGE; }); },

@@ -75,7 +75,7 @@ export function createFollow(app) {
     aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position), placed ? player.position.y : null, aim); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
     say(`±${Math.round(acc)} m`);
-    if (placed && app.away && !app.world.isReady(s.x, s.z) && !app.world.groundsAt(s.x, s.z).length) placed = false; // the town's ground there has left the page (loan.js): the walker stays until it is back
+    if (placed && app.away && !app.world.isReady(s.x, s.z) && !app.world.groundsAt(s.x, s.z).length) { placed = false; if (player.guide) Object.assign(player.guide, { x: player.position.x, z: player.position.z }); } // the town's ground there has left the page (loan.js): the walker stays until it is back
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,

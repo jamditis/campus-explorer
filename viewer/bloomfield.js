@@ -123,13 +123,14 @@ export function createBloomfield(app, { away }) {
       app.world.rest(true);
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && offSquare(meta.ground, f, spot.x, spot.z) === 0; // where the visitor will stand; any other that fails comes later (follow)
-      const kit = away.props.load(inTurn); // it goes on when the visitor turns back: the next trip has it
+      const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
+      const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
       await inLines(files, LINES, async f => {
         let root = null;
         try {
           const file = await (needed(f) ? bytes : once)(urlOf(f), { ...how, onBytes: n => { got += n; app.emit('town:bytes', { share: Math.min(1, got / total) }); } });
           await kit; root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
-          await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }));
+          await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, ...gently }));
           load.came.set(f, root);
         } catch (e) {
           if (needed(f) || stop.signal.aborted) throw e;
@@ -137,6 +138,7 @@ export function createBloomfield(app, { away }) {
         }
       });
       if (!load.roots.length) throw new Error('nothing of the town came');
+      await made; await Promise.all(flying); // every shader asked for is built
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
     return load;

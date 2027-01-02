@@ -73,7 +73,7 @@ test('a later fix where the ground of the town has left the page keeps the walke
   const { app, fix } = page('bloomfield'), at = [-21, 6985], out = (x, z) => !there && Math.hypot(x - at[0], z - at[1]) < 90; let there = true, asks = 0;
   app.world.isReady = (x, z) => !out(x, z); app.world.groundsAt = (x, z) => (out(x, z) ? [] : [40]); app.player.teleport = async (x, z) => { asks++; if (out(x, z)) return null; app.player.position.set(x, 40, z); return true; };
   await app.follow.start(); await fix(-21, 7385); there = false; for (let i = 0; i < 40; i++) await fix(...at); app.emit('frame', { dt: 0.016 });
-  assert.ok(asks > 1, 'it is asked for'); assert.ok(app.player.guide.z > at[1] + 90, 'the walker is not led into it');
+  assert.ok(asks > 1, 'it is asked for'); const P = app.player.position; assert.ok(P.z > at[1] + 90); assert.deepEqual([app.player.guide.x, app.player.guide.z], [P.x, P.z], 'the walker stays');
   there = true; await fix(...at); app.emit('frame', { dt: 0.016 }); assert.ok(Math.hypot(app.player.position.x - at[0], app.player.position.z - at[1]) < 5);
 });
 
