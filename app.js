@@ -44,6 +44,7 @@ import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewe
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
 import { viewCentre } from './viewer/bloomfield-math.js';
+import { fetchBytes } from './viewer/fetching.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 
@@ -685,7 +686,12 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
-// cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
+/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. A download that fails is tried once more, and after that the next trip asks again. */
+let roomList = null;
+const askRooms = () => fetchBytes('./viewer/smallrooms.json');
+app.bringSmallRooms = () => (roomList ??= Promise.all([import('./viewer/smallrooms.js'), askRooms().catch(askRooms)]).then(([m, b]) => { app.smallRooms = m.createSmallRooms(app, JSON.parse(new TextDecoder().decode(b))); }).catch(e => { roomList = null; console.warn(e); }));
+const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
+// cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
 const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
