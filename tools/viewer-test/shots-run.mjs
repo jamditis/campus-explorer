@@ -50,6 +50,7 @@ const timeOf = pose => (/^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.tim
 async function poseAndSettle({ pose, time, quietMs }) {
   const c = window.__campus, app = c.app, v = window.__view;
   await v.until(() => c.loaded);
+  if (v.lens) { app.setLens(null); v.lens = false; }
   let p = pose.stop ? null : [...pose.camera, ...pose.target];
   if (pose.stop) { // as the tour shows that place, once its ground is in
     await v.until(() => c.tools.tour); const place = app.places.find(q => q.name === pose.stop); if (!place) throw new Error(`no place named ${pose.stop}`);
@@ -68,6 +69,7 @@ async function poseAndSettle({ pose, time, quietMs }) {
     if (pose.mode === 'fly') await app.setMode('fly');
     else await app.setMode('walk', { at: { x: p[0], y: p[1] - 1.65, z: p[2] } });
     if (pose.mode === 'walk') app.setView(pose.view ?? 'first');
+    if (pose.lens) { app.setLens(pose.lens, { near: 0.1 }); v.lens = true; app.invalidate(); }
   }
   await v.settle(quietMs);
   if (pose.walk) {
