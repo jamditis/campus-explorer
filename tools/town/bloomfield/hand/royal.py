@@ -18,6 +18,11 @@ IDS = {"746837548", "s-173_-227", "786595790"}
 GLASS = ("glass", "window", "#2b3640")
 
 
+CARS = 4.0  # metres: a way in so deep is one for cars
+GARAGE = [looks.paint(c) for c in ("#b0aea6", "#94928b", "#797771")]  # its concrete, inward
+LAMP = looks.paint("#e9e6d6")
+
+
 class Face(Wall):
     """A wall whose heights count from the building's foot, with windows as panes on it."""
 
@@ -65,6 +70,29 @@ class Face(Wall):
             self.mats[inside],
         )
 
+    def garage(self, s0, s1, z0, z1, deep):
+        """A way in for cars: concrete walls that grow darker inward, a floor that goes down, lamps
+        under the ceiling, and a rolled-up grille behind the wall (UNVERIFIED)."""
+        floor, half, grey = max(z0, 0.0), deep * 0.45, GARAGE
+        put = lambda mat, *p: self.m.poly([self.at(*q) for q in p], mat)  # noqa: E731
+        with self.m.inferred():
+            for a, b, tone in ((0.0, half, 0), (half, deep, 1)):
+                la, lb = (floor - 0.5 * q / deep for q in (a, b))
+                put(grey[tone], (s0, la, -a), (s0, lb, -b), (s0, z1, -b), (s0, z1, -a))
+                put(grey[tone], (s1, lb, -b), (s1, la, -a), (s1, z1, -a), (s1, z1, -b))
+                put(grey[tone + 1], (s0, z1, -b), (s1, z1, -b), (s1, z1, -a), (s0, z1, -a))
+                put(grey[tone], (s0, la, -a), (s1, la, -a), (s1, lb, -b), (s0, lb, -b))
+            put(grey[2], *((s, z, -deep) for s, z in (
+                (s0, floor - 0.5), (s1, floor - 0.5), (s1, z1), (s0, z1))))  # fmt: skip
+            self.flat(s0, s1, z0, floor, "pale")
+            mid = (s0 + s1) / 2
+            put(LAMP, *((s, z1 - 0.03, o) for s, o in (
+                (mid - 0.6, -half), (mid + 0.6, -half), (mid + 0.6, 0.25 - half),
+                (mid - 0.6, 0.25 - half))))  # fmt: skip
+            for k in range(5):  # the grille's last slats hang under its box
+                z = z1 - 0.1 - 0.13 * k
+                self.flat(s0, s1, z - 0.07, z, "iron" if "iron" in self.mats else "frame", -0.3)
+
     def pierced(self, z0, z1, holes, mat, deep=1.2, inside="dark"):
         """A strip of wall with ways in it [(s0, s1, z0, z1)] from left to right."""
         s = 0.0
@@ -72,7 +100,8 @@ class Face(Wall):
             self.flat(s, a, z0, z1, mat)
             self.flat(a, b, z0, h0, mat)
             self.flat(a, b, h1, z1, mat)
-            self.hole(a, b, h0, h1, deep, inside)
+            (self.garage if deep >= CARS else self.hole)(a, b, h0, h1, deep, *(
+                () if deep >= CARS else (inside,)))  # fmt: skip
             s = b
         self.flat(s, self.len, z0, z1, mat)
 

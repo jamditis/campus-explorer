@@ -40,9 +40,11 @@ import paving
 import plants
 import porches
 import props
+import rooftops
 import seam
 import shapely
 import sides
+import sidewalls
 import skyholes
 import treebeds
 import verges
@@ -820,6 +822,9 @@ def main(folder, out, window=None):
     p.own.build(m, p, rail_z)
     for q in hand:
         q.build(m, p)
+    plain = sidewalls.town(m, p.d["buildings"], table, years, p.own.OWN, way)
+    print("plain sheets of walls dressed:", len(plain))
+    print("flat roofs with parts:", rooftops.town(m, p.d["buildings"], table, p.own.OWN))
     enter(p, m.houses)  # those of the modules by hand too
     off_the_porches(p)
     print("plants of looks", planted(p, table, road))
