@@ -291,9 +291,9 @@ app.standBefore = async place => {
 /** Off the train before a place: on foot on the ground, before its front where it has one, looking at it. A room: inside it. */
 app.arriveAt = async place => {
   if (place.kind === 'room') return app.goToPlace(place, { duration: 0 });
-  app.emit('place', { place }); let to = null; const { x, z } = place;
-  await app.setMode('walk', { at: { x, y: null, z }, put: () => app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.arrival(x, z); } }) });
-  if (to?.face && app.state.mode === 'walk' && app.player.placed) app.player.faceToward(to.face.x, to.face.z);
+  app.emit('place', { place }); let to = null, stood = false; const { x, z } = place; // stood: this arrival put the walker down, and no newer move did
+  await app.setMode('walk', { at: { x, y: null, z }, put: async () => stood = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.arrival(x, z); } }) });
+  if (stood && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));

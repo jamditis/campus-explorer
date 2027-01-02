@@ -23,7 +23,7 @@ const PIECE_MS = 10; // milliseconds of searching between two chances for a pict
 const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
 const DOOR_M = [9, 7, 11, 6, 13], DOOR_TURNS = [0, 0.35, -0.35]; // metres before a known door, and radians to a side of the way it faces (20 degrees)
 const BACK_M = [18, 15, 12, 9, 7], BACK_TURNS = [0, 0.3, -0.3, 0.6, -0.6]; // metres from a door that somebody who comes by train sees first, and radians to a side
-const NEAR_DOOR_M = 9; // nearer than this a walk's end (route-math.js approach) shows the door and little of the building; so does one in an arcade or under a roof, however far
+const NEAR_DOOR_M = 12; // nearer than this a walk's end (route-math.js approach) shows the door and little of the building; so does one in an arcade or under a roof, however far
 const CLEAR_M = 4; // metres: no wall nearer than this between a visitor and the door
 
 /** What the search `steps` (a generator) finds, in pieces of PIECE_MS: the page draws and hears the visitor between them. */

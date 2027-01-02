@@ -362,7 +362,7 @@ export function createUI(app) {
     const typed = !!box.value.trim(); ({ results, note } = typed ? finder.find(box.value, { more: [MONTCLAIR, BLOOMFIELD] }) : { results: finder.all(), note: '' });
     if (note && !(came && named)) note = ''; // the names are still on their way
     cursor = typed && results.length && !note ? 0 : -1; if (note) app.say(note); renderResults();
-    if (hasty && cursor >= 0 && finder.ready) { hasty = false; choose(cursor); }
+    if (hasty && cursor >= 0 && finder.ready && named) { hasty = false; choose(cursor); }
   }
   function findHere() {
     if (!opened) { opened = true; history.pushState({ finding: true }, ''); }
