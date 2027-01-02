@@ -273,7 +273,7 @@ def seat(m, w, ground, s):
 
 
 def pole_sign(m, w, ground, s):
-    """The tall sign, its two faces along the avenue: tan, a dark oval with strokes for its word."""
+    """The tall sign, its two faces along the avenue: tan, a dark oval whose word nobody read."""
     mats = {"post": looks.paint("#25272a", "metal"), "board": looks.paint("#b98f60"),
             "oval": looks.paint("#26262a"), "red": looks.paint("#7a2c2f"),
             "brick": looks.material("brick", "#8a4b3c")}  # fmt: skip

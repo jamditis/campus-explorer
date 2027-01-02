@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 import sides
 from facade import Wall
-from looks import paint
+from looks import mixed, paint
 
 CELL, CLEAR = 0.25, 0.9  # metres of a cell; how far a part of this look stays from what is there
 LEAST, NARROW, LOW = 24.0, 2.6, 2.6  # a sheet's square metres, width and height
@@ -202,12 +202,6 @@ def owners(within, bodies, tops, n):
         last = bodies[best[i]][2] if i in best else last
         names.append(last)
     return [(q, np.array([v == q for v in names])) for q in dict.fromkeys(names)]
-
-
-def mixed(colour, other, k):
-    """`k` of the way from one colour to the other."""
-    a, b = ([int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in (colour, other))
-    return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(a, b, strict=True))
 
 
 def tinted(mat, other, k):
