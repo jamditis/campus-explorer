@@ -42,16 +42,43 @@ export function streetSegments(graph) {
 }
 
 /** Horizontal distance in metres from (x, z) to the nearest segment; Infinity with no segments. */
-export function roadDistance(x, z, segs) {
-  let best = Infinity;
+export const roadDistance = (x, z, segs) => nearest(x, z, segs).d;
+
+/** The nearest point of the segments to (x, z): { d, x, z }; d is Infinity with no segments. */
+export function nearest(x, z, segs) {
+  let best = Infinity, px = x, pz = z;
   for (let i = 0; i < segs.length; i += 4) {
     const ax = segs[i], az = segs[i + 1], dx = segs[i + 2] - ax, dz = segs[i + 3] - az;
     const len2 = dx * dx + dz * dz;
     const t = len2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
     const ex = ax + t * dx - x, ez = az + t * dz - z, d2 = ex * ex + ez * ez;
-    if (d2 < best) best = d2;
+    if (d2 < best) { best = d2; px = x + ex; pz = z + ez; }
   }
-  return Math.sqrt(best);
+  return { d: Math.sqrt(best), x: px, z: pz };
+}
+
+/** The highways round each place (OpenStreetMap motorway and trunk ways, a point about every 220 m), too far to walk to. */
+export const HIGHWAYS = {
+  campus: segments([ // US 46 and NJ 3
+    [1071, -1089, 1293, -1154, 1498, -1266, 1698, -1386, 1718, -1398], [370, -1395, 161, -1465, -33, -1590, -64, -1614], [748, -1113, 970, -1076],
+    [-382, -1784, -549, -1960, -653, -2098], [-148, -1669, -300, -1741], [447, -1336, 609, -1227],
+    [1139, -772, 1263, -582, 1349, -364, 1391, -125, 1418, 105, 1475, 290], [1521, 386, 1598, 509],
+  ]),
+  bloomfield: segments([ // the Garden State Parkway
+    [300, 7728, 416, 7533, 464, 7310, 507, 7091, 610, 6862, 699, 6760], [-135, 8123, 16, 7954, 165, 7838], [-293, 8467, -215, 8256, -192, 8213],
+    [1028, 6258, 915, 6469, 775, 6652], [1107, 6178, 1207, 5966, 1239, 5891], [1386, 5544, 1287, 5748, 1259, 5803],
+  ]),
+};
+
+/**
+ * dB(A) of the highway of `segs` at (x, z) and `height` over the ground: more at night, when the air carries it
+ * (UNVERIFIED 3 dB), and up to 5 dB more downwind or less upwind. `wind`: { speed (m/s), way: [x, z] it blows to }.
+ */
+export function highwayLevel({ x, z, height = 2, segs, elevation, wind = null }) {
+  const at = nearest(x, z, segs ?? []);
+  if (!isFinite(at.d)) return null;
+  const down = wind && at.d > 1 ? ((x - at.x) * wind.way[0] + (z - at.z) * wind.way[1]) / at.d * Math.min(1, wind.speed / 6) : 0;
+  return fromAfar(LEVELS.highway, Math.hypot(at.d, height)) + 3 * (1 - smoothstep(-6, 4, elevation)) + 5 * down;
 }
 
 /**
@@ -85,9 +112,10 @@ const full = Object.fromEntries(Object.entries(LEVELS).map(([name, db]) => [name
  * - leaves are loud where trees stand round the visitor, and faint in the open.
  * @param {{ elevation: number, height: number, road: number, day?: number, pond?: number, brook?: number,
  *   fountain?: number, trees?: number }} at sun elevation in degrees, camera height over the ground, distances in metres to
- *   the nearest street, the nearer pond, the brook and the fountain, day of the year, how many trees stand near
+ *   the nearest street, the nearer pond, the brook and the fountain, day of the year, how many trees stand near, and
+ *   the dB(A) of the highway (highwayLevel)
  */
-export function layerGains({ elevation, height, road, day = 172, pond = Infinity, brook = Infinity, fountain = Infinity, trees = null }) {
+export function layerGains({ elevation, height, road, day = 172, pond = Infinity, brook = Infinity, fountain = Infinity, trees = null, highway = null }) {
   const h = Math.max(0, height || 0);
   const light = smoothstep(-6, 4, elevation), dark = 1 - smoothstep(-10, 0, elevation);
   const ground = 1 - smoothstep(40, 400, h);
@@ -107,22 +135,50 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
     winter: full.winter * light * ground * season(day, 310, 340, 425, 445),
     leaves: full.leaves * rustle * season(day, 112, 135, 295, 322),
     dry: full.dry * rustle * season(day, 288, 305, 335, 356),
-    traffic: bedGain(together(LEVELS.hum, fromAfar(LEVELS.traffic, Math.max(10, street))) - 8 * (1 - light)),
+    traffic: bedGain(together(together(LEVELS.hum, fromAfar(LEVELS.traffic, Math.max(10, street))) - 8 * (1 - light), highway ?? -99)),
     wind: bedGain(LEVELS.wind + 16 * smoothstep(30, 500, h)),
     brook: water(LEVELS.brook, brook, 90),
     fountain: water(LEVELS.fountain, fountain, 80) * season(day, 95, 110, 290, 305),
   };
 }
 
+/** Share of the sound that a surface takes, by the words of its material's name; `undefined` (a ray met nothing): all. UNVERIFIED. */
+export function absorption(name) {
+  if (name === undefined) return 1;
+  if (/carpet|felt|books|curtain|fabric|ceiling/i.test(name)) return 0.45;
+  return /glass|metal|terrazzo|stone|concrete|pavers|brick/i.test(name) ? 0.04 : 0.1;
+}
+
+/**
+ * Seconds in which a sound dies in the room (Sabine: 0.161 V over what the surfaces take), from its floor area, its
+ * height and the names of the materials that rays from the walker met. What stands in a room takes a little too.
+ */
+export function echoSeconds({ area, height, up, down, walls }) {
+  const round = 2 * Math.sqrt(Math.PI * area) * height, side = walls.reduce((a, w) => a + absorption(w), 0) / (walls.length || 1);
+  const taken = area * (absorption(up) + absorption(down)) + round * side + 0.08 * (2 * area + round);
+  return Math.min(4, 0.161 * area * height / taken);
+}
+
+/** What the room does to what sounds in it (sound-room.js): the low-pass, how much echo, and its three delays. */
+export function roomEcho(room) {
+  const rt = room?.seconds ?? 0, wet = rt > 0.6 ? Math.min(0.5, 0.22 * rt) : 0;
+  const first = Math.min(0.1, Math.max(0.02, 2 * Math.sqrt((room?.area ?? 0) / Math.PI) / 343)), delays = [1, 1.31, 1.73].map(k => k * first);
+  return {
+    hertz: room?.indoors ? 700 * (20000 / 700) ** smoothstep(0.3, 2.5, rt) : 20000,
+    wet, delays, back: delays.map(t => (wet ? Math.min(0.85, 10 ** (-3 * t / rt)) : 0)),
+  };
+}
+
 /**
  * Gain of the layers inside: only the air of the building. The buildings of the model are empty, so nobody is heard in
- * them. A large room has more air, a small one more of the vent. UNVERIFIED levels.
- * @param {{ indoors: boolean, area?: number }} at floor area of the room in square metres
+ * them. A large room has more air, a small one more of the vent; a room that rings is louder, a soft one hushed.
+ * UNVERIFIED levels.
+ * @param {{ indoors: boolean, area?: number, seconds?: number }} at floor area of the room in square metres, its echo
  */
-export function indoorGains({ indoors, area = 0 }) {
+export function indoorGains({ indoors, area = 0, seconds = 0.8 }) {
   if (!indoors) return { room: 0, vent: 0 };
-  const large = smoothstep(20, 200, area);
-  return { room: bedGain(LEVELS.room - 6 * (1 - large)), vent: bedGain(LEVELS.vent - 6 * large) };
+  const large = smoothstep(20, 200, area), rings = Math.max(-6, Math.min(6, 10 * Math.log10(seconds / 0.8)));
+  return { room: bedGain(LEVELS.room - 6 * (1 - large) + rings), vent: bedGain(LEVELS.vent - 6 * large + Math.min(0, rings)) };
 }
 
 // ---- nothing outdoors stands still: every layer swells and falls on its own, and what the wind moves does so together ----
