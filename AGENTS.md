@@ -48,7 +48,7 @@ Several agents work here at the same time.
 
 ## Where things are
 
-The viewer is `index.html`, `app.js`, `look.js`, `trees.js`, `style.css` and `viewer/`. Then: `models/` (tiles and data), `vendor/` (never edit by hand), `blender/` (`scripted/` builds areas from plan files), `tools/`, `tests/` and `notes/UNIFY_SWEEP.md` (ranked faults, worst first).
+The viewer is `index.html`, `app.js`, `look.js`, `trees.js`, `style.css`, `styles/` (one sheet per area) and `viewer/`. Then: `models/` (tiles and data), `vendor/` (never edit by hand), `blender/` (`scripted/` builds areas from plan files), `tools/`, `tests/` and `notes/UNIFY_SWEEP.md` (ranked faults, worst first).
 
 Read these when the task needs them. A new file gets its row there, not here:
 

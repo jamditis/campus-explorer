@@ -10,7 +10,7 @@ Anything inferred rather than measured is marked UNVERIFIED in the notes and in 
 
 ```
 index.html, app.js, look.js,    Static three.js viewer (no build step), served by Cloudflare
-style.css, viewer/              (viewer/ holds the modules; see docs/VIEWER.md)
+style.css, styles/, viewer/     (viewer/ holds the modules; see docs/VIEWER.md)
 trees.js                        Per-tree level of detail (near trees in full, middle versions with fewer twigs, far trees as simple crowns)
 models/main/                    The campus as meshopt-compressed GLB tiles (160 m squares), one snapshot label per tile
                                 (labels/); the site build (tools/web-export/site.sh) adds detail levels, shared files, manifest
