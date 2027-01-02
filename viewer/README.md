@@ -6,6 +6,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | File | What it does |
 |---|---|
 | `app.js` | Entry. Renderer, the shared `app` object, frame loop (draws on demand), modes, sun |
+| `viewer/areas.js` | The parts that come after the campus (finds, small rooms, cards, trains, ride): one row each, and each starts by itself (tested) |
 | `viewer/events.js` | The events of the page (`app.on`, `app.emit`); a listener that fails stops no other one (pure, tested) |
 | `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
@@ -76,7 +77,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/ui.js` | What the controls do, the search box, the start card, share link, loading display |
 | `viewer/sky-bar.js`, `sky-bar-math.js` | The bar for sun and weather: time, season, weather and Now, closed until the menu opens it. A new weather or season is one row in its list; what the controls show for a scene, pure |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
-| `index.html`, `style.css` | The static page (canvas, menu, import map) and all styles (one file) |
+| `index.html`, `style.css`, `styles/` | The static page (canvas, menu, import map) and its styles: one sheet per area, in the order of `style.css` |
 | `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |

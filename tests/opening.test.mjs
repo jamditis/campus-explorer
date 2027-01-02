@@ -8,6 +8,8 @@ import { CAMPUS } from '../viewer/geo.js';
 import { still } from '../tools/viewer-test/lib.mjs';
 import { withTiny } from '../tools/web-export/tiny_stills.mjs';
 import { SORTS, woodsBare, woodsOn } from '../viewer/season-math.js';
+import { joinedStyles } from '../tools/web-export/join_styles.mjs';
+import { fileURLToPath } from 'node:url';
 
 const script = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
 /** Run the script at `now` on a page: does it show the still of the afternoon? */
@@ -46,12 +48,12 @@ test('every visit has the campus picture behind its loading bar, darker once the
     assert.equal(poster(noon, { ...o, dark: true }), false); assert.equal(poster(night, { ...o, dark: true }), true);
   }
   assert.equal(poster(night, { search: '?live=0', dark: true }), false, 'the checks open in an afternoon');
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(css, /#load::before\{[^}]*background:var\(--still\)[^}]*filter:blur/); assert.match(css, /html\.poster #load::before\{[^}]*filter:none/, 'the first visit fades into the same picture: it stays sharp');
   assert.ok(!/load-floor/.test(css + page), 'the red grid is gone');
 });
 test('the first paint has the campus: every still is also in the style sheet, under the real one, and the page shows nothing before the loading screen', async () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), asked = [];
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), asked = [];
   const built = await withTiny(css, async f => { asked.push(f); return Buffer.from(f); });
   assert.equal(new Set(asked).size, 6); assert.equal(asked.length, 6);
   const pairs = [...built.matchAll(/--still:url\(([^)]+)\);--tiny:url\(data:image\/webp;base64,([^)]+)\)/g)];
@@ -61,7 +63,7 @@ test('the first paint has the campus: every still is also in the style sheet, un
   assert.match(page, /<body>\n<div id="load">/); assert.match(page, /<link rel="expect" href="#load" blocking="render">/);
 });
 test('the crest, the bar and the words wait a moment in their own room, and a failure shows them at once', () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(css, /\.load-body\{[^}]*opacity:0;animation:load-body [^}]*forwards\}/); assert.match(css, /#load\.failed \.load-body\{opacity:1;animation:none\}/);
   assert.match(css, /html:not\(\.start,\.again\) #load:not\(\.failed\) \.load-body:has\(\.load-mark:not\(\.in\)\)>\*\{opacity:0\}/, 'all of them come with the crest');
   assert.match(css, /html:not\(\.again\) \.load-mark:not\(\.in\)\{opacity:0\}/); assert.match(page, /class="load-mark"><img [^>]*onload="this\.parentNode\.classList\.add\('in'\)"/);
@@ -75,7 +77,7 @@ function goesOn(kept, now = Date.UTC(2027, 0, 2, 17)) {
   return { names: [...names], vars, window, dataset, left: store.size };
 }
 test('after a reload for a new version the loading screen goes on where it was, once, with the choice made on the card', () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), night = Date.UTC(2027, 0, 3, 5);
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), night = Date.UTC(2027, 0, 3, 5);
   const on = goesOn({ ran: 2650 }); assert.deepEqual([on.names, on.vars, on.window, on.left], [['again', 'poster', 'start'], { '--load-ran': '2650ms' }, {}, 0]);
   const walk = goesOn({ ran: 900, way: 'walk' }); assert.deepEqual([walk.names, walk.window], [['again'], { campusAsked: 'walk' }], 'the plain look, with the bar');
   const shut = goesOn({ ran: 900, way: 'close' }); assert.deepEqual([shut.names, shut.window, shut.dataset.chosen], [['again', 'poster', 'start'], { campusAsked: 'close' }, 'close'], 'the still stays sharp'); assert.equal(card({ asked: 'close' }).at.welcome.hidden, true, 'and the card closed');
@@ -160,7 +162,7 @@ test('the still shows the trees of the day: as bare, as coloured or as green as 
   assert.equal(poster(winter, { trees: true, search: '?season=0' }), 'summer'); assert.equal(poster(winter, { trees: true, search: '?live=0' }), 'summer', 'the checks\' day is in September'); assert.equal(poster(winter, { chose: 'shut' }), true);
 });
 test('the six stills are there under the names that the page asks for, small enough for a first paint, and no other', () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), viewer = new URL('../viewer/', import.meta.url), all = ['autumn', 'summer', 'winter'].flatMap(k => [`poster-${k}-tall.webp`, `poster-${k}-wide.webp`]);
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), viewer = new URL('../viewer/', import.meta.url), all = ['autumn', 'summer', 'winter'].flatMap(k => [`poster-${k}-tall.webp`, `poster-${k}-wide.webp`]);
   assert.deepEqual([...new Set(css.match(/(?<=url\(viewer\/)poster-[a-z-]+\.webp/g))].sort(), all); assert.deepEqual(readdirSync(viewer).filter(f => f.startsWith('poster-')).sort(), all);
   for (const f of all) { const b = readFileSync(new URL(f, viewer)); assert.equal(b.toString('latin1', 8, 12), 'WEBP', f); assert.ok(b.length <= 92 * 1024, `${f}: ${b.length}`); }
 });
@@ -175,7 +177,7 @@ test('every page a tool opens holds the campus still in time, so no check depend
   assert.equal(still('http://x/?a=1#v=1'), 'http://x/?a=1&live=0&shaders=1#v=1'); assert.equal(still('http://x/?live=1'), 'http://x/?live=1&shaders=1');
 });
 test('the page asks for the still that its style sheet shows, by season and by shape, and then for the pictures of the card, before the style sheet and the scripts', () => {
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url))), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const [wide, tall] = css.split('@media (orientation:portrait){');
   const shown = (part, trees) => new RegExp(trees === 'summer' ? '(?:^|[\\s}])#load\\{[^}]*?--still:url\\(([^)]+)\\)' : `data-trees=${trees}\\] #load\\{--still:url\\(([^)]+)\\)`).exec(part)[1];
   for (const [month, trees] of [[6, 'summer'], [9, 'autumn'], [0, 'winter']]) for (const portrait of [false, true]) {

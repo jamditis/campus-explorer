@@ -28,7 +28,7 @@ import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
-import { bring, bringOr, fetchJson } from './viewer/fetching.js';
+import { bringOr, fetchJson } from './viewer/fetching.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
@@ -49,6 +49,7 @@ import { FOG_Y } from './viewer/weather-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 import { createEvents } from './viewer/events.js';
+import { createAreas } from './viewer/areas.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -692,14 +693,10 @@ app.route = createRoute(app, { picked: ui.shut });
 const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
-// places that answer a walker (viewer/finds.js): loaded once, after the campus
-const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => bring(n => (n ? import(`./viewer/finds.js?${n}`) : import('./viewer/finds.js'))).then(m => m.createFinds(app)).then(f => { app.finds = f; app.invalidate(); }).catch(e => console.warn(e))); });
-/** The small rooms of both campuses and what lies in them (viewer/smallrooms.js): their list once, after the campus, or sooner for a trip. */
-let roomList = null;
-app.bringSmallRooms = () => (roomList ??= bring(async n => [await (n ? import(`./viewer/smallrooms.js?${n}`) : import('./viewer/smallrooms.js')), await fetchJson('./viewer/smallrooms.json')]).then(([m, list]) => { app.smallRooms = m.createSmallRooms(app, list); app.invalidate(); }).catch(e => console.warn(e)));
-const offRooms = app.on('scene:ready', () => { offRooms(); app.hold.run(app.bringSmallRooms); });
-// cards that lie about in both campuses, and those that were picked up (viewer/cards.js)
-const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => bring(n => (n ? import(`./viewer/cards.js?${n}`) : import('./viewer/cards.js'))).then(m => m.createCards(app)).then(c => { app.cards = c; app.invalidate(); return bring(n => (n ? import(`./viewer/card-patch.js?${n}`) : import('./viewer/card-patch.js'))); }).then(m => m.createCardPatch(app)).catch(e => console.warn(e))); });
+// what comes after the campus: finds, small rooms, cards, trains, the ride (viewer/areas.js)
+const areas = createAreas(app, params), offAreas = app.on('scene:ready', () => { offAreas(); areas.all(); });
+/** The small rooms, after the campus, or sooner for a trip. */
+app.bringSmallRooms = () => areas.begin('smallRooms');
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null, townFails = 0;
 const townCode = () => (town ??= (townFails ? import(`./viewer/bloomfield.js?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
@@ -717,13 +714,6 @@ function travel(go) {
   if (app.travelling) return Promise.resolve(true);
   app.travelling = true; trip = go().finally(() => { app.travelling = false; app.emit('travel'); }); return trip;
 }
-// NJ Transit trains by the real timetable (viewer/trains.js), in the same way
-const trainsLate = () => { if (!app.trains) app.trainsLost = true; }; // nothing waits for them; they can still come
-const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => bring(n => (n ? import(`./viewer/trains.js?${n}`) : import('./viewer/trains.js')), { failed: trainsLate }).then(m => m.createTrains(app, params, trainsLate)).then(t => {
-  app.trains = t; app.trainsLost = false; app.emit('trains:there'); app.invalidate(); // Bloomfield can be on the screen before them
-  // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return bring(n => (n ? import(`./viewer/ride.js?${n}`) : import('./viewer/ride.js'))).then(m => m.createRide(app)).then(r => { app.ride = r; });
-}).catch(e => { trainsLate(); console.warn(e); })); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();

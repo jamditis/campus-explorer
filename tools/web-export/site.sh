@@ -58,6 +58,8 @@ else
   node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
   (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
 fi
+# the style sheets of the areas (styles/), all in style.css
+node "$W/join_styles.mjs" "$OUT"
 # the stills of the loading screen, very small and in style.css, for the first paint
 node "$W/tiny_stills.mjs" "$OUT"
 # every script of the start in the page's head, so that the browser asks for all of them at once
