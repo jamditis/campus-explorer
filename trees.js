@@ -14,6 +14,7 @@ import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
+import { trunkOf } from './viewer/trunks-math.js';
 import { stillGroup } from './viewer/still.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
@@ -366,7 +367,8 @@ export function createTrees(app, onChange = () => {}) {
   // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
   // out of view in the view and in the shadow map. Built once the pictures are in.
-  let far = null, farPending = null;
+  let far = null, farPending = null, wood = null; // `wood`: the list and the shapes that `far` shows
+  const farYaw = i => (i * 2.399) % 6.283;
   function addFar(a) {
     if (!cards) { farPending = a; ensureCards(); return; }
     farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
@@ -375,14 +377,14 @@ export function createTrees(app, onChange = () => {}) {
     const beside = Array.from({ length: Math.floor(a.length / 5) }, (_, i) => {
       const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), shape = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high); return { shape, beside: [x, z, r * CROWN_FILL, y + 0.62 * shape.h, y + shape.h], crowd: 0 };
     });
-    crowdBook().put(beside);
+    crowdBook().put(beside); wood = { a, beside };
     for (const [key, ids] of farCells(a)) {
       const n = ids.length, geo = cardGeometry(), row = new Float32Array(n * 2), green = new Float32Array(n * 3), mesh = new THREE.InstancedMesh(geo, look.mat, n);
       mesh.customDepthMaterial = look.depth; mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.userData.treeCard = true; mesh.renderOrder = 3; mesh.onBeforeRender = readSun; mesh.castShadow = mesh.receiveShadow = true;
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       ids.forEach((i, k) => {
         const [x, y, z] = a.subarray(i * 5, i * 5 + 3), { row: sp, h, wide } = beside[i].shape, { name } = rows[sp];
-        green.set(leafColour(name, hash2(z, x), hash2(x + 1, z), rgb), k * 3); row[k * 2] = sp; mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, (i * 2.399) % 6.283), cs.set(h * wide, h, h * wide)));
+        green.set(leafColour(name, hash2(z, x), hash2(x + 1, z), rgb), k * 3); row[k * 2] = sp; mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, farYaw(i)), cs.set(h * wide, h, h * wide)));
       });
       geo.setAttribute('cardSp', new THREE.InstancedBufferAttribute(row, 2)); geo.setAttribute('cardIn', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
       mesh.userData.stands = { green, crowd: Float32Array.from(ids, i => beside[i].crowd), at: Float32Array.from(ids.flatMap(i => [a[i * 5], a[i * 5 + 2]])) };
@@ -411,10 +413,19 @@ export function createTrees(app, onChange = () => {}) {
    * Crowns of the trees within `r` metres of (x, z): { c, s }, centre and half-size (THREE.Vector3, world metres,
    * shared: do not change them). The film keeps its eye-level shots clear of them (viewer/cinema.js).
    */
+  /** The trunks near (x, z) that stop a walker (viewer/trunks-math.js), those of the far trees too. */
+  function trunksNear(x, z, r) {
+    const out = crownsNear(x, z, r).map(trunkOf); if (guest || !wood) return out.filter(Boolean);
+    const { a, beside } = wood, { rows } = cards.meta;
+    for (let i = 0; i < beside.length; i++) if (Math.abs(a[i * 5] - x) <= r && Math.abs(a[i * 5 + 2] - z) <= r) {
+      const { row, h, wide } = beside[i].shape, { name, age } = rows[row]; out.push(trunkOf({ name, age, h, wide, yaw: farYaw(i), base: { x: a[i * 5], y: a[i * 5 + 1], z: a[i * 5 + 2] } }));
+    }
+    return out.filter(Boolean);
+  }
   const crownsNear = (x, z, r) => standing().filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear, trunksNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
