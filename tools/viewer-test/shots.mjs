@@ -114,7 +114,10 @@ async function killAll(why, code) {
   cleanup();
   process.exit(left.length ? 1 : code);
 }
-const hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), minutes * 60000);
+let hardStop = null;
+/** The time limit counts from here. The wait in the line for a browser slot has none: the order does it. */
+function startLimit() { clearTimeout(hardStop); hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), minutes * 60000); }
+startLimit();
 for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => killAll(`${sig}: killed the browser and everything this run started`, code));
 
 /** Run a command in its own process group, so killAll can stop it and everything it starts. */
@@ -136,7 +139,7 @@ async function browserSlot() {
   const what = timing ? 'the machine alone, to measure frame times' : `one of ${SLOTS} browser slots`;
   setStep(`waiting for ${what}`);
   const wait = setTimeout(() => console.log(`waiting for ${what} (${LOCK})`), 1000);
-  await takeSlot({ alone: timing, holders: lockHolders }); clearTimeout(wait);
+  clearTimeout(hardStop); await takeSlot({ alone: timing, holders: lockHolders }); startLimit(); clearTimeout(wait);
   if (!timing || !(pressure() > QUIET)) return;
   const busy = `waiting for a quiet machine: other work than browsers keeps its processors busy (${pressure()} % pressure, over ${QUIET})`;
   console.log(busy); browserStep(busy); // --stall ends the wait, so the runs behind this one go on

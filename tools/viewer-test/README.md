@@ -43,7 +43,7 @@ node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft 
 | `--slow N` | The page's processor is N times slower (debugging protocol). Its workers keep their speed |
 | `--line MBIT[,MS]` | The page's line: megabits a second and the delay of a request in ms, for example `10,50`. "every tile in after N s" is then the time of the load on that line |
 | `--ui` | Keep the panels and buttons in the picture (default: only the 3D view) |
-| `--timeout MIN` | Hard limit for the whole run, default 60. The message names the step the run was in |
+| `--timeout MIN` | Hard limit for the work of the run, default 60. It counts from the start, and anew when the run has its browser slot; the wait in the line has no limit. The message names the step the run was in |
 | `--stall MIN` | End the run when one browser step (opening the page, loading tiles with no new bytes, settling a view, taking a picture) makes no progress for this long, default 15, at least 1. The message names the step |
 | `--user NAME` | The user Chrome runs as when the tool is started as root |
 | `--resume` | Carry on a stopped run into the same output folder: poses (and compare sheets) that `progress.json` records as finished are not shot again. Refused when the poses, the options, the working tree (its commit, changes and new files, when the after build comes from it) or the `--base` commit differ from the stopped run |

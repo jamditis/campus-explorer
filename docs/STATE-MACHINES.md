@@ -800,7 +800,7 @@ stateDiagram-v2
   shooting --> done: compare sheets written and recorded, Chrome closed in finally, lock holder ended
   done --> failed: a pose without its picture (or a comparison without its before picture), or a fatal problem (this run's or, on --resume, one progress.json kept)
   serving --> killed: time limit or signal
-  waiting --> killed: time limit or signal
+  waiting --> killed: signal (the time limit does not count in the line)
   locked --> killed: time limit or signal
   warming --> killed: time limit, a step with no progress for --stall minutes (15), or signal
   shooting --> killed: time limit, a step with no progress for --stall minutes (15), or signal, SIGKILL to the shots-run and Chrome groups
