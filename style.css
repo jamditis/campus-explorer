@@ -7,8 +7,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d3dc;overscroll-behavior:none}
 #viewer,#canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
-/* a control shows its ring only while Tab moves the focus (html.by-tab, viewer/ui.js), a text field always; the view, a dialog or a page never does */
-html{--ring:0px}html.by-tab{--ring:2px}:focus-visible{outline:0}
+/* what has the focus shows a ring only while Tab moves it (html.by-tab, viewer/ui.js), a text field always; the view, a dialog, the welcome card and the loading text never do */
+html{--ring:0px}html.by-tab{--ring:2px}:focus-visible{outline:var(--ring) solid var(--accent);outline-offset:-2px}:is(#welcome,#load-text,dialog):focus-visible{outline:0}
 #overlay{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(6px)}
 [hidden]{display:none!important}
@@ -148,7 +148,7 @@ body.menu-open :is(#ride-near,.ride-board,#card-near,.touch-buttons){visibility:
 #sky button,#sky input:not([type=range]){min-height:44px;background:var(--key);border-color:var(--key-edge);color:var(--text);font-size:14px}
 #sky button:hover{border-color:var(--key-over)}
 #sky button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-text)}
-#sky :is(button,input):focus-visible{outline:var(--ring) solid var(--on);outline-offset:2px}
+#sky :is(button,input):focus-visible{outline:var(--ring) solid var(--on);outline-offset:2px}#sky input:not([type=range]):focus-visible{outline-width:2px}
 #sky svg{flex:none;display:block}
 .sky-row{display:flex;gap:6px;margin-top:6px}
 .sky-row button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap}
