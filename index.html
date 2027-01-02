@@ -46,7 +46,7 @@ try {
   page.dataset.trees = trees; if (sun < 0) page.dataset.dark = '';
   // the page was loaded again (`again` below): what was chosen stays chosen
   let on = null; try { on = JSON.parse(sessionStorage.getItem('campus-reload')); sessionStorage.removeItem('campus-reload'); } catch { /* storage is off */ }
-  if (on) { page.classList.add('again'); page.style.setProperty('--load-ran', `${on.ran}ms`); if (on.way) window.campusAsked = page.dataset.chosen = on.way; if (on.day) { window.campusDay = true; delete page.dataset.dark; } }
+  if (on) { page.classList.add('again'); page.style.setProperty('--load-ran', `${on.ran}ms`); if (on.way) window.campusAsked = page.dataset.chosen = on.way; if (on.goal) window.campusGoal = on.goal; if (on.day) { window.campusDay = true; delete page.dataset.dark; } }
   if (!location.hash.slice(1) && !still) page.classList.add('start');
   // asked for here, in the order of the first paint and before the style sheet and the scripts: as backgrounds alone they came behind 150 scripts
   const shape = matchMedia('(orientation:portrait)').matches ? 'tall' : 'wide', shown = [`poster-${trees}-${shape}`];
@@ -74,7 +74,7 @@ try {
         <button type="button" id="welcome-walk"><span><span class="sr-only">Walk in </span>Montclair</span></button>
         <button type="button" id="welcome-bloomfield"><span><span class="sr-only">Walk in </span>Bloomfield</span></button>
       </div>
-      <button type="button" id="welcome-find" class="welcome-row"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 .01 0M12.6 12.6 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find a building or room</span></button>
+      <button type="button" id="welcome-back" class="icon" aria-label="Back to the start" title="Back"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" id="welcome-day" class="welcome-row" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 .01 0M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M15.8 4.2l-1.2 1.2M5.4 14.6l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>See it by day</span></button>
       <p id="welcome-now"></p>
     </section>
@@ -112,7 +112,7 @@ try {
       <div id="flight-controls" hidden>
         <label for="speed">Speed</label><input type="range" id="speed" min="5" max="200" step="5" value="40"><output id="speed-label" for="speed">89 mph</output>
       </div>
-      <div id="menu-figure" role="group" aria-label="Walk as"></div>
+      <div id="menu-figure" role="group" aria-label="Walk or fly as"></div>
       <div id="menu-tool" role="group" aria-label="Tools"></div>
     </div>
     <div id="menu-last" role="group" aria-label="This page"></div>
@@ -145,9 +145,14 @@ try {
   if (page.classList.contains('start') && !window.campusAsked) {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
-    for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
+    for (const way of ['walk', 'bloomfield']) $(`welcome-${way}`).onclick = () => {
       if ($('welcome').hidden) return; window.campusAsked = page.dataset.chosen = way; $('welcome').hidden = true; $('load-text').focus(); window.dispatchEvent?.(new Event('campus-choice'));
     };
+    // the search of the page stands on the card until a place is chosen; what is typed before the scripts are in stays typed (viewer/ui.js)
+    const box = $('search'); box.dataset.words = box.placeholder; box.placeholder = 'Find a building'; $('welcome').append(box.parentNode);
+    box.onclick = box.oninput = () => { $('load').classList.add('finding'); window.campusHasty = false; };
+    box.onkeydown = e => { if (e.key === 'Enter') window.campusHasty = true; };
+    $('welcome-back').onclick = () => { $('load').classList.remove('finding'); box.value = ''; };
     $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
   // The viewer's scripts themselves may not come, and then none of them is there to say so: this does. The browser tells when one failed.
@@ -156,7 +161,7 @@ try {
   const error = (title, text) => { $('error-title').textContent = title; $('error-text').textContent = text; $('error').hidden = false; $('retry').onclick = again; $('retry').focus(); };
   const shut = () => { for (const el of document.body.children) if (!['load', 'error', 'toast', 'say'].includes(el.id)) el.inert = true; }; // what the loading screen hides takes no focus; viewer/ui.js (cover) opens it again
   const again = () => { // what was chosen on the card stays chosen (viewer/offline.js carryOn, read in the head)
-    try { sessionStorage.setItem('campus-reload', JSON.stringify({ ran: 2000, way: window.campusAsked, day: window.campusDay })); } catch { /* storage is off: the card comes again */ }
+    try { sessionStorage.setItem('campus-reload', JSON.stringify({ ran: 2000, way: window.campusAsked, goal: window.campusGoal, day: window.campusDay })); } catch { /* storage is off: the card comes again */ }
     location.reload();
   };
   const words = $('load-text').textContent; let last = performance.now(), told = false, slow = false;

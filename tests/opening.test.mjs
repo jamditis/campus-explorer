@@ -91,7 +91,7 @@ test('the opening screen names the university under its crest, whose file stays 
 function card({ start = true, dark = false, online = true, asked } = {}) {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
   const names = new Set(start ? ['start'] : []), heard = {}, window = { campusAsked: asked, addEventListener: (type, run) => { heard[type] = run; } }, dataset = dark ? { dark: '' } : {};
-  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true }, error: { hidden: true }, 'load-text': { textContent: 'Preparing campus…', focus() { at.focused = 'load-text'; } } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { add: c => names.add(`${id}.${c}`), toggle(c, on) { t[id][c] = on; } }, setAttribute(k, v) { t[id][k] = v; } }) });
+  const at = new Proxy({ welcome: { hidden: true, append(el) { this.holds = el; } }, 'welcome-day': { hidden: true }, search: { dataset: {}, placeholder: 'Find an address or place', value: '', parentNode: 'the search' }, error: { hidden: true }, 'load-text': { textContent: 'Preparing campus…', focus() { at.focused = 'load-text'; } } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; }, classList: { add: c => names.add(`${id}.${c}`), remove: c => names.delete(`${id}.${c}`), toggle(c, on) { t[id][c] = on; } }, setAttribute(k, v) { t[id][k] = v; } }) });
   const web = { now: 0, tick: null, file: null, kept: null, reloads: 0 }, body = { children: ['load', 'canvas', 'error'].map(id => Object.assign(at[id], { id })) };
   new Function('document', 'window', 'performance', 'PerformanceObserver', 'setInterval', 'clearInterval', 'navigator', 'location', 'sessionStorage', src)({ body, documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window,
     { now: () => web.now }, class { constructor(run) { web.file = run; } observe() {} disconnect() { web.file = null; } }, run => { web.tick = run; }, () => { web.tick = null; }, { onLine: online }, { reload() { web.reloads++; } }, { setItem: (key, value) => { web.kept = [key, JSON.parse(value)]; } });
@@ -103,12 +103,19 @@ test('before the scripts are in, Tab alone brings the rings of the controls', ()
   const { names, heard } = card(); heard.keydown({ key: 'w' }); assert.ok(!names.has('by-tab')); heard.keydown({ key: 'Tab' }); assert.ok(names.has('by-tab'));
 });
 test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
-  for (const way of ['walk', 'bloomfield', 'find']) {
+  for (const way of ['walk', 'bloomfield']) {
     const { at, window, names, dataset } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
     assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(dataset.chosen, way); assert.ok(names.has('start'), 'the crest keeps its place'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
   }
   assert.equal(card({ start: false }).at.welcome.hidden, true);
+});
+test('the search of the page stands on the card, and works there before the scripts are in', () => {
+  const { at, window, names } = card(); assert.equal(at.welcome.holds, 'the search'); assert.equal(at.search.placeholder, 'Find a building');
+  at.search.onclick(); assert.ok(names.has('load.finding')); assert.equal(window.campusAsked, undefined, 'no train starts'); assert.equal(at.welcome.hidden, false);
+  at.search.onkeydown({ key: 'Enter' }); assert.equal(window.campusHasty, true); at.search.oninput(); assert.equal(window.campusHasty, false, 'for the words as they were');
+  at['welcome-back'].onclick(); assert.ok(!names.has('load.finding'));
+  assert.equal(card({ start: false }).at.welcome.holds, undefined);
 });
 test('after sunset the card offers the day from the first paint, and an early tap on it is kept', () => {
   assert.equal(card().at['welcome-day'].hidden, true);
