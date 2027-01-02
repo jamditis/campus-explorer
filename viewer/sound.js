@@ -1,11 +1,13 @@
 // Ambient sound, opt-in: real recordings only, but for Screech's call (tools/sound/screech.py) and what cards.js makes in the browser (a card's hum, the chime of a find), mixed from the season, the sun, the
 // place and the walls round the visitor (viewer/sound-math.js). This module has the states, the loops and the way out:
-//   what sounds outdoors -> `outside` (a low-pass: walls) -> master; what sounds in the room -> `inside` -> master;
+//   what sounds outdoors -> `outside` (a low-pass: walls) -> master; what sounds in the room -> `inside` -> the room's own
+//   tone and echo (sound-room.js) -> master;
 //   master -> `glue` (one compressor: what is loud leaves room, nothing clips) -> the speakers.
 // sound-life.js (single calls, trains) and sound-walk.js (the room round the walker, doors) load with the first start.
 // States and their changes: docs/STATE-MACHINES.md "Ambient sound". Sources and licences: viewer/sound/CREDITS.md.
-import { LAYERS, INDOORS, breath, layerGains, indoorGains, loopBounds, pondDistance, roadDistance, streetSegments, throughWalls, WATERS } from './sound-math.js';
+import { LAYERS, INDOORS, breath, highwayLevel, HIGHWAYS, layerGains, indoorGains, loopBounds, pondDistance, roadDistance, streetSegments, throughWalls, WATERS } from './sound-math.js';
 import { createBed } from './sound-bed.js';
+import { createRoomSound } from './sound-room.js';
 import { DEPTH } from './sound-levels.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
@@ -33,7 +35,7 @@ export function createSound(app) {
   let on = (() => { try { return localStorage.getItem(KEY) === 'on'; } catch { return false; } })();
   /** @type {'off'|'starting'|'playing'|'suspended'} */
   let state = 'off';
-  let ctx = null, master = null, outside = null, wall = null, inside = null, loading = null, segs = new Float32Array(0);
+  let ctx = null, hall = null, master = null, outside = null, wall = null, inside = null, loading = null, segs = new Float32Array(0);
   let life = null, walk = null; // sound-life.js, sound-walk.js
   const beds = {}, target = Object.fromEntries(LAYERS.map(k => [k, 0])); // beds: name -> { loop, run, quietAt, failedAt }
   let interrupted = false; // the browser suspended the context (a phone call, another app's audio)
@@ -141,7 +143,7 @@ export function createSound(app) {
       master.connect(glue).connect(trim).connect(ctx.destination);
       outside = ctx.createBiquadFilter(); outside.type = 'lowpass'; outside.frequency.value = 20000; outside.Q.value = 0.3;
       wall = ctx.createGain(); outside.connect(wall).connect(master);
-      inside = ctx.createGain(); inside.connect(master);
+      inside = ctx.createGain(); hall = createRoomSound(ctx, inside, master);
       ctx.addEventListener('statechange', onContextState);
     }
     ctx.resume().catch(() => {});
@@ -212,7 +214,9 @@ export function createSound(app) {
     road = roadDistance(c.x, c.z, segs);
     const p = zonedParts(app.time?.date ?? new Date()), day = dayOf(p.month, p.day), room = walk?.room(force) ?? null;
     const water = WATERS[app.away], to = at => at ? roadDistance(c.x, c.z, at) : Infinity;
-    Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road, day, pond: pondDistance(c.x, c.z),
+    const elevation = app.sun?.elevation ?? 30, wind = app.weather?.wind?.(now).steady;
+    const highway = highwayLevel({ x: c.x, z: c.z, height, segs: HIGHWAYS[app.away ?? 'campus'], elevation, wind });
+    Object.assign(target, layerGains({ elevation, highway, height, road, day, pond: pondDistance(c.x, c.z),
       brook: to(water?.brook), fountain: to(water?.fountain), trees: app.treesNear(c.x, c.z, TREES_M).length }));
     const w = app.weather?.state.s; // the weather's share of each layer: all 1 when clear
     if (w) {
@@ -222,7 +226,8 @@ export function createSound(app) {
       for (const k of ['leaves', 'dry', 'wind']) target[k] = Math.min(1, target[k] * w.windS);
       for (const k of ['leaves', 'dry', 'wind']) target[k] *= 1 - 0.45 * Math.min(1, w.rainS); // the rain on them is heard instead
     }
-    Object.assign(target, indoorGains({ indoors: !!room?.indoors, area: room?.area }));
+    Object.assign(target, indoorGains({ indoors: !!room?.indoors, area: room?.area, seconds: room?.seconds }));
+    hall.set(room);
     const glide = force ? 0.05 : GLIDE, behind = throughWalls(room?.muffled ?? 0);
     wall.gain.setTargetAtTime(behind.gain, ctx.currentTime, force ? 0.05 : 0.25);
     outside.frequency.setTargetAtTime(behind.hertz, ctx.currentTime, force ? 0.05 : 0.25);
@@ -279,7 +284,7 @@ export function createSound(app) {
       return {
         state, context: ctx?.state ?? null, master: master?.gain.value ?? 0, why: why(), height, road,
         target: { ...target }, gains: Object.fromEntries(LAYERS.map(k => [k, beds[k]?.run?.gain.gain.value ?? 0])),
-        wall: { gain: wall?.gain.value ?? 1, hertz: outside?.frequency.value ?? 20000 }, room: walk ? { ...walk.last } : null, calls: life?.heard ?? [],
+        wall: { gain: wall?.gain.value ?? 1, hertz: outside?.frequency.value ?? 20000 }, echo: { wet: hall?.wet ?? 0, hertz: hall?.hertz ?? 20000 }, room: walk ? { ...walk.last } : null, calls: life?.heard ?? [],
       };
     },
   };

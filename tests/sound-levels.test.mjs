@@ -9,7 +9,7 @@ const VIEWER = new URL('../viewer/', import.meta.url), dB = g => 20 * Math.log10
 
 test('every recording has a real loudness, and nothing else does', () => {
   const files = [...new Set(readdirSync(new URL('sound/', VIEWER)).filter(f => /\.(webm|m4a)$/.test(f)).map(f => f.split('.')[0]))].sort();
-  assert.deepEqual(Object.keys(LEVELS).filter(n => n !== 'hum').sort(), files); // `hum`: the traffic recording, far off
+  assert.deepEqual(Object.keys(LEVELS).filter(n => n !== 'hum' && n !== 'highway').sort(), files); // `hum` and `highway`: the traffic recording, far off
   for (const n of [...LAYERS, ...INDOORS, ...CALLS.map(c => c.name)]) assert.ok(LEVELS[n] > 0, n);
   for (const n of Object.keys(DEPTH)) assert.ok(LEVELS[n] && DEPTH[n] > 0 && DEPTH[n] <= 15, n);
 });
