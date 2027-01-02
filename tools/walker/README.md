@@ -9,7 +9,6 @@ colours on its points and its clips. The viewer shows them with `viewer/avatar.j
 | `hawk.py` | Hawk, a dark red-tailed hawk, from simple shapes and feathers |
 | `hawkette.py` | Hawkette, a pale one: her own feathers, wings and tail, with Hawk's shapes, head and legs |
 | `screech.py` | Screech, the cyclops: shapes that flow into each other, with a skeleton and clips of their own (`stop` and `fidget` too), no download needed |
-| `glide.py` | The hawks on open wings: `glide`, `beat` and `flare`. `FEATHERS` of `rig.py` are the bones that only these clips move |
 | `build.py` | Bodies, colours, normals, shade in the folds, clips: one raw file for each character |
 | `../web-export/walker_pack.mjs` | The raw files as the `.glb` that the viewer loads |
 | `portraits.mjs`, `portraits.html` | The round pictures of the menu (`viewer/walker-*.webp`), all under the same lens and light: one row for each character |
@@ -18,8 +17,6 @@ colours on its points and its clips. The viewer shows them with `viewer/avatar.j
 blender --background --python tools/walker/build.py -- ASSETS /tmp/walkers     # ASSETS: the download of CREDITS.md
 node tools/web-export/walker_pack.mjs /tmp/walkers models/walkers
 ```
-
-The pack prints a version for each file. Put it in `FILES` of `viewer/avatar-math.js`: the viewer asks for the file under it, so that the service worker never gives an older one.
 
 All loops begin with the left foot farthest ahead, so that they mix in step. A loop's stride is measured from how fast the foot
 that carries runs back under the body; the viewer runs the loops by it, so a change of a clip needs no number changed by hand.

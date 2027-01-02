@@ -16,7 +16,6 @@ import random
 import garden
 import kerbside
 import letters
-import strips
 from forms import turned
 from openings import Face, arch, bar, pane, pointed, slope
 from shapely.geometry import LineString, Point, Polygon, box
@@ -593,9 +592,9 @@ def green():
 
 
 def turf(m, z_, ring, mat, lift=0.02):
-    """Grass or paving over the survey's concrete, in pieces so small that it follows the ground."""
+    """Grass or paving over the survey's concrete."""
     shape = ring if isinstance(ring, Polygon) else Polygon(ring)
-    for t in (t for q in strips.tiles(shape, 1.5) for t in cdt(q)):
+    for t in cdt(shape.segmentize(3.0)):
         m.poly([(x, y, z_(x, y) + lift) for x, y in t], mat)
 
 

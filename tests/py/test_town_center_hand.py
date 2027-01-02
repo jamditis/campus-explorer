@@ -18,7 +18,7 @@ if HAS_LIBS:
     import looks
     import mesh
     import own
-    from shapely.geometry import Point, box
+    from shapely.geometry import box
     from town_rays import slits, top_at
 
 
@@ -93,16 +93,6 @@ class Center(unittest.TestCase):
             c.manse, c.manse_site, (2, 6, 9, 14, 18, 22, 26, 29, 33, 36), [(22, 15.17, 37.1)]
         )
         self.closed(c.parish, c.parish_site, (2, 6, 10, 13, 15, 17, 20, 24, 28), [])
-
-    def test_the_words_before_the_central_school_lie_on_its_drive(self):
-        c, m = made("ridgewoodschools_s"), mesh.Mesh()
-        d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
-        p = build.Plan(d, own)
-        c.drive_words(c.Site(m, p, c.C_AT, c.C_TURN, c.C_LOW, "#c06a45", c.BRICK2))
-        drive = p.shape("yard")
-        ((pos, _, _),) = [v for k, v in m.parts.items() if k[0] == looks.paint("#d9b43a")]
-        self.assertGreater(len(pos), 100)
-        self.assertEqual([q for q in pos if not drive.covers(Point(q[:2]))], [])
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers, hasOwnPaint, asphaltGain, asphaltTone, sheetGain } from '../viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers, hasOwnPaint, asphaltGain, asphaltTone } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
   r, g, b,
@@ -27,7 +27,7 @@ test('walks, brick and mulch have the tones of the photographs, whatever the til
   assert.deepEqual([again.r, again.g, again.b], [walk.r, walk.g, walk.b], 'a tile exported with the right tone stays');
   assert.ok(walk.r / walk.g > 1.1 && Math.abs(lum(walk) / 0.43 - 0.9) < 0.05, 'warmer, about as light');
   const brick = at('SW_pavers_red_base', 0.28, 0.155, 0.115); assert.ok(brick.r / brick.g > 2 && lum(brick) > 1.6 * 0.179);
-  const mulch = at('SW_mulch_base', 0.09, 0.06, 0.04); assert.ok(mulch.r / mulch.g < 1.25 && mulch.g / mulch.b < 1.5 && lum(mulch) / lum(walk) > 0.1 && lum(mulch) / lum(walk) < 0.2, 'dark and nearly grey');
+  const mulch = at('SW_mulch_base', 0.09, 0.06, 0.04); assert.ok(mulch.r / mulch.g > 1.3 && mulch.g / mulch.b > 1.8 && Math.abs(lum(mulch) - 0.075) < 0.01, 'red-brown, not grey');
   assert.ok(lum(at('SPR_roof_membrane_grey', 0.392, 0.392, 0.381)) > 3 * lum(at('SPR_roof_membrane_white', 0.73, 0.73, 0.701)), 'the west roof is the white one');
   assert.equal(at('SW_concrete_base', 1, 1, 1, true).r, 1, 'a texture has its own colours');
 });
@@ -180,17 +180,16 @@ test('asphalt with its own paint keeps the tones it was made with', () => {
 });
 
 test('a surface that stands many times takes its picture by the side that it has where it stands', () => {
-  const src = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8'), from = src.indexOf('vec4 tpW = vec4(transformed, 1.0);'), shader = src.slice(from, src.indexOf('`', from));
+  const src = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), from = src.indexOf('vec4 tpW = vec4(transformed, 1.0);'), shader = src.slice(from, src.indexOf('`', from));
   assert.match(shader, /tpW = instanceMatrix \* tpW;/); assert.match(shader, /tpN = mat3\(instanceMatrix\) \* /, 'a trunk that is turned by a quarter showed streaks across it');
   assert.match(shader, /vTpNrm = normalize\(mat3\(modelMatrix\) \* tpN\);/);
 });
 
 test('asphalt lies between the old roads and grey lots of the photographs, and keeps the order of its tones', () => {
   const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, of = v => lum(asphaltTone([v, v, v]));
-  assert.ok(Math.abs(of(0.02) - 0.11) < 0.001 && Math.abs(of(0.58) - 0.155) < 0.001);
+  assert.ok(Math.abs(of(0.02) - 0.11) < 0.001 && Math.abs(of(0.58) - 0.19) < 0.001);
   assert.ok(of(0.3) < of(0.35) && of(0.35) < of(0.4));
   assert.equal(asphaltGain({ r: 0, g: 0, b: 0 }), 1);
-  assert.ok(Math.abs(0.19 * sheetGain(0.19) - 0.155) < 1e-9, 'the asphalt of a paint sheet is no lighter'); assert.deepEqual([0.1, 0.5].map(sheetGain), [1, 1], 'Bloomfield\'s streets and paint stay');
   const [r, g, b] = asphaltTone([0.3, 0.3, 0.3]);
   assert.ok(r > g && g > b, 'a little warm');
 });
@@ -212,7 +211,7 @@ test('a see-through sheet with two sides is drawn once: three.js would draw it b
 });
 
 test('the shader reads only fields that the table of surfaces has: a drawn picture gets no large-scale mix', () => {
-  const look = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8');
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
   const fields = new Set(Object.values(SURFACES).flatMap(Object.keys));
   for (const [, field] of look.matchAll(/\brow\.(\w+)/g)) assert.ok(fields.has(field), `row.${field}`);
   assert.match(look, /tpMacro = row\.drawn \? \{ value: 0 \}/);

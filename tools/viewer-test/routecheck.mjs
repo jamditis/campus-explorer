@@ -23,7 +23,7 @@ const url = flag('--url') ?? server.url;
 const place = flag('--place'), part = place ? `-${place}` : '', list = join(ROOT, `viewer/paths-blocked${part}.json`), out = flag('--out', list);
 const graph = JSON.parse(readFileSync(join(ROOT, `viewer/paths${part}.json`), 'utf8'));
 const turn = hold(dirname(out)); await turn.got;
-const browser = await launch();
+const browser = await launch(process.env.CAMPUS_GPU ? { angle: process.env.CAMPUS_GPU } : null);
 try {
   const page = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
   page.setDefaultTimeout(30 * 60 * 1000);

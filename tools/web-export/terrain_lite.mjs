@@ -1,13 +1,12 @@
 // The lite profile's campus ground: context.glb with its 1 m LiDAR terrain thinned where the thinning cannot be seen.
 //   node terrain_lite.mjs IN.glb OUT.glb PATHS.json
-// Of the terrain meshes (TERRAIN, by node name) only the triangle lists change: meshoptimizer collapses
+// Only the terrain meshes (TERRAIN, by node name) change, and only their triangle lists: meshoptimizer collapses
 // edges onto vertices the mesh already has, so every kept vertex stays exactly where the full profile draws it, and
 // the walker, who stands on what is loaded, stands on the ground that is drawn. Each primitive (one per material) is
 // simplified with its open edges locked (LockBorder), so its edges with the next material and with the tiles around
 // it keep every vertex and no crack opens. The height error allowed grows with distance from the walking paths
 // (PATHS, viewer/paths.json, and the context's own roads and footpaths): ZONES, near the paths first, each pass adding
 // its step (passErr) to what the last left. A pass for a looser zone locks every vertex of the stricter zones (with a margin, so the triangles beside them keep theirs too).
-// The pieces in the ground's slits (ground_seams.mjs) come along without the short strips under cracks (worthIt).
 // Every other mesh, material and image is copied as it is; the file is meshopt compressed as the tile was.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -15,9 +14,9 @@ import { compactPrimitive } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { liteZones, passErr, worthIt, ZONES } from './terrain_zones.mjs';
+import { liteZones, passErr, ZONES } from './terrain_zones.mjs';
 
-const TERRAIN = /^Terrain_LiDAR_DTM_1m/, STRIPS = /^SW_ground_seam_strips_/, PAVING = /^(Footpaths_OSM|Roads_OSM)$/;
+const TERRAIN = /^Terrain_LiDAR_DTM_1m/, PAVING = /^(Footpaths_OSM|Roads_OSM)$/;
 const [IN, OUT, PATHS] = process.argv.slice(2);
 if (!IN || !OUT || !PATHS) { console.error('usage: node terrain_lite.mjs IN.glb OUT.glb PATHS.json'); process.exit(64); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
@@ -85,12 +84,7 @@ for (const node of nodes) {
     compactPrimitive(prim);
   }
 }
-let strips = 0;
-for (const node of nodes) if (STRIPS.test(node.getName())) for (const prim of node.getMesh()?.listPrimitives() ?? []) {
-  const idx = prim.getIndices(), A = idx.getArray(), kept = worthIt(world(node, prim), A);
-  strips += (A.length - kept.length) / 3; idx.setArray(new A.constructor(kept)); compactPrimitive(prim);
-}
 if (!found) { console.error(`terrain_lite: no terrain node (${TERRAIN}) in ${IN}`); process.exit(1); }
 mkdirSync(dirname(OUT), { recursive: true });
 await io.write(OUT, doc);
-console.log(`terrain_lite: ${before} -> ${after} terrain triangles (${ZONES.map((z, i) => `${z.err * 100} cm: ${byZone[i][0]} -> ${byZone[i][1]}`).join(', ')}), ${fromGraph} path points; ${strips} triangles of short strips left out`);
+console.log(`terrain_lite: ${before} -> ${after} terrain triangles (${ZONES.map((z, i) => `${z.err * 100} cm: ${byZone[i][0]} -> ${byZone[i][1]}`).join(', ')}), ${fromGraph} path points`);

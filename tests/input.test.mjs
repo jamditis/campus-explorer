@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyDeadZone, clampUnit, isTypingTarget, keysToAxes, stickFromTouch, stickLeash, stickMove } from '../viewer/input.js';
+import { applyDeadZone, clampUnit, keysToAxes, stickFromTouch, stickLeash, stickMove } from '../viewer/input.js';
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
@@ -98,11 +98,4 @@ test('stick: past its ring the walker runs until the thumb is back inside, and t
   assert.deepEqual(stickLeash(0, -56, 56, false), { dx: 0, dy: -0, run: false }); // at the ring: a walk
   assert.equal(stickLeash(0, -72, 56, false).run, true); assert.equal(stickLeash(0, -60, 56, true).run, true); assert.equal(stickLeash(0, -54, 56, true).run, false);
   const far = stickLeash(200, 0, 56, false); assert.ok(Math.abs(200 - far.dx - 56 * 1.35) < 1e-9); assert.equal(far.run, true);
-});
-
-test('a control in focus takes only the keys that it uses: the others still walk', () => {
-  const takes = el => ['Space', 'ArrowUp', 'KeyW'].filter(code => isTypingTarget(el, code));
-  assert.deepEqual(takes({ tagName: 'CANVAS' }), []); assert.deepEqual(takes({ tagName: 'BUTTON' }), ['Space']);
-  assert.deepEqual(takes({ tagName: 'INPUT', type: 'checkbox' }), ['Space']); assert.deepEqual(takes({ tagName: 'INPUT', type: 'range' }), ['Space', 'ArrowUp']);
-  assert.deepEqual(takes({ tagName: 'INPUT', type: 'search' }), ['Space', 'ArrowUp', 'KeyW']);
 });

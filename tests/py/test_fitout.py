@@ -134,31 +134,6 @@ class Furniture(unittest.TestCase):
             arms = [i for i in f["items"] if "star" in i["name"]]
             self.assertEqual(sum(len(rooms.copies(i)) for i in arms), n)
 
-    def test_what_lies_on_a_desk_lies_on_it_and_stays_on_it(self):
-        desk = dict(kind="office_desk", at=[0, 0], face=90, width=1.6, seat=0, monitor=0)
-        top = max(b[2] for i in fitout.furnish(floor(desk))["items"] for b in rooms.copies(i))
-        for kind in ("keyboard", "mouse", "paper", "mug", "lamp", "laptop"):
-            f = fitout.furnish(floor(dict(kind=kind, at=[0, 0.35], face=90, base=0.73)))
-            boxes = [b for i in f["items"] for b in rooms.copies(i)]
-            self.assertAlmostEqual(min(b[1] for b in boxes), top, msg=kind)
-            for x, y in (p for b in boxes for p in b[0]):
-                self.assertTrue(-0.8 < x < 0.8 and 0 < y < 0.72, (kind, x, y))
-
-    def test_an_office_desk_has_the_size_of_a_plain_one(self):
-        for more in (dict(drawers=True, screen=1.1, monitor=2, star=True), dict(wood=True)):
-            sizes = []
-            for kind in ("desk", "office_desk"):
-                f = fitout.furnish(floor(dict(kind=kind, at=[2, 3], face=30, width=1.7, **more)))
-                boxes = [b for i in f["items"] for b in rooms.copies(i)]
-                ends = [
-                    v
-                    for p in zip(*(p for b in boxes for p in b[0]), strict=True)
-                    for v in (min(p), max(p))
-                ]
-                sizes.append([*ends, min(b[1] for b in boxes), max(b[2] for b in boxes)])
-            for a, b in zip(*sizes, strict=True):
-                self.assertAlmostEqual(a, b, delta=0.16)
-
     def test_a_desk_may_stand_without_a_chair(self):
         f = fitout.furnish(floor(dict(kind="desk", at=[0, 0], face=0, seat=0)))
         self.assertFalse([i for i in f["items"] if "_seat_" in i["name"]])
@@ -170,6 +145,12 @@ class Furniture(unittest.TestCase):
             top = max(b[2] for i in f["items"] for b in rooms.copies(i))
             self.assertAlmostEqual(low, foot)
             self.assertAlmostEqual(top, foot + more.get("height", 1.0), delta=0.06)
+
+    def test_patches_of_a_picture_that_lie_over_each_other_do_not_share_a_plane(self):
+        patches = [[0, 0.1, 0.4, 0.4, "#aa0000"], [0.1, 0.2, 0.4, 0.4, "#00aa00"]]
+        f = fitout.furnish(floor(dict(kind="panel", at=[0, 0], face=90, patches=patches)))
+        front = {max(p[1] for p in i["boxes"][0][0]) for i in f["items"] if "patch" in i["name"]}
+        self.assertEqual(len(front), 2)
 
     def test_a_carpet_of_its_own_outline_may_have_stripes_too(self):
         ring = [[-2, -2], [2, -2], [2, 2], [-2, 2]]

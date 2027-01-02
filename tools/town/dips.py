@@ -219,36 +219,12 @@ def crossings(bars, road, thin):
     return ends
 
 
-def before(gates, road, hard):
-    """[(middle, along, half)]: where the kerb is low before a way in for cars that stands right at
-    the walk. `gates`: [(middle, the way out, width)]; `hard`: what one drives over on the way."""
-    out, hard = [], hard.buffer(0.05)
-    prepare(hard)
-    for q, n, wide in gates:
-        ray = LineString([(q[0] + n[0] * k, q[1] + n[1] * k) for k in (0.3, FAR)])
-        past = ray.intersection(road)
-        far = past.distance(Point(ray.coords[0])) + 0.3 if not past.is_empty else 0
-        if far < 1:  # no street there, or the roadway itself goes in
-            continue
-        end = (q[0] + n[0] * far, q[1] + n[1] * far)
-        if hard.contains(LineString([ray.coords[0], (end[0] - n[0] * 0.1, end[1] - n[1] * 0.1)])):
-            edge = road.boundary
-            s = edge.project(Point(end))
-            a, b = edge.interpolate(s - 0.4), edge.interpolate(min(s + 0.4, edge.length))
-            d = a.distance(b) or 1.0
-            out.append((end, ((b.x - a.x) / d, (b.y - a.y) / d), max(wide / 2, NARROW / 2)))
-    return out
-
-
-def find(road, pave, lawn, yard, bars, thin, high, gates=()):
-    """The Dips of a town whose kerb is `high`; `gates`: its ways in for cars (`before`)."""
+def find(road, pave, lawn, yard, bars, thin, high):
+    """The Dips of a town whose kerb is `high`."""
     ends = crossings(bars, road, thin)
     spots = [(*e, high - LIP["crossing"]) for e in ends]
     known = [e[0] for e in spots]
     for c, u, half in drives(road, pave, lawn, yard):
         if all(math.dist(c, k) > half + PLATE for k in known):
-            spots.append((c, u, half, high - LIP["drive"]))
-    for c, u, half in before(gates, road, pave | yard):
-        if all(math.dist(c, s[0]) > half + s[2] for s in spots):  # no drive has it low already
             spots.append((c, u, half, high - LIP["drive"]))
     return Dips(spots, road, ends)

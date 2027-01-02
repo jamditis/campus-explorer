@@ -1,7 +1,6 @@
-// For a trip that takes long (ride-film.js): over the train come pictures of the model at dusk, three of each
+// The end of a trip that takes longer than its scenes (ride-film.js): pictures of the model at dusk, three of each
 // place, each in one slow move (style.css), and short lines about the two places and this viewer (facts.json). The
 // pictures and the lines change on the ends of their own CSS animations, each at its own pace, so there is no timer here.
-import { ofRelease } from './fetching.js';
 
 /** The lines for a trip toward `to` ('bloomfield' or 'montclair'), in an order drawn with `random`. `touch`: no keyboard hints. */
 export function linesFor(facts, to, touch, random = Math.random) {
@@ -40,10 +39,17 @@ export function createStory() {
     ahead(name) {
       const to = name.toLowerCase(), my = ++trip;
       pictures = picturesFor(to); at = 0; next = fetched(0); lines = []; said = 0;
-      fetch(ofRelease('./viewer/facts.json')).then(r => r.json()).then(({ facts }) => { if (my !== trip) return; lines = linesFor(facts, to, matchMedia('(pointer: coarse)').matches); if (running) speak(); })
+      fetch('./viewer/facts.json').then(r => r.json()).then(({ facts }) => { if (my !== trip) return; lines = linesFor(facts, to, matchMedia('(pointer: coarse)').matches); if (running) speak(); })
         .catch(e => console.warn(e)); // the pictures go on without the lines
     },
-    /** The lines begin, and the pictures as soon as the first one has come. */
+    /** The first picture, if it has come: resolves when it covers the view. Null when there is none to show. */
+    show() {
+      if (!loaded(next)) return null;
+      const first = next;
+      box.classList.add('on'); turn();
+      return new Promise(r => first.addEventListener('transitionend', r, { once: true }));
+    },
+    /** The view is still now: the lines begin, and the pictures if they were not there for show(). */
     run() {
       box.classList.add('on'); running = true; speak(); box.append(line);
       const first = next;

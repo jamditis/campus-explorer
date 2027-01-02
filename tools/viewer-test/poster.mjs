@@ -1,7 +1,8 @@
-// The still behind the loading screen: the settled opening view (app.arrivalPose), rendered by the viewer from a
+// The opening poster: a still of the welcome's settled opening view (app.arrivalPose), rendered by the viewer from a
 // built site, in two shapes, -wide.webp (1280 x 800) and -tall.webp (390 x 844 at 2x), and with the trees of three days:
-// poster-summer, poster-autumn and poster-winter (index.html picks one by the date). Every visit
-// has it blurred behind the loading screen from the first paint (styles/loading.css). The six files are
+// poster-summer, poster-autumn and poster-winter (index.html picks one by the date). A first visit
+// shows it from the first paint behind the welcome card (index.html, style.css html.poster) and cross-fades into the
+// live view once that view is in. The six files are
 // in viewer/, the only renders in git (AGENTS.md rule 9).
 // Render them anew when the opening view looks different, not with every change: each set stays in the history.
 //   node tools/viewer-test/poster.mjs --out viewer [--url URL] [--kb 90] [--only winter,tall]
@@ -29,7 +30,7 @@ if (!res.ok || off.length) {
   console.error(res.ok ? `the site is not built from these tiles: ${off.join(', ')}` : 'the site has no models/main/sources.json');
   site?.close(); process.exit(1);
 }
-const browser = await launch();
+const browser = await launch({ angle: process.env.CAMPUS_GPU || 'vulkan' });
 mkdirSync(out, { recursive: true });
 const only = arg('--only')?.split(',') ?? [];
 const TREES = { summer: null, autumn: [9, 24], winter: [11, 22] }; // the month from 0 and the day; summer: the day that the checks open on
@@ -54,7 +55,7 @@ try {
       app.flyTo(app.arrivalPose(), { duration: 0 });
       if (day) { if (!app.season) throw new Error('the trees do not follow the date'); const d = new Date(app.time.date); d.setMonth(...day); app.setTime(d); }
       // the card stays in the page (it hides the chrome round the view) but not in the picture
-      const st = document.createElement('style'); st.textContent = '#welcome,#load,#toast,#menu-call,#credit{visibility:hidden!important}'; document.head.append(st);
+      const st = document.createElement('style'); st.textContent = '#welcome,#load,#toast,#info-dock{visibility:hidden!important}'; document.head.append(st);
       app.invalidate(true);
     }, day);
     // the near trees grow for the day, and come in over some frames

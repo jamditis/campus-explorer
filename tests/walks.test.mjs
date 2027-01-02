@@ -247,7 +247,7 @@ test('the site build makes the ground steps again when a hand-set strip changes'
   // the key has the text of every file that the ground steps are made of (tool-files.test.mjs: a change in one shows)
   const site = readFileSync(new URL('../tools/web-export/site.sh', import.meta.url), 'utf8');
   const steps = /^ground_steps\(\) \{\n([\s\S]*?)\n\}$/m.exec(site)[1], scripts = [...new Set(steps.match(/[\w-]+\.mjs/g))];
-  assert.match(site, /^ground_tools=\$\(tool_files \$\(declare -f ground_steps /m);
+  assert.match(site, /^ground_tools=\$\(node .*tool_files\.mjs \$\(declare -f ground_steps /m);
   assert.match(site, /^ground=\$CACHE\/.*echo "\$ground_tools"/m);
   const { status, stdout, stderr } = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', fileURLToPath(new URL('../tools/web-export/tool_files.mjs', import.meta.url)), '--names', ...scripts], { encoding: 'utf8' });
   assert.equal(status, 0, stderr);

@@ -5,7 +5,6 @@ UNVERIFIED, all of it. The kind (light metal frames in rows of panes, stone sill
 college's brick halls on the university's photographs. The caller marks it with `m.inferred()`.
 """
 
-import doorway
 from facade import Wall
 from techcenter import GLASS
 
@@ -47,29 +46,16 @@ def window(w, hole, cols, rows, lintel, depth=0.14):
         w.flat(s0 - 0.12, s1 + 0.12, z1, z1 + 0.24, "trim", 0.015)
 
 
-def entry(w, hole, depth=0.2, way=None):
+def entry(w, hole, depth=0.2):
     """A glass front with a pair of doors in the middle, or two pairs in a wide one, panes beside
-    them and a row of panes over them. `way`: (name, origin) of a door that opens into a room
-    (doorway.py), of one pair."""
+    them and a row of panes over them."""
     s0, s1, z0, z1 = hole
     reveal(w, s0, s1, z0, z1, depth, "trim")
+    w.flat(s0, s1, z0, z1, "glass", -depth)
     pairs = 2 if s1 - s0 > 4.4 else 1
     leaf, head = min(0.95, (s1 - s0) / 2 / pairs - 0.02), min(z0 + 2.15, z1 - 0.2)
     first = (s0 + s1) / 2 - leaf * pairs
     out = 0.03 - depth
-    if way:
-        last = first + 2 * leaf
-        for a, b, c, d in ((s0, first, z0, z1), (last, s1, z0, z1), (first, last, head, z1)):
-            w.flat(a, b, c, d, "glass", -depth)
-        for a, b in ((s0, first - 0.05), (last + 0.05, s1)):
-            frame(w, a, b, z0, z1, out, 0.09, 1, 1, "leaf")
-        w.flat(first, last, z1 - 0.09, z1, "leaf", out)
-        for a in (first - 0.05, last):  # posts with a depth, for who walks through
-            doorway.lump(w, (a, a + 0.05), (z0, z1), (-depth - 0.06, out + 0.014), "leaf")
-        doorway.lump(w, (first, last), (head, head + 0.1), (-depth - 0.06, out), "leaf")
-        doorway.glazed(w, way[0], (first, last), (z0, head), way[1], out + 0.01)
-        return
-    w.flat(s0, s1, z0, z1, "glass", -depth)
     frame(w, s0, s1, z0, z1, out, 0.09, 1, 1, "leaf")
     w.flat(s0, s1, head, head + 0.1, "leaf", out)
     for k in range(2 * pairs):
@@ -83,10 +69,8 @@ def entry(w, hole, depth=0.2, way=None):
             w.flat(s - 0.05, s + 0.05, z0, z1, "leaf", out + 0.014)
 
 
-def row(w, z0, z1, windows, doors=(), panes=(2, 2), lintel=False, wall="wall",
-        way=None):  # fmt: skip
-    """The wall from z0 to z1 with its windows and glass doors, all as (s0, s1, foot, head); `way`:
-    of a door that opens (entry)."""
+def row(w, z0, z1, windows, doors=(), panes=(2, 2), lintel=False, wall="wall"):
+    """The wall from z0 to z1 with its windows and glass doors, all as (s0, s1, foot, head)."""
     assert isinstance(w, Wall)
     w.mats = {**MATS, **w.mats}
     s = 0.0
@@ -99,4 +83,4 @@ def row(w, z0, z1, windows, doors=(), panes=(2, 2), lintel=False, wall="wall",
     for h in windows:
         window(w, h, *panes, lintel)
     for h in doors:
-        entry(w, h, way=way)
+        entry(w, h)

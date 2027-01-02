@@ -90,21 +90,3 @@ test('a curb with a sloped face is one step up, and a bank of two steps still st
     assert.equal(player.position.z < -3, over, `${high} m: ${player.position.z}`); assert.ok(!over || Math.abs(player.position.y - high) < 1e-6);
   }
 });
-
-test('a move that waits long for its place says so until it ends, in both places; a short one and one that is told elsewhere say nothing', async t => {
-  for (const away of [null, 'bloomfield']) {
-    const { app, player } = await start('walk'), said = []; let come; app.away = away; app.toast = (text, how) => said.push([text, how]); app.world.bringRound = async () => true; t.mock.timers.reset(); t.mock.timers.enable({ apis: ['setTimeout'] });
-    const go = (ms, how, answer = { x: 60, z: 0 }) => { const p = player.teleport(50, 0, null, { outside: () => new Promise(r => { come = () => r(answer); }), ...how }); return (async () => { for (let i = 0; i < 20; i++) await null; await new Promise(r => setImmediate(r)); t.mock.timers.tick(ms); come(); return p; })(); };
-    assert.equal(await go(900), true); assert.deepEqual(said, [], 'short'); assert.equal(await go(5000, { quiet: true }), true); assert.deepEqual(said, [], 'told elsewhere');
-    app.covered = true; await go(5000); assert.deepEqual(said, [], 'behind the loading cover'); app.covered = false;
-    assert.equal(await go(5000), true); assert.deepEqual(said, [['Going there', { hold: true }], ['', { ends: 'Going there' }]], String(away));
-  }
-});
-
-test('a move that is called off or replaced says nothing any more, and its words go at once', async t => {
-  const { app, player } = await start('walk'), said = [], waits = []; app.away = 'bloomfield'; app.toast = (text, how) => said.push(how?.ends ? `no ${how.ends}` : text); app.world.bringRound = () => new Promise(r => waits.push(r));
-  t.mock.timers.reset(); t.mock.timers.enable({ apis: ['setTimeout'] });
-  const a = player.teleport(50, 0); t.mock.timers.tick(1500); assert.deepEqual(said, ['Going there']); player.stop(); assert.deepEqual(said.splice(0), ['Going there', 'no Going there']); waits.pop()(false); assert.equal(await a, null); assert.deepEqual(said, [], 'nor that the place did not load');
-  const b = player.teleport(50, 0); t.mock.timers.tick(900); const c = player.teleport(60, 0); t.mock.timers.tick(900); assert.deepEqual(said, [], 'the second one has its own second'); t.mock.timers.tick(200); assert.deepEqual(said, ['Going there']);
-  waits[0](false); assert.equal(await b, null); assert.deepEqual(said, ['Going there'], 'the words of the second one stay'); waits[1](false); assert.equal(await c, null); assert.equal(said.length, 3); assert.match(said.find(x => /load|device/.test(x)), /did not load|not on this device/); assert.ok(said.includes('no Going there'));
-});

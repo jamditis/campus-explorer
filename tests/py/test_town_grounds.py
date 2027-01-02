@@ -114,7 +114,7 @@ class Grounds(unittest.TestCase):
 
         d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
         d["box"] = [130, -200, 190, -190]
-        for square, sides in ((160, {0: {160.02}, 1: {159.98}}), (0, {})):
+        for square, sides in ((160, {0: {159.98}, 1: {160.02}}), (0, {})):
             m, p = mesh.Mesh(160), Street(d, types.SimpleNamespace(plaza=Polygon))
             build.ground(m, p, build.surfaces(p), Polygon(), Polygon(), square=square)
             hung = {}
@@ -123,20 +123,6 @@ class Grounds(unittest.TestCase):
                     if key[0] == build.GROUND["road"] and z < p.z(x, y) - build.KERB - 0.1:
                         hung.setdefault(key[1], set()).add(round(x, 2))
             self.assertEqual(hung, sides)
-
-    def test_an_edge_of_a_square_reaches_under_the_ground_beyond(self):
-        """An eye right above the hair's breadth between two squares sees a face, and the walk's
-        does not stand out of the kerb where the ground beyond is the roadway."""
-        for low, reach in ((0.0, 0.02), (-0.15, -0.02)):
-            m = mesh.Mesh()
-            build.apron(m, (0, 0), (5, 0), lambda x, y: 0.0, build.GROUND["pave"], (1, 1),
-                        lambda x, y, low=low: low)  # fmt: skip
-            ((pos, _, idx),) = m.parts.values()
-            self.assertEqual({round(-y, 3) for _, y, z in pos if z < 0}, {reach})
-            for i in (0, 3):
-                (x0, y0, _), (x1, y1, _), (x2, y2, _) = (pos[k] for k in idx[i : i + 3])
-                up = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0)
-                self.assertEqual(up > 0, low == 0)
 
     def test_doors_and_porches_of_houses_by_hand_are_known(self):
         """What stands round a house (props.py) looks for its door and porch, whoever drew it."""

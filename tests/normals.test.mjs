@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ASTRAY, inOrder, straighten, underSeam } from '../tools/web-export/normals.mjs';
+import { straighten, underSeam } from '../tools/web-export/normals.mjs';
 
 // a flat square, its south edge with a face down from it, as the scripted ground hangs one from its outline
 const P = [[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0], [0, 0, -0.6], [4, 0, -0.6]];
@@ -55,12 +55,3 @@ test('the face hidden under a seam is lit as the ground is; the front of a step 
   assert.equal(from.length, 6);
   for (const i of tris) assert.ok(near(N[i], up));
 });
-
-test('rough terrain keeps its light, but for a corner lit from a fold\'s underside', () => {
-  const rough = [0.4, 0, 0.9165], under = [0, -0.67, -0.74];
-  const { N, changed } = straighten(P, [rough, under, [0, 0, 1], [0, 0, 1], [0, -1, 0], [0, -1, 0]], FLAT, undefined, ASTRAY);
-  assert.equal(changed, 1);
-  assert.ok(near(N[0], rough) && near(N[1], [0, 0, 1]));
-});
-
-test('corners are numbered in the order of their first use', () => assert.deepEqual(inOrder([2, 0, 3, 3, 0, 5], 6), [2, 0, 3, 5, 1, 4]));

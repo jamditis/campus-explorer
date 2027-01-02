@@ -171,23 +171,6 @@ class Places(unittest.TestCase):
         for x, free in ((60, False), (16, False), (40, True)):
             self.assertEqual(self.x.clear(x, 5.6, 0.3), free, x)
 
-    def test_two_lines_of_the_map_that_share_a_street_mouth_bring_one_set_of_signs(self):
-        s = self.streets()
-        s.map["streets"].append({"line": [[85, -60], [85, 60]], "name": "Oak", "kind": "primary"})
-        s.look.CORNERS = [("both", 80, 0, 90), ("both", 86, 0, 90), ("right", 20, 0, 270)]
-        s.corner_signs()
-        ways = [round(r[4] % math.tau, 1) for r in self.x.rows if r[0] == "sign_stop"]
-        self.assertEqual(sorted(ways), [0.0, 3.1, 3.1])
-        self.assertEqual([q[0] for q in s.lost if "second" in q[0]], ["a second sign_stop"] * 2)
-
-    def test_a_sign_whose_very_spot_was_seen_stands_there_and_a_name_sign_has_its_streets(self):
-        s = self.streets()
-        s.look.CORNERS = [("at", 70, 7, 0), ("names", 40, 7, 90, None, "Oak")]
-        s.corner_signs()
-        self.assertEqual([r[:3] for r in self.x.rows], [["sign_stop", 70, 7],
-                                                        ["sign_street_name", 40, 7]])  # fmt: skip
-        self.assertEqual(self.x.says, {1: {"cross": "Oak"}})
-
     def test_a_curb_sign_says_what_the_cars_do_and_stands_clear_of_a_pole(self):
         for share, kind in ((0.5, "sign_parking"), (0, "sign_no_parking")):
             self.setUp()

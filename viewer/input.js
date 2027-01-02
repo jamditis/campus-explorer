@@ -106,13 +106,13 @@ function lookCurve(x, y) {
   return mag > 0 ? [x * mag, y * mag] : [0, 0];
 }
 
-// A focused button or checkbox takes only Space (which would press it), a slider the arrows and not the letters.
-export function isTypingTarget(el, code) {
+// A focused button only swallows Space (which would press it); after clicking a mode button the
+// focus stays there, and WASD and arrows should still move.
+function isTypingTarget(el, code) {
   if (!el || typeof el !== 'object') return false;
   if (el.isContentEditable) return true;
   const tag = el.tagName;
-  if (tag === 'BUTTON' || tag === 'SUMMARY' || el.type === 'checkbox') return code === 'Space'; // a summary opens its More on Space
-  if (el.type === 'range') return !code.startsWith('Key');
+  if (tag === 'BUTTON' || tag === 'SUMMARY') return code === 'Space'; // a summary opens its More on Space
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
 }
 
@@ -134,10 +134,11 @@ export function createInput(canvas, overlay, options = {}) {
 
   let enabled = false;
   let mode = 'fly';
-  let kind = globalThis.matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'keyboard'; // before the first input: what the device is made for, so that a phone has its buttons at once
+  let kind = 'keyboard';
   let locked = false;
   let asking = false; // a request for the mouse that the browser has not answered
   let wanted = false; // a click asked for the mouse and was refused: the next moves ask again
+  let touchSeen = false;
   let savedTouchAction = null;
 
   const keys = new Set();
@@ -170,7 +171,6 @@ export function createInput(canvas, overlay, options = {}) {
   function setKind(next) {
     if (kind === next) return;
     kind = next;
-    refreshTouchUi();
     emitChange();
   }
 
@@ -182,46 +182,34 @@ export function createInput(canvas, overlay, options = {}) {
   const thumbEl = doc.createElement('div');
   thumbEl.className = 'touch-thumb';
   stickEl.appendChild(thumbEl);
-  const overFns = new Set();
-  on(stickEl, 'animationend', (e) => { if (e.target === stickEl) for (const fn of overFns) fn(); });
 
   const buttonsEl = doc.createElement('div');
   buttonsEl.className = 'touch-buttons';
   buttonsEl.hidden = true;
 
-  function makeButton(icon, label, extra) {
+  function makeButton(text, label, extra) {
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = `touch-btn ${extra}`;
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg>`;
+    b.textContent = text;
     b.setAttribute('aria-label', label);
     buttonsEl.appendChild(b);
     return b;
   }
-  const upBtn = makeButton('m6 14.5 6-6 6 6', 'Fly up', 'touch-up');
-  const downBtn = makeButton('m6 9.5 6 6 6-6', 'Fly down', 'touch-down');
-  const jumpBtn = makeButton('M12 2.6a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 1 1 0-3.4M6 3.5l6 5.7 6-5.7M12 9.2V13M8.5 19 7.6 15.3 12 13l4 2.2-2.6 3.2M6 22h12', 'Jump', 'touch-jump');
+  const upBtn = makeButton('Up', 'Fly up', 'touch-up');
+  const downBtn = makeButton('Down', 'Fly down', 'touch-down');
+  const jumpBtn = makeButton('Jump', 'Jump', 'touch-jump');
 
   host.appendChild(stickEl);
   host.appendChild(buttonsEl);
 
   function refreshTouchUi() {
-    const show = enabled && kind === 'touch';
+    const show = enabled && touchSeen;
     buttonsEl.hidden = !show;
     upBtn.hidden = mode !== 'fly';
     downBtn.hidden = mode !== 'fly';
     jumpBtn.hidden = mode !== 'walk';
-    if (!show || !stick) { stickEl.classList.remove('touch-hint'); stickEl.hidden = true; }
-  }
-
-  /** The stick as a picture of itself, in its place for the thumb (style.css .touch-hint), until `onHintOver` or the first touch. It takes none. False: a finger has the stick. */
-  function hint(on) {
-    if (on ? stick || !enabled : !stickEl.classList.contains('touch-hint')) return false;
-    stickEl.classList.toggle('touch-hint', on);
-    for (const el of [stickEl, thumbEl]) el.removeAttribute('style');
-    stickEl.hidden = !on && !stick;
-    if (!on) drawStick();
-    return true;
+    if (!show || !stick) stickEl.hidden = true;
   }
 
   function drawStick() {
@@ -243,6 +231,7 @@ export function createInput(canvas, overlay, options = {}) {
     const down = (e) => {
       if (!enabled) return;
       e.preventDefault();
+      touchSeen = true;
       if (e.pointerType === 'touch') setKind('touch');
       pressed.add(e.pointerId);
       try { btn.setPointerCapture(e.pointerId); } catch { /* not capturable; release still arrives */ }
@@ -339,7 +328,6 @@ export function createInput(canvas, overlay, options = {}) {
   on(doc, 'pointerlockerror', () => { asking = false; });
   on(doc, 'mousemove', (e) => {
     if (!enabled || !locked) return;
-    if (e.movementX || e.movementY) setKind('keyboard');
     lookX += e.movementX * mouseSensitivity;
     lookY -= e.movementY * mouseSensitivity;
   });
@@ -354,8 +342,12 @@ export function createInput(canvas, overlay, options = {}) {
   // --- pointer events: mouse drag fallback and touch ---
   on(canvas, 'pointerdown', (e) => {
     if (e.pointerType === 'touch') {
-      setKind('touch'); // also from above: the walk that comes has its buttons
+      if (!touchSeen) {
+        touchSeen = true;
+        refreshTouchUi();
+      }
       if (!enabled) return;
+      setKind('touch');
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch { /* still get moves while over the canvas */ }
       const rect = canvas.getBoundingClientRect();
@@ -369,14 +361,12 @@ export function createInput(canvas, overlay, options = {}) {
       }
       return;
     }
-    if (e.pointerType === 'mouse') setKind('keyboard');
     if (!enabled || e.pointerType !== 'mouse' || e.button !== 0 || locked) return;
     mouseDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* moves still arrive over the canvas */ }
   });
 
   on(canvas, 'pointermove', (e) => {
-    if (e.pointerId === stick?.id || lookTouches.has(e.pointerId)) setKind('touch'); // a finger that stayed down through a key steers again
     if (stick && e.pointerId === stick.id) {
       const pull = stickLeash(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS, stick.run); stick.x += pull.dx; stick.y += pull.dy;
       const s = stickFromTouch(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS);
@@ -399,8 +389,8 @@ export function createInput(canvas, overlay, options = {}) {
         zoom += (d - pinchDist) / PINCH_SCALE;
         pinchDist = d;
       } else {
-        lookX -= dx * TOUCH_LOOK; // the view goes with the finger, as it does from above and on every map
-        lookY += dy * TOUCH_LOOK;
+        lookX += dx * TOUCH_LOOK;
+        lookY -= dy * TOUCH_LOOK;
       }
       return;
     }
@@ -556,7 +546,6 @@ export function createInput(canvas, overlay, options = {}) {
     lookY = 0;
     zoom = 0;
     jumpPending = false;
-    api.steer?.(dt, intent);
     return intent;
   }
 
@@ -599,22 +588,17 @@ export function createInput(canvas, overlay, options = {}) {
 
   refreshTouchUi();
 
-  const api = {
+  return {
     intent,
     update,
-    steer: null, // (dt, intent): moves the walker where no finger does (viewer/stroll.js)
     setEnabled,
     setMode,
     get locked() { return locked; },
     get kind() { return kind; },
-    get sticks() { return !!stick; },
-    hint,
-    onHintOver(fn) { overFns.add(fn); return () => overFns.delete(fn); },
     onChange(fn) {
       changeFns.add(fn);
       return () => changeFns.delete(fn);
     },
     dispose,
   };
-  return api;
 }

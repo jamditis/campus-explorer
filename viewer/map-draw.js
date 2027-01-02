@@ -1,8 +1,6 @@
 // The small map drawn from lines (viewer/map-campus.json, map-bloomfield.json): streets, footprints, water, tracks and signs
 // on a round map that turns with the view. What is too small to read at a scale is left out there, not shrunk. Canvas 2D
 // only, no three. hud.js loads it when the map first shows.
-import { NORTH_PX } from './hud-math.js';
-import { roundDistance } from './nav-math.js';
 import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
 
 const UNIT = 4, CELL = 240; // steps in a metre in the files; metres of a square of lines that are drawn or skipped together
@@ -18,9 +16,6 @@ const GLYPH = {
   train: 'M4.5 3h7a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 11.5 11h-7A1.5 1.5 0 0 1 3 9.5v-5A1.5 1.5 0 0 1 4.5 3ZM4.6 4.8v2.6h6.8V4.8ZM5 11.6 3.4 14h1.7l1.2-2.4ZM11 11.6l1.6 2.4h-1.7l-1.2-2.4Z',
   book: 'M2 4c2.2-.8 4.2-.6 5.5.5v8.4C6 11.9 4.1 11.700 2 12.300ZM14 4c-2.200-.8-4.200-.6-5.500.5v8.400c1.500-1 3.400-1.200 5.500-.6Z',
   stage: 'M3 3c3.200 1 6.800 1 10 0v5.500c0 3-2.200 5-5 5s-5-2-5-5ZM5 6.200v1.500h2V6.200ZM9 6.200v1.500h2V6.200ZM5.200 9.300c1 2.300 4.600 2.300 5.600 0Z',
-  church: 'M7.200 1.500h1.600v1.700h1.700v1.600H8.800V6.300L13 9.500V14H9.500v-2.500a1.500 1.500 0 0 0-3 0V14H3V9.500L7.200 6.300V4.800H5.500V3.200h1.700Z',
-  school: 'M8 3 15 6.300 8 9.600 1 6.300ZM4 8.900l4 1.900 4-1.900v2.600c-1 1.100-2.400 1.700-4 1.700s-3-.6-4-1.700ZM13.300 7.900l1-.5v4.300h-1Z',
-  park: 'M8 1.500c1.800 0 3 1.200 3.100 2.700 1.400.4 2.300 1.500 2.300 2.900 0 1.800-1.400 3-3.200 3H8.800V14H7.200v-3.900H5.800c-1.800 0-3.200-1.200-3.200-3 0-1.400.9-2.500 2.300-2.900C5 2.700 6.200 1.500 8 1.500Z',
   ball: 'M8 2a6 6 0 1 0 .01 0ZM7.300 3.700v8.600a10 10 0 0 0 0-8.600ZM10.500 4.600a7 7 0 0 0 0 6.800 5 5 0 0 0 0-6.800Z',
   food: 'M3.500 2h1v4h.8V2h1v4h.8V2h1v4.500c0 1-.7 1.700-1.500 2V14H5V8.500c-.8-.3-1.500-1-1.500-2ZM10 2c1.900.5 2.700 2.500 2.700 4.500S12 9 11.700 9v5H10Z',
 };
@@ -33,9 +28,9 @@ function points(line) {
 }
 const trace = (path, pts, close) => { pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z))); if (close) path.closePath(); };
 
-/** The lines of a place, by square, ready to draw. `turn()`: waited for before each line, so that the page draws pictures meanwhile. */
-async function index(data, turn) {
-  const cells = new Map(), streets = [], halls = []; // halls: the outlines of the public buildings and the named ones
+/** The lines of a place, by square, ready to draw. */
+function index(data) {
+  const cells = new Map(), streets = [], halls = []; // halls: the outlines of the university's buildings and the named ones
   const cellOf = pts => {
     const x = pts.reduce((s, p) => s + p[0], 0) / pts.length, z = pts.reduce((s, p) => s + p[1], 0) / pts.length, key = `${Math.floor(x / CELL)} ${Math.floor(z / CELL)}`;
     let c = cells.get(key);
@@ -45,21 +40,19 @@ async function index(data, turn) {
   };
   const layer = (cell, name) => { let p = cell.layers.get(name); if (!p) cell.layers.set(name, p = new Path2D()); return p; };
   const add = (name, pts, close) => trace(layer(cellOf(pts), name), pts, close);
-  for (const [kind, rings] of data.green) { await turn(); const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, `green${kind}`), r, true); }
-  for (const rings of data.water) { await turn(); const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, 'water'), r, true); }
+  for (const [kind, rings] of data.green) { const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, `green${kind}`), r, true); }
+  for (const rings of data.water) { const all = rings.map(points), c = cellOf(all[0]); for (const r of all) trace(layer(c, 'water'), r, true); }
   const widths = new Map(); // of each kind of street in a square: the widest, so one stroke draws them
   for (const [level, wide, name, line] of data.roads) {
-    await turn();
     const pts = points(line), step = Math.round(wide / 3) * 3 || 3, key = `road${level}:${step}`;
     add(key, pts); widths.set(key, { level, wide: step });
     if (name) streets.push({ level, name, pts });
   }
-  for (const line of data.walks) { await turn(); add('walk', points(line)); }
-  for (const line of data.rail) { await turn(); add('rail', points(line)); }
-  for (const [own, area, line] of data.buildings) { await turn(); const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
-  const food = data.food.map(([x, z]) => ({ icon: 'food', p: { x, z, r: 0 } })); // shops have no place of their own in the list, only in the search
+  for (const line of data.walks) add('walk', points(line));
+  for (const line of data.rail) add('rail', points(line));
+  for (const [own, area, line] of data.buildings) { const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
   const ground = new Path2D(); for (const ring of data.ground) trace(ground, points(ring), true);
-  return { cells: [...cells.values()], ground, streets, halls, food, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
+  return { cells: [...cells.values()], ground, streets, halls, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
 }
 
 const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], [/^Irvin D\. /, ''], [/^Montclair State University /, ''], [/ & Learning Center$/, ''], [/^Harry A\. /, ''], [/ School of Business$/, ' School'], [/^Bloomfield (?=Presb|Public|Fire|College G)/, ''], [/ Athletic Center$/, ' Center'], [/^Student Recreation Center$/, 'Recreation Center'], [/^College of Communication and Media$/, 'CCOM']];
@@ -67,17 +60,16 @@ const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], 
 const shortStreet = name => name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
 const shortName = p => (p.name.length > 16 && p.tags?.short_name) || SHORT.reduce((n, [a, b]) => n.replace(a, b), p.name);
 
-/** The small map of a place from its file's `data`, read a little after each `turn()`. */
-export async function createSmallMap(data, turn = async () => {}) {
-  const D = await index(data, turn), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
+/** The small map of a place from its file's `data`. */
+export function createSmallMap(data) {
+  const D = index(data), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
 
   /**
    * Draws into `ctx`. `at` [x, z]: the visitor; `away`: metres of the eye from what it looks at (orbit) or from the ground
    * (fly); `heading`: radians from the map's north, clockwise; `still`: north stays up; `px`: canvas pixels for a CSS pixel;
-   * `street` and `hall`: the street and the building (one of `places`) that a walker is at; `patch` { x, z, r, glow }: a warm
-   * patch of r metres, glow 0 to 1. Returns the view, with `signs`: the pictures on it, { p, u, v }.
+   * `street` and `hall`: the street and the building (one of `places`) that a walker is at. Returns the view.
    */
-  function draw(ctx, { night, mode, at, away, heading, still, px, places, way = null, street = '', hall = null, patch = null }) {
+  function draw(ctx, { night, mode, at, away, heading, still, px, places, way = null, street = '', hall = null }) {
     const C = night ? COLOURS.night : COLOURS.day, W = ctx.canvas.width, H = ctx.canvas.height, css = W / px;
     const span = drawnSpan(mode, away) * css / 200, mpp = span / css; // things have one size on every screen: a smaller map shows less
     const view = mapView({ x: at[0], z: at[1], span, w: W, h: H, turn: turnOf(heading, still), ay: still ? STAND.still : STAND.turning });
@@ -113,16 +105,9 @@ export async function createSmallMap(data, turn = async () => {}) {
     fill('large', C.other); fill('own', C.own);
 
     flat();
-    if (patch) warm(ctx, patch, view, C);
     if (way) route(ctx, way, view, px);
-    return { ...view, signs: signs(ctx, { C, view, px, places, near, far, at, still, street, hall }) };
-  }
-
-  /** The warm patch: over the ground and the buildings, under the route, the pictures and the names. */
-  function warm(ctx, { x, z, r, glow }, view, C) {
-    const [u, v] = view.to(x, z), wide = r * view.k, g = ctx.createRadialGradient(u, v, 0, u, v, wide);
-    for (const [at, a] of [[0, 1], [0.55, 0.72], [1, 0]]) g.addColorStop(at, `rgba(${C.warm},${a})`);
-    ctx.globalAlpha = glow; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u, v, wide, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    signs(ctx, { C, view, px, places, near, far, at, still, street, hall });
+    return view;
   }
 
   /** The walking route still ahead, and a dot where it ends: at the rim on the way to it when that lies outside. */
@@ -135,23 +120,23 @@ export async function createSmallMap(data, turn = async () => {}) {
 
   /** Small pictures and the two names a walker needs; what matters most takes its room first. */
   function signs(ctx, { C, view, px, places, near, far, at, still, street, hall }) {
-    const { w: W, h: H, ox, oy } = view, edge = 11 * px, held = room([[ox - 10 * px, oy - 10 * px, ox + 10 * px, oy + 10 * px]]), drawn = [];
+    const { w: W, h: H, ox, oy } = view, edge = 11 * px, held = room([[ox - 10 * px, oy - 10 * px, ox + 10 * px, oy + 10 * px]]);
     const foot = street ? footLine(ctx, shortStreet(street), W, H, oy + (still ? 0 : 18 * px), px) : null;
     if (foot) held.take([W / 2 - foot.half, foot.y - 8 * px, W / 2 + foot.half, foot.y + 8 * px]);
     { // north, on the rim
-      const c = W / 2, d = c - NORTH_PX * px, u = c + Math.sin(view.turn) * d, v = c - Math.cos(view.turn) * d;
+      const c = W / 2, d = c - 9 * px, u = c + Math.sin(view.turn) * d, v = c - Math.cos(view.turn) * d;
       held.take([u - 8 * px, v - 8 * px, u + 8 * px, v + 8 * px]); ctx.beginPath(); ctx.arc(u, v, 7.5 * px, 0, 7); ctx.fillStyle = C.halo; ctx.fill(); text(ctx, 'N', u, v + 0.5 * px, 10, C, px, 800);
     }
-    const list = [...places.map(p => ({ p, icon: iconOf(p) })), ...D.food].map(({ p, icon }) => ({ p, icon, d: Math.hypot(p.x - at[0], p.z - at[1]), uv: view.to(p.x, p.z) }));
+    const list = places.map(p => ({ p, icon: iconOf(p), d: Math.hypot(p.x - at[0], p.z - at[1]), uv: view.to(p.x, p.z) }));
 
     // the nearest station, at the rim with an arrow and its distance when it lies outside
     list.filter(o => o.icon === 'train').sort((a, b) => a.d - b.d).forEach((o, i) => {
       const e = atRim(o.uv, view, 17 * px);
       if (e.out && i) return;
       if (!held.take([e.u - edge, e.v - edge, e.u + edge, e.v + edge])) return;
-      if (e.out) pointer(ctx, e, 9 * px, C); badge(ctx, 'train', e.u, e.v, 8.5 * px, C); drawn.push({ p: o.p, u: e.u, v: e.v });
+      if (e.out) pointer(ctx, e, 9 * px, C); badge(ctx, 'train', e.u, e.v, 8.5 * px, C);
       const u = e.u + (e.u > W / 2 ? -33 : 33) * px, box = [u - 20 * px, e.v - 7 * px, u + 20 * px, e.v + 7 * px];
-      if (e.out && inRound(box, view, 2 * px) && held.take(box)) text(ctx, roundDistance(o.d), u, e.v, 10, C, px, 700);
+      if (e.out && inRound(box, view, 2 * px) && held.take(box)) text(ctx, o.d > 950 ? `${(o.d / 1000).toFixed(1)} km` : `${Math.round(o.d / 10) * 10} m`, u, e.v, 10, C, px, 700);
     });
     // the building a walker is at: its name on it, in place of its picture
     const named = hall && words(ctx, shortName(hall), view.to(hall.x, hall.z), C, px, held, view);
@@ -161,10 +146,9 @@ export async function createSmallMap(data, turn = async () => {}) {
       if (!left) break;
       if ((seen[o.icon] ?? 0) > 1) continue;
       const r = (far ? 7 : 8) * px;
-      if (held.take([o.uv[0] - r, o.uv[1] - r, o.uv[0] + r, o.uv[1] + r])) { badge(ctx, o.icon, ...o.uv, r, C); drawn.push({ p: o.p, u: o.uv[0], v: o.uv[1] }); left--; seen[o.icon] = (seen[o.icon] ?? 0) + 1; }
+      if (held.take([o.uv[0] - r, o.uv[1] - r, o.uv[0] + r, o.uv[1] + r])) { badge(ctx, o.icon, ...o.uv, r, C); left--; seen[o.icon] = (seen[o.icon] ?? 0) + 1; }
     }
     if (foot) text(ctx, foot.name, W / 2, foot.y, 10.5, C, px, 700);
-    return drawn;
   }
   /** Where the walker's street is named: as low as the circle is wide enough for it, or null when that is over `top`. */
   function footLine(ctx, name, W, H, top, px) {

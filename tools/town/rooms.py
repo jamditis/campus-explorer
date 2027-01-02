@@ -10,9 +10,6 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
   floor, ceiling   heights over the sea
   card     optional: where a card lies in it, as a frame (shaped.Shaped) with x across the card, y
            up it and z out of it
-  pictures optional: what hangs on its wall, each (frame, wide, high, name): x of the frame across
-           it, y up it, z out of it, from its middle; the file models/kit/art/<name>.webp, and for
-           a phone <name>-small.webp when there is one
   open     optional: it is a place outdoors, such as a bench (things.py): no light of a room, no
            door, and `floor` is the height that its things lie on
   draw(m)  draws it
@@ -62,19 +59,13 @@ def facts(module, room, where):
     }
     if room.get("open"):
         out["open"] = True
-
-    def stand(q):
+    if q := room.get("card"):
         x, y, z = q.at(0, 0, 0)
-        return {
+        out["card"] = {
             "at": [round(x + ox, 4), round(z, 4), round(-y - oy, 4)],
             "across": turned(q.way(1, 0, 0)),
             "up": turned(q.way(0, 1, 0)),
         }
-
-    if q := room.get("card"):
-        out["card"] = stand(q)
-    if hung := room.get("pictures"):
-        out["pictures"] = [stand(q) | {"size": [w, h], "name": name} for q, w, h, name in hung]
     return out
 
 
@@ -101,10 +92,8 @@ def main():
     args = ask.parse_args()
     sys.path.insert(0, str(args.place))
     where = build.read(args.place, "place")
-    p = None  # the campus model has this place's ground: its rooms bring their own heights
-    if (args.place / "plan.json").exists():
-        p = build.Plan(build.read(args.place, "plan"), importlib.import_module("own"))
-        byhand.modules(args.place)  # a room imports what it shares with its outside: hand_<name>
+    p = build.Plan(build.read(args.place, "plan"), importlib.import_module("own"))
+    byhand.modules(args.place)  # a room imports what it shares with its outside: hand_<name>
     args.out.mkdir(parents=True, exist_ok=True)
     bad = False
     for name, module in modules(args.place, args.names).items():

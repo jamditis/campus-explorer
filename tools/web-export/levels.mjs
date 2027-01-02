@@ -7,11 +7,10 @@
 // The parts: level_tiles.mjs (reading), level_look.mjs (which kind of surface, which colour), level_geom.mjs (welding,
 // cutting), level_simplify.mjs (fewer triangles), level_panes.mjs (windows), level_plants.mjs (shrubs), level_sheets.mjs (markings), level_check.mjs
 // (the check that stops the build). site.sh runs it when the tiles are final and before their images and geometry are
-// shared: it needs them inside. No level holds rooms, parked trains, stains, or the
+// shared: it needs them inside. No level holds rooms, parked trains, trunks that only stop the walker, stains, or the
 // trees, which the viewer grows; each level carries the tree list of every tile (scene extras `treeLists`, as trees_out.mjs
 // wrote it, about 2 KB), since a first view takes the level that it needs and no other. A tile with a tower clock is in no level: the viewer keeps it
 // whole (extras `whole`, 0.1 MB in all), so the hands always turn, and the wall behind a dial keeps its place in every level.
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +25,6 @@ import { sheetsAt, solidsAt } from './level_simplify.mjs';
 import { middleOf, prepared, readTile, squaresOf } from './level_tiles.mjs';
 import { hasClock } from './pack.mjs';
 import { parseGlb } from './tex.mjs';
-import { lampKind, litSurface } from '../../viewer/lamp-math.js';
 
 export const ERRORS = [0.12, 0.25, 1]; // metres, of level 1, 2 and 3
 const FAR_SHARE = 0.005; // of the points on a surface: so many may be farther away than the error
@@ -94,23 +92,6 @@ async function levelOf(sq, level, name) {
   return { cells: made, image, stats };
 }
 
-/**
- * What the lamp rules (viewer/lamp-math.js) say of these tiles, as a hash: of each material with each object that has it, where a rule fits. site.sh takes
- * it into the key of the square's levels in place of the rules, so a rule for one new lamp makes only the squares with that lamp again.
- * These are all the questions that level_look.mjs `lookOf` asks of them.
- */
-export function lampsSaid(dir, files) {
-  const said = new Set();
-  for (const f of files) {
-    const { nodes = [], meshes = [], materials = [] } = parseGlb(readFileSync(join(dir, f))).json;
-    for (const n of nodes) for (const p of meshes[n.mesh]?.primitives ?? []) {
-      const name = materials[p.material]?.name ?? '', object = n.name || meshes[n.mesh].name || '', kind = lampKind(name, object), lit = litSurface(name);
-      if (kind || lit) said.add(JSON.stringify([name, object, kind, lit]));
-    }
-  }
-  return createHash('sha256').update([...said].sort().join('\n')).digest('hex').slice(0, 16);
-}
-
 /** The tiles of a square that its levels stand for, and those with a tower clock, which the viewer keeps whole. */
 function split(dir, files) {
   const named = f => (parseGlb(readFileSync(join(dir, f))).json.nodes ?? []).map(n => n.name ?? ''), clocks = files.filter(f => hasClock(named(f)));
@@ -141,7 +122,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (!dir || !out || (out !== '--squares' && (sx === undefined || sy === undefined))) {
     console.error('usage: node levels.mjs DIR OUT SX SY | node levels.mjs DIR --squares'); process.exit(64);
   }
-  if (out === '--squares') for (const [k, files] of squaresOf(readdirSync(dir))) console.log(k, lampsSaid(dir, files), ...files);
+  if (out === '--squares') for (const [k, files] of squaresOf(readdirSync(dir))) console.log(k, ...files);
   else {
     const io = await reader(), { files, stats } = await buildSquare(io, dir, +sx, +sy); mkdirSync(out, { recursive: true });
     files.forEach((bytes, i) => writeFileSync(join(out, `${i + 1}_${sx}_${sy}.glb`), bytes));

@@ -3,13 +3,12 @@ The middle, the lanes (3.7 m) and the edges are measured on the 2020 aerial, eve
 north of the bridge at y -150 there is a lane more on the west side. UNVERIFIED: the barrier's
 height and section, and the lines north of y 105, which the railway bridge and its trees hide.
 
-Montgomery Street crosses it on a bridge that is not in the scan's ground: its place and width are
-the map's, its heights those of the scan's points that have no class."""
+Montgomery Street crosses it on a bridge that the scan of the ground leaves out: its place and width
+are the map's, its heights those of the street at both ends, straight between them (UNVERIFIED)."""
 
 import math
 
 import cuttings
-import numpy as np
 from looks import material
 from shapely.geometry import LineString, Point
 from shapely.ops import substring, unary_union
@@ -30,23 +29,13 @@ MORE = -150.0  # north of this y the west side has a fourth lane, its edge furth
 FOURTH = 16.6
 DASH, GAP = 3.0, 9.1  # metres
 CONCRETE = material("concrete", "#b7b2a6")
-# The streets' bridges that the scan files under no ground: the ends of the middle line, half the
-# width with both walks, and the height of the walks at metres from the first end
-BRIDGES = (
-    # Montgomery Street
-    (((384.0, -477.5), (450.0, -471.15)), 8.8,
-     ((0, 10, 20, 30, 38, 46, 54, 62, 66.3),
-      (39.73, 39.76, 39.9, 39.95, 39.91, 39.73, 39.48, 39.13, 38.97))),
-    # the next one north: the deck's own points in the scan, the roadway's with a curb's height
-    (((453.0, -147.44), (502.0, -143.94)), 8.3,
-     ((0, 5, 9, 13, 17, 25, 33, 37, 41, 45, 49.1),
-      (40.16, 40.34, 40.45, 40.51, 40.52, 40.53, 40.42, 40.34, 40.25, 40.1, 39.98))),
-)  # fmt: skip
+# Montgomery Street's bridge: its ends (x, y, height), half its width with both walks
+BRIDGE, HALF = ((384.0, -477.5, 39.45), (450.0, -471.15, 38.7)), 8.8
 
 
-def on_bridge(x, y, ends):
-    """(metres along a bridge from its first end, metres beside its middle, its length)."""
-    (ax, ay), (bx, by) = ends
+def on_bridge(x, y):
+    """(metres along the bridge from its west end, metres beside its middle, its length)."""
+    (ax, ay, _), (bx, by, _) = BRIDGE
     long = math.dist((ax, ay), (bx, by))
     u = ((bx - ax) / long, (by - ay) / long)
     return (x - ax) * u[0] + (y - ay) * u[1], (y - ay) * u[0] - (x - ax) * u[1], long
@@ -54,18 +43,18 @@ def on_bridge(x, y, ends):
 
 def bridges():
     """What the scan of the ground does not know as a bridge."""
-    return unary_union([LineString(ends).buffer(half, cap_style="flat")
-                        for ends, half, _ in BRIDGES])  # fmt: skip
+    (ax, ay, _), (bx, by, _) = BRIDGE
+    return LineString([(ax, ay), (bx, by)]).buffer(HALF, cap_style="flat")
 
 
 def level(x, y, z):
-    """The street's height on a bridge in place of the ground's, which dips to the freeway."""
-    for ends, half, crown in BRIDGES:
-        s, v, long = on_bridge(x, y, ends)
-        t = min(1.0, s / 6, (long - s) / 6, 1 - (abs(v) - half) / 4)
-        if t > 0:
-            return z + (float(np.interp(s, *crown)) - z) * t
-    return z
+    """The street's height on the bridge in place of the ground's, which dips to the freeway."""
+    s, v, long = on_bridge(x, y)
+    t = min(1.0, s / 6, (long - s) / 6, 1 - (abs(v) - HALF) / 4)
+    if t <= 0:
+        return z
+    high = BRIDGE[0][2] + (BRIDGE[1][2] - BRIDGE[0][2]) * s / long
+    return z + (high - z) * t
 
 
 def beside(line, off):

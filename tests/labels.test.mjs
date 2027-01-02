@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  labelPriority, distanceOpacity, inRange, labelReach, declutter, heldIn, selectStops, tourCaption, southWestOffset, TOURS,
+  labelPriority, distanceOpacity, inRange, labelReach, declutter, selectStops, tourCaption, southWestOffset, TOUR_NAMES,
 } from '../viewer/labels-math.js';
 
 test('priority ranks kind, then size, then nearness', () => {
@@ -30,15 +30,6 @@ test('parking shows only close up; minimum hides near labels', () => {
   assert.equal(inRange('building', 13, { minimum: 12 }), true);
 });
 
-test('a name held in the view stands beside the small map, or under it where there is no room', () => {
-  const map = { x: 15, y: 23, w: 124, h: 124 }, width = 390;
-  assert.deepEqual(heldIn({ x: 150, y: -90, w: 100, h: 30 }, { width, height: 844, blocked: [map] }), { x: 150, y: 8 });
-  assert.deepEqual(heldIn({ x: 90, y: -90, w: 100, h: 30 }, { width, height: 844, blocked: [map] }), { x: 147, y: 8 });
-  assert.deepEqual(heldIn({ x: 90, y: -90, w: 240, h: 30 }, { width, height: 844, blocked: [map] }), { x: 90, y: 155 });
-  assert.deepEqual(heldIn({ x: 200, y: 300, w: 100, h: 30 }, { width, height: 844, blocked: [map] }), { x: 200, y: 300 });
-  assert.deepEqual(heldIn({ x: 200, y: 900, w: 100, h: 30 }, { width, height: 844 }), { x: 200, y: 806 });
-});
-
 test('walk mode reaches less far than the air; parking never past the reach', () => {
   const walk = labelReach('walk'), air = labelReach('orbit');
   assert.deepEqual(labelReach('fly'), air);
@@ -50,13 +41,6 @@ test('walk mode reaches less far than the air; parking never past the reach', ()
   assert.equal(inRange('parking', 300, walk), false);
   assert.equal(inRange('parking', 300, air), true);
   assert.equal(distanceOpacity(walk.far, walk.fadeFrom, walk.far), 0);
-});
-
-test('a view from far off reaches past the middle it looks at, and a near one keeps the air reach', () => {
-  assert.deepEqual(labelReach('orbit', 747), labelReach('orbit')); // Bloomfield's overview
-  const far = labelReach('orbit', 1414); // the campus overview: eye to the middle of the model
-  assert.ok(far.fadeFrom > 1244 && far.far > 1414); // the campus's nearest place is 1244 m from that eye
-  assert.deepEqual(labelReach('walk', 1414), labelReach('walk'));
 });
 
 test('declutter keeps the best label of an overlapping pair', () => {
@@ -102,20 +86,18 @@ test('declutter result never overlaps', () => {
 });
 
 test('selectStops keeps tour order and skips missing names', () => {
-  const places = [{ name: 'Life Hall' }, { name: 'Alexander Kasser Theater' }, { name: 'Somewhere else' }, { name: 'NJ Transit Deck' }];
-  assert.deepEqual(selectStops(places, TOURS.montclair).map(p => p.name), ['Alexander Kasser Theater', 'Life Hall', 'NJ Transit Deck']);
-  assert.deepEqual(selectStops(null, TOURS.montclair), []);
+  const places = [{ name: 'Life Hall' }, { name: 'Red Hawk Deck' }, { name: 'Somewhere else' }, { name: 'NJ Transit Deck' }];
+  assert.deepEqual(selectStops(places).map(p => p.name), ['Red Hawk Deck', 'Life Hall', 'NJ Transit Deck']);
+  assert.deepEqual(selectStops(null), []);
+  assert.equal(TOUR_NAMES.length, 15);
 });
 
-test('tour caption: the name, what it is and when it was built', () => {
+test('tour caption uses only OpenStreetMap facts', () => {
   const c = tourCaption({ name: 'Life Hall', kind: 'building', tags: { start_date: '1908' } }, 2, 15);
   assert.equal(c.title, 'Life Hall');
   assert.equal(c.counter, '3 of 15');
   assert.deepEqual(c.details, ['Building', 'Built 1908']);
   assert.deepEqual(tourCaption({ name: 'X', kind: 'parking', tags: {} }, 0, 1).details, ['Parking']);
-  assert.deepEqual(tourCaption({ name: 'X', kind: 'building', use: 'church', built: { year: 'from 1797' } }, 0, 1).details, ['Church', 'Built from 1797'], 'its use and its year, where they are known');
-  const says = (tags, more) => tourCaption({ name: 'X', kind: 'building', tags, ...more }, 0, 1).details; assert.deepEqual(says({ building: 'yes', amenity: 'theatre' }, { opened: { year: '2004' } }), ['Theater', 'Opened 2004']);
-  assert.deepEqual([{ building: 'university' }, { building: 'dormitory' }, { leisure: 'ice_rink' }, { building: 'yes' }].map(t => says(t)[0]), ['University building', 'Residence hall', 'Ice rink', 'Building']);
 });
 
 test('south-west offset sits west and south of the target', () => {

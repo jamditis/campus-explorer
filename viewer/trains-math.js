@@ -345,7 +345,7 @@ export function carPose(route, s, car, out = {}) {
   return out;
 }
 
-// ---- the clock and the menu's line ----
+// ---- the clock and the panel's line ----
 /** `?trainclock=2026-12-22T17:07` (or with :45 seconds) as a Montclair clock, for tests and pictures; null when it is not a time. */
 export function parseTrainClock(text) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(text ?? '');

@@ -4,23 +4,28 @@
 // the model. viewer/nav.js draws the route and guides.
 import { suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
-import { asWalked, frontsOf, parsePaths, route as findRoute } from './route-math.js';
-import { parseIndoor, roomRoute } from './indoor-math.js';
+import { asWalked, frontsOf, parsePaths, route as findRoute, walkMinutes } from './route-math.js';
+import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
-import { fetchJson, ofRelease } from './fetching.js';
 
 /**
  * Builds the destination picker. Returns { go(place), clear(), pick(), get current }. Emits `route` with { route, place,
  * stepFree, again } or null; `again`: the same walk by a new way, because the walker left the old one.
  */
-export function createRoute(app, { picked }) {
+export function createRoute(app) {
   const { player } = app;
-  const pick = document.createElement('div'); pick.className = 'route-pick';
-  pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Address, building or room" autocomplete="off" spellcheck="false" aria-label="Where to"></div>
+  const box = document.querySelector('.follow') ?? document.getElementById('overlay');
+  const open = document.createElement('button');
+  open.type = 'button'; open.className = 'follow-btn route-open'; open.setAttribute('aria-expanded', 'false');
+  open.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4h10l-1.5 3.5L15 11H7v10z"/></svg><span class="follow-main">Go to a place</span>';
+  open.setAttribute('aria-label', 'Go to a place');
+  const pick = document.createElement('div'); pick.className = 'route-pick'; pick.hidden = true;
+  pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Address, building or room" autocomplete="off" spellcheck="false" aria-label="Where to">
+    <button type="button" class="route-close" aria-label="Close">×</button></div>
     <label class="route-free"><input type="checkbox" class="route-stepfree"> Step-free</label>
     <ul class="route-results" role="listbox" aria-label="Places"></ul>`;
-  const card = document.createElement('div'); card.className = 'route-card'; /* says that there is no route */ card.hidden = true; card.setAttribute('aria-live', 'polite');
-  document.getElementById('menu-way').append(pick);
+  const card = document.createElement('div'); card.className = 'route-card'; card.hidden = true; card.setAttribute('aria-live', 'polite');
+  box.append(open, pick, card);
   const input = pick.querySelector('.route-search'), list = pick.querySelector('.route-results'), free = pick.querySelector('.route-stepfree');
 
   const maps = new Map(); // the place shown (app.away) -> its paths: { graph, unblocked, loading }
@@ -28,11 +33,11 @@ export function createRoute(app, { picked }) {
   let indoor = null, indoorLoading = null, current = null, ask = 0;
   // a failed fetch is not kept, so the next try fetches again
   // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
-  // missing list blocks nothing, and is asked for again with the next route
+  // missing list blocks nothing
   const loadGraph = () => {
-    const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetchJson(`./viewer/paths-blocked${of}.json`).catch(() => { without = true; return null; }); let without = false;
-    return map.loading ??= Promise.all([fetch(ofRelease(`./viewer/paths${of}.json`)).then(r => r.json()), blocked()])
-      .then(([j, b]) => { map.unblocked = b ? parsePaths(j, { rooms: b.rooms }) : null; if (without) map.loading = null; return (map.graph = parsePaths(j, b)); })
+    const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetch(`./viewer/paths-blocked${of}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    return map.loading ??= Promise.all([fetch(`./viewer/paths${of}.json`).then(r => r.json()), blocked()])
+      .then(([j, b]) => { map.unblocked = b ? parsePaths(j, { rooms: b.rooms }) : null; return (map.graph = parsePaths(j, b)); })
       .catch(() => { map.loading = null; return (map.graph = null); });
   };
   // a place every way to which crosses a blocked edge still gets a route, over it: better than none
@@ -40,14 +45,15 @@ export function createRoute(app, { picked }) {
   const way = (g, from, place, opts) => findRoute(g, from, place, app.away ? { ...opts, goals: frontsOf(g, place, opts) } : opts);
   const outdoor = (from, place, opts) => { const { graph, unblocked } = here(); return way(graph, from, place, opts) ?? (unblocked && way(unblocked, from, place, opts)); };
   // the indoor graphs, the first time a room is chosen
-  const loadIndoor = () => indoorLoading ??= fetch(ofRelease('./viewer/indoor.json')).then(r => r.json()).then(j => (indoor = parseIndoor(j)))
+  const loadIndoor = () => indoorLoading ??= fetch('./viewer/indoor.json').then(r => r.json()).then(j => (indoor = parseIndoor(j)))
     .catch(() => { indoorLoading = null; return (indoor = null); });
 
-  // Directions in the menu opens the picker in the card
-  app.on('menu:page', ({ id }) => {
-    if (id !== 'way') return;
-    loadGraph(); app.finder.load().then(() => { if (input.value) offer(); }); input.value = ''; offer(); input.focus();
-  });
+  function showPick(on) {
+    pick.hidden = !on; open.setAttribute('aria-expanded', on);
+    if (on) { loadGraph(); app.finder.load().then(() => { if (!pick.hidden && input.value) offer(); }); input.value = ''; offer(); if (document.pointerLockElement) document.exitPointerLock(); input.focus(); }
+  }
+  open.onclick = () => showPick(pick.hidden);
+  pick.querySelector('.route-close').onclick = () => showPick(false);
   // with nothing typed: where the last walks went, then the places most people look for, nearest first
   let last = [];
   function offer() {
@@ -60,13 +66,14 @@ export function createRoute(app, { picked }) {
       const b = document.createElement('button'); b.type = 'button';
       const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far');
       b.append(text(place.name), far);
-      b.onclick = () => { picked(); app.walkTo(place); }; // from above or in flight the walk begins first
+      b.onclick = () => { showPick(false); go(place); };
       li.append(b); return li;
     }));
   }
   input.oninput = offer;
   // the arrows step through the list and back to the box; Enter in the box takes the first (not one of the near names: they are guesses)
   pick.onkeydown = e => {
+    if (e.key === 'Escape') { showPick(false); open.focus(); return; }
     if (e.key === 'Enter' && e.target === input) { if (!list.querySelector('.route-none')) list.querySelector('button')?.click(); e.preventDefault(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.stopPropagation(); // the arrows walk too (viewer/input.js), also with a button in focus
@@ -75,6 +82,23 @@ export function createRoute(app, { picked }) {
     all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus(); e.preventDefault();
   };
 
+  function describe() {
+    const { route: r, place, stepFree } = current, inside = r.indoor;
+    const notes = [];
+    if (inside) {
+      const rides = inside.events.filter(e => e.kind === STAIR || e.kind === LIFT).map(e => e.text);
+      notes.push(...(rides.length ? rides : [`Floor ${inside.floor}`]));
+    } else if (r.buildingOnly) notes.push(`As far as ${place.building}`);
+    if (r.steps) notes.push('Stairs');
+    if (r.steep) notes.push('Steep');
+    if (stepFree) notes.push('Step-free');
+    card.replaceChildren(
+      text(`To ${place.name}`, 'route-to'),
+      text(`${Math.round(r.length)} m · ${walkMinutes(r.length)} min walk`, 'route-len'),
+      ...(notes.length ? [text(notes.join(' · '), 'route-notes')] : []),
+      clearButton(),
+    );
+  }
   function text(t, cls = '') { const s = document.createElement('span'); s.className = cls; s.textContent = t; return s; }
   function clearButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'route-clear'; b.textContent = 'Clear route'; b.onclick = clear; return b; }
 
@@ -96,8 +120,8 @@ export function createRoute(app, { picked }) {
       // (the GPS point has no height: the walker's feet give it)
       const at = { x: from.x, y: player.position.y, z: from.z };
       const vols = app.rooms?.volumes ?? [], v = vols[volumeAt(vols, at)];
-      const roomAt = (x, z) => app.rooms?.rooms[roomHere(app.rooms, { x, y: at.y + 0.6, z })], here = roomAt(at.x, at.z);
-      const inside = v && v.building === place.building ? { floor: floorAt(v.levels, at.y + 0.6), room: here?.building === v.building ? here.name : null, same: (x, z) => !!here && roomAt(x, z) === here } : null;
+      const here = app.rooms?.rooms[roomHere(app.rooms, { ...at, y: at.y + 0.6 })];
+      const inside = v && v.building === place.building ? { floor: floorAt(v.levels, at.y + 0.6), room: here?.building === v.building ? here.name : null } : null;
       r = indoor ? roomRoute(graph, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })
         ?? (unblocked && roomRoute(unblocked, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })) : { missing: true };
       if (r?.missing) {
@@ -117,7 +141,7 @@ export function createRoute(app, { picked }) {
     r = asWalked(r);
     current = { route: r, place, stepFree, again };
     if (!again) { const i = last.indexOf(place); if (i >= 0) last.splice(i, 1); last.unshift(place); last.length = Math.min(last.length, 2); }
-    card.hidden = true; // the banner says it all (nav.js)
+    describe(); card.hidden = false;
     app.emit('route', current);
     return r;
   }
@@ -127,10 +151,9 @@ export function createRoute(app, { picked }) {
   }
 
   app.on('away', ({ place }) => { // the paths and the names there are others, and the town's search has no rooms
-    clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
-    if (pick.offsetParent) picked(); // the picker shows the names of the other place
+    showPick(false); clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
   });
-  app.on('mode', ({ mode }) => { if (mode !== 'walk') clear(); });
+  app.on('mode', ({ mode }) => { if (mode !== 'walk') { showPick(false); clear(); } });
 
-  return { go, clear, card, get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
+  return { go, clear, pick: () => showPick(pick.hidden), get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
 }

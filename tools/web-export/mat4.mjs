@@ -24,6 +24,3 @@ export function compose(t = [0, 0, 0], q = [0, 0, 0, 1], s = [1, 1, 1]) {
 export const apply = (m, [x, y, z]) => [
   m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14],
 ];
-
-// model frame (x east, y north, z up) of a point in a node's space: viewer y is up, viewer z is minus north
-export const toModel = (w, p) => [w[0] * p[0] + w[4] * p[1] + w[8] * p[2] + w[12], -(w[2] * p[0] + w[6] * p[1] + w[10] * p[2] + w[14]), w[1] * p[0] + w[5] * p[1] + w[9] * p[2] + w[13]];

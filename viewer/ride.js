@@ -1,17 +1,20 @@
 // Hidden NJ Transit ride from a station in Montclair (`STOPS`, ride-math.js) to Bloomfield (bloomfield.js), and from its two
-// stations back to the stop where the visitor got on. Loaded after the trains (app.js). A film of the train
+// stations back to the stop the visitor chooses (ride-home.js). Loaded after the trains (app.js). A film of the train
 // (ride-film.js) stands for the way, and the other place loads while it plays (bloomfield.js).
-import { boardingTrain, watchedTrain, watchedStop, berths, STOPS } from './ride-math.js';
+import { boardingTrain, watchedTrain, berths, STOPS } from './ride-math.js';
+import { SCENES } from './ride-scenes.js';
+import { createRideHome } from './ride-home.js';
 import { carPose, consist } from './trains-math.js';
 
 export function createRide(app) {
   const { cars } = consist();
-  let riding = false, from = 'msu'; // from: the stop of STOPS where the visitor got on, where the way back ends
+  let riding = false;
 
   const prompt = el('button', { type: 'button', id: 'ride-board', className: 'ride-board', hidden: true, 'aria-keyshortcuts': 'B' });
-  prompt.innerHTML = '<kbd>B</kbd>'; const words = el('span'); prompt.append(words); prompt.addEventListener('click', () => board()); // the key shows where there is a keyboard (style.css)
+  prompt.innerHTML = '<kbd>B</kbd><span>Board to Bloomfield</span>'; prompt.addEventListener('click', () => board()); // the key shows where there is a keyboard (style.css)
   const next = el('p', { id: 'ride-next', className: 'ride-board', hidden: true }); // on a platform with no train at it: when the next one comes
   document.body.append(prompt, next);
+  const home = createRideHome({ stops: STOPS, ride: rideBack });
   document.addEventListener('keydown', e => {
     if (e.code !== 'KeyB' || prompt.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
     e.preventDefault(); board();
@@ -37,10 +40,10 @@ export function createRide(app) {
     return !app.trains || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position, app.trains.stations);
   }
   let places = null, of = null, told = { stop: null, at: 0 };
-  /** The walker stands on a platform, or the wide view looks at a station (Watch), and no train stands there: say when the next one comes, looked up again after 5 s. */
+  /** The walker stands on a platform, no train does: say when the next one comes, looked up again after 5 s. */
   function showNext(wanted) {
     if (of !== app.away) { of = app.away; places = null; } // Bloomfield has stations of its own
-    const stop = (wanted && (app.state.mode === 'orbit' ? app.trains && !app.view.owner && !app.gliding && watchedStop(app.controls.target, app.camera.position, app.trains.stations) : beside(() => places ??= berths(app.trains.tracks.routes, carsOf), b => b.cars)?.at)) || null, now = performance.now();
+    const stop = (wanted && beside(() => places ??= berths(app.trains.tracks.routes, carsOf), b => b.cars)?.at) || null, now = performance.now();
     if (stop === told.stop && now - told.at < 4900) return;
     told = { stop, at: now };
     const text = stop ? app.trains.next(stop) : '';
@@ -51,31 +54,27 @@ export function createRide(app) {
     if (riding) return;
     const here = standing();
     if (here && !app.away && prompt.hidden) app.expectBloomfield?.();
-    if (here && prompt.hidden) words.textContent = `Board to ${app.away ? 'Montclair' : 'Bloomfield'}`;
-    prompt.hidden = !here; showNext(!here);
+    prompt.hidden = !here || !!app.away; home.beside(here && app.away); showNext(!here);
   }
 
   /** One trip: `go` ends in the place that it leads to, and what can be boarded there shows when it is over, however it ends. */
   async function trip(go) {
-    riding = true; prompt.hidden = true; showNext(false);
+    riding = true; prompt.hidden = true; showNext(false); home.beside(false);
     try { await go(); } finally { riding = false; check(); }
   }
 
   async function board() {
-    const t = riding ? null : standing();
+    const t = riding || app.away ? null : standing();
     if (!t) return;
-    if (app.away) { await rideBack(); return; }
-    from = t.at;
-    await trip(() => app.toBloomfield()); // the visitor is back here if the town does not load
+    await trip(() => app.toBloomfield({ shots: SCENES[t.at] })); // the visitor is back here if the town does not load
   }
 
   /** From Bloomfield to a stop of STOPS. */
-  async function rideBack(stop = from) {
+  async function rideBack(stop) {
     if (riding || !app.away) return;
     await trip(() => app.toMontclair(STOPS[stop]));
   }
 
-  app.on('away', ({ place }) => { if (!place) from = 'msu'; }); // the stop is that of one visit to the town
   app.on('camera', check);
   app.on('mode', check);
   app.on('frame', check);

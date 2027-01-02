@@ -1,11 +1,10 @@
 // The walking character (viewer/avatar.js) with its real files: feet that stand still on the ground, on steps too, and rest when the walker does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { register } from 'node:module';
 import { FOOTING } from '../viewer/footing-glsl.js';
-import { createReach, gait, solidity, walkerFile, walkerOf } from '../viewer/avatar-math.js';
+import { createReach, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.self ??= globalThis; globalThis.document ??= { hidden: false }; let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
@@ -16,11 +15,11 @@ globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b
 /** `ground(x, z)`: its height there. */
 async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 }; let footing = null;
-  const app = { player: {}, invalidate() { seen.draws++; }, look: { arrive: async () => {}, invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
-  return { app, avatar, at, bone, group, seen, footing, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
+  return { avatar, at, bone, group, seen, footing, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
 }
 
 test('a cycle of the mixed clips covers the ground it goes over, at every speed', () => {
@@ -79,15 +78,7 @@ test('the camera comes in fast but never at a stroke, goes out gently, and a bod
 test('a file that fails leaves the one that is there, and the next try puts the new one in its place', async () => {
   const { avatar, group } = await stand(), meshes = () => { const l = []; group.traverse(o => { if (o.isMesh) l.push(o); }); return l; }, was = meshes()[0], real = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false, status: 503 }); await assert.rejects(avatar.wear('screech'), /503/); globalThis.fetch = real; assert.deepEqual(meshes(), [was]);
-  let asks = 0; globalThis.fetch = (...a) => { asks++; return real(...a); };
-  await Promise.all([avatar.wear('screech'), avatar.wear('screech')]); globalThis.fetch = real; assert.equal(asks, 1, 'the press and the change of the view ask for the same one');
-  assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
-});
-
-test('the one who is there stays until the shaders of the next are built, and for good when the visitor goes back to it meanwhile', async () => {
-  const { avatar, group, app: { look } } = await stand(), meshes = () => group.getObjectsByProperty('isSkinnedMesh', true), was = meshes()[0]; let built, asked; const begun = new Promise(r => { asked = r; });
-  look.arrive = () => { asked(); return new Promise(r => { built = r; }); }; const next = avatar.wear('screech'); await begun; assert.deepEqual(meshes(), [was]);
-  await avatar.wear('hawk'); built(); await next; assert.deepEqual(meshes(), [was]);
+  await avatar.wear('screech'); assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
 });
 
 test("Screech's foot stands still too, with no knees, and on a stair they stand between their feet", async () => {
@@ -136,20 +127,4 @@ test('the body that keeps light off the ground stands where the character does: 
     for (const n of ['heelL', 'toeL', 'heelR', 'toeR']) assert.ok(Math.abs(at[FOOTING[n]].y - 5) < 0.05, `${who} ${n} at ${at[FOOTING[n]].y}`);
     assert.ok(at[FOOTING.hips].y > 5.2 && at[FOOTING.head].y > at[FOOTING.hips].y + 0.2 && at[FOOTING.head].w > 0.1, who);
   }
-});
-
-test('the head of each character turns to a card that the walker has noticed, as far as a neck goes, and back to the view after it', async () => {
-  const faces = w => { const q = w.group.getObjectByName('head').getWorldQuaternion(new THREE.Quaternion()); return q.multiply(was.clone().invert()); }, turned = w => 2 * Math.atan2(faces(w).y, faces(w).w); let was;
-  for (const id of ['hawk', 'hawkette', 'screech']) {
-    const w = await stand(undefined, id), rest = () => { for (let i = 0; i < 120; i++) w.go(1 / 60, 0, 0); }; rest(); was = w.group.getObjectByName('head').getWorldQuaternion(new THREE.Quaternion());
-    for (const [x, z, want] of [[5, -5, -Math.PI / 4], [-5, -5, Math.PI / 4], [6, 0.5, -1.1], [0.5, 6, 0]]) { // it looks along -z: its right is +x
-      w.app.player.notice = new THREE.Vector3(x, 0.5, z); rest(); assert.ok(Math.abs(turned(w) - want) < 0.12, `${id}: ${turned(w)} for ${x} ${z}`);
-    }
-    w.app.player.notice = null; rest(); assert.ok(Math.abs(turned(w)) < 0.12, id);
-  }
-});
-
-test('each file of a character is asked for under the address of its content, so that no stored older one meets this code', () => {
-  for (const f of readdirSync(file('models/walkers/')).filter(f => f.endsWith('.glb')))
-    assert.equal(walkerFile(f.slice(0, -4)), `./models/walkers/${f}?v=${createHash('sha256').update(readFileSync(file(`models/walkers/${f}`))).digest('hex').slice(0, 12)}`);
 });

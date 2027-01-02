@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { LEVELS, createBoxes, lampPoints, levelAt, rowProps, solidBoxes, wordReach, wordsOf } from './props-math.js';
 import { compileGently, compileReady } from './compile.js';
-import { bringOr, fetchBytes, fetchJson } from './fetching.js';
+import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
 import { stillGroup } from './still.js';
 import { dayOf } from './season-math.js';
@@ -33,25 +33,15 @@ export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
   const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
   const held = new WeakMap(); // a square's root -> its props; a root that is dropped goes
-  const without = new WeakSet(); let loads = 0; // the squares that were dressed before the kit was there; how often a visit asked for it
   let gone = false; // the tender plants are (winter-props.js)
   const lenses = {}, heads = new WeakMap(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
   group.add(app.look.signals.mesh);
-  let heard; const here = new Promise(done => { heard = done; }); // here: the kit's file is off the line for the first time, in or failed
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
-  /** The kit, once. A place shows without it when it does not come; then it is asked for again, by the clock and by the next visit, and 'kit' tells that it is there (`missed`). `turn(job)` does a piece of the work when its turn comes. */
+  /** The kit, once. A place shows without it when it does not come; the next visit asks again. `turn(job)` does a piece of the work when its turn comes. */
   function load(turn = async job => job()) {
-    if (asked) return asked;
-    const my = ++loads; let late = false;
-    return asked = bringOr(async () => { try { const meta = await fetchJson('./viewer/kit.json'); return { meta, got: await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`) }; } finally { heard(); } }, async kit => {
-      if (my !== loads) return; // a later visit has asked for it itself
-      const made = build(kit, turn); if (late) asked = made;
-      await made; if (late) app.emit('kit');
-    }, { wanted: () => my === loads }).then(() => { if (!kinds) { late = true; asked = null; } });
-  }
-  function build({ meta, got }, turn) {
-    return (async () => {
+    return asked ??= (async () => {
+      const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
       const { scene } = await turn(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './'));
       const cover = new Map(); // iron in the road holds as little snow as the road does: look.js knows such paint by its name
       scene.traverse(o => { if (!o.isMesh || ![o.name, o.parent.name].some(n => ROAD_COVER.test(n))) return; if (!cover.has(o.material)) cover.set(o.material, Object.assign(o.material.clone(), { name: 'kit_hatch_paint' })); o.material = cover.get(o.material); });
@@ -69,7 +59,7 @@ export function createProps(app) {
         const pot = POTS[name.slice(0, -2)]; if (pot && o.material.name === 'kit_paint') { const bare = `${name.slice(0, -2)}_bare${name.slice(-2)}`; pools.set(bare, [poolOf(new THREE.Mesh(emptyPot(o.geometry, pot), o.material), bare)]); }
         if (SIGNAL.test(name) && name.endsWith('_0') && o.material.name === 'kit_paint') lenses[name.slice(0, -2)] = litIn(o.geometry);
       });
-      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; await bringOr(writing, got => { words = got; eye = null; update(); app.invalidate(); });
+      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; words = await writing().catch(e => { console.warn('words of the street:', e); return null; });
     })().catch(e => { asked = null; console.warn('street props:', e); });
   }
   /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */
@@ -138,8 +128,8 @@ export function createProps(app) {
 
   /** A square before it is dressed: its walls for the walker and its lamps' glass go into it. */
   function dress(root) {
-    heads.set(root, headsIn(root)); // also without the kit
-    const list = root.userData.propList; if (!list) return; if (!kinds) { without.add(root); return; }
+    if (kinds) heads.set(root, headsIn(root));
+    const list = root.userData.propList; if (!list || !kinds) return;
     const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
     for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];
     const add = (position, index, material, name) => {
@@ -152,11 +142,6 @@ export function createProps(app) {
       for (let i = 0; i < at.length; i += 3) { idx.push(i, i + 1, i + 2); pos.push(at[i] - 0.1, at[i + 1], at[i + 2], at[i] + 0.1, at[i + 1] + 0.1, at[i + 2], at[i] + 0.1, at[i + 1] - 0.1, at[i + 2]); }
       add(pos, idx, material, `prop_${k}`);
     }
-  }
-  /** For a square that was dressed before the kit was there: a root with its props alone, to dress and to add beside it. Null: it lacks none. */
-  function missed(root) {
-    if (!kinds || !without.delete(root)) return null;
-    return Object.assign(new THREE.Group(), { name: `${root.name}_props`, userData: { propList: root.userData.propList } });
   }
   /** The props of the squares that are shown; null: the campus is, which has none of these. */
   function visit(roots) {
@@ -197,5 +182,5 @@ export function createProps(app) {
   }
   dated(); app.on('sun', dated); app.on('season', dated);
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
-  return { load, here, dress, missed, visit, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
+  return { load, dress, visit, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }

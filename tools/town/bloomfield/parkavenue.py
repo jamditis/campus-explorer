@@ -171,8 +171,7 @@ def facing(m, q, look, wide, mats):
 
 
 COLORS = {"yellow": "#dfa420", "ink": "#1d1e1f", "post": "#8d9293", "white": "#efefec",
-          "red": "#b3262b", "brown": "#7d2f2a", "blade": "#8f493d",
-          "wood": "#6d4a35", "back": "#9a9d9e"}  # fmt: skip
+          "red": "#b3262b", "brown": "#7d2f2a", "wood": "#6d4a35", "back": "#9a9d9e"}  # fmt: skip
 
 
 def panel(w, z0, z1, mat, s0=0.0, s1=None):
@@ -213,12 +212,12 @@ def no_entry(m, z, q, look, mats):
 
 
 def blades(m, z, q, mats):
-    """The two red-brown blades with the names of the streets at the corner."""
+    """The two red blades with the names of the streets at the corner."""
     m.box(q, (1, 0), (0.03, 0.03), z - 0.2, z + 2.95, mats["ink"])
     for text, z0, look in (("Jersey St", 2.68, 282), ("Park Ave", 2.45, 270)):
         for turn in (look, look + 180):
             w = facing(m, q, turn, 0.86, mats)
-            w.slab(0, w.len, z + z0, z + z0 + 0.2, 0.02, "blade", back=-0.001)
+            w.slab(0, w.len, z + z0, z + z0 + 0.2, 0.02, "red", back=-0.001)
             write(w, text, 0.11, w.len / 2, z + z0 + 0.045, "white", 0.03)
 
 

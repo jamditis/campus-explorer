@@ -8,7 +8,7 @@ work of the US government. None of those needs a credit; they are credited here 
 are the maintainer's own recording, used with permission. Each licence
 was checked on the item's own page on the day the file was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`;
 2026-12-28 for `practice`, `singers`, `room`, `vent`, `rain`, `drops`, `pane`, `wren`, `nuthatch`, `woodpecker` and `crows`;
-2027-01-02 for `brook` and `fountain`; 2026-12-27 for all others but the trains.
+2026-12-27 for all others but the trains.
 
 ## Beds
 
@@ -35,8 +35,6 @@ was checked on the item's own page on the day the file was fetched: 2026-11-29 f
 | `pane` | rain on a roof window, heard in the room: "Dekerta 2, Kraków, Poland - (739 UNI) Rain drops on a roof window" (2021-04-03), file `739UNIKRAKOWDekertaraindropsontheroofwindowglass2104030063.wav`, 15 to 75 s | Piotrek Zyla | https://archive.org/details/aporee_51783_60423 | Public Domain Mark 1.0 |
 | `crowd` | the crowd at a football match, through the fence: "TUIL Stadium, Tromsdalen - Stadium ambience" (2024-06-08), file `football20240903162614.mp3`, 29.2 to 46.7 s | anguscarlyle | https://archive.org/details/aporee_65154_75249 | Public Domain Mark 1.0 |
 | `rink` | a children's ice hockey match: "Patinoire Michel Raffoux, Dunkerque - Ambiance - Petite patinoire - Le match de Hockey" (2024-05-22), file `PatinoirePteMatchHockey.mp3`, 18 to 58 s | Jean-François Cavro | https://archive.org/details/aporee_64255_74139 | Public Domain Mark 1.0 |
-| `brook` | a small brook from a bridge: "Vassar College, 124 Raymond Avenue, Poughkeepsie - Small Brook at Vassar College" (2015-02-28), file `BrookMP3.mp3`, 20 to 38 s | cruriostegui | https://archive.org/details/aporee_27334_31487 | Public Domain Mark 1.0 |
-| `fountain` | a fountain before a college hall: "The College of New Jersey, Ewing Township - Science Complex Water Fountain" (2014-09-30), file `ScienceComplexWaterFountain.wav`, 120 to 138 s | mceneam1 | https://archive.org/details/aporee_25048_29047 | Public Domain Mark 1.0 |
 
 ## Single calls and noises
 

@@ -51,18 +51,6 @@ GREEN = {
     ("leisure", "stadium"): 2,
     ("leisure", "track"): 2,
 }
-# buildings that are open to the public or the university's own: dark on the map, in both places. By
-# their kind on record alone; a house or a flat is never one.
-PUBLIC = {
-    "building": {
-        *("university", "college", "dormitory", "school", "library", "church", "government"),
-        *("public", "civic", "fire_station", "police_station", "hospital", "train_station"),
-    },
-    "amenity": {
-        *("place_of_worship", "school", "library", "townhall", "courthouse", "police"),
-        *("fire_station", "community_centre", "theatre"),
-    },
-}
 # the two boxes in the viewer's frame: what the map can show from anywhere a visitor can stand
 BOX = {"campus": (-1750, -1750, 1750, 1750), "bloomfield": (-1550, 5600, 1450, 8450)}
 BESIDE = 6  # metres from the point of a building to its outline
@@ -169,7 +157,7 @@ def draw(name, file, own_names):
             ):
                 continue
             built += [
-                (g, any(tags.get(key) in kinds for key, kinds in PUBLIC.items()))
+                (g, tags.get("building") in ("university", "dormitory", "college"))
                 for g in parts(area, "Polygon")
             ]
         elif tags.get("natural") == "water" or tags.get("waterway") == "riverbank":
@@ -188,7 +176,7 @@ def draw(name, file, own_names):
             shape = unary_union(
                 [Polygon([(x, TOWN - y) for x, y in ring]).buffer(0) for ring, _ in b["body"]]
             )
-            built += [(g, b["use"] in PUBLIC["building"]) for g in parts(shape, "Polygon")]
+            built += [(g, b["use"] == "college") for g in parts(shape, "Polygon")]
 
     names = [(Point(p["x"], p["z"]), p) for p in own_names]
     tree = STRtree([g for g, _ in built])
@@ -286,27 +274,12 @@ def draw(name, file, own_names):
     return out
 
 
-def meals(name):
-    """Where one can eat, by the search's list: a picture on the map, [x, z] in whole metres."""
-    x0, z0, x1, z1 = BOX[name]
-    shops = json.loads((ROOT / "viewer/search.json").read_text())["places"]
-    return [
-        [round(p["x"]), round(p["z"])]
-        for p in shops
-        if p["what"] in ("Restaurant", "Cafe")
-        and p["map"] == (name == "bloomfield")
-        and x0 < p["x"] < x1
-        and z0 < p["z"] < z1
-    ]
-
-
 def main(campus, bloomfield):
     for name, file, names in (
         ("campus", campus, "places.json"),
         ("bloomfield", bloomfield, "bloomfield.json"),
     ):
         lines = draw(name, file, json.loads((ROOT / "viewer" / names).read_text())["places"])
-        lines["food"] = meals(name)
         head = {
             "about": "The small map's lines (tools/places/build_map.py), quarter metres",
             "licence": "Data (c) OpenStreetMap contributors, ODbL 1.0",

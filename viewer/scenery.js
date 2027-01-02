@@ -4,7 +4,6 @@
 // view costs nothing, and nothing goes to the GPU, nor is a shadow map asked for, that is as it was.
 import * as THREE from 'three';
 import { createTrees } from '../trees.js';
-import { aside } from './aside.js';
 import { upload } from './treecards.js';
 import { isSkirt } from './schedule.js';
 import { zonedParts } from './sun.js';
@@ -12,9 +11,8 @@ import { dayOf, seasonAt } from './season-math.js';
 import { TENDER, frosted } from './winter-props.js';
 import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
-import { layWindows } from './house-windows.js';
+import { houseCells } from './house-math.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
-import { bring, bringOr, fetchBytes } from './fetching.js';
 
 const REFRESH_MS = 250;            // levels, grass and the ground under the eye while the camera moves
 const JUMP = 100;                  // m between two looks down: another place, not the way there
@@ -25,7 +23,7 @@ const GRASS_RETRIES = 30, GRASS_RETRY_MS = 1000; // asking again while the groun
 const DOWN = new THREE.Vector3(0, -1, 0);
 
 /**
- * Give the skirt's meshes the material `make` returns, the same as the main model's ground (ground-look.js LAWN, lawn texture,
+ * Give the skirt's meshes the material `make` returns, the same as the main model's ground (look.js LAWN, lawn texture,
  * land shader), so where that ground ends and the skirt takes over the two are one surface at any distance. One material
  * for all pieces of the skirt: they are drawn one after the other without a change.
  */
@@ -36,7 +34,7 @@ export function coverSkirt(root, make) {
 
 /**
  * @param app the shared app object (see docs/VIEWER.md)
- * @returns {{ prepare(root, tile, turn, opts): Promise<void>, release(root): void, trees: object, followSeason(): Promise<void>, readonly farTreesIn: boolean, readonly grass: number }}
+ * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, followSeason(): Promise<void>, readonly farTreesIn: boolean, readonly grass: number }}
  */
 export function createScenery(app) {
   const { scene, camera } = app;
@@ -53,29 +51,27 @@ export function createScenery(app) {
   function flatNormals(root) {
     root.updateWorldMatrix(true, true); root.traverse(o => {
       if (!o.isMesh || o.geometry.attributes.normal) return;
-      layWindows(o);
+      const g = o.geometry.toNonIndexed(), p = g.attributes.position, at = new THREE.Vector3(), P = new Float32Array(p.count * 3); g.computeVertexNormals();
+      for (let i = 0; i < p.count; i++) at.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(P, i * 3); // the file's numbers are packed
+      g.setAttribute('pane', new THREE.BufferAttribute(houseCells(P), 2)); o.material.userData.panes = true;
+      o.geometry.dispose(); o.geometry = g;
       o.material.flatShading = false; // the loader sets it for geometry without normals
     });
   }
 
-  /** Called by the world for every tile, for each `level` of a square or of the land (`tile`: the square, the land's tile), and for what stands in for a tile (`standIn`: the light town), before it joins the scene: in pieces, each in a `turn(job)` of its own; what only counts is done beside the page (aside.js). */
-  async function prepare(root, tile, turn, { level = 0, standIn = false } = {}) {
+  /** Called by the world for every tile, for each `level` of a square or of the land (`tile`: the square, the land's tile), and for what stands in for a tile (`standIn`: the light town), before it joins the scene. */
+  function prepare(root, tile, { level = 0, standIn = false } = {}) {
     // each level brings the list of its square's trees (tools/web-export/levels.mjs), whichever comes first: they stand without the full tiles
     if (level) {
-      await turn(() => { root.updateMatrixWorld(true); root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); }); // the light behind a pane (window-math.js), by the loader's name for it
-      if (app.covered) await turn(() => app.look.decorate(root, level)); else await app.look.decorateApart(root, turn, { level, here: true }); // under the cover nobody sees a halt, and beside the page a tile would stand in line behind pictures
-      await turn(() => { if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); }); return;
+      root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); // the light behind a pane (window-math.js), by the loader's name for it
+      app.look.decorate(root, level); if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
     }
-    await turn(() => { if (tile.file === 'far_houses.glb') flatNormals(root); root.updateMatrixWorld(true); });
-    const list = !app.covered && root.userData.treeList, listed = list ? await aside('trees', { list }) : null;
-    await turn(() => trees.prepare(root, listed)); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
-    if (app.covered) await turn(() => app.look.decorate(root)); else await app.look.decorateApart(root, turn, { here: true });
-    if (standIn) return;
-    await turn(() => {
-      if (drawBeds(root)) beds.add(root);
-      if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
-      if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
-    });
+    if (tile.file === 'far_houses.glb') flatNormals(root);
+    trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
+    app.look.decorate(root);
+    if (standIn) return; if (drawBeds(root)) beds.add(root);
+    if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
+    if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
   }
   function release(root) { trees.remove(root); beds.delete(root); }
 
@@ -112,7 +108,7 @@ export function createScenery(app) {
     // drawn by the same land shader as the lawn under it, so a blade has the ground's tone wherever it stands
     const mesh = new THREE.InstancedMesh(g, app.look.lawnGround(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 })), MOST);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3); // from the start, or the first tuft would ask for a new shader
-    mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'grass_tufts'; mesh.userData.blades = true; scene.add(mesh); return mesh;
+    mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'grass_tufts'; scene.add(mesh); return mesh;
   })();
   let grassAt = null, grassJob = null, grassRetry = 0, grassTries = 0, groundY = null; const groundAt = new THREE.Vector3(Infinity, 0, 0); // of the last look down in flight
   const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _from = new THREE.Vector3(), eye = new THREE.Vector3(Infinity, 0, 0);
@@ -120,13 +116,10 @@ export function createScenery(app) {
   // Only ground whose collision is already built is asked, so this never stalls. The ray passes the other meshes, so the lawn that it finds may lie under a plaza's paving (the site
   // build lowers lawn there, #295), and what it finds instead of lawn may have lawn over it: nobody knows until they are built.
   const tufts = createTufts((x, z, top) => {
-    if (app.look.onStreet?.(x, z)) return null; // a street past campus is drawn on the lawn itself
     const hit = app.world.raycast(_from.set(x, top, z), DOWN, 800, { builtOnly: true }), m = hit && [].concat(hit.object.material)[0], lawn = m?.userData.tp === 'grass' && hit.normal.y >= 0.7;
     if (app.world.unbuiltOver(hit?.point ?? _p.set(x, -Infinity, z))) { hidden ||= lawn; return undefined; }
     return lawn ? hit.point.y : null;
   });
-  /** The ground has changed: the tufts are laid anew, also for a visitor who stands still. */
-  const layAnew = () => { tufts.forget(); grassAt = grassJob = null; grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS; };
   const hideGrass = () => { if (grass.visible) { grass.visible = false; app.invalidate(); } };
   /** The height of the built ground straight under the camera, or null. In flight the shadows stand round it (look.js), evened out over the roofs on the way. */
   function lookDown() {
@@ -152,8 +145,8 @@ export function createScenery(app) {
     if (!grass.visible) { grass.visible = true; app.invalidate(); }
     const way = grassAt ? Math.hypot(c.x - grassAt.x, c.z - grassAt.z) : Infinity; if (way < STEP) return;
     if (gone > GRASS_FAST && isFinite(gone) && way < Infinity) { grassRetry = performance.now() + REFRESH_MS; return; }
-    app.look.readStreets?.(layAnew); grassAt = c.clone(); hidden = false; tufts.start(c.x, c.z, under + 25);
-    grassJob = { at: grassAt, first: way > 2 * STEP, shown: performance.now() };
+    grassAt = c.clone(); hidden = false; tufts.start(c.x, c.z, under + 25);
+    grassJob = { first: way > 2 * STEP, shown: performance.now() };
   }
   /** The tufts whose ground is known go to the GPU, all in one. */
   function layGrass() {
@@ -171,7 +164,7 @@ export function createScenery(app) {
     layGrass(); j.shown = t0; if (!done) return;
     grassJob = null;
     // some ground was skipped under meshes with no collision yet: build it near the camera, then ask for that again
-    if (hidden) { const { at } = j; /* `grassAt` is another by now when the quality changed meanwhile */ app.world.warm(at.x, at.z, REACH + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); } }); }
+    if (hidden) { const at = grassAt; app.world.warm(at.x, at.z, REACH + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); } }); }
   }
 
   /** The trees and the woods beyond on the day that the Explorer shows (viewer/season-math.js), or in summer when `app.season` is off. */
@@ -183,9 +176,9 @@ export function createScenery(app) {
   // ---- wiring ----
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
+    if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
     beds.clear(); trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; tufts.forget(); grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; groundY = null; moved = fresh = true;
   });
-  app.on('campus:start', () => { const l = manifest?.landcover; if (l) app.look.setLand(base + l.file, l.half, l.streets && base + l.streets); });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
   app.on('tile', ({ tile }) => {
@@ -200,16 +193,15 @@ export function createScenery(app) {
     if (farWant === want) return;
     farWant = want;
     if (!file) { farIn = true; return; }
-    const wanted = () => farWant === want, settled = () => { if (wanted()) { farIn = true; app.invalidate(); } };
-    const load = () => bringOr(() => fetchBytes(base + file), b => { if (wanted()) { trees.addFar(farRows(b)); app.invalidate(); } }, { wanted }).then(settled);
+    const load = () => fetch(base + file).then(r => r.arrayBuffer())
+      .then(b => { if (farWant === want) { trees.addFar(farRows(b)); farIn = true; app.invalidate(); } })
+      .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
     if (lite) app.hold.run(load); else load();
   }
-  // another place puts a square in the place of the plain ground that stood there first (away.js add): the tufts on the old ground go
-  app.on('ground', ({ fresh }) => { if (!fresh) layAnew(); });
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
-  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => bring(() => trees.grow()).then(() => app.invalidate())); });
+  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e))); });
   app.on('scene:complete', () => {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });
@@ -218,11 +210,9 @@ export function createScenery(app) {
   app.on('scene:ready', () => { campus = true; warmGrass(); }); // app.js sets state.ready after this
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; warmGrass(); });
   app.on('profile', ({ profile }) => { trees.setLite(profile === 'lite'); warmGrass(); }); // Load full campus: lite to full
-  // another place, another ground: its tufts are found anew
-  app.on('away', () => { grass.count = 0; tufts.forget(); grassAt = grassJob = null; grassRetry = grassTries = 0; });
-  /** What waits for no picture: the grass and the ground under the eye, of the place that is shown, and the levels of the campus (another place, viewer/away.js, sees to its own). */
+  /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/away.js) has none of them. */
   function lookRound(time) {
-    last = time; scale = app.look.scale; if (!app.away && app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
+    last = time; scale = app.look.scale; if (app.away) return; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
     grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);
   }
   /** Trees, levels, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
@@ -233,7 +223,7 @@ export function createScenery(app) {
   app.on('mode', () => { groundY = null; lookDown(); moved = true; });
   app.on('frame', ({ time }) => {
     trees.tick();
-    if (grassJob) grassStep();
+    if (app.away) { /* no grass */ } else if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(lookDown()); }
     // a view that comes to rest gets its full resolution back (pace.js), and the levels that go with it
     if ((moved || scale !== app.look.scale) && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }

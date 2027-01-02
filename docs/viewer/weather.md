@@ -21,8 +21,8 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
 - **Links** (`lightFor`, `lightIn` in `viewer/permalink.js`). A link to the campus as it is now holds neither time nor
   weather, so it opens as it is then. A chosen weather is in it, and a chosen time takes the weather it was seen in with it.
   A link with a time and no weather is from before there was any: its sky is clear.
-- **The opening still** is of an afternoon, so it is blurred, and darker while the sun is down;
-  the choice at the start says the time and the weather, and after dark offers the campus by day.
+- **The opening still** is of an afternoon, so the page's first script shows it only while the sun stands over 12 degrees;
+  the welcome card says the time and the weather, and after dark offers the campus by day.
 - **`?live=0`** opens the campus in the default afternoon under a clear sky and asks nobody. Every check, still and film
   opens the viewer that way (`still` in `tools/viewer-test/lib.mjs`; a test holds every tool to it), so that none depends on
   the hour. A check of the live opening gives the page a clock and reports of its own (`open(url, { now, reports })`).
@@ -30,7 +30,7 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
 ## Weather
 
 `app.weather` (`viewer/weather.js`) puts one of seven weathers over the campus: clear, cloudy, overcast, rain, storm, snow
-or fog. Fog, and the mist after rain, lie on the land of the place that is shown (`layerOf`, `app.land`), and thin out with the height over it. The view opens with the weather over Montclair now (see above); one a visitor chooses is made up for the view. The buttons are in the bar for sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
+or fog. It opens with the one over Montclair now (see above); one a visitor chooses is made up for the view. The buttons are in the bar for sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
 
 `set(name, { seconds = 6, by = null, after = null, amount = 1, wind = null })` eases to a weather and emits `weather` `{ name, by }`; `seconds: 0` cuts to
 it, ground and all. `after` goes with 0: as if that weather had stopped this moment, so `set('clear', { seconds: 0, after: 'rain' })`
@@ -43,8 +43,8 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   joined to three's chunks once by `look.js`), and each block is skipped while its uniform is 0. A weather changes uniform
   values, light strengths and colours, the direction of the one shadow-casting light, and whether its own meshes show. It
   must never change the set of lights, `castShadow`, `shadowMap.enabled`, a define or a cache key: each of those compiles
-  every material again while the visitor watches. The exceptions are water and snow on the ground, and the lamps with the
-  walker's shade: their programs are built in the background at their first use (`viewer/extras.js`, `docs/areas/drawing-speed.md`).
+  every material again while the visitor watches. The smoke test draws every weather twice and checks that none compiles the
+  campus's own materials again.
 - **State** (`viewer/weather-math.js`, pure). One flat record of numbers per weather (`STATES`); `between` blends two of them
   in the order the eye expects: wind, cloud from the west, light, distance, and the rain last; when rain stops it stops
   first and its cloud leaves last, to the east. The ground remembers (`stepGround`): wet in 8 s and dry again in 90, white
@@ -54,14 +54,8 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   cloud's laid over them in JavaScript (`mixHorizon`), so nothing is read back from the GPU while the weather moves. Cloud,
   drops and flakes grey the haze (`hazeBlue`): a ridge that is blue on a clear day is grey in rain.
 - **Wet and white ground.** One block at the top of three's `lights_physical_fragment` darkens and glosses what is wet, stands
-  puddles on level paving and lays snow on what faces up. How each surface takes it is in `SURFACE`, by texture category. A roof
-  or membrane holds its snow, unless it is of metal (`weatherOf` in `viewer/surfaces.js`, by its name and kind);
-  in a lighter version of a square its vertices say so (`WX_ROOFS`). Soft ground
+  puddles on level paving and lays snow on what faces up. How each surface takes it is in `SURFACE`, by texture category. Soft ground
   takes snow whatever its normal says, so the low steps of a lawn drift over, and near the eye the snow lies in low drifts.
-- **Lamps on wet ground.** After dark, wet ground mirrors the 8 lamps (4 on Medium) nearest to a point 30 m ahead of the eye (`mirrorLamps`, `look.js`; `MAPS_TAIL`, `viewer/weather-glsl.js`; `QUALITY.mirrors`), up to
-  110 m away, and the 3 nearest traffic lights that look toward the eye. Each makes one highlight, which low rays draw out to a streak, at half of what the lamp's light on the ground would give (UNVERIFIED, by eye).
-  It knows no walls, so a lamp behind a house shows too. The floodlights of the sports fields are left out: they stand in the lamp list at a height made for the map. Dry ground and daylight skip it. Low leaves it out,
-  and the shaders of a phone do not have it on any quality (`WET_LAMPS`, `viewer/lamp-glsl.js`). Pavement before a lit shop mirrors its window as a soft patch (`WET_SHOP`, same file).
 - **Leaves.** Between a tenth and half white (`bareOf`) the trees that shed lose their leaves, each leaf by a number
   of its own, the far cards texel by texel. From the first one on, branches grown for that day stand inside the leaves
   in place of the summer wood (see "Bare trees in snow" under "Trees and shrubs"). They are asked for with the first

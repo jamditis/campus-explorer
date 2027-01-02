@@ -22,7 +22,6 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import blas  # noqa: F401, before numpy
 import cover
 import houseplan
 import numpy as np

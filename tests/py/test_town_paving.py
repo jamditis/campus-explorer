@@ -3,9 +3,7 @@
 import importlib.util
 import json
 import math
-import struct
 import sys
-import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -68,32 +66,11 @@ class Shapes(unittest.TestCase):
         self.assertEqual(paving.jags(new, green), [])
         self.assertAlmostEqual(new.area + green.area, 30 * 25, 3)
 
-    def test_asphalt_too_small_for_a_car_is_walk_or_lawn(self):
-        empty = Polygon()
-        d = {"road": box(0, -10, 40, 0), "white": empty, "yellow": empty, "lot": empty,
-             "pave": box(0, 0, 40, 2), "lawn": box(20, 2, 40, 20),
-             "yard": unary_union([box(2, 2, 8, 3),  # a slip between the walk and a wall
-                                  box(12, 2, 16, 10),  # a drive
-                                  box(30, 8, 32, 10)])}  # a spot in the lawn  # fmt: skip
-        d["lawn"] = d["lawn"].difference(d["yard"])
-        wall = box(2, 3, 8, 12)
-        cut = {k: g.intersection(box(-5, -12, 5, 30)) for k, g in d.items()}
-        self.assertEqual(paving.no_yards(cut, wall, box(-5, -12, 5, 30)), 0)  # the rest is outside
-        self.assertEqual(paving.no_yards(d, wall, box(-5, -12, 45, 30)), 2)
-        self.assertEqual(d["yard"].bounds, (12, 2, 16, 10))
-        self.assertTrue(d["pave"].contains(Point(5, 2.5)))
-        self.assertTrue(d["lawn"].contains(Point(31, 9)))
-
     def test_a_drive_reaches_the_walk(self):
         yard, walk = box(0, 3, 3, 15), box(-20, -2, 20, 0)
         new, scraps, lost = paving.reach_out(yard, box(-20, 0, 20, 20).difference(yard), walk)
         self.assertEqual((lost, scraps.is_empty), (0, True))
         self.assertLess((yard | new).distance(walk), 0.01)
-
-    def test_a_tuft_of_lawn_in_a_walk_is_found_and_a_verge_is_not(self):
-        walk, tuft, verge = box(0, 0, 9, 4), box(4, 1, 5, 2), box(0, 4, 9, 5)
-        found = paving.tufts(unary_union([tuft, verge]), walk.difference(tuft))
-        self.assertEqual([round(g.area, 2) for g in found], [1.0])
 
     def test_slits_blots_and_lone_stalls(self):
         self.assertEqual(
@@ -143,8 +120,7 @@ class Trees(unittest.TestCase):
             "pave": box(-50, 0, 50, wide),
             "lawn": lawn or Polygon(),
         }
-        level = lambda x, y: 0.0  # noqa: E731
-        return types.SimpleNamespace(laid=laid, dip=None, top=level, drawn=level,
+        return types.SimpleNamespace(laid=laid, dip=None, top=lambda x, y: 0.0,
                                      d={"trees": [[0.0, 1.8, 8.0, 3.0, "PinOak"]]})  # fmt: skip
 
     def test_a_tree_stands_in_a_bed_at_the_kerb(self):
@@ -209,35 +185,6 @@ class Bloomfield(unittest.TestCase):
         lane = Polygon(drives.DRIVES["flats"])
         self.assertGreater(line.intersection(lane).length, 0.9 * line.length)
         self.assertTrue(math.isclose(drives.HIGH, 0.15))
-
-
-@unittest.skipUnless(HAS_LIBS, "needs shapely, numpy and matplotlib")
-class Rolled(unittest.TestCase):
-    def test_the_bars_of_a_crossing_wear_where_wheels_go(self):
-        at = paving.rolled([[(0, -50), (0, 50)]])
-        bars = [at(box(x - 0.25, -1.5, x + 0.25, 1.5)) for x in (0, 1, 1.8, 2.6, 5)]
-        self.assertGreater(min(bars[1], bars[3]), 0.9)
-        self.assertLess(max(bars[0], bars[2], bars[4]), 0.1)
-        self.assertEqual(at(box(0.2, -0.2, 3.4, 0.2)), 0.0)  # a line to stop at
-        self.assertEqual(at(box(0.85, -2.5, 1.15, 2.5)), 0.0)  # thin: a walk's line, no bar
-        self.assertEqual(paving.rolled([])(box(0, 0, 0.5, 3)), 0.0)
-
-    def test_worn_paint_says_so_in_its_points(self):
-        m = mesh.Mesh(place="t")
-        for way, x in ((0.25, 0), (None, 5)):
-            m.tris([(x, 0, 0), (x + 1, 0, 0), (x, 1, 0)], [(0, 1, 2)],
-                   ("asphalt", "painted_street", "#ffffff"), way=way)  # fmt: skip
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "a.glb"
-            mesh.write_glb(m, path)
-            raw = path.read_bytes()
-        n = struct.unpack("<I", raw[12:16])[0]
-        j, blob = json.loads(raw[20 : 20 + n]), raw[28 + n :]
-        at = j["meshes"][0]["primitives"][0]["attributes"]
-        self.assertNotIn("_WAY", at)
-        start = j["bufferViews"][j["accessors"][at["COLOR_0"]]["bufferView"]]["byteOffset"]
-        alpha = [struct.unpack_from("<4H", blob, start + 8 * k)[3] for k in range(6)]
-        self.assertEqual(alpha, [49151] * 3 + [65535] * 3)
 
 
 if __name__ == "__main__":

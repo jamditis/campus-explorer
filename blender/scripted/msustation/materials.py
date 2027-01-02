@@ -13,7 +13,7 @@ MATERIALS = {
     "tread": ("concrete", "msu_station_floor", "#a5a39c", 0.9, 0),
     "block": ("concrete", "msu_station_white_block", "#d6d2c8", 0.92, 0),
     "column": ("metal", "msu_station_pale_column", "#c9c6c1", 0.5, 0.1),
-    "rail": ("metal", "msu_station_handrail", "#a9acae", 0.35, 0.6),
+    "rail": ("metal", "msu_station_steel_rail", "#a9acae", 0.35, 0.6),
     "steel": ("metal", "msu_station_steel_surround", "#a3a6a8", 0.4, 0.6),
     "lift": ("metal", "msu_station_lift_door", "#b4b6b7", 0.35, 0.6),
     "white": ("sign", "msu_station_white_letters", "#dfe1e0", 0.6, 0),

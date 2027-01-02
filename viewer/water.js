@@ -12,7 +12,7 @@ const TURN = 0.6; // radians the wind turns before the waves are laid along it a
 const LOOK_MS = 1500; // how long an answer holds whether something stands before a pond
 const num = v => v.toFixed(4);
 
-/** `woods`: the uniforms of the map of the woods (ground-look.js canopy), which the shore's mirror image comes from. `redraw()`: a picture is wanted. */
+/** `woods`: the uniforms of the map of the woods (look.js canopy), which the shore's mirror image comes from. `redraw()`: a picture is wanted. */
 export function createWater(woods, redraw = () => {}) {
   const u = { waMap: { value: null }, waLay: { value: LAYERS.map(l => new THREE.Vector4(...layAt(l, [1, 0], 0))) }, waGust: { value: new THREE.Vector4(...layAt(GUST, [1, 0], 0)) }, waSlope: { value: slopeIn(2) }, waTime: { value: 0 } };
   const places = new Map(); // root -> [{ box, asked, hid }]

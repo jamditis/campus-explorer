@@ -2,9 +2,6 @@
 // (8,000 on a laptop); how a big mesh comes apart, so its collision tree is built where someone is and never in one
 // long task; and which parts a walker comes to next. Pure (no three.js).
 
-/** The material of a handrail that is fixed to a wall. A railing that guards an edge has another name and is solid. */
-export const HANDRAIL = /hand_?rail/i;
-
 /**
  * A file of solids, each an object with a `box` ({ min, max } with x, y, z); it gets `n`, its place in the order they were added, and `seen`.
  * `cell`: metres; a solid over more than `wide` cells is kept beside the grid and is part of every answer.

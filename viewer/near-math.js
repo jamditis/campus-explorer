@@ -1,7 +1,7 @@
 // Which tiles the page holds in full: those near the visitor, by distance, and no more than its memory takes, on a phone
 // (the lite profile) and on a computer (the full one). The levels of their squares stand for the rest
 // (viewer/square-math.js). Pure: viewer/world.js asks again as the visitor moves. docs/STATE-MACHINES.md "Tile loading"
-import { hasCentre, squareDistance, orderTiles, boxAway, UNDERFOOT } from './schedule.js';
+import { hasCentre, squareDistance, orderTiles } from './schedule.js';
 import { joinSquares, squareAway, ROUGH } from './square-math.js';
 
 /**
@@ -117,15 +117,10 @@ export function chooseTiles(tiles, points, { ring, cap }, { has, asked = () => f
 /**
  * The order in which the tiles of a choice load: by their `rank` in it (chooseTiles), so by what is nearest to the visitor or to the place ahead, and what a view
  * to come needs after that; of two as near the one nearer to `at` ({ x, z }), the place ahead, and to the side `dir` (schedule.js orderTiles). The town, which has no square, comes last.
- * `walker` ({ x, z }): one who walks needs the ground before they reach it. So what its own meshes (`box`) bring within UNDERFOOT of the way from there to `at` comes
- * first, in the order in which they reach it: a square is 160 m wide, and its files go in by what is behind them too.
  */
-export function loadOrder(tiles, rank, at, dir = null, walker = null) {
-  const last = 20 * LATER, key = new Map(tiles.map(t => [t, rank.get(t) ?? last]));
-  if (walker) for (const t of tiles) if (t.box && !t.late) for (let k = 0; k <= 4; k++) { // four steps of the way: 9 m each at a run
-    if (boxAway(t.box, walker.x + (at.x - walker.x) * k / 4, walker.z + (at.z - walker.z) * k / 4) <= UNDERFOOT) { key.set(t, Math.min(key.get(t), k - 5)); break; }
-  }
-  return orderTiles(tiles, at, dir).sort((a, b) => key.get(a) - key.get(b));
+export function loadOrder(tiles, rank, at, dir = null) {
+  const last = 20 * LATER;
+  return orderTiles(tiles, at, dir).sort((a, b) => (rank.get(a) ?? last) - (rank.get(b) ?? last));
 }
 
 /** What is left of the tile files on the way to the visitor: GitHub Pages sends them packed (gzip), 50.7 of 100.8 MB on 28 December 2026. */
@@ -134,15 +129,15 @@ const PACKED = 0.5;
 export const downloadOf = bytes => `${Math.max(1, Math.round(bytes * PACKED / 1e6))} MB`;
 
 /**
- * The menu's button for the whole campus: { text, busy }, null when there is nothing left to load. `lite`: the profile; `whole`: every tile is asked for;
- * `paused`: data saver holds the rest back; `share`: of the bytes that are in, 0 to 1; `left`: megabytes to come, as words; `done`: every tile is in; `what`: the place.
+ * The panel's button for the whole campus: { text, busy }, null when there is nothing left to load. `lite`: the profile; `whole`: every tile is asked for;
+ * `paused`: data saver holds the rest back; `share`: of the bytes that are in, 0 to 1; `left`: megabytes to come, as words; `done`: every tile is in.
  */
-export function detailWords({ lite, whole, paused, share, left, done, what = 'campus' }) {
+export function detailWords({ lite, whole, paused, share, left, done }) {
   if (paused && lite) return { text: 'Load more detail', busy: false };
-  const all = { text: `Load full ${what} · ${left}`, busy: false };
+  const all = { text: `Load full campus · ${left}`, busy: false };
   if (paused) return all;
   if (done && (whole || !lite)) return null;
-  return whole ? { text: `Loading full ${what} · ${Math.round(share * 100)}%`, busy: true } : all;
+  return whole ? { text: `Loading full campus · ${Math.round(share * 100)}%`, busy: true } : all;
 }
 
 const ASKED_MS = 60000;  // how long a tile stays that someone asked for by name and has not asked for again

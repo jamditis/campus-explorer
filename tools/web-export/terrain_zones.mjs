@@ -54,16 +54,3 @@ export function liteZones(P, pts, zones = ZONES, margin = MARGIN) {
   }
   return { of, dist, lockedIn: (i, pass) => pass > 0 && dist[i] < zones[pass - 1].reach + margin };
 }
-
-const SHORT = 0.5, SLIM = 0.035; // metres (choices: UNVERIFIED)
-/** Of the triangles `I` over points P (x, y, z in one row, y up) those that are at least SHORT long or SLIM wide, and every upright one: what lies and is smaller closes a crack that a phone shows as a speck. */
-export function worthIt(P, I) {
-  const out = [], at = i => [P[3 * i], P[3 * i + 1], P[3 * i + 2]], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  for (let t = 0; t < I.length; t += 3) {
-    const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map(at), sides = [far(a, b), far(b, c), far(c, a)], long = Math.max(...sides), s = (sides[0] + sides[1] + sides[2]) / 2;
-    const area = Math.sqrt(Math.max(0, s * (s - sides[0]) * (s - sides[1]) * (s - sides[2])));
-    const flat = Math.abs((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) / 2; // its size seen from above
-    if (long >= SHORT || 2 * area / (long || 1) >= SLIM || flat < area / 2) out.push(I[t], I[t + 1], I[t + 2]);
-  }
-  return out;
-}

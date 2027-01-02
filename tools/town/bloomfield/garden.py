@@ -97,31 +97,21 @@ def smooth(pts, faces):
 
 
 def cypress(m, at, z, r, high, mat, sides=16, tiers=20):
-    """A narrow evergreen, `r` its radius near the foot: one closed skin, uneven all round, on
-    which the viewer draws the leaves. Its place chooses its turn and its masses."""
-    seed = zlib.crc32(f"{at[0]:.1f} {at[1]:.1f}".encode())
-    turn, rows = seed % 628 / 100, max(5, tiers // 2)
-    pts, faces, top = [], [], rows * sides
-    for k in range(rows):
-        t = k / rows
-        wide = r * (0.8 + 0.2 * min(1, t * 5)) * (1 - t**1.6) ** 0.8
+    """A narrow evergreen, `r` its radius near the foot: tiers of boughs, uneven all round."""
+    mat = leafy(mat)
+    for k in range(tiers):
+        t = k / (tiers + 0.6)
+        foot, wide = high * t, r * (0.8 + 0.2 * min(1, t * 5)) * (1 - t**1.6) ** 0.8
+        ring = []
         for i in range(sides):
             a = 2 * math.pi * (i + 0.5 * (k % 2)) / sides
-            q = wide * (1 + 0.07 * math.sin(3 * a + turn + 5 * t) + 0.05 * math.sin(5 * a - 9 * t))
-            up = 0 if k == 0 else 0.25 * high / rows * math.sin(2 * a + 2.4 * k + turn)
-            pts.append((at[0] + q * math.cos(a), at[1] + q * math.sin(a), z + high * t + up))
-    pts.append((*at, z + high))
-    for k in range(rows):
-        for i in range(sides):
-            a, b = k * sides + i, k * sides + (i + 1) % sides
-            p, q = a + sides, b + sides
-            if k == rows - 1:
-                faces.append((a, b, top))
-            elif k % 2:
-                faces += [(a, b, q), (a, q, p)]
-            else:
-                faces += [(a, b, p), (b, q, p)]
-    m.tris(pts, faces, leafy(mat), smooth(pts, faces))
+            q = wide * (1 + 0.1 * math.sin(i * 2.4 + k * 1.7) + 0.06 * (-1) ** i)
+            drop = 0.1 * math.sin(i * 3.1 + k)
+            ring.append((at[0] + q * math.cos(a), at[1] + q * math.sin(a), z + foot + drop))
+        top = min(high, foot + high * 0.24)
+        tip = (*at, z + top)
+        for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+            m.poly([a, b, tip], mat)
 
 
 def hedge(m, a, b, z, wide, high):

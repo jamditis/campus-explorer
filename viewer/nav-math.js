@@ -160,32 +160,24 @@ export function easeAngle(from, to, dt, rate = 12) {
   return from + turnOf(from, to) * (1 - Math.exp(-rate * Math.max(0, dt)));
 }
 
-/** The name and the distance stand this high over the marker's foot, and are 180 px wide at most (style.css `.nav-marker`). */
-const MARKER_PX = 54;
-
 /**
  * Where on the screen (w by h pixels) the marker of a point stands. (nx, ny): the point projected (-1 to 1, y up);
  * `behind`: it lies behind the camera. In view the marker stands on the point; else at the nearest side, `left` or `right`
  * pixels in, kept between `top` and `bottom` so that it stands under no card or button. { x, y, side: 0, -1 (left) or 1 (right) }.
  */
-export function markerAt(nx, ny, behind, w, h, { left = 28, right = 28, top = 120, bottom = 180, boxes = [] } = {}) {
-  const low = Math.max(h - bottom, h / 2);
-  /** Its height at `x`, its words from `from` to `to`: under each box that they would lie on. */
-  const clear = (y, from, to) => {
-    y = Math.min(Math.max(y, Math.min(top, h / 2)), low);
-    for (const b of boxes) if (from < b.right && to > b.left && y > b.top && y - MARKER_PX < b.bottom) y = b.bottom + MARKER_PX;
-    return Math.min(y, low);
-  };
+export function markerAt(nx, ny, behind, w, h, { left = 28, right = 28, top = 120, bottom = 180 } = {}) {
+  const clampY = y => Math.min(Math.max(y, Math.min(top, h / 2)), Math.max(h - bottom, h / 2));
   const x = (nx + 1) / 2 * w, y = (1 - ny) / 2 * h;
-  if (!behind && x >= left && x <= w - right) return { x, y: clear(y, x - 90, x + 90), side: 0 };
-  const side = (behind ? -nx : nx) < 0 ? -1 : 1, at = side < 0 ? left : w - right;
-  return { x: at, y: clear(behind ? h * 0.45 : y, side < 0 ? at - 16 : at - 164, side < 0 ? at + 164 : at + 16), side };
+  if (!behind && x >= left && x <= w - right) return { x, y: clampY(y), side: 0 };
+  const side = (behind ? -nx : nx) < 0 ? -1 : 1;
+  return { x: side < 0 ? left : w - right, y: clampY(behind ? h * 0.45 : y), side };
 }
 
-/** Metres as a visitor reads a way: feet in steps of 10, of 50 from 500 on, and miles from 1000 feet on. */
+/** Rounded distance for the HUD: 5 m steps under 100 m, 10 m steps under 1 km, then km. */
 export function roundDistance(m) {
-  const ft = m / 0.3048, step = ft < 500 ? 10 : 50, round = Math.max(10, Math.round(ft / step) * step);
-  return round < 1000 ? `${round} ft` : `${(m / 1609.344).toFixed(1)} mi`;
+  if (m < 100) return `${Math.max(5, Math.round(m / 5) * 5)} m`;
+  if (m < 1000) return `${Math.round(m / 10) * 10} m`;
+  return `${(m / 1000).toFixed(1)} km`;
 }
 
 /**

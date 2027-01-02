@@ -2,32 +2,32 @@
 // far_trees.bin) grouped in square ground cells, so trees.js can draw one instanced mesh per cell with its own bounding
 // sphere (frustum culling then skips the cells out of view, in the view and in the shadow map); the record of each campus tree;
 // and the list of them that a published tile holds.
-import { formOf, wideOf, clearOf, habitOf } from './tree-grow-math.js';
+import { formOf, wideOf, clearOf } from './tree-grow-math.js';
 import { hash2, leafColour } from './treecards-math.js';
 
 /** Side of a far-tree cell, metres. */
 export const FAR_CELL = 500;
 
 // The town's trees as a file: MAGIC, then 8 bytes a tree (tools/web-export/farlite.mjs writes it): x and z in 1/16 m from
-// -2048 (FRAME; another place's list says its own: its north-west corner and steps in a metre), the foot's height y in 1/128 m from -100 (16 bits each, unsigned), crown radius in 1/8 m and height in 1/4 m (8
+// -2048, the foot's height y in 1/128 m from -100 (16 bits each, unsigned), crown radius in 1/8 m and height in 1/4 m (8
 // bits each: the few trees of a phone have crowns of up to 25 m and stand up to 54 m high), and two bytes at the end. So no
 // file of this kind is as long as a list of floats, and a page from before it refuses it and does not plant trees at
 // random. A list without MAGIC is float32 [x, y, z, crown radius, height], as town.py writes it into the repository.
-const MAGIC = 0x31455254, FAR_ROW = 8, FRAME = { x: -2048, z: -2048, per: 16 }, clip = (v, most) => Math.min(most, Math.max(0, Math.round(v)));
+const MAGIC = 0x31455254, FAR_ROW = 8, clip = (v, most) => Math.min(most, Math.max(0, Math.round(v)));
 /** The bytes of a list of far trees (rows of five numbers). */
-export function packFar(a, { x: x0, z: z0, per } = FRAME) {
+export function packFar(a) {
   const n = Math.floor(a.length / 5), out = new Uint8Array(4 + n * FAR_ROW + 2), v = new DataView(out.buffer); v.setUint32(0, MAGIC, true);
   for (let i = 0, o = 4; i < n; i++, o += FAR_ROW) {
     const [x, y, z, r, h] = a.subarray(i * 5, i * 5 + 5);
-    [(x - x0) * per, (z - z0) * per, (y + 100) * 128].forEach((m, k) => v.setUint16(o + k * 2, clip(m, 65535), true)); v.setUint8(o + 6, clip(r * 8, 255)); v.setUint8(o + 7, clip(h * 4, 255));
+    [(x + 2048) * 16, (z + 2048) * 16, (y + 100) * 128].forEach((m, k) => v.setUint16(o + k * 2, clip(m, 65535), true)); v.setUint8(o + 6, clip(r * 8, 255)); v.setUint8(o + 7, clip(h * 4, 255));
   }
   return out;
 }
 /** The rows of five numbers of a file of far trees (ArrayBuffer), packed or not. */
-export function farRows(buffer, { x: x0, z: z0, per } = FRAME) {
+export function farRows(buffer) {
   const v = new DataView(buffer); if (buffer.byteLength < 4 || v.getUint32(0, true) !== MAGIC) return new Float32Array(buffer);
   const n = Math.floor((buffer.byteLength - 4) / FAR_ROW), a = new Float32Array(n * 5);
-  for (let i = 0, o = 4; i < n; i++, o += FAR_ROW) a.set([v.getUint16(o, true) / per + x0, v.getUint16(o + 4, true) / 128 - 100, v.getUint16(o + 2, true) / per + z0, v.getUint8(o + 6) / 8, v.getUint8(o + 7) / 4], i * 5);
+  for (let i = 0, o = 4; i < n; i++, o += FAR_ROW) a.set([v.getUint16(o, true) / 16 - 2048, v.getUint16(o + 4, true) / 128 - 100, v.getUint16(o + 2, true) / 16 - 2048, v.getUint8(o + 6) / 8, v.getUint8(o + 7) / 4], i * 5);
   return a;
 }
 
@@ -113,21 +113,6 @@ export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[
     kind, ...form, c, s, base, h, rad, trunkH, yaw: yaw ?? hash2(x, z) * Math.PI * 2, wide: wideOf(form.name, s[0] * k, s[2] * k, h) * (form.wide ?? 1), clear: clearOf(form.name, (c[1] - s[1] * k / 2 - base[1]) / h),
     colour: leafColour(form.name, hash2(z, x), hash2(x + 1, z)), ...more,
   };
-}
-
-/**
- * The same tree, where `base` was given on the ground. A form's height begins at the end of its trunk in the ground, `ground` of it below the grass (tree-grow-math.js HABIT), as the
- * trees of the campus's tiles have it, and every other use of a record takes `base` for that end. The list of a town (tools/town/build.py tree_list) and a scene of tools/kit/cards give
- * the height of the ground instead. The top, the width and the form stay as they were.
- */
-export function rootedIn(t) {
-  const { ground } = habitOf(t.name, t.age), h = t.h / (1 - ground), deep = h - t.h, base = [t.base[0], t.base[1] - deep, t.base[2]];
-  return { ...t, h, base, trunkH: t.trunkH + deep, wide: t.wide * t.h / h, clear: clearOf(t.name, (t.c[1] - t.s[1] / 0.95 - base[1]) / h) };
-}
-const SUNK = 0.5; // metres: tools/web-export/town.py writes the ground so much lower
-/** The same for a tree of the land beyond: `shape` as farShape gives it, `row` its row of the atlas, `y` its height in far_trees.bin. Returns the shape with `y`, where its card stands. */
-export function farRooted(shape, { name, age }, y) {
-  const { ground } = habitOf(name, age), h = shape.h / (1 - ground); return { ...shape, h, wide: shape.wide * shape.h / h, y: y + SUNK - ground * h };
 }
 
 /**

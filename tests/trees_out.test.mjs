@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const tool = new URL('../tools/web-export/', import.meta.url);
 const skip = !existsSync(new URL('node_modules/@gltf-transform/core', tool)) && 'the export\'s node tools are not installed';
 
-test('trees_out: the viewer finds the same trees before and after, their wood goes too, and shrubs and benches stay whole', { skip }, async () => {
+test('trees_out: the viewer finds the same trees before and after, a trunk stays as a solid, and shrubs and benches stay whole', { skip }, async () => {
   const need = createRequire(new URL('package.json', tool)), { Document, NodeIO } = need('@gltf-transform/core'), { ALL_EXTENSIONS, EXTMeshGPUInstancing } = need('@gltf-transform/extensions');
   const { readTrees } = await import(new URL('trees_out.mjs', tool));
   const dir = mkdtempSync(join(tmpdir(), 'trees_out-'));
@@ -41,7 +41,7 @@ test('trees_out: the viewer finds the same trees before and after, their wood go
   assert.ok(statSync(full).size < size / 2);
   const names = async file => { const r = (await io.read(file)).getRoot(); return { extras: r.listScenes()[0].getExtras(), parts: r.listNodes().filter(n => n.getMesh()).map(n => `${n.getName()}: ${n.getMesh().listPrimitives().map(p => `${p.getMaterial().getName()} ${p.listSemantics()}`)}`).sort() }; };
   const a = await names(full);
-  assert.deepEqual(a.parts, ['Bench: Steel POSITION,NORMAL', 'ShrubLeafCard_1: Leaf_Shrub_Yew POSITION,NORMAL', 'Wall: Brick POSITION,NORMAL'], 'the wood of the plain tree goes too');
+  assert.deepEqual(a.parts, ['Bench: Steel POSITION,NORMAL', 'ShrubLeafCard_1: Leaf_Shrub_Yew POSITION,NORMAL', 'Wall: Brick POSITION,NORMAL', 'northMaple: Bark_tree POSITION'], 'the walker still meets the plain tree\'s trunk');
   assert.equal(a.extras.label, 'kept');
   const was = readFileSync(full); execFileSync(process.execPath, [fileURLToPath(new URL('trees_out.mjs', tool)), full]); assert.deepEqual(readFileSync(full), was, 'a second run changes nothing');
   rmSync(dir, { recursive: true });

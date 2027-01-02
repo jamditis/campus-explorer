@@ -5,9 +5,7 @@ ends for its reader, "z": its foot, "height", "kind", "colour"}. The words fill 
 to `to`; they are flat, a few millimetres off the wall, and look at the reader. With `hand` (a file
 beside this one) they are the outlines of real handwriting, {"width", "shapes": [[outline, holes
 ...], ...]} on a field 1 high; the line then has the height that its length gives. With `flat` they
-lie on the floor at `z`, to be read by somebody who stands at their foot. With `down` they are
-turned a quarter to the right and run that many metres down from `z`; `from` to `to` is then the
-height of the letters, from their feet.
+lie on the floor at `z`, to be read by somebody who stands at their foot.
 """
 
 import json
@@ -24,10 +22,6 @@ HERE = Path(__file__).resolve().parent
 def shapes(spec):
     """Each piece of ink as rings of (along, up) in metres: its outline, then its holes."""
     long = math.dist(spec["from"], spec["to"])
-    if spec.get("down"):  # along the wall is up the letters, and down the wall along the words
-        ink = letters.fitted(spec["text"], 0.0, spec["down"], 0.0, long)
-        turned = [[(y, -x) for x, y in ring] for ring in ink]
-        return [[ring if geom.area(ring) > 0 else ring[::-1]] for ring in turned]
     if spec.get("hand"):
         trace = json.loads((HERE / spec["hand"]).read_text())
         k = long / trace["width"]

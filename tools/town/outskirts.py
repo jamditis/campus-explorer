@@ -1,16 +1,15 @@
 """The city round downtown (far.py's plan) as faces: ground, main streets, parks and river in one
-net, and plain bodies for the buildings, whose walls get their windows from the viewer.
+net, and plain bodies for the buildings, the taller ones with a dark band for each row of windows.
 Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no building its own."""
 
 import math
 import zlib
 
 import mesh as mesh_math
-import shapely
-import woods
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+from shapely.prepared import prep
 from shapes import faces_of
 
 MATS = {
@@ -22,12 +21,9 @@ MATS = {
     "green": ("grass", "far_green", "#5f7a43"),
     "town": ("", "far_town", "#7d786f"),
 }
-# the viewer draws the windows of these walls in their shader (viewer/house-windows.js)
-WALL, HALL = ("farwall", "house_far"), 1500  # m2: a low building over this has no rows of windows
 WALLS = ["#8a5f50", "#7d5548", "#93705a", "#a08a74", "#a39d90", "#8e8a82", "#b0a893", "#6f5a50"]
 ROOFS = ["#6d6b68", "#58585a", "#7f7c76", "#4c4d50"]
 BLEND, SINK = 160.0, 0.35
-TOWER = 15.0  # m: higher than any house
 WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary": 11,
         "residential": 9}  # fmt: skip
 WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
@@ -250,45 +246,46 @@ def homes(m, ring, foot, eaves, wall, roof):
     m.poly([(*b, eaves), (*c, eaves), e], wall)
 
 
-def wall_of(area, tall, tone):
-    """The material of a building's walls: with windows from the viewer, or plain for a hall of
-    work or of goods and for a shed."""
-    plain = area > HALL and tall < 9 or tall < 2.5
-    return (*(("", "wall_far") if plain else WALL), tone)
+def panes(m, ring, z, eaves):
+    """The windows of a house beside the plan, two rows of them, of the town's glass: some of
+    them have light at night."""
+    floors = max(1, min(round((eaves - z) / 2.9), int((eaves - z) / 2.45)))  # the top row fits
+    high = (eaves - z) / floors
+    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
+        d = math.hypot(bx - ax, by - ay)
+        n = int(d / 3.2)
+        if not n:
+            continue
+        ux, uy = (bx - ax) / d, (by - ay) / d
+        for k in range(floors):
+            for j in range(n):
+                s = d * (j + 0.5) / n
+                a, b = ((ax + ux * q + uy * 0.05, ay + uy * q - ux * 0.05)
+                        for q in (s - 0.45, s + 0.45))  # fmt: skip
+                lo, hi = z + high * k + 1.0, z + high * k + 2.4
+                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("glass", "window", "#2b3640"))
 
 
-def onward(line, beyond=240.0, back=64.0):
-    """A track and the straight way on past both its ends, where the viewer draws it too
-    (trains.js, `track_beyond_the_modelled_rails_UNVERIFIED`; rails.py PAST)."""
-    line = LineString(line)
-    ends = []
-    for end, inner in ((0, back), (line.length, line.length - back)):
-        a, b = line.interpolate(max(0, inner)), line.interpolate(end)
-        k = beyond / max(1e-6, a.distance(b))
-        ends.append((b.x + (b.x - a.x) * k, b.y + (b.y - a.y) * k))
-    return LineString([ends[0], *line.coords, ends[1]])
-
-
-def planted(rows, blocked, land, core, reach):
-    """The trees of woods.py on the land as it is drawn: those close to the town as rows of the
-    viewer's own list ([x, y, height, radius, kind, ground]), the others as (x, y, ground, radius,
-    height)."""
-    rows = woods.stand(rows, blocked, core, reach)
-    close = shapely.distance(core, shapely.points(rows[:, :2])) < woods.NEAR
-    near, far = [], []
-    for (x, y, r, h), own in zip(rows.tolist(), close, strict=True):
-        z = round(land.z(x, y), 2)
-        if own:
-            kind = zlib.crc32(f"{x:.1f}/{y:.1f}".encode()) % 4
-            near.append([round(x, 1), round(y, 1), h, round(r * woods.FILL, 1), kind, z])
-        else:
-            far.append((x, y, z - woods.SINK, r, h))
-    return near, far
+def garden(rows, blocked, land, inner):
+    """Trees between the houses of the far streets, by the numbers of the houses: how many stand
+    there is what the scan shows in the town itself, where each stands is UNVERIFIED."""
+    out, shut = [], prep(blocked)
+    for i, (x, y) in enumerate(rows):
+        for k in range(3):
+            h = zlib.crc32(f"{i}/{k}/{x:.0f}".encode())
+            turn, off = h % 628 / 100, 9 + h // 700 % 11
+            q = (x + math.cos(turn) * off, y + math.sin(turn) * off)
+            if shut.contains(Point(q)) or inner.contains(Point(q)):
+                continue
+            tall = 9 + h // 9000 % 11
+            out.append([round(q[0], 1), round(q[1], 1), tall, round(1.6 + 0.2 * tall, 1), h % 4,
+                        round(land.z(*q), 2)])  # fmt: skip
+    return out
 
 
 def build(m, p, far, lay, drawn=None, rim=None, town=()):
-    """Returns the number of buildings, the trees close to the town: [x, y, height, radius, kind,
-    ground], the kit's things out there (props.py `listed`), and the other trees (`planted`).
+    """Returns the number of buildings, the trees: [x, y, height, radius, kind, ground], and the
+    kit's things out there (props.py `listed`).
     `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
     the town's ground along its edge, for the land to meet. `town`: its roadway and its yellow
     lines, which the streets that leave it go on from."""
@@ -318,9 +315,9 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
     for o in more:
         o.build(m, land.z, shapes["road"])
-    rail = unary_union([onward(r).buffer(12) for r in p.d["rails"]]
+    rail = unary_union([LineString(r).buffer(12) for r in p.d["rails"]]
                        + [o.footprint() for o in more])  # fmt: skip
-    n = 0
+    n, near = 0, []
     for i, (ring, tall) in enumerate(far["buildings"]):
         poly = Polygon(ring)
         c = poly.centroid
@@ -331,24 +328,43 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         n += 1
         foot = min(land.z(*q) for q in ring) - 0.5
         top = land.z(c.x, c.y) + tall
-        close = core.distance(Point(c)) < own.get("near", 0)  # one sees them from the town's edge
-        # pale tones are for houses: a tower in them stands out over the trees (brick: UNVERIFIED)
-        tones = WALLS[:3] if close and tall > TOWER else own["pale"] if close else walls
-        wall = wall_of(poly.area, tall, tones[(i * 7 + i // 5) % len(tones)])
+        wall = ("", "wall_far", walls[(i * 7 + i // 5) % len(walls)])
         roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
+        close = core.distance(Point(c)) < own.get("near", 0)  # one sees them from the town's edge
+        if close:
+            pale = own["pale"]
+            wall = ("", "wall_far", pale[(i * 7 + i // 5) % len(pale)])
         if own and len(ring) == 4 and poly.area < 420:
             homes(m, ring, foot, top - 1.5, wall, roof)
+            if close:
+                panes(m, ring, land.z(c.x, c.y), top - 1.5)
+            near.append((c.x, c.y))
             continue
         m.prism(ring, foot, top, wall, False, False)
         m.poly([(*q, top) for q in ring], roof)
+        if tall > 13:
+            bands(m, ring, land.z(c.x, c.y), tall)
+        elif close:  # a shop or a workshop beside a street that one can walk
+            panes(m, ring, land.z(c.x, c.y), top)
     m.cell = old
-    shut = [Polygon(r).buffer(1) for r, _ in far["buildings"]]
+    shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
     shut += [o.footprint(23) for o in more]
-    if drawn is not None:
-        shut.append(drawn.buffer(1))
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
-    trees, wood = [], []
-    if far.get("woods") is not None:
-        trees, wood = planted(far["woods"], blocked, land, core, reach)
-    trees += [t for o in more for t in o.trees(land.z)]
-    return n, trees, [row for o in more for row in o.shrubs(land.z)], wood
+    trees = garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
+    return n, trees, [row for o in more for row in o.shrubs(land.z)]
+
+
+def bands(m, ring, z, tall):
+    """The rows of windows of a tall far building: one dark strip for each floor and wall."""
+    floors = round(tall / 3.6)
+    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
+        d = math.hypot(bx - ax, by - ay)
+        if d < 8:
+            continue
+        ux, uy = (bx - ax) / d, (by - ay) / d
+        nx, ny = uy * 0.2, -ux * 0.2
+        a, b = (ax + ux * 1.5 + nx, ay + uy * 1.5 + ny), (bx - ux * 1.5 + nx, by - uy * 1.5 + ny)
+        for k in range(floors):
+            low = z + tall * (k + 0.32) / floors
+            high = low + tall * 0.38 / floors
+            m.poly([(*a, low), (*b, low), (*b, high), (*a, high)], ("", "trim_far", "#4b5157"))

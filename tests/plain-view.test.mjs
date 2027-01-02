@@ -84,11 +84,6 @@ test('the viewer reads the files\' codes as the tool writes them', () => {
   for (const text of [VERTEX_MAIN, COLOUR, NORMAL, LAMP_VERTEX]) assert.ok(!/#(define|if)/.test(text));
 });
 
-test('the street lamps light the lowest floors, never a level roof', () => {
-  const lines = COLOUR.split('\n').filter(l => /skLamps \+=.*exp\( - max\( skHigh/.test(l));
-  assert.equal(lines.length, 1); assert.match(lines[0], /^\s*if \( ! mast && ! level \)/);
-});
-
 test('the solid buildings near enough for the depth buffer hide the lamps behind them, rows and masts do not', () => {
   // four triangles: a building at 2 km, a row and a mast beside it, a building past COVER
   const index = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];

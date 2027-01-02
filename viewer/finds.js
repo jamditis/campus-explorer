@@ -5,14 +5,14 @@
 import { parseFinds, findAt, nearestDistance } from './finds-math.js';
 import { createMoments } from './finds-moments.js';
 import { createArt } from './finds-art.js';
-import { bring, fetchJson } from './fetching.js';
 
 const FAST_WALK = 8; // m/s, faster than a run: a place this far away cannot be reached sooner
 
 export async function createFinds(app) {
-  const json = await bring(() => fetchJson('./viewer/finds.json')), finds = parseFinds(json);
+  let json, finds;
+  try { json = await (await fetch('./viewer/finds.json')).json(); finds = parseFinds(json); } catch { return null; }
   const moments = createMoments(app);
-  const art = createArt(app, json.art);
+  createArt(app, json.art);
   let here = null, nextAt = 0, endMoment = () => {};
 
   function check() {
@@ -36,5 +36,5 @@ export async function createFinds(app) {
   app.on('cinema', ({ running }) => { if (running && here) leave(); });
   check(); // a walk that began while this module loaded (a shared walk link) may already stand at a place
 
-  return { art, get finds() { return finds; }, get here() { return here?.id ?? null; } };
+  return { get finds() { return finds; }, get here() { return here?.id ?? null; } };
 }

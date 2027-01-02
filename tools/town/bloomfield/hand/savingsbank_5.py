@@ -34,11 +34,11 @@ def build(m, p):
     ring = b["body"][0][0]
     with m.inferred():
         front(Face(m, ring[0], ring[1], INKS), b["low"])
-    mats = {"face": looks.paint("#5a4a3a")}
+    mats = {"face": looks.paint("#5a4a3a"), "edge": looks.paint("#3f342a")}
     w = Wall(m, ring[6], ring[0], mats)  # the north side, from its left end seen from outside
     with m.inferred():
-        letters.write(w, "SAVINGS BANK", 1.3, w.len * 0.6, b["low"] + 8.6, "face", 0.12,
-                      raised=0.12)  # fmt: skip
+        for mat, out in (("edge", 0.03), ("edge", 0.07), ("face", 0.12)):  # the letters' depth
+            letters.write(w, "SAVINGS BANK", 1.3, w.len * 0.6, b["low"] + 8.6, mat, out)
         back(m, p, ring, b["low"])
 
 

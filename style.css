@@ -1,23 +1,673 @@
-/* One file per area of the page (styles/), in the order in which one overrules another. The site build puts them all into this file
-   (tools/web-export/join_styles.mjs), so a visitor loads one. */
-@import url("./styles/base.css");
-@import url("./styles/menu.css");
-@import url("./styles/out.css");
-@import url("./styles/sky.css");
-@import url("./styles/messages.css");
-@import url("./styles/loading.css");
-@import url("./styles/welcome.css");
-@import url("./styles/info.css");
-@import url("./styles/cards.css");
-@import url("./styles/quiet.css");
-@import url("./styles/sound.css");
-@import url("./styles/touch.css");
-@import url("./styles/hud.css");
-@import url("./styles/labels.css");
-@import url("./styles/tour.css");
-@import url("./styles/phones.css");
-@import url("./styles/film.css");
-@import url("./styles/follow.css");
-@import url("./styles/directions.css");
-@import url("./styles/ride.css");
-@import url("./styles/sky-narrow.css");
+/* Campus explorer viewer. One stylesheet; each module's block is marked. Tokens first. */
+:root{
+  --ink:#1c1d1f;--muted:#5c6066;--line:#d7d9dc;--card:rgba(255,255,255,.93);--accent:#b3282d;--accent-ink:#fff;
+  --radius:10px;--shadow:0 2px 10px rgba(0,0,0,.1);--gap:12px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#c9d3dc;overscroll-behavior:none}
+#viewer,#canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#overlay{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+[hidden]{display:none!important}
+
+/* ---- controls ---- */
+select,button,input[type=search],input[type=date]{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 8px;color:var(--ink);min-height:32px}
+button,select{cursor:pointer}
+select,input[type=search],input[type=date]{width:100%}
+button:hover:not(:disabled){border-color:#9aa0a6}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.active,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
+.label,label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:4px}.row>*{flex:1;min-width:0}
+
+/* ---- header and search ---- */
+#top{position:fixed;top:var(--gap);left:var(--gap);width:344px;padding:10px 12px;display:grid;gap:8px;top:max(var(--gap),env(safe-area-inset-top));left:max(var(--gap),env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:8px}
+.brand-text{flex:1;min-width:0}
+.brand h1{font-size:15px;margin:0}
+button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0}
+#mode-slot:empty{display:none}#mode-slot .mode{margin:0}
+.brand-mark{flex:none;width:30px;height:30px;border-radius:7px}
+.search{position:relative}
+#search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:50vh;overflow:auto;z-index:5}
+#search-results li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+#search-results li[aria-selected=true],#search-results li:hover{background:#f3e4e4}
+#search-results li>span{flex:1;min-width:0}
+#search-results .search-note,#search-results .search-note:hover{color:var(--muted);background:none;cursor:default;overflow-wrap:anywhere}
+#search-results small{color:var(--muted);font-size:11px;flex:none}
+.result-other{flex:none;align-self:center;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.result-other:hover,.result-other:focus-visible{border-color:var(--accent);color:var(--accent)}
+
+/* ---- panel ---- */
+.panel{position:fixed;top:var(--gap);right:var(--gap);width:256px;max-height:calc(100% - 60px);overflow:auto;padding:12px;font-size:13px;top:max(var(--gap),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-right))}
+.mode{display:flex;gap:4px;margin:0 0 8px}.mode button{flex:1}
+.walk-as button{display:grid;justify-items:center;gap:4px;padding:6px 2px}.walk-as button img{display:block;border-radius:50%}
+#campuses{margin-top:8px}
+.mode button svg{display:none}
+#flight-controls,#walk-controls{margin:0 0 8px}
+#flight-controls label{display:inline;margin:0}#speed-label{font-size:12px;font-variant-numeric:tabular-nums}
+#walk-status{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0}
+#walk-status:empty{display:none}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.tools button{padding:6px 2px;font-size:12px}
+.tools-main{grid-template-columns:repeat(3,1fr)}
+#more .tools{display:flex}#more .tools button{flex:1 1 auto;white-space:nowrap} /* the buttons that show fill the row, as wide as their words ask */
+#panel-body>.row,.tools-main{margin-top:6px}
+#panel-body>.row button,.tools-main button{min-height:36px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#panel-body>.row button svg,.tools-main button svg{flex:none;opacity:.85}
+#load-rest{width:100%;min-height:36px;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+#trains-row{margin-top:8px}#trains-row[hidden]{display:none}
+#trains-row p{margin:0 0 6px;font-size:13px;line-height:1.35}#trains-watch{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}#trains-watch-name{flex:0 0 100%}
+#trains-watch button{flex:1 1 auto;min-height:36px;padding:0 6px;font-size:13px;white-space:nowrap}
+#more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+#more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
+#more>summary::-webkit-details-marker{display:none}
+#more>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
+#more[open]>summary::before{transform:rotate(45deg)}
+#more>summary:hover{color:var(--ink)}
+#sky-open{width:100%;min-height:36px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
+#sky-open[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* ---- the bar for sun and weather (viewer/sky-bar.js): at the bottom, beside the small map. By day and by night it has its own colours.
+   No blur behind it: the graphics chip would draw that again with each frame ---- */
+#sky{--bar:rgba(246,247,245,.96);--edge:#d0d4d6;--text:#1c1d1f;--soft:#565b61;--key:#fff;--key-edge:#d0d4d6;--key-over:#8f969c;--on:#b3282d;--on-text:#fff;--tag:#1c1d1f;--tag-text:#fff;--knob:#fff;--knob-edge:#1c1d1f;--track-edge:#737a83;
+  position:fixed;z-index:6;left:max(324px,calc(50% - 280px));width:min(560px,calc(100vw - 424px));bottom:max(10px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px));padding:8px;background:var(--bar);border-color:var(--edge);color:var(--text);color-scheme:light;backdrop-filter:none}
+#sky[data-light=night]{--bar:rgba(22,27,36,.95);--edge:#3a4453;--text:#eef1f5;--soft:#a9b3c0;--key:#232b38;--key-edge:#435063;--key-over:#8896a9;--on:#ff8b84;--on-text:#26090a;--tag:#eef1f5;--tag-text:#141922;--knob:#eef1f5;--knob-edge:#0d1118;--track-edge:#7d8a9c;color-scheme:dark}
+#sky button,#sky input:not([type=range]){min-height:44px;background:var(--key);border-color:var(--key-edge);color:var(--text);font-size:14px}
+#sky button:hover{border-color:var(--key-over)}
+#sky button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-text)}
+#sky :is(button,input):focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#sky svg{flex:none;display:block}
+.sky-row{display:flex;gap:6px;margin-top:6px}
+.sky-row button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap}
+#sky-weather-open,#sky-season-open{flex:1 1 0;min-width:0}#sky-close{flex:none;width:44px;padding:0}
+.sky-chevron{transition:rotate .15s}[aria-expanded=true]>.sky-chevron{rotate:180deg}
+.sky-time{--x:calc(22px + var(--t,.6)*(100% - 44px));position:relative;height:66px;padding-top:22px}
+#sun-track{position:absolute;left:0;right:0;top:36px;height:16px;box-sizing:border-box;border:1px solid var(--track-edge);border-radius:8px;background-origin:border-box}
+/* the browser's own slider lies over the picture of it: its keys, its touch and its word for a screen reader */
+#sun-time{-webkit-appearance:none;appearance:none;position:relative;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+#sun-time::-webkit-slider-runnable-track{height:44px;background:none}#sun-time::-moz-range-track{height:44px;background:none}
+#sun-time::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;background:none;border:0;cursor:grab}
+#sun-time::-moz-range-thumb{width:44px;height:44px;background:none;border:0;cursor:grab}
+#sky #sun-time:focus-visible{outline:0}#sun-time:focus-visible~#sun-at>#sun-handle{outline:2px solid var(--on);outline-offset:2px}
+#sun-at{position:absolute;left:var(--x);top:0;pointer-events:none}
+#sun-readout{position:absolute;left:0;top:0;translate:-50%;height:20px;padding:0 7px;border-radius:5px;background:var(--tag);color:var(--tag-text);font-size:13px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sun-handle{position:absolute;left:-20px;top:24px;width:40px;height:40px;box-sizing:border-box;display:grid;place-items:center;border:2px solid var(--knob-edge);border-radius:50%;background:var(--knob);color:#1c1d1f;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+/* a drawer takes the slider's place, so the bar keeps its height under what stands over it; a tall phone has room for both */
+#sky.drawn .sky-time{display:none}
+.sky-drawer{height:66px}
+.sky-drawer [role=group]{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#sky .sky-drawer button{display:grid;justify-items:center;align-content:center;gap:1px;min-width:0;padding:2px 0;font-size:12px;line-height:1.2}
+#sky-weather button{min-height:48px}
+#weather-note{height:16px;margin:2px 0 0;color:var(--soft);font-size:12px;line-height:16px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sky-season:not([hidden]){display:flex;align-items:center;gap:6px}#sky-season [role=group]{flex:1;grid-template-columns:repeat(4,1fr)}
+.sky-exact{display:flex;gap:6px}#sky .sky-exact input{width:auto;min-width:0;border:1px solid var(--key-edge);border-radius:7px;padding:4px 6px;font:inherit;font-size:13px}
+body:has(#sky:not([hidden])) #toast{bottom:calc(var(--sky-top,0px) + 8px)}
+@media (prefers-reduced-motion:reduce){.sky-chevron{transition:none}}
+
+/* ---- loading, errors, toast, help ---- */
+#error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
+#error h2{font-size:16px;margin:0 0 6px}#error p{font-size:13px;margin:0 0 10px}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20;bottom:calc(44px + env(safe-area-inset-bottom))}
+/* an icon button's name while a touch holds it (viewer/tips.js) */
+.tip{position:fixed;z-index:30;transform:translateX(-50%);padding:5px 10px;font-size:13px;white-space:nowrap;background:#1c1d1f;color:#fff;border-radius:6px;pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+dialog{border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 40px rgba(0,0,0,.25);padding:18px;max-width:min(760px,94vw);color:var(--ink)}
+dialog::backdrop{background:rgba(20,22,26,.35)}
+dialog h2{font-size:17px;margin:0 0 10px}dialog h3{font-size:13px;margin:0 0 6px;color:var(--accent)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;font-size:13px}
+.keys dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0}
+.keys dt{font-weight:600;white-space:nowrap}.keys dd{margin:0;color:var(--muted)}
+dialog form{margin-top:14px;text-align:right}
+
+
+/* ---- loading overlay: covers the model until the first view is drawn, then fades (viewer/ui.js); carries the credits ---- */
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;color:#f4efe9;background:#140708;
+  --tiny:none;--still:url(viewer/poster-summer-wide.webp);transition:opacity .45s ease,visibility 0s .45s}
+html[data-trees=autumn] #load{--still:url(viewer/poster-autumn-wide.webp)}
+html[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
+@media (orientation:portrait){
+  #load{--still:url(viewer/poster-summer-tall.webp)}
+  html[data-trees=autumn] #load{--still:url(viewer/poster-autumn-tall.webp)}
+  html[data-trees=winter] #load{--still:url(viewer/poster-winter-tall.webp)}
+}
+/* the campus behind the loading bar: a still of the opening view, blurred and dimmed because another view comes; darker after
+   sunset. The first paint comes before that file: the built site has each still a second time, small and blurred, in this file
+   (--tiny, tools/web-export/tiny_stills.mjs). The red gradient shows in a checkout, which has none */
+#load::before{content:"";position:absolute;inset:-24px;background:var(--still) center/cover no-repeat,var(--tiny) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);filter:blur(5px) brightness(.5)}
+html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
+#load.lift{opacity:0;visibility:hidden;pointer-events:none}
+/* a visit by day with no shared view: the still as it is; the overlay cross-fades into the live view, which is the same picture */
+html.poster #load{transition:opacity 1s ease,visibility 0s 1s}
+html.poster #load::before{inset:0;filter:none}
+/* the start card over the still, sharp or blurred, and a small progress line at the top. A choice on the card ends this look (viewer/ui.js) */
+html.start #load{place-items:start center}
+html.start :is(.load-mark,.load-title){display:none}
+html.start .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
+html.start #load-text{font-size:12px}
+html.start .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
+html.start #welcome{z-index:60}
+@media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
+.load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease;
+  opacity:0;animation:load-body .3s ease 1s forwards}
+/* the crest, the title, the bar and the words come only when loading takes longer than a moment: a quick reload shows the
+   campus alone, then the live view. Their room is kept and a screen reader has the words from the start */
+@keyframes load-body{to{opacity:1}}
+#load.lift .load-body{transform:scale(1.06);animation-play-state:paused}
+#load.failed .load-body{opacity:1;animation:none}
+.load-mark{width:72px;height:72px;border-radius:14px;
+  position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 12px 40px rgba(179,40,45,.55)}
+/* no empty box: the mark waits for its picture (the image's onload in index.html) */
+.load-mark:not(.in){opacity:0}
+.load-mark img{display:block;width:100%;height:100%;border-radius:inherit}
+/* the glow pulses by opacity (compositor only), not by animating the shadow */
+.load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;
+  box-shadow:0 0 0 1px rgba(255,255,255,.25),0 12px 64px rgba(230,70,75,.85);animation:load-mark 2.4s ease-in-out infinite}
+@keyframes load-mark{50%{opacity:1}}
+.load-title{margin:0;font-size:clamp(20px,4vw,28px);font-weight:650;letter-spacing:.01em}
+#load-bar{-webkit-appearance:none;appearance:none;width:100%;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#load-bar::-webkit-progress-bar{background:rgba(255,255,255,.3)}
+#load-bar::-webkit-progress-value{background:linear-gradient(90deg,#e0474d,#ff9a8a);transition:width .25s ease}
+#load-bar::-moz-progress-bar{background:linear-gradient(90deg,#e0474d,#ff9a8a)}
+#load-text{margin:0;min-height:1.4em;font-size:13px;color:rgba(244,239,233,.82);font-variant-numeric:tabular-nums}
+.load-credit{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;padding:0 12px;text-align:center;font-size:12px;color:rgba(244,239,233,.85);text-shadow:0 1px 3px #000,0 0 8px #000}
+.load-credit a{color:inherit}
+#load.failed .load-mark::after{animation:none}
+#load.failed #load-bar{display:none}
+@media (prefers-reduced-motion:reduce){
+  .load-mark::after{animation:none}
+  .load-body{animation-duration:1ms}
+  #load{transition-duration:.15s,0s;transition-delay:0s,.15s}
+  #load.lift .load-body{transform:none}
+}
+
+/* ---- welcome: the start card over the opening view (viewer/ui.js): the two campuses by their pictures, and the search ---- */
+/* opaque, unlike the other panels: the crest's file has a white ground, which would show as a square */
+#welcome{outline:0;background:#fff;position:fixed;z-index:15;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:10px;width:min(440px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - 68px - env(safe-area-inset-bottom));overflow:auto;padding:16px;animation:welcome-in .9s ease-out .25s both}
+.welcome-head{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;padding-right:30px;margin-bottom:4px} /* at the right: room for the close button, from the first paint */
+.welcome-head img,.welcome-head:has([hidden]) h2{grid-row:1/3}
+#welcome h2{margin:0;font-size:clamp(17px,4.8vw,19px);line-height:1.25;font-weight:650}
+#welcome p{margin:0;min-height:1.4em;line-height:1.4;color:var(--muted);font-size:14px} /* a line kept free: the time and the weather come with the scripts */
+.welcome-places{display:flex;flex-wrap:wrap;gap:10px} /* side by side, and one under the other when a name in large text needs more than half */
+.welcome-places button{position:relative;flex:1 1 calc(50% - 5px);min-width:min-content;display:flex;align-items:flex-end;height:156px;padding:0;border:0;border-radius:9px;overflow:hidden;background:#565b60;color:#fff;text-align:left}
+.welcome-places button::before{content:"";position:absolute;inset:0;background:center/cover no-repeat;transition:scale .3s ease}
+.welcome-places button:hover::before{scale:1.04}
+#welcome-walk::before{background-image:url(viewer/place-montclair.webp)}
+#welcome-bloomfield::before{background-image:url(viewer/place-bloomfield.webp)}
+.welcome-places button>span{position:relative;flex:1;padding:36px 12px 10px;font-size:17px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 34px,rgba(0,0,0,.74))} /* behind the words dark enough for 4.5:1 over a white picture */
+.welcome-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:9px;font-size:15px;text-align:left}
+.welcome-row svg{flex:none}
+#welcome-close{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none}
+#welcome-close:hover{background:#eef0f1}
+#load:not(.lift,[hidden])~#welcome #welcome-close{visibility:hidden} /* the still does not answer yet */
+/* a low window (a phone held sideways): the pictures beside the rest, so the card leaves the picture behind it free */
+@media (max-height:560px) and (min-width:560px){
+  #welcome{width:min(680px,calc(100vw - 2*var(--gap)));grid-template:1fr auto auto/1fr 1.15fr;column-gap:14px}
+  #welcome h2{font-size:17px}
+  .welcome-places{grid-row:1/4}.welcome-head,.welcome-row{grid-column:2}.welcome-head{align-content:center}
+  .welcome-places button{height:auto;min-height:144px}
+}
+@keyframes welcome-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#welcome{animation:none}.welcome-places button::before{transition:none}.welcome-places button:hover::before{scale:none}}
+/* while the card is up the view is a picture with only the card: the header, panel, map and
+   labels come with the first move (the labels keep their layout, so their sizes stay measured). The credit stays. */
+body:has(#welcome:not([hidden])) :is(#top,#panel,.hud){display:none}
+/* hidden, not just faded: no label takes a tab or a tap under the card (visibility keeps their layout measured) */
+body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;pointer-events:none}
+/* the map credit sits where the loading overlay's stood, below the card, so the cross-fade does not move it under it */
+body:has(#welcome:not([hidden])) #credit{position:fixed;left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;z-index:16}
+
+/* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
+#info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
+#info-toggle{background:var(--card);box-shadow:var(--shadow);border-radius:50%;width:32px;height:32px;min-height:0}
+#info-toggle[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#credit{font-size:11px;color:#2c2f33;background:rgba(255,255,255,.78);padding:2px 7px;border-radius:6px;white-space:nowrap}
+#credit a{color:inherit}
+#info{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 40px);width:min(340px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - var(--top-h,96px) - 64px);overflow:auto;padding:10px 14px 12px;font-size:12px;line-height:1.45;z-index:20;background:linear-gradient(var(--card),var(--card)),#fff}
+.info-head{display:flex;align-items:center;gap:8px}
+.info-head h2{flex:1;margin:0;font-size:14px}
+#info-close{width:30px;height:30px;min-height:0;border:0;background:none}
+#info p{margin:8px 0 0;color:#33363a}
+.info-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;padding:8px 0;border-block:1px solid var(--line)}
+.info-stats dt{color:var(--muted)}
+.info-stats dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
+#model-updated:empty{display:none}
+/* viewer/card-view.js: a card in the hand, which the canvas draws; here its place, its buttons and the text of its back. The rest of the page waits */
+#card-view{position:fixed;inset:0;z-index:25;display:grid;place-content:center;padding-bottom:calc(84px + env(safe-area-inset-bottom));touch-action:none}
+.card-place{position:relative;height:min(72dvh,calc(100dvh - 116px),calc((100vw - 32px)*1.4));aspect-ratio:5/7;container-type:inline-size;cursor:pointer}
+body.holding #overlay{opacity:0} /* a label sets its own visibility */
+body.holding>:not(#viewer):not(#card-view):not(#toast):not(#say):not(dialog){visibility:hidden!important}
+/* the ticket: its type grows with the card and with the reader's own text size, and scrolls in the frame when it is larger than that. Its parts lie in the frame and on the stub that card-art.js paints, whose sizes are pixels of 750 to the card's width here */
+.ticket{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;color:var(--ticket-ink);font:1rem/1.27 var(--ticket-text);font-size:max(1rem,4.47cqw)}
+.written .ticket{visibility:visible;animation:written .15s}
+@keyframes written{from{opacity:0}}
+.ticket p,.ticket h2,.ticket dl,.ticket dd{margin:0}
+.ticket-frame{flex:1;min-height:0;margin:4.3cqw 4.3cqw 3cqw;overflow:auto;display:flex;flex-direction:column}
+.ticket-frame>*{flex:none;padding:0 .6em}
+.ticket .ticket-head{display:flex;justify-content:space-between;gap:1em;padding-top:.3em;font-size:.88em;font-weight:700}
+.ticket-number{color:var(--ticket-second)}
+.ticket h2{font:400 1em/1.02 var(--ticket-display);text-align:center;text-wrap:balance;overflow-wrap:anywhere;padding-bottom:.22em}
+.ticket dl{display:grid;grid-template-columns:fit-content(9.6em) 1fr;column-gap:.8em;margin:0 .6em .35em;padding:0;border-top:1px solid}
+.ticket dl div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;border-bottom:1px solid}.ticket dt{font-weight:700}
+.ticket .ticket-small{font-size:max(.75em,.75rem);line-height:1.2}.ticket-frame>.ticket-small{padding-block:.3em 0}.ticket a{color:inherit}
+.ticket-stub{flex:none;box-sizing:border-box;height:13.87cqw;padding:0 4.8cqw;display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.ticket .ticket-stamp{box-sizing:border-box;flex:none;align-self:flex-end;width:4.5em;height:4.5em;margin:0 0 .1em;white-space:nowrap;border:3px double;border-radius:50%;color:var(--ticket-second);display:grid;place-content:center;text-align:center;font-size:.75em;line-height:1.05;transform:rotate(-11deg)}.ticket-stamp b{font-size:1.05em}
+/* viewer/card-stack.js: the cards that were picked up, a loose pile on the darkened page */
+#card-stack{box-sizing:border-box;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:24px 16px 88px;border:0;background:none;box-shadow:none;overflow:auto;overscroll-behavior:contain}
+#card-stack::backdrop{background:rgba(14,15,17,.72)}
+#card-stack ul{display:flex;flex-wrap:wrap;place-content:center;min-height:100%;max-width:62rem;margin:0 auto;padding:24px 40px;box-sizing:border-box;list-style:none}
+#card-stack li{width:min(15rem,58vw);margin:-14px -20px;rotate:-3deg}#card-stack li:nth-child(3n+2){rotate:2.5deg}#card-stack li:nth-child(3n){rotate:-1deg;translate:0 8px}
+@media (max-width:640px){#card-stack ul:has(li:nth-child(3)){padding:24px 16px}#card-stack ul:has(li:nth-child(3)) li{width:45vw;margin:-14px -8px}}
+#card-stack li button{display:block;width:100%;padding:0;border:0;border-radius:6px;background:none;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.55);transition:translate .15s}
+#card-stack li:is(:hover,:focus-within){z-index:1}#card-stack li button:hover{translate:0 -6px}#card-stack li button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#card-stack canvas{display:block;width:100%;height:auto;border-radius:6px}
+#card-stack>.icon{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;width:44px;height:44px;display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){#card-stack li button{transition:none}.written .ticket{animation:none}}
+.card-tools{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:10px}.card-tools .icon{width:44px;height:44px;display:grid;place-items:center}
+@media (max-height:520px) and (orientation:landscape){
+  #card-view{grid-template-columns:auto auto;place-content:center;gap:24px;padding:0}
+  .card-place{height:calc(100dvh - 24px)}.card-tools{position:static;translate:none;align-self:center}
+  .ticket .ticket-stamp{align-self:center;width:auto;height:auto;margin:0;border:0;transform:none}.ticket-stub>span{font-size:.75rem}#card-near{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+#info details{margin-top:8px}
+#info summary{cursor:pointer;font-weight:600}
+
+/* no browser full screen (iPhone Safari): hide the interface instead */
+body.immersive>:not(#viewer):not(#overlay):not(#immersive-exit):not(#toast):not(#card-view):not(#card-near){display:none!important}
+#immersive-exit{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:12px;opacity:.85;z-index:30}
+canvas,#overlay,header,#info-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#canvas{touch-action:none}
+body:is([data-mode=walk],[data-mode=fly]){touch-action:manipulation} /* two quick taps beside a control do not zoom the page */
+
+/* fly and walk: the page is a viewfinder, keep the chrome quiet */
+body[data-mode=walk] #canvas,body[data-mode=fly] #canvas{cursor:crosshair}
+/* clean frames for the standard screenshots */
+body.shoot>:not(#viewer){display:none!important}
+
+/* ---- phones: one top bar (mark, search, full screen, controls) with the mode switch under it ---- */
+@media (max-width:700px),(max-height:520px){
+  :root{--gap:8px}
+  #top{right:max(var(--gap),env(safe-area-inset-right));width:auto;padding:6px;gap:6px;grid-template-columns:auto 1fr auto auto auto;align-items:center}
+  .brand{display:contents}.brand-text{display:none}
+  .brand-mark{width:36px;height:36px}
+  .search{grid-column:2;grid-row:1}
+  #sound{grid-column:3;grid-row:1}#fullscreen{grid-column:4;grid-row:1}#panel-toggle{grid-column:5;grid-row:1}
+  #mode-slot{grid-column:1/-1}
+  select,button,input[type=search],input[type=date]{min-height:36px;font-size:14px}
+  input[type=search]{font-size:16px} /* below 16 px iOS zooms the page on focus */
+  .panel{top:calc(var(--top-h,96px) + var(--gap));left:auto;width:min(300px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - var(--top-h,96px) - 56px);z-index:10}
+  #top:has(#search-results:not([hidden])){z-index:11} /* the results lie over the open controls */
+  .tools button{font-size:13px}
+  #sky-open,#more>summary{min-height:44px}
+  #credit{position:absolute;right:0;bottom:100%;margin-bottom:6px}
+  #info-toggle{width:36px;height:36px}
+  #toast{bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+/* phone held sideways: everything on one row */
+@media (max-height:520px) and (min-width:560px){
+  #top{grid-template-columns:auto minmax(120px,1fr) auto auto auto auto;right:auto;width:min(560px,calc(100vw - 2*var(--gap)))}
+  #mode-slot{grid-column:3;grid-row:1}.search{grid-column:2}#sound{grid-column:4}#fullscreen{grid-column:5}#panel-toggle{grid-column:6}
+  .panel{right:auto;left:max(var(--gap),env(safe-area-inset-left))}
+}
+
+/* ==== viewer/sound.js ==== */
+#sound .waves{display:none}#sound[aria-pressed=true] .waves{display:inline}#sound[aria-pressed=true] .mute{display:none}
+
+/* ==== viewer/input.js ==== */
+/* Touch controls from viewer/input.js. Positioned absolutely inside #overlay, so nothing shifts the layout. */
+.touch-stick{position:absolute;z-index:1;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 45%,transparent);box-shadow:var(--shadow);pointer-events:none;touch-action:none;opacity:.85}
+.touch-stick[hidden]{display:none}
+.touch-run{border-color:var(--accent)}
+.touch-thumb{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
+.touch-buttons{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:none}
+.touch-buttons[hidden]{display:none}
+.touch-btn{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;min-width:56px;min-height:56px;padding:0 14px;border-radius:var(--radius,10px);border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);box-shadow:var(--shadow);font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;opacity:.85}
+.touch-btn[hidden]{display:none}
+.touch-btn:active,.touch-btn.touch-held{background:var(--accent);border-color:var(--accent);color:#fff;opacity:1}
+.touch-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.touch-up,.touch-down{width:64px;padding:0}
+.touch-jump{min-width:72px;min-height:72px;border-radius:50%}
+@media (prefers-reduced-motion:no-preference){.touch-btn{transition:background-color .1s,opacity .1s}}
+
+/* ==== viewer/hud.js ==== */
+/* HUD from viewer/hud.js: compass, scale bar and the small round map at the bottom left; the position readout sits in the info panel. */
+.hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.hud[hidden],.hud [hidden]{display:none}
+.hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.hud-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.hud-compass{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));color:var(--ink);font:600 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.hud-compass:hover{border-color:var(--muted)}
+.hud-compass:focus-visible,.hud-map-view:focus-visible,.hud-map-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hud-dial{display:block;width:32px;height:32px;flex:none}
+.hud-dial svg{display:block;width:100%;height:100%}
+.hud-dial-ring{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.hud-dial-n{fill:var(--accent)}
+.hud-dial-s,.hud-dial-tick{fill:var(--muted);stroke:var(--muted);stroke-width:1.5}
+.hud-dial-label{fill:var(--accent);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle;dominant-baseline:central}
+.hud-bearing{min-width:4.6em;text-align:left;white-space:nowrap}
+.hud-map{--size:200px;pointer-events:auto;position:relative;width:var(--size);height:var(--size);box-sizing:border-box;border:3px solid #fff;border-radius:50%;background:#eef0f2;box-shadow:0 0 0 1px var(--line),var(--shadow,0 2px 10px rgba(0,0,0,.08))}
+.hud[data-light=night] .hud-map{background:#141920}
+.hud-map-view{position:absolute;inset:0;cursor:crosshair;touch-action:none;border-radius:50%;overflow:hidden}
+.hud-map-pic,.hud-map-marks{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud-wedge{fill:var(--accent);fill-opacity:.16;stroke:none}
+.hud-arrow{fill:#b3282d;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 .6px 1px rgba(0,0,0,.35))}
+.hud[data-light=night] .hud-wedge{fill:#fff;fill-opacity:.2}
+.hud[data-light=night] .hud-arrow{fill:#ff7a73;stroke:#0a0d11}
+/* 44 px to tap, its middle 22 px off the circle on the way to the upper right (--across, --up: that way's cosine and sine), so it covers nothing of the map; the disc that shows is smaller */
+.hud-map-close{--across:.7071;--up:.7071;isolation:isolate;position:absolute;left:calc(var(--size)/2 - 25px + (var(--size)/2 + 22px)*var(--across));top:calc(var(--size)/2 - 25px - (var(--size)/2 + 22px)*var(--up));width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);font:18px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.hud-map-close::before{content:"";position:absolute;inset:8px;z-index:-1;border:1px solid var(--line);border-radius:50%;background:#fff;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
+.hud-map-close:hover::before{border-color:var(--muted)}
+.hud-scale{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
+.hud-scale{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:5px 8px 4px;font-size:11px}
+.hud-scale-bar{display:block;height:6px;border:2px solid var(--ink);border-top:0;box-sizing:border-box}
+.hud-scale-label{white-space:nowrap}
+.hud-readout{color:var(--ink)}
+.hud-readout span{white-space:nowrap}
+.hud-readout span:empty{display:none}
+.hud-where{font-weight:600}
+.hud-where::after,.hud-elev::before{content:" · ";font-weight:400;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.hud-compass,.hud-map-close::before{transition:border-color .12s,background-color .12s}}
+/* Narrow screens: one column, info on top, everything kept left of the touch buttons. */
+@media (max-width:599px),(max-height:520px){
+  .hud{flex-direction:column;align-items:flex-start;gap:6px}
+  .hud-info{order:-1;max-width:220px}
+  .hud-left{gap:6px}
+  .hud-map{--size:150px}
+  .hud-compass{padding-right:8px}
+  .hud-dial{width:28px;height:28px}
+  .hud-elev{display:block}
+  .hud-elev::before{content:none}
+}
+@media (max-height:520px){.hud-left{flex-direction:row-reverse;align-items:flex-end}.hud-map{--size:120px}.hud-map-close{--across:.94;--up:.342}} /* low: the compass beside the map, as the way's banner ends over it, and the × over the compass */
+
+/* ==== viewer/labels.js ==== */
+/* Place labels from viewer/labels.js. The layer covers the view and ignores the pointer; labels take it back.
+   Each label is positioned with transform only; its bottom centre (the centre of the dot) sits on the anchor. */
+.lbl-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.lbl-layer[hidden]{display:none}
+.lbl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;padding:0;margin:0;border:0;background:none;
+  font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);cursor:pointer;
+  visibility:hidden;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
+.lbl.lbl-shown{visibility:visible;pointer-events:auto}
+.lbl-text{display:block;max-width:180px;white-space:normal;text-wrap:balance;text-align:center;padding:3px 7px;border-radius:6px;
+  background:rgba(255,255,255,.86);border:1px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* thin stem with a small dot at its foot ties the name to the building under it */
+.lbl-stem{position:relative;display:block;width:1px;height:12px;background:rgba(28,29,31,.4)}
+.lbl-stem::after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(28,29,31,.7)}
+.lbl-parking .lbl-text,.lbl-sports .lbl-text{font-weight:500;font-size:11px;color:#3d4146;background:rgba(255,255,255,.7)}
+/* room numbers: a small dark plate, like a door sign; no stem (the anchor is the plate's foot) */
+.lbl-room .lbl-text{padding:1px 5px;border-radius:3px;background:#2b2f33;border-color:#2b2f33;color:#fff;font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace}
+.lbl-room .lbl-stem{height:4px}
+.lbl:hover .lbl-text{border-color:#9aa0a6}
+.lbl:focus-visible{outline:none}
+.lbl:focus-visible .lbl-text{outline:2px solid var(--accent);outline-offset:2px}
+.lbl.lbl-on{z-index:2}
+.lbl.lbl-on .lbl-text{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.lbl.lbl-on .lbl-stem{background:var(--accent)}
+.lbl.lbl-on .lbl-stem::after{box-shadow:0 0 0 1.5px var(--accent)}
+@media (max-width:700px){.lbl{font-size:11px}.lbl-text{max-width:150px;padding:2px 6px}}
+@media (prefers-reduced-motion:no-preference){.lbl{transition:opacity .25s linear}}
+
+/* ==== viewer/tour.js ==== */
+/* Guided tour caption from viewer/tour.js. Opaque (the card colour over white) so the map and labels
+   under it never show through the text. Bottom centre, clear of the info button, the HUD at
+   the bottom left and the touch buttons at the bottom right. */
+.tour-card{position:fixed;left:50%;bottom:calc(42px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;
+  width:min(92vw,420px);padding:12px 14px 10px;background:linear-gradient(var(--card),var(--card)),#fff;border:1px solid var(--line);border-radius:var(--radius,10px);
+  box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));color:var(--ink);font-size:13px;pointer-events:auto}
+.tour-card[hidden]{display:none}
+.tour-head{display:flex;align-items:baseline;gap:10px}
+.tour-name{flex:1;min-width:0;margin:0;font-size:16px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+.tour-count{flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tour-details{margin:4px 0 0;color:var(--muted);font-size:12px}
+.tour-details[hidden]{display:none}
+.tour-buttons{display:flex;gap:6px;margin-top:10px}
+.tour-buttons button{flex:1;min-height:34px}
+.tour-buttons .tour-stop{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+@media (max-width:640px){.tour-card{padding:10px 12px 8px}.tour-buttons button{min-height:40px}}
+@media (prefers-reduced-motion:no-preference){.tour-card{animation:tour-in .2s ease-out}}
+@keyframes tour-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
+
+/* ==== viewer/measure.js ==== */
+/* Measuring tool from viewer/measure.js. Lives in #overlay; only the toolbar takes pointer events. */
+.msr-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 2 * (256px + 4 * var(--gap,12px)));padding:6px 6px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));font-size:13px;color:var(--ink);pointer-events:auto}
+.msr-bar[hidden],.msr-layer[hidden],.msr-card[hidden],.msr-seg[hidden]{display:none}
+.msr-hint{margin:0;color:var(--muted);font-size:12px;line-height:1.3;min-width:0}
+.msr-buttons{display:flex;gap:4px;flex:none}
+.msr-btn{font-size:12px;padding:5px 9px;white-space:nowrap}
+.msr-btn.msr-done{background:var(--accent);border-color:var(--accent);color:#fff}
+.msr-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.msr-seg,.msr-card{position:absolute;left:0;top:0;will-change:transform}
+.msr-seg{padding:1px 6px;border-radius:20px;background:var(--accent);color:#fff;font-size:11px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(0,0,0,.25)}
+.msr-card{width:max-content;max-width:230px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));font-size:12px;color:var(--ink)}
+.msr-totals{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:0}
+.msr-totals dt{color:var(--muted)}
+.msr-totals dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* not enough room between the header and the panel: sit under the header (--top-h is its bottom, set by ui.js) */
+@media (max-width:1179px){.msr-bar{left:var(--gap,12px);top:calc(var(--top-h,110px) + var(--gap,12px));transform:none;max-width:calc(100vw - 256px - 3 * var(--gap,12px))}}
+@media (max-width:700px),(max-height:520px){
+  .msr-bar{left:var(--gap,8px);right:var(--gap,8px);top:calc(var(--top-h,96px) + var(--gap,8px));max-width:none;flex-wrap:wrap;gap:6px;padding:6px 6px 6px 10px}
+  .msr-hint{flex:1 1 100%}
+  .msr-buttons{flex:1 1 100%}.msr-btn{flex:1;padding:7px 8px}
+  .msr-card{max-width:200px}
+}
+
+/* ==== phones: tools share the bottom of the screen ==== */
+@media (max-width:700px),(max-height:520px){
+  /* the tour caption needs the full width: the compass and readouts step aside while it is up */
+  body:has(.tour-card:not([hidden])) .hud{display:none}
+  /* the full-width tour caption sits above the info button */
+  .tour-card{bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+}
+
+/* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
+   and the place name fades in and out in the lower left */
+body.cinema>:not(#viewer):not(#overlay):not(#toast){display:none!important}
+body.cinema #overlay>:not(.cine){display:none!important}
+body.cinema{cursor:none}
+.cine{position:fixed;inset:0;pointer-events:none;z-index:30}
+.cine-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0} /* cover: a phone turned while a shot loads */
+.cine-name{position:absolute;margin:0;color:#f2efe8;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:0}
+.cine-name{left:4vw;bottom:5vh;font-size:clamp(14px,1.5vw,19px);letter-spacing:.03em}
+.cine-name.show{animation:cine-name 8s ease 1.5s both}
+@keyframes cine-name{0%{opacity:0}20%{opacity:.92}75%{opacity:.92}100%{opacity:0}}
+/* Follow me from viewer/follow.js: GPS and compass drive walk mode. Top left under the header (follow.js sets top), clear of the HUD and the touch buttons. */
+.follow{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.follow[hidden]{display:none}
+.follow-btn{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:48px;padding:7px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:600 14px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;touch-action:manipulation}
+.follow-btn.on{background:#2f80ed;border-color:#2f80ed;color:#fff}
+.follow-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.follow-save-note{font-weight:400;font-size:11px;opacity:.8;max-width:260px}
+.follow-info{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:3px 8px;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;max-width:min(260px,calc(100vw - 24px))}
+.follow-info:empty{display:none}
+/* Walking directions from viewer/route.js: under the follow button. */
+.route-pick,.route-card{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px;width:min(300px,calc(100vw - 24px));font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.route-pick[hidden],.route-card[hidden]{display:none}
+.route-row{display:flex;gap:6px}
+.route-search{flex:1;min-width:0;font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px}
+.route-close{width:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:20px;cursor:pointer}
+.route-free{display:flex;gap:6px;align-items:center;margin:8px 2px;color:var(--muted);font-size:12px}
+.route-results{list-style:none;margin:0;padding:0;max-height:40vh;overflow:auto}
+.route-results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer}
+.route-results button:hover,.route-results button:focus-visible{background:color-mix(in srgb,#2f80ed 10%,transparent)}
+.route-far{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.route-card{display:flex;flex-direction:column;gap:3px}
+.route-to{font-weight:600}
+.route-len{font-variant-numeric:tabular-nums}
+.route-notes{color:var(--muted);font-size:12px}
+.route-clear{align-self:flex-start;margin-top:4px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;cursor:pointer}
+.route-close:focus-visible,.route-clear:focus-visible,.route-search:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Navigation HUD from viewer/nav.js: big arrow and next turn, readable on a phone held upright while walking. */
+.nav{position:relative;overflow:hidden;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;width:min(340px,calc(100vw - 24px));background:rgba(16,32,56,.9);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);font:15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.nav[hidden]{display:none}
+.nav-arrow{flex:none;width:44px;height:44px;fill:#5fb2ff;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.nav-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.nav-step{font-weight:700;font-size:17px}
+.nav-then{font-size:14px;opacity:.95}
+.nav-then:empty{display:none}
+.nav-left{font-size:13px;font-variant-numeric:tabular-nums;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav.arrived .nav-left{white-space:normal}
+.nav-more{flex:none;align-self:flex-start;pointer-events:auto;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font-size:18px;opacity:.85;cursor:pointer}
+.nav-more:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.nav.arrived .nav-more{display:none}
+/* the banner already says where and how far: the card waits for a tap on it */
+.follow:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
+/* on a wide screen the banner stands at the top, in the middle, between the search card and the controls */
+@media (min-width:980px){.nav{position:fixed;top:12px;left:max(368px,calc(50% - 180px));width:min(360px,calc(100vw - 640px));min-width:320px}}
+.nav.arrived{background:rgba(22,96,52,.9)}
+.nav.arrived .nav-arrow{display:none}
+/* how much of the way is done, along the card's foot */
+.nav-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#5fb2ff;transform:scaleX(0);transform-origin:left}
+.nav.arrived .nav-bar{display:none}
+.nav-end{pointer-events:auto;flex:none;align-self:flex-start;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font-size:22px;line-height:1;opacity:.85;cursor:pointer}
+.nav-end:hover{background:rgba(255,255,255,.14);opacity:1}
+.nav-end:focus-visible{outline:2px solid #fff;outline-offset:1px}
+/* The marker over the place a route goes to (viewer/nav-marker.js): its foot on the place, or at the side to turn to. */
+.nav-marker{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;color:#fff;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;will-change:transform}
+.nav-marker[hidden]{display:none}
+.nav-marker-name,.nav-marker-far{position:absolute;left:0;transform:translateX(-50%);max-width:180px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.nav-marker-name{bottom:32px}
+.nav-marker-far{bottom:16px;font-weight:500;font-size:12px;font-variant-numeric:tabular-nums}
+.nav-marker i{position:absolute;left:-6px;bottom:0;width:12px;height:12px;box-sizing:border-box;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1868e8;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.nav-marker.left .nav-marker-name,.nav-marker.left .nav-marker-far{transform:none;left:-16px;text-align:left}
+.nav-marker.right .nav-marker-name,.nav-marker.right .nav-marker-far{transform:none;left:auto;right:-16px;text-align:right}
+.nav-marker.left i{border-radius:50% 0 50% 50%;transform:rotate(-135deg)}
+.nav-marker.right i{border-radius:50% 0 50% 50%;transform:rotate(45deg)}
+.follow-icon{display:none}
+/* the open picker's list lies over the compass and the map */
+.follow:has(.route-pick:not([hidden])){z-index:8}
+/* GPS following glides the walker: jumping does nothing, so the button goes */
+body.following .touch-jump{display:none}
+
+/* Walk mode on a phone: the view stays clear. Under the header, one slim turn banner that carries the route (tap it
+   for the route card: notes and Clear route), then one row of round buttons (follow me, its accuracy, go to a place);
+   at the bottom the compass and the small map, when it is on. */
+@media (max-width:700px){
+  body.walking .follow{left:var(--gap);right:var(--gap);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px}
+  body.walking .nav{grid-column:1/-1;grid-row:1;width:auto;pointer-events:auto;cursor:pointer;gap:8px;padding:5px 10px 5px 6px;font-size:13px}
+  body.walking .nav-arrow{width:32px;height:32px}
+  body.walking .nav-step{font-size:15px}
+  body.walking .nav-text{flex:1}
+  body.walking .nav-then{font-size:13px}
+  body.walking .nav-left{font-size:12px}
+  body.walking .follow-btn{grid-row:2;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+  body.walking .follow-btn .follow-main{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.walking .follow-icon{display:block;width:20px;height:20px;fill:currentColor}
+  body.walking .route-open{grid-column:3;justify-self:start}
+  body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
+  body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
+  body.walking .follow-btn:is(.follow-save,.follow-go){grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
+  body.walking .hud-map{--size:130px} /* the compass over it ends under the buttons beside a train or a card (.ride-board) */
+  body.walking .touch-jump{min-width:56px;min-height:56px}
+}
+
+/* ---- hidden train ride (viewer/ride.js): what to do beside a train, and the film of a trip with its bars (viewer/ride-film.js) ---- */
+.ride-board{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border-radius:8px;background:rgba(24,22,21,.9);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:var(--shadow);font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
+:is(.ride-board,#ride-near) kbd{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:5px;background:#fff;color:#181615;box-shadow:0 2px 0 rgba(255,255,255,.45);font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button.ride-board:hover{background:#181615;border-color:#fff}
+p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font-weight:400;font-size:14px;white-space:normal;pointer-events:none;cursor:default}
+.ride-board:focus-visible,.ride-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ride-board[hidden],body:has(#card-near:not([hidden])) :is(#ride-board,#ride-near){display:none} /* a card at hand comes before a train at the platform */
+body:has(#card-near:not([hidden])) #ride-next{margin-bottom:64px} /* when the next train comes stands over "Pick up" */
+@media (hover:none),(pointer:coarse){
+  :is(.ride-board,#ride-near) kbd{display:none}
+  button.ride-board{min-height:52px;padding:0 24px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px}
+}
+@media (max-width:700px),(max-height:520px){
+  .ride-board{bottom:calc(188px + env(safe-area-inset-bottom))}
+}
+body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load):not(#say){display:none!important}
+body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the page would lie on the film; a screen reader still hears it, and the message of a failed load is still up when the film ends */
+.ride-film{position:fixed;inset:0;z-index:40;color:#fff;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 3px #000}
+.ride-film[hidden]{display:none}
+.ride-film::before,.ride-film::after{content:"";position:absolute;left:0;right:0;z-index:1;height:9vh;background:#000;opacity:0;transition:opacity .45s linear}
+.ride-film.play::before,.ride-film.play::after{opacity:1}
+.ride-film::before{top:0}
+.ride-film::after{bottom:0}
+.ride-still{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s linear}
+.ride-still.on{opacity:1;transition:none}
+.ride-end{position:absolute;right:calc(2px + env(safe-area-inset-right,0px));bottom:calc(max(4.5vh,30px) + env(safe-area-inset-bottom,0px));transform:translateY(50%);z-index:2}
+.ride-veil{position:absolute;inset:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:-webkit-backdrop-filter 1.5s linear,backdrop-filter 1.5s linear}
+.ride-veil.on{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ride-film.play .ride-late{animation:ride-late 0s 2s backwards}
+@keyframes ride-late{from{visibility:hidden}}
+.ride-still.drift{animation:ride-drift 40s ease-out forwards}
+@keyframes ride-drift{to{transform:scale(1.08)}}
+/* past the last shot (viewer/ride-story.js): a picture in one slow move that goes there and back, and one line at a time */
+.ride-story{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s linear,visibility 0s .45s}
+.ride-story.on{opacity:1;visibility:visible;transition:none}
+.ride-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s linear;animation:ride-ken 12s ease-in-out infinite alternate}
+.ride-picture.on{opacity:1}
+@keyframes ride-ken{to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.ride-fact{position:absolute;z-index:1;left:0;right:0;bottom:calc(9vh + 28px + env(safe-area-inset-bottom,0px));margin:0 auto;padding:40px 20px 0;max-width:32em;box-sizing:border-box;text-align:center;font-size:18px;line-height:1.45;text-wrap:balance;text-shadow:0 1px 3px #000,0 0 14px #000;animation:ride-line 7s linear infinite}
+.ride-fact:empty{display:none}
+@keyframes ride-line{0%,100%{opacity:0}8%,92%{opacity:1}}
+@keyframes ride-hold{from,to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ride-still.drift,.ride-picture{animation:none}.ride-fact{animation-name:ride-hold}}
+.ride-button{min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
+/* In another place (viewer/away.js) what works only on the campus goes. */
+body.away :is(#load-rest,#tool-tour,#tool-cinema){display:none}
+.ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.ride-choice p{margin:0;font-size:13px;color:var(--muted)}
+.ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}
+#ride-near button{display:flex;align-items:center;gap:10px}
+#ride-near{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100vw - 2*var(--gap))}
+@media (max-width:700px) and (min-height:521px){
+  #ride-near{bottom:calc(188px + env(safe-area-inset-bottom))} /* over the compass */
+  body[data-mode=orbit] :is(.ride-board,#ride-near){bottom:calc(252px + env(safe-area-inset-bottom))} /* over the scale bar too, and a larger map */
+}
+
+/* ---- walking on a phone: one slim bar. The search is an icon that opens over the bar when tapped, the mode switch
+   keeps its names (icons on the narrowest screens), the mark goes (viewer/follow.js sets body.walking) ---- */
+@media (max-width:700px){
+  body.walking #top{display:flex;align-items:center;gap:6px}
+  body.walking .brand-mark{display:none}
+  body.walking .search{order:1;flex:none;position:static}
+  body.walking #mode-slot{order:2;flex:1;min-width:0;container-type:inline-size}
+  body.walking #mode-slot .mode{gap:4px;min-width:0}
+  /* the three modes share what the bar leaves, by name as over the campus: walking starts at once in the other places, where three bare icons were not seen as the modes */
+  body.walking #mode-slot .mode button{flex:1 1 0;min-width:28px;padding:0;display:grid;place-items:center}
+  @container (max-width:135px){ /* no room for the names (320px screens): icons */
+    #mode-slot .mode button svg{display:block}
+    #mode-slot .mode button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  }
+  body.walking #sound{order:3}body.walking #fullscreen{order:4}body.walking #panel-toggle{order:5}
+  body.walking #search:not(:focus){width:36px;padding:0;color:transparent;cursor:pointer;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%231c1d1f' stroke-width='1.8'/%3E%3Cpath d='M12.5 12.5l4.5 4.5' stroke='%231c1d1f' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
+  body.walking #search:not(:focus)::placeholder{color:transparent}
+  body.walking #search:not(:focus)::-webkit-search-cancel-button{display:none}
+  body.walking #search:focus{position:absolute;left:6px;right:6px;top:6px;width:auto;z-index:3}
+  body.walking #search-results{top:48px;left:6px;right:6px}
+  /* the hint sits under the round buttons, clear of the thumbs: the stick (left) and Jump (right) are at the bottom */
+  body.walking #toast{top:calc(124px + env(safe-area-inset-top));bottom:auto}
+}
+@media (max-width:360px){ body.walking #top{gap:4px} }
+
+/* ---- the bar for sun and weather on a narrow screen: the full width, over the compass and the small map; on foot and in flight it
+   stands under the header, clear of the thumbs, the prompts beside a card or a train and the sticks ---- */
+@media (max-width:899px) and (min-height:521px),(max-width:639px){
+  #sky{left:0;right:0;margin-inline:auto;width:min(560px,100vw - 16px);bottom:min(max(var(--hud-top,0px),var(--tour-top,0px),72px) + 8px,100dvh - var(--top-h,96px) - 142px)}
+  body:not([data-mode=orbit]) #sky{bottom:calc(max(var(--hud-top,0px),290px) + 8px)} /* a tablet: over the prompts, beside the open menu */
+  body:has(#sky:not([hidden])) .hud-scale{visibility:hidden}
+  .sky-drawer{height:auto}.sky-drawer [role=group]{grid-template-columns:repeat(4,1fr)}
+  #sky-season:not([hidden]){display:grid}.sky-exact input{flex:1}
+  .sky-row button{padding:0 8px;gap:5px}
+}
+@media (max-width:700px){
+  body:not([data-mode=orbit]) #sky{bottom:auto;top:calc(max(var(--top-h,96px),var(--follow-end,0px)) + 8px)}
+  body:not([data-mode=orbit]):has(#sky:not([hidden])) #toast{bottom:auto;top:calc(var(--sky-end,0px) + 8px)}
+}
+@media (max-height:520px) and (min-width:640px){body:not([data-mode=orbit]) #sky{top:auto;bottom:max(8px,env(safe-area-inset-bottom))}body:not([data-mode=orbit]):has(#sky:not([hidden])) #toast{top:auto;bottom:calc(var(--sky-top,0px) + 8px)}}
+@media (max-width:899px) and (min-height:700px){#sky.drawn .sky-time{display:block}.sky-drawer{margin-bottom:8px}}
+@media (max-width:374px){#sky .sky-chevron{display:none}#sky-now svg{display:none}}
+@media (max-height:520px) and (min-width:640px){#sky{--from:calc(262px + env(safe-area-inset-left));left:max(var(--from),calc(50% - 280px));width:min(560px,calc(100vw - var(--from) - 100px - env(safe-area-inset-right)));bottom:max(8px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px))}
+  body:has(#sky:not([hidden])) #card-near{bottom:calc(188px + env(safe-area-inset-bottom))} /* over the bar, where the other prompts stand */
+}
+@media (max-height:520px) and (min-width:640px) and (max-width:799px){
+  .sky-drawer{height:auto}.sky-drawer [role=group]{grid-template-columns:repeat(4,1fr);gap:4px}#sky-weather button{min-height:44px}
+  #sky-season:not([hidden]){display:grid}.sky-exact input{flex:1}#sky .sky-chevron,#sky-now svg{display:none}
+}

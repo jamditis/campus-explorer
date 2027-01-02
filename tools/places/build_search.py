@@ -195,7 +195,6 @@ def shops(data: bp.OsmData, inside, streets: dict, names: dict, known: list[dict
             if any(
                 folded(p["name"]) == folded(name) and math.hypot(p["x"] - x, p["z"] - z) < SAME_M
                 for p in [*known, *out]
-                if p.get("kind") != "intersection"  # a shop can have the name of its corner
             ) or any(p.get("osm") == f"{osm_type}/{oid}" for p in known):
                 continue
             house = tags.get("addr:housenumber")

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { liteZones, passErr, worthIt, ZONES, MARGIN } from '../tools/web-export/terrain_zones.mjs';
+import { liteZones, passErr, ZONES, MARGIN } from '../tools/web-export/terrain_zones.mjs';
 
 // a path along x at z = 0, points a metre apart; vertices out along +z
 const path = []; for (let x = 0; x <= 400; x++) path.push(x, 0);
@@ -45,10 +45,4 @@ test('liteZones: a path just past the terrain\'s edge still counts', () => {
 test('passErr: the passes\' steps add up to each zone\'s error from the full ground', () => {
   let sum = 0;
   for (let z = 0; z < ZONES.length; z++) { sum += passErr(z); assert.ok(Math.abs(sum - ZONES[z].err) < 1e-9); assert.ok(passErr(z) > 0); }
-});
-
-test('worthIt: a phone gets no short strip under a crack, but the long ones and every wider piece', () => {
-  const P = [0, 0, 0, 0.3, 0, 0, 0, 0, 0.02, /* 0.3 m by 2 cm */ 5, 0, 0, 6, 0, 0, 5, 0, 0.02, /* 1 m by 2 cm */ 9, 0, 0, 9.3, 0, 0, 9, 0, 0.1 /* 0.3 m by 10 cm */];
-  assert.deepEqual(worthIt(P, [0, 1, 2, 3, 4, 5, 6, 7, 8]), [3, 4, 5, 6, 7, 8]);
-  assert.deepEqual(worthIt([0, 0, 0, 0.3, 0, 0, 0, 0.02, 0 /* 0.3 m by 2 cm, upright */], [0, 1, 2]), [0, 1, 2], 'a face down stays');
 });

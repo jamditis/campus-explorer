@@ -16,7 +16,6 @@ import { OUT, STEP } from './edges.mjs';
 import { climb, meshName, sheet } from './raise.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
-import { having } from './outline.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir, file = new URL('./raise_ground.json', import.meta.url)] = process.argv.slice(2);
@@ -61,9 +60,7 @@ function* grounds(doc) {
 // 1. what each ring meets: the top paving, or the top soft ground where there is none
 const paving = new TopIndex(), soft = new TopIndex(0.3);
 const M = 2; // metres round a place's box that the ground is read in
-const beside = having(dir, files, (_, [x0, y0, x1, y1]) => places.some(p => boxMeets([x0, y0], [x1, y1], p.reg.bx)));
-const docs = new Map(), open = async f => docs.get(f) ?? docs.set(f, await io.read(`${dir}/${f}`)).get(f);
-for (const f of beside) for (const { mesh, what, P, ix, near } of grounds(await open(f))) {
+for (const f of files) for (const { mesh, what, P, ix, near } of grounds(await io.read(`${dir}/${f}`))) {
   const boxes = near.map(p => p.reg.bx);
   const gone = near.filter(p => clears(p, mesh)).map(p => p.reg.bx); // old paving that goes is no rim to meet
   for (let t = 0; t < ix.length; t += 3) {
@@ -99,8 +96,8 @@ for (const p of places) {
 }
 
 // 2. the old soft ground out of each ring, and the sheet into its own tile
-for (const f of files.filter(f => beside.includes(f) || places.some(p => p.tile === f))) {
-  const doc = await open(f); docs.delete(f);
+for (const f of files) {
+  const doc = await io.read(`${dir}/${f}`);
   let changed = false;
   for (const { node, mesh, prim, what, P, ix, near } of [...grounds(doc)]) {
     const go = near.filter(p => what === 'soft' || clears(p, mesh));

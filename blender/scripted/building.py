@@ -18,7 +18,6 @@ from blantonhall import model as blanton_hall
 from bohnhall import model as bohn_hall
 from bondhouse import model as bond_house
 from calciahall import model as calcia_hall
-from campussigns import model as campus_signs
 from carparcdiem import model as carparc_diem
 from ccisexterior import model as ccis_exterior
 from ccom import model as ccom_exterior
@@ -172,7 +171,6 @@ EXTERIOR_MODELS = {
     "low_house": lowhouse.build,
     "machuga_heights": machuga_heights.build,
     "main_gates": main_gates.build,
-    "campus_signs": campus_signs.build,
     "morehead_exterior": morehead_exterior.build,
     "msu_station": msu_station.build,
     "name_board": crossings_ground.build_board,
@@ -589,8 +587,7 @@ def door_leaves(lay_part, building_id):
     (degrees about the axis that turn the leaf out of the building); and for the export's door
     index, `span` (the leaf's ends on the wall line), `facing` (the outward normal, compass
     degrees), `sill` and `head` (the opening's), and `plan`, the interior plan the door enters
-    (`doors.plan`, a folder of blender/scripted/), when the part names one. A leaf with `slide`
-    goes that far along its wall instead, from `at` to `to`. Each leaf has
+    (`doors.plan`, a folder of blender/scripted/), when the part names one. Each leaf has
     materials of its own (told apart by a `door_leaf` extra, since the export's dedup ignores
     names), so the export's join keeps it a node of its own."""
     dr = lay_part.get("doors")
@@ -659,11 +656,6 @@ def door_leaves(lay_part, building_id):
             "facing": round(math.degrees(math.atan2(n[0], n[1])) % 360.0, 1),
             "sill": round(z0, 3), "head": round(dr["z1"], 3),
         }  # fmt: skip
-        if lf.get("slide"):  # metres along the wall, from `at` to `to`
-            d = [lf["to"][i] - lf["at"][i] for i in (0, 1)]
-            long = math.hypot(*d)
-            way = [round(c / long * lf["slide"], 3) for c in d]
-            ob["door"] = {**ob["door"].to_dict(), "kind": "slide", "travel": [*way, 0.0]}
         if dr.get("plan"):
             ob["door"]["plan"] = dr["plan"]
         out.append(ob)

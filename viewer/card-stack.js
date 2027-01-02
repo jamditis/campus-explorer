@@ -1,4 +1,4 @@
-// The cards that the visitor picked up, as a loose pile, the newest first. Its button stands beside Sound at the top of the menu once there is one. A card in it opens again in the hand.
+// The cards that the visitor picked up, as a loose pile, the newest first. Its button stands beside "About this map" once there is one. A card in it opens again in the hand.
 export function createCardStack({ pick, opened }) {
   const button = document.getElementById('cards-open'), box = document.createElement('dialog'), list = document.createElement('ul'), shut = Object.assign(document.createElement('button'), { type: 'button', className: 'icon card', title: 'Close (Esc)', ariaLabel: 'Close' });
   box.id = 'card-stack'; box.ariaLabel = 'Your cards'; shut.innerHTML = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';

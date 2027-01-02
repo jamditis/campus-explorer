@@ -50,14 +50,6 @@ export function paintCard(canvas, card, { picture = null, sign = '', share = 1 }
   ctx.textAlign = 'right'; ctx.font = `bold 38px ${TEXT}`; ctx.fillText(card.year, W - left - 24, (foot + H) / 2);
   return canvas;
 }
-/** A warm speck with a darker rim, which shows on a pale pavement and the sky by day and glows by night. */
-export function drawMote() {
-  const canvas = document.createElement('canvas'), half = 32; canvas.width = canvas.height = 2 * half;
-  const ctx = canvas.getContext('2d'), dot = ctx.createRadialGradient(half, half, 0, half, half, half);
-  for (const [at, colour] of [[0, '#fffbe0'], [0.35, '#ffd23c'], [0.55, '#f59a00'], [0.72, 'rgba(110,55,0,0.75)'], [1, 'rgba(90,45,0,0)']]) dot.addColorStop(at, colour);
-  ctx.fillStyle = dot; ctx.fillRect(0, 0, 2 * half, 2 * half);
-  return canvas;
-}
 /** A soft band of light that leans, for the glint: white, seen by its alpha. */
 export function drawGlint() {
   const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 128;

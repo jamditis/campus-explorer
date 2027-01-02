@@ -14,12 +14,11 @@ export function createMarker(app) {
   const name = root.querySelector('.nav-marker-name'), far = root.querySelector('.nav-marker-far');
   const v = new THREE.Vector3(), ahead = new THREE.Vector3();
   let shown = '', room = { left: 28, right: 28 }, looked = -Infinity;
-  /** What is open: the search or the directions on the left, and the boxes at the top with the small map under them. */
-  function sides(w, h) {
+  /** How much of each side the open cards take (the controls on the right, the search and the map on the left). */
+  function sides(w) {
     const now = performance.now(); if (now - looked < 500) return; looked = now;
-    const box = sel => document.querySelector(sel)?.getBoundingClientRect(), onLeft = r => w > 700 && r?.height && r.left < 200 ? r.right + 28 : 28;
-    const boxes = [...document.querySelectorAll('.out-top>:not([hidden]),.hud-map,.hud-map-close')].map(el => el.getBoundingClientRect()).filter(r => r.height && r.top < h / 2).sort((a, b) => a.top - b.top);
-    room = { left: Math.max(onLeft(box('#top')), onLeft(box('.way'))), right: 28, boxes };
+    const wide = w > 700, reach = (sel, f) => { const el = document.querySelector(sel), r = el?.getBoundingClientRect(); return wide && r?.width ? f(r) + 28 : 28; };
+    room = { left: reach('#top', r => r.right), right: reach('#panel', r => w - r.left) };
   }
 
   /** Stand at (x, y, z) with its name and how far it is; `metres` from the walker, over the ground. */
@@ -27,7 +26,7 @@ export function createMarker(app) {
     const on = metres > NEAR_M; root.hidden = !on; if (!on) return;
     const { camera } = app, w = root.parentElement.clientWidth || innerWidth, h = root.parentElement.clientHeight || innerHeight;
     v.set(x, y + UP_M, z); camera.getWorldDirection(ahead);
-    sides(w, h);
+    sides(w);
     const behind = ahead.dot(v.clone().sub(camera.position)) <= 0.1;
     v.project(camera);
     const at = markerAt(v.x, v.y, behind, w, h, room);

@@ -1,5 +1,5 @@
 {
- "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. A card needs a reason that matters in history, in culture or to this place, and `what` says it first; a private story is no reason. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record (the one of Joe Amditis has no `author` and no `license`: README.md); viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
  "sets": [
   {
    "id": "story",
@@ -66,51 +66,6 @@
    "id": "nurse",
    "name": "Nurse",
    "icon": "M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"
-  },
-  {
-   "id": "mascot",
-   "name": "Mascot",
-   "icon": "M2.2 11.5a2 2.6 0 1 0 4 0a2 2.6 0 1 0 -4 0ZM6.9 6.6a2.1 2.9 0 1 0 4.2 0a2.1 2.9 0 1 0 -4.2 0ZM12.9 6.6a2.1 2.9 0 1 0 4.2 0a2.1 2.9 0 1 0 -4.2 0ZM17.8 11.5a2 2.6 0 1 0 4 0a2 2.6 0 1 0 -4 0ZM12 11.5c3 0 6 4 6 6.8 0 2.2-1.8 3.2-3.4 2.9-1.8-.4-3.4-.4-5.2 0-1.6.3-3.4-.7-3.4-2.9 0-2.8 3-6.8 6-6.8Z"
-  },
-  {
-   "id": "puzzle",
-   "name": "Puzzles",
-   "icon": "M2 2H22V22H2ZM4 4V9H9V4ZM15 4V9H20V4ZM10 10V14H14V10ZM15 10V14H20V10ZM4 15V20H9V15ZM10 15V20H14V15Z"
-  },
-  {
-   "id": "theater",
-   "name": "Theater",
-   "icon": "M4 2.5C9 4.5 15 4.5 20 2.5V11C20 17 16 20.8 12 22 8 20.8 4 17 4 11ZM6.8 10C7.8 8 9.8 8 10.6 10ZM13.4 10C14.2 8 16.2 8 17.2 10ZM7.3 13H16.7C16.2 16.5 14.2 18 12 18S7.8 16.5 7.3 13Z"
-  },
-  {
-   "id": "bell",
-   "name": "Bell",
-   "icon": "M11 2h2v2.2c3.4.5 5 3.2 5 6.3V15l2.5 3v1h-17v-1L6 15v-4.5c0-3.1 1.6-5.8 5-6.3ZM9.5 20h5a2.5 2.3 0 0 1-5 0Z"
-  },
-  {
-   "id": "football",
-   "name": "Football",
-   "icon": "M3 21C1.5 11 7 3.5 21 3c1.5 10-4 17.5-18 18ZM8.0 15.1L9.0 14.1L7.9 13.1L8.9 12.2L9.9 13.2L11.1 12.0L10.1 11.0L11.0 10.1L12.0 11.1L13.2 9.9L12.2 8.9L13.1 7.9L14.1 9.0L15.1 8.0L16.0 8.9L15.0 9.9L16.1 10.9L15.1 11.8L14.1 10.8L12.9 12.0L13.9 13.0L13.0 13.9L12.0 12.9L10.8 14.1L11.8 15.1L10.9 16.1L9.9 15.0L8.9 16.0Z"
-  },
-  {
-   "id": "science",
-   "name": "Science",
-   "icon": "M3.5 4.5 17.5 17.5A9.6 9.6 0 0 1 3.5 4.5ZM13.6 8.9l3.3-3.6a2 2 0 1 1 1.3 1.2l-3.3 3.6ZM6 20.5h10V22H6Z"
-  },
-  {
-   "id": "basketball",
-   "name": "Basketball",
-   "icon": "M21.8 10.3L21.4 8.6L20.7 7L20 6.1L19.4 6.5L18.8 7L18.3 7.6L17.8 8.2L17.4 8.9L17.1 9.7L16.9 10.4L16.8 11.4L22 11.4ZM18.4 4.3L17 3.3L15.4 2.6L13.7 2.2L12.6 2L12.6 11.4L15.7 11.4L15.9 10.2L16.1 9.3L16.5 8.5L16.9 7.7L17.4 6.9L18 6.2L18.7 5.6L19.3 5.2ZM10.3 2.2L8.6 2.6L7 3.3L5.6 4.3L4.7 5.2L5.3 5.6L6 6.2L6.6 6.9L7.1 7.7L7.5 8.5L7.9 9.3L8.1 10.2L8.3 11.4L11.4 11.4L11.4 2ZM3.3 7L2.6 8.6L2.2 10.3L2 11.4L7.2 11.4L7.1 10.4L6.9 9.7L6.6 8.9L6.2 8.2L5.7 7.6L5.2 7L4.6 6.5L4 6.1ZM2.2 13.7L2.6 15.4L3.3 17L4 17.9L4.6 17.5L5.2 17L5.7 16.4L6.2 15.8L6.6 15.1L6.9 14.3L7.1 13.6L7.2 12.6L2 12.6ZM5.6 19.7L7 20.7L8.6 21.4L10.3 21.8L11.4 22L11.4 12.6L8.3 12.6L8.1 13.8L7.9 14.7L7.5 15.5L7.1 16.3L6.6 17.1L6 17.8L5.3 18.4L4.7 18.8ZM13.7 21.8L15.4 21.4L17 20.7L18.4 19.7L19.3 18.8L18.7 18.4L18 17.8L17.4 17.1L16.9 16.3L16.5 15.5L16.1 14.7L15.9 13.8L15.7 12.6L12.6 12.6L12.6 22ZM20.7 17L21.4 15.4L21.8 13.7L22 12.6L16.8 12.6L16.9 13.6L17.1 14.3L17.4 15.1L17.8 15.8L18.3 16.4L18.8 17L19.4 17.5L20 17.9Z"
-  },
-  {
-   "id": "map",
-   "name": "Map",
-   "icon": "M2 5 8.3 2.5V19L2 21.5ZM9.7 2.5 14.3 5V21.5L9.7 19ZM15.7 5 22 2.5V19L15.7 21.5Z"
-  },
-  {
-   "id": "art",
-   "name": "Art",
-   "icon": "M2 3H22V20H2ZM4 5V18H20V5ZM5.5 16.5 10 9.5 13 13.5 15 11.5 18.5 16.5ZM15 8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z"
   }
  ],
  "cards": [
@@ -709,7 +664,7 @@
    "place": "Bloomfield",
    "year": "2021",
    "title": "Connie Chung",
-   "what": "Connie Chung was the first woman to co-anchor the CBS Evening News. This rest stop has her name.",
+   "what": "This rest stop on the Parkway has the name of a TV news reporter, Connie Chung.",
    "kind": "news",
    "of": "New Jersey",
    "picture": {
@@ -724,35 +679,35 @@
    },
    "facts": [
     [
-     "CBS co-anchor",
-     "1993–1995"
+     "TV news job",
+     "CBS co-anchor, 1993"
     ],
     [
-     "N.J. Hall of Fame",
-     "Class of 2016"
+     "Joined Hall of Fame",
+     "2013"
     ],
     [
      "Drivers going",
      "South"
     ]
    ],
-   "text": "Chung read the evening news with Dan Rather. No Asian American had anchored a major American newscast before her. As a young reporter, she got an interview with President Nixon during the Watergate scandal. This rest stop was once Brookdale South. In 2021, New Jersey named nine stops on the Parkway for members of its Hall of Fame.",
+   "text": "This stop was once Brookdale South. In 2021, New Jersey named nine rest stops for Hall of Fame members. Connie Chung reported national TV news. She became the first woman to co-anchor the CBS Evening News. She was also the first Asian American to anchor a major American newscast.",
    "sources": [
     {
      "name": "N.J. Hall of Fame",
-     "url": "https://njhof.org/hall-of-famers/2013-inductees/connie-chung/"
+     "url": "https://njhalloffame.org/hall-of-famers/2013-inductees/connie-chung/"
     },
     {
      "name": "NBC",
      "url": "https://www.nbcnewyork.com/news/local/9-garden-state-parkway-service-areas-to-be-renamed-after-nj-icons-hall-of-famers/3179128/"
     },
     {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Connie_Chung"
-    },
-    {
      "name": "Montclair Local",
      "url": "https://montclairlocal.news/2023/08/connie-chung-service-area-is-officially-open/"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Garden_State_Parkway"
     }
    ]
   },
@@ -808,514 +763,6 @@
     {
      "name": "Postal Service",
      "url": "https://about.usps.com/who/profile/history/women-stamp-subjects.htm"
-    }
-   ]
-  },
-  {
-   "id": "pebbles",
-   "set": "story",
-   "room": "montclair_hall_bench",
-   "number": "14",
-   "place": "Montclair",
-   "year": "2022",
-   "title": "Pebbles",
-   "what": "People on this campus love a small dog named Pebbles. The university calls her its pupscot.",
-   "kind": "mascot",
-   "of": "Montclair State",
-   "picture": {
-    "file": "pebbles.webp",
-    "sha256": "9f30e3302ec85db8ca746522943c4ae9a6c5f0da8f77e6c679a2cae3dd47d1bd",
-    "alt": "A black bench beside a path. A small red knit sweater lies on the seat. A yellow tennis ball and a bowl of water are on the ground in front of it.",
-    "title": "A 3D model of a bench on the campus",
-    "author": "Campus Explorer",
-    "license": "CC BY 4.0",
-    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
-    "changes": "We made up the things on the bench and the ground."
-   },
-   "facts": [
-    [
-     "Born",
-     "November 1, 2022"
-    ],
-    [
-     "Kind of dog",
-     "Mini labradoodle"
-    ],
-    [
-     "In her photo",
-     "A red knit sweater"
-    ]
-   ],
-   "text": "Pupscot is a mix of two words: pup and mascot. Pebbles is tiny, but people notice her at once. She has a lot of energy, and she likes a crowd. The university shows her on its website in a red knit sweater. We left one like it on this bench, with a ball and a bowl of water, in case she comes by.",
-   "sources": [
-    {
-     "name": "Montclair State University",
-     "url": "https://www.montclair.edu/campus-life/you-belong/our-mascots"
-    }
-   ]
-  },
-  {
-   "id": "eugene-maleska",
-   "set": "story",
-   "room": "montclair_plaza_table",
-   "number": "15",
-   "place": "Montclair",
-   "year": "1916–1993",
-   "title": "Eugene Maleska",
-   "what": "Montclair State alum Eugene Maleska ran the New York Times crossword for 16 years.",
-   "kind": "puzzle",
-   "of": "Montclair State",
-   "picture": {
-    "file": "eugene-maleska.webp",
-    "sha256": "88471fdca1b91c563d860b83d20a445e607e712b6753df9eff1684d141a04a26",
-    "alt": "A newspaper page with a crossword that is half done. A yellow pencil lies on it.",
-    "title": "A 3D model of a table on the campus",
-    "author": "Campus Explorer",
-    "license": "CC BY 4.0",
-    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
-    "changes": "We drew this puzzle ourselves."
-   },
-   "facts": [
-    [
-     "Class of",
-     "1937"
-    ],
-    [
-     "Times crossword editor",
-     "1977–1993"
-    ],
-    [
-     "Has his name",
-     "A school in the Bronx"
-    ]
-   ],
-   "text": "The Times crossword began in 1942. Many people see it as the top crossword in the country. Maleska was its third editor. People sent in puzzles, and he chose which ones to print: more than 7,000 in all. The Times had already printed dozens of his own. But his start was hard. Another paper turned down his first forty. Its editors thought he had copied the clues.",
-   "sources": [
-    {
-     "name": "Encyclopedia.com",
-     "url": "https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/maleska-eugene-thomas"
-    },
-    {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Eugene_T._Maleska"
-    },
-    {
-     "name": "Wikipedia, New York Times crossword",
-     "url": "https://en.wikipedia.org/wiki/The_New_York_Times_crossword"
-    }
-   ]
-  },
-  {
-   "id": "amphitheater",
-   "set": "story",
-   "room": "montclair_amphitheater_row",
-   "number": "16",
-   "place": "Montclair",
-   "year": "1930s",
-   "title": "The Amphitheater",
-   "what": "Two thousand people can sit here. Workers built these rows into the hill in the 1930s.",
-   "kind": "theater",
-   "of": "Montclair State",
-   "picture": {
-    "file": "amphitheater.webp",
-    "sha256": "d014dc27c36201611c40c1b9f2747de2ca974910524517760a0fedf3d85e4467",
-    "alt": "Long curved rows of stone and grass go up a hill. Trees stand at the top.",
-    "title": "A 3D model of the amphitheater",
-    "author": "Campus Explorer",
-    "license": "CC BY 4.0",
-    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
-    "changes": "We made it from photos, maps and measurements."
-   },
-   "facts": [
-    [
-     "Builder",
-     "Works Progress Administration"
-    ],
-    [
-     "Seats",
-     "2,000"
-    ],
-    [
-     "Started",
-     "1935"
-    ]
-   ],
-   "text": "In the hard years of the 1930s, many people had no jobs. A government program, the Works Progress Administration, paid them to build things for everyone. Its workers made this outdoor theater for a college that trained teachers. A photo from 1936 shows the building work. The first stage was grass, with a tree in the middle. Later, the university laid a stage of bluestone. Shows, festivals and classes still happen here.",
-   "sources": [
-    {
-     "name": "Living New Deal",
-     "url": "https://livingnewdeal.org/sites/montclair-state-university-amphitheater-montclair-nj/"
-    },
-    {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Works_Progress_Administration"
-    },
-    {
-     "name": "Stone World, 2005",
-     "url": "https://stoneworld.com/articles/84001-stone-trimmings-enhance-theater-design"
-    },
-    {
-     "name": "Montclair State University",
-     "url": "https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-and-venue-rentals/college-arts-venue-listing"
-    }
-   ]
-  },
-  {
-   "id": "college-hall-bell",
-   "set": "story",
-   "room": "montclair_hall_step",
-   "number": "17",
-   "place": "Montclair",
-   "year": "1908",
-   "title": "The College Hall bell",
-   "what": "In 1908, a bell on this hall called 187 students to their first day. Their school is now Montclair State University.",
-   "kind": "bell",
-   "of": "Montclair State",
-   "picture": {
-    "file": "college-hall-bell.webp",
-    "sha256": "4283e7bc56d811d6e556a098d431b87767ddda8e048aa0adaae580079791de5c",
-    "alt": "A brass bell hangs in an arch at the top of a white wall. Behind it are a red tower and a blue sky.",
-    "title": "A 3D model of Cole Hall",
-    "author": "Campus Explorer",
-    "license": "CC BY 4.0",
-    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
-    "changes": "A view of our model."
-   },
-   "facts": [
-    [
-     "First day",
-     "September 15, 1908"
-    ],
-    [
-     "Name today",
-     "Cole Hall"
-    ],
-    [
-     "Carillon",
-     "1975"
-    ]
-   ],
-   "text": "The students came to learn how to teach. The bell fell silent in 1965. In 1975, Dorothy Wescoat of the class of 1933 gave the hall a carillon, a set of bells. Workers found something older in 2019: a bottle inside a wall. In it was a note from 1907 with the names of two bricklayers, William Hanly and James Lennon.",
-   "sources": [
-    {
-     "name": "The Montclarion, 2018",
-     "url": "https://themontclarion.org/feature/montclair-state-university-continuing-to-seize-the-day-110-years-later/"
-    },
-    {
-     "name": "The Montclarion, 2016",
-     "url": "https://themontclarion.org/feature/bell-heard-throughout-montclair-state-history"
-    },
-    {
-     "name": "CBS News, 2019",
-     "url": "https://www.cbsnews.com/newyork/news/montclair-state-university-old-letter-found-in-wall"
-    }
-   ]
-  },
-  {
-   "id": "carol-blazejowski",
-   "set": "story",
-   "room": "montclair_gym_bench",
-   "number": "18",
-   "place": "Montclair",
-   "year": "1974–1978",
-   "title": "Carol Blazejowski",
-   "what": "Montclair State alum Carol Blazejowski won the first Wade Trophy in 1978 as the best woman in college basketball.",
-   "kind": "basketball",
-   "of": "Montclair State",
-   "picture": {
-    "file": "carol-blazejowski.webp",
-    "sha256": "14b8fa9e49272b68957c06a97d58defaa88214ba9712d21debd89fb29c8c6fed",
-    "alt": "A basketball sits on a folded white towel on a black bench.",
-    "title": "A 3D model of a bench by the gym",
-    "author": "Campus Explorer",
-    "license": "CC BY 4.0",
-    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
-    "changes": "We made up the things on the bench."
-   },
-   "facts": [
-    [
-     "Points in 1977–78",
-     "38.6 a game"
-    ],
-    [
-     "One game in 1977",
-     "52 points"
-    ],
-    [
-     "Hall of Fame",
-     "1994"
-    ]
-   ],
-   "text": "In 1977, Blazejowski played at Madison Square Garden. The game began in the morning, and she had asked who would come to see women play. Close to 12,000 people came. She scored 52 points. Later, she ran the New York Liberty, a team in the women's pro league. Friends called her the Blaze.",
-   "sources": [
-    {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Carol_Blazejowski"
-    },
-    {
-     "name": "The Montclarion, 2017",
-     "url": "https://themontclarion.org/sports/carol-blazejowski-montclair-state-legend/"
-    },
-    {
-     "name": "Wikipedia, Wade Trophy",
-     "url": "https://en.wikipedia.org/wiki/Wade_Trophy"
-    }
-   ]
-  },
-  {
-   "id": "yogi-berra",
-   "set": "story",
-   "room": "montclair_museum_bench",
-   "number": "19",
-   "place": "Montclair",
-   "year": "1925–2015",
-   "title": "Yogi Berra",
-   "what": "Yogi Berra won the World Series ten times as a player. Nobody has won more. His museum is on this campus.",
-   "kind": "baseball",
-   "of": "Montclair",
-   "picture": {
-    "file": "yogi-berra.webp",
-    "sha256": "387e4d6896f1c09ab8b445a6edf333192be62817e280e7f322a98ad9d558947c",
-    "alt": "Yogi Berra smiles in a striped Yankees uniform and a dark cap. A catcher's mitt is on his hand.",
-    "title": "Baseball card, 1953",
-    "author": "Bowman Gum",
-    "license": "Public domain",
-    "url": "https://commons.wikimedia.org/wiki/File:1953_Bowman_Yogi_Berra_(cropped).jpg",
-    "changes": "Cropped."
-   },
-   "facts": [
-    [
-     "Team",
-     "New York Yankees"
-    ],
-    [
-     "Job on the field",
-     "Catcher"
-    ],
-    [
-     "Museum opened",
-     "December 4, 1998"
-    ]
-   ],
-   "text": "Berra served in the Navy on D-Day. Then he played for the Yankees for 18 seasons. He lived in Montclair for decades. In 1985, the owner of the team, George Steinbrenner, fired him as manager. Berra stayed away from the team for 14 years. In January 1999, the two men made peace at this museum. People still quote him: \"It ain't over till it's over.\" Nobody is sure that he said it.",
-   "sources": [
-    {
-     "name": "Wikipedia, Yogi Berra",
-     "url": "https://en.wikipedia.org/wiki/Yogi_Berra"
-    },
-    {
-     "name": "Wikipedia, the museum",
-     "url": "https://en.wikipedia.org/wiki/Yogi_Berra_Museum_and_Learning_Center"
-    },
-    {
-     "name": "Patch, 2015",
-     "url": "https://patch.com/new-jersey/montclair/montclair-mourns-yogi-berra-0"
-    },
-    {
-     "name": "Guinness World Records",
-     "url": "https://www.guinnessworldrecords.com/world-records/502528-most-wins-of-the-major-league-baseball-world-series-individual-player"
-    }
-   ]
-  },
-  {
-   "id": "sam-mills",
-   "set": "story",
-   "room": "montclair_field_bench",
-   "number": "20",
-   "place": "Montclair",
-   "year": "1959–2005",
-   "title": "Sam Mills",
-   "what": "Coaches said that he was too small. Montclair State alum Sam Mills made the Pro Football Hall of Fame.",
-   "kind": "football",
-   "of": "Montclair State",
-   "picture": {
-    "file": "sam-mills.webp",
-    "sha256": "497a9baaecc4a1e2494a1602ff9b2d1e24d4b18849658717b1a90bb5e89a6007",
-    "alt": "A brown football with two white stripes lies on a black bench beside a green flask.",
-    "title": "A 3D model of a bench above the field",
-    "author": "Campus Explorer",
-    "license": "CC BY 4.0",
-    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT",
-    "changes": "We made up the things on the bench."
-   },
-   "facts": [
-    [
-     "Height",
-     "5 feet 9 inches"
-    ],
-    [
-     "Tackles here",
-     "501"
-    ],
-    [
-     "Hall of Fame",
-     "2022"
-    ]
-   ],
-   "text": "Mills was a linebacker. The Cleveland Browns sent him home, and he taught photography at a high school in East Orange. Then a new league gave him a chance. He went on to play 12 seasons for New Orleans and Carolina. In 2003, he was a coach in Carolina and had cancer. He told his team that he could quit or keep pounding. The Panthers still use his words.",
-   "sources": [
-    {
-     "name": "Pro Football Hall of Fame",
-     "url": "https://www.profootballhof.com/news/class-of-2022-sam-mills-from-undrafted-to-playmaker-to-the-pro-football-hall-of-fame"
-    },
-    {
-     "name": "Montclair State athletics",
-     "url": "https://montclairathletics.com/honors/hall-of-fame/sam-mills/172"
-    },
-    {
-     "name": "Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Sam_Mills"
-    }
-   ]
-  },
-  {
-   "id": "william-gordon",
-   "set": "story",
-   "room": "montclair_science_bench",
-   "number": "21",
-   "place": "Montclair",
-   "year": "1918–2010",
-   "title": "William Gordon",
-   "what": "Montclair State alum William Gordon led the design of the world's largest single radio dish, a record for 53 years.",
-   "kind": "science",
-   "of": "Montclair State",
-   "picture": {
-    "file": "william-gordon.webp",
-    "sha256": "283c258c8df46e024756e8625e9c90140b4d6b2fd835b32039cc731adb5ec0e0",
-    "alt": "A huge round dish lies among green hills. Cables hold a steel platform high above it.",
-    "title": "Postcard of the Arecibo telescope, 1975",
-    "author": "Caribe Tourist Promotions",
-    "license": "Public domain",
-    "url": "https://commons.wikimedia.org/wiki/File:Arecibo_-_Ionospheric_Observatory.jpg",
-    "changes": "Cropped."
-   },
-   "facts": [
-    [
-     "Class of",
-     "1939"
-    ],
-    [
-     "Telescope opened",
-     "1963"
-    ],
-    [
-     "Where",
-     "Arecibo, Puerto Rico"
-    ]
-   ],
-   "text": "The dish was 1,000 feet wide and lay in a round valley. Gordon led the design together with George Peter. He wanted to study the air high above the Earth with radio waves. Scientists later used the dish to find the first planets around another star. In 1974, they sent a message from it to the stars. In 2020, cables failed, and the platform above the dish fell into it.",
-   "sources": [
-    {
-     "name": "Cornell Daily Sun, 2010",
-     "url": "https://cornellsun.com/2010/02/21/prof-gordon-designer-and-director-of-arecibo-telescope-dies-at-92/"
-    },
-    {
-     "name": "Wikipedia, William E. Gordon",
-     "url": "https://en.wikipedia.org/wiki/William_E._Gordon"
-    },
-    {
-     "name": "Wikipedia, Arecibo Telescope",
-     "url": "https://en.wikipedia.org/wiki/Arecibo_Telescope"
-    }
-   ]
-  },
-  {
-   "id": "joe-amditis",
-   "set": "story",
-   "room": "montclair_ccom_board",
-   "number": "22",
-   "place": "Montclair",
-   "year": "2026",
-   "title": "Joe Amditis",
-   "what": "Joe Amditis made Campus Explorer, the 3D model that you are walking through.",
-   "kind": "map",
-   "of": "Montclair State",
-   "picture": {
-    "file": "joe-amditis.webp",
-    "sha256": "28e5ad70d6010a3923738475ef1fb28c2e0478f82b06fcc98d9fca714e8a96c1",
-    "alt": "Joe Amditis with shoulder-length brown hair, a beard and glasses, in a dark patterned shirt before a purple and pink background.",
-    "title": "GitHub profile picture",
-    "url": "https://github.com/jamditis",
-    "changes": "Cropped."
-   },
-   "facts": [
-    [
-     "First version",
-     "November 2026"
-    ],
-    [
-     "Places",
-     "Montclair, Bloomfield"
-    ],
-    [
-     "To use it",
-     "Free, with credit"
-    ]
-   ],
-   "text": "Amditis is associate director of operations at the Center for Cooperative Media at Montclair State. The center supports local news. He started Campus Explorer in 2026. You can walk or fly through two places: the campus in Montclair, and Bloomfield, the town next to it. Anyone can look at its code. He signed it on this board.",
-   "sources": [
-    {
-     "name": "The Center, staff page",
-     "url": "https://centerforcooperativemedia.org/about/our-team/"
-    },
-    {
-     "name": "The Center, about",
-     "url": "https://centerforcooperativemedia.org/about/"
-    },
-    {
-     "name": "GitHub",
-     "url": "https://github.com/jamditis/campus-explorer"
-    }
-   ]
-  },
-  {
-   "id": "hoeweler-artwork",
-   "set": "story",
-   "room": "montclair_office_picture",
-   "number": "23",
-   "place": "Montclair",
-   "year": "2022",
-   "title": "10th Anniversary Celebration Art",
-   "what": "New Jersey artist Michael Hoeweler drew the state and the tools of its reporters for a center that supports local news.",
-   "kind": "art",
-   "of": "Montclair State",
-   "picture": {
-    "file": "hoeweler-artwork.webp",
-    "sha256": "3c997817019a55bdead8b8450ab59ccafda50cc403d498043cdd248562508e6a",
-    "alt": "A colourful drawn map of New Jersey under a camera, a press pass, headphones, a Garden State Parkway sign, photos, shells, blueberries, violets and a goldfinch.",
-    "title": "10th Anniversary Celebration Art",
-    "author": "Michael Hoeweler",
-    "license": "Copyright Michael Hoeweler",
-    "url": "https://michaelhoeweler.com/",
-    "changes": "Cropped."
-   },
-   "facts": [
-    [
-     "Artist",
-     "Michael Hoeweler"
-    ],
-    [
-     "From",
-     "Bloomfield, New Jersey"
-    ],
-    [
-     "Occasion",
-     "10th anniversary, 2022"
-    ]
-   ],
-   "text": "The Center for Cooperative Media at Montclair State supports local news. For its 10th anniversary it asked Hoeweler for this map of New Jersey. Look for the tools of a reporter: a camera, a press pass and headphones. Near them lie a Parkway sign and a picture of the Stone Pony. The goldfinch is the state bird, and the violet is the state flower. Hoeweler has also drawn for The Washington Post.",
-   "sources": [
-    {
-     "name": "Michael Hoeweler",
-     "url": "https://michaelhoeweler.com/"
-    },
-    {
-     "name": "The Center, about",
-     "url": "https://centerforcooperativemedia.org/about/"
-    },
-    {
-     "name": "State of New Jersey, symbols",
-     "url": "https://www.nj.gov/nj/about/symbols/"
     }
    ]
   }

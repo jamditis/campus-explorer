@@ -73,9 +73,8 @@ def cafe(plan):
 
 
 def entrance(plan):
-    """The library's entrance: fixed panes in a pale frame, the way in beside them, and the dark
-    strip between them and the soffit. The two leaves that slide in the way (`leaves`) are doors of
-    the first level's own plan (blender/scripted/libraryinside/)."""
+    """The library's doors: two sliding leaves and fixed panes in a pale frame, and the dark strip
+    between them and the soffit."""
     e = plan["entrance"]
     f, (z0, z1), back = Front("east", e["u"]), e["z"], e["back"]
     out = [f.box(e["s"], (back + 0.05, e["deep"]), (z0 - 0.1, z1 + 0.02), "glass")]
@@ -87,23 +86,14 @@ def entrance(plan):
     out.append(f.box(fixed, (back - 0.03, back + 0.1), (e["rail"] - 0.03, e["rail"] + 0.03),
                      "alloy"))  # fmt: skip
     out.append(f.box(e["s"], (0.02, back), (z0 - 0.1, e["threshold"] - 0.02), "coping"))
-    way = (e["leaves"][0][0], e["leaves"][-1][1])
-    out.append(f.box(way, (back - 0.06, e["deep"] + 0.1), (e["threshold"], e["header"][0]), None))
-    out.append(f.box(way, (back + 0.0, back + 0.1), tuple(e["header"]), "alloy"))
+    for lo, hi in e["leaves"]:
+        out.append(f.box((lo, hi), (back + 0.0, back + 0.1), (z0, z0 + 0.12), "alloy"))
+        out.append(f.box((lo, hi), (back + 0.0, back + 0.1), tuple(e["header"]), "alloy"))
+        r = z0 + 1.1
+        out.append(f.box((lo, hi), (back + 0.0, back + 0.1), (r - 0.02, r + 0.02), "alloy"))
     v = plan["over_doors"]
     out.append((tuple(v["s"]), tuple(v["u"]), tuple(v["z"]), "soffit"))
     return out
-
-
-def notices(plan):
-    """Sheets of paper on the glass of the library's doors. The photographs show some at each visit,
-    never the same ones: these are blank."""
-    e = plan["entrance"]
-    f, (wide, high), glass = Front("east", e["u"]), e["sheet"], e["back"] + 0.05
-    return [
-        f.box((s, s + wide), (glass - 0.02, glass + 0.02), (z, z + high), "fascia")
-        for s, z in e["notices"]
-    ]
 
 
 def side_door(plan):
@@ -228,18 +218,9 @@ def column(at, plan, parts=16):
     return sides, [high, low[::-1]]
 
 
-def blind(plan):
-    """A dark sheet behind the south pane beside the entrance: the viewer shows glass within a metre
-    of a room with furniture as clear, and nothing is built behind this pane."""
-    g, wall = plan["glass"], plan["canopy"]["u"][1]
-    s, u = g["s"][0], (g["end_posts"][1], wall - 0.05)
-    sheet = ((s + 0.09, s + 0.11), u, (g["z"][0] + 0.1, g["z"][1] - 0.05), "dark")
-    return list(shell([sheet]).items())
-
-
 def parts(plan):
     """[(label, [(material key, faces), ...], rods), ...]"""
-    out = split(cafe(plan), plan["zones"], "_glass", blind(plan))
+    out = split(cafe(plan), plan["zones"], "_glass")
     out.append(("_canopy", list(shell(canopy(plan)).items()), []))
     out.append(("_soffit", [*soffit(plan).items(), ("panel", well(plan))], []))
     out.append(("_canopy_north_end_UNVERIFIED", [("canopy", north_end(plan))], []))
@@ -251,5 +232,4 @@ def parts(plan):
     out.append(("_columns", [("round pole", round_), ("pole", ends)], []))
     made = [*entrance(plan), *side_door(plan)]
     out.append(("_entrance", list(shell(made).items()), []))
-    out.append(("_door_notices_UNVERIFIED", list(shell(notices(plan)).items()), []))
     return out

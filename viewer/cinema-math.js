@@ -1,14 +1,15 @@
-// Film: the shots made from the campus data, round a place of viewer/places.json or along the paths of
-// viewer/paths.json, the poses of every shot, the film's train, and when the film may start by itself.
+// Film: the shots made from the campus data, round a place of viewer/places.json, in an interior of viewer/rooms.json or
+// along the paths of viewer/paths.json, the poses of every shot, the film's train, and when the film may start by itself.
 // viewer/film-plan.js draws a film from them and the library (film-shots.js). Pure, no imports from three:
 // viewer/cinema.js plays the rows and checks each made shot against the built collision before it shows it. Positions are viewer metres (x east, y up, -z grid north).
 import { STEPS, STREET } from './route-math.js';
+import { inRing, edgeGap } from './rooms-math.js';
 import { shotPose, lensFor, BASE_FOV } from './shot-math.js';
 
 const DEG = Math.PI / 180;
 /** Seconds with no input before the film starts by itself. */
 export const IDLE_SECONDS = 30;
-/** Eye height of the ground-level shots. */
+/** Eye height of the ground-level and interior shots. */
 export const EYE = 1.65;
 
 /** The instant (ms) of a light at share `k` of its shot: `sun` holds the sunrise and the sunset (ms) of the film's day. */
@@ -29,13 +30,14 @@ export const subjects = places => (places ?? []).filter(p => ['building', 'landm
 
 /**
  * Camera moves round a place, each a part of a circle whose radius and height change: `orbit` round it, `rise` up and away from it until its
- * neighbours are in the picture, `dive` down to it from high up. They stay on the side of the sun: south to
+ * neighbours are in the picture, `dive` down to it from high up, `plan` from straight above, turning. They stay on the side of the sun: south to
  * west of it, in the morning south to east. Radius and height grow with the place.
  */
 const MOVES = {
   orbit: (r, u) => ({ seconds: 26, radius: Math.min(220, Math.max(80, r * 2.4 + 30)), high: 0.5 + 0.2 * u, sweep: 56, shrink: 0.12, drop: 0.12 }),
   rise: (r, u) => ({ seconds: 24, radius: r * 1.5 + 40, high: 0.55, sweep: 14 + 16 * u, shrink: -1.1, drop: -1.7 }),
   dive: (r, u) => ({ seconds: 24, radius: r * 3 + 120, high: 0.75, sweep: 20 + 20 * u, shrink: 0.5, drop: 0.55 }),
+  plan: (r, u) => ({ seconds: 22, radius: 22, high: Math.max(110, r * 3) / 22, sweep: 50 + 20 * u, shrink: 0.2, drop: 0.3 }),
 };
 /** A move round a place: one of MOVES, the others its alternates, should something stand in its way. */
 export function moveFor(place, rng = Math.random, { morning = false } = {}) {
@@ -147,34 +149,69 @@ export function smooth(pts, w) {
   });
 }
 
+/**
+ * Interior glide candidates for one storey of a volume (rooms.json): from each room on that floor (`points`,
+ * rooms.json rooms) and from a `step` metre grid over the plan, kept 2.5 m inside the outer wall, in 16
+ * directions (22.5 degree steps from the plan's long axis), wherever the plan leaves at least 12 m ahead. The
+ * camera glides at most 16 m at eye height, looking along the line. The partitions are not in the plan: the
+ * player measures the clear distance ahead of each with two rays, shortens the glide to stop 8 m short of the first
+ * wall, and fully checks the longest clear ones (cinema.js): a look along a blank room, a wall beside the frame or
+ * a line through a double-height hall fails there.
+ */
+export function insideFor(volume, level, points = [], step = 4) {
+  const ring = volume.ring, n = ring.length;
+  const cx = ring.reduce((s, p) => s + p[0], 0) / n, cz = ring.reduce((s, p) => s + p[1], 0) / n;
+  let sxx = 0, szz = 0, sxz = 0;
+  for (const [x, z] of ring) { sxx += (x - cx) ** 2; szz += (z - cz) ** 2; sxz += (x - cx) * (z - cz); }
+  const axis = 0.5 * Math.atan2(2 * sxz, sxx - szz), out = [];
+  const xs = ring.map(p => p[0]), zs = ring.map(p => p[1]), starts = points.map(p => [p.x, p.z]);
+  for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+    for (let z = Math.min(...zs) + step / 2; z < Math.max(...zs); z += step) starts.push([x, z]);
+  }
+  for (const [px, pz] of starts) {
+    if (!inRing(ring, px, pz) || edgeGap(ring, px, pz) < 2.5) continue;
+    for (let k = 0; k < 16; k++) {
+      const a = axis + k * 22.5 * DEG, dir = [Math.cos(a), Math.sin(a)];
+      const ahead = rayToRing(ring, px, pz, dir[0], dir[1]) - 2.5;
+      if (!(ahead >= 12)) continue;
+      const glide = Math.min(16, ahead - 8);
+      out.push({
+        kind: 'inside', caption: `${volume.building}, floor ${level.floor}`, seconds: Math.min(30, Math.max(20, glide / 0.5)),
+        subject: { x: cx, z: cz, r: 0 }, volume: volume.id, from: [px, pz], dir, glide, eyeY: level.y + EYE,
+      });
+    }
+  }
+  return out;
+}
+
+// distance from (x, z) along the unit direction to the nearest crossing of the ring's edges (Infinity: none)
+function rayToRing(ring, x, z, dx, dz) {
+  let best = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, az] = ring[j], [bx, bz] = ring[i], ex = bx - ax, ez = bz - az;
+    const den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
+    const t = ((ax - x) * ez - (az - z) * ex) / den, u = ((ax - x) * dz - (az - z) * dx) / den;
+    if (t > 1e-6 && u >= 0 && u <= 1) best = Math.min(best, t);
+  }
+  return best;
+}
+
 // ---- a play ----
 
 /**
- * The train of the film: of the trains that go `dir` and stand at the `stop` of a place (film-shots.js `rail`) 10 minutes or more before
+ * The train of the film: of the through trains from New York that stand at the campus station 10 minutes or more before
  * `sunset` (seconds after midnight), the one nearest to 45 minutes before it, when the sun is low but still lights the
- * level ground; or null. `through`: only one that goes on past the last station. `at`: when it arrives; `time`: its listed second; `light`: the moment
- * when it arrives, but no later than 14.2 minutes before sunset, after which the sun is too low for its shadows.
+ * level ground; or null. `at`: when it arrives; `light`: that moment, but no later than 14.2 minutes before sunset, after
+ * which the sun is too low for its shadows.
  */
-export function railFor(runs, sunset, { stop, dir, through = false }) {
-  let at = null, time = null;
+export function railFor(runs, sunset) {
+  let at = null;
   for (const r of runs ?? []) {
-    if (r.dir !== dir || through && !r.through) continue;
-    const comes = r.stops.find(s => s.name === stop)?.from ?? Infinity, off = t => Math.abs(sunset - 2700 - t);
-    if (comes <= sunset - 600 && (at === null || off(comes) < off(at))) { at = comes; time = r.time; }
+    if (r.dir !== 'west' || !r.through) continue;
+    const comes = r.stops.find(s => s.name === 'msu').from, off = t => Math.abs(sunset - 2700 - t);
+    if (comes <= sunset - 600 && (at === null || off(comes) < off(at))) at = comes;
   }
-  return at === null ? null : { at, time, light: ['set', Math.min(-14.2, (at - sunset) / 60)] };
-}
-
-// ---- the pace of a shot ----
-
-const SLOW_S = 6, CRAWL = 0.15, PACE_S = 0.8; // seconds of a shot before its end in which it slows down, its least pace, and the time in which the pace follows
-/**
- * The pace of a shot one step of `dt` seconds on, as a share of its own: 1, but while it `waits` for the next one to be ready it gets slower toward its
- * end (`left`: seconds of it that are still to come). So a wait is a slow move and no still: the last 6 s take up to 18. Ready, it takes up its pace again.
- */
-export function paceOn(pace, { left, waits, dt }) {
-  const goal = waits ? Math.min(1, Math.max(CRAWL, left / SLOW_S)) : 1;
-  return pace + (goal - pace) * (1 - Math.exp(-dt / PACE_S));
+  return at === null ? null : { at, light: ['set', Math.min(-14.2, (at - sunset) / 60)] };
 }
 
 // ---- poses ----
@@ -197,10 +234,14 @@ export function poseAt(shot, t, still = false) {
       target: [shot.cx, base + shot.look, shot.cz],
     };
   }
-  const line = shot.line, s = k * (line.length - 1), i = Math.min(line.length - 2, Math.floor(s)), f = s - i; // a walk
-  const x = line[i][0] + (line[i + 1][0] - line[i][0]) * f, z = line[i][1] + (line[i + 1][1] - line[i][1]) * f;
-  const h = shot.heights ? shot.heights[i] + (shot.heights[i + 1] - shot.heights[i]) * f : base;
-  return { position: [x, h + EYE, z], target: [shot.tx, (shot.subjectY ?? h) + (shot.lift ?? 4), shot.tz] };
+  if (shot.kind === 'walk') {
+    const line = shot.line, s = k * (line.length - 1), i = Math.min(line.length - 2, Math.floor(s)), f = s - i;
+    const x = line[i][0] + (line[i + 1][0] - line[i][0]) * f, z = line[i][1] + (line[i + 1][1] - line[i][1]) * f;
+    const h = shot.heights ? shot.heights[i] + (shot.heights[i + 1] - shot.heights[i]) * f : base;
+    return { position: [x, h + EYE, z], target: [shot.tx, (shot.subjectY ?? h) + (shot.lift ?? 4), shot.tz] };
+  }
+  const s = shot.glide * k, x = shot.from[0] + shot.dir[0] * s, z = shot.from[1] + shot.dir[1] * s; // inside
+  return { position: [x, shot.eyeY, z], target: [x + shot.dir[0] * 10, shot.eyeY - 0.5, z + shot.dir[1] * 10] };
 }
 
 /** Points of a shot's camera path (`n` + 1 samples, ends included) for the player's checks. */
@@ -219,10 +260,12 @@ export const viewsOf = (shot, { aspect, floor = 0, later = 0 }) => pathOf({ ...s
 export function spotsOf(shot) {
   if (shot.kind === 'keys') {
     const xz = p => [p[0], p[2]];
-    return [...[0, 0.5, 1].map(k => xz(shotPose(shot, k * shot.seconds).position)), ...[0, 1].map(k => xz(shotPose(shot, k * shot.seconds).target))];
+    return [...[0, 0.5, 1].map(k => xz(shotPose(shot, k * shot.seconds).position)), xz(shot.look[0]), xz(shot.look.at(-1))];
   }
   if (shot.kind === 'arc') return [[shot.cx, shot.cz], ...[0, 0.5, 1].map(k => { const a = shot.a0 + shot.sweep * k; return [shot.cx + Math.sin(a) * shot.radius, shot.cz + Math.cos(a) * shot.radius]; })];
-  return [[shot.subject.x, shot.subject.z], shot.line[0], shot.line[shot.line.length >> 1], shot.line[shot.line.length - 1]]; // a walk
+  const subject = [shot.subject.x, shot.subject.z];
+  if (shot.kind === 'walk') return [subject, shot.line[0], shot.line[shot.line.length >> 1], shot.line[shot.line.length - 1]];
+  return [subject, shot.from]; // inside
 }
 
 // ---- idle start and stop ----

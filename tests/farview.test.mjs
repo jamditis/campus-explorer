@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ROAD_ASPHALT, asphaltTone, sheetGain } from '../viewer/tone.js';
+import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
-import { FAR_CLOSE, crownsSeen, CANOPY, FARCOVER, FAR_PAST, farPast, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -85,8 +85,7 @@ test('a street on the far land has the tone of the modelled roads, so a road tha
   const sheet = numbers(read('paint.py'), /"asphalt": \(([^)]*)\)/).map(v => ((v / 255 + 0.055) / 1.055) ** 2.4);
   const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   assert.deepEqual(STREET.tone, asphaltTone(ROAD_ASPHALT));
-  const shown = lum(sheet) * sheetGain(lum(sheet));
-  assert.ok(Math.abs(lum(STREET.tone) / shown - 1) < 0.02, `${lum(STREET.tone)} and ${shown}`);
+  assert.ok(Math.abs(lum(STREET.tone) / lum(sheet) - 1) < 0.02, `${lum(STREET.tone)} and ${lum(sheet)}`);
 });
 
 test('the far ground starts in the tone of the lawns it meets and has its own a few kilometres on, without a step', () => {
@@ -111,25 +110,4 @@ test('after dark built-up land glows, woods little, water and the campus\'s surr
   // round the campus the street map says where the lamps are: the street and a strip beside it
   assert.equal(streetGlow(2, 1900), 1); assert.equal(streetGlow(-4, 1900), 0); assert.ok(streetGlow(-1, 1900) > 0.4 && streetGlow(-1, 1900) < 0.9);
   assert.equal(streetGlow(2, 500), 0, 'the campus has its own lamps');
-});
-
-test('the land round a town that is modelled reads the land cover map, and no other lawn does', () => {
-  const look = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8');
-  assert.match(look, /suburb = land && \/far_lawn\/\.test\(m\.name\)/);
-  assert.match(look, /far \|\| suburb \? Promise\.allSettled/, 'it loads the map');
-  assert.match(look, /suburb \? '_canopyS' : '_canopyT'/, 'a program of its own');
-  const { bounds: { min, max } } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url))), [x0, z0, x1, z1] = FARCOVER.box, reach = 1800;
-  assert.ok(min[0] - reach > x0 && min[2] - reach > z0 && max[0] + reach < x1 && max[2] + reach < z1, 'the map covers all of it');
-});
-
-test('past the edge of its maps the far ground goes on softly, and well inside it is as the maps have it', () => {
-  const at = x => farPast((x + 10000) / 31920, 0.5, 31920, 30000);
-  assert.equal(at(0), 0); assert.equal(at(-9000), 0); assert.equal(at(-12000), 1); assert.equal(at(-30000), 1);
-  for (let x = -9000; x > -12000; x -= 50) assert.ok(at(x - 50) >= at(x) && at(x - 50) - at(x) < 0.03, 'no line at the edge');
-  assert.ok(FARCOVER.box.every((v, i) => Math.abs(v - CANOPY.box[i]) < 100) && 120 * 2 ** FAR_PAST.blur.built === 60 * 2 ** FAR_PAST.blur.woods, 'both maps alike');
-});
-
-test('from straight above the map\'s share of crowns shows, and from a flat angle they close', () => {
-  assert.ok(Math.abs(crownsSeen(0.3, 0) - 0.3) < 1e-9); assert.equal(crownsSeen(0, 20), 0); assert.ok(crownsSeen(0.3, 20) > 0.8 && crownsSeen(0.05, 20) < 0.3, 'a wooded suburb is a wood, a city is not');
-  for (let f = 0; f < 6; f += 0.5) assert.ok(crownsSeen(0.3, f + 0.5) >= crownsSeen(0.3, f)); assert.equal(crownsSeen(0.3, FAR_CLOSE.most), crownsSeen(0.3, 99));
 });

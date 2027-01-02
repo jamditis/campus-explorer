@@ -3,7 +3,7 @@
 // round it, lies at most DEEP under that paving. Nobody sees it or walks on it, and a phone need not load it. The paving
 // must be in the same tile, so the two load together; the context and skirt tiles keep all of their ground, so there is
 // always ground under the edge of a detail level. The meshes that no node draws any more go in the same pass.
-//   node buried.mjs TILE.glb...
+//   node buried.mjs TILE.glb
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -13,14 +13,14 @@ import { FLAT, inside, kind, TERRAIN_PAVING, TopIndex, upness } from './pave.mjs
 import { dropUnused, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
-const paths = process.argv.slice(2);
-if (!paths.length) { console.error('usage: node buried.mjs TILE.glb...'); process.exit(2); }
+const path = process.argv[2];
+if (!path) { console.error('usage: node buried.mjs TILE.glb'); process.exit(2); }
 const MARGIN = 0.3, DEEP = 0.5, OVER = 0.004; // metres
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [MARGIN * Math.cos(k * Math.PI / 4), MARGIN * Math.sin(k * Math.PI / 4)])];
 
-await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-for (const path of paths) if (!/^(context|skirt)\.glb$/.test(basename(path))) {
+if (!/^(context|skirt)\.glb$/.test(basename(path))) {
+  await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
   const doc = await io.read(path), paving = new TopIndex(), under = [];
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();

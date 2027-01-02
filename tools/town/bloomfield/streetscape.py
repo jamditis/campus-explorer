@@ -9,7 +9,6 @@ import math
 import sys
 from pathlib import Path
 
-import armnames
 import avenuesigns
 import broadstreet
 import furniture
@@ -21,7 +20,7 @@ import props
 import sixpoints
 import streetpark
 import towngreen
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 # the shopping streets: Broad Street to the green, Bloomfield Avenue, Washington Street, Glenwood
@@ -61,8 +60,6 @@ LIT = ("John F. Kennedy",)  # lamps of their own, no poles
 # the heads and the masts of the signals, [(x, y, reach, kind)], the first that fits
 SIGNALS = [
     (-165, -515, 30, "signal_mast_black"),
-    (-371, 283, 30, "signal_mast_black"),  # dark green in truth
-    (-545, 458, 30, "signal_mast_black"),  # the same
     (350, -480, 40, "signal_mast_black"),
     (0, -110, 30, "signal_mast_grey"),  # Liberty Street
     (17, -169, 40, "signal_mast_grey"),  # Franklin Street, at the round tower
@@ -106,19 +103,7 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("flowerpot", (8.5, -246.5), 0.95, 0),
     ("sign_crossing", (10.0, -236.0), 0.6, 0),
     ("bench", (12.0, -222.0), 0.95, 0),
-    # before the parking deck on Lackawanna Place, as in street photographs of July 2018; how far
-    # along the wall each one stands is UNVERIFIED by a few metres
-    ("lamp_goose_banner", (-182.7, -428.5), 0.75, 0),
-    ("hydrant", (-184.5, -422.7), 0.65, 0),
-    ("lamp_goose_banner", (-187.2, -413.5), 0.75, 0),
-    # the two at the corners of the passage to the court, which light its mouth
-    ("lamp_goose", (-191.7, -398.6), 0.75, 0),
-    ("lamp_goose", (-197.2, -380.3), 0.75, 0),
 ]
-# that wall and the passage beside it, where no other lamp stands, and the two young trees on both
-# sides of the wall's second lamp
-DECK, CORNER = box(-200, -434, -178, -397), box(-212, -434, -178, -366)
-DECK_TREES = [(-185.6, -418.9), (-188.9, -407.9)]
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
 # stops whose shelter is drawn by hand; the last two have none (seen in October 2026)
 OWN_SHELTERS = [streetpark.SHELTER, (-345, 262), (116, -538.7)]
@@ -132,11 +117,6 @@ OWN_SIGNS = ("Park Avenue",)  # streets whose small signs are placed by hand
 
 
 # the signs of the drivers who come to a corner, as seen in the street (props.py corner_signs)
-def name_sign(at):
-    """Bloomfield's brown name signs; the green ones of 2018 in Glen Ridge (armnames.LINE)."""
-    return "sign_street_name_green" if armnames.in_glen_ridge(at) else "sign_street_name"
-
-
 CORNERS = json.loads((Path(__file__).parent / "signs.json").read_text())["corners"]
 # flashing lights seen there: the middle of the crossing, the way to which it shows red (degrees
 # clockwise from north), the form, the corners with a mast (the ways to them from the middle)
@@ -161,10 +141,6 @@ SEEN = [
 STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
 AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
 LEFT = [(-53.7, -313.4), (-63.3, -295.8)]  # its young trees before the shops by the Leo building
-
-
-def at_deck(row):
-    return DECK.contains(Point(row[1:3]))
 
 
 def parking(street, q):
@@ -193,7 +169,7 @@ def lamp(name, q, out):
     if name == "Farrand Street":
         return ["lamp_cobra"], 36
     if name == "Lackawanna Place":
-        return (GOOSE[:3], 20) if out[0] > 0.3 and not CORNER.contains(Point(q)) else None
+        return (GOOSE[:3], 20) if out[0] > 0.3 else None
     if name == "Broad Street" and broadstreet.lamp_here(q):
         return None
     if name == "Broad Street" and -90 < q[1] < 350:  # the side of the green
@@ -346,13 +322,10 @@ def green(x):
 
 
 def young(s, x, p):
-    """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026,
-    and the DECK."""
-    n = sum(s.tree(*at, YOUNG) for q in DECK_TREES if (at := s.nearest(q, 14)))
+    """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026."""
     rows, trees = len(x.rows), len(p.d["trees"])
-    n += s.trees(YOUNG)
+    n = s.trees(YOUNG)
     way = unary_union([LineString(q) for q in AVENUE]).buffer(16)
-    way = way | DECK
     bare = lambda q: way.contains(Point(q)) and all(math.dist(q, k) > 4 for k in LEFT)  # noqa: E731
     keep = [r for r in x.rows[rows:] if r[0] != "grate_tree" or not bare(r[1:3])]
     gone = len(x.rows) - rows - len(keep)
@@ -418,8 +391,7 @@ def build(m, p, streets):
         if math.dist(foot, streetpark.MAST[0]) < 3:
             continue
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
-        if x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4):
-            armnames.hang(m, p, foot, to)
+        x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     x.put("lamp_cobra", 27.2, -138.3, math.radians(190), 0.5)  # beside the way past the column
     for name, rule in (
         ("green", lambda: green(x)),
@@ -466,7 +438,6 @@ def build(m, p, streets):
         ),
     ):
         count[name] = rule()
-    x.keep(lambda row: row[0] != "cafe_set" or not at_deck(row))  # no table before its blank wall
     count["yellow curb"] = s.paint(m, ("asphalt", "painted_street", mesh.ROAD["yellow"]))
     count["crossing plates"] = s.plates(m, ("concrete", "tactile_plate", "#8a3a2c"))
     s.string(m, props.kinds()["utility_pole"]["wires"], ("metal", "wire", "#25272a"))

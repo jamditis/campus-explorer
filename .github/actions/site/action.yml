@@ -10,20 +10,6 @@ runs:
         path: .lodcache
         key: site-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: site-
-    - name: The name of the ground of this commit
-      # builds of several commits run side by side, and the newest cache can hold the ground of another one: so each ground has a cache of its own, by its name
-      id: ground
-      shell: bash
-      run: |
-        mkdir -p .lodcache; name=$(tools/web-export/site.sh --ground _site)
-        echo "name=$name" >> "$GITHUB_OUTPUT"; if [ ! -e ".lodcache/$name" ]; then echo 'missing=true' >> "$GITHUB_OUTPUT"; fi
-    - name: The ground of this commit
-      id: had
-      if: steps.ground.outputs.missing
-      uses: actions/cache/restore@v6
-      with:
-        path: .lodcache/${{ steps.ground.outputs.name }}
-        key: ${{ steps.ground.outputs.name }}
     - name: Build the site
       id: build
       shell: bash
@@ -33,12 +19,6 @@ runs:
         before=$(names)
         tools/web-export/site.sh _site
         if [ "$(names)" != "$before" ]; then echo 'new=true' >> "$GITHUB_OUTPUT"; fi
-    - name: Keep the ground of this commit for the builds beside this one
-      if: steps.ground.outputs.missing && steps.had.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
-      with:
-        path: .lodcache/${{ steps.ground.outputs.name }}
-        key: ${{ steps.ground.outputs.name }}
     - name: Sizes
       shell: bash
       run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"

@@ -21,7 +21,6 @@ from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
 
-import blas  # noqa: F401, before numpy
 import boards
 import byhand
 import crowns
@@ -31,9 +30,6 @@ import driveways
 import facade
 import fronts
 import frontwalks
-import gaps
-import grades
-import hanging
 import houses
 import letters
 import looks
@@ -48,21 +44,17 @@ import props
 import rooftops
 import seam
 import shapely
-import shut
 import sides
 import sidewalls
 import skyholes
-import strips
 import treebeds
-import trunks
 import verges
-import woods
 from cuttings import deck_heights
 from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
-from shapes import cdt, edges, faces_of, fine, scraps
+from shapes import cdt, edges, faces_of, scraps
 
 FORK = get_context("fork")
 KERB, CELL = 0.15, 15.0
@@ -95,7 +87,6 @@ class Plan:
         if hasattr(own, "streetscape"):
             paving.apart(data["white"])
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
-        self.grades = None  # and the streets' own levels
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
         self.homes = []  # (id, the front wall's ends, its door) of each house (buildings)
@@ -103,37 +94,19 @@ class Plan:
         self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
         self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
         self.net = None  # the ground as drawn (`dips.Net`)
-        self.gates = ()  # the ways in for cars: [(middle, the way out, width)] (main)
-        self.sheets = Polygon()  # where modules by hand lay a thin sheet over the ground (surfaces)
         self.ramps = None  # where a freeway's surface goes over into a street's, and the streets
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
-        self.hung = []  # (x, y) of what the mesh has hanging from a prop, as a name from a mast
-
-        if rows := getattr(own, "GRADES", None):
-            paved = unary_union([self.shape(k) for k in ("road", "white", "yellow", "pave")])
-            self.grades = grades.Grades(rows, paved, self.coarse, data["box"])
 
     def z(self, x, y):
-        z = self.coarse(x, y)
-        z = self.grades(x, y, z) if self.grades else z
-        return self.level(x, y, z) if self.level else z
-
-    def coarse(self, x, y):
-        """The height in the plan's net."""
         g, s = self.d["ground"], self.d["step"]
         u = min(max((x - self.x0) / s, 0), len(g[0]) - 1.001)
         v = min(max((y - self.y0) / s, 0), len(g) - 1.001)
         i, j = int(u), int(v)
         a, b = u - i, v - j
         low = g[j][i] * (1 - a) + g[j][i + 1] * a
-        return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
-
-    def drawn(self, x, y):
-        """The top of the ground, or of its drawn triangle where that lies higher: what is laid on
-        it thinner than two centimetres starts here."""
-        z = float(self.top(x, y))
-        return max(z, self.net.z(x, y, z) or z) if self.net else z
+        z = low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
+        return self.level(x, y, z) if self.level else z
 
     def top(self, x, y):
         """The height of the walks and lawns: `z`, and lower where the kerb goes down."""
@@ -171,12 +144,10 @@ def lay(m, face, mat, z, up=None, net=None, way=None):
     return pts[idx[0][0]] if idx else None
 
 
-def apron(m, a, b, z, mat, at, beyond, deep=0.12):
+def apron(m, a, b, z, mat, at, deep=0.12):
     """A face down from an edge of a square: each square's file is rounded by itself, which leaves
-    a hair's breadth open between two of them. It is lit as the ground it hangs from. It reaches
-    under the ground `beyond`, so that an eye right above meets it; where that lies lower, it
-    stays behind the kerb."""
-    u = (0.02 if beyond(*a) < z(*a) - 0.01 else -0.02) / math.dist(a, b)
+    a hair's breadth open between two of them. It is lit as the ground it hangs from."""
+    u = 0.02 / math.dist(a, b)
     foot = [(x - (b[1] - a[1]) * u, y + (b[0] - a[0]) * u, z(x, y) - deep) for x, y in (a, b)]
     pts = [*foot, (*b, z(*b)), (*a, z(*a))]
     m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
@@ -214,7 +185,6 @@ def surfaces(p, hand=(), gates=()):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
     green = byhand.shapes(hand, "green")
-    p.sheets = byhand.shapes([*hand, *getattr(p.own, "SHEETS", ())], "sheets")
     if hasattr(p.own, "green"):
         green = green | p.own.green()
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
@@ -239,17 +209,11 @@ def report(d, white):
         print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]), flush=True)
 
 
-def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
+def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
     """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
     the rest; `square`: the side of the squares that get a file each; `laid`: {(kind, colour): the
     walks to doors that are of it}, where a look says so."""
     paving.fill(d, p.window.difference(unary_union([*d.values(), holes, hidden])))
-    if p.gates:  # what the fill laid as lawn right before a way in for cars
-        hard = unary_union([d[k] for k in ("road", "pave", "yard", "lot")])
-        sills = strips.sills(p.gates, hard, d["lawn"])
-        d["yard"], d["lawn"] = d["yard"] | sills, d["lawn"].difference(sills)
-    gone = paving.no_yards(d, unary_union([holes, hidden]), p.window)
-    print(gone, "pieces of asphalt too small for a car are walk or lawn", flush=True)
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
@@ -275,11 +239,8 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
     lower = unary_union([d[k] for k in low]).buffer(0.01)
     if hasattr(p.own, "streetscape"):
         yards = d["yard"] | d["lot"]
-        p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB,
-                          p.gates)  # fmt: skip
+        p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB)
     creases = [*p.dip.lines()] if p.dip else []
-    creases += p.own.creases() if hasattr(p.own, "creases") else []
-    creases += fine(p.sheets.intersection(p.window))
     if "kerb" in getattr(p.own, "GROUND", {}):  # a place that knows its stone has the top too
         stone = lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower)
         stone = areas(stone.intersection(box(p.x0, p.y0, p.x1, p.y1)))  # none across a street's end
@@ -293,7 +254,7 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
         side, whose, net = {}, {}, []
         plan = box(p.x0, p.y0, p.x1, p.y1)
         runs = [r for r in verges.runs(lower) if r.length > 6]
-        tree, rolled = STRtree(runs), paving.rolled(lines)
+        tree = STRtree(runs)
         for f, name in faces_of(shapes, p.window.bounds, CELL, creases):
             if name == "hole":
                 continue
@@ -305,17 +266,14 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
             way = None
             if name == "pave" and look[name][1] == "walk_squares" and runs:
                 way = dips.joints(f, runs, tree)
-            if name == "white":
-                way = rolled(f)
             at = lay(m, f, look[name], level, p.up, net, way)
             for a, b in edges(f):
                 side[(a, b)] = name in low
                 if square and at and a != b:
                     whose[(a, b)] = (at[0] // square, at[1] // square), at, level, look[name]
         for (a, b), (own, at, level, mat) in whose.items():
-            other = whose.get((b, a))
-            if other and other[0] != own:
-                apron(m, a, b, level, mat, at, other[2])
+            if whose.get((b, a), (own,))[0] != own:
+                apron(m, a, b, level, mat, at)
         inside = p.window.buffer(-0.1)
         shapely.prepare(lower)
         p.sunk = lower, KERB
@@ -332,9 +290,6 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
             # the kerb looks at the roadway, on the left
             if is_low and (other is False or (other is None and ends(a, b))):
                 edge(m, a, b, sunk, p.top, look["kerb"])
-
-
-FOOT = 1.0  # metres that a bank's wall goes on down: dips cut the ground there later (dips.py)
 
 
 def decks(m, p, streets, ways):
@@ -379,9 +334,8 @@ def decks(m, p, streets, ways):
         rows = [q for q in rows if q[3] != q[2] and not (q[2] == "gap" and q[3])]
         for a, b, name, other, za, zb in cuttings.at_ramps(rows, ramps.buffer(0.3)):
             ga, gb = p.z(*a) - 0.3, p.z(*b) - 0.3
-            fa, fb = ga - FOOT, gb - FOOT
             if other == "gap":  # an abutment under the bridge
-                m.poly([(*a, fa), (*b, fb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
+                m.poly([(*a, ga), (*b, gb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
             elif name == "gap":
                 m.poly([(*a, za - thick), (*b, zb - thick), (*b, zb + 0.9), (*a, za + 0.9)],
                        DECK["girder"])  # fmt: skip
@@ -390,12 +344,7 @@ def decks(m, p, streets, ways):
                 top = 0.9 if kind == "freeway" else 0.25
                 mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                 if raised.distance(mid) < 0.6:
-                    # a platform stands there, or a deck that slopes to the ground, or it ends here:
-                    # the wall goes up to the bed and no further (hanging.py)
-                    if min(ga, gb) < min(za, zb) - 0.01:
-                        m.poly([(*a, min(fa, za)), (*b, min(fb, zb)), (*b, zb), (*a, za)],
-                               DECK["wall"])  # fmt: skip
-                    continue
+                    continue  # a platform stands there
                 if ramps.distance(mid) < 0.3:  # a ramp goes on: only what closes the joint
                     edge(m, a, b, lambda x, y, z=z: z(x, y) - 0.3, z, DECK[kind], 0.05)
                     edge(m, b, a, lambda x, y, z=on: z(x, y) - 0.3, on, DECK[kind], 0.05)
@@ -403,7 +352,7 @@ def decks(m, p, streets, ways):
                 # in a cutting the wall goes up to the ground, under a bridge to its underside
                 lip = 0.1 if over.distance(mid) < 0.1 else 0.4
                 ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)
-                m.poly([(*a, min(fa, za)), (*b, min(fb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
+                m.poly([(*a, min(ga, za)), (*b, min(gb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
                 m.poly([(*b, zb), (*a, za), (*a, ta), (*b, tb)], DECK["wall"])
         hidden.append(shape.difference(unary_union([gap, over]).buffer(0.01)))
     return unary_union(hidden)
@@ -859,9 +808,7 @@ def main(folder, out, window=None):
     holes = mended(holes, p.own.holes(), once, p.window.bounds)
     way = lambda b: heading(b, table.get(b["id"]), road)  # noqa: E731
     p.drives = driveways.rows(p.d["buildings"], table, way, road, footprint)
-    # the ways in for cars, but for openings that lie over the ground
-    p.gates = strips.paired([g for g in once.gates if g[0][2] - p.z(*g[0][:2]) < 0.6])
-    d = surfaces(p, hand, p.gates)
+    d = surfaces(p, hand, once.gates)
     (rows, why), laid = front_walks(p, trial, d), {}
     for key, w in rows:
         if "walk" in (table.get(key) or {}):
@@ -872,8 +819,7 @@ def main(folder, out, window=None):
     if p.ramps:  # the street has its points where the ramp has them, so that they fit
         ends = cuttings.dense(ends, *p.ramps)
     laid = {k: unary_union(v) for k, v in laid.items()}
-    lines = [s["line"] for s in read(folder, "streets").get("streets", ())]
-    ground(m, p, d, holes, ends, walks, where["square"], laid, lines)
+    ground(m, p, d, holes, ends, walks, where["square"], laid)
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     props.species(p.d, street.MIX)
     p.own.grown(p.d)  # trees whose kind somebody saw
@@ -900,9 +846,6 @@ def main(folder, out, window=None):
         print("props", street.build(m, p, read(folder, "streets")))
     print("own buildings", m.triangles() - n)
     crowns.clear(m, p)
-    aside, gone = trunks.off(m, p)
-    print(f"trees on ground for cars: {aside} moved to a lawn, {gone} taken out")
-    print("trees set on the ground as drawn:", trunks.stand(m, p))
     astray = p.props.in_the_road()
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
@@ -913,7 +856,7 @@ def main(folder, out, window=None):
     for line in past:
         print("words past their board:", line)
     print("small draws put in others:", mesh_math.gather(m))
-    free = [e for e in loose.town(m, p.z) if not held(e[0], p.hung)]
+    free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     turned = outward.town(m)
@@ -923,22 +866,6 @@ def main(folder, out, window=None):
     print(f"boards that nobody read: {len(letters.drawn)}, {known} with the map's trade")
     for at, area in skyholes.town(m, p.window.bounds):
         print(f"no surface under the sky: {area} m2 round {at[0]}, {at[1]}")
-    new, hang = [], []
-    if not window:
-        cut = unary_union([holes, p.own.raised()])
-        solid = unary_union([Polygon(b["body"][0][0]).buffer(0.2) for b in p.d["buildings"]])
-        seen = gaps.town(m, cut, p.top, solid, p.window.bounds)
-        with m.inferred():
-            many, left = shut.town(m, seen, cut, p.top, solid, p.window.bounds)
-        new = gaps.unknown(left, read(folder, "gaps").get("known", ()))
-        print(f"gaps at the foot of what stands on a cut: {len(seen)}, {many} closed with wall,",
-              f"{len(left)} left, {len(new)} of them new")  # fmt: skip
-        for x, y, low, high, n in new:
-            print(f"gap: {x}, {y}, {low} to {high} m over the ground, {n} looks")
-        hang = hanging.town(m, p.d["rails"], rail_z, road.union(p.shape("pave")), p.d["box"])
-        print("metres of track that hang free:", len(hang))
-        for x, y, _, low, high in hang:
-            print(f"the railway hangs free: {x}, {y}, open {high} to {low} m under its bed")
     if window:
         p.props.keep(lambda row: p.window.intersects(Point(row[1], row[2])))
         extras = {"treeList": tree_list(p, []),
@@ -947,8 +874,6 @@ def main(folder, out, window=None):
                             "tools/town/square.py")  # fmt: skip
         return
     far = read(folder, "far")
-    if far:
-        far["woods"] = woods.read(folder)
     # the river and the parks lie where the map has them
     wide = mesh_math.Mesh(1500.0, where["name"], where["mark"])
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
@@ -956,10 +881,10 @@ def main(folder, out, window=None):
         stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
         rim = seam.Rim(m, p.d["box"], p.z) if far else None
         town = p.laid["road"], d["yellow"]
-        made, wild, things, wood = (
-            outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [], [], [])
+        made, wild, things = (
+            outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [], [])
         )
-    print(made, "far buildings,", len(wild), "+", len(wood), "far trees,", wide.triangles())
+    print(made, "far buildings,", len(wild), "far trees,", wide.triangles())
     print("all", m.triangles())
     split = seam.cracks(rim, wide) if far else []
     for long, high, a, b in split:
@@ -987,18 +912,11 @@ def main(folder, out, window=None):
         extras = {"treeList": far_trees}
         extras |= {"propList": props.listed(things, where["origin"])} if things else {}
         mesh_math.write_glb(shifted, path, extras, about)
-        if wood:
-            (Path(out) / "woods.bin").write_bytes(woods.raw(wood, where["origin"]))
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free, astray, turned, split, past, new, hang)
+    finish(free, astray, turned, split, past)
 
 
-def held(at, hung):
-    """Whether a part whose middle is `at` hangs from a prop, which the mesh does not have."""
-    return any(math.dist(at[:2], q) < 0.3 for q in hung)
-
-
-def finish(free, astray, turned=(), split=(), past=(), gap=(), hang=()):
+def finish(free, astray, turned=(), split=(), past=()):
     """A town with parts that hang in the air or with a pole in the roadway is not done."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
@@ -1010,10 +928,6 @@ def finish(free, astray, turned=(), split=(), past=(), gap=(), hang=()):
         sys.exit(f"{len(split)} cracks between the town and the land round it (seam.py)")
     if past:
         sys.exit(f"{len(past)} signs have words past their board (boards.py): {'; '.join(past)}")
-    if gap:
-        sys.exit(f"{len(gap)} gaps at the foot of buildings that gaps.json does not have (gaps.py)")
-    if hang:
-        sys.exit(f"{len(hang)} metres of track hang free where no bridge is (hanging.py)")
 
 
 def squared(trees, i, j, cell, origin):

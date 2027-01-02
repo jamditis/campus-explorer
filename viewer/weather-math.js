@@ -17,14 +17,13 @@ const fract = v => v - Math.floor(v);
 //           shadow is; shade: cloud shade on the ground; fill: added to the hemisphere light; env: to environmentIntensity
 //   haze    near (1/m), far (share), len (m): FogExp2 density and HAZE.shape; fog (1/m) at 95 m, thinning by e every FOG_H
 //   ground  wet, white: what this weather makes of the ground when it lasts
-//           lift: how much more of it falls on what looks up than the sky picture gives; dull: how dark the day is: lit rooms show, lamps come on sooner
 //   fall    rain, snow: share of the drops and flakes that fall (1 = RAIN.n, SNOW.n); slant: tangent of the rain's lean; bolts: lightning
 //   wind    sway: strength of the tree sway, gust: speed of its clock, drift: cloud speed over the ground (m/s); blow, puff: the wind
 //           near the ground and its gusts (m/s), in which the flags fly: a report's own numbers take their place (weather-now.js)
 //   sound   rainS, windS, birdS, bugS, roadS: gains on sound-math.js layerGains
 const CLEAR = {
   cover: 0, zr: 0, zg: 0, zb: 0, hr: 0, hg: 0, hb: 0, tex: 0, cu0: 0.6, cu1: 0.86, cug: 0.15, cua: 0.8, disc: 0, low: 0,
-  sun: 1, top: 0, shadow: 1, shade: 0, fill: 0, env: 0, lift: 0, dull: 0,
+  sun: 1, top: 0, shadow: 1, shade: 0, fill: 0, env: 0,
   near: 0.00012, far: 0.95, len: 60000, fog: 0,
   wet: 0, white: 0, rain: 0, snow: 0, slant: 0, bolts: 0,
   sway: 1, gust: 1, drift: 0, blow: 3.5, puff: 5.5,
@@ -34,11 +33,11 @@ const sheet = (z, h, tex) => ({ cover: 1, zr: z[0], zg: z[1], zb: z[2], hr: h[0]
 export const STATES = {
   clear: CLEAR,
   cloudy: { ...CLEAR, cu0: 0.42, cu1: 0.68, cug: 0.32, cua: 0.92, shadow: 0.9, shade: 0.72, fill: 0.10, env: 0.02, near: 0.00018, far: 0.8, len: 28000, sway: 1.3, blow: 5, puff: 8, gust: 1.1, drift: 9, windS: 1.2 },
-  overcast: { ...CLEAR, ...sheet([0.62, 0.655, 0.70], [0.44, 0.47, 0.51], 0.32), sun: 0, top: 0.30, fill: 0.60, env: 0.16, dull: 0.06, near: 0.00034, far: 0.5, len: 13000, sway: 1.1, blow: 4, puff: 6.5, drift: 6, birdS: 0.7, bugS: 0.5 },
-  rain: { ...CLEAR, ...sheet([0.40, 0.435, 0.48], [0.30, 0.33, 0.365], 0.38), sun: 0, top: 0.18, fill: 0.45, env: 0.16, lift: 0.5, dull: 0.16, near: 0.0006, far: 0.3, len: 3500, wet: 1, rain: 1, slant: 0.10, sway: 1.6, blow: 6, puff: 10, gust: 1.3, drift: 8, rainS: 1, windS: 1.5, birdS: 0.1, bugS: 0 },
-  storm: { ...CLEAR, ...sheet([0.058, 0.067, 0.078], [0.205, 0.238, 0.246], 0.80), sun: 0, top: 0.05, fill: 0.10, env: 0.02, lift: 3.4, dull: 0.4, near: 0.00045, far: 0.45, len: 18000, wet: 1, rain: 1.6, slant: 0.36, bolts: 1, sway: 2.2, blow: 13, puff: 20, gust: 1.7, drift: 14, rainS: 1.5, windS: 2.5, birdS: 0, bugS: 0 },
-  snow: { ...CLEAR, ...sheet([0.57, 0.605, 0.66], [0.55, 0.585, 0.64], 0.12), sun: 0, top: 0.35, fill: 0.80, env: 0.16, dull: 0.08, near: 0.0009, far: 0.15, len: 2500, white: 1, snow: 1, slant: 0.4, sway: 0.8, blow: 3, puff: 5, drift: 4, windS: 0.6, birdS: 0, bugS: 0, roadS: 0.5 },
-  fog: { ...CLEAR, ...sheet([0.66, 0.685, 0.72], [0.66, 0.685, 0.72], 0), low: 1, disc: 0.35, sun: 0.25, shadow: 0.4, fill: 0.75, env: 0.11, dull: 0.12, fog: 0.020, sway: 0.2, blow: 0.5, puff: 1, gust: 0.6, drift: 0, windS: 0.4, birdS: 0.5, bugS: 0.3, roadS: 0.7 },
+  overcast: { ...CLEAR, ...sheet([0.62, 0.655, 0.70], [0.44, 0.47, 0.51], 0.32), sun: 0, top: 0.30, fill: 0.60, env: 0.16, near: 0.00034, far: 0.5, len: 13000, sway: 1.1, blow: 4, puff: 6.5, drift: 6, birdS: 0.7, bugS: 0.5 },
+  rain: { ...CLEAR, ...sheet([0.40, 0.435, 0.48], [0.30, 0.33, 0.365], 0.38), sun: 0, top: 0.18, fill: 0.45, env: 0.16, near: 0.0006, far: 0.3, len: 3500, wet: 1, rain: 1, slant: 0.10, sway: 1.6, blow: 6, puff: 10, gust: 1.3, drift: 8, rainS: 1, windS: 1.5, birdS: 0.1, bugS: 0 },
+  storm: { ...CLEAR, ...sheet([0.058, 0.067, 0.078], [0.205, 0.238, 0.246], 0.80), sun: 0, top: 0.085, fill: 0.38, env: 0.12, near: 0.00045, far: 0.45, len: 18000, wet: 1, rain: 1.6, slant: 0.36, bolts: 1, sway: 2.2, blow: 13, puff: 20, gust: 1.7, drift: 14, rainS: 1.5, windS: 2.5, birdS: 0, bugS: 0 },
+  snow: { ...CLEAR, ...sheet([0.57, 0.605, 0.66], [0.55, 0.585, 0.64], 0.12), sun: 0, top: 0.35, fill: 0.80, env: 0.16, near: 0.0009, far: 0.15, len: 2500, white: 1, snow: 1, slant: 0.4, sway: 0.8, blow: 3, puff: 5, drift: 4, windS: 0.6, birdS: 0, bugS: 0, roadS: 0.5 },
+  fog: { ...CLEAR, ...sheet([0.66, 0.685, 0.72], [0.66, 0.685, 0.72], 0), low: 1, disc: 0.35, sun: 0.25, shadow: 0.4, fill: 0.75, env: 0.11, fog: 0.020, sway: 0.2, blow: 0.5, puff: 1, gust: 0.6, drift: 0, windS: 0.4, birdS: 0.5, bugS: 0.3, roadS: 0.7 },
 };
 export const FIELDS = Object.keys(CLEAR);
 /**
@@ -57,7 +56,7 @@ export function stateAt(name, amount = 1) {
 // stops, it stops first and the cloud leaves last.
 const PART = { wind: [0, 0.2], up: [0, 0.7], down: [0.1, 1], plain: [0.1, 0.6], out: [0.05, 0.45], in: [0.5, 0.9], haze: [0.2, 1], fall: [0.55, 1], stop: [0, 0.35], sound: [0, 0.6] };
 const GROUP = {};
-for (const [g, names] of Object.entries({ wind: 'sway gust drift windS blow puff', haze: 'near far len fog', sound: 'birdS bugS roadS', plain: 'shadow fill env lift dull disc bolts shade cu0 cu1 cug cua' })) for (const n of names.split(' ')) GROUP[n] = g;
+for (const [g, names] of Object.entries({ wind: 'sway gust drift windS blow puff', haze: 'near far len fog', sound: 'birdS bugS roadS', plain: 'shadow fill env disc bolts shade cu0 cu1 cug cua' })) for (const n of names.split(' ')) GROUP[n] = g;
 /**
  * How strong the wind in the trees is. Outside the film they move only in a storm, from a sway of 1.7 on (rain has
  * 1.6), and full from the storm's own 2.2: a still view in calm weather then needs no new picture.
@@ -99,21 +98,15 @@ export function keyDirection([x, y, z], el, top) {
   const d = top ? [x * 0.25, 1, z * 0.25] : el > SUNSET ? [x, Math.max(y, LOW_SUN), z] : NIGHT_FROM, n = Math.hypot(...d);
   return d.map(v => v / n);
 }
-const LOW_SKY = 3.6;
-/** Light numbers for state `s` with the sun `el` degrees up. `top`: the key light comes from the sky overhead; `dark`: how far it is the night's; `up`: what the sky's half of the hemisphere light is multiplied by, and the ground's half is not. */
+/** Light numbers for state `s` with the sun `el` degrees up. `top`: the key light comes from the sky overhead; `dark`: how far it is the night's. */
 export function light(s, el) {
   const day = smooth(-5, 8, el), night = 1 - smooth(-8, 0, el), d = daylight(el), dark = 1 - smooth(-8, SUNSET, el);
   const dusk = 1.2 * smooth(-9, -2.5, el) * (1 - smooth(-4, 1.5, el)) * (1 - 0.6 * s.cover); // the blue hour: the sky still lights the ground when the sun has gone
-  // a low sun leaves the sky bright: what looks up gets most of its light from there, and a street under it is no black hole. 1 by a high sun and at night. UNVERIFIED, by eye and by what a surface under such a sky can show
-  const up = 1 + LOW_SKY * smooth(-3.5, 5, el) * (1 - smooth(8, 38, el)) * (1 - s.cover) + s.lift * smooth(-4, 6, el);
   return {
     key: sunClear(el) * s.sun + 3.5 * s.top * d + NIGHT_KEY * dark * Math.min(1, s.sun + 4 * s.top), top: s.top > 0, dark,
-    hemi: 0.32 + 0.38 * (1 - day) + 0.4 * night + dusk + s.fill * d, env: 0.34 + s.env, daylight: d, up,
+    hemi: 0.32 + 0.38 * (1 - day) + 0.4 * night + dusk + s.fill * d, env: 0.34 + s.env, daylight: d,
   };
 }
-
-/** The height of the sun (degrees) by which lamps and lit windows go: dark clouds bring the evening on sooner. UNVERIFIED, by eye. */
-export const duskAt = (s, el) => el - 14 * s.dull;
 
 // ---- the sheet of cloud ----
 export const WIND = 290; // the bearing the weather comes from, but for a report that names another
@@ -150,10 +143,10 @@ export const hazeBlue = (s, cover = s.cover) => (1 - smooth(STATES.cloudy.near, 
 
 // ---- the layer ----
 export const FOG_Y = 95, FOG_H = 45, MIST = { d: 0.0035, y: 85, h: 14 };
-/** The layer to draw, one at a time: the fog, or the mist in the valley after rain. `land`: the usual height of the ground there (app.land); the numbers above are for the campus's. Fog grows out of a mist: the layer rises, nothing is swapped. */
-export function layerOf(s, air, land = FOG_Y) {
+/** The layer to draw, one at a time: the fog, or the mist in the valley after rain. Fog grows out of a mist: the layer rises, nothing is swapped. */
+export function layerOf(s, air) {
   const mist = MIST.d * air * (1 - 0.65 * Math.min(1, s.rain)); // it rises when the rain has stopped
-  const k = mist > 0 ? smooth(0, 2 * mist, s.fog) : 1; return { d: lerp(mist, s.fog, k), y: lerp(MIST.y, FOG_Y, k) + land - FOG_Y, h: lerp(MIST.h, FOG_H, k) };
+  const k = mist > 0 ? smooth(0, 2 * mist, s.fog) : 1; return { d: lerp(mist, s.fog, k), y: lerp(MIST.y, FOG_Y, k), h: lerp(MIST.h, FOG_H, k) };
 }
 /** Optical depth of `dist` metres of the layer between heights ya and yb (weather-glsl.js wxLayer). */
 export function layerDepth(ya, yb, dist, { d, y, h }) {

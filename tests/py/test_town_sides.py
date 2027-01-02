@@ -618,20 +618,5 @@ class Openings(unittest.TestCase):
         self.assertFalse(points(m, mats["glass"], lambda q: q[2] < 10.3))
 
 
-class Floors(unittest.TestCase):
-    def test_no_row_of_windows_lies_over_the_last_floor(self):
-        """A look that names fewer floors than rows of windows loses the upper rows in silence."""
-        lost = []
-        for f in sorted((ROOT / "tools/town/bloomfield/looks").glob("*.json")):
-            for i, look in json.loads(f.read_text()).items():
-                for name, q in {"": look, **look.get("bodies", {})}.items():
-                    for side, rows in (q.get("windows") or {}).items():
-                        rows = rows if isinstance(rows, dict) else {}
-                        top = max((int(k) for k, v in rows.items() if k.isdigit() and v), default=0)
-                        if q.get("levels") and top > len(q["levels"]):
-                            lost.append((f.name, i, name, side))
-        self.assertEqual(lost, [])
-
-
 if __name__ == "__main__":
     unittest.main()

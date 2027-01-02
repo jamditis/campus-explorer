@@ -62,13 +62,6 @@ DRIVE = 6.9, [(42.0, 223.6), (50.6, 227.8), (57.6, 234.4), (62.6, 242.4), (65.6,
 POLE = (37.0, -88.0)
 WAR = (28.6, 12.8)  # the war monument
 SPRUCE = (52.0, 33.0)
-# flowering cherries (pink in the aerial of April 2020) and blue spruces: where each crown stands in
-# that picture, its radius, and its height (UNVERIFIED)
-SEEN = [(46.0, 32.0, 7.6, 9.0, "Cherry"), (36.5, -101.0, 4.4, 6.5, "Cherry"),
-        (45.0, -89.5, 2.4, 4.0, "Cherry"), (81.3, 162.5, 3.4, 5.5, "Cherry"),
-        (98.4, 230.5, 7.0, 8.5, "Cherry"), (68.5, 293.2, 5.2, 7.0, "Cherry"),
-        (65.6, 14.6, 2.3, 7.0, "BlueSpruce"), (50.2, -9.8, 3.4, 11.0, "BlueSpruce"),
-        (46.0, -73.8, 2.2, 6.5, "BlueSpruce"), (68.3, 150.2, 2.2, 6.0, "BlueSpruce")]  # fmt: skip
 
 GREENED = ("metal", "trim_6f8f7e", "#6f8f7e")
 SLAB = ("", "stone_33383a", "#33383a")
@@ -202,9 +195,7 @@ def redraw(p, d):
     rows += [[*t, 0] for t in monument.TREES]
     rows.append([*SPRUCE, 11.0, 3.4, "NorwaySpruce"])  # its kind was seen
     rows.append([33.6, -92.0, 4.6, 1.9, 0])  # the small trimmed one at the pole
-    far = lambda t: all(math.dist(t[:2], q[:2]) > max(3.0, 0.8 * q[2]) for q in SEEN)  # noqa: E731
-    p.d["trees"] = [t for t in rows if far(t)]
-    p.d["trees"] += [[x, y, high, r, kind] for x, y, r, high, kind in SEEN]
+    p.d["trees"] = rows
     return d
 
 

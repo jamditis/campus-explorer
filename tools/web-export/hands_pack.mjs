@@ -4,7 +4,6 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -23,6 +22,5 @@ for (const file of readdirSync(raw).filter(f => /^hand-.*\.json$/.test(f)).sort(
   doc.createScene(name).addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)));
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 13, quantizeNormal: 8, quantizeColor: 8 }));
   await io.write(join(out, `${name}.glb`), doc);
-  const made = readFileSync(join(out, `${name}.glb`)), version = createHash('sha256').update(made).digest('hex').slice(0, 12); // goes into FILES of viewer/avatar-math.js
-  console.log(`${name}.glb: ${made.length} bytes, version ${version}, ${index.length / 3} triangles`);
+  console.log(`${name}.glb: ${readFileSync(join(out, `${name}.glb`)).length} bytes, ${index.length / 3} triangles`);
 }

@@ -13,12 +13,8 @@ import math
 
 import auditorium
 import broadcast
-import library_furniture
-import lounge
 import office
 import restroom
-import room_fittings
-import rounded
 import studio
 
 MAPLE = "#d2b183"
@@ -61,18 +57,23 @@ class Frame:
 
 
 def _chair(f, colour=GREY, back=None, star=False):
-    """A chair, its sitter looking ahead; `back`: the back's own colour; with `star` it stands on
-    five arms, as an office chair does, else on four legs."""
-    if not star:
-        return office.side_chair(f, colour, back)
+    """A chair on a column, its sitter looking ahead; `back`: the back's own colour; with `star` it
+    stands on five arms, as an office chair does."""
     rest = ("back" if back else "seat", "plastic", back or colour)
+    if star:
+        return [
+            f.box(-0.24, 0.24, -0.22, 0.24, 0.43, 0.50, "seat", "plastic", colour),
+            f.box(-0.22, 0.22, -0.27, -0.23, 0.56, 1.02, *rest),
+            f.box(-0.03, 0.03, -0.27, -0.22, 0.45, 0.60, *rest),
+            *(f.box(s - 0.02, s + 0.02, -0.05, 0.0, 0.46, 0.67, *rest) for s in (-0.27, 0.27)),
+            *(f.box(s - 0.04, s + 0.04, -0.13, 0.12, 0.67, 0.70, *rest) for s in (-0.27, 0.27)),
+            *office.star(f),
+        ]
     return [
-        f.box(-0.24, 0.24, -0.22, 0.24, 0.43, 0.50, "seat", "plastic", colour),
-        f.box(-0.22, 0.22, -0.27, -0.23, 0.56, 1.02, *rest),
-        f.box(-0.03, 0.03, -0.27, -0.22, 0.45, 0.60, *rest),
-        *(f.box(s - 0.02, s + 0.02, -0.05, 0.0, 0.46, 0.67, *rest) for s in (-0.27, 0.27)),
-        *(f.box(s - 0.04, s + 0.04, -0.13, 0.12, 0.67, 0.70, *rest) for s in (-0.27, 0.27)),
-        *office.star(f),
+        f.box(-0.23, 0.23, -0.22, 0.22, 0.42, 0.48, "seat", "plastic", colour),
+        f.box(-0.21, 0.21, -0.25, -0.21, 0.52, 0.90, *rest),
+        f.box(-0.03, 0.03, -0.03, 0.03, 0.03, 0.42, "metal", "metal", STEEL),
+        f.box(-0.22, 0.22, -0.22, 0.22, 0.01, 0.03, "metal", "metal", STEEL),
     ]
 
 
@@ -182,8 +183,8 @@ def _round_table(f, w, deep, finish):
 
 
 def panel(f, e):
-    """Something flat before the wall behind `at`: a red wall, a whiteboard, a felt panel
-    or, away from a wall, a low screen."""
+    """Something flat before the wall behind `at`: a red wall, a whiteboard, a felt panel, a
+    picture (`patches`: [s, z, width, height, colour] on it), or, away from a wall, a low screen."""
     w, z, h, d = e.get("width", 1.8), e.get("base", 0.0), e.get("height", 1.2), e.get("depth", 0.02)
     colour = e.get("colour", GREY)
     name = "panel_" + colour[1:]
@@ -192,6 +193,17 @@ def panel(f, e):
         r = 0.03
         rail = ("dark", "metal", DARK) if e["frame"] == "dark" else ("metal", "metal", STEEL)
         out.append(f.box(-w / 2 - r, w / 2 + r, 0.0, d - 0.005, z - r, z + h + r, *rail))
+    laid = []  # none share a plane where they overlap: a patch lies before the ones it covers
+    for s, up, wide, tall, tint in e.get("patches", []):
+        patch = ("patch_" + tint[1:], "paint", tint)
+        under = [
+            n
+            for x, y, w1, h1, n in laid
+            if abs(s - x) < (wide + w1) / 2 and up < y + h1 and y < up + tall
+        ]
+        laid.append((s, up, wide, tall, max(under, default=0) + 1))
+        front = d + 0.003 * laid[-1][4]
+        out.append(f.box(s - wide / 2, s + wide / 2, d, front, z + up, z + up + tall, *patch))
     return out
 
 
@@ -216,22 +228,12 @@ def bench(f, e):
 def sofa(f, e):
     w, colour = e.get("width", 1.8), e.get("colour", GREY)
     part = dict([("part", "sofa_" + colour[1:]), ("kind", "plastic"), ("colour", colour)])
-    n, soft = max(1, round(w / 0.75)), dict(r=0.05, edge=0.025)
-    out = [
-        f.box(-w / 2, w / 2, -0.32, 0.33, 0.14, 0.30, **part),
-        rounded.slab(f, -w / 2 - 0.13, w / 2 + 0.13, -0.44, -0.24, 0.14, 0.78, **part, **soft),
-    ]
-    for side in (-1, 1):
-        s0, s1 = sorted((side * w / 2, side * (w / 2 + 0.14)))
-        out.append(rounded.slab(f, s0, s1, -0.40, 0.36, 0.14, 0.60, **part, **soft))
-    for i in range(n):  # a cushion to sit on and one to lean on for each sitter
-        s0, s1 = -w / 2 + i * w / n + 0.005, -w / 2 + (i + 1) * w / n - 0.005
-        out.append(rounded.slab(f, s0, s1, -0.25, 0.35, 0.29, 0.44, **part, **soft))
-        out.append(rounded.slab(f, s0, s1, -0.27, -0.13, 0.43, 0.74, **part, **soft))
-    feet = [(s, d) for s in (-w / 2 - 0.05, w / 2 + 0.05) for d in (-0.36, 0.28)]
-    return out + [
-        f.box(s - 0.02, s + 0.02, d - 0.02, d + 0.02, 0.0, 0.14, "dark", "metal", DARK)
-        for s, d in feet
+    return [
+        f.box(-w / 2, w / 2, -0.35, 0.35, 0.12, 0.42, **part),
+        f.box(-w / 2, w / 2, -0.42, -0.22, 0.42, 0.80, **part),
+        f.box(-w / 2 - 0.12, -w / 2, -0.42, 0.35, 0.12, 0.60, **part),
+        f.box(w / 2, w / 2 + 0.12, -0.42, 0.35, 0.12, 0.60, **part),
+        f.box(-w / 2, w / 2, -0.32, 0.30, 0.01, 0.12, "dark", "metal", DARK),
     ]
 
 
@@ -372,14 +374,6 @@ KINDS = {
     "fridge": office.fridge,
     "printer": office.printer,
     "laptop": office.laptop,
-    "office_desk": office.desk,
-    "office_chair": office.office_chair,
-    "partition": office.partition,
-    "keyboard": office.keyboard,
-    "mouse": office.mouse,
-    "paper": office.paper,
-    "mug": office.mug,
-    "lamp": office.lamp,
     "mic_table": mic_table,
     "radio_desk": radio_desk,
     "sofa": sofa,
@@ -391,9 +385,6 @@ KINDS = {
     "lift_door": lift_door,
     "u_desk": u_desk,
     "rug": rug,
-    **library_furniture.KINDS,
-    **lounge.KINDS,
-    **room_fittings.KINDS,
     **restroom.KINDS,
     **studio.KINDS,
 }
@@ -425,14 +416,11 @@ def furnish(f):
     z = f.get("top", f["floor"])
     made = {}
     for entry in f["fitout"]:
-        for part, kind, colour, ring, z0, z1, *mesh in _boxes(entry, z):
+        for part, kind, colour, ring, z0, z1 in _boxes(entry, z):
             key = (part, kind, colour)
-            boxes, shapes = made.setdefault(key, ([], {}))
-            if mesh:  # a round or leaning piece (rounded.py)
-                shapes[len(boxes)] = mesh[0]
-            boxes.append(([tuple(p) for p in ring], z0, z1))
+            made.setdefault(key, []).append(([tuple(p) for p in ring], z0, z1))
     items = []
-    for (part, kind, colour), (boxes, shapes) in made.items():
+    for (part, kind, colour), boxes in made.items():
         name = f"SW_{f['name']}_{part}_UNVERIFIED"
         if any(i["name"] == name for i in items):
             name = f"SW_{f['name']}_{part}_{colour[1:]}_UNVERIFIED"
@@ -440,6 +428,4 @@ def furnish(f):
         items.append(
             dict(name=name, ring=ring, z0=z0, z1=z1, kind=kind, colour=colour, boxes=boxes)
         )
-        if shapes:
-            items[-1]["shapes"] = shapes
     return dict(f, items=[*f.get("items", []), *items])

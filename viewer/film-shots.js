@@ -1,13 +1,11 @@
-// The film's own shots in Montclair and the programmes that show them: plain data. Pure. film-plan.js plans a play from it, cinema.js
-// plays it. Bloomfield's are in film-bloomfield.js. The poses are chosen from renders of the model (UNVERIFIED as views a person could have there).
+// The film's own shots and the programmes that show them: plain data. Pure. cinema-math.js plans a play from it, cinema.js
+// plays it. The poses are chosen from renders of the model (UNVERIFIED as views a person could have there).
 //
 // A new shot is one entry in SHOTS: the planner (film-plan.js) draws it from then on. `node --test tests/film-shots.test.mjs`
 // says whether it moves calmly and has what it needs; tools/viewer-test/poses/film.json lists it for the pictures.
 //
 // A shot. Metres (x east, y up, -z grid north), degrees, seconds.
 //   pos, look  the camera and the point it looks at, each on a spline through its keys (shot-math.js shotPose)
-//   fly, chase in place of both: someone flies evenly along the keys of `fly`, and the camera looks at them `from` one side and then `to` another:
-//              [degrees from north that it looks, metres behind them, metres over their feet], with the second one reached at the share `by`
 //   fov        the vertical lens on a 16:9 screen; or `hold`: metres at the look point as tall as half the frame, whatever
 //              the distance (a dolly zoom)
 //   ends       speed at the start and the end, as shares of the mean speed (default 0.6 and 0.3)
@@ -25,8 +23,6 @@
 //              plan (from above), walk
 //   hours      other hours of a film it may play in than the hour of its own `light` (film-plan.js HOURS)
 //   air        the only weathers it shows its subject in (a skyline: clear air, if nothing is given)
-//   phone      true: a phone shows it too, though its lens is long (film-plan.js NARROW): pictures of its light version were looked at
-//   dry        true: not when it has just rained or snowed; the mist that stays over the low ground hides what the shot needs
 //   then       the shot that follows it without a cut
 //   floods     the floodlights of the stadiums are on
 export const SHOTS = {
@@ -49,13 +45,10 @@ export const SHOTS = {
   // from the sun between two towers (before that the haze makes them as bright as the sky behind them) until the sky pales
   sunrise: { caption: 'Sunrise behind Manhattan', theme: 'skyline', seconds: 32, fov: 9, light: ['rise', 7, 21], far: true, near: 10, still: 0.7,
     pos: [[-880, 194, -160], [-872, 198, -172]], look: [[-387, 192, 181], [-379, 196, 169]] },
-  // whom the visitor walks as, on open wings past University Hall until New York stands before it: the first shot where the film starts from a glide
-  wings: { caption: 'Toward Manhattan, 20 km east', theme: 'skyline', seconds: 30, fov: 40, light: ['set', -62], far: true, near: 1, still: 0.12,
-    fly: [[-430, 196, -225], [-300, 188, -205], [-190, 181, -170], [-90, 176, -112], [0, 175, -50], [75, 178, -5]], chase: { from: [62, 4.2, 1.1], to: [118, 6.5, 1.7], by: 0.75 } },
   // the railway: one train in three shots, each later than the one before
   line: { caption: 'train', theme: 'train', seconds: 19, fov: 24, light: 'train', train: -88, far: true, near: 3, still: 0.45, // the train comes in from under the lens, and the shot ends as it does, behind the trees
     pos: [[-462, 141.6, 425], [-448, 144.4, 346]], look: [[-323.5, 127.1, -169], [-312, 129, -236]] },
-  approach: { caption: 'train', theme: 'train', seconds: 20, fov: 14.2, light: 'train', train: -46, far: true, near: 3, still: 0.5,
+  approach: { caption: null, theme: 'train', seconds: 20, fov: 14.2, light: 'train', train: -46, far: true, near: 3, still: 0.5,
     pos: [[-65, 133.5, -983], [-59, 132.5, -985]], look: [[-134.4, 128.4, -640], [-130.4, 127.4, -640]] },
   platform: { caption: 'Montclair State University station', theme: 'train', seconds: 24, fov: 36, light: 'train', train: -19, still: 1,
     pos: [[-36.4, 111.05, -1004], [-36.2, 111.05, -1007]], look: [[-24.5, 110.9, -1110], [-24.5, 110.8, -1110]] },
@@ -101,9 +94,8 @@ export const SHOTS = {
     pos: [[-128, 174, -232], [-121, 175.5, -232.5]], look: [[-124.5, 175, -285.25], [-124.5, 175, -285.25]] },
   hawk: { caption: 'The Red Hawk', theme: 'art', hours: 'gold morning', seconds: 16, fov: 40, light: ['set', -126], shadow: 110, ahead: 3,
     pos: [[-191, 129.9, 116.2], [-187.9, 129.75, 118]], look: [[-185.8, 131.9, 111.2], [-186, 131.9, 111.4]] },
-  // the two white gate houses on Normal Avenue: the first slides in beside the second
-  gates: { caption: 'College Avenue', theme: 'place', seconds: 22, fov: 36, light: ['rise', 90], shadow: 110,
-    pos: [[-271.6, 120.3, 268.8], [-281.4, 120.5, 269.7]], look: [[-245.9, 122.8, 258.5], [-251.5, 123, 257.7]] },
+  gates: { caption: 'Chapin Hall', theme: 'place', seconds: 20, fov: 34, light: ['rise', 90], shadow: 110,
+    pos: [[-256, 120.5, 287], [-252, 121, 273]], look: [[-236, 123.8, 200], [-230, 124.4, 180]] },
   field: { caption: 'Sprague Field', theme: 'stadium', hours: 'morning gold', seconds: 18, fov: 48, light: ['set', -120], shadow: 110,
     pos: [[-338, 131, 226], [-334, 127, 214]], look: [[-336, 117, 170], [-336, 117, 160]] },
   stadium: { caption: 'Yogi Berra Stadium', theme: 'stadium', hours: 'day', seconds: 20, fov: 40, light: ['set', -75], shadow: 110,
@@ -131,13 +123,15 @@ export const SHOTS = {
   // one flight from the quad in the south to the stadiums in the north
   spine: { caption: 'Montclair State University', theme: 'plan', hours: 'morning day', seconds: 50, fov: 48, light: ['set', -70], far: true, near: 3,
     pos: [[-175, 190, 360], [-120, 188, 120], [-70, 192, -120], [-30, 198, -420], [30, 192, -700]], look: [[-130, 140, 130], [-80, 140, -110], [-40, 142, -350], [20, 135, -650], [90, 118, -930]] },
-  valley: { caption: 'Montclair State University', theme: 'skyline', hours: 'day morning', seconds: 26, fov: 40, light: ['set', -60], far: true, near: 10,
+  valley: { caption: null, theme: 'skyline', hours: 'day morning', seconds: 26, fov: 40, light: ['set', -60], far: true, near: 10,
     pos: [[-420, 235, -1480], [-330, 205, -1330]], look: [[0, 110, -1000], [30, 110, -960]] },
   // buildings, from the north to the south
-  village: { caption: 'The Village', theme: 'building', hours: 'morning day', seconds: 26, fov: 46, light: ['set', -65],
+  village: { caption: null, theme: 'building', hours: 'morning day', seconds: 26, fov: 46, light: ['set', -65],
     pos: [[-60, 165, -1080], [-90, 170, -1040], [-140, 176, -1015]], look: [[-185, 114, -1165], [-185, 114, -1165]] },
-  hawkrow: { caption: 'Hawk Crossings', theme: 'building', hours: 'day', seconds: 24, fov: 44, light: ['set', -70],
+  hawkrow: { caption: null, theme: 'building', hours: 'day', seconds: 24, fov: 44, light: ['set', -70],
     pos: [[-245, 142, -640], [-215, 142, -720], [-190, 144, -800]], look: [[-300, 124, -690], [-280, 124, -770], [-262, 124, -850]] },
+  machuga: { caption: 'Machuga Heights', theme: 'building', hours: 'morning day', seconds: 20, fov: 48, light: ['set', -100],
+    pos: [[262, 172, -620], [256, 164, -690]], look: [[250, 140, -750], [238, 132, -840]] },
   blanton: { caption: 'Blanton Hall', theme: 'building', hours: 'morning day', seconds: 24, fov: 44, light: ['set', -70],
     pos: [[90, 146, -352], [140, 158, -346], [190, 166, -366]], look: [[142, 144, -451], [142, 144, -451]] },
   bohn: { caption: 'Bohn Hall', theme: 'building', hours: 'morning day', seconds: 20, fov: 46, light: ['set', -70],
@@ -189,13 +183,12 @@ export const SHOTS = {
     pos: [[205, 97, -1418], [246, 94, -1406]], look: [[262, 92, -1352], [284, 91.5, -1362]] },
   // more of the train, and one more room
   // beside the train, over the trees
-  // from ahead of it, on the side that the evening sun lights, until it goes by
-  follow: { caption: 'train', theme: 'train', seconds: 18, fov: 34, light: 'train', train: -38, ends: [1.1, 0.7], far: true, near: 3,
-    pos: [[-83, 124, -857], [-59.5, 122.8, -933], [-47.5, 121.6, -1000], [-41.5, 120.6, -1042]], look: [[-105, 115, -763], [-67, 114, -849], [-46, 113, -925], [-36, 112.5, -965]] },
+  follow: { caption: null, theme: 'train', seconds: 28, fov: 40, light: 'train', train: -58, far: true, near: 3,
+    pos: [[-226, 152, -392], [-140, 149, -598], [-72, 147, -750], [-22, 142, -862]], look: [[-262, 117, -408], [-176, 115, -612], [-108, 112, -762], [-58, 110, -876]] },
   // its doors open a second after it stops
   doors: { caption: 'Montclair State University station', theme: 'train', seconds: 14, fov: 50, light: 'train', train: -3,
     pos: [[-23.6, 110.9, -1079], [-23.3, 110.9, -1083]], look: [[-18.9, 110.3, -1097], [-18.7, 110.3, -1099]] },
-  depart: { caption: 'train', theme: 'train', seconds: 20, fov: 40, light: 'train', train: 44, far: true, near: 3,
+  depart: { caption: null, theme: 'train', seconds: 20, fov: 40, light: 'train', train: 44, far: true, near: 3,
     pos: [[9, 132, -1346], [7, 134, -1354]], look: [[-4, 110, -1200], [3, 107, -1290]] },
   board: { caption: 'College of Communication and Media', theme: 'inside', hours: 'day', seconds: 14, fov: 40, ahead: 3, light: ['set', -100],
     pos: [[3.75, 143, -10.8], [2.9, 142.9, -7.6]], look: [[2.1, 142.8, -4.1], [2.07, 142.8, -4.06]] },
@@ -226,17 +219,4 @@ export const PROGRAMMES = {
   winter: { needs: ['overcast', 'snow'], date: '2027-01-12', months: [12, 1, 2, 3], acts: [
     { hour: 'dawn', shots: 2, after: 'snow' }, { hour: 'day', shots: 3, weather: ['overcast', 'snow'], after: 'snow' }, { hour: 'gold', shots: 4, weather: 'snow', train: true },
     { hour: 'dusk', shots: 3, weather: 'snow' }, { hour: 'night', shots: 3, after: 'snow' }] },
-};
-
-/**
- * What the film is made of in one place; the planner (film-plan.js) and the player (cinema.js) read all that differs between two places from such a record.
- *   shots, programmes   as above. A name of a shot is never used twice, nor again for another: the device remembers what a visitor has seen by it
- *   middle   the part of the place where most of the well known buildings stand: at most `share` of a film looks at it
- *   rail     the train of the film: the `stop` that its shots count from, the way it goes (`dir`: 'west' is away from New York), whether it must be a `through` train, and what the caption says of it, with its time and on a day when it does not run
- *   about    whether a shot may be made about a place of the map (cinema-math.js subjects); all, if left out
- */
-export const MONTCLAIR = {
-  shots: SHOTS, programmes: PROGRAMMES, middle: { x: -90, z: 10, r: 200, share: 1 / 3 },
-  rail: { stop: 'msu', dir: 'west', through: true, says: time => `The ${time} from New York`, line: 'The Montclair-Boonton Line' },
-  about: ({ tags }) => !['dormitory', 'apartments'].includes(tags?.building), // where people live is a subject of the chosen shots alone
 };

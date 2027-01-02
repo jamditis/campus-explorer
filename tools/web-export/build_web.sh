@@ -172,7 +172,7 @@ fi
 # there (once per tile: a done tile is marked).
 if ls $S/sw_*.glb >/dev/null 2>&1; then
   python3 $W/../../blender/scripted/supersede.py $WORK/supersede.json ${SW_AREAS:+--areas $SW_AREAS} || fail "supersede rules"
-  cp $W/supersede.mjs $W/claim.mjs $W/cut.mjs $W/volume.mjs $W/glbcut.mjs $W/mat4.mjs $W/pack.mjs $W/tex.mjs ./
+  cp $W/supersede.mjs $W/claim.mjs $W/cut.mjs $W/volume.mjs $W/glbcut.mjs $W/pack.mjs $W/tex.mjs ./
   node supersede.mjs $WORK/supersede.json $S > $WORK/supersede.out 2>&1; RC=$?; grep -E "^supersede|rror" $WORK/supersede.out
   [ $RC -eq 0 ] || fail "supersede (see $WORK/supersede.out)"
 fi
@@ -198,7 +198,7 @@ if [ -e $S/skirt.glb ]; then node skirt.mjs $S/skirt.glb || fail "skirt"; fi
 # had it, the published one included, is left alone). Only a skirt that still needs it needs the grid: skirt_dem.py
 # makes it once into $SKIRT_DEM (needs numpy, and laspy and pyproj to fetch the LiDAR and OpenStreetMap the first time)
 SKIRT_DEM=${SKIRT_DEM:-$R/web/build/skirt_dem}
-cp $W/skirt_ground.mjs $W/volume.mjs $W/cut.mjs $W/glbcut.mjs $W/mat4.mjs ./
+cp $W/skirt_ground.mjs $W/volume.mjs $W/cut.mjs $W/glbcut.mjs ./
 if [ -e $S/skirt.glb ]; then
   # --pending: 0 the step is due, 10 it is done; anything else (a crash, a missing file) fails the run
   pend=0; node skirt_ground.mjs --pending $S/skirt.glb || pend=$?

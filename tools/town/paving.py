@@ -80,32 +80,6 @@ def field(g, spare=0.0):
                     for s, v in ((a, -w), (b, -w), (b, w), (a, w))])  # fmt: skip
 
 
-TRACKS, TIRE = (1.0, 2.6), 0.45  # metres from a street's line to where the wheels of its lane go
-LINE = 0.4  # metres: paint that is thinner is a line, no bar of a crossing (these are 0.5 or more)
-
-
-def rolled(lines):
-    """at(face): how much traffic rolls over a bar of a crossing, 0 to 1, by its distance from the
-    line of the street that it lies along. UNVERIFIED: where the wheels go, seen nowhere."""
-    lines = [LineString(q) for q in lines]
-    tree = STRtree(lines)
-
-    def at(face):
-        if not lines or not 0.9 < face.area < 2.2:
-            return 0.0
-        c, across = face.centroid, props.thin(face)
-        if face.area / length(face) < LINE:
-            return 0.0  # a piece of a line across the street, no bar
-        line = lines[tree.nearest(c)]
-        s = line.project(c)
-        a, b = line.interpolate(max(s - 1, 0)), line.interpolate(s + 1)
-        if abs(across[0] * (b.x - a.x) + across[1] * (b.y - a.y)) > 0.5 * a.distance(b):
-            return 0.0  # it lies across the street: a line to stop at
-        return max(math.exp(-(((line.distance(c) - t) / TIRE) ** 2)) for t in TRACKS)
-
-    return at
-
-
 def crossed(white):
     """[(crossing, crossing)] whose paint lies in each other."""
     g = groups(white)
@@ -320,17 +294,6 @@ def blots(lawn, asphalt):
         share = g.exterior.intersection(asphalt(g).buffer(0.05)).length / g.exterior.length
         if share > 0.85 or (g.area < CRUMB and share > 0.2):
             out.append(g)
-    return out
-
-
-def tufts(lawn, pave, least=1.5):
-    """Lawns of less than `least` m2 that lie in a walk: what the mending has left of a drive."""
-    out, pave = [], near(pave)
-    for g in polygons(lawn):
-        if g.area < least:
-            at = g.exterior.intersection(pave(g).buffer(0.05)).length
-            if at > 0.6 * g.exterior.length:
-                out.append(g)
     return out
 
 
@@ -629,9 +592,7 @@ def mend(p, d, walls=(), gates=(), civic=()):
     spots = [g for g in blots(d["lawn"], asphalt) if no_island(g)]
     thin = slits(d["lawn"], unary_union([asphalt, d["pave"]]))
     say.append(f"blots of lawn in asphalt: {len(spots)}, slits between pavings: {len(thin)}")
-    tuft = tufts(d["lawn"], d["pave"])
-    say.append(f"tufts of lawn in walks: {len(tuft)}")
-    share_out(d, [("lawn", g) for g in [*spots, *thin, *tuft]])
+    share_out(d, [("lawn", g) for g in [*spots, *thin]])
     alone = unary_union(lone(d["stall"]))
     d["stall"] = whole(d["stall"].difference(alone))
     d["lot"] = whole(d["lot"] | alone)
@@ -679,35 +640,6 @@ def fill(d, gap, reach=0.8):
         got[most if at[most] else "yard"].append(rest)
     for k, more in got.items():
         d[k] = whole(unary_union([d[k], *more]))
-
-
-CAR = 10.0  # m2 that a car needs to stand
-
-
-def no_yards(d, cover, window):
-    """Gives asphalt that is too small for a car and touches no street to the walk or the lawn
-    that it borders on most: slips between a walk and a wall, what the survey took for a drive.
-    `cover`: what hides the ground. What the edge of `window` cuts stays: the rest of it lies
-    outside. Returns how many."""
-    street = whole(d["road"] | d["white"] | d["yellow"])
-    seen = whole(unary_union([d["yard"], d["lot"]]).difference(
-        unary_union([cover, street, d["pave"], d["lawn"]])))  # fmt: skip
-    sides = {k: near(d[k]) for k in ("pave", "lawn")}
-    got, away = {"pave": [], "lawn": []}, near(street)
-    for g in polygons(seen):
-        rim = g.buffer(0.05)
-        if (g.area >= CAR or rim.intersects(window.boundary)
-                or not away(g).intersection(rim).is_empty):  # fmt: skip
-            continue
-        at = {k: f(g).intersection(rim).area for k, f in sides.items()}
-        if max(at.values()) > 0:
-            got[max(at, key=at.get)].append(g.buffer(0.01))
-    gone = unary_union([*got["pave"], *got["lawn"]])
-    for k in ("yard", "lot"):
-        d[k] = whole(d[k].difference(gone))
-    d["pave"] = whole(unary_union([d["pave"], *got["pave"]]))
-    d["lawn"] = whole(unary_union([d["lawn"], *got["lawn"]]))
-    return sum(map(len, got.values()))
 
 
 def no_island(g):

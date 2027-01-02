@@ -279,7 +279,6 @@ FAR = 45.0  # how far to look for the street
 SKEW = math.radians(14)  # how far a drive may lie off square where it is longer than NEAR
 NEAR = 9.0
 HALF = 1.4  # half the width of a drive
-SILL = 4.0  # grass before a way in for cars, in the gap of a house smaller than its outline
 
 
 def bar(q, n, half, far, near=0.0):
@@ -376,20 +375,3 @@ def to_gates(gates, hard, lawn, walls, trunks):
         else:
             lost.append(q)
     return unary_union(new).intersection(lawn), fine, len(new), lost
-
-
-def sills(gates, hard, lawn):
-    """The grass between the ways in for cars and the paving right before them (`hard`)."""
-    out, ground = [], shapely.STRtree(rows := tiles(hard))
-    for q, n, wide in gates:
-        far = []
-        for aside in (-0.4 * wide, 0.0, 0.4 * wide):
-            x, y = q[0] - n[1] * aside, q[1] + n[0] * aside
-            ray = shapely.LineString([(x, y), (x + n[0] * SILL, y + n[1] * SILL)])
-            hits = ground.query(ray, "intersects")
-            if len(hits):
-                at = shapely.Point(x, y)
-                far.append(min(at.distance(rows[i].intersection(ray)) for i in hits))
-        if far:
-            out.append(bar(q, n, wide / 2, max(far) + 0.5, -0.4))  # and to the back of a recess
-    return unary_union(out).intersection(lawn)

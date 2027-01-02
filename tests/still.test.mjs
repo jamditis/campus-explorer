@@ -61,7 +61,7 @@ test('a door and a clock in a still tile go on moving, for the eye and for the w
   const own = { 't_0_0.glb': glb({ parts: [{ name: 'DOOR_hall_main_a', at: [0, 1, -3], size: [1, 2, 0.1], extras: { door } }, { name: 'CLOCK_tower_minute', at: [0, 31, 0], size: [0.1, 2, 0.1], extras: { clock } }] }) };
   const { app, world, close } = await campus({ files: own, tiles: [{ file: 't_0_0.glb', center: [0, 0] }] });
   try {
-    Object.assign(app, { player: { placed: true, position: new THREE.Vector3(0, 0, 0) }, time: { date: new Date('2026-12-24T17:00:00Z') }, look: { quality: 'medium', arrive: async () => {}, invalidateShadows() {} } });
+    Object.assign(app, { player: { placed: true, position: new THREE.Vector3(0, 0, 0) }, time: { date: new Date('2026-12-24T17:00:00Z') }, look: { quality: 'medium', invalidateShadows() {} } });
     const doors = createDoors(app), clocks = createClocks(app), [tile] = world.tiles; app.emit('tile', { tile }); assert.equal(doors.count, 1); assert.equal(clocks.count, 1);
     const leaf = tile.root.getObjectByName('DOOR_hall_main_a'), hand = tile.root.getObjectByName('CLOCK_tower_minute'); picture(app.scene); const shut = where(leaf), noon = where(hand);
     const way = new THREE.Vector3(0, 0, -1), from = new THREE.Vector3(0, 1, 0); assert.ok(world.raycast(from, way, 5), 'shut: in the way');
@@ -87,14 +87,14 @@ function movers() {
 const PLACES = {
   campus: (app, root) => { const g = stillGroup('campus'); app.scene.add(g); root.updateMatrixWorld(true); g.add(root); freeze(root); app.emit('tile', { tile: { root } }); return { add() {} }; },
   async Bloomfield(app, root) {
-    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none, missed: none } });
+    const { createAway } = await import('../viewer/away.js'), none = () => {}, away = createAway(app, { trees: { prepare: none, visit: none, leave: none, join: none }, props: { dress: none, visit: none } });
     const spawn = { x: 100, y: 0, z: 0, lookAt: { x: 100, y: 1, z: -1 } }; await away.dress(root);
     await away.enter({ id: 'bloomfield', bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn, places: [] }, [root]); app.doors.free('hall', true); return away;
   },
 };
 async function stage(name) {
   const on = {}, none = () => {}, root = movers(); globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
-  const app = { names: { places: [], rooms: [] }, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), bounds: new THREE.Box3(), state: { mode: 'walk' }, time: { date: new Date('2026-12-24T17:00:00Z') }, setMode: async () => {}, invalidate: none,
+  const app = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), bounds: new THREE.Box3(), state: { mode: 'walk' }, time: { date: new Date('2026-12-24T17:00:00Z') }, setMode: async () => {}, invalidate: none,
     on(n, f) { (on[n] ??= []).push(f); }, emit(n, e) { for (const f of on[n] ?? []) f(e); }, look: { decorate: none, decorateApart: none, roundApart: none, visit: none, forget: none, invalidateShadows: none },
     world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none, refit: o => o.updateMatrixWorld(true) },
     player: { placed: true, position: new THREE.Vector3(104, 0, 0), faceToward: none, refresh: none } };

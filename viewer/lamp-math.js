@@ -54,18 +54,13 @@ const KINDS = [
     .map(([of, id, h, light]) => [/flood_lens|floodlight_glass/i, { id, size: 2.6, rgb: [1, 1, 1], light, h, of, field: true }]),
   [/lamp_beacon/i, { id: 'beacon', size: 3, rgb: [1, 0.02, 0.01], light: 0, h: 40, beacon: true }], // a tower's red obstruction lamp: drawn by beacons.js, lights nothing
   [/lamp_canopy/i, { id: 'canopy', size: 1.1, rgb: [1, 1, 1], light: 0.55, h: 4.5, strung: true }], // let into the roof over a gas station's pumps
-  [/lamp_downlight/i, { id: 'downlight', size: 0.4, rgb: [1, 0.82, 0.55], light: 0.08, h: 3.4, strung: true }], // small lights let into a soffit
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
-  [/lamp_wall/i, { id: 'wall', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.3, h: 3 }], // a small lamp at a building: the same glass as in the streets, told by its size (lampsOf)
   [/lamp_globe|globeglass_opal/i, POST],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
 ];
 export const LAMP_POST = POST;
 const MAST_LOW = 8.5; // metres over its foot at which a mast's light stands in the lamp map
-const SMALL = 0.42; // metres: a street lamp's glass is longer (0.45 m and more), most lamps on a wall, in a porch or a soffit are not
-const POLES = /^prop_|Montclair_Heights/; // on poles all the same: the street kit's lamps are marks of no size (`prop_lens`, props.js), and two at the station have a short lens
 const LONG = 3; // metres: longer glass is a pane or a strip, not a lamp
-const WALL = KINDS.find(([, k]) => k.id === 'wall')[1];
 
 /** The kind of light whose glass has this material name, in an object of this name; null when it is no lamp. */
 export function lampKind(name, object = '') {
@@ -77,8 +72,7 @@ export function lampKind(name, object = '') {
 // (redhawkdeck/materials.py, route46/materials.py: names with `deck_lit`, `station_lit`): how bright each shows, in shares of its own colour. The tubes and signs are the light
 // itself; walls, slabs and ceilings show the light that falls on them. UNVERIFIED looks, set by eye.
 const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_lit_/i, 0.45],
-  [/station_lit_board|burger_(golden_arch|sign_red|lit_letters)/i, 1.1], [/station_lit_/i, 0.6], // the lit signs of the places on US 46, and what stands under the station's lit roof
-  [/sprague_lit_cafe_sign|_interior_f6f7fb/i, 0.1]]; // over what it has all day (alwaysLit)
+  [/station_lit_board|burger_(golden_arch|sign_red|lit_letters)/i, 1.1], [/station_lit_/i, 0.6]]; // the lit signs of the places on US 46, and what stands under the station's lit roof
 
 /** How bright a surface with this material shows at night by the building's own lamps; 0: no such surface. */
 export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?? 0;
@@ -88,9 +82,6 @@ export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?
  * it from below, and no light of the scene does. Set by eye beside photographs of a white one at 10:45 in December (UNVERIFIED).
  */
 export const groundLit = name => (/station_lit_ceiling/i.test(name ?? '') ? 0.34 : 0);
-
-/** How bright a sign that is on all day shines by day and by night, in shares of its own colour; more turns red to pink. The light panels in the ceilings of the rooms have one colour that nothing else has. UNVERIFIED, set by eye. */
-export const alwaysLit = name => (/sprague_lit_cafe_sign/i.test(name ?? '') ? 0.5 : /_interior_f6f7fb/i.test(name ?? '') ? 0.9 : 0);
 
 /**
  * The separate bodies of a mesh: the export joins the glass of all the lamps of a tile into one mesh, and each lamp's
@@ -204,13 +195,10 @@ export function lampsOf(meshes) {
   const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(); // kind -> its bulbs, its masts' lamps
   for (const { name, glass, xyz, index = null, own = null } of meshes) { // own: its bodies, when they are known
     const kind = (xyz || own) && lampKind(glass, name); if (!kind) continue;
-    const found = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG), street = kind.id === 'lens' && !POLES.test(name) ? found.filter(b => b.size >= SMALL) : found, heads = street.flatMap(b => b.at);
-    const each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
-    const small = street === found ? [] : apart(onePerPost(found.filter(b => b.size < SMALL && !street.some(({ at }) => Math.hypot(at[0] - b.at[0], at[2] - b.at[2]) < 0.6)).flatMap(b => b.at))); // none that is a part of a bigger one
+    const heads = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
     if (kind.field) masts.set(kind, (masts.get(kind) ?? []).concat(heads));
     if (kind.strung) strung.set(kind, (strung.get(kind) ?? []).concat(heads));
     for (let i = 0; i < each.length; i += 3) glows.push({ at: each.slice(i, i + 3), kind });
-    for (let i = 0; i < small.length; i += 3) glows.push({ at: small.slice(i, i + 3), kind: WALL });
   }
   const own = onePerPost(posts); for (let i = 0; i < own.length; i += 3) glows.push({ at: own.slice(i, i + 3), kind: POST });
   const lights = glows.filter(l => !l.kind.strung && !l.kind.field && l.kind.light).map(l => ({ ...l, k: l.kind.light }));

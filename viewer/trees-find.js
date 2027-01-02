@@ -7,6 +7,8 @@ import { treesOf, whole } from './tree-grow-math.js';
 import { STAND_IN, standIn, treeRecord, kindIn, rowTrees } from './trees-math.js';
 
 const m0 = o => [].concat(o.material)[0], isLeaf = m => /^Leaf_|needle/i.test(m?.name ?? '') && kindIn(m.name) !== null;
+/** What a trunk that nobody sees wears: the walker still meets it (world.js), and a ray finds bark there. */
+export const SOLID = Object.assign(new THREE.MeshBasicMaterial({ name: 'Bark_tree', visible: false }), { userData: { cat: 'bark' } });
 
 const v = new THREE.Vector3();
 /** About `most` of a mesh's points in the world (all of them: Infinity). */
@@ -18,13 +20,14 @@ function points(o, most = Infinity) {
 const boxOf = o => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); return o.geometry.boundingBox; };
 
 /**
- * Take the trees out of `root` (a tile's scene, before look.js decorates it) and return them as records, the wood of
- * the plain ones too: its low branches would stop a walker where no trunk is (trunks-math.js has the trunks). Shrubs and hedges stay as they are. `listed`: the records of its list, when they are made already.
+ * Take the trees out of `root` (a tile's scene, before look.js decorates it) and return them as records. The plain ones' trunks
+ * stay as solids that are not drawn. Shrubs and hedges stay as they are. `listed`: the records of its list, when they are made already.
  */
 export function takeTrees(root, listed = null) {
-  const out = listed ?? (root.userData.treeList ? rowTrees(root.userData.treeList) : []), sets = new Map(), leaves = []; root.updateWorldMatrix(true, true);
+  const out = listed ?? (root.userData.treeList ? rowTrees(root.userData.treeList) : []), sets = new Map(), leaves = [], solid = o => { o.material = SOLID; o.visible = false; o.userData.treeLod = true; }; root.updateWorldMatrix(true, true);
   root.traverse(o => {
     if (!o.isMesh) return;
+    if (m0(o)?.name === SOLID.name) { solid(o); return; }
     if (!o.isInstancedMesh) { if (isLeaf(m0(o))) leaves.push(o); return; }
     const k = `${o.parent.uuid}:${o.count}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(o); // a tree's crown and its wood share a parent and their places
   });
@@ -45,7 +48,7 @@ export function takeTrees(root, listed = null) {
     const kind = kindIn(m0(o).name), bark = o.parent !== root && o.parent.children.find(b => b.isMesh && !b.isInstancedMesh && b !== o && !isLeaf(m0(b)) && b.geometry.index); // the two are one mesh of two materials in the file
     const found = whole(treesOf(kind, points(o, 4000), bark && points(bark), bark && bark.geometry.index.array));
     for (const t of found) out.push(treeRecord(kind, { ...t, c: t.lo.map((a, k) => (a + t.hi[k]) / 2), s: t.lo.map((a, k) => (t.hi[k] - a) / 2 * 0.95), rad: Math.max(t.h, t.hi[0] - t.lo[0], t.hi[2] - t.lo[2]) / 2 }, { leafless: t.leafless }));
-    if (bark) bark.removeFromParent();
+    if (bark) solid(bark);
     o.removeFromParent();
   }
   return out.filter(t => !t.leafless || !out.some(o => o !== t && !o.leafless && Math.hypot(o.base[0] - t.base[0], o.base[2] - t.base[2]) < o.rad / 2)); // its leaves may be in another mesh

@@ -341,30 +341,24 @@ class OwnTiles(unittest.TestCase):
         # (README: own tiles); an area it claims lies under it on purpose (claims). Neither
         # outline may lie inside the other either: the distances alone pass an area wholly inside
         # another
-        plans = {d.name: layout.load(d) for d in layout.areas()}
-        plans = {name: lay for name, lay in plans.items() if lay["footprint"]}
-        box = {}
-        for name, lay in plans.items():
-            xs, ys = zip(*(p[:2] for p in lay["footprint"]), strict=True)
-            box[name] = min(xs), min(ys), max(xs), max(ys)
-        for name, lay in plans.items():
+        dirs = [d for d in layout.areas() if layout.load(d)["footprint"]]
+        for d in dirs:
+            lay = layout.load(d)
             if not lay["own_tiles"]:
                 continue
-            foot, a = lay["footprint"], box[name]
-            for other, over in plans.items():
-                if other == name or other in lay["claim"] or name in over["claim"]:
+            for other in dirs:
+                over = layout.load(other)
+                if other == d or other.name in lay["claim"] or d.name in over["claim"]:
                     continue
-                b = box[other]
-                if any(a[k] > b[k + 2] + 1 or b[k] > a[k + 2] + 1 for k in (0, 1)):
-                    continue  # more than a metre apart
                 ring = over["footprint"]
+                near = min(geom.line_distance(ring, x, y, closed=True) for x, y in lay["footprint"])
                 near = min(
-                    min(geom.line_distance(r, x, y, closed=True) for x, y in q)
-                    for r, q in ((ring, foot), (foot, ring))
+                    near,
+                    min(geom.line_distance(lay["footprint"], x, y, closed=True) for x, y in ring),
                 )
-                self.assertGreater(near, 0.05, f"{name} touches {other}")
-                self.assertFalse(geom.inside(ring, *foot[0]), f"{name} in {other}")
-                self.assertFalse(geom.inside(foot, *ring[0]), f"{other} in {name}")
+                self.assertGreater(near, 0.05, f"{d.name} touches {other.name}")
+                self.assertFalse(geom.inside(ring, *lay["footprint"][0]), f"{d.name} in {other}")
+                self.assertFalse(geom.inside(lay["footprint"], *ring[0]), f"{other} in {d.name}")
 
 
 class Claims(unittest.TestCase):

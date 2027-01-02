@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileGently, compileReady, drawOnce } from '../viewer/compile.js';
+import { compileGently, compileReady } from '../viewer/compile.js';
 
 // A renderer stand-in: compile returns the materials still compiling; properties.get gives each one's program.
 function stand(programs, { throws = false } = {}) {
@@ -118,16 +118,8 @@ test('shaders are built side by side, a few at a time: the next are asked for wh
   ready.add('f'); await job;
   const flying = new Set(); ready.clear(); await compileGently(renderer, root, {}, { traverseVisible() {} }, { ...rest, flight: 9, flying }); assert.equal(flying.size, 6, 'the caller waits for them');
   for (const n of names) ready.add(n); await Promise.all(flying); assert.equal(flying.size, 0);
-  ready.clear(); asked.length = 0; let paused = 0; await compileGently(renderer, root, {}, { traverseVisible() {} }, { ...rest, pause: async () => { paused++; }, flying, hidden: () => true }); assert.deepEqual(asked, names, 'under a cover all go at once'); assert.equal(paused, 0);
-  for (const n of names) ready.add(n); await Promise.all(flying);
   // roots that share the list, one new kind each: together they keep to the limit
   ready.clear(); programs.length = asked.length = 0; const one = name => compileGently(renderer, { traverse: f => f({ material: { type: 'MeshStandardMaterial', name } }) }, {}, { traverseVisible() {} }, { ...rest, flight: 2, flying });
   await one('a'); await one('b'); const third = one('c'); await turn(); assert.deepEqual(asked, ['a', 'b']); assert.equal(flying.size, 2);
   ready.add('a'); await third; assert.deepEqual(asked, ['a', 'b', 'c']); ready.add('b').add('c'); await Promise.all(flying);
-});
-
-test('what joins the scene draws once its shaders are built, also when the build fails, and `visible` stays as its owner set it', async () => {
-  const mesh = { visible: false, material: [{ visible: true }, { visible: true }] }, seen = () => mesh.material.map(m => m.visible); let built;
-  const job = drawOnce([mesh], new Promise(r => { built = r; })); assert.deepEqual(seen(), [false, false]); built(); await job; assert.deepEqual(seen(), [true, true]); assert.equal(mesh.visible, false);
-  await assert.rejects(drawOnce([mesh], Promise.reject(new Error('lost')))); assert.deepEqual(seen(), [true, true]);
 });

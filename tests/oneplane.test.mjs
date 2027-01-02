@@ -2,7 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { overlaps } from '../tools/web-export/oneplane_geom.mjs';
-import { settle } from '../tools/web-export/settle.mjs';
 
 /** Two triangles of a level square of `s` metres round (x, y) at `z`, looking up, or down with `s` below nothing. */
 const level = (x, y, z, s) => { const a = Math.abs(s) / 2, p = [[x - a, y - a, z], [x + a, y - a, z], [x + a, y + a, z], [x - a, y + a, z]], o = s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; return o.flatMap(i => p[i]); };
@@ -27,23 +26,4 @@ test('one look, faces apart, faces that look away from each other and faces side
 
 test('what a third face hides does not count', () => {
   assert.equal(area([level(6, 6, 1, 2), 0], [level(6, 6, 1, 2), 1], [level(6, 6, 1.3, 3.9), 2]), 0);
-});
-
-/** A document of level pieces [material's name, x0, y0, x1, y1, z], as settle.mjs reads it, and the heights of each piece's corners. */
-function sheets(...pieces) {
-  const nodes = pieces.map(([name, x0, y0, x1, y1, z]) => {
-    let pos = Float32Array.from([[x0, y0], [x1, y0], [x1, y1], [x0, y1]].flatMap(([x, y]) => [x, z, -y])); const ix = Uint32Array.from([0, 1, 2, 0, 2, 3]);
-    const place = { getArray: () => pos, setArray: a => { pos = a; } }, prim = { getAttribute: k => k === 'POSITION' ? place : null, getIndices: () => ({ getArray: () => ix }), getMaterial: () => ({ getName: () => name }) };
-    return { getMesh: () => ({ listPrimitives: () => [prim] }), getExtension: () => null, getWorldMatrix: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], heights: () => [1, 4, 7, 10].map(k => +pos[k].toFixed(4)) };
-  });
-  return { doc: { getRoot: () => ({ listNodes: () => nodes }) }, heights: () => nodes.map(q => q.heights()) };
-}
-
-test('the ground stays whole when a slab lies in its plane: the slab goes back, and what lies on the ground comes forward', () => {
-  const at = sheets(['walk_squares', 0, 0, 2, 2, 1], ['city_lawn', 2, 0, 4, 2, 1], ['station_terrace', 1, -9, 9, 9, 0.999], ['tactile_plate', 0.5, 0.5, 0.9, 0.9, 1]);
-  settle(at.doc);
-  const [walk, lawn, slab, plate] = at.heights();
-  for (const z of [...walk, ...lawn]) assert.equal(z, 1);
-  for (const z of slab) assert.ok(z <= 0.9921, `${z}`);
-  for (const z of plate) assert.ok(z >= 1.0079, `${z}`);
 });

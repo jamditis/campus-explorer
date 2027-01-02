@@ -90,7 +90,7 @@ faint at the stadium, and through walls inside. A time that the visitor chose st
 a recording that comes more than 5 s after the hour is not played. The stroke is another college's bell tower, and how far it carries is UNVERIFIED.
 
 **Screech's call** (`viewer/sound-walk.js`): on `jump`, in third person as Screech, one take of `screech`, never over the last one, and none
-when it comes more than 0.2 s late. When they open up to float (`glide`), the call stops, for they hold their breath; it comes out when the float ends. It is the one sound that is made in code (`tools/sound/screech.py`), stored as a file like the others.
+when it comes more than 0.2 s late. It is the one sound that is made in code (`tools/sound/screech.py`), stored as a file like the others.
 
 **The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
 0.4 s. In a building with rooms (`app.interiors`: `viewer/rooms.json`, and the rooms that stand in Bloomfield) the outside is dull and quiet (`throughWalls`), less so near an open

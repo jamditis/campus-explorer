@@ -127,7 +127,7 @@ What the browser viewer at <https://redhawk.world/> still needs. Pick an uncheck
 - [ ] Moving trains, open: check the UNVERIFIED choices against what runs there (which track and platform face, train length, locomotive end, where a train that ends here goes; docs/VIEWER.md "Trains"), and take the two parked trains out of the source model so the tiles no longer carry them
 - [ ] Entrance doors that open for the walker (#119): the viewer side is in (`viewer/doors.js`); the building side needs `DOOR_*` leaves in the exported entrances, so far only the College of Communication and Media's
 - [ ] Home-screen web app (#135): offline start and a full-screen walk view
-- [ ] Tour and film: one named owner of the view instead of pairwise stops (#145)
+- [ ] Tour, measure and film: one named owner of the view instead of pairwise stops (#145)
 - [ ] Per-object names and evidence notes in the viewer: the exporter joins meshes by material, so a clicked surface cannot be traced to its Blender object. Export a `places`-style index of objects (name, bounds, UNVERIFIED flag) from Blender before joining
 - [ ] Lawn grass particle systems (excluded from the export today; needs the instanced-grass item above)
 - [ ] Interiors that matter (CCOM first floor, lounges): currently exported with their tiles but culled early by the small-object cull; give them their own tile and only load them in walk mode nearby

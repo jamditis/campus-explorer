@@ -4,8 +4,7 @@ tower and the chimney. Places and heights are from the 2023 scan; forms from pho
 2023 and 2024 (looks.json `src`). The stone, the tiles, the brown doors under their gables, the
 tower's taper, the pale ring under its cone and the dark leaded glass are as seen by eye in October
 2026. UNVERIFIED: which pane of a window has which colour, and the tall windows on the far side of
-the tower. The panes are opaque and nearly black by day; the viewer lights
-them from within after dark (glass-look.js churchGlass)."""
+the tower. The panes are opaque: clear glass is drawn grey, and these are nearly black."""
 
 import math
 import random
@@ -23,8 +22,8 @@ TRIM = ("limestone", "stone_8e6a5d", "#8e6a5d")
 DEEP = ("limestone", "stone_6f4a41", "#6f4a41")
 TILE = ("shingle", "roof_ab6658", "#ab6658")
 RIDGE = ("plaster", "trim_bd7c6d", "#bd7c6d")
-GLASS = ("glass", "church_1c2227", "#1c2227")
-PANES = [("glass", "church_" + c, "#" + c) for c in ("4a2529", "4d3d24", "20393d", "2b3a4d")]
+GLASS = ("plaster", "trim_1c2227", "#1c2227")
+PANES = [("plaster", "trim_" + c, "#" + c) for c in ("4a2529", "4d3d24", "20393d", "2b3a4d")]
 LEAD = ("metal", "lead_5d6366", "#5d6366")
 IRON = ("metal", "iron_23262a", "#23262a")
 BROWN, PLANK = ("wood", "door_7f6248", "#7f6248"), ("wood", "door_84704f", "#84704f")

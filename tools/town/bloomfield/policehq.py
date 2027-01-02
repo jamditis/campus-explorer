@@ -231,7 +231,7 @@ def corner(site, p):
     with m.inferred():
         way = [site.at(-36.5, -9.4), site.at(-39.6, -8.0), site.at(-46.0, -1.4)]
         for a, b in zip(way, way[1:], strict=False):
-            garden.hedge(m, a, b, p.z, 0.7, 1.2)
+            garden.hedge(m, a, b, p.z, 1.3, 1.2)
 
 
 def annexes(site):

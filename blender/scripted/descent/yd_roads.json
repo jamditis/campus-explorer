@@ -114,42 +114,42 @@
    "road": true,
    "ring": [
     [
-     403.2,
-     631.2
+     403.96,
+     633.05
     ],
     [
-     404.12,
-     630.82
+     404.88,
+     632.67
     ],
     [
-     407.16,
-     638.31,
+     409.38,
+     643.75,
      3.0
     ],
     [
-     419.35,
-     626.77
+     416.64,
+     637.3
     ],
     [
-     422.56,
-     634.59
+     419.49,
+     644.24
     ],
     [
-     410.1,
-     645.54,
+     412.21,
+     650.71,
      3.0
     ],
     [
-     413.92,
-     654.9
+     415.42,
+     658.61
     ],
     [
-     412.99,
-     655.28
+     414.5,
+     658.99
     ]
    ],
-   "evidence": "ortho2020 (pale curb returns and road edges, 0.1 m), osm 11745726",
-   "unverified": "read from the ortho to about 0.5 m, the south edge at the bend under tree shadow; curb radius 3 m estimated; the crosswalk and the stop bar there are not drawn; Maclean Road is a public street outside campus, only its mouth is in the footprint"
+   "evidence": "ortho2020 (pale curb returns), osm 11745726",
+   "unverified": "curbs under tree shadow: the mouth may lie 1 to 1.5 m off along Valley Road; curb radius 3 m estimated; Maclean Road is a public street outside campus, only its mouth is in the footprint"
   },
   {
    "name": "YD_drive_hairpin_inside",
@@ -268,13 +268,13 @@
      618.4
     ],
     [
-     407.16,
-     638.31,
+     409.38,
+     643.75,
      3.0
     ],
     [
-     418.81,
-     627.29
+     412.6,
+     640.89
     ]
    ],
    "evidence": "ortho2020 (0.15 m) (the pale gutter line)",
@@ -284,12 +284,12 @@
    "name": "YD_valley_rd_E_curb_S",
    "path": [
     [
-     422.0,
-     635.08
+     415.45,
+     647.83
     ],
     [
-     410.1,
-     645.54,
+     412.21,
+     650.71,
      3.0
     ],
     [

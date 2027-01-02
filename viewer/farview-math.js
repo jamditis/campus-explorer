@@ -23,12 +23,6 @@ export const FAR_OPEN = [0.06, 0.08, 0.04];
 export const FAR_BUILT = [0.13, 0.125, 0.115];
 export const FAR_WATER = [0.02, 0.03, 0.035];
 /**
- * The land round a town that is modelled: over `reach` metres from the camera its lawn takes FAR_BUILT on the share that the land
- * cover map calls built up, in patches of `cell` metres (about a house), whose tones differ by `vary`. Near the camera the houses
- * are bodies. Mirrored in look.js. Where each patch lies is UNVERIFIED, how many there are is the map's.
- */
-export const SUBURB = { reach: [450, 900], cell: 14, vary: 0.5 };
-/**
  * The model's own ground and the skirt end in a square of 4 km; there the far ground has their tone (LAND_BASE and
  * LAND_LIFT with a suburb's grey: `open`, `built`) and goes over to its own over `reach` metres from the campus. Without
  * it the square lay on the plain as a brighter lawn with a sharp edge, in every view from the air.
@@ -50,14 +44,6 @@ export function farSun(el, off, lean = FAR_LEAN) {
   const r = Math.PI / 180, l = Math.hypot(1, lean);
   return Math.max(0, (Math.sin(el * r) + lean * Math.cos(el * r) * Math.cos(off * r)) / l);
 }
-/**
- * The far ground goes on to where the haze hides it, past the edge of both maps (10 km west and north). There it takes what the
- * map has at its edge, out of focus: from 1 km before the edge (`reach`, metres past it) the picture grows softer by so many
- * levels (`blur`, each halves it), up to cells of 4 km. What is built and what is wooded so far out is UNVERIFIED.
- */
-export const FAR_PAST = { reach: [-1000, 2000], blur: { built: 5, woods: 6 } };
-/** How far (0 to 1) a point lies past the edge of a map: `u`, `v` its place in it, `wide`, `high` the map's metres. Mirrors look.js caPast. */
-export const farPast = (u, v, wide, high) => sstep(...FAR_PAST.reach, Math.max(Math.max(-u, u - 1) * wide, Math.max(-v, v - 1) * high));
 /**
  * After dark the lamps of streets, yards and car parks light the ground between them: `tone`, the light (linear) a wholly
  * built-up cell gives off with the lamps on. Single lamps are points in plain.glb. It begins past the skirt, which has
@@ -152,7 +138,7 @@ export function noiseQuantile(u) {
  * Share of a ground pixel drawn as tree crown, 0 to 1. `cover` is the map's canopy share, `n` the crown noise
  * there and `detail` how much of that noise a pixel can still show (0 far, 1 near). Near, crowns are where the
  * noise is above its (1 - cover) quantile, so the covered area matches the map; far, the pixel takes the cover
- * share itself. Mirrors the canopy chunk in ground-look.js.
+ * share itself. Mirrors the canopy chunk in look.js.
  */
 export function crownShare(cover, n, detail) {
   if (cover <= 0) return 0;
@@ -160,12 +146,3 @@ export function crownShare(cover, n, detail) {
   const s = 0.05, x = Math.min(1, Math.max(0, (n - noiseQuantile(1 - cover) + s) / (2 * s))); // a soft rim
   return x * x * (3 - 2 * x) * detail + cover * (1 - detail);
 }
-
-/**
- * The share of a wood's crowns that an eye sees: from straight above the map's `cover`, and the flatter the look, the more they close before the ground
- * between them (a line of sight crosses a crown layer about as high as a crown is wide, so the gaps left are (1 - cover) to the number of crowns on its way).
- * `flat`: metres along the ground for each metre down, counted up to FAR_CLOSE.most. `glow`: how little of the lean away from the sun (FAR_LEAN) crowns
- * take, for leaves let the sun through, and `sun`: how far they lean toward it instead, so a low sun behind them still lights them. The numbers are UNVERIFIED: set by eye beside the trees that are drawn.
- */
-export const FAR_CLOSE = { most: 4, glow: 0.8, sun: 0.25 };
-export const crownsSeen = (cover, flat) => 1 - (1 - cover) ** (1 + Math.min(FAR_CLOSE.most, Math.max(0, flat)));

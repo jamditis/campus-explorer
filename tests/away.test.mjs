@@ -6,16 +6,16 @@ import { register } from 'node:module';
 register('./three-hook.mjs', import.meta.url);
 const THREE = await import('three'), { createAway } = await import('../viewer/away.js');
 
-const none = () => {}, V = () => ({ at: [], set(...a) { this.at = a; }, copy() {} });
-function page({ trees = {}, props = {} } = {}) {
-  const said = [], hud = { map: true, setMap(on) { this.map = on; } }, labels = { visible: true, setVisible(on) { this.visible = on; } };
+const V = () => ({ at: [], set(...a) { this.at = a; }, copy() {} });
+function page() {
+  const said = [], hud = { map: true, setMap(on) { this.map = on; } }, labels = { visible: true, setVisible(on) { this.visible = on; } }, none = () => {};
   globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
-  const heard = {}, app = {
-    said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], land: 95, scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none }, doors: { add: none, forget: none },
+  const app = {
+    said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none }, doors: { add: none, forget: none },
     bounds: { min: V(), max: V(), clone: none, copy: none }, look: { visit: none, invalidateShadows: none, forget: none }, world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none },
-    camera: { position: V(), lookAt: none }, player: { faceToward: none, refresh: none }, setMode: async () => {}, invalidate: none, emit: (name, x) => name === 'ground' && said.push(x.fresh), on: (name, f) => { heard[name] = f; },
+    camera: { position: V(), lookAt: none }, player: { faceToward: none, refresh: none }, setMode: async () => {}, invalidate: none, emit: (name, x) => name === 'ground' && said.push(x.fresh),
   };
-  return { app, hud, labels, heard, away: createAway(app, { trees: { visit: none, leave: none, prepare: none, join: none, ...trees }, props: { dress: none, visit: none, missed: () => null, ready: none, ...props } }) };
+  return { app, hud, labels, away: createAway(app, { trees: { visit: none, leave: none, prepare: none }, props: { dress: none, visit: none } }) };
 }
 const root = () => new THREE.Group(), spawn = { x: 0, y: 0, z: 0, lookAt: { x: 1, y: 1, z: 0 } }, stop = { x: 0, y: 0, z: 0, face: { x: 1, z: 0 } };
 const place = { bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn };
@@ -25,35 +25,6 @@ test('the map is of the place that is shown: a new one for the place, for each p
   await away.enter({ ...place, id: 'bloomfield', places: ['town'] }, [root()]); assert.ok(hud.map && labels.visible); assert.deepEqual(app.places, ['town']);
   away.add(root()); hud.setMap(false); labels.setVisible(false); away.leave(stop);
   assert.deepEqual(app.said, [true, false, true]); assert.deepEqual([hud.map, labels.visible], [false, false], 'off, as the visitor left them'); assert.deepEqual(app.places, ['campus']);
-});
-
-test('a place brings the height of its land and a ceiling over its whole width, and the way back gives those of the campus again', async () => {
-  const { app, away } = page(), bounds = { min: [0, 33, 0], max: [1280, 160, 1120] };
-  await away.enter({ ...place, bounds, usual: 40, limit: { x0: 5 }, id: 'bloomfield', places: ['town'] }, [root()]); assert.deepEqual([app.land, app.limit], [40, { x0: 5, y1: 33 + 1.25 * 1280 }]);
-  assert.ok(app.limit.y1 > 33 + 1.05 * 1280, 'the top view fits under it');
-  away.leave(stop); assert.deepEqual([app.land, app.limit], [95, 1]);
-});
-
-test('names of the campus that come while the visitor is away do not go over those of the town, and are there on the way back', async () => {
-  const { app, away } = page(); away.nameCampus([], []); assert.deepEqual(app.places, []); await away.enter({ ...place, id: 'bloomfield', places: ['town'] }, [root()]);
-  away.nameCampus(['hall'], ['room 1']); assert.deepEqual([app.places, app.roomPlaces], [['town'], []]); away.leave(stop); assert.deepEqual([app.places, app.roomPlaces], [['hall'], ['room 1']]);
-});
-
-test('the street kit that comes after the squares gets its props beside them, once', async () => {
-  let kit = false; const lacks = new Set(), dressed = [], shown = [], props = { missed: r => kit && lacks.delete(r) ? Object.assign(new THREE.Group(), { name: 'own' }) : null, dress: r => dressed.push(r.name), visit: r => shown.push(r?.length) };
-  const { app, away, heard } = page({ props }), a = root(), b = root(); Object.assign(app.look, { roundApart: none, decorateApart: none }); lacks.add(a).add(b);
-  await away.enter({ ...place, id: 'bloomfield', places: [] }, [a, b]); assert.equal(shown.at(-1), 2);
-  kit = true; await heard.kit(); assert.deepEqual(dressed, ['own', 'own']); assert.equal(shown.at(-1), 4); const n = shown.length; await heard.kit(); assert.equal(shown.length, n);
-  away.leave(stop); await heard.kit(); assert.equal(dressed.length, 2);
-});
-
-test('props that came after their square go with it, and its trees are not planted twice when it comes again', async () => {
-  const lacks = new Set(), joined = [], shown = [], gone = [], props = { missed: r => lacks.delete(r) ? Object.assign(new THREE.Group(), { name: `${r.name}_props` }) : null, visit: r => shown.push(r?.map(x => x.name)) };
-  const { app, away, heard } = page({ props, trees: { join: list => joined.push(list.map(r => r.name)) } }), named = name => Object.assign(root(), { name }), a = named('a'), b = named('b');
-  Object.assign(app.look, { roundApart: none, decorateApart: none }); app.world.dropGuest = r => gone.push(r.name);
-  await away.enter({ ...place, id: 'bloomfield', places: [] }, [a, b]); lacks.add(a).add(b); await heard.kit(); assert.deepEqual(shown.at(-1), ['a', 'b', 'a_props', 'b_props']);
-  away.remove(a); assert.deepEqual(gone, ['a', 'a_props']); assert.deepEqual(shown.at(-1), ['b', 'b_props']);
-  joined.length = 0; away.add(named('a')); await away.plant(); assert.deepEqual(joined, [[]]); assert.deepEqual(shown.at(-1), ['b', 'b_props', 'a']);
 });
 
 test('squares wear one material where their own are equal; it goes with the last of them, and the pictures of the campus stay', async () => {

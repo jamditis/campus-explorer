@@ -160,24 +160,21 @@ test('in a wide view the crowd of lamps at the towers\' feet fades, a single lam
 
 test('a tower past the end of the model\'s ground stands on the horizon from the campus and goes before it hangs in the air', () => {
   const whole = (x, y, high) => grounded(x, y, high) > 0.9, gone = (x, y, high) => grounded(x, y, high) === 0;
-  const empire = [17905, -12305], brooklyn = [18220, -18748], narrows = [13535, -27855], orange = [-6600, -23000], past = [-44000, 0];
+  const empire = [17905, -12305], brooklyn = [18220, -18748], narrows = [13535, -27855], orange = [-6600, -23000];
   for (const high of [130, 600, 2400]) assert.ok(grounded(...empire, high) === 1 && aloft(...empire, high) === 0, 'ground under it');
-  for (const at of [brooklyn, narrows, orange]) assert.equal(grounded(...at, 2600), 1, 'the net of heights lies under it');
-  assert.ok(whole(...past, 165) && gone(...past, 800), '12 km past the end of the net');
-  for (let high = 100; high < 2400; high += 10) { const step = grounded(...past, high) - grounded(...past, high + 10); assert.ok(step >= 0 && step < 0.12); }
+  assert.ok(whole(...brooklyn, 165) && whole(...brooklyn, 1200) && gone(...brooklyn, 2600), 'Downtown Brooklyn, 1 km past it');
+  assert.ok(whole(...narrows, 165) && gone(...narrows, 600), 'the Verrazzano-Narrows Bridge, 11 km past it');
+  assert.ok(gone(...orange, 130), 'to the south-west the ground ends 5 km away');
+  for (let high = 100; high < 2400; high += 10) { const step = grounded(...narrows, high) - grounded(...narrows, high + 10); assert.ok(step >= 0 && step < 0.12); }
 });
 
-test('the end of the ground is where the net of heights ends', () => {
-  const { xs, zs } = JSON.parse(readFileSync(new URL('../viewer/horizon.json', import.meta.url), 'utf8'));
-  assert.deepEqual([-xs[0], xs.at(-1), zs.at(-1), -zs[0]], [GROUND.west, GROUND.east, GROUND.south, GROUND.north]);
-});
-
-test('the country west and north of the campus has lamps, fewer the farther out, and the phone\'s file some of them', async () => {
-  const file = readFileSync(new URL('../models/main/plain.glb', import.meta.url)), gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)));
-  const node = gltf.nodes.find(n => n.name === 'BD_plain_lamps_wide'), [prim] = gltf.meshes[node.mesh].primitives, { count, min, max } = gltf.accessors[prim.attributes.POSITION];
-  assert.equal(prim.mode, 0); assert.ok(prim.attributes._LAMP !== undefined && count > 3000 && count < 6000, `${count} lamps`);
-  const at = (v, k) => node.translation[k] + node.scale[k] * v[k]; assert.ok(at(min, 0) < -15000 && at(min, 2) < -15000 && at(max, 2) > 20000);
-  for (const [v, k] of [[min, 0], [max, 0], [min, 2], [max, 2]]) assert.ok(at(v, k) > -GROUND.west && at(v, k) < GROUND.south, 'on the net');
+test('the end of the ground is where the model\'s far ground ends', () => {
+  const file = readFileSync(new URL('../models/main/context.glb', import.meta.url));
+  const gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)));
+  const node = gltf.nodes.find(n => n.name === 'BD_farfield_3DEP_ortho'), [prim] = gltf.meshes[node.mesh].primitives;
+  const { min, max } = gltf.accessors[prim.attributes.POSITION];
+  const at = (v, k) => node.translation[k] + node.scale[k] * v[k] / 32767; // the frame of the file: x, up, south
+  near(-at(min, 0), GROUND.west, 1); near(at(max, 0), GROUND.east, 1); near(at(max, 2), GROUND.south, 1); near(-at(min, 2), GROUND.north, 1);
 });
 
 test('the red lights pulse in a night view that is not turned away from the city', async () => {

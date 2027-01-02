@@ -74,8 +74,8 @@ async function main(site, caps) {
 async function film(site, tiles, parts, error, near) {
   const phone = near.jobs !== undefined, [height, aspect] = phone ? [1200, 2.1] : [1350, 1.6];
   globalThis.self ??= globalThis; const THREE = await import('../../vendor/three.module.js');
-  const { PROGRAMMES } = await import('../../viewer/film-shots.js'), { planPlay } = await import('../../viewer/film-plan.js'), { viewsOf } = await import('../../viewer/cinema-math.js'), { parsePaths } = await import('../../viewer/route-math.js');
-  const read = f => JSON.parse(readFileSync(join(site, 'viewer', f))), { places } = read('places.json'), graph = parsePaths(read('paths.json')), box = new THREE.Box3();
+  const { PROGRAMMES } = await import('../../viewer/film-shots.js'), { planPlay } = await import('../../viewer/film-plan.js'), { viewsOf } = await import('../../viewer/cinema-math.js'), { parseRooms } = await import('../../viewer/rooms-math.js'), { parsePaths } = await import('../../viewer/route-math.js');
+  const read = f => JSON.parse(readFileSync(join(site, 'viewer', f))), { places } = read('places.json'), { rooms, volumes } = parseRooms(read('rooms.json')), graph = parsePaths(read('paths.json')), box = new THREE.Box3();
   const reach = fov => reachOf(error, pixelAngle(fov, height)), ringAt = fov => (phone ? near.ring : reach(fov) + near.ring), ring = ringAt(LENS.orbit), { cap } = near;
   const pointsAt = ({ position, target, fov, later }) => { // as world.js foresee
     const cam = new THREE.PerspectiveCamera(fov, aspect, 0.5, 33000); cam.position.set(...position); cam.lookAt(...target); cam.updateMatrixWorld();
@@ -88,7 +88,7 @@ async function film(site, tiles, parts, error, near) {
   for (const id of Object.keys(PROGRAMMES)) {
     const late = [], loaded = new Set(); let shots = 0, most = 0, here = new Set();
     for (let n = 0; n < 3; n++) {
-      const rows = planPlay({ id, places, graph, rng, seen, lite: phone, focus: [START.x, START.z], rail: { at: 60000, light: ['set', -14.2], caption: '' } }); seen.push(...rows.flatMap(r => r.shot.id ?? [])); shots += rows.length;
+      const rows = planPlay({ id, places, volumes, rooms, graph, rng, seen, lite: phone, focus: [START.x, START.z], rail: { at: 60000, light: ['set', -14.2], caption: '' } }); seen.push(...rows.flatMap(r => r.shot.id ?? [])); shots += rows.length;
       for (const [i, { shot }] of rows.entries()) {
         const how = { aspect, floor: 130 }, next = rows[i + 1]?.shot, points = [...viewsOf(shot, how), ...(next ? viewsOf(next, { ...how, later: 1 }) : [])].flatMap(pointsAt);
         const { want, rank } = chooseTiles(tiles, points, { ring, cap }, { has: t => here.has(t), parts: t => parts.get(t) ?? [] }), come = [...want].filter(t => rank.get(t) < LATER && !here.has(t));

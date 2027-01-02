@@ -17,7 +17,6 @@ import garden
 import grounds
 import kerbside
 import seibertquad
-import signs
 import windows
 from facade import Wall
 from forms import turned
@@ -26,6 +25,7 @@ from looks import material
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 from shapes import cdt
+from signs import sign
 from techcenter import GLASS
 
 ID = "786595794"
@@ -118,7 +118,7 @@ def north_ground(m, p):
     and low shrubs before it."""
     for a, b in zip(CORNER_HEDGE, CORNER_HEDGE[1:], strict=False):
         garden.hedge(m, a, b, p.z, 1.0, 1.3)
-    signs.sign(m, p.z, SIGN_AT, (-1.0, 0.03), seal="left", tall=2.05)
+    sign(m, p.z, SIGN_AT, (-1.0, 0.03), seal="left", tall=2.05)
     garden.bed(m, [(74.6, -122.75), (79.6, -122.9), (79.6, -124.3), (74.6, -124.05)], p.z)
     with m.inferred():  # which plants stand where
         for x, y, r, high in ((78.9, -123.5, 0.6, 1.5), (75.2, -123.35, 0.5, 1.3)):
@@ -463,7 +463,8 @@ def building(m, ground):
         dormer(w, s)
     for s in (0.12, w.len - 0.12):  # downpipes
         w.slab(s - 0.05, s + 0.05, 40.4, 51.4, 0.12, "sash", back=0.02)
-    signs.plate(w, 7.81, 43.0, ("SEIBERT HALL",), 0.78, 0.42, 0.06)
+    w.slab(7.5, 8.12, 43.0, 43.42, 0.05, "sign")
+    write(w, "SEIBERT HALL", 0.07, 7.81, 43.2, "iron", 0.055)
     w = wall(m, 2, seibertquad.COLUMNS, seibertquad.DOORS)
     seibertquad.units(w, [q[1:] for q in STOREYS])
     for s in seibertquad.DOORS:

@@ -54,7 +54,7 @@
   {"id": "rocky-red-year", "text": "A costume ordering mistake left Rocky the Red Hawk unusually red for about a year, starting in 2014.", "direction": "to-montclair", "source": "https://inside.montclair.edu/campus-life-and-recreation/mascots", "checked": 2026},
   {"id": "mascot-feet", "text": "The students inside Rocky and Roxy stay secret until they cross the graduation stage in hawk feet.", "direction": "any", "source": "https://www.montclair.edu/campus-life/you-belong/our-mascots", "checked": 2026},
   {"id": "biggest-bird", "text": "The maker of the campus hawk statue called it the biggest bird in New Jersey.", "direction": "to-montclair", "source": "https://themontclarion.org/news/red-hawk-statue-installed-on-campus", "checked": 2026},
-  {"id": "amphitheater-1940", "text": "Workers built the rows of the amphitheater into the hill in the 1930s. They seat 2,000 people.", "direction": "to-montclair", "source": "https://livingnewdeal.org/sites/montclair-state-university-amphitheater-montclair-nj/", "checked": 2027},
+  {"id": "amphitheater-1940", "text": "The stone amphitheater from 1940 has 30 rows of steps and seats for 2,000.", "direction": "to-montclair", "source": "https://www.montclair.edu/arts/amphitheater/", "checked": 2026},
   {"id": "sprague-night-game", "text": "New Jersey's first college football game under lights was played on Sprague Field in 1941.", "direction": "to-montclair", "source": "https://montclairathletics.com/facilities/sprague-field/2", "checked": 2026},
   {"id": "archive-shovels", "text": "The library archives keep two ceremonial shovels, and their names are Rich and Norm.", "direction": "to-montclair", "source": "https://montclair.libguides.com/c.php?g=296965&p=11437227", "checked": 2026},
   {"id": "arecibo-gordon", "text": "William Gordon studied at Montclair State. He designed the giant Arecibo radio telescope.", "direction": "to-montclair", "source": "https://cornellsun.com/2010/02/21/prof-gordon-designer-and-director-of-arecibo-telescope-dies-at-92/", "checked": 2026},
@@ -68,6 +68,7 @@
   {"id": "hint-top-view", "text": "Press T to see the place from straight above, as pigeons do.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-labels", "text": "L puts names on the places if you are too polite to ask.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-map", "text": "M opens a map, which is allowed even if you claim to know the way.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
+  {"id": "hint-measure", "text": "Press R to measure how far something is, or how tall.", "direction": "to-montclair", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-film", "text": "Press N and the campus films itself until you touch something.", "direction": "to-montclair", "needs": "keyboard", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-idle-film", "text": "Leave the campus alone for half a minute and it may start making a film about itself.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-sun-keys", "text": "The bracket keys move the sun, a quarter of an hour at a time.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
@@ -83,8 +84,8 @@
   {"id": "hint-board-train", "text": "A train stopped at the campus platform will take a walker to Bloomfield.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-ride-back", "text": "To ride back to campus, walk up to a train stopped at Bloomfield or Glen Ridge.", "direction": "to-bloomfield", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-hour-bell", "text": "Turn the sound on and the Cole Hall bell will count out each hour for you.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
-  {"id": "hint-follow-me", "text": "My location in the menu lets your phone do the steering.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
-  {"id": "hint-step-free", "text": "Directions in the menu leads you to any place, with a step-free box for skipping the stairs.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
+  {"id": "hint-follow-me", "text": "In walk mode on campus, Use my location lets your phone do the steering.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
+  {"id": "hint-step-free", "text": "In walk mode, Go to a place gives directions, with a step-free box for skipping the stairs.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-fly-keys", "text": "When flying, Space takes you up and C brings you back down.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-help", "text": "Shift and the slash key list every control, in case these lines go by too fast.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026}
  ]

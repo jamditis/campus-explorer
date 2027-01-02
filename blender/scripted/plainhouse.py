@@ -23,7 +23,6 @@ MOST = 10  # windows a house gets by itself: those of the front first, then the 
 FRAME, PROUD, BACK = 0.1, 0.04, 0.01  # m: a frame's width, how far it stands out, how deep it sits
 TIMBER = 0.03  # m that the boards of a timber frame stand out of the plaster
 DOOR = (1.15, 2.15)  # m, with the frame
-GARAGE = (2.7, 2.25)
 RISE, TREAD, LANDING = 0.18, 0.28, 1.0
 POST = 0.14
 FACES = ("front", "right", "back", "left")
@@ -455,7 +454,7 @@ def parts(house):
     for d in house.get("doors", ()):
         w = Wall(blocks[d.get("block", 0)], d["face"])
         garage = d.get("kind") == "garage"
-        wide, high = d.get("size", GARAGE if garage else DOOR)
+        wide, high = d.get("size", (2.7, 2.25) if garage else DOOR)
         sill = d.get("z", house["foot"] if garage else floor)
         leaf = "white_door" if garage else d.get("leaf", "door")
         if leaf:  # without one: only steps, those at the end of a porch

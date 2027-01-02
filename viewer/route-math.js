@@ -54,7 +54,7 @@ export function parsePaths(json, blocked = null) {
   const entrances = new Map();
   for (const e of json?.entrances ?? []) {
     if (!entrances.has(e.osm)) entrances.set(e.osm, []);
-    entrances.get(e.osm).push({ node: e.node, mapped: !!e.mapped, ...(e.out && { door: e.door, out: e.out }), ...(e.from && { from: e.from }) });
+    entrances.get(e.osm).push({ node: e.node, mapped: !!e.mapped });
   }
   return { x, z, edges, adj, entrances, steepPct: json?.steep_pct ?? 8.33 };
 }

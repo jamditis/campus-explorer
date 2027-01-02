@@ -8,11 +8,10 @@ beds there: sixpoints.py).
 Seen in the street, October 2026; places in the park are read from the state's aerial of 2020,
 within a metre. The sign of the shops is from street-level photographs of 2018
 (tools/kit/CREDITS.md). UNVERIFIED: sizes, how the slabs lie, the kinds of the plants, where the
-benches, bins and lamps stand, the small lines of the two signs, the back of the shops' sign, and
-its panels that nobody read, which stay without words.
+benches, bins and lamps stand, the small lines of the two signs, and the panels of the shops' sign,
+which stay blank.
 """
 
-import contextlib
 import math
 
 import civic
@@ -20,7 +19,7 @@ import garden
 import monument
 from facade import Wall
 from forms import ring, skin, turned
-from letters import word, worn, write
+from letters import word, write
 from looks import material
 from openings import Face, bar
 from shapely.geometry import LineString, Point, Polygon, box
@@ -29,7 +28,6 @@ from shapely.ops import unary_union
 from shapes import areas, cdt
 
 WHITE = ("metal", "trim_e9e9e4", "#e9e9e4")
-WORN = ("metal", "trim_cfcfc9", "#cfcfc9")
 BLACK = ("metal", "station_fence", "#232527")
 CREAM = ("wood", "trim_ebe7d5", "#ebe7d5")
 GREEN = ("wood", "trim_2f5a41", "#2f5a41")
@@ -367,9 +365,10 @@ def board(m, p, at, face, wide, foot, top, mats):
 
 def signs(m, p):
     """The tall sign of the shops at Six Points: a dark head with a round top, white panels
-    between two black posts. UNVERIFIED: that its back has the same panels as its front."""
+    between two black posts. UNVERIFIED: its back, whose small
+    names are left out, and their order."""
     mats = {"post": BLACK, "field": ("metal", "trim_3a3d42", "#3a3d42"), "light": CREAM,
-            "white": WHITE, "ink": BLACK, "worn": WORN}  # fmt: skip
+            "white": WHITE, "ink": BLACK}  # fmt: skip
     wide = 3.4
     z, sides = board(m, p, SHOPS, (0.0, 1.0), wide, 2.7, 8.1, mats)
     for s in (-wide / 2, wide / 2):
@@ -389,11 +388,8 @@ def signs(m, p):
                 a = 0.2 + (wide - 0.4) * k / cells
                 e = 0.2 + (wide - 0.4) * (k + 1) / cells - (0.03 if k < cells - 1 else 0)
                 f.flat(a, e, top - 0.36, top, "white", 0.02)
-                if not text:
-                    worn(f, a, e, top - 0.36, top, 0.03)
-                    continue
-                high = min(0.17, 0.85 * (e - a) / word(text, 1.0)[1])
-                with contextlib.nullcontext() if north else m.inferred():
+                if text and north:
+                    high = min(0.17, 0.85 * (e - a) / word(text, 1.0)[1])
                     write(f, text, high, (a + e) / 2, top - 0.18 - high / 2, "ink", 0.035)
             top -= 0.405
 

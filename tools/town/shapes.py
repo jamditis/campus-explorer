@@ -46,25 +46,6 @@ def faces_of(shapes, bounds, cell, lines=()):
     return out
 
 
-def fine(shape, step=2.5):
-    """Lines every `step` metres over a shape, for `lines` of `faces_of`: under a thin sheet (a
-    drive, pavers) the ground needs points as close as the sheet's, or a wide triangle of it comes
-    up through the sheet."""
-    if shape.is_empty:
-        return []
-    x0, y0, x1, y1 = (round(v / step) for v in shape.buffer(step).bounds)
-    rows = [LineString([(i * step, y0 * step), (i * step, y1 * step)]) for i in range(x0, x1 + 1)]
-    rows += [LineString([(x0 * step, j * step), (x1 * step, j * step)]) for j in range(y0, y1 + 1)]
-    cut = shape.intersection(shapely.multilinestrings([r.coords for r in rows]))
-    return [g for g in getattr(cut, "geoms", [cut]) if g.length > 0]
-
-
-def sheet(shape):
-    """Triangles of a thin sheet, with the points of `fine` in it."""
-    net = unary_union([shape.segmentize(2.5).boundary, *fine(shape)])
-    return [t for f in polygonize(net) if shape.contains(f.representative_point()) for t in cdt(f)]
-
-
 def frange(a, b, step):
     n = round((b - a) / step)
     return [a + step * i for i in range(1, n)]

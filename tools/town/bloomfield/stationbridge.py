@@ -1,5 +1,5 @@
 """The railway's concrete bridge over Washington Street at the north end of Bloomfield station, the
-disused track's deck beside it. The stairs are in stationstairs.py. Lengths, heights and
+disused track's deck beside it, and the two open stairs up to the platforms. Lengths, heights and
 the places of the piers are from the 2023 scan; the forms are as seen in the street in October 2026.
 In the frame of station.py. UNVERIFIED: the columns under the bridge, the height of its sides'
 openings, the roof that one stair may have."""
@@ -7,12 +7,11 @@ openings, the roof that one stair may have."""
 import math
 
 import letters
-import stationstairs
 from frame import Frame
 from shapely.geometry import Polygon
 
 ORIGIN, TURN = (-212.0, -425.0), (0.2726, -0.9621)
-WALL = ("concrete", "station_aggregate", "#a5927b")
+WALL = ("concrete", "station_concrete", "#8a8276")
 DARK = ("concrete", "station_streak", "#6b645b")
 PALE = ("concrete", "station_bleached", "#a59e93")
 SHADE = ("", "station_pierced", "#24231f")
@@ -27,6 +26,8 @@ DECK = 42.08  # the disused track's
 OUT, EDGE = -24.1, -20.0  # that deck's outer face and its side toward the tracks
 EAST = {"ends": (-121.5, -82.8), "piers": (-113.5, -109.5, -98.0, -94.0)}
 WEST = {"ends": (-119.0, -83.0), "piers": (-110.5, -106.5, -95.0, -90.8)}
+LIFT = [(0.0, 36.95), (4.3, 39.75), (6.1, 39.75), (10.3, 42.38)]  # both stairs: way, height
+STAIRS = ((-93.0, -6.35, -4.2), (-91.4, -19.6, -16.75))  # where they begin, and their sides
 
 
 def east(s):
@@ -35,6 +36,13 @@ def east(s):
 
 def west(s):
     return -15.5 + 0.0972 * (s + 79.8)  # that deck's west edge
+
+
+def between(table, t):
+    for (a, za), (b, zb) in zip(table, table[1:], strict=False):
+        if t <= b:
+            return za + (zb - za) * max(0.0, t - a) / (b - a)
+    return table[-1][1]
 
 
 def beds():
@@ -52,7 +60,10 @@ def beds():
 def raised():
     f = Frame(None, ORIGIN, TURN)
     rings = [[(a, OUT), (b, OUT), (b, vb), (a, va)] for a, b, va, vb in beds()]
-    return [*(Polygon([f.xy(*q) for q in r]) for r in rings), *stationstairs.raised(f)]
+    rings += [[(s + 1.2 + 1.8 * (v0 < -9), v0 - 0.4), (s + 10.4, v0 - 0.4),
+               (s + 10.4, v1 + 0.3), (s + 1.2 + 1.8 * (v0 < -9), v1 + 0.3)]
+              for s, v0, v1 in STAIRS]  # fmt: skip
+    return [Polygon([f.xy(*q) for q in r]) for r in rings]
 
 
 def build(f, p):
@@ -67,7 +78,8 @@ def build(f, p):
                 s = e + (w - e) * (v + 8.5) / -15.5
                 f.box((s - 0.45, s + 0.45), (v - 0.45, v + 0.45),
                       (ground(s, v) - 0.4, SOFFIT), WALL)  # fmt: skip
-    stationstairs.build(f, p)
+    for s, v0, v1 in STAIRS:
+        stair(f, ground, s, v0, v1)
 
 
 def old_deck(f, ground):
@@ -152,8 +164,45 @@ def head(w, t, half, back, out):
 
 def skin(f):
     """Concrete before the tracks' own bridge, which the disused deck half hides."""
-    a, b = -111.2, -81.6
+    a, b = -111.2, -84.0
     w = f.wall((a, west(a) - 0.12), (b, west(b) - 0.12), {"it": WALL})
     w.slab(0, w.len, SOFFIT - 0.02, TOP, 0.0, "it", -0.7)
     w.m.poly([w.at(w.len, 42.4, -0.7), w.at(0, 42.4, -0.7), w.at(0, TOP, -0.7),
               w.at(w.len, TOP, -0.7)], WALL)  # fmt: skip
+
+
+def stair(f, ground, s, v0, v1):
+    """Two flights with a landing between solid sides."""
+    for (a, za), (b, zb) in ((LIFT[0], LIFT[1]), (LIFT[2], LIFT[3])):
+        n = 16
+        for k in range(n):
+            t0, t1 = (s + a + (b - a) * j / n for j in (k, k + 1))
+            z0, z1 = (za + (zb - za) * j / n for j in (k, k + 1))
+            v = v1 if v0 > -9 or t0 < -83.4 else -16.55  # past the wall, as far as the platform
+            f.face(TREAD, (t0, v, z0), (t0, v0, z0), (t0, v0, z1), (t0, v, z1))
+            f.face(TREAD, (t0, v0, z1), (t1, v0, z1), (t1, v, z1), (t0, v, z1))
+    a, b, z = s + LIFT[1][0], s + LIFT[2][0], LIFT[1][1]
+    f.face(TREAD, (a, v0, z), (b, v0, z), (b, v1, z), (a, v1, z))
+    a, b, z = s + LIFT[3][0], s + LIFT[3][0] + 0.8, LIFT[3][1]
+    f.face(TREAD, (a, v0, z), (b, v0, z), (b, v, z), (a, v, z))
+    f.sheet(TREAD, Polygon([(s - 1.5, v0), (s + 3.2, v0), (s + 3.2, v1), (s - 1.5, v1)]),
+            lambda q, v: ground(q, v) + 0.03)  # fmt: skip
+    cuts = [q for q, _ in LIFT]
+    if v0 > -9:  # the outer side climbs with the steps; the inner one is the bridge's own wall
+        for a, b in zip(cuts, cuts[1:], strict=False):
+            za, zb = (between(LIFT, q) + 1.05 for q in (a, b))
+            sloped(f, s + a, s + b, v1, v1 + 0.3, za, zb, ground)
+    else:
+        f.box((s, -80.9), (EDGE, v0 + 0.02), (36.4, TOP), WALL)
+        f.box((s, -83.4), (v1 - 0.02, west(s) + 0.1), (36.4, TOP), WALL)
+    if v0 > -9:
+        f.box((s + 1, -82.6), (-7.0, v0 + 0.02), (36.4, 42.7), WALL)
+
+
+def sloped(f, s0, s1, v0, v1, z0, z1, ground):
+    low = [min(ground(s0, v1), ground(s1, v1)) - 0.4] * 2
+    f.face(WALL, (s1, v1, low[1]), (s0, v1, low[0]), (s0, v1, z0), (s1, v1, z1))
+    f.face(WALL, (s0, v0, low[0]), (s1, v0, low[1]), (s1, v0, z1), (s0, v0, z0))
+    f.face(PALE, (s0, v0, z0), (s1, v0, z1), (s1, v1, z1), (s0, v1, z0))
+    f.face(WALL, (s0, v1, low[0]), (s0, v0, low[0]), (s0, v0, z0), (s0, v1, z0))
+    f.face(WALL, (s1, v0, low[1]), (s1, v1, low[1]), (s1, v1, z1), (s1, v0, z1))

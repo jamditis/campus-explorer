@@ -132,15 +132,6 @@ BEDS = {
         24,
     ),
     "rink": (IA + "aporee_64255_74139/PatinoirePteMatchHockey.mp3", 18.0, 40.0, (120, 5000), 24),
-    # running water: a brook from a footbridge, and a fountain near by
-    "brook": (IA + "aporee_27334_31487/BrookMP3.mp3", 20.0, 18.0, (150, 8000), 28),
-    "fountain": (
-        IA + "aporee_25048_29047/ScienceComplexWaterFountain.wav",
-        120.0,
-        18.0,
-        (150, 9000),
-        28,
-    ),
 }
 
 # name: (source, [(from second, length), ...], (high-pass, low-pass) in Hz,

@@ -12,7 +12,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "blender" / "scripted"))
 
-import gaps  # noqa: E402
 import geom  # noqa: E402
 import layout  # noqa: E402
 import supersede  # noqa: E402
@@ -153,13 +152,11 @@ class Volumes(unittest.TestCase):
     def test_no_area_grows_into_a_claimant(self):
         # it lies over the areas it claims: growing into it would change their rules and so the
         # marks in every tile they cut
-        claimants = {d: layout.load(d) for d in layout.areas() if layout.load(d)["claim"]}
-        for other in layout.areas():
-            if (other / "footprint.json").exists():
-                grown = supersede.grow_into(other.name)
-                for d, lay in claimants.items():
-                    if d != other:
-                        self.assertNotIn(lay["footprint"], grown)
+        claimants = [d for d in layout.areas() if layout.load(d)["claim"]]
+        for d in claimants:
+            for other in layout.areas():
+                if other != d and (other / "footprint.json").exists():
+                    self.assertNotIn(layout.load(d)["footprint"], supersede.grow_into(other.name))
 
     def test_an_area_with_ground_writes_what_it_wrote_before(self):
         r = supersede.area_rules(ROOT / "blender" / "scripted" / "southwest", False)
@@ -245,11 +242,7 @@ class Volumes(unittest.TestCase):
             r = supersede.area_rules(d, True, others)
             grown = [tuple(p) for p in r["footprint"]]
             self.assertNotEqual(grown, [tuple(round(v, 3) for v in p) for p in feet[d.name]])
-            old = [tuple(p[:2]) for p in feet[d.name]]
-            if beside := supersede.outline(d)[1]:  # the gap to a neighbour is the area's to close
-                kept = supersede.closed_from_outside(d.name)
-                others = [*others, gaps.closed(old, beside, kept=kept)]
-            self._grown_ok(d.name, old, grown, others, 0.05)
+            self._grown_ok(d.name, [tuple(p[:2]) for p in feet[d.name]], grown, others, 0.05)
 
     def test_every_edge_two_areas_share_is_cut_past_by_one_of_them(self):
         # the sliver of far field between two areas' cuts goes only where one of them reaches past

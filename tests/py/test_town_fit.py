@@ -6,8 +6,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/town"))
 
@@ -101,25 +99,6 @@ class Fit(unittest.TestCase):
         self.assertEqual((one.rect, one.high, one.free), ((-0.5, 0, 0.5, 1), 0.3, False))
         self.assertEqual(one.part[0][:3], [(0.5, -0.1, 2.0), (1.5, -0.1, 2.0), (1.0, -0.1, 3.0)])
         self.assertTrue(two.free)
-
-    def test_raised_letters_get_their_sides(self):
-        """An L 0.1 m thick: a side for each edge of its outline, which looks away from it."""
-        m = mesh.Mesh()
-        w = facade.Wall(m, (0, 0), (10, 0), {"ink": INK})
-        points = [(1, 1), (3, 1), (3, 1.5), (1.5, 1.5), (1.5, 4), (1, 4)]
-        faces = [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5)]
-        letters.sides(w, points, faces, 0.3, 0.1, INK, (1, 0, 1))
-        ((pts, ways, idx),) = m.parts.values()
-        pts, ways, idx = np.array(pts), np.array(ways), np.array(idx).reshape(-1, 3)
-        assert len(idx) == 2 * len(points)
-        a, b, c = (pts[idx[:, k]] for k in range(3))
-        turn = np.cross(b - a, c - a)
-        turn /= np.linalg.norm(turn, axis=1)[:, None]
-        assert np.allclose(turn, ways[idx[:, 0]])
-        inside = np.array([1.25, a[0, 1], 1.25])
-        assert turn[np.argmin(pts[idx[:, 0], 2])] @ (inside - a[np.argmin(pts[idx[:, 0], 2])]) < 0
-        off = np.abs(pts @ np.array([*w.n, 0]))
-        assert np.allclose(sorted({round(float(v), 6) for v in off}), [0.2, 0.3])
 
 
 if __name__ == "__main__":

@@ -7,8 +7,6 @@ export const MARGIN = 0.12, LEAST = 0.6, WALL = [4, 1.5];
 export const WORDS = /letter|sprague_(white|dark)$|ccis_black|sign_text|black_sign$|plant_sign_white|deck_sign$|print_white|word_blue|diner_sign_(cream|yellow|sky|pink|white)|uhall_gold|stadium_(sign|white_notice)|white_print/i;
 const OTHER = /plainletter|letter_box|crossbuck|hawk_(red|grey)|print_(grey|pale)/i; // parts of a picture or a crossing, with a name like a letter's
 export const isWord = mat => WORDS.test(mat) && !OTHER.test(mat);
-/** The material's name as the rules here see it. In a town's square, town_pack.mjs gives equal materials one name, so painted boards and clock dials can have the letters' material: there the mesh says what it is. */
-export const kindOf = (mat, mesh) => (mat === 'letter_' && !/_letter_/.test(mesh) ? 'painted' : mat);
 const REACH = 0.35, COVER = 0.12, FLUSH = 0.05, JOINT = 0.03; // metres: how far behind a letter its board can lie, how near before it a thing covers it, how uneven a board may be, and a joint in it
 const PART = 0.1, STEP = 0.01, PAST = 0.03; // the share of a word on a material that makes it the board's; metres between two looks for the board's edge; the share of corners that may miss
 
@@ -35,12 +33,10 @@ export function letter(tris) {
     const k = `${Math.round(x * 50)},${Math.round(z * 50)}`, w = ways.get(k) ?? { l: 0, x: 0, z: 0 };
     w.l += l; w.x += x * l; w.z += z * l; ways.set(k, w);
   }
-  if (!ways.size) return null;
-  // a letter is thinnest from front to back; the sides of a small thick E or H are larger than its front
-  const points = [...new Set(tris.flat())], most = Math.max(...[...ways.values()].map(w => w.l));
-  const { n, box } = [...ways.values()].filter(w => w.l > 0.25 * most).map(w => { const r = Math.hypot(w.x, w.z), n = [w.x / r, 0, w.z / r]; return { n, box: boxOf(points, n) }; }).sort((a, b) => (a.box.d1 - a.box.d0) - (b.box.d1 - b.box.d0))[0];
+  const best = [...ways.values()].sort((a, b) => b.l - a.l)[0]; if (!best) return null;
+  const r = Math.hypot(best.x, best.z), n = [best.x / r, 0, best.z / r], points = [...new Set(tris.flat())], box = boxOf(points, n);
   const wide = box.s1 - box.s0, high = box.z1 - box.z0;
-  return high > 2.6 || high < 0.02 || wide < 0.005 || wide > 3.2 * Math.max(high, 0.1) ? null : { n, ...box, points, tris };
+  return high > 2.6 || high < 0.02 || wide < 0.005 || wide > 3.2 * Math.max(high, 0.1) ? null : { n, ...box, points };
 }
 
 /** Letters as words: [[letter, ...], ...], from left to right, of one height and one plane. */
@@ -81,7 +77,7 @@ function seen(tris, points, n) {
   return out;
 }
 /** What is first behind (s, z) from the depth `front` on, and the material of a thing close before it: { d, mat, over }. */
-export function look(view, s, z, front) {
+function look(view, s, z, front) {
   let d = null, mat = '', over = null;
   for (const o of view) {
     const { a, b, c, area } = o, u = ((s - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (z - a[1])) / area, v = ((b[0] - a[0]) * (z - a[1]) - (s - a[0]) * (b[1] - a[1])) / area;
@@ -107,7 +103,7 @@ export function stand(word, tris) {
     if (best && good <= best.good) continue;
     const mid = met.map(h => h.d).sort((a, b) => a - b)[met.length >> 1], share = f => hits.filter(f).length / hits.length;
     const mats = new Set(met.map(h => h.mat).filter((m, _, all) => all.filter(x => x === m).length >= PART * hits.length));
-    best = { n, box, view, good, mid, mats, near: Math.max(...met.map(h => h.d).filter(d => Math.abs(d - mid) <= FLUSH)), high: Math.max(...word.map(l => l.z1 - l.z0)), on: met.length / hits.length, off: share(h => h.d === null || Math.abs(h.d - mid) > FLUSH), before: share(h => h.over && !isWord(h.over)), by: hits.find(h => h.over && !isWord(h.over))?.over };
+    best = { n, box, view, good, mid, mats, high: Math.max(...word.map(l => l.z1 - l.z0)), on: met.length / hits.length, off: share(h => h.d === null || Math.abs(h.d - mid) > FLUSH), before: share(h => h.over && !isWord(h.over)), by: hits.find(h => h.over && !isWord(h.over))?.over };
   }
   return best;
 }
@@ -178,9 +174,7 @@ export function fit(tris, wanted) {
       boards.push([r, ...mine.flat()]); for (const b of mine) boards.splice(boards.indexOf(b), 1);
     }
     const gone = new Set(); // corners that have moved with a block
-    // one direction for a board, and all that was measured of its words again in it: this far from the origin a hair of a turn is centimetres
-    const turned = (r, n) => { if (dot(r.n, n) < 1) { const word = r.word.map(l => ({ ...l, n, ...boxOf(l.points, n) })), on = stand(word, rest); Object.assign(r, { word, ...on, s0: on.box.s0, s1: on.box.s1, z0: on.box.z0, z1: on.box.z1 }); } return r; };
-    for (const block of boards.map(b => b.map(r => turned(r, b[0].n))).flatMap(blocks)) {
+    for (const block of boards.map(b => b.map(r => Object.assign(r, { n: b[0].n }, boxOf(r.word.flatMap(l => l.points), b[0].n)))).flatMap(blocks)) {
       if (!block.some(r => r.word.length > 2 && wanted(r))) continue;
       // with them goes what lies between them and is no letter by itself: the dot of an i, a full stop
       const own = new Set(block.flatMap(r => r.word.flatMap(l => l.points))), n = block[0].n, around = boxOf([...own], n), near = 0.25 * Math.max(...block.map(r => r.high));

@@ -2,7 +2,7 @@
 // The numbers are in weather-math.js, the look in look.js (setWeather), what falls in precip.js and its sound in
 // weather-sound.js, both loaded with the first weather that needs them. Clear until someone sets it, and clear costs
 // nothing: the visitor, a link, a film, or the actual weather in Montclair (weather-now.js).
-import { STATES, NAMES, GROUND, WIND, downwind, veer, windAt, stateAt, between, stepGround, bareOf, coverOf, layerOf, FOG_Y, bowOf, drawRate, closedSheet, storm, smooth } from './weather-math.js';
+import { STATES, NAMES, GROUND, WIND, downwind, veer, windAt, stateAt, between, stepGround, bareOf, coverOf, layerOf, bowOf, drawRate, closedSheet, storm, smooth } from './weather-math.js';
 
 const SHED_S = 4; // the shortest time for all leaves to come down, s
 const SLOW_S = 4, SLOW_FPS = 8; // most draws of 4 s later than an eighth of a second: the falling is left out, the rest stays
@@ -10,10 +10,10 @@ const REST_MS = 500; // an eye that climbs through the fog rests after this long
 
 /**
  * @param app the shared app object; `trees` (trees.js) and `sky` (viewer/sky.js) follow the snow and the cloud.
- * `names`: the weathers the bar offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get
+ * `names`: the weathers the panel offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get
  * how often they failed, because a browser may remember a module that did not load for as long as the page lives.
  */
-export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `${import.meta.resolve('./precip.js')}?${failed}` : './precip.js'), sound = failed => import(failed ? `${import.meta.resolve('./weather-sound.js')}?${failed}` : './weather-sound.js') } = {}) {
+export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `./precip.js?${failed}` : './precip.js'), sound = failed => import(failed ? `./weather-sound.js?${failed}` : './weather-sound.js') } = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), lite = () => app.world.profile === 'lite';
   const s = { ...STATES.clear }, g = { wet: 0, white: 0, lie: 0, air: 0 }; // the sky now; the ground now (weather-math.js stepGround)
   let name = 'clear', amount = 1, by = null, from = STATES.clear, to = STATES.clear, k = 1, seconds = 6, rate = 1;
@@ -102,7 +102,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     const el = app.sun?.elevation ?? 40, warm = (1 - smooth(1, 14, el)) * s.sun; // a low sun lights the leaving clouds
     const far = held === null ? run.cloud : run.way.map(v => v * held * s.drift), flash = strikes && s.bolts > 0.5 && !calm.matches ? strikes.at(held ?? since) : null;
     Object.assign(live, {
-      cover: coverOf(s, leaving(), eye.y - app.land + FOG_Y), front, wet: g.wet, white: g.white, bare, layer: layerOf(s, g.air, app.land), bow: bowOf(s, g.air, el),
+      cover: coverOf(s, leaving(), eye.y), front, wet: g.wet, white: g.white, bare, layer: layerOf(s, g.air), bow: bowOf(s, g.air, el),
       tint: [1 + 0.7 * warm, 1 + 0.2 * warm, 1 - 0.05 * warm], zen: [sheet.zr, sheet.zg, sheet.zb], hor: [sheet.hr, sheet.hg, sheet.hb], tex: sheet.tex,
       drift: [...far], flash: flash?.light ?? 0, bolt: flash?.strike ?? null,
     });
@@ -148,7 +148,6 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     push(true); app.invalidate();
   }
 
-  let hiddenAt = -Infinity;
   app.on('frame', ({ dt, time }) => {
     const at = app.camera.position;
     if (stopped()) { if (held !== null && Math.abs(at.x - eye.x) + Math.abs(at.y - eye.y) + Math.abs(at.z - eye.z) > 0.01) push(true); return; } // a still's weather is that of its own pose
@@ -159,8 +158,6 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     noise?.update(s.rainS, time);
     if (!m && !climbs && !rests) return; // a clear, dry day costs nothing
     const { changing, falls, clouds, ground } = m ?? {};
-    // nobody sees the clouds go by under the loading cover
-    if (app.covered && !changing && !climbs && !rests && time - hiddenAt < 500) { frameAt = time; return; } hiddenAt = time;
     push((changing && k === 1) || rests); if (rests) app.invalidate();
     const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, sheet: closedSheet(s), ground, pulses: app.look.pulses, rests: app.rests(), lite: lite(), owner: app.view.owner });
     // the frame a resting view is left with is never one lit by a flash
@@ -176,7 +173,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
   for (const e of ['tile', 'level', 'tile:gone', 'scene:complete']) app.on(e, () => app.look.mapChanged()); // after it joined the scene
   app.on('quality', () => { tooSlow = false; fallAt = 0; });
   calm.addEventListener?.('change', () => { push(true); app.invalidate(); }); // the falling goes, or comes back, at once
-  for (const e of ['sun', 'away']) app.on(e, () => { if (name !== 'clear' || g.wet || g.white || g.air) push(false); }); // away: the fog lies on the land of the place shown
+  app.on('sun', () => { if (name !== 'clear' || g.wet || g.white || g.air) push(false); });
 
   return {
     names, state: live, set, hold, step, keep, wind,

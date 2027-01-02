@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildGlb, imagesOf, parseGlb } from '../tools/web-export/tex.mjs';
 
-// the export tools' own packages: the `viewer` job has none, after.yml runs this file after npm ci
+// the export tools' own packages: the `viewer` job has none, the `viewer-smoke site` job runs this file after npm ci
 const TOOLS = new URL('../tools/web-export/', import.meta.url), skip = !existsSync(new URL('node_modules/sharp', TOOLS)) && 'npm ci in tools/web-export first';
 const sharp = skip ? null : createRequire(new URL('repaint.mjs', TOOLS))('sharp');
 const bar = (left, width) => ({ input: { create: { width, height: 32, channels: 3, background: '#eeeee8' } }, left, top: 0 });

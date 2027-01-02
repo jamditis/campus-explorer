@@ -19,7 +19,7 @@ const crownsIn = scene => scene.children.filter(o => o.visible && /^grown_crown_
 /** A page with `n` red maples in a ring of `r` metres round the eye. */
 async function page(n = 72, r = 40, low = null) {
   clock = null; let fill = null; const later = [], camera = new THREE.PerspectiveCamera(68, 1.6, 0.1, 5000), scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } };
-  const look = { setWoods() {}, woods: [], warm: () => Promise.resolve(), arrive: async () => {}, barkWood: m => m, swayUniforms: { k: { value: 1 }, t: { value: 0 } }, setCasters: f => { fill = f; }, throwsLater: (c, rad) => later.push([c, rad]) };
+  const look = { setWoods() {}, woods: [], warm: () => Promise.resolve(), barkWood: m => m, swayUniforms: { k: { value: 1 }, t: { value: 0 } }, setCasters: f => { fill = f; }, throwsLater: (c, rad) => later.push([c, rad]) };
   const app = { scene, camera, renderer, look }, trees = createTrees(app), root = new THREE.Group();
   root.userData.treeList = treeRows(Array.from({ length: n }, (_, i) => { const x = r * Math.sin(i * 2 * Math.PI / n), z = r * Math.cos(i * 2 * Math.PI / n); return treeRecord('RedMaple', standIn([x, 6, z, 3, 4, 3, x, 0, z, 5])); }));
   if (low) { root.add(low); root.updateMatrixWorld(true); }
@@ -43,15 +43,6 @@ test('a tile that comes and goes while its list shows the same trees changes non
   trees.prepare(root); trees.add(root, 'a.glb'); same(); const n = trees.stats.picks; trees.remove(root); same(); assert.equal(trees.stats.picks, n);
   // the tile knows better than its list: a tree less, till it goes and after
   const tile = new THREE.Group(); tile.userData.treeList = treeRows(rowTrees(root.userData.treeList).slice(0, -1)); trees.prepare(tile); trees.add(tile, 'a.glb'); assert.equal(cards.count, 71); trees.remove(tile); trees.update(true); assert.equal(cards.count, 71);
-});
-
-test('the ground gets a chart of the trees that stand: of the campus, of the place that is shown, and of the campus again', async () => {
-  const p = await page(72, 40), { trees, look, root } = p, charts = []; look.setChart = c => charts.push(c);
-  const next = async n => { for (let i = 0; i < 400 && charts.length < n; i++) await wait(5); assert.equal(charts.length, n); return charts.at(-1); }, mid = c => [c.box[0] + c.box[2] / 2, c.box[1] + c.box[3] / 2];
-  const town = new THREE.Group(); town.userData.treeList = treeRows([treeRecord('RedMaple', standIn([5000, 0, 5000, 4, 9])), treeRecord('RedMaple', standIn([5040, 0, 5000, 4, 9]))]); trees.prepare(town);
-  trees.visit([town]); assert.ok(mid(await next(1))[0] > 4900);
-  trees.leave(); trees.update(true); assert.ok(Math.abs(mid(await next(2))[0]) < 100); // what was asked for before is not laid over it
-  trees.setLite(true); assert.equal((await next(3)).size, 512); void root;
 });
 
 test('near the eye the meshes of the trees in the picture draw, all of them, however fast the camera turns, and those behind the eye throw their shadow', async () => {
@@ -132,6 +123,6 @@ test('a square of another place that comes later brings its trees: all stand as 
   trees.visit([a, b]); const whole = all(); assert.equal(whole.length, 6); trees.leave();
   trees.visit([a]); const alone = all(); assert.equal(alone.length, 3); await p.grown(); const { sets } = trees.stats.grown, crowns = p.cast().length; assert.ok(crowns > 0);
   const shade = () => p.cast().flatMap(o => Array.from({ length: o.count }, (_, i) => o.geometry.attributes.stand?.array[i * 4 + 3] ?? 0)).reduce((x, y) => x + y, 0), before = shade();
-  await trees.join([b]); assert.equal(p.cast().length >= crowns, true, 'no tree goes back to its card'); assert.ok(trees.stats.grown.sets >= sets);
+  trees.join([b]); assert.equal(p.cast().length >= crowns, true, 'no tree goes back to its card'); assert.ok(trees.stats.grown.sets >= sets);
   assert.ok(shade() > before, 'the meshes that stand take light from the new trees too'); assert.deepEqual(all(), whole); assert.ok(alone.some(t => !whole.includes(t)), 'the new trees stand close to the old ones and take light from them'); trees.leave(); assert.equal(trees.stats.trees, 6);
 });

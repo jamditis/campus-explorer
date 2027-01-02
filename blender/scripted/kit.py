@@ -33,9 +33,6 @@ KINDS = {
     "metal": "metal",
     "wood": "wood",
     "stone": "stone",
-    "terrazzo": "stone_terrazzo",  # viewer/surfaces.js: the polished floors inside
-    "books": "stone_books",  # and there: the backs of books on their shelves
-    "carpet": "stone_carpet",
     "plaster": "stucco",
     "glass": "glass",
     "paint": "coat",

@@ -315,19 +315,6 @@ def _unloop(ring):
     return ring
 
 
-@functools.cache
-def _outline(plan_dir, _stamp):
-    lay = layout.load(plan_dir)
-    return lay["footprint"], lay["beside"]
-
-
-def outline(plan_dir):
-    """An area's footprint and the outlines it closes its gap to, read once while its files stay
-    as they are: every area asks for those of all others."""
-    stats = ((f.name, f.stat()) for f in sorted(Path(plan_dir).glob("*.json")))
-    return _outline(plan_dir, tuple((n, s.st_mtime_ns, s.st_size) for n, s in stats))
-
-
 def grow_into(name, areas=None):
     """The other areas' footprints that area `name` may grow into (grow_shared). An area added
     beside published ones sets `"neighbours_keep_cuts": true` in its supersede rules: it alone
@@ -339,7 +326,7 @@ def grow_into(name, areas=None):
     areas = areas if areas is not None else {d.name: d for d in layout.areas()}
     out = []
     for other, d in areas.items():
-        foot, _ = outline(d)
+        foot = layout.load(d)["footprint"]
         if other == name or not foot:
             continue
         f = d / "footprint.json"
@@ -361,7 +348,7 @@ def closes(plan_dir):
 def closed_from_outside(name):
     """The outlines of the areas that close the gap between them and the area `name`."""
     dirs = [d for d in layout.areas() if (d / "footprint.json").exists() and name in closes(d)]
-    return [outline(d)[0] for d in dirs]
+    return [layout.load(d)["footprint"] for d in dirs]
 
 
 def area_rules(plan_dir, chosen, others=()):
@@ -370,11 +357,12 @@ def area_rules(plan_dir, chosen, others=()):
     an edge shared with one the cut reaches OVERLAP into it (grow_shared)."""
     rules = json.loads(Path(plan_dir / "footprint.json").read_text())["supersede"]
     out = dict(name=plan_dir.name, skip=not chosen)
-    foot, beside = outline(plan_dir)
+    foot = layout.load(plan_dir)["footprint"]
     if rules.get("neighbours_keep_cuts") and not rules.get("overlap"):
         raise ValueError(f"{plan_dir.name}: neighbours_keep_cuts needs overlap (it alone cuts)")
     if foot:
         ring = grow_shared(foot, others) if rules.get("overlap") else foot
+        beside = layout.load(plan_dir)["beside"]
         if beside:
             ring = gaps.closed(ring, beside, kept=closed_from_outside(plan_dir.name))
         out.update(

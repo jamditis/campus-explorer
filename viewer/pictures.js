@@ -5,7 +5,7 @@
 // Only ImageBitmaps: a browser whose loader makes <img> elements keeps them, as it did.
 import { resolveUri } from './texshare.js';
 import { fitImage } from './fit.js';
-import { due, fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
+import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { blocksIn, wear } from './blocks.js';
 
 const PARALLEL = 4; // pictures that come back at once
@@ -78,10 +78,6 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       }
     }
   }
-  /** The same for `list`, PARALLEL at a time. Gives those that did not come back. */
-  async function round(list) {
-    const lost = []; await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) if (!await back(t) && sent.has(t)) lost.push(t); })); return lost;
-  }
 
   return {
     /** From now on the pictures of these files come as blocks: a map from the file of each to the other one. */
@@ -126,13 +122,11 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       for (const e of fresh) if (stays(e)) { kept.add(e[0]); if (e[0].image) kept.add(e[0].image); }
       for (const [t, o] of fresh) if (!kept.has(t) && !kept.has(t.image) && !from.has(t)) { from.set(t, { ...o, max }); t.addEventListener('dispose', forget); watch(t); }
     },
-    /** The WebGL context is back, and empty: every texture is sent again, so bring the pictures of those that have none, and count anew for the rest.
-     * The page goes on with the stand-ins of those that do not come, and they are asked for again when that is due. `shown` runs after each round. */
-    async restore(shown = () => {}) {
+    /** The WebGL context is back, and empty: every texture is sent again, so bring the pictures of those that have none, and count anew for the rest. */
+    async restore() {
       const list = [...sent]; sent.clear();
       for (const t of from.keys()) if (!gone(t.image)) watch(t);
-      let lost = await round(list); shown();
-      (async () => { for (let fails = SETTLE_FAILS; lost.length; fails++) { await due(null, fails); lost = await round(lost.filter(t => sent.delete(t))); shown(); } })();
+      await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) await back(t); }));
     },
     /**
      * Read the packed file of each of `textures`, one file after the other and each once, and keep it in the page (encoded, a picture is few bytes). Gives those that can now leave

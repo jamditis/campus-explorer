@@ -1,6 +1,5 @@
 // Pure geometry of the curbs for level_curbs.mjs and curb_check.mjs: what is a curb's top, its two long edges and its ends,
 // and the ground beside them. Model frame: x east, y north, z up, metres. No dependencies but pave.mjs; unit-tested.
-import { Places } from './cells.mjs';
 import { DEPTH, FLUSH, upness } from './pave.mjs';
 
 // the scripted builds' curbs (blender/scripted/ground.py `curbs`), by their material: --join merges one material of an area
@@ -10,13 +9,13 @@ export const CURB = /(^|_)curb_(concrete|stone)$/;
 export const COVER = /^SW_metal_cover_[0-9a-f]{6}$/;
 export const WIDTH = 0.15; // of a curb (ground.py CURB_W)
 
-const place = (id, p) => id.id(Math.round(p[0] * 500), Math.round(p[1] * 500), Math.round(p[2] * 500));
+const key = p => `${Math.round(p[0] * 500)},${Math.round(p[1] * 500)},${Math.round(p[2] * 500)}`;
 
 /** The connected parts of a triangle list, as lists of triangles ([a, b, c] of points); corners within 2 mm are one. */
 export function parts(tris) {
-  const id = new Places(tris.length), up = [];
+  const id = new Map(), up = [];
   const find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
-  const at = p => { const i = place(id, p); if (i === up.length) up.push(i); return i; };
+  const at = p => { const k = key(p); let i = id.get(k); if (i === undefined) { i = up.length; up.push(i); id.set(k, i); } return i; };
   const first = tris.map(([a, b, c]) => { const i = at(a), j = at(b), k = at(c); up[find(j)] = find(i); up[find(k)] = find(i); return i; });
   const out = new Map();
   tris.forEach((t, n) => { const r = find(first[n]), l = out.get(r); if (l) l.push(t); else out.set(r, [t]); });
@@ -26,13 +25,13 @@ export function parts(tris) {
 /** The rim of a curb's top: the edges that one near-level triangle uses, as { a, b, n }: `n` the unit vector in plan that
  * points away from the top. */
 export function rim(tris) {
-  const edges = new Map(), id = new Places();
+  const edges = new Map();
   for (const t of tris) {
     if (upness(...t) < 0.8) continue;
     const s = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]);
     if (Math.abs(s) < 1e-7) continue;
     for (let i = 0; i < 3; i++) {
-      const a = t[i], b = t[(i + 1) % 3], c = t[(i + 2) % 3], ka = place(id, a), kb = place(id, b), k = ka < kb ? ka * 2 ** 26 + kb : kb * 2 ** 26 + ka;
+      const a = t[i], b = t[(i + 1) % 3], c = t[(i + 2) % 3], ka = key(a), kb = key(b), k = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
       if (ka === kb) continue;
       if (edges.has(k)) edges.set(k, null); else edges.set(k, { a, b, c });
     }
@@ -73,38 +72,27 @@ export const JOIN = { level: 0, ease: 2 }; // where a road sheet's rim lies over
 export const RAMP = 2.5; // metres (13 cm at 1 in 12 at the steepest, as a ramp may be: UNVERIFIED for each place) over which curb and ground come down to an open end, an open road edge or a door
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 
-/** Things found by plan position, on a grid: a Map of rows, each a Map of cells, for small whole numbers are the keys that a Map finds fastest. */
+/** Things found by plan position, on a grid. */
 export class Near {
-  constructor(cell) { this.cell = cell; this.rows = new Map(); this.n = 0; }
+  constructor(cell) { this.cell = cell; this.cells = new Map(); this.n = 0; }
+  key(i, j) { return (i + 1e5) * 4e5 + j + 1e5; }
   add(x, y, v) {
-    const i = Math.floor(x / this.cell), j = Math.floor(y / this.cell);
-    let row = this.rows.get(i); if (!row) this.rows.set(i, row = new Map());
-    const l = row.get(j), e = [x, y, v];
-    if (l) l.push(e); else row.set(j, [e]);
+    const k = this.key(Math.floor(x / this.cell), Math.floor(y / this.cell)), l = this.cells.get(k), e = [x, y, v];
+    if (l) l.push(e); else this.cells.set(k, [e]);
     this.n++;
   }
-  /** Calls `tell(distance, [x, y, value])` for what lies within r of (x, y). */
-  each(x, y, r, tell) {
-    const c = this.cell, rr = r * r * 1.000001, i1 = Math.floor((x + r) / c), j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
-    for (let i = Math.floor((x - r) / c); i <= i1; i++) {
-      const row = this.rows.get(i); if (!row) continue;
-      for (let j = j0; j <= j1; j++) {
-        const l = row.get(j); if (!l) continue;
-        for (let k = 0; k < l.length; k++) {
-          const e = l[k], u = e[0] - x, v = e[1] - y;
-          if (u * u + v * v > rr) continue; // a little over r, for the exact length is slower to take
-          const d = Math.hypot(u, v);
-          if (d <= r) tell(d, e);
-        }
-      }
+  /** [distance, x, y, value] of what lies within r of (x, y). */
+  *within(x, y, r) {
+    const c = this.cell, i0 = Math.floor((x - r) / c), i1 = Math.floor((x + r) / c), j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const [a, b, v] of this.cells.get(this.key(i, j)) ?? []) {
+      const d = Math.hypot(a - x, b - y);
+      if (d <= r) yield [d, a, b, v];
     }
   }
-  /** [distance, x, y, value] of what lies within r of (x, y). */
-  within(x, y, r) { const out = []; this.each(x, y, r, (d, e) => { out.push([d, e[0], e[1], e[2]]); }); return out; }
   /** The least distance to (x, y), up to r (r when nothing is nearer). */
   least(x, y, r, test = () => true) {
     let best = r;
-    this.each(x, y, r, (d, e) => { if (d < best && test(e[2])) best = d; });
+    for (const [d, , , v] of this.within(x, y, r)) if (d < best && test(v)) best = d;
     return best;
   }
 }
@@ -117,12 +105,12 @@ export const keeps = d => smooth(d / RAMP);
  * road's side of a curb does not move. `sheet`: only sources of that sheet count (the rims of road sheets). */
 export function lift(curbs, held, x, y, z, { level = LEVEL, ease = EASE, sheet } = {}) {
   let sum = 0, weight = 0, first = ease;
-  curbs.each(x, y, ease, (d, [a, b, c]) => {
-    if (sheet !== c.sheet || (x - a) * c.n[0] + (y - b) * c.n[1] > OVER || Math.abs(z - c.z) > 0.3 + 0.25 * d) return;
+  for (const [d, a, b, c] of curbs.within(x, y, ease)) {
+    if (sheet !== c.sheet || (x - a) * c.n[0] + (y - b) * c.n[1] > OVER || Math.abs(z - c.z) > 0.3 + 0.25 * d) continue;
     const w = 1 / (d + 0.02) ** 4;
     sum += w * c.up; weight += w;
     if (d < first) first = d;
-  });
+  }
   if (!weight) return 0;
   return sum / weight * (1 - smooth((first - level) / (ease - level))) * smooth(held.least(x, y, RAMP, h => Math.abs(h - z) < 0.5) / RAMP);
 }

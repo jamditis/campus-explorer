@@ -32,11 +32,6 @@ test('packed, a tree keeps its place to 4 cm and its size, and a page from befor
   assert.equal(farRows(new ArrayBuffer(0)).length, 0); assert.equal(farRows(packFar(new Float32Array(0)).buffer).length, 0);
 });
 
-test('a list of another place has a frame of its own', () => {
-  const frame = { x: -2530, z: 4590, per: 13 }, list = Float32Array.from([-2529.5, 30, 4590.2, 3, 12, 2470, 60, 9489, 5, 20]), back = farRows(packFar(list, frame).buffer, frame);
-  list.forEach((v, i) => assert.ok(Math.abs(back[i] - v) <= 0.13, `${i}: ${v} ${back[i]}`));
-});
-
 test('the widest crown and the tallest tree of the lite profile come through the packing', () => {
   const woods = new Float32Array([[0, 120, 1900, 15.5, 45], [1500, 90, 0, 15.5, 45], [40, 110, 40, 15.5, 45]].flat()), lite = liteTrees(woods);
   assert.ok(lite.some((v, i) => i % 5 === 3 && v > 20) && lite.some((v, i) => i % 5 === 4 && v > 53));

@@ -1,4 +1,4 @@
-// Which sides of a surface the ground and wall shader reads its pictures from (ground-look.js `texturize`). A picture lies on a
+// Which sides of a surface the ground and wall shader reads its pictures from (look.js `texturize`). A picture lies on a
 // surface along the three axes of the world, each side weighed by how much the surface faces it. Level ground and a wall
 // along an axis face one side alone, and the relief is gone 120 m away: what would count nothing is not read.
 // GLSL and the same formula in JavaScript (tests/triplanar.test.mjs). Shingles lie on their slope instead: one side, whatever way it looks.

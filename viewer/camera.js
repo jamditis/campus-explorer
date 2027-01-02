@@ -46,8 +46,6 @@ export function createCamera(app) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function landing(my) {
     const t = controls.target, c = camera.position, w = app.world;
-    // in a town a square can be out (town-squares.js): one that does not come back ends the move where it is
-    const here = await Promise.all([w.bringRound?.(t.x, t.z), w.bringRound?.(c.x, c.z, 0, true)]); if (my !== seq || here.includes(null)) return false; if (here.includes(false)) return true;
     while (!w.isLoaded(t.x, t.z) || !w.isLoaded(c.x, c.z)) {
       w.prioritize(t.x, t.z); w.prioritize(c.x, c.z);
       await sleep(250); if (my !== seq) return false;

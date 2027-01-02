@@ -17,7 +17,7 @@ const PX = 176; // a side: twice what the largest button shows
 
 const sharp = createRequire(join(ROOT, 'tools/web-export/x.js'))('sharp');
 const args = process.argv.slice(2), out = args.find(a => !a.startsWith('--')) ?? join(ROOT, 'viewer');
-const server = await serve(ROOT), browser = await launch(args.includes('--gpu') ? { angle: 'vulkan' } : undefined);
+const server = await serve(ROOT), browser = await launch(args.includes('--gpu') ? { angle: 'vulkan' } : null);
 try {
   const page = await browser.newPage(); page.on('pageerror', e => console.error('page error:', e.message));
   await page.goto(still(`${server.url}tools/walker/portraits.html`)); await page.waitForFunction(() => window.ready);

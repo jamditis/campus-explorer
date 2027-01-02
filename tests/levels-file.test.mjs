@@ -10,6 +10,22 @@ const tool = new URL('../tools/web-export/', import.meta.url), at = f => import(
 const skip = !existsSync(new URL('node_modules/@gltf-transform/core', tool)) && 'the export\'s node tools are not installed';
 const need = createRequire(new URL('package.json', tool));
 
+test('levels: the key of the build cache covers every file that the tool is made of', () => {
+  const root = new URL('../', import.meta.url).href, site = readFileSync(new URL('site.sh', tool), 'utf8');
+  const seen = new Set(), todo = [new URL('levels.mjs', tool).href], NAMED = [/^(?:import|export|} from)\b[^;]*?from '([^']+)'/gm,
+    /\bimport\('([^']+)'\)/g, /\bregister\('([^']+)'/g, /new URL\('([^']+\.js)'/g];
+  while (todo.length) {
+    const file = todo.pop(); if (seen.has(file)) continue; seen.add(file);
+    const text = readFileSync(new URL(file), 'utf8');
+    for (const re of NAMED) for (const [, to] of text.matchAll(re)) if (to.startsWith('.')) todo.push(new URL(to, file).href);
+  }
+  const each = (_, a, list, b) => list.split(',').map(f => a + f + b).join(' '); // {a,b}.js of the shell
+  const key = /level_tools\(\) \{([\s\S]*?)\n\}/.exec(site)[1].replace(/([^\s"]*)\{([^}]*)\}(\S*)/g, each);
+  const short = file => file.slice(root.length).replace('tools/web-export/', '');
+  const inKey = file => key.includes(short(file)) || (/^level[^/]*\.mjs$/.test(short(file)) && key.includes('level*.mjs'));
+  assert.ok(seen.size > 15); assert.deepEqual([...seen].filter(f => !inKey(f)).map(f => f.slice(root.length)), []);
+});
+
 /** The places of a part of a node, in the world. */
 const placesOf = (p, n) => {
   const a = p.getAttribute('POSITION'), scale = n.getScale(), move = n.getTranslation();
@@ -90,17 +106,6 @@ test('levels: the tiles of a square become one light file for each distance, wit
     }
     assert.ok(stats.every(s => s.there <= 0.005 && s.back <= 0.005 && !s.lost.length));
     assert.ok(stats[0].triangles >= stats[1].triangles && stats[1].triangles >= stats[2].triangles);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('levels: a roof and a walk of concrete are one part, and the vertices of the roof say that it holds its snow', { skip }, async () => {
-  const { buildSquare } = await at('levels.mjs'), { KINDS } = await at('level_look.mjs'), { reader } = await at('level_file.mjs'), io = await reader(), dir = mkdtempSync(join(tmpdir(), 'levels-')), a = tileMaker();
-  const slab = y => [[20, y, -20, 40, y, -20, 40, y, -40, 20, y, -40], [0, 1, 2, 0, 2, 3]];
-  try {
-    a.add('Hall', { name: 'SW_concrete_hall_roof', cat: 'concrete' }, ...slab(12)); a.add('Walk', { name: 'SW_concrete_walk', cat: 'concrete' }, ...slab(0)); await a.save(join(dir, 't_0_0.glb'));
-    const doc = await io.readBinary((await buildSquare(io, dir, 0, 0)).files[0]), [node] = doc.getRoot().listNodes(), parts = node.getMesh().listPrimitives(); assert.equal(parts.length, 1);
-    assert.deepEqual([parts[0].getMaterial().getName(), parts[0].getMaterial().getExtras()], [KINDS.concrete.name, { cat: 'concrete', roofs: true }]);
-    const colour = parts[0].getAttribute('COLOR_0'); placesOf(parts[0], node).forEach((p, i) => assert.equal(colour.getElement(i, [])[3], p[1] > 6 ? 0 : 1));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -391,16 +396,4 @@ test('levels: a lattice tower keeps its braces as far as its legs, and a frame o
   const ring = (a, b) => [a, a, 5, b, a, 5, b, b, 5, a, b, 5], sides = [0, 1, 2, 3].flatMap(k => { const n = (k + 1) % 4; return [k, n, n + 4, k, n + 4, k + 4]; });
   const frame = { ...own, P: Float32Array.from([...ring(5, 8), ...ring(5.05, 7.95)]), I: Uint32Array.from(sides) };
   assert.ok(run([frame], 1).every(m => m.I.length === 0));
-});
-
-test('levels: a rule for a lamp counts for the squares that have that lamp', { skip }, async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'lamps-')); t.after(() => rmSync(dir, { recursive: true }));
-  const { Document, NodeIO } = need('@gltf-transform/core'), { lampsSaid } = await at('levels.mjs'), io = new NodeIO();
-  const write = async (f, material, object) => {
-    const doc = new Document(), buffer = doc.createBuffer(), pos = doc.createAccessor().setType('VEC3').setArray(new Float32Array(9)).setBuffer(buffer);
-    doc.createScene().addChild(doc.createNode(object).setMesh(doc.createMesh(object).addPrimitive(doc.createPrimitive().setAttribute('POSITION', pos).setMaterial(doc.createMaterial(material))))); await io.write(join(dir, f), doc);
-  };
-  await write('a.glb', 'SW_brick_base', 'wall'); await write('b.glb', 'deck_lit_tube', 'tube'); await write('c.glb', 'deck_lit_tube', 'tube'); await write('d.glb', 'deck_lit_exit', 'sign');
-  const said = (...files) => lampsSaid(dir, files), none = said();
-  assert.equal(said('a.glb'), none, 'no lamp, no question'); assert.notEqual(said('b.glb'), none); assert.equal(said('a.glb', 'b.glb'), said('c.glb')); assert.notEqual(said('d.glb'), said('b.glb'));
 });

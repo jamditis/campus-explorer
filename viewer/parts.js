@@ -6,12 +6,9 @@
 import * as THREE from 'three';
 import { createSlots } from './slots.js';
 import { stands } from './shadow-math.js';
-import { NO_WAY, PAVE_POINT, paveAt } from './walk-math.js';
-import { readTarget } from './treecards.js';
 
 const PIECE = 2 ** 16;            // bytes of a page that go to the chip in one piece of work, when a whole page comes back (unstow)
-export const MOST = 65535;
-const FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
+const MOST = 65535, FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
 const TONES = 256;                // colours of a table: one byte of a point names its own
 const CLOSE = 80 ** 2;            // a page nearer than this, metres squared, is drawn in its turn from near to far; those beyond it material by material
 
@@ -23,7 +20,6 @@ class Named extends THREE.Layers {
 
 /** Whether the page keeps the numbers of shape `g` for as long as it lives: those of a level leave once the chip has them (world.js lendShapes). */
 export const staysHere = g => [g.index, ...Object.values(g.attributes)].every(a => { const d = a && (a.data ?? a); return !d || (!!d.array && !Object.hasOwn(d, 'onUploadCallback')); });
-const NO_PAVE = [0, 0, 0];
 const plainHook = THREE.Object3D.prototype.onBeforeRender;
 /** Whether `o` moves in its tile: a leaf of a door (doors.js), a hand of a clock (clocks.js) or a thing in a room (smallrooms.js). One of several materials is a group, and only the group has the name. */
 const moves = o => { for (let p = o; p; p = p.parent) if (/^(DOOR|CLOCK|MOVE)_/.test(p.name)) return true; return false; };
@@ -32,8 +28,8 @@ const own = m => { for (const k in m) if (m[k]?.isTexture) return true; return f
 export function canBePart(o) {
   const m = o.material, g = o.geometry, n = g?.attributes.normal;
   return !!o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !!m?.isMeshStandardMaterial && !m.transparent && !(m.transmission > 0) && !m.userData.sway && !m.userData.tender && m.userData.lampDay === undefined
-    && !o.renderOrder && o.receiveShadow && (o.onBeforeRender === plainHook || m.userData.words) && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
-    && !o.userData.alone && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m) && !moves(o);
+    && !o.renderOrder && o.receiveShadow && o.onBeforeRender === plainHook && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
+    && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m) && !moves(o);
 }
 /** Whether matrix `m` turns nothing and scales all three axes alike: the normals stay as they are. */
 export function evenScale({ elements: e }) {
@@ -43,13 +39,13 @@ export function evenScale({ elements: e }) {
 // ---- what a kind is ----
 const OWN = new Set(['uuid', 'version', '_listeners', 'onBeforeCompile', 'customProgramCacheKey', 'name', 'userData', 'color', 'roughness', 'metalness', 'envMapIntensity']); // the last one is read for an `envMap` of the material only, and it has none
 const text = v => (v?.isTexture ? v.uuid : typeof v === 'object' && v !== null ? JSON.stringify(v.toArray ? v.toArray() : v) : String(v));
-/** All that the draw of material `m` hangs on, but for the numbers of the table (tonesIn), as text; null when it cannot be told. `shared`: numbers for the uniforms that several materials share. */
+/** All that the draw of material `m` hangs on, but for the numbers of the table (toneIn), as text; null when it cannot be told. `shared`: numbers for the uniforms that several materials share. */
 function lookOf(m, renderer, shared) {
   let out = m.customProgramCacheKey();
   for (const k of Object.keys(m)) { if (OWN.has(k)) continue; if (typeof m[k] === 'function') return null; out += `|${k}:${text(m[k])}`; }
   const read = () => { const sh = { uniforms: {}, vertexShader: '', fragmentShader: '' }; m.onBeforeCompile(sh, renderer); return sh.uniforms; }, a = read(), b = read();
   // a uniform that the hook makes anew each time holds a number for good: its value counts. One that it hands out again is read at every draw: that one, whatever it holds now
-  for (const k of Object.keys(a)) { if (k === 'tpPave') continue; if (a[k] === b[k] && !shared.has(a[k])) shared.set(a[k], shared.size); out += `|${k}=${a[k] === b[k] ? `#${shared.get(a[k])}` : text(a[k].value)}`; }
+  for (const k of Object.keys(a)) { if (a[k] === b[k] && !shared.has(a[k])) shared.set(a[k], shared.size); out += `|${k}=${a[k] === b[k] ? `#${shared.get(a[k])}` : text(a[k].value)}`; }
   return out;
 }
 
@@ -61,7 +57,7 @@ function layoutOf(o) {
   if (m.vertexColors) add('color');
   if (a.roof && m.userData.tp === 'rooftile') add('roof');
   if (a.room && m.userData.gi) add('room');
-  if (m.userData.words) add('uv'); // their place on the sheet (words.js)
+  if (a._way) add('_way'); // the joints of a walk (walk-math.js)
   return { rows, size: at, key: rows.map(r => r[0] + r[1] + r[2].name + r[3]).join() };
 }
 
@@ -99,7 +95,7 @@ export function createParts(renderer, scene) {
     const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true;
     const list = () => ({ from: new Int32Array(16), count: new Int32Array(16), n: 0 });
     const page = { kind, table, vb, ib, views, mesh, points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
-    mesh.onBeforeRender = (...view) => { if (kind.of.userData.words) readTarget(...view); first(page, page.view); }; mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
+    mesh.onBeforeRender = () => first(page, page.view); mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
     home.add(mesh); kind.pages.push(page); return page;
   }
   /** The material of a kind's pages: that of its first part, but the colour, the roughness and the share of metal come from the table. */
@@ -107,8 +103,7 @@ export function createParts(renderer, scene) {
     const p = m.clone(), hook = m.onBeforeCompile, key = m.customProgramCacheKey(); p.name = m.name; p.color.set(1, 1, 1);
     p.onBeforeCompile = (sh, r) => {
       hook.call(m, sh, r); if (tones) sh.uniforms.partTones = { value: tones };
-      const ways = sh.vertexShader.includes(PAVE_POINT.way); // the way of a walk's joints and what sets its kind of concrete apart (walk-math.js) come from the table too
-      sh.vertexShader = `attribute float part; uniform highp sampler2D partTones; flat varying highp vec4 vTone; flat varying highp float vMetal;\n${sh.vertexShader.replace(PAVE_POINT.way, '').replace(PAVE_POINT.kind, '').replace('void main() {', `void main() {\n\tint tone = int( part + 0.5 ); vTone = texelFetch( partTones, ivec2( tone, 0 ), 0 ); vec4 more = texelFetch( partTones, ivec2( tone, 1 ), 0 ); vMetal = more.r;${ways ? ' float _way = more.g; vec3 tpPave = more.bba;' : ''}`)}`;
+      sh.vertexShader = `attribute float part; uniform highp sampler2D partTones; flat varying highp vec4 vTone; flat varying highp float vMetal;\n${sh.vertexShader.replace('void main() {', 'void main() {\n\tint tone = int( part + 0.5 ); vTone = texelFetch( partTones, ivec2( tone, 0 ), 0 ); vMetal = texelFetch( partTones, ivec2( tone, 1 ), 0 ).r;')}`;
       sh.fragmentShader = `flat varying highp vec4 vTone; flat varying highp float vMetal;\n${['vec3 diffuse', 'float roughness', 'float metalness'].reduce((t, u) => t.replace(`uniform ${u};`, ''), sh.fragmentShader).replace('void main() {', 'void main() {\n\tvec3 diffuse = vTone.rgb; float roughness = vTone.a, metalness = vMetal;')}`;
     };
     p.customProgramCacheKey = () => `${key}_part`;
@@ -140,7 +135,7 @@ export function createParts(renderer, scene) {
 
   /** A mesh of nothing that asks for the program of the pages of a kind: for the compile ahead (toCompile). */
   function standIn(m, o) {
-    const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'uv']) { const a = o.geometry.attributes[k]; if (a) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); }
+    const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const a = o.geometry.attributes[k]; if (a) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); }
     const mesh = new THREE.Mesh(g, dress(m, null)); mesh.receiveShadow = true; return mesh;
   }
 
@@ -151,41 +146,29 @@ export function createParts(renderer, scene) {
     if (!kinds.has(key)) kinds.set(key, { key, layout, of: m, pages: [], tables: [], points: 0, corners: 0, wait: 0, waitCorners: 0, stand: standIn(m, o) }); // points, corners: those it has; wait: those still to come
     return kinds.get(key);
   }
-  /**
-   * The numbers in `table` of the part's colour, roughness, share of metal and what sets its kind of concrete apart (`pave`, walk-math.js), one for each of `ways`, or null when it has
-   * no room for them. A way is that of a walk's joints, NO_WAY for all else: a point names it with its colour, and needs no bytes of its own for it.
-   */
-  function tonesIn(table, m, ways) {
-    const { data } = table.tones.image, more = ways.map(w => [m.metalness, w / 65535, ...paveAt(m.userData.pave ?? NO_PAVE, w / 65535)]), keys = more.map(l => `${m.color.r},${m.color.g},${m.color.b},${m.roughness},${l}`);
-    if (table.tone.size + keys.filter(k => !table.tone.has(k)).length > TONES) return null;
-    return keys.map((key, q) => {
-      let i = table.tone.get(key); if (i !== undefined) return i;
-      i = table.tone.size; table.tone.set(key, i); data.set([m.color.r, m.color.g, m.color.b, m.roughness], i * 4); data.set(more[q], (TONES + i) * 4); table.tones.needsUpdate = true; return i;
-    });
+  /** The number of the part's colour, roughness and share of metal in `table`, or -1 when that is full. */
+  function toneIn(table, m) {
+    const key = `${m.color.r},${m.color.g},${m.color.b},${m.roughness},${m.metalness}`; let i = table.tone.get(key);
+    if (i === undefined) { if (table.tone.size === TONES) return -1; i = table.tone.size; table.tone.set(key, i); table.tones.image.data.set([m.color.r, m.color.g, m.color.b, m.roughness], i * 4); table.tones.image.data[(TONES + i) * 4] = m.metalness; table.tones.needsUpdate = true; }
+    return i;
   }
-  /** The ways of the joints in shape `g`, each once. */
-  const waysOf = g => { const a = g.attributes._way, list = a && listOf(a), ways = new Set(a ? [] : [65535 * NO_WAY]); for (let i = a?.offset ?? 0, w = a?.data?.stride ?? 1; i < list?.length; i += w) ways.add(list[i]); return [...ways]; };
-  /** Room for `n` points and `c` corners of kind `k`, with joints that run `ways`: { page, at, cat, tones }. */
-  function roomIn(k, m, n, c, ways) {
+  /** Room for `n` points and `c` corners of kind `k`: { page, at, cat, tone }. */
+  function roomIn(k, m, n, c) {
     for (const page of k.pages) {
-      if (page.stowed || page.points.free < n || page.corners.free < c) continue; const tones = tonesIn(page.table, m, ways); if (!tones) continue;
+      if (page.stowed || page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
       const at = page.points.take(n); if (at < 0) continue; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
-      return { page, at, cat, tones };
+      return { page, at, cat, tone };
     }
     const points = Math.min(MOST, Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil(1.05 * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the kind has on the whole
-    const table = k.tables.find(t => tonesIn(t, m, ways)) ?? newTable(k), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tones: tonesIn(table, m, ways) };
+    const table = k.tables.find(t => toneIn(t, m) >= 0) ?? newTable(k), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(table, m) };
   }
   const sizeOf = g => [g.attributes.position.count, g.index?.count ?? g.attributes.position.count], ball = new THREE.Sphere(), v = new THREE.Vector3();
   /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), so the numbers are taken as they lie, without three.js's getters: a third less time. */
-  function write({ o, page, at, cat, n, c, ways, tones }) {
+  function write({ o, page, at, cat, n, c, tone }) {
     const g = o.geometry, { rows, size } = page.kind.layout, block = new ArrayBuffer(n * size), e = o.matrixWorld.elements;
     for (const [name, k, T, , from] of rows) {
       const to = new T(block), step = size / T.BYTES_PER_ELEMENT, j0 = from / T.BYTES_PER_ELEMENT;
-      if (name === 'part') {
-        if (tones.length === 1) { for (let i = 0, j = j0; i < n; i++, j += step) to[j] = tones[0]; continue; }
-        const a = g.attributes._way, list = listOf(a), w = a.data?.stride ?? 1, off = a.offset ?? 0, tone = new Map(ways.map((v, q) => [v, tones[q]]));
-        for (let i = 0, j = j0, l = off; i < n; i++, j += step, l += w) to[j] = tone.get(list[l]); continue;
-      }
+      if (name === 'part') { for (let i = 0, j = j0; i < n; i++, j += step) to[j] = tone; continue; }
       const a = g.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, place = name === 'position', one = place && a.normalized ? 1 / WHOLE.get(list.constructor) : 1;
       for (let q = 0; q < k; q++) {
         if (place) { const s = e[5 * q] * one, t = e[12 + q], low = one === 1 ? -Infinity : -1 / one; for (let i = 0, j = j0 + q, l = off + q; i < n; i++, j += step, l += w) to[j] = Math.max(list[l], low) * s + t; }
@@ -199,7 +182,7 @@ export function createParts(renderer, scene) {
   function put(o) {
     const part = o.userData.part; if (!part || part.page) return; const { k, n, c } = part;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); ball.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
-    Object.assign(part, roomIn(k, o.material, n, c, part.ways), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
+    Object.assign(part, roomIn(k, o.material, n, c), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
     write(part); const l = part.page.parts; let i = l.length; while (i && l[i - 1].cat > part.cat) i--; l.splice(i, 0, part); part.page.balls = null;
     if (!(o.layers instanceof Named)) o.layers = new Named(o.layers);
     for (const a of [g.index, ...Object.values(g.attributes)]) if (a) (a.data ?? a).onUploadCallback?.(); // the chip has it: a level's own copy goes (world.js lendShapes)
@@ -214,8 +197,7 @@ export function createParts(renderer, scene) {
     const own = byRoot.get(root) ?? byRoot.set(root, new Set()).get(root);
     root.traverse(o => {
       if (o.userData.part || !canBePart(o)) return; const k = kindOf(o); if (!k) return;
-      const [n, c] = sizeOf(o.geometry), ways = waysOf(o.geometry); if (ways.length > TONES) return; // no table holds them
-      o.userData.part = { o, k, n, c, ways, page: null, of: o.material }; k.wait += n; k.waitCorners += c; own.add(o);
+      const [n, c] = sizeOf(o.geometry); o.userData.part = { o, k, n, c, page: null }; k.wait += n; k.waitCorners += c; own.add(o);
     });
   }
 
@@ -266,23 +248,15 @@ export function createParts(renderer, scene) {
     plan, put, home,
     /** What of the parts the light sees whose frustum is `f`; asked for when three.js has listed the picture and before it draws the shadow map (look.js). */
     forShadow(f) { each(f, 'shade', true); },
-    /** The pages that the chip holds, in the view or not: for their first draw ahead (first-draw.js). */
-    get pages() { const all = []; for (const k of kinds.values()) for (const p of k.pages) if (!p.stowed && p.parts.length) all.push(p.mesh); return all; },
-    /** While `draw` runs, each page shows one corner of its first part, wherever the camera looks. */
-    oneEach(draw) {
-      const own = scene.onBeforeRender, was = []; scene.onBeforeRender = () => {};
-      for (const k of kinds.values()) for (const p of k.pages) { const { view: v, mesh } = p; was.push([p, mesh.visible, v]); mesh.visible = !p.stowed && p.parts.length > 0; p.view = { from: [p.parts[0]?.cat ?? 0], count: [3], n: 1 }; }
-      try { draw(); } finally { scene.onBeforeRender = own; for (const [p, visible, v] of was) { p.mesh.visible = visible; p.view = v; } }
-    },
     /** What to compile for `root`, a tile or the scene (compile.js): its meshes that are no parts, and for a tile the pages of the kinds of those that are. */
     toCompile(root) {
       const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.stand));
       return { traverse(f) { root.traverse(o => { if (!o.userData.part) f(o); }); for (const o of stand) f(o); }, traverseVisible() {} };
     },
-    /** Other materials for some meshes under `root` (glass-look.js claim): each goes to the pages of its new kind, or stands for itself again. */
+    /** Other materials for some meshes under `root` (look.js claim): each goes to the pages of its new kind, or stands for itself again. */
     again(root) {
       const own = byRoot.get(root); if (!own) return; const back = [];
-      for (const o of [...own]) { const { part } = o.userData; if (o.material === part.of || (canBePart(o) && kindOf(o) === part.k)) continue; if (part.page) back.push(o); take(o); own.delete(o); }
+      for (const o of [...own]) { const { part } = o.userData; if (canBePart(o) && kindOf(o) === part.k) continue; if (part.page) back.push(o); take(o); own.delete(o); }
       plan(root); for (const o of back) put(o);
     },
     release(root) { for (const o of byRoot.get(root) ?? []) take(o); byRoot.delete(root); },

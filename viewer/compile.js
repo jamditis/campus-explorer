@@ -39,20 +39,13 @@ export function compileReady(renderer, scene, camera, target = null, {
   });
 }
 
-/** `meshes` draw once `built` has resolved. `material.visible` says so until then, for `visible` is their owner's: three.js leaves such a mesh out of the picture and of the shadow map. */
-export async function drawOnce(meshes, built) {
-  const materials = new Set(meshes.flatMap(m => m.material));
-  for (const m of materials) m.visible = false;
-  try { await built; } finally { for (const m of materials) m.visible = true; }
-}
-
 /**
  * compileReady for everything under `root` while a film plays: a dozen new shaders asked for at once hold the next picture. One kind of material after
  * the other, and after `most` new shaders (more in a long slice), or a slice of work (pace.js sliceFor), it waits for `pause()`. The browser builds shaders side by side: no more than
  * `flight` kinds are on their way at a time, and all are ready at the end; a caller that gives `flying`, the set of those on their way, waits for it itself. `known`: the kinds that have been asked for; they come together at the end. A kind: a material's type and
- * name, and whether its mesh has copies. `hidden`: whether a cover hides the view, and no picture is there to hold: then only the slice of work counts, and the browser gets all kinds side by side. `pause` may throw to end it.
+ * name, and whether its mesh has copies. `pause` may throw to end it.
  */
-export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, flight = 6, flying = null, hidden = () => false, now = () => performance.now(), ...rest }) {
+export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, flight = 6, flying = null, now = () => performance.now(), ...rest }) {
   const fresh = new Map(), old = [];
   root.traverse(o => {
     if (!o.material) return;
@@ -65,11 +58,11 @@ export async function compileGently(renderer, root, camera, target, { into, know
   };
   const walk = target?.traverseVisible, lit = () => { const list = []; target?.traverseVisible(o => { if (o.isLight) list.push(o); }); return list; };
   const under = flying ?? new Set(), ask = meshes => { const job = compile(meshes).then(() => under.delete(job)); under.add(job); };
-  const room = async () => { if (under.size < flight || hidden()) return; while (under.size >= flight) await Promise.race(under); lights = lit(); };
+  const room = async () => { if (under.size < flight) return; while (under.size >= flight) await Promise.race(under); lights = lit(); };
   let had = count(), began = now(), slice = sliceFor(0), lights = lit();
   for (const [kind, meshes] of fresh) {
     await room(); ask(meshes); known.add(kind);
-    if ((hidden() || count() - had < most + Math.floor(slice / 20)) && now() - began < slice) continue;
+    if (count() - had < most + Math.floor(slice / 20) && now() - began < slice) continue;
     const from = now(); await pause(); had = count(); began = now(); slice = sliceFor(began - from); lights = lit();
   }
   if (old.length) { await room(); ask(old); }

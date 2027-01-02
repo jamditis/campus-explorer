@@ -193,6 +193,14 @@ export function formatLatLon(lat, lon) {
   return `${Math.abs(lat).toFixed(5)}° ${ns}, ${Math.abs(lon).toFixed(5)}° ${ew}`;
 }
 
+/** Metres to text in metric and imperial, such as `12.4 m · 40.7 ft` or `1.25 km · 0.78 mi`. */
+export function formatDistance(m) {
+  if (Math.abs(m) >= 1000) {
+    return `${(m / 1000).toFixed(2)} km · ${(m / 1609.344).toFixed(2)} mi`;
+  }
+  return `${m.toFixed(1)} m · ${(m / 0.3048).toFixed(1)} ft`;
+}
+
 const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE',
   'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 

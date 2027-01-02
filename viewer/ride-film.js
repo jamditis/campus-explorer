@@ -1,129 +1,147 @@
-// The film of a trip between Montclair and Bloomfield: the train of the start (ride-host.js), which a worker draws, so that no work
-// of the page stops a picture of it. It is the loading screen: the other place loads under it, and nothing of the page is drawn
-// meanwhile. When the place stands, the train's doors open on it. Where the train cannot play, the last picture of the view stays.
-import * as host from './ride-host.js';
-import { outOfTrain } from './ride-math.js';
+// The film of a trip between Montclair and Bloomfield: a train of the timetable with its sound, in the light and weather of
+// the moment (the shots: ride-scenes.js), between two black bars. It is the loading screen: the other place loads while it
+// plays. Each shot ends in a cut, and the place is shown at a cut only; past the last shot a blurred picture drifts until it
+// is ready. Where one view gives way to another the last picture stays on top and fades (as in cinema.js), so the page is
+// never black.
+import { sceneAt, scenePose, sceneRun } from './ride-scenes.js';
+import { lensFor } from './shot-math.js';
+import { pointAt, trainsOn } from './trains-math.js';
 import { createStory } from './ride-story.js';
 
-const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
+const FADE = 450; // ms; style.css .ride-film has the same
 const STILL_PX = 1600; // the picture on top is at most so wide
-const READY_MS = 3000; // ms: how long the view stays for a train that gets ready; then its last picture, until the train comes or the place stands
-const TURN_MS = 900; // ms of a turn between the doors and the way along a platform
-const LIGHT_MS = 1100; // ms: from the brakes until the train stands, with plain light in its windows (ride-loop.js)
-const RIDE_MS = 4200, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one, which is the way out of the place (ride-loop.js departure); from when a visitor who still waits can go back; from when pictures and lines come over it
 
-export function createRideFilm(app, { createRide } = host) {
+export function createRideFilm(app) {
   const { camera, controls } = app, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, className, text = '') => { const e = document.createElement(tag); e.className = className; e.textContent = text; return e; };
-  const root = make('div', 'ride-film'), still = make('canvas', 'ride-still'), track = make('div', 'ride-track'), backBtn = make('button', 'ride-button ride-end ride-back', 'Go back'), skipBtn = make('button', 'ride-button ride-end ride-skip', 'Skip');
+  const root = make('div', 'ride-film'), still = make('canvas', 'ride-still'), backBtn = make('button', 'ride-button ride-end ride-back', 'Go back'), skipBtn = make('button', 'ride-button ride-end ride-skip', 'Skip');
+  const late = make('div', 'ride-late'), veil = make('div', 'ride-veil'); // late: "Skip" comes a moment into the film (style.css); veil: the blur past the last shot
   root.id = 'ride-film'; root.hidden = backBtn.hidden = skipBtn.hidden = true; backBtn.type = skipBtn.type = 'button';
   still.setAttribute('aria-hidden', 'true');
-  const story = createStory(); // in a long trip: pictures and lines over the train
-  root.append(still, track, story.box, backBtn, skipBtn); document.body.append(root);
+  late.append(skipBtn);
+  const story = createStory(); // past the last shot: pictures and lines over the still
+  root.append(still, veil, story.box, backBtn, late); document.body.append(root);
 
-  let ride = null, from = 0, open = false; // ride: the train of this trip; from: when it came into view, 0 before; open: its doors open on the view at the end
-  let skip = null, cancel = null, hurry = false, held = false; // hurry: the visitor has pressed "Skip", which counts also before the place is ready; held: the still is on top, and nothing is drawn under it
-  const sleep = ms => new Promise(r => setTimeout(r, ms)), show = (button, on) => { button.hidden = !on; };
-  const press = on => { hurry = on; skipBtn.setAttribute('aria-pressed', on); };
-  skipBtn.addEventListener('click', () => { press(true); skip?.(); }); backBtn.addEventListener('click', () => cancel?.());
+  let shot = null, t0 = 0, plan = null; // shot: the one that plays, since t0; plan: its day's trains
+  let skip = null, cancel = null, held = false; // held: the still is on top, and nothing is drawn under it
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  skipBtn.addEventListener('click', () => skip?.()); backBtn.addEventListener('click', () => cancel?.());
   // while the film is up the page's keys do nothing, but for Escape, which does what the button that shows does
   document.addEventListener('keydown', e => {
     if (root.hidden) return;
-    if (e.key === 'Escape' && !e.repeat) if (!backBtn.hidden) cancel?.(); else if (!skipBtn.hidden) skipBtn.click();
+    if (e.key === 'Escape' && !e.repeat) if (!skipBtn.hidden) skip?.(); else if (!backBtn.hidden) cancel?.();
     if (!['Tab', 'Enter', ' '].includes(e.key) && !e.ctrlKey && !e.metaKey) e.stopPropagation();
   }, { capture: true });
   app.view.define('ride', { stop: () => cancel?.(), mode: 'orbit' });
 
-  function raise() { if (root.hidden) { root.hidden = false; document.body.classList.add('riding'); } }
-  function train() { if (ride) return; const t0 = performance.now(); app.trainMs = null; ride = createRide(app, { box: track }); ride.ready.then(ok => { app.trainMs = [ok, Math.round(performance.now() - t0)]; }); }
-  /** Before the files of a trip to `name` are asked for: the train gets ready, and the first picture of a long wait. */
-  function ahead(name) { story.ahead(name); if (!app.covered) train(); }
-  /** Nothing of the view is seen while it changes: the train runs over it, or its last picture stays on the screen. Not under the loading cover (ui.js), which shows a picture of its own. */
+  function open() { if (root.hidden) { root.hidden = false; void root.offsetWidth; document.body.classList.add('riding'); } }
+  /** Keep the picture on the screen while the view under it changes. Not under the loading cover (ui.js), which shows a picture of its own. */
   function hold() {
-    show(backBtn, false); if (from || held || app.covered) return;
-    raise(); app.look.update(controls.target, false); app.look.render(false); // drawn and copied in one task, while the canvas still has it
-    const canvas = app.renderer.domElement, k = Math.min(1, STILL_PX / canvas.width);
-    still.width = Math.max(1, Math.round(canvas.width * k)); still.height = Math.max(1, Math.round(canvas.height * k)); still.getContext('2d').drawImage(canvas, 0, 0, still.width, still.height);
+    backBtn.hidden = skipBtn.hidden = true; if (held || app.covered) return;
+    open(); app.look.update(controls.target, false); app.look.render(false); // drawn and copied in one task, while the canvas still has it
+    const from = app.renderer.domElement, k = Math.min(1, STILL_PX / from.width);
+    still.width = Math.max(1, Math.round(from.width * k)); still.height = Math.max(1, Math.round(from.height * k)); still.getContext('2d').drawImage(from, 0, 0, still.width, still.height);
     still.classList.add('on'); app.covered = held = true;
   }
+  /** Fade to what is under the still, once that has been drawn; `show` runs as the fade begins. */
+  async function thaw(show) {
+    if (!held) return show?.();
+    app.covered = held = false; await drawn(2); still.classList.remove('on'); show?.(); await sleep(FADE);
+  }
+  /** The end of a trip: the page is the visitor's again. */
+  async function end() { root.classList.remove('play'); veil.classList.remove('on'); await thaw(story.end); still.classList.remove('drift'); story.clear(); root.hidden = true; document.body.classList.remove('riding'); }
+  /** The next picture's turn, so that two long jobs do not fall into one; a hidden tab has none, and goes on by the clock. */
+  const next = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
   /** After `n` drawn pictures, or 1.5 s. */
   const drawn = n => new Promise(done => {
     const stop = () => { app.off('drawn', on); clearTimeout(timer); done(); }, on = () => { if (--n > 0) app.invalidate(); else stop(); };
     const timer = setTimeout(stop, 1500); app.on('drawn', on); app.invalidate();
   });
-  /** The end of a trip: the doors open on the view, or what is on top fades, and the page is the visitor's again. */
-  async function end() {
-    const doors = from && open && !calm && !hurry && app.state.mode === 'walk'; let fades = !!from || held; story.end();
-    if (doors) { ride.brake(); app.ownTrain.brakes = true; await sleep(LIGHT_MS); } // the first picture of a place can hold the graphics chip for a second: the train stands in plain light then, so nobody sees it
-    if (fades) { app.covered = false; await drawn(2); }
-    let turned = null; // where the visitor looks in the end
-    if (doors && !hurry) {
-      turned = sideways(); if (turned !== null) await drawn(1);
-      const skipped = new Promise(r => { skip = r; }); if (hurry) skip();
-      await Promise.race([ride.arrive().then(() => { fades = false; }), skipped]); // after the doors nothing is left on top
-      skip = null; if (fades && turned !== null) { face(turned); turned = null; }
-    }
-    show(skipBtn, false);
-    app.ownTrain = null; if (from) app.tripRide = await Promise.race([ride.stats(), sleep(500)]); // a worker that stopped gives none
-    track.classList.remove('on'); still.classList.remove('on', 'drift'); if (fades) await sleep(FADE);
-    ride?.keep(); ride = null; from = 0; held = open = false; story.clear(); root.hidden = true; document.body.classList.remove('riding'); press(false);
-    if (turned !== null) turn(turned);
+
+  /** The camera `t` seconds into shot `s`. */
+  function pose(s, t) {
+    const [train] = trainsOn([sceneRun(plan, s)], sceneAt(plan, s) + t), route = app.trains.tracks.routes[s.route];
+    const p = scenePose(s.tall && camera.aspect < 1 ? { ...s, ...s.tall } : s, t, m => pointAt(route, (train?.s ?? 0) + m, []));
+    return { ...p, fov: lensFor(p.fov, camera.aspect) };
   }
-  const face = yaw => { const { x, z } = app.player.position; app.player.faceToward(x - Math.sin(yaw), z - Math.cos(yaw)); };
-  const across = () => { const { x, z } = app.player.position, out = outOfTrain(app.trains?.tracks.routes ?? {}, x, z); return out && Math.atan2(-out[0], -out[1]); };
-  /** The cars lie along the rails, so who stands at a track looks square to it at the doors. Gives the heading from before, or null where no track is near. */
-  function sideways() {
-    const { yaw } = app.player, out = across(); if (out === null) return null; face(out); return yaw;
+  function apply(p) {
+    app.setLens(p.fov, { near: p.near });
+    camera.position.set(...p.position); controls.target.set(...p.target); camera.lookAt(controls.target);
   }
-  /** The visitor on foot turns to the heading `to`, unless they look round themselves. */
-  function turn(to) {
-    const { player } = app, a = player.yaw, by = Math.atan2(Math.sin(to - a), Math.cos(to - a)), t0 = performance.now(); let set = a;
-    return new Promise(done => {
-      const step = () => {
-        if (app.state.mode !== 'walk' || Math.abs(player.yaw - set) > 1e-3) { done(); return; } // theirs now
-        const t = Math.min(1, (performance.now() - t0) / TURN_MS), y = a + by * t * t * (3 - 2 * t); face(y); set = player.yaw;
-        if (t < 1) requestAnimationFrame(step); else done();
-      };
-      step();
-    });
+  /** Nothing moves for a visitor who asked for less motion. */
+  function cut(s) {
+    app.trains.film(sceneAt(plan, s), { held: calm, plan }); apply(pose(s, 0)); shot = s; t0 = performance.now();
+    app.refreshView(); app.look.invalidateShadows(); app.invalidate();
+  }
+  app.on('frame', ({ time }) => { if (shot && !calm) apply(pose(shot, Math.min(shot.seconds, Math.max(0, time - t0) / 1000))); }); // the page draws because the camera moves
+
+  /** The shot's lens, sway and train go back. */
+  function unset() {
+    if (!shot) return;
+    shot = null; app.setLens(null); app.look.setFilm(false); app.trains.film(null);
   }
 
   /**
-   * The film of a trip: the train runs until `ready` (a promise) has settled, and RIDE_MS at least. "Skip" ends it at once when all
-   * is ready; "Go back" shows after BACK_MS, pictures of the model (ride-story.js) come over it after STORY_MS. `name`: the place that
-   * loads, said once. What is on the screen stays there until end(). A load that fails ends it at once. Resolves to false when the
-   * visitor went back.
+   * The film of a trip: the shots of `shots`, or of `more` when there are none, each one whole. At each cut the film ends
+   * when `ready` (a promise) has settled, so a place that is ready at once gets one shot. Past the last shot a picture (ride-story.js), or a blur, comes over it while it still moves. "Skip" ends the film at once when
+   * all is ready; "Go back" shows past the last shot. The view stays as it is until the train can be shown. `day()`: the
+   * trains of the shots; `name`: the place that loads, said once. The last picture stays on top (hold). A load that fails
+   * ends it at once. Resolves to false when the visitor went back.
    */
-  async function play({ ready, name }) {
-    const leave = app.state.mode === 'walk'; // on foot the doors close on the view; a view from the air has no train at it
-    let done = false, went = true, over = false, ended = false, nudge = null; // over: skipped, or the load failed
-    const woken = ms => new Promise(r => { const timer = ms === undefined ? 0 : setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; });
-    ready.then(() => { done = true; }, () => { done = over = true; }).then(() => { if (!ended) { show(backBtn, false); if (over) show(skipBtn, false); else if (hurry) over = true; } nudge?.(); });
-    await sleep(0); if (over || done && calm) { ended = true; return went; } // it can be ready already
-    if (app.covered) { while (!done) await woken(); ended = true; return went; } // the page's own cover, with a train of its own
-    press(false); skip = () => { if (done) { over = true; nudge?.(); } }; cancel = () => { went = false; nudge?.(); };
+  async function play({ shots = [], more, day = () => app.trains.plan, ready, name }) {
+    const list = shots.length ? shots : more, must = !calm; // must: the first shot plays also when all is ready
+    let done = false, went = true, over = false, past = false, ended = false, pictured = false, nudge = null; // over: skipped, or the load failed; past: no shot is left to play
+    const wait = ms => new Promise(r => { const timer = setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; }), woken = () => new Promise(r => { nudge = r; });
+    const opens = i => went && !over && (!done || must && i === 0); // the cut before shot `i`: whether it plays
+    const tell = () => { if (ended) return; skipBtn.hidden = !done || over; backBtn.hidden = done || !past; }; // `ready` can settle after this film, under the next one's buttons
+    let warm = false; const heat = () => app.trains?.warm().then(() => { warm = true; }); heat(); // the train's shaders: without them its first picture stands still
+    ready.then(() => { done = true; }, () => { done = over = true; }).then(() => { tell(); nudge?.(); }); await wait(0); // it can be ready already
+    skip = () => { over = true; nudge?.(); }; cancel = () => { went = false; nudge?.(); };
+    if (!opens(0)) { skip = cancel = null; return went; }
     app.view.take('ride'); // the idle film ends here: its cover goes, and the controls are the visitor's again
     app.say(`Going to ${name}.`);
-    const timers = []; controls.enabled = false; raise(); show(skipBtn, true);
-    const later = (ms, f) => timers.push(setTimeout(() => { if (!done && !ended) f(); }, ms));
+    const { enabled, maxPolarAngle } = controls, raise = () => { open(); root.classList.add('play'); tell(); };
+    controls.enabled = false;
+    // while the first shot has to wait for something, the bars answer the press; else they come with its first picture. Under the page's own loading
+    // cover (ui.js) that stays instead
+    const waits = () => { if (!app.covered) raise(); return wait(100); };
     try {
-      later(BACK_MS, () => show(backBtn, true));
-      let aboard; train(); ride.ready.then(ok => { aboard = ok; nudge?.(); });
-      const board = async () => { ride.play({ leave }); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
-      for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
-      if (went && !over && aboard) { if (leave && !calm) { const out = across(); if (out !== null) await turn(out); } if (went && !over) await board(); }
-      else if (went && !over) { hold(); later(STORY_MS, story.run); show(backBtn, !done); if (!calm) still.classList.add('drift'); }
-      if (went && app.state.mode !== 'orbit') await app.setMode('orbit'); // nobody walks meanwhile
-      controls.enabled = false;
-      for (let left; went && !over && (!done || (left = from ? from + RIDE_MS - performance.now() : 0) > 0);) {
-        if (aboard && !from) { story.end(); await board(); } else { if (aboard === false) { aboard = null; later(0, story.run); } await woken(done ? left : undefined); } // a slow phone has its train late
+      while (opens(0) && !app.trains && !app.trainsLost) await waits();
+      if (opens(0) && app.trains) {
+        plan = day();
+        const seen = i => [0, 1].map(k => app.world.groundFor(pose(list[i], k * list[i].seconds))), stands = fs => fs.map(f => f()).every(Boolean); // asks for all of them
+        heat();
+        while (opens(0) && !(stands(seen(0)) && warm)) await waits();
+        for (let i = 0; i < list.length && opens(i); i++) {
+          const s = list[i];
+          if (i === 0) {
+            hold(); await next(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
+            controls.enabled = false; controls.maxPolarAngle = Math.PI - 0.01; // it may look up from the platform
+            app.look.setFilm(true); cut(s); app.emit('film');
+            await thaw(() => { raise(); cut(s); }); // the bars and the shot's clock start with the first picture that is seen
+          } else cut(s);
+          if (calm) break; // one still picture
+          if (list[i + 1]) stands(seen(i + 1));
+          for (let left; went && !over && (left = s.seconds * 1000 - (performance.now() - t0)) > 0;) await wait(left);
+        }
       }
-      open = went && done && !over;
+      if (went && !done) {
+        past = true; tell();
+        if (shot && !calm) { // a picture comes over the train while it still runs; with none to hand, a blur
+          const blur = () => new Promise(r => { veil.addEventListener('transitionend', r, { once: true }); veil.classList.add('on'); });
+          (story.show() ?? blur()).then(() => { pictured = true; nudge?.(); });
+          while (went && !done && !pictured) await woken();
+        }
+      }
+      if (went && !done) { // nothing is drawn under the picture, so that the load has the machine
+        hold(); unset(); if (!calm) { veil.classList.add('on'); still.classList.add('drift'); } story.run(); raise();
+        while (went && !done) await woken();
+      }
     } finally {
-      ended = true; timers.forEach(clearTimeout); hold(); skip = cancel = nudge = null;
-      app.view.release('ride'); controls.enabled = app.state.mode === 'orbit';
+      ended = true; hold(); skip = cancel = nudge = null; unset();
+      app.view.release('ride'); controls.enabled = enabled; controls.maxPolarAngle = maxPolarAngle;
     }
     return went;
   }
-  return { play, hold, end, ahead };
+  return { play, hold, end, ahead: story.ahead };
 }

@@ -38,6 +38,7 @@ POSTER = ("fabric", "banner_6b1f28", "#6b1f28")
 FRAME = ("metal", "trim_2f5f8f", "#2f5f8f")
 BOARD = ("plaster", "wall_d3d8c8", "#d3d8c8")
 BRONZE = ("metal", "trim_8d8475", "#8d8475")
+BRONZE_RIM = ("metal", "trim_5f594f", "#5f594f")
 FLAT = ("concrete", "roof_ffffff", "#ffffff")
 PAVED = ("concrete", "paving_b9b2a6", "#b9b2a6")
 TERRACE = ("concrete", "paving_c8a988", "#c8a988")
@@ -49,7 +50,8 @@ SHRUB = ("grass", "SW_foliage_shrub_bf", "#4a6a35")
 STRAW = ("grass", "SW_foliage_plume_bf", "#c9b98a")
 MATS = {"wall": BRICK, "cream": CREAM, "case": WHITE, "sash": WHITE, "glass": GLASS, "panel": METAL,
         "dark": DARK, "red": RED, "white": WHITE, "pale": PALE, "joint": SAND, "tan": TAN,
-        "rib": RIB, "steel": STEEL, "poster": POSTER, "board": BOARD, "bronze": BRONZE}  # fmt: skip
+        "rib": RIB, "steel": STEEL, "poster": POSTER, "board": BOARD, "bronze": BRONZE,
+        "rim": BRONZE_RIM}  # fmt: skip
 C, R, RIM = (25.0, -190.2), 4.4, 5.8  # the round corner, its wall and the disc over it
 # the walls behind the bays, their outside to the right: Broad Street from the green to the south,
 # Franklin Street from the south to the green
@@ -350,8 +352,9 @@ def franklin(f, w):
         pillar(w, s)
     # metal letters that stand on the edge of a thin canopy, clear of the band behind them
     w.slab(58.2, 71.6, FOOT, 3.24, BAND + 0.62, "pale", BAND)
-    letters.write(w.w, "FRANKLIN STREET RESIDENCE HALL", 0.44, 64.9, L + 3.24, "bronze",
-                  BAND + 0.55, raised=0.05, face="DejaVu Serif")  # fmt: skip
+    for out, mat in ((0.5, "rim"), (0.55, "bronze")):  # their thickness, their faces
+        letters.write(w.w, "FRANKLIN STREET RESIDENCE HALL", 0.44, 64.9, L + 3.24, mat,
+                      BAND + out, face="DejaVu Serif")  # fmt: skip
 
 
 def badge(w, c, z, out):

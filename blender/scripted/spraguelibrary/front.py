@@ -10,7 +10,7 @@ from facade.lines import Line
 from facade.masonry import block, prism
 from facade.mass import upright
 
-from .plain import Front, rooms, split
+from .plain import Front, split
 
 SOUTH = Line((0.0, 0.0), 270)  # along it `a` is -u, `d` goes north
 
@@ -154,10 +154,8 @@ def body(plan):
         spot = (u - wide / 2, u + wide / 2)
         out.append(((s + e["deep"] - high, s + e["deep"]), spot, (z0, z1), "green"))
     out += raised(plan)
-    out += [b for w in plan["wings"] for b in wing(plan, w, south)[0]]
-    out += rooms(plan)
     for w in plan["wings"]:
-        out += wing(plan, w, south)[1]
+        out += wing(plan, w, south)
     return out
 
 
@@ -225,7 +223,7 @@ def raised(plan):
 
 
 def wing(plan, w, south):
-    """A low wing: brick front and return; then a window, and a side of glass and sheet behind."""
+    """A low wing: brick front and return, a window, and a side of glass and sheet behind."""
     v, s, foot, back = plan["wing"], plan["s"], plan["foot"], plan["back"]
     (u0, u1), n = w["u"], w["inner"]
     east = u0 < plan["block"]["u"][0]
@@ -237,7 +235,6 @@ def wing(plan, w, south):
     out.append(((plan["return"], back), inside, (foot, side["coping"][0]), "buff"))
     out.append(((s, plan["return"]), (u0, u1), (foot, plan["base_top"]), "base"))
     out.append(((plan["return"], back), inside, (foot, plan["base_top"]), "base"))
-    solid, out = out, []
     # the side
     f = Front("east" if east else "west", n)
     ends = (plan["return"], -0.75)
@@ -261,7 +258,7 @@ def wing(plan, w, south):
     g = v["window"]
     (z0, z1), a = g["z"], w["window"]
     deep = g["pane"] + 0.08
-    out.append(south.box(a, (-0.1, v["wall"]), (z0, z1), None))
+    out.append(south.box(a, (-0.1, deep), (z0, z1), None))
     out.append(south.box(a, (g["pane"], deep), (z0, z1), "glass"))
     m, half, e = sum(a) / 2, g["mullion"] / 2, g["bar"]
     out.append(south.box((m - half, m + half), (g["frame"] + 0.02, deep), (z0, z1), "taupe"))
@@ -271,7 +268,7 @@ def wing(plan, w, south):
         for z in ((z0, z0 + e), (g["rail"] - e / 2, g["rail"] + e / 2), (z1 - e, z1)):
             out.append(south.box((lo, hi), (g["frame"], deep), z, "frame"))
     out.append(south.box((a[0] - 0.06, a[1] + 0.06), (-0.04, 0.05), g["ledge"], "course"))
-    return solid, out
+    return out
 
 
 def parts(plan):

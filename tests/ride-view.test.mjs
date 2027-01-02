@@ -13,29 +13,28 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), rest = ms =
 const until = async f => { for (let i = 0; i < 1000; i++) { if (f()) return; await rest(5); } assert.fail(`never: ${f}`); };
 // the few elements that the ride and the walker ask for; those that were made last are in `made`, by their class
 const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {}, width: 1 })) }), made = {};
-const node = () => { const on = {}, classes = new Set(); return { prepend() {}, remove() {}, style: {}, dataset: {}, classes, classList: { add(...k) { k.forEach(c => classes.add(c)); }, remove(...k) { k.forEach(c => classes.delete(c)); } }, append() {}, addEventListener(type, f) { on[type] = f; }, click() { on.click(); }, setAttribute() {}, getContext: () => pen, set className(name) { made[name] = this; } }; };
-globalThis.removeEventListener ??= () => {}; globalThis.document = { body: node(), documentElement: node(), createElement: node, getElementById: () => null, addEventListener() {} }; globalThis.matchMedia = () => ({ matches: true }); globalThis.requestAnimationFrame ??= f => setTimeout(f, 1);
-const { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
+const node = () => { const on = {}, classes = new Set(); return { prepend() {}, style: {}, dataset: {}, classes, classList: { add(...k) { k.forEach(c => classes.add(c)); }, remove(...k) { k.forEach(c => classes.delete(c)); } }, append() {}, addEventListener(type, f) { on[type] = f; }, click() { on.click(); }, setAttribute() {}, getContext: () => pen, set className(name) { made[name] = this; } }; };
+globalThis.document = { body: node(), createElement: node, getElementById: () => null, addEventListener() {} }; globalThis.matchMedia = () => ({ matches: true }); globalThis.requestAnimationFrame ??= f => setTimeout(f, 1);
+const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
 
 /** An answer that breaks off in the middle. */
 const cutOff = body => { let n = 0; return new Response(new ReadableStream({ pull(c) { if (n++) c.error(new TypeError('cut off')); else c.enqueue(new Uint8Array(body).slice(0, body.byteLength / 2)); } })); };
-// The spot of the fake squares below, not the real arrival spot (viewer/bloomfield.json): their file names and the land 300 m east of it are made for this one.
-const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = { x: -230.3, y: 42.36, z: 7449.4, lookAt: { x: -212, y: 44.86, z: 7465 } }, clocks = { add() {}, forget() {} }, doors = { ...clocks, lock() {} };
+const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} }, doors = { ...clocks, lock() {} };
 /** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called; `lack`: the one that fails at the first time; `broken`: the platform's square breaks off in the middle at the first time; `beside`: a second square, 300 m east of the platform, whose file is 'late' or fails so many times; `high`: how many metres over its plain ground it lies, as land or as a `roof`. */
 async function visit(set, { slow = null, lost = false, late = false, near = false, lack = null, broken = false, beside = null, high = null, roof = false } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = [], asked = []; let open; const gate = new Promise(r => { open = r; });
   const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [500, 1, 500] }] }), east = glb({ parts: [{ name: high === null ? 'Lot' : roof ? 'Roof' : 'BF_lot_asphalt', at: [START.x + 300, (high === null ? START.y : levelOf(TOWN.ground, START.x + 300, START.z) + high) - 0.5, START.z], size: [90, 1, 90] }] });
-  const file = (name, { byteLength } = square) => ({ file: name, bytes: byteLength, sha256: '0'.repeat(64) }), meta = { ...TOWN, platform: START, far: file('bloomfield_far.glb', far), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }, ...(beside === null ? [] : [{ ...file('bloomfield_0_-3.glb', east), at: [START.x + 300, START.z] }])] };
+  const file = (name, { byteLength } = square) => ({ file: name, bytes: byteLength, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb', far), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }, ...(beside === null ? [] : [{ ...file('bloomfield_0_-3.glb', east), at: [START.x + 300, START.z] }])] };
   globalThis.fetch = async url => {
-    const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
-    asked.push(f); if (/woods(_lite)?\.bin/.test(f)) return lost ? new Response('', { status: 404 }) : new Response(readFileSync(new URL(`../models/bloomfield/${/woods(_lite)?\.bin/.exec(f)[0]}`, import.meta.url))); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const tries = asked.filter(a => a === f).length, first = tries === 1; if (/_0_-3/.test(f)) { if (beside === 'late') await gate; return tries <= beside ? new Response('', { status: 404 }) : new Response(east); } return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : broken && first && /_-2_-3/.test(f) ? cutOff(square) : new Response(/_far/.test(f) ? far : square); }
+    const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/smallrooms\.json$/.test(f)) return new Response('{"rooms":[]}'); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
+    asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const tries = asked.filter(a => a === f).length, first = tries === 1; if (/_0_-3/.test(f)) { if (beside === 'late') await gate; return tries <= beside ? new Response('', { status: 404 }) : new Response(east); } return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : broken && first && /_-2_-3/.test(f) ? cutOff(square) : new Response(/_far/.test(f) ? far : square); }
     if (slow && f.endsWith(slow)) await gate; return get(url);
   };
-  Object.assign(app, { THREE, clocks, doors, sun: { elevation: 30 }, bringSmallRooms() {}, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10, addEventListener() {} } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, async decorateApart() {}, async roundApart() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
+  Object.assign(app, { THREE, clocks, doors, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10 } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, async decorateApart() {}, async roundApart() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
   const player = app.player = createPlayer(app); app.settle = () => player.settle(() => null); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at } = {}) => { player.stop(); if (mode === 'orbit') { app.state.mode = mode; return; } player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
-  const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, join() {}, leave() {}, addFar(rows, of) { (app.woods ??= []).push([rows.length / 5, of]); } }, props: { dress() {}, visit() {}, missed() {}, load: async () => {}, compile: async () => { app.kitMade = (app.kitMade ?? 0) + 1; await app.kitWait; }, ready: async () => {} } }) });
+  const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, join() {}, leave() {} }, props: { dress() {}, visit() {}, load: async () => {}, compile: async () => { app.kitMade = (app.kitMade ?? 0) + 1; await app.kitWait; }, ready: async () => {} } }) });
   app.toBloomfield = async how => { await town.go(how); return true; }; app.toMontclair = stop => town.leave(stop); // app.js
   return { ...c, town, player, said, told, asked, ride: createRide(app), open, close() { open(); c.close(); } };
 }
@@ -56,17 +55,6 @@ test('the ride home ends on the platform, under its canopy and not on the statio
       await home; assert.ok(player.placed && player.grounded); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`);
       const [a, b] = [ahead(player), along(STOPS.msu)]; assert.ok(a[0] * b[0] + a[1] * b[1] > 0.999, 'looks along the platform'); assert.equal(c.said.at(-1), 'Montclair State University station.');
       if (!slow) { await app.toBloomfield(); assert.equal(app.away, 'bloomfield', 'a second trip in the same visit'); await ride.rideBack('msu'); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05); }
-    } finally { c.close(); }
-  }
-});
-
-test('the woods round the town come with the first trip, a share of them for a phone, and not again with the next', async () => {
-  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }];
-  for (const [profile, f] of [['full', TOWN.woods], ['lite', TOWN.woods.lite]]) {
-    const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: true }), { app } = c, trees = Math.floor((f.bytes - 4) / 8);
-    try {
-      await app.toBloomfield(); assert.deepEqual(app.woods, [[trees, 'guest']], profile);
-      await app.toMontclair(); await app.toBloomfield(); assert.equal(app.woods.length, 1); assert.equal(c.asked.filter(a => /woods/.test(a)).length, 1);
     } finally { c.close(); }
   }
 });
@@ -111,10 +99,10 @@ test('a walk that waits for a square holds no trip up: Go back brings the square
 });
 
 test('one who stands on plain ground is raised with it when the square that comes lies higher than a step', async () => {
-  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, low = levelOf(TOWN.ground, east, START.z); // a curved sheet; the plain ground drawn there is two flat triangles in each cell of 40 m, up to a quarter of the cell's twist beside it
+  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, low = levelOf(TOWN.ground, east, START.z);
   const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3 }), { app, player } = c;
   try {
-    await app.toBloomfield(); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.15); player.position.set(east, low + 0.02, START.z); c.open();
+    await app.toBloomfield(); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.05); player.position.set(east, low + 0.02, START.z); c.open();
     await until(() => app.world.isReady(east, START.z)); await until(() => !player.busy); await rest(100); assert.deepEqual(player.position.toArray().map(v => +v.toFixed(1)), [east, low + 2.32, START.z].map(v => +v.toFixed(1)));
   } finally { c.close(); }
   const d = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3, roof: true });
@@ -122,21 +110,6 @@ test('one who stands on plain ground is raised with it when the square that come
     await d.app.toBloomfield(); d.player.position.set(east, low + 0.02, START.z); d.app.home = new THREE.Vector3(START.x, START.y, START.z); d.open();
     await until(() => d.app.world.isReady(east, START.z)); await until(() => !d.player.busy && Math.abs(d.player.position.x - START.x) < 20); // not on a low roof: back to the start
   } finally { d.close(); }
-});
-
-test('on a phone a square far from the visitor leaves the page and is there again before one stands in it; offline, with its file gone from the device, a far tap says so and the visitor stays', async () => {
-  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, { warn } = console;
-  for (const profile of ['lite', 'full']) {
-    const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: profile === 'full' }, { beside: 0 }), { app, player, told } = c, { world } = app, p = player.position, timer = setInterval(() => app.emit('frame', { dt: 0.05, time: performance.now() }), 50), tries = () => c.asked.filter(f => /_0_-3/.test(f)).length; let asks = globalThis.fetch;
-    try {
-      await app.toBloomfield({ arrive: true }); await until(() => world.isReady(east, START.z)); const top = world.groundAt(east, START.z); app.scene.getObjectByName('bloomfield_0_-3').traverse(o => { if (o.isMesh) for (const a of Object.values(o.geometry.attributes)) (a.data ?? a).onUploadCallback?.(); });
-      p.x -= 60; await rest(400); assert.ok(world.isReady(east, START.z), 'this device does not keep its file'); const file = c.asked.find(f => /_0_-3/.test(f)), here = 'http://here/';
-      document.baseURI = here; globalThis.caches = { has: async () => true, open: async () => ({ keys: async () => [{ url: new URL(file, here).href }] }) }; Object.defineProperty(globalThis.navigator, 'serviceWorker', { value: { controller: {} }, configurable: true }); p.x -= 21; if (profile === 'full') { await rest(600); assert.ok(world.isReady(east, START.z), 'a computer keeps them'); continue; }
-      await until(() => !world.isReady(east, START.z)); const lot = app.scene.getObjectByName('bloomfield_0_-3').children[0]; assert.equal(lot.geometry.attributes.position.array, null); assert.equal(world.groundAt(east, START.z), null); assert.ok(Math.abs(world.roughGroundAt(east, START.z) - levelOf(TOWN.ground, east, START.z)) < 1e-6);
-      console.warn = () => {}; Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true }); globalThis.fetch = async () => { throw new TypeError('offline'); }; const stood = p.clone(); assert.equal(await player.teleport(east, START.z), null); assert.ok(p.equals(stood) && player.placed && !player.busy); assert.match(told.at(-1), /offline/);
-      delete globalThis.navigator.onLine; globalThis.fetch = asks; const n = tries(); assert.equal(await player.teleport(east, START.z), true); assert.equal(tries(), n + 1); assert.ok(Math.abs(p.y - top) < 0.05 && Math.abs(p.x - east) < 0.05); assert.ok(lot.geometry.attributes.position.array);
-    } finally { clearInterval(timer); console.warn = warn; delete globalThis.navigator.onLine; delete globalThis.navigator.serviceWorker; delete globalThis.caches; globalThis.fetch = asks; c.close(); }
-  }
 });
 
 test('a train to Bloomfield that does not get there leaves the visitor on the platform, on the campus, and able to try again', async () => {
@@ -150,15 +123,15 @@ test('a train to Bloomfield that does not get there leaves the visitor on the pl
   } finally { c.close(); }
 });
 
-test('a train goes to Bloomfield, and from its platform home to the stop where the visitor got on', async () => {
+test('a train goes to Bloomfield, and from its platform home to the stop that was chosen', async () => {
   const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }) }, tiles = [{ file: name, center: [-80, -1040] }];
   const c = await visit({ files, tiles, whole: true, at: { x, z } }), { player, ride, app } = c, { routes } = parseTracks(JSON.parse(read('viewer/tracks.json'))), went = [];
   try {
     app.trains = { tracks: { routes }, warm: async () => {}, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
-    app.toBloomfield = async () => { went.push('town'); app.away = 'bloomfield'; return true; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
+    app.toBloomfield = async how => { went.push(how); app.away = 'bloomfield'; return true; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
     assert.ok(await player.teleport(x, z, y)); await ride.board();
-    assert.equal(went.length, 1, 'by train');
-    await ride.board(); assert.equal(went[1], STOPS.msu, 'the same button goes back'); assert.equal(app.away, null);
+    assert.deepEqual(went[0], { shots: SCENES.msu }, 'by train, with the scenes of this station');
+    await ride.board(); assert.equal(went.length, 1, 'in Bloomfield a train goes only back'); await ride.rideBack('heights'); assert.equal(went[1], STOPS.heights); assert.equal(app.away, null);
   } finally { c.close(); }
 });
 
@@ -177,10 +150,11 @@ test('who asks only for the town gets off at its station, who asks only for the 
 test('the train goes on while Bloomfield loads and nothing of the campus loads beside it; Go back brings the visitor back, and the next trip arrives', async () => {
   const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', far = 't_4_0.glb', slab = (cx, top, cz) => glb({ parts: [{ name: 'Platform', at: [cx, top - 0.1, cz], size: [60, 0.2, 60] }] });
   const c = await visit({ files: { [name]: slab(x, y, z), [far]: slab(640, y, 0) }, tiles: [{ file: name, center: [-80, -1040] }, { file: far, center: [640, 0] }], whole: true, at: { x, z } }, { late: true }), { player, app, world, asked } = c, p = player.position;
+  const tracks = parseTracks(JSON.parse(read('viewer/tracks.json'))), plan = planDay(JSON.parse(read('viewer/service.json')).timetables[0], tracks); let played = 0;
   try {
-    assert.ok(await player.teleport(x, z, y));
-    const trip = app.toBloomfield(); await until(() => asked.some(f => /bloomfield_far/.test(f)) && app.covered);
-    await until(() => app.state.mode === 'orbit'); assert.ok(!app.away); assert.ok(document.body.classes.has('riding'), 'the panels are away');
+    app.trains = { tracks, plan, visit() {}, warm: async () => {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
+    const trip = app.toBloomfield(); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
+    assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way'); assert.ok(document.body.classes.has('riding'), 'the panels are away');
     const before = asked.length; world.tiles[1].state = 'queued'; world.resume?.(); await rest(200); assert.deepEqual(asked.slice(before).filter(f => /main/.test(f)), [], 'the campus asks for nothing');
     made['ride-button ride-end ride-back'].click(); await trip;
     assert.ok(!app.away && app.state.mode === 'walk' && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`); assert.deepEqual(c.told, [], 'no message: the visitor asked for it'); assert.ok(!document.body.classes.has('riding') && !app.covered);

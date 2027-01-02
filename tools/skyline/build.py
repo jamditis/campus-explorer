@@ -70,8 +70,7 @@ def drop(x, y):
 
 def aloft(x: float, y: float, high: float) -> float:
     """How high a place past the end of the model's ground hangs over that end, in radians, seen
-    from `high` metres over the campus: 0 on the ground. The viewer's ground
-    ends farther out, with its net of heights (viewer/skyline-math.js GROUND)."""
+    from `high` metres over the campus (viewer/skyline-math.js aloft): 0 on the ground."""
     west, east, south, north = GROUND
     ends = ((x, east if x > 0 else west), (y, north if y > 0 else south))
     k = min([1.0, *(end / v for v, end in ends if v)])

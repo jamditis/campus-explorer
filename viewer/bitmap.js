@@ -6,7 +6,7 @@ import { fetchBytes } from './fetching.js';
 
 async function behindTiles(url) {
   const res = await fetch(url, { priority: 'low' }); // what the browser gives an <img>
-  if (!res.ok) throw Object.assign(new Error(`${url}: ${res.status}`), { status: res.status });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return res.blob();
 }
 
@@ -15,12 +15,12 @@ async function behindTiles(url) {
  * says which way up the image goes. An ImageBitmap has to be flipped as it is decoded, so `flipY` is false after that.
  * A browser that cannot do it gets an <img>.
  * `first`: a webp that other downloads wait for (viewer/hold.js). It shares the connection with the tiles, and fails
- * after 30 s with no data, so the caller has to try again; `signal` stops it. Every other image goes behind the tiles.
+ * after 30 s with no data, so the caller has to try again. Every other image goes behind the tiles.
  * `pictures` (viewer/pictures.js) lets the image go once the GPU has it, and brings it back after a lost context: until
  * then the texture shows `rgba`. Without it the texture keeps its image.
  */
-export async function loadInto(texture, url, { first = false, signal = null, pictures = null, rgba } = {}) {
-  const flip = texture.flipY, blob = first ? new Blob([await fetchBytes(url, { signal })], { type: 'image/webp' }) : await behindTiles(url);
+export async function loadInto(texture, url, { first = false, pictures = null, rgba } = {}) {
+  const flip = texture.flipY, blob = first ? new Blob([await fetchBytes(url)], { type: 'image/webp' }) : await behindTiles(url);
   let image = null;
   try {
     image = await createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });

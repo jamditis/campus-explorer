@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PICTURES } from '../viewer/aside-jobs.js';
 import { MIX_GLSL, OLD, WORN } from '../viewer/mix-math.js';
-import { SURFACES, surfaceOf, weatherOf } from '../viewer/surfaces.js';
+import { SURFACES, surfaceOf } from '../viewer/surfaces.js';
 import { wearDice } from '../viewer/wear-math.js';
 
 const kind = (name, category, own) => surfaceOf(name, category, own)?.kind;
@@ -21,7 +21,7 @@ test('every kind of surface has all its numbers, and a picture that exists', () 
 test('a name says the kind in the town and on campus; what it does not say, the category does', () => {
   const is = (category, all) => { for (const [name, want] of Object.entries(all)) assert.equal(kind(name, category), want, name); };
   is('asphalt', { SW_asphalt_painted_bloomfield: 'street', drive_worn: 'yard', SW_asphalt_painted_yogidrive_p014_1: 'road', SW_asphalt_painted_lot60_p003_0: 'lot', SW_asphalt_painted_lotjunction_p001_0: 'road', SW_asphalt_base: 'road', MID_street_asphalt_20261014ag: 'road', fn_lot_asphalt: 'lot', HouseProxy_Roof_Asphalt_20261014ad: 'asphalt', WS173_driveway_asphalt_aged_UNVERIFIED: 'road', SW_asphalt_drive_over_road: 'road' });
-  is('concrete', { BF_walk_squares_7: 'squares', kerb: 'kerb', SW_concrete_curb_concrete: 'kerb', SW_concrete_base: 'slabs', SW_concrete_worn_base: 'slabs', SW_concrete_worn_aggregate_7d7269: 'aggregate', SW_concrete_footing: 'concrete', SW_concrete_carparc_white: 'concrete', SW_concrete_painted_redhawkdeck_d1_0: 'concrete' });
+  is('concrete', { BF_walk_squares_7: 'squares', kerb: 'kerb', SW_concrete_curb_concrete: 'concrete', SW_concrete_base: 'concrete', SW_concrete_carparc_white: 'concrete', SW_concrete_painted_redhawkdeck_d1_0: 'concrete' });
   is('pavers', { SW_pavers_herringbone_red: 'herringbone', SW_pavers_977f78: 'pavers' }); is('brick', { SW_brick_square_block: 'square_block', SW_brick_calcia_brick: 'brick' });
   is('plaster', { roof_plaster: 'plaster_roof', roof_roof: 'plaster_roof', wall_stucco: 'plaster', Roof_tile_or_membrane: 'plaster' }); is('shingle', { roof_shingle: 'shingle_roof' }); is('rooftile', { roof_rooftile: 'rooftile' });
   is('gravel', { SW_gravel_river_stone: 'river' }); is('metal', { SW_metal_delta_island_kerb: 'metal' }); is('glass', { SW_glass_window: undefined });
@@ -54,10 +54,4 @@ test('the asphalt has no seam where one step of its noise goes over to the next'
   const ways = Array.from({ length: 8 }, (_, k) => { assert.deepEqual(read('b', k), read('a', k + 1), `step ${k}`); return turn(g, k); });
   for (const w of ways) assert.ok(Math.abs(Math.hypot(...w) - Math.hypot(g.x, g.y)) < 1e-12, 'a turn, no stretch');
   assert.equal(new Set(ways.map(String)).size, 4, 'four ways to lie');
-});
-
-test('a roof holds its snow, a metal one and a walk keep what their kind holds', () => {
-  for (const name of ['roof_concrete', 'roof_plaster', 'SW_concrete_bond_flat_roof', 'SW_rubber_ccis_roof', 'TI_roof_membrane_UNVERIFIED']) for (const row of Object.values(SURFACES).filter(r => r.base !== 'metal')) { const own = weatherOf(name, row); assert.ok(own[3] >= 1, name); assert.deepEqual(own.slice(0, 3), row.weather.slice(0, 3)); }
-  for (const name of ['kerb', 'roof_metal', 'BF_walk_squares_7', 'wall_brick', undefined]) assert.deepEqual(weatherOf(name, SURFACES.squares), SURFACES.squares.weather);
-  for (const row of [SURFACES.metal, SURFACES.metal_roof]) assert.deepEqual(weatherOf('clove_red_roof', row), row.weather, 'metal by its kind');
 });

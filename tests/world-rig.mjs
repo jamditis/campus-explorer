@@ -69,9 +69,9 @@ export function levelsOf(tiles, files, make = (k, _, name) => glb({ parts: [{ na
 /**
  * A world of `files` (name -> bytes) with the manifest `tiles` and `levels`, loaded. `prepare`, `release`, `profile`, `whole`, `begin`: as world.js takes them; `idle`: what app.isIdle() says;
  * the camera stands `up` metres over `at`; `focus`: the place (Vector3) that an orbit view looks at; without it the camera walks; `renderer`: one of three.js (fake-gl.mjs).
- * `wait`: false gives the world back while it loads; `stream`, `place`: as world.load takes them; `etc`: the sheets that the manifest offers as blocks, which the chip reads when `blocks` is true.
+ * `wait`: false gives the world back while it loads; `stream`: as world.load takes it; `etc`: the sheets that the manifest offers as blocks, which the chip reads when `blocks` is true.
  */
-export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', whole = false, at = { x: 0, z: 0 }, up = 2, begin = null, place = null, focus = null, idle = true, stream = true, wait = stream, blocks = false, renderer = blind(blocks), etc }) {
+export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', whole = false, at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, blocks = false, renderer = blind(blocks), etc }) {
   const was = globalThis.fetch, asked = [];
   globalThis.fetch = async url => {
     const name = String(url.url ?? url).replace('./models/main/', ''); asked.push(name);
@@ -80,7 +80,7 @@ export async function campus({ files, tiles, levels, prepare = () => {}, release
   };
   const on = {}, app = {
     renderer, scene: new THREE.Scene(),
-    camera: new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), look: { quality: 'medium', arrive: async () => {}, dressAhead() {}, atRoom: () => false, forget() {} }, bounds: new THREE.Box3(), state: { mode: focus ? 'orbit' : 'walk' }, idle,
+    camera: new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), look: { quality: 'medium' }, bounds: new THREE.Box3(), state: { mode: focus ? 'orbit' : 'walk' }, idle,
     on(name, f) { (on[name] ??= []).push(f); }, emit(name, e) { for (const f of on[name] ?? []) f(e); }, invalidate() {}, isIdle: () => app.idle,
     focus: v => v.copy(focus ?? app.camera.position), canvas: null,
   };
@@ -88,7 +88,7 @@ export async function campus({ files, tiles, levels, prepare = () => {}, release
   app.camera.position.set(at.x, up, at.z);
   const world = app.world = createWorld(app, prepare, release); app.on('camera', () => world.updateLevels()); // as scenery.js does
   const all = new Promise(r => app.on('scene:complete', r));
-  const loading = world.load({ focus: at, begin, place, stream, profile, whole });
+  const loading = world.load({ focus: at, begin, stream, profile, whole });
   if (!wait) return { app, world, asked, close() { world.dispose(); globalThis.fetch = was; } };
   await loading; await all;
   for (let i = 0; i < 200 && world.levels.waiting.length; i++) await new Promise(r => setTimeout(r, 5));

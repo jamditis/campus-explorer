@@ -151,7 +151,7 @@ test('an empty box offers the last places walked to, then the sought ones neares
 test('other names in use find a place, and a kind of place finds all of it', () => {
   const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8')).places, campus = read('places'), town = read('bloomfield');
   assert.equal(top('School of Communication and Media', campus)[0], 'College of Communication and Media'); assert.equal(top('College Hall', campus)[0], 'Susan A. Cole Hall'); assert.equal(top('College Hall', town)[0], 'College Hall');
-  assert.ok(searchPlaces(campus, 'parking').every(h => h.place.kind === 'parking')); assert.equal(top('library', campus)[0], 'Sprague Library'); assert.equal(top('library', town).length, 4);
+  assert.ok(searchPlaces(campus, 'parking').every(h => h.place.kind === 'parking')); assert.equal(top('library', campus)[0], 'Sprague Library'); assert.equal(top('library', town).length, 3);
 });
 
 test('a query that finds nothing gives the names close to it, three at the most, and none when nothing is close', () => {

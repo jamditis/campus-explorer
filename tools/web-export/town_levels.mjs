@@ -20,9 +20,7 @@ const WORTH = 0.75;    // a list must have less than this share of the one befor
 const MOVES = /^(BF_flag|CLOCK_|DOOR_)/; // what moves keeps its shape
 const GROUND = /lawn|asphalt|walk|kerb|ground|grass|paving|plaza/i; // its edge meets another mesh: it stays, so that no gap opens
 const ROWS = /fence|picket|iron|rail/i; // narrow parts close together are a dark line from far off: they stay
-const SHINES = /window|lamp|signal|glass/i; // after dark it is seen from further than its size says
-const DIAL = /^SW_clock_/; // it goes with its hands, which move, by one radius (CLOCK_R in look.js)
-const PAINT = /painted|sign_words$/i;  // road markings are colour on the points of the asphalt: a thin line needs them all; a flat letter is two triangles
+const PAINT = /painted/i;  // road markings are colour on the points of the asphalt: a thin line needs them all
 const ARRAYS = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, MOST = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 
 /** Reads accessors of a file as plain numbers. */
@@ -104,35 +102,6 @@ export function listsOf(index, points, normals, { edge = false, rows = false, co
   return out;
 }
 
-/** The flat faces of a mesh, the widest first: { a: m2, wide: m }. A face is all that lies flat and joins at whole edges; its width is that of a strip of its area and
- * outline, so a kerb that runs round a block is as wide as its stone. */
-export function facesOf(index, P) {
-  const n = index.length / 3, up = Int32Array.from({ length: n }, (_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, ids = new Map(), N = new Float32Array(n * 3), area = new Float32Array(n), edges = new Map();
-  const id = i => { const k = [0, 1, 2].map(c => Math.round(P[3 * i + c] * 1000)).join(); let v = ids.get(k); if (v === undefined) ids.set(k, v = ids.size); return v; };
-  for (let t = 0; t < n; t++) {
-    const [a, b, c] = [0, 1, 2].map(k => 3 * index[3 * t + k]), u = [0, 1, 2].map(k => P[b + k] - P[a + k]), v = [0, 1, 2].map(k => P[c + k] - P[a + k]), x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x);
-    area[t] = l / 2; for (let k = 0; k < 3; k++) N[3 * t + k] = x[k] / (l || 1);
-    for (let k = 0; k < 3; k++) {
-      const i = index[3 * t + k], j = index[3 * t + (k + 1) % 3], p = id(i), q = id(j); if (p === q) continue;
-      const key = Math.min(p, q) * 2 ** 26 + Math.max(p, q), e = edges.get(key); if (e) e.at.push(t); else edges.set(key, { at: [t], long: Math.hypot(P[3 * i] - P[3 * j], P[3 * i + 1] - P[3 * j + 1], P[3 * i + 2] - P[3 * j + 2]) });
-    }
-  }
-  const flat = (s, t) => Math.abs(N[3 * s] * N[3 * t] + N[3 * s + 1] * N[3 * t + 1] + N[3 * s + 2] * N[3 * t + 2]) > 0.97;
-  for (const { at } of edges.values()) for (let a = 1; a < at.length; a++) if (flat(at[0], at[a])) up[top(at[a])] = top(at[0]);
-  const faces = new Map(); for (let t = 0; t < n; t++) { const f = faces.get(top(t)); if (f) f.area += area[t]; else faces.set(top(t), { area: area[t], round: 0 }); }
-  for (const { at, long } of edges.values()) { const sides = at.map(top); for (const f of new Set(sides)) if (sides.filter(s => s === f).length === 1) faces.get(f).round += long; }
-  return [...faces.values()].map(({ area: a, round }) => ({ a, wide: round ? 2 * a / round : Infinity })).sort((a, b) => b.wide - a.wide);
-}
-/** How wide a pixel is, in metres, from where nobody misses this mesh: its faces are under SLIM of a pixel wide, but for some that cover no more than ONE pixel each and FEW in all. */
-const SLIM = 0.6, FEW = 60, ONE = 9, MOST_M = 4; // MOST_M: no eye in the town is so high that a pixel is wider
-export function goneAt(index, P) {
-  let sum = 0, big = 0, least = Infinity; const wider = () => Math.max(Math.sqrt(sum / FEW), Math.sqrt(big / ONE));
-  for (const { a, wide } of facesOf(index, P)) { least = Math.min(least, Math.max(wider(), wide / SLIM)); sum += a; big = Math.max(big, a); } // the faces before this one are few and small, this one and all after it are thin
-  return Math.min(least, wider());
-}
-/** Whether the viewer hides this mesh by its radius as before, and not by `gone`: it stands in rows, shines after dark or is part of a clock. */
-export const byRadius = (name, kind) => ROWS.test(kind) || SHINES.test(kind) || MOVES.test(name) || DIAL.test(name);
-
 /** The file again with the lists in it: { glb, full, lists: triangles by level }, or null when it has them already. */
 export function withLists(u8) {
   const { json, bin } = parseGlb(u8); if (json.meshes.some(m => m.primitives.some(p => p.extras?.far))) return null;
@@ -153,7 +122,6 @@ export function withLists(u8) {
         json.accessors.push({ type: 'SCALAR', componentType: wide === 4 ? 5125 : 5123, count: list.length, bufferView: json.bufferViews.length - 1 }); far.push(json.accessors.length - 1);
       });
       if (far.some(a => a !== null)) p.extras = { ...p.extras, far };
-      const gone = byRadius(name, kind) ? Infinity : goneAt(index, points); if (gone < MOST_M) p.extras = { ...p.extras, gone: Math.ceil(gone * 100) / 100 };
     }
   });
   const all = new Uint8Array(size); let at = 0; for (const part of parts) { all.set(part, at); at += part.length; }

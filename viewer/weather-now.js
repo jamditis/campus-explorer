@@ -59,7 +59,7 @@ export function readReports(data, now = Date.now()) {
   return { ...fall ?? skyOf(p), temp: temp === null ? null : Math.round(temp * 1.8 + 32), at, after: was, wind: windOf(p) };
 }
 
-/** The menu's word on the weather shown; '' for one that the visitor picked. */
+/** The panel's word on the weather shown; '' for one that the visitor picked. */
 export function noteOf({ on, asking, report }) {
   if (!on) return '';
   if (!report) return asking ? '' : 'No weather report right now';

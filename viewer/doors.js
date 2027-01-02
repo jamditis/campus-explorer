@@ -9,7 +9,7 @@ import { doorFrom, wantsOpen, stepOpen, leafMove, DOOR_PASS } from './doors-math
 /** @param app the shared app object (docs/VIEWER.md) */
 export function createDoors(app) {
   const doors = new Map(); // id -> { leaves: [{ o, door (its own hinge or travel), root, base (world), parentInv }], at, s }
-  let changes = 0; const freed = new Set(); // ids of another place's doors with a room behind them now (smallrooms.js): the others there stay shut
+  const freed = new Set(); // ids of another place's doors with a room behind them now (smallrooms.js): the others there stay shut
   const _m = new THREE.Matrix4(), _box = new THREE.Box3(), _look = new THREE.Vector3();
 
   function add(root, { shut = false } = {}) {
@@ -59,8 +59,6 @@ export function createDoors(app) {
   app.on('scene:start', () => doors.clear());
   app.on('frame', ({ dt }) => step(dt));
   return {
-    /** Whether `mesh` is part of a leaf that opens for a walker. */
-    opens(mesh) { for (let o = mesh; o; o = o.parent) if (o.name.startsWith('DOOR_')) { const d = doors.get(doorFrom(o.userData.door)?.id); return !!d && (!d.shut || freed.has(d.id)); } return false; },
     /** How far open (0 to 1) a door within `reach` metres of `p` lets the sound outside in: less the further off it is. */
     openNear(p, reach) { let best = 0; for (const d of doors.values()) if (d.s > 0) best = Math.max(best, d.s * (1 - d.at.distanceTo(p) / reach)); return best; },
     /** How far open (0 to 1) the door `id` is, or null when no loaded tile has it. */
@@ -68,9 +66,7 @@ export function createDoors(app) {
     /** The leaves of a root that is no tile, a square of another place (away.js); `shut`: its doors open only once they are freed. */
     add,
     /** Let the shut door `id` open for a walker (`on`), or keep it shut again. */
-    free(id, on) { changes++; if (on) freed.add(id); else freed.delete(id); },
-    /** Counts up each time that a door was let open or kept shut. */
-    get changes() { return changes; },
+    free(id, on) { if (on) freed.add(id); else freed.delete(id); },
     get count() { return doors.size; },
     /** Forget the leaves of a tile that was dropped from memory (world.js release, with the root itself). */
     forget: remove,

@@ -12,12 +12,10 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). `square` (metres): the side of the squares of the map that get a file each. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls. `gone`: `{id: what is there}`, outlines where somebody saw no building. `sheds`: `{id: [x, y, width, depth, degrees, eaves, rise, kind]}`, small buildings that the scan has no roof for, measured on the aerial; `kind` a roof of `roofs.py` |
 | `plan.json` | Written by `plan.py` from the evidence |
-| `grades.json` | Written by `grades.py` from the scan (optional): the levels of the streets, every four metres at five places across |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional). A body of it that a module of `hand/` covers stays out |
-| `gaps.json` | `known`: the gaps that `gaps.py` finds and `shut.py` does not close, `[x, y, lowest, highest]`; take a row out when it is closed |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
 | `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
-| `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()`, `green()` and `sheets()`: its walks, where the plan's ground beside it is lawn, and where it lays a thin sheet (a drive) over the ground |
+| `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
 | `trades.json` | `[x, y, word]`: the trade of each shop on OpenStreetMap (optional), for the boards that nobody read |
 | `rooms/NAME.py` | The room behind a door of `hand/NAME.py` (optional): `KEY`, the door's name, and `room(p)` (see "A building with a room") |
 | `stalls.json` | The painted rows of stalls in the car parks, each read on an aerial photograph as seven numbers (optional; the place's `own.mend` lays them, in Bloomfield with `stallrows.py`). Without it `plan.py` lays rows by rule |
@@ -30,7 +28,6 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
 | `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
-| `horizon.py` | The land farther out that the campus's far land leaves open, as a net of heights (`viewer/horizon.json`; needs numpy, pillow, pyproj and the network) |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
@@ -43,33 +40,26 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `dips.py` | Where the curb goes down: before drives and at crossings; the plates and covers on the drawn ground; the joints of the walks |
 | `treebeds.py` | Trees that the survey has in the paving: to the lawn beside it, or into a bed of soil at the curb with 1.2 m left to walk |
 | `ages.py` | Lists the buildings whose newest picture is of a year or before, for a check against newer ones |
-| `grades.py` | The level of each street and its walks, measured on the scan's bare ground (needs the evidence folder). The plan's net of ten metres is too coarse for a street beside a bank. `Plan.z` takes the street's level on its paving and the net's away from it |
 | `brook.py` | A brook between its walls, measured on the scan (`python tools/town/brook.py PLACE EV` prints the runs for the place's `water.json`), its footbridges (`footbridges`: the map's path over the water; the form is a guess), and swimming pools |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
 | `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline; the ramps at a freeway's side, where its surface goes over into the street's (pure). A bridge that the scan of the ground leaves out comes from the place: `bridges()` and `level()` of `own.py` |
-| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `station.py`, `stationbridge.py`, `stationstairs.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `curves` in `rails.py` lays the map's two tracks on one even curve each, along the platforms of the scan; `mend` in `own.py` calls it. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
+| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `curves` in `rails.py` lays the map's two tracks on one even curve each, along the platforms of the scan; `mend` in `own.py` calls it. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
 | `bloomfield/openings.py`, `churchgreen.py`, `oldlibrary.py`, `esplanade.py`, `towngreen.py`, `parkchurch.py`, `sacredheart.py`, `civic.py` | The town center: walls with openings of any outline (round, pointed, circles) with their glass, tracery and dressed stones; the Church on the Green from its measured drawings of 1934; the library of 1927 with its paving; the green's walks and monuments (`redraw` in `own.py` replaces the survey's ground there); Park United Methodist Church; Sacred Heart Church; the town hall, the post office and the fire headquarters |
 | `bloomfield/hand/seibert.py`, `knox.py`, `park1.py`, `austin.py`; `bloomfield/houseparts.py` | Seibert Hall with the bell, Knox Hall, 1 Park Place with the college's sign, and 19 and 23 Austin Place, measured on photographs; and the parts of wooden houses they share: cased windows, shutters, hipped and gabled roofs, dormers, balustrades |
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
-| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves of boards or of glass that the viewer opens (pure) |
+| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
-| `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |
-| `wall_art.py` | The web files of the anniversary picture in room 2012 and of the label beside it, from the full picture, which is not in the repository |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
 | `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
-| `trunks.py` | No tree on a drive, a parking lot, a curb, a track or a brook: it goes to the nearest lawn within 6 m or is taken out. Then each trunk gets its foot on the ground as it is drawn |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
-| `gaps.py` | Looks from the walk down to the foot of each building, terrace and bridge: a recess without a floor, a step without a face, two sides of a base that do not meet. The build ends with an error at one that the place's `gaps.json` does not list |
-| `shut.py` | Closes what `gaps.py` finds before the squares are written: earth, as high as the ground, under a recess or beside a base that is smaller than its cut; a strip of the same wall between two walls that do not meet. A real floor, ledge or door belongs in the module of its building |
-| `hanging.py` | Looks level from both sides of the railway, each metre along both tracks, in under the bed: a wall must close the bank wherever no street or walk runs below. The build ends with an error at a track that hangs free |
 | `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
 | `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
@@ -79,12 +69,9 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
 | `byhand.py` | Finds the modules in a place's `hand/` |
-| `blas.py` | One thread for numpy's linear algebra, set before numpy loads: as fast as 32 here, for less than half the processor time, and two builds give the same file |
 | `square.py` | One square alone: what stands there, a build of a few seconds, and the views of each building for `tools/viewer-test/preview.mjs` |
-| `woods.py` | The trees of the land round a place from the laser scan, one for each patch of canopy (`woods.json`), and where each trunk may stand: not on a street, a track, in water or in a house. `outskirts.py` plants them; `build.py` writes those more than 60 m from the town to `woods.bin`, which `town_pack.mjs` packs, with a share for phones |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Where the traffic signals stand; words as faces; the far country; helpers |
-| `LICENSE-DEJAVU` | The license of DejaVu Sans, the typeface that `letters.py` takes from matplotlib |
-| `boards.py` | Fits words to their boards, once, when all is built: a margin of 12 % of the board's height on all sides, at the most half a letter; lines that belong together move and shrink as one. The build stops, with the text and its place, when a word has no room, stands half on a face or lies over another. Repair such a sign in its module: a larger board, a second line, or `free=True` in `letters.write` for letters that stand before a wall without a board. Letters are flat, in a surface of their own that the site build puts on one sheet; `raised=` in `letters.write` gives metal or box letters their depth in metres. The campus has the same rule in `tools/web-export/boards.mjs` |
+| `boards.py` | Fits words to their boards, once, when all is built: a margin of 12 % of the board's height on all sides, at the most half a letter; lines that belong together move and shrink as one. The build stops, with the text and its place, when a word has no room, stands half on a face or lies over another. Repair such a sign in its module: a larger board, a second line, or `free=True` in `letters.write` for letters that stand before a wall without a board. The campus has the same rule in `tools/web-export/boards.mjs` |
 | `bloomfield/broadbridge.py` | The railroad bridge over Broad Street with its banks, which stands outside the plan. `FAR["more"]` in `own.py` names such modules. `outskirts.py` calls their `ground` (the land's height where the elevation model is too coarse), `net` (lines for the land's net), `footprint`, `trees`, `shrubs` and `build(m, z, road)` |
 | `props.py`, `streetmap.py`, `bloomfield/streetscape.py`, `bloomfield/signs.json`, `bloomfield/streetpark.py` | The signs at the corners stand where `signs.json` says that somebody saw them. What stands along the streets and before the houses: lamps, benches, bins, hydrants, poles with wires, signs, parked cars, young trees, bushes, fences. `props.py` has the rules, `streetscape.py` the place's own choices (the lamps, signals, poles and crossings of each street and the spots that photographs of 2018 and 2019 show, which streets are for shopping, the shares of the kinds of tree, how full the curbs are), `streets.json` what the map knows (written by `streetmap.py`). Front walks and house doors keep the curb before them free, a car's length where a mapped walk leads to a building (`fronts`, `front`). Curb paint and the red plates at crossings are part of the squares; a square otherwise gets only a list of places; the models are the [street kit](../kit/README.md)'s. |
 | `mesh.py` | Faces to a GLB file, y up (pure). `gather`: a wall, trim or roof material with less than 6 m2 in a square goes in the square's painted stone, in its own colour, which saves a draw |
@@ -171,7 +158,7 @@ node tools/web-export/oneplane.mjs models/bloomfield --gap 0.004     # two colou
 node tools/web-export/town_clash.mjs models/bloomfield               # trees in houses, props in each other, street signs without names, copies
 ```
 
-`town_pack.mjs` moves the smaller of two such faces 8 mm forward, 30 mm on a flat roof (`settle.mjs`). The ground stays where it is, or a slit would open beside the piece that moved: what lies under it goes back.
+`town_pack.mjs` moves the smaller of two such faces 6 mm forward, 30 mm on a flat roof (`settle.mjs`).
 
 ## A building with a room
 
@@ -188,20 +175,13 @@ in the viewer:
 
 ```sh
 /tmp/town/bin/python tools/town/rooms.py tools/town/bloomfield /tmp/rooms
-/tmp/town/bin/python tools/town/rooms.py tools/town/montclair /tmp/rooms
 node tools/web-export/room_pack.mjs /tmp/rooms models/rooms viewer/smallrooms.json
 ```
-
-`tools/town/montclair/` has only a `place.json` and `rooms/`: the campus model has the ground and the buildings there, so `room(p)` gets no plan and
-brings its own heights, read from the tiles in `models/main`. `tests/left-things.test.mjs` checks them against those tiles.
 
 Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
 place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
 
-A picture on a wall is a file in `models/kit/art/` and a row in `pictures` of what `room(p)` returns (`montclair/rooms/office_picture.py`). `wall_art.py` makes the files
-of that one and its label. `room_pack.mjs` reads them for their hashes, so they come first.
-
-`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it the rooms of both places and not one. The parkhouse's room has 35,514
+`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 35,514
 triangles in 10 meshes and 258 KB.
 
 ## Build

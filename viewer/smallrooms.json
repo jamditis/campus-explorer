@@ -2,57 +2,6 @@
  "about": "The rooms behind the doors of buildings (tools/town/rooms.py), written by tools/web-export/room_pack.mjs: places in the viewer's metres",
  "rooms": [
   {
-   "id": "montclair_amphitheater_row",
-   "place": "montclair",
-   "door": [
-    -170.6,
-    136.29,
-    -18.45
-   ],
-   "ring": [
-    [
-     -171.41,
-     -17.97
-    ],
-    [
-     -169.66,
-     -18.39
-    ],
-    [
-     -169.79,
-     -18.93
-    ],
-    [
-     -171.54,
-     -18.51
-    ]
-   ],
-   "y0": 136.24,
-   "y1": 137.34,
-   "ceiling": 137.29,
-   "open": true,
-   "card": {
-    "at": [
-     -170.3281,
-     136.291,
-     -18.4741
-    ],
-    "across": [
-     0.91706,
-     0,
-     -0.39875
-    ],
-    "up": [
-     -0.39875,
-     0,
-     -0.91706
-    ]
-   },
-   "file": "amphitheater_row.glb",
-   "bytes": 16056,
-   "sha256": "0b803c0a8493077adcba8c4bf6d1e92f631edab2c400d5d95f657a4ab602d1f1"
-  },
-  {
    "id": "bloomfield_avenue_bench",
    "place": "bloomfield",
    "door": [
@@ -108,7 +57,7 @@
    "place": "bloomfield",
    "door": [
     15.71,
-    40.82,
+    40.85,
     7109.48
    ],
    "ring": [
@@ -129,14 +78,14 @@
      7108.2
     ]
    ],
-   "y0": 40.77,
-   "y1": 41.87,
-   "ceiling": 41.82,
+   "y0": 40.8,
+   "y1": 41.9,
+   "ceiling": 41.85,
    "open": true,
    "card": {
     "at": [
      15.6701,
-     40.8194,
+     40.8537,
      7109.3402
     ],
     "across": [
@@ -152,65 +101,14 @@
    },
    "file": "broad_shelter.glb",
    "bytes": 10668,
-   "sha256": "eeb396426fa66a0ff1ab24b9f8c9628377478ebe243ee78536d4ebae054a6260"
-  },
-  {
-   "id": "montclair_ccom_board",
-   "place": "montclair",
-   "door": [
-    2.78,
-    142.99,
-    -3.89
-   ],
-   "ring": [
-    [
-     3.13,
-     -3.8
-    ],
-    [
-     2.35,
-     -3.99
-    ],
-    [
-     2.42,
-     -4.28
-    ],
-    [
-     3.2,
-     -4.09
-    ]
-   ],
-   "y0": 142.94,
-   "y1": 143.75,
-   "ceiling": 143.7,
-   "open": true,
-   "card": {
-    "at": [
-     2.7776,
-     142.88,
-     -3.89
-    ],
-    "across": [
-     -0.97043,
-     0.05234,
-     -0.23566
-    ],
-    "up": [
-     0.05086,
-     0.99863,
-     0.01235
-    ]
-   },
-   "file": "ccom_board.glb",
-   "bytes": 4364,
-   "sha256": "5b79615618485f8e3f433c48ecda09b3f5e8f02911b58516a49602568688da86"
+   "sha256": "9749e105a22ead46fa53ca7e6c5cb8de771a4ffd06274231ccdf8280cc7be589"
   },
   {
    "id": "bloomfield_esplanade_ledge",
    "place": "bloomfield",
    "door": [
     -2.13,
-    41.5,
+    41.51,
     7035.16
    ],
    "ring": [
@@ -231,14 +129,14 @@
      7035.94
     ]
    ],
-   "y0": 41.45,
-   "y1": 42.55,
-   "ceiling": 42.5,
+   "y0": 41.46,
+   "y1": 42.56,
+   "ceiling": 42.51,
    "open": true,
    "card": {
     "at": [
      -2.1122,
-     41.4983,
+     41.5113,
      7035.3228
     ],
     "across": [
@@ -254,58 +152,7 @@
    },
    "file": "esplanade_ledge.glb",
    "bytes": 8048,
-   "sha256": "2f8733ce41f33fc46c16c092c67034eaa6e7a5ea2ff3fa3dcab27cb968bdf2c7"
-  },
-  {
-   "id": "montclair_field_bench",
-   "place": "montclair",
-   "door": [
-    -252.44,
-    119.08,
-    202.6
-   ],
-   "ring": [
-    [
-     -252.54,
-     201.65
-    ],
-    [
-     -252.92,
-     203.41
-    ],
-    [
-     -252.33,
-     203.54
-    ],
-    [
-     -251.96,
-     201.78
-    ]
-   ],
-   "y0": 119.03,
-   "y1": 120.12,
-   "ceiling": 120.08,
-   "open": true,
-   "card": {
-    "at": [
-     -252.4376,
-     119.076,
-     202.4519
-    ],
-    "across": [
-     -0.06976,
-     0,
-     0.99756
-    ],
-    "up": [
-     0.99756,
-     0,
-     0.06976
-    ]
-   },
-   "file": "field_bench.glb",
-   "bytes": 28904,
-   "sha256": "5342fe9222f39f5580f7f5eba054a72eadfe2f40d24b0264a727f19aa20b4b38"
+   "sha256": "6ade4096b83616ca2d89d9939028d63b8f2446796ee38850330a06641033ae5a"
   },
   {
    "id": "bloomfield_fire_ledge",
@@ -410,62 +257,11 @@
    "sha256": "07727fd1589eccf5e24ea8c11a1c3a13c8b766a8ce84b07df5a8755473376116"
   },
   {
-   "id": "montclair_gym_bench",
-   "place": "montclair",
-   "door": [
-    -230.21,
-    122.55,
-    165.79
-   ],
-   "ring": [
-    [
-     -230.28,
-     164.85
-    ],
-    [
-     -230.72,
-     166.59
-    ],
-    [
-     -230.13,
-     166.74
-    ],
-    [
-     -229.7,
-     164.99
-    ]
-   ],
-   "y0": 122.5,
-   "y1": 123.59,
-   "ceiling": 123.55,
-   "open": true,
-   "card": {
-    "at": [
-     -230.2162,
-     122.546,
-     165.7061
-    ],
-    "across": [
-     -0.35837,
-     0,
-     0.93358
-    ],
-    "up": [
-     0.93358,
-     0,
-     0.35837
-    ]
-   },
-   "file": "gym_bench.glb",
-   "bytes": 35720,
-   "sha256": "f40d41c7191a2ba937410da77bf1ea6a26597a39802095a79e625b4593894a9f"
-  },
-  {
    "id": "bloomfield_gym_step",
    "place": "bloomfield",
    "door": [
     339.91,
-    39.65,
+    39.7,
     7190.5
    ],
    "ring": [
@@ -486,14 +282,14 @@
      7190.73
     ]
    ],
-   "y0": 39.6,
-   "y1": 40.7,
-   "ceiling": 40.65,
+   "y0": 39.65,
+   "y1": 40.75,
+   "ceiling": 40.7,
    "open": true,
    "card": {
     "at": [
      340.1492,
-     39.6516,
+     39.6996,
      7190.5047
     ],
     "across": [
@@ -509,109 +305,7 @@
    },
    "file": "gym_step.glb",
    "bytes": 13564,
-   "sha256": "b46a91fc8e179cecb8765f0af76bcb041761d051668fd9a9de28c9c55960cf3f"
-  },
-  {
-   "id": "montclair_hall_bench",
-   "place": "montclair",
-   "door": [
-    -144.5,
-    140.04,
-    -210.16
-   ],
-   "ring": [
-    [
-     -145.44,
-     -209.98
-    ],
-    [
-     -143.65,
-     -209.74
-    ],
-    [
-     -143.57,
-     -210.33
-    ],
-    [
-     -145.36,
-     -210.58
-    ]
-   ],
-   "y0": 139.99,
-   "y1": 141.09,
-   "ceiling": 141.04,
-   "open": true,
-   "card": {
-    "at": [
-     -144.587,
-     140.037,
-     -210.149
-    ],
-    "across": [
-     0.99978,
-     0,
-     -0.02094
-    ],
-    "up": [
-     -0.02094,
-     0,
-     -0.99978
-    ]
-   },
-   "file": "hall_bench.glb",
-   "bytes": 33328,
-   "sha256": "b0e75b9ba8abe6d94fb6a332c915d7bc67859f7033e788e832b4f34fd5bd4286"
-  },
-  {
-   "id": "montclair_hall_step",
-   "place": "montclair",
-   "door": [
-    -118.53,
-    134.17,
-    109.33
-   ],
-   "ring": [
-    [
-     -118.38,
-     109.78
-    ],
-    [
-     -118.19,
-     109
-    ],
-    [
-     -118.68,
-     108.88
-    ],
-    [
-     -118.87,
-     109.66
-    ]
-   ],
-   "y0": 134.12,
-   "y1": 135.22,
-   "ceiling": 135.17,
-   "open": true,
-   "card": {
-    "at": [
-     -118.4408,
-     134.171,
-     109.0945
-    ],
-    "across": [
-     0.37299,
-     0,
-     -0.92784
-    ],
-    "up": [
-     -0.92784,
-     0,
-     -0.37299
-    ]
-   },
-   "file": "hall_step.glb",
-   "bytes": 10056,
-   "sha256": "4fb6f661becebfa46057c54e8add1bd854cdaea92bb72881a421f271155766ce"
+   "sha256": "7727ebf48290029598742eccb287d52602c5fb30d4e2defdb069b999eb5bec0f"
   },
   {
    "id": "bloomfield_liberty_bench",
@@ -665,165 +359,11 @@
    "sha256": "97ac0d67b0ca08f6510d16089d96531718fdb761a8259bdb8f290b85dada75fd"
   },
   {
-   "id": "montclair_museum_bench",
-   "place": "montclair",
-   "door": [
-    209.12,
-    120.17,
-    -913.93
-   ],
-   "ring": [
-    [
-     208.8,
-     -913.03
-    ],
-    [
-     209.86,
-     -914.53
-    ],
-    [
-     209.44,
-     -914.83
-    ],
-    [
-     208.38,
-     -913.33
-    ]
-   ],
-   "y0": 120.12,
-   "y1": 121.22,
-   "ceiling": 121.17,
-   "open": true,
-   "card": {
-    "at": [
-     209.0717,
-     120.176,
-     -913.7926
-    ],
-    "across": [
-     0.47409,
-     0,
-     -0.88048
-    ],
-    "up": [
-     -0.88048,
-     0,
-     -0.47409
-    ]
-   },
-   "file": "museum_bench.glb",
-   "bytes": 21816,
-   "sha256": "8fcd37619ef450b1a72fb5f2f71fb2076932721c5ee9ac8ca0a21f65aa41d9b8"
-  },
-  {
-   "id": "montclair_office_picture",
-   "place": "montclair",
-   "door": [
-    -4.71,
-    143.2,
-    -4.9
-   ],
-   "ring": [
-    [
-     -5.19,
-     -5.02
-    ],
-    [
-     -3.73,
-     -4.66
-    ],
-    [
-     -3.81,
-     -4.37
-    ],
-    [
-     -5.26,
-     -4.73
-    ]
-   ],
-   "y0": 143.15,
-   "y1": 143.72,
-   "ceiling": 143.67,
-   "open": true,
-   "card": {
-    "at": [
-     -3.9879,
-     143.09,
-     -4.7214
-    ],
-    "across": [
-     0.97112,
-     -0.0349,
-     0.23602
-    ],
-    "up": [
-     0.03391,
-     0.99939,
-     0.00824
-    ]
-   },
-   "pictures": [
-    {
-     "at": [
-      -4.7138,
-      142.82,
-      -4.8679
-     ],
-     "across": [
-      0.97171,
-      0,
-      0.23616
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "size": [
-      0.984,
-      1.7
-     ],
-     "file": "hoeweler-2022.webp",
-     "sha256": "7616cfe6a5053dbc28be12d46b591fb424ba1baf3aea5bab65abe1b0a62c6890",
-     "small": {
-      "file": "hoeweler-2022-small.webp",
-      "sha256": "b588ec10e134163790f2601d1162e3afd57c0bbaa8f654df549af8a692e074e5"
-     }
-    },
-    {
-     "at": [
-      -3.9886,
-      143.355,
-      -4.7184
-     ],
-     "across": [
-      0.97171,
-      0,
-      0.23616
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "size": [
-      0.34,
-      0.21
-     ],
-     "file": "hoeweler-2022-label.webp",
-     "sha256": "aa16dc28bad763479e85c1aea64ecd49c8523f4fdf9df8fd5bcbd37dbd44fb78"
-    }
-   ],
-   "file": "office_picture.glb",
-   "bytes": 4596,
-   "sha256": "1bf0d064f833d8e89786604fda146a3d030ec81d667265b4883aee726f408c2e"
-  },
-  {
    "id": "bloomfield_park_bench",
    "place": "bloomfield",
    "door": [
     -138.8,
-    39.93,
+    40,
     7145.5
    ],
    "ring": [
@@ -844,14 +384,14 @@
      7146.41
     ]
    ],
-   "y0": 39.88,
-   "y1": 40.98,
-   "ceiling": 40.93,
+   "y0": 39.95,
+   "y1": 41.05,
+   "ceiling": 41,
    "open": true,
    "card": {
     "at": [
      -138.7352,
-     39.9274,
+     40.0007,
      7145.5333
     ],
     "across": [
@@ -867,7 +407,7 @@
    },
    "file": "park_bench.glb",
    "bytes": 7460,
-   "sha256": "2bc0642001883dcd96091f8f37b348d7b834ad8e57043eddd0def8c23997fd6e"
+   "sha256": "ae1644918151b94899bde73820c26d6ef1cd24b0c878a53c8d00665e7e2ceacb"
   },
   {
    "id": "bloomfield_parkhouse",
@@ -920,57 +460,6 @@
    "sha256": "42e0a131e3badd2fa93678a83b70f45aad6f397f5d02bcf1c6f9869a6ade6c96"
   },
   {
-   "id": "montclair_plaza_table",
-   "place": "montclair",
-   "door": [
-    -179.55,
-    130.9,
-    79.9
-   ],
-   "ring": [
-    [
-     -179,
-     80.45
-    ],
-    [
-     -179,
-     79.35
-    ],
-    [
-     -180.1,
-     79.35
-    ],
-    [
-     -180.1,
-     80.45
-    ]
-   ],
-   "y0": 130.85,
-   "y1": 131.95,
-   "ceiling": 131.9,
-   "open": true,
-   "card": {
-    "at": [
-     -179.47,
-     130.902,
-     80.07
-    ],
-    "across": [
-     -0.20791,
-     0,
-     -0.97815
-    ],
-    "up": [
-     -0.97815,
-     0,
-     0.20791
-    ]
-   },
-   "file": "plaza_table.glb",
-   "bytes": 8676,
-   "sha256": "9b1818301970bfadd5539a217b5df0533a0ed09d6a4e85a16e8cc4047baefa4b"
-  },
-  {
    "id": "bloomfield_ridgewood_bench",
    "place": "bloomfield",
    "door": [
@@ -1020,57 +509,6 @@
    "file": "ridgewood_bench.glb",
    "bytes": 8088,
    "sha256": "e6c1c284c4d5b84345c7f290d3381bb0153f1cb8d79c99810f3f6d2885acdc5a"
-  },
-  {
-   "id": "montclair_science_bench",
-   "place": "montclair",
-   "door": [
-    41.73,
-    138.31,
-    -178.41
-   ],
-   "ring": [
-    [
-     41.25,
-     -179.22
-    ],
-    [
-     41.63,
-     -177.46
-    ],
-    [
-     42.21,
-     -177.59
-    ],
-    [
-     41.84,
-     -179.35
-    ]
-   ],
-   "y0": 138.25,
-   "y1": 139.36,
-   "ceiling": 139.31,
-   "open": true,
-   "card": {
-    "at": [
-     41.6923,
-     138.306,
-     -178.4987
-    ],
-    "across": [
-     0.12187,
-     0,
-     0.99255
-    ],
-    "up": [
-     0.99255,
-     0,
-     -0.12187
-    ]
-   },
-   "file": "science_bench.glb",
-   "bytes": 23044,
-   "sha256": "efef27effe5627934d41094f63cf103acfb6401051c26643b7c4a01e2371a015"
   },
   {
    "id": "bloomfield_seibert_bench",

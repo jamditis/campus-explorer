@@ -9,16 +9,10 @@ export const SMALL = 120, FAR_FIELD = 400;
  * How a mesh of this bounding radius (m) is drawn: `culled` by its size on the screen or not, casting a shadow (`casts`) or not. One of a
  * lighter `level` of a square (viewer/levels.js) is a part of all that stands there, however small it is, and is never hidden by its size.
  */
-export function drawnAs(radius, { land, level, words } = {}) {
+export function drawnAs(radius, { land, level } = {}) {
   const whole = land ?? radius;
-  return { culled: !level && whole < SMALL, casts: whole <= FAR_FIELD && !words };
+  return { culled: !level && whole < SMALL, casts: whole <= FAR_FIELD };
 }
-
-/**
- * Whether a mesh is drawn from `away` metres: its radius `r` (m) fills more than `share` of them, through a lens that makes things `zoom` times larger. One of Bloomfield
- * brings a better measure, which alone counts: `gone`, how many metres a pixel is wide where nobody misses it (tools/web-export/town_levels.mjs). `sharp`: pixels that a metre fills at a distance of a metre.
- */
-export const bigEnough = ({ r, gone = Infinity }, away, { zoom, share, sharp }) => (gone < Infinity ? gone * sharp > away : r * zoom > away * share);
 
 /** Whether a mesh is wide and not tall: ground, paving or a roof, and no post, no bench and no hill. Its world box is `x` by `y` by `z` metres. */
 export const isWideAndLow = ({ x, y, z }, { land, rise } = {}) => (land !== undefined || Math.max(x, z) > 15) && (rise ?? y) < 150;

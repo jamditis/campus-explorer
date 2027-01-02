@@ -84,8 +84,7 @@ def side(m, a, b, low, flip):
     arches = [at(step * (k + 0.5)) for k in range(4)]
     slots = [at(body + 5.0), at(body + 8.0)]
     z = low
-    corner = mitre(RING, 2 if flip else 1, 0.05)
-    plinth(w, 0, n, z, *((corner, 0.0) if flip else (0.0, corner)))
+    w.flat(0, n, z - 0.6, z + 1.5, "plinth", 0.05)
     w.flat(0, n, z + 1.5, z + 1.6, "stone")
     row = [(s, 3.0, z + 1.6, z + 7.4) for s in arches]
     p = Wall(m, w.at(span(0, body)[0], 0)[:2], w.at(span(0, body)[1], 0)[:2], MATS)
@@ -184,36 +183,15 @@ def crown(t, z, cols, piers):
     t.slab(0, t.len, z + TOWER, z + TOWER + 0.14, 0.08, "trim", back=-0.34)
 
 
-def mitre(ring, k, out):
-    """How far a course that stands `out` before the walls goes on past the corner `k` of them."""
-    a, b, c = (ring[(k + i) % len(ring)] for i in (-1, 0, 1))
-    way = [math.atan2(q[1] - p[1], q[0] - p[0]) for p, q in ((a, b), (b, c))]
-    return out * math.tan(math.remainder(way[1] - way[0], math.tau) / 2)
-
-
-def plinth(w, s0, s1, z, e0=0.0, e1=0.0, out=0.05):
-    """The grey foot of a wall, closed on top; `e0`, `e1`: how far its front goes past its ends to
-    meet the next wall's; where it does not, the end is closed."""
-    low, top = z - 0.6, z + 1.5
-    put = lambda *p: w.m.poly(list(p), w.mats["plinth"])  # noqa: E731
-    w.flat(s0 - e0, s1 + e1, low, top, "plinth", out)
-    put(w.at(s0 - e0, top, out), w.at(s1 + e1, top, out), w.at(s1, top), w.at(s0, top))
-    if not e0:
-        put(w.at(s0, low), w.at(s0, low, out), w.at(s0, top, out), w.at(s0, top))
-    if not e1:
-        put(w.at(s1, low, out), w.at(s1, low), w.at(s1, top), w.at(s1, top, out))
-
-
-def doorway(w, c, r, z0, z1, rise, deep, cols=4, bars=None, half=0.025, floor="trim"):
-    """An opening `2 r` wide with a flat curve for a head, its top at z1, its floor or sill, and the
-    bars of its upper light."""
+def doorway(w, c, r, z0, z1, rise, deep, cols=4, bars=None, half=0.025):
+    """An opening `2 r` wide with a flat curve for a head, its top at z1, and the bars of its
+    upper light."""
     big = (r * r + rise * rise) / (2 * rise)
     head = lambda s: z1 - big + math.sqrt(big * big - (s - c) ** 2)  # noqa: E731
     put = lambda mat, *p: w.m.poly(list(p), w.mats[mat])  # noqa: E731
     at, foot = w.at, z1 - rise
     arc = [(c + r - 2 * r * k / 12, head(c + r - 2 * r * k / 12)) for k in range(13)]
     put("glass", at(c - r, z0, -deep), at(c + r, z0, -deep), *(at(s, z, -deep) for s, z in arc))
-    put(floor, at(c - r, z0), at(c + r, z0), at(c + r, z0, -deep), at(c - r, z0, -deep))
     put("stone", at(c - r, z0), at(c - r, z0, -deep), at(c - r, foot, -deep), at(c - r, foot))
     put("stone", at(c + r, z0, -deep), at(c + r, z0), at(c + r, foot), at(c + r, foot, -deep))
     for (sa, za), (sb, zb) in zip(arc, arc[1:], strict=False):
@@ -267,9 +245,8 @@ def entrance(m, a, b, low):
     """The narrow front at the Six Points."""
     w, z = Wall(m, a, b, MATS), low
     c, r = w.len / 2, 1.75
-    plinth(w, 0, c - r, z, e0=mitre(RING, 1, 0.05))
-    plinth(w, c + r, w.len, z, e1=mitre(RING, 2, 0.05))
     for s0, s1 in ((0, c - r), (c + r, w.len)):
+        w.flat(s0, s1, z - 0.6, z + 1.5, "plinth", 0.05)
         w.flat(s0, s1, z + 1.5, z + 1.6, "stone")
     w.flat(c - r, c + r, z - 0.6, z + 0.05, "plinth")
     # the wall beside the doorway, from the plinth's top; the doorway itself down to the walk
@@ -278,7 +255,7 @@ def entrance(m, a, b, low):
     for s0, s1 in ((0, c - r), (c + r, w.len)):
         w.flat(s0, s1, z + 1.6, z + PAINT, "paint", 0.012)
     w.flat(0, w.len, z + 7.3, z + BASE + 0.9, "stone")
-    doorway(w, c, r, z + 0.05, z + 7.3, 0.85, 0.7, floor="plinth")
+    doorway(w, c, r, z + 0.05, z + 7.3, 0.85, 0.7)
     clock(w, c, z + 5.62, 0.5, -0.6)
     o = -0.6
     w.flat(c - r, c + r, z + 3.0, z + 3.15, "frame", o)

@@ -31,8 +31,8 @@ export const MEASURED = {
   'SW_concrete_curb_concrete': [0.387, 0.343, 0.296],
   'SW_pavers_red_base': [0.6, 0.24, 0.1], // brick laid flat: the plaza of the Alumni Green
   'SW_pavers_base': [0.33, 0.27, 0.235],
-  'SW_mulch_base': [0.062, 0.054, 0.0415], // dyed black, and greyer where the sun had it: the beds of November 2026 and of a spring, each against the walk beside it
-  'WS87_median_mulch_dark_JOEphoto': [0.062, 0.054, 0.0415],
+  'SW_mulch_base': [0.101, 0.071, 0.034],
+  'WS87_median_mulch_dark_JOEphoto': [0.09, 0.062, 0.038],
   'QB_Calcia_brick_no_shader_windows_UNVERIFIED': [0.264, 0.128, 0.08],
   'WS154_Freeman_cream_brick_endwall_plane_UNVERIFIED': [0.66, 0.55, 0.42],
   'SPR_brick_buff': [0.515, 0.33, 0.205],
@@ -44,26 +44,13 @@ export const MEASURED = {
 
 /** What the viewer makes of an asphalt's colour. Colours sampled from the ortho come out far too pale (up to linear
  * 0.58, like fresh concrete): each surface keeps its relative tone, between the tones the photographs show, `low` (the
- * old roads) and `high` (the roads of the scripted build; the photographs' grey lots are lighter, 0.19). Then `warm` in surfaces.js: channel gains, and the
+ * old roads) and `high` (grey lots and the roads of the scripted build). Then `warm` in surfaces.js: channel gains, and the
  * share of its hue it loses. */
-export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.155, warm: [1.01, 1, 0.97], desat: 0.9 };
-/** `warm` of each kind in surfaces.js that has one: [r, g, b, share of hue lost]. It stands here, with what else the detail levels of the site
- * build take from the viewer's surfaces, so that no other number of a surface has them made again (tools/web-export/tool_files.mjs). */
-export const WARM = { asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], brick: [1.22, 1.18, 1.14, 0] };
-/** Whether a material of the category `base` is a roof that holds its snow, for nobody treads or salts there; only from metal it slides. */
-export const snowyRoof = (name, base) => /roof|membrane/i.test(name ?? '') && base !== 'metal' && !/metal/i.test(name);
+export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.19, warm: [1.04, 1, 0.92], desat: 0.55 };
 /** The factor on an asphalt's colour (linear r, g, b) that brings its light between those tones. */
 export function asphaltGain(color) {
   const l = lum(color);
   return l > 0 ? Math.min(ASPHALT.high, Math.max(ASPHALT.low, l * ASPHALT.gain)) / l : 1;
-}
-/** The lightest asphalt of a paint sheet; what is lighter is paint (the shader of look.js counts it as such between 0.22 and 0.32). */
-export const SHEET = { asphalt: 0.19, paint: [0.22, 0.32] };
-/** The factor on a colour of light `l` in a paint sheet: its asphalt keeps under `high` like every other, its paint stays as it is. */
-export function sheetGain(l) {
-  const t = Math.min(1, Math.max(0, (l - SHEET.paint[0]) / (SHEET.paint[1] - SHEET.paint[0]))), paint = t * t * (3 - 2 * t);
-  const k = l > 0 ? Math.min(1, ASPHALT.high / Math.min(l, SHEET.asphalt)) : 1;
-  return k + (1 - k) * paint;
 }
 /** A linear [r, g, b] asphalt as it is drawn: the tone every road has whose picture is the plain asphalt texture (its mean is 1). */
 export function asphaltTone([r, g, b]) {

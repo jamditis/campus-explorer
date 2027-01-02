@@ -4,7 +4,7 @@ import {
   ORIGIN, M_PER_FTUS, CAMPUS,
   localToLatLon, latLonToLocal, latLonToGrid, gridToLatLon,
   convergenceDeg, gridToTrueBearing, trueToGridBearing,
-  formatLatLon, compassPoint,
+  formatLatLon, formatDistance, compassPoint,
 } from '../viewer/geo.js';
 
 // Reference values from pyproj 3.8 (PROJ), Transformer.from_crs('EPSG:4326', 'EPSG:6527',
@@ -93,6 +93,12 @@ test('bearings convert both ways and wrap into [0, 360)', () => {
 test('formatLatLon', () => {
   assert.equal(formatLatLon(40.86, -74.1972), '40.86000° N, 74.19720° W');
   assert.equal(formatLatLon(-33.5, 151.25), '33.50000° S, 151.25000° E');
+});
+
+test('formatDistance', () => {
+  assert.equal(formatDistance(12.4), '12.4 m · 40.7 ft');
+  assert.equal(formatDistance(0), '0.0 m · 0.0 ft');
+  assert.equal(formatDistance(1609.344), '1.61 km · 1.00 mi');
 });
 
 test('compassPoint', () => {

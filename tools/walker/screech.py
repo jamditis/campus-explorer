@@ -33,7 +33,6 @@ SKELETON = {
 }
 for _s, _k in (("L", 1), ("R", -1)):
     SKELETON |= {
-        f"cheek.{_s}": ("head", (_k * 0.165, -0.17, 0.645)),
         f"arm.{_s}": ("spine1", (_k * 0.27, 0, 0.67)),
         f"forearm.{_s}": (f"arm.{_s}", (_k * 0.36, -0.03, 0.58)),
         f"hand.{_s}": (f"forearm.{_s}", (_k * 0.435, -0.055, 0.49)),
@@ -154,11 +153,6 @@ def follows(p):
     rest -= low
     head, neck = float(smooth(0.58, 0.72, p.z)), float(smooth(0.47, 0.62, p.z))
     soft = 0.85 * float(smooth(-0.05, 0.22, -p.y)) * float(1 - smooth(0.1, 0.27, abs(p.z - 0.43)))
-    # the cheeks, which fill when they hold their breath (viewer/screech.js)
-    far = (Vector(p) - Vector((s * 0.185, -0.24, 0.655))).length
-    cheek = 0.95 * float(1 - smooth(0.03, 0.12, far))
-    out |= {f"cheek.{side}": rest * cheek}
-    rest *= 1 - cheek
     out |= {"head": rest * head, "neck": rest * neck * (1 - head)}
     rest *= (1 - head) * (1 - neck)
     out |= {"belly": rest * soft, "spine1": rest * (1 - soft)}
@@ -537,26 +531,6 @@ def air(t):
     return pose(turns, (0, 0, 0.03), feet)
 
 
-def glide(t):
-    """Round and full of air: a balloon that paddles, with stubby arms that flap and feet that
-    kick behind like a swimmer's."""
-    a, b = sin(tau * t), cos(tau * t)
-    # the feet hang from the hips, so they lie behind when those tip over: y is up and down there
-    feet = {s: ((0, 0.11 * k * a - 0.2, 0.1), 50 + 26 * k * b) for s, k in (("L", 1), ("R", -1))}
-    turns = {
-        "hips": deg(40 + 3 * b, 5 * a),
-        "spine1": deg(-4, -3 * a),
-        "neck": deg(-8),
-        "head": deg(-22, -2 * a),
-        "arm.L": deg(0, -8 - 26 * a, -14 * b),
-        "arm.R": deg(0, 8 + 26 * a, 14 * b),
-        "forearm.L": deg(0, 16 * b),
-        "forearm.R": deg(0, -16 * b),
-        "hair": deg(-30 + 7 * b),
-    }
-    return pose(turns, (0, 0.2, 0.24), feet)
-
-
 def land(t):
     """The knees they have not, and a stumble to the side."""
     down, fade = float(1 - smooth(0.05, 0.4, t)), float(1 - smooth(0.6, 1, t))
@@ -590,7 +564,6 @@ def clips():
         "idle": ([stand, stand], 1, None),
         "air": (loop(air, 12), 0.8, None),
         "land": (loop(land, 20), 0.85, None),
-        "glide": (loop(glide, 12), 1.3, None),
         "stop": (loop(wobble, 26), 1.15, None),
         "fidget": (loop(fidget, 64), 3.4, None),
     }

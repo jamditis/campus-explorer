@@ -6,8 +6,7 @@ are from the 2023 scan, the solar panels from the 2020 aerial. The stone, the do
 two steps of the long sides, the glass of the wing on Park Street, its brick to the yard, the pale
 south wing and the chimney are as seen by eye from the street in October 2026 (Park Street: 2017).
 UNVERIFIED: the sizes of the side windows, the wing's west side, the outside stair's place, the
-letters on the tower and on the wing, the chimney's exact place, the plants, the words on the
-white field of the second sign (what the church's page on Kids Corner says of it, January 2027).
+letters on the tower and on the wing, the chimney's exact place, the plants.
 """
 
 import math
@@ -713,9 +712,6 @@ def name_sign(w, c, g):
 def notice(w, c, g):
     w.flat(0.2, w.len - 0.2, g + 1.03, g + 1.6, "white", 0.05)
     letters.write(w, "KIDS CORNER", 0.15, c, g + 1.69, "gold", 0.05, 0.9)
-    with w.m.inferred():
-        for k, text in enumerate(("BEFORE AND AFTER", "SCHOOL CHILDCARE", "GRADES K-5")):
-            letters.write(w, text, 0.09, c, g + 1.43 - 0.16 * k, "red", 0.055)
 
 
 def board(m, p):

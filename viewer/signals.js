@@ -23,9 +23,9 @@ export function signalLight() {
   };
   material.customProgramCacheKey = () => 'signal_light';
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material); mesh.name = 'signal_light'; mesh.frustumCulled = mesh.visible = false; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
-  let count = 0, shown = []; const see = () => { mesh.visible = count > 0 && material.opacity > 0.02; };
+  let count = 0; const see = () => { mesh.visible = count > 0 && material.opacity > 0.02; };
   function set(lenses) {
-    count = lenses.length; shown = lenses; const g = new THREE.BufferGeometry(), body = lensBody(lenses);
+    count = lenses.length; const g = new THREE.BufferGeometry(), body = lensBody(lenses);
     for (const [name, n] of [['position', 3], ['spread', 3], ['way', 4], ['color', 4]]) g.setAttribute(name, new THREE.Float32BufferAttribute(body[name], n));
     mesh.geometry.dispose(); mesh.geometry = g.setIndex(body.index); see();
   }
@@ -34,7 +34,6 @@ export function signalLight() {
     mesh,
     /** Every lens there is (signals-math.js); none: no place with signals is shown. */
     set,
-    get lenses() { return shown; },
     /** How far they are on, 0 to 1. By day the glass keeps the colour it has in the model. */
     light(k) { material.opacity = k; see(); },
     /** Metres from which the kit's signals have a closed front (props-math.js LEVELS). */

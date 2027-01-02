@@ -10,9 +10,9 @@ const words = html => html.replace(/<svg.*?<\/svg>/gs, ' ').replace(/<[^>]+>/g, 
 test('a tooltip is a name and a key', () => {
   for (const [, t] of page.matchAll(/ title="([^"]*)"/g)) assert.ok(t.length <= 22, t);
 });
-test('the menu holds no sentence', () => {
-  for (const [, p] of part('menu').matchAll(/<p(?! id="menu-about")(?:\s[^>]*)?>(.*?)<\/p>/gs)) assert.equal(words(p), ''); // but for the credit
-  for (const [, o] of part('menu').matchAll(/<(?:button|option|summary|legend|label)[^>]*>(.*?)<\/(?:button|option|summary|legend|label)>/gs)) assert.ok(words(o).length <= 17, words(o)); // the longest is a name: Montclair Heights
+test('the panel holds no sentence', () => {
+  for (const [, p] of part('panel').matchAll(/<p(?:\s[^>]*)?>(.*?)<\/p>/gs)) assert.equal(words(p), '');
+  for (const [, o] of part('panel').matchAll(/<(?:button|option|summary|legend|label)[^>]*>(.*?)<\/(?:button|option|summary|legend|label)>/gs)) assert.ok(words(o).length <= 17, words(o)); // the longest is a name: Montclair Heights
 });
 test('a message says what happened, in one short line', () => {
   for (const f of ['app.js', ...readdirSync(new URL('viewer/', root)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)])

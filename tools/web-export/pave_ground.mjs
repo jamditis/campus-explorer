@@ -12,7 +12,7 @@
 // hourly sessions', the scripted build's, the far field's) gets it without a tile change. The paving and everything else
 // stay as they are, and nothing goes up. A first pass does the same to the scripted builds' terrain paving
 // (pave.sinksAsTerrain: not its asphalt) over the other sources' paving, as terrain, so the soft ground then meets it at its new heights.
-//   node pave_ground.mjs MODELS_DIR [terrain | soft]   (one of the two passes alone; each can be shared out, share.mjs)
+//   node pave_ground.mjs MODELS_DIR
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -20,11 +20,10 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { DEPTH, DROP, FLUSH, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, OUTWARD, overPaving, Points, reach, refine, settle, sinksAsTerrain, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, topsOnly, under } from './pave.mjs';
 import { cutOutline, Outline, stats } from './pave_cut.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
-import { mine, out as outOf } from './share.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
-const [dir, pass] = process.argv.slice(2);
-if (!dir || ![undefined, 'terrain', 'soft'].includes(pass)) { console.error('usage: node pave_ground.mjs MODELS_DIR [terrain | soft]'); process.exit(2); }
+const dir = process.argv[2];
+if (!dir) { console.error('usage: node pave_ground.mjs MODELS_DIR'); process.exit(2); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const BESIDE = [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]]; // metres: inside the paving when it lies here too
@@ -72,8 +71,8 @@ const indexOf = prims => {
 
 // 1. terrain paving (pave.sinksAsTerrain) goes under the other sources' paving; 2. soft ground goes under all paving,
 // the terrain paving at its new heights
-if (pass !== 'soft') await sink(indexOf((await pavingOf()).filter(p => !p.terrain)), isTerrainPaving, 'terrain paving', false);
-if (pass !== 'terrain') await sink(indexOf(await pavingOf()), isSoft, 'soft', true);
+await sink(indexOf((await pavingOf()).filter(p => !p.terrain)), isTerrainPaving, 'terrain paving', false);
+await sink(indexOf(await pavingOf()), isSoft, 'soft', true);
 
 // Everything in `want` (soft ground, or terrain paving) that stands a little over `paving` (a TopIndex) goes under it;
 // `subject` names it in the log. With `keepIslands`, a primitive laid on the paving (a median island, a planter) stays
@@ -103,7 +102,7 @@ async function sink(paving, want, subject, keepIslands) {
   // 3. the top soft ground over paving goes under it
   let total = 0, added = 0, feathered = 0, cutTris = 0, trisBefore = 0, trisAfter = 0;
   const islands = new Set();
-  for (const f of mine(dir, files)) {
+  for (const f of files) {
     const doc = await io.read(`${dir}/${f}`);
     const what = new Map(); // 'soft mesh material <- paving' -> vertices moved
     for (const { node, mesh, list } of nodes(doc, want)) {
@@ -244,7 +243,7 @@ async function sink(paving, want, subject, keepIslands) {
     // same encoding as `gltf-transform optimize --compress meshopt` wrote
     doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
     const path = `${dir}/${f}`;
-    writeFileSync(`${outOf(dir)}/${f}`, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
+    writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
     for (const [k, n] of what) { console.log(`pave ground ${f} ${k}: ${n} vertices`); total += n; }
   }
   for (const k of [...islands].sort()) console.log(`pave ground: ${subject}: kept ${k} (laid on paving)`);

@@ -42,20 +42,6 @@ for _s, _k in (("L", 1), ("R", -1)):
         JOINT[f"{_name}.{_s}"] = (_k * _at[0], *_at[1:])
 BONES = list(PARENT)
 JOINT = {k: Vector(v) for k, v in JOINT.items()}
-# what only open wings move: the tail, the two halves of its fan, the long feathers of the arm and
-# of the hand, and the first and last finger feather. Each stands unturned in every other clip.
-FEATHERS = {"tail": ("hips", (0, 0.12, 0.91))}
-for _s, _k in (("L", 1), ("R", -1)):
-    FEATHERS |= {
-        f"fan.{_s}": ("tail", (0, 0.12, 0.91)),
-        f"quill.{_s}": (f"forearm.{_s}", (_k * 0.4, -0.06, 1.42)),
-        f"tip.{_s}": (f"hand.{_s}", (_k * 0.6, -0.08, 1.43)),
-        f"fore.{_s}": (f"tip.{_s}", (_k * 0.62, -0.09, 1.43)),
-        f"aft.{_s}": (f"tip.{_s}", (_k * 0.62, -0.08, 1.43)),
-    }
-ALL = BONES + list(FEATHERS)
-PARENT |= {b: up for b, (up, _) in FEATHERS.items()}
-JOINT |= {b: Vector(at) for b, (_, at) in FEATHERS.items()}
 # a limb whose rest direction differs a little from the other rig's: joint to joint
 LIMB = {"arm": "forearm", "forearm": "hand", "thigh": "shin", "shin": "foot"}
 

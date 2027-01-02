@@ -136,7 +136,7 @@ def attic(w, columns, pairs=True):
 
 def base(w):
     w.flat(-0.08, w.len + 0.08, LOW, FLOOR - 0.12, "trim", 0.08)
-    w.slab(-0.16, w.len + 0.16, FLOOR - 0.12, FLOOR, 0.16, "trim", ends=False)
+    w.slab(-0.14, w.len + 0.14, FLOOR - 0.12, FLOOR, 0.16, "trim", ends=False)
 
 
 def front(m, ground):
@@ -278,9 +278,12 @@ def planting(m, p, f):
         (0.6, 1.3, 0.9, 1.9), (1.9, 1.7, 0.8, 1.5), (-0.6, 1.0, 0.85, 1.7), (3.0, 1.4, 0.7, 1.3),
         (0.7, 2.6, 0.65, 1.0))):  # fmt: skip
         garden.bush(m, spot(s, o), foot(spot(s, o)), r, high, LIME if k % 3 == 2 else garden.BODY)
-    for k in range(4):  # dark evergreens, one wall of them, hide the right end up to the attic
-        at = spot(f.len - 3.2 + 1.9 * k, 2.3 + 0.6 * (k % 2))
-        garden.conifer(p, at, (9.6, 12.0, 10.8, 9.2)[k], 1.25, "NorwaySpruce")
+    for k in range(6):  # dark evergreens, one wall of them, hide the right end up to the attic
+        s, o = f.len - 3.4 + 1.15 * k, 1.9 + 0.8 * (k % 2)
+        garden.cypress(m, spot(s, o), foot(spot(s, o)), 1.9 + 0.2 * (k % 3),
+                       (9.2, 11.4, 10.3, 12.0, 10.8, 9.5)[k], YEW, 14, 14)  # fmt: skip
+        garden.bush(m, spot(s + 0.5, o + 1.1), foot(spot(s + 0.5, o + 1.1)), 1.1,
+                    (4.2, 6.1, 5.0)[k % 3], YEW)  # fmt: skip
     for s, o, r, high, *mat in (
         (4.4, 1.6, 0.65, 1.1), (5.3, 1.9, 0.6, 1.0), (half + 6.4, 1.6, 0.7, 1.2),
         (half + 7.6, 1.7, 0.75, 1.25), (6.6, 3.1, 0.55, 0.75, LIME), (7.5, 3.2, 0.55, 0.75, LIME),
@@ -394,29 +397,14 @@ def build(m, p):
 
 def street(m, p, f):
     """At the sidewalk: a white wooden post with two hanging boards, two parking meters, a wooden
-    pole with the college's red banner. The boards were too far to read in October 2026: their
-    words are those of a photograph of 2010. UNVERIFIED: these and the places."""
+    pole with the college's red banner. UNVERIFIED: their places."""
     at = lambda s, o: f.at(s, 0, o)[:2]  # noqa: E731
     c, u = at(f.len / 2 - 3.2, 9.0), f.u
     z = p.z(*c)
     m.box(c, u, (0.06, 0.06), z - 0.2, z + 2.15, WHITE, True)
     arm = (c[0] + u[0] * 0.5, c[1] + u[1] * 0.5)
     m.box(arm, u, (0.5, 0.04), z + 1.92, z + 2.02, WHITE, True, True)
-    words = {1.42: (("BLOOMFIELD", 0.24), ("COLLEGE", 0.14), ("FOUNDED 1868", 0.05)),
-             0.94: (("KNOX HALL", 0.17),)}  # fmt: skip
     for z0, z1 in ((1.42, 1.84), (0.94, 1.36)):
-        for way in (1, -1):  # both sides can be read
-            ends = [
-                (
-                    arm[0] + u[0] * (0.05 + k * way) + u[1] * 0.02 * way,
-                    arm[1] + u[1] * (0.05 + k * way) - u[0] * 0.02 * way,
-                )
-                for k in (-0.38, 0.38)
-            ]
-            w = Wall(m, *ends, MATS)
-            for text, up in words[z0]:
-                write(w, text, 0.03 if up == 0.05 else 0.075, 0.38, z + z0 + up, "iron", 0.006, 0.9,
-                      bold=False, face="DejaVu Serif")  # fmt: skip
         m.box((arm[0] + u[0] * 0.05, arm[1] + u[1] * 0.05), u, (0.38, 0.02), z + z0, z + z1, WHITE,
               True)  # fmt: skip
         for k in (-0.25, 0.35):

@@ -14,7 +14,7 @@ CLEAR = {"porches": [{"kind": "none"}], "dormers": []}
 
 
 def near(m, mat, colour):
-    """The points of a painted part in one colour; letters have no surface of the kit: `""`."""
+    """The points of a painted part in one colour."""
     return [p for key, (pos, _, _) in m.parts.items() if colour[1:] in str(key) for p in pos
             if key[0][0] == mat]  # fmt: skip
 
@@ -125,7 +125,7 @@ class Flats(unittest.TestCase):
     def test_a_board_on_a_bracket_has_words_on_both_faces(self):
         q = {"at": 0.3, "wide": 1.0, "text": ["ONE", "TWO"], "ink": "#0b0c0d"}
         m, _ = shop({"floors": 2, "blades": [q]})
-        pts = near(m, "", "#0b0c0d")
+        pts = near(m, "metal", "#0b0c0d")
         self.assertEqual({round(p[0], 2) for p in pts}, {2.96, 3.04})
         self.assertTrue(all(-1.15 <= p[1] <= -0.15 for p in pts))
 
@@ -193,7 +193,7 @@ class Yards(unittest.TestCase):
     @unittest.skipUnless(base.HAS_LIBS, "shapely and matplotlib are needed")
     def test_a_sign_has_two_lines(self):
         word = lambda text: {"shops": [{"sign": {"text": text, "ink": "#112233", "high": 0.9}}]}  # noqa: E731
-        tops = [max(z for *_, z in near(shop(word(t))[0], "", "#112233"))
+        tops = [max(z for *_, z in near(shop(word(t))[0], "metal", "#112233"))
                 for t in ("ONE", ["ONE", "TWO"])]  # fmt: skip
         self.assertGreater(tops[1], tops[0])
 

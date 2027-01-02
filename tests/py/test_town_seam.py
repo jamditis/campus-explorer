@@ -202,6 +202,9 @@ class Streets(unittest.TestCase):
         kinds = {k: m[:2] for k, m in outskirts.MATS.items()}
         self.assertEqual(("asphalt", "concrete"), (kinds["road"][0], kinds["walk"][0]))
         self.assertRegex(kinds["line"][1], "line_yellow")
+        ring, drawn = [(0, 0), (8, 0), (8, 8), (0, 8)], build.mesh_math.Mesh()
+        outskirts.panes(drawn, ring, 0, 6)
+        self.assertEqual({("glass", "window")}, {part[0][:2] for part in drawn.parts})
 
     def test_the_rough_road_of_the_map_ends_where_the_streets_have_lines(self):
         road = build.box(97, 200, 103, 620)
@@ -217,17 +220,14 @@ class Streets(unittest.TestCase):
         self.assertTrue(got.contains(build.Point(95.2, 300.4)))
         self.assertEqual(0, len(got.interiors))
 
-    def test_houses_and_tall_buildings_have_windows_and_halls_and_sheds_have_none(self):
-        bare = ("", "wall_far")
-        for area, tall, kind in (
-            (90, 7, outskirts.WALL),
-            (5000, 30, outskirts.WALL),
-            (1400, 5, outskirts.WALL),
-            (1600, 6, bare),
-            (20, 2, bare),
-        ):
-            got = outskirts.wall_of(area, tall, "#8a5f50")
-            self.assertEqual((*kind, "#8a5f50"), got, (area, tall))
+    def test_no_window_reaches_over_its_wall(self):
+        ring = [(0, 0), (8, 0), (8, 8), (0, 8)]
+        for high, rows in ((2.5, 1), (4.5, 1), (5.0, 2), (7.5, 3), (11.0, 4)):
+            m = build.mesh_math.Mesh()
+            outskirts.panes(m, ring, 0, high)
+            points = [p for part in m.parts.values() for p in part[0]]
+            self.assertLess(max(z for *_, z in points), high, high)
+            self.assertEqual(rows, len({round(z, 3) for *_, z in points}) // 2, high)
 
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)

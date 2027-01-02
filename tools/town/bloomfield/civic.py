@@ -18,7 +18,7 @@ from mesh import ROAD
 from openings import Face, arch, bar, circle, pane, ring_of
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
-from shapes import areas, cdt, sheet
+from shapes import areas, cdt
 
 POST_LOW = 36.91
 POST, FIRE = "786603408", "1202455763"
@@ -238,7 +238,7 @@ def lantern(m, p, foot, tall=2.4):
 
 def laid(m, p, ring, mat, lift=0.035):
     """A sheet on the ground as it lies."""
-    for t in sheet(Polygon(ring)):
+    for t in cdt(Polygon(ring).segmentize(2.0)):
         m.poly([(x, y, p.z(x, y) + lift) for x, y in t], mat)
 
 
@@ -247,8 +247,8 @@ def painted(m, p, area, mat, marks, lift=0.035):
     marks = {k: g.intersection(area) for k, g in marks.items()}
     left = area.difference(unary_union(list(marks.values())))
     for shape, own in ((left, mat), *((g, paint_of(k)) for k, g in marks.items())):
-        for g in areas(shape):
-            for t in sheet(g):
+        for g in areas(shape.segmentize(2.0)):
+            for t in cdt(g):
                 m.poly([(x, y, p.z(x, y) + lift) for x, y in t], own)
 
 
@@ -947,8 +947,10 @@ def fire_entrance(m, site, face, top):
     site.block(b0 + mid - 1.5, b0 + mid + 1.5, out, out + 1.1, -0.6, SILL, STEP)
 
 
-def sheets():
-    """The asphalt along that side and behind."""
+def fire_yard(m, p):
+    """The ground on that side: asphalt along the wall to the back, places with blue lines before
+    the entrance, a white and red sign, two round bushes, the retaining wall with its fence."""
+    site = fire_site(m)
     ring = Polygon(
         [
             (271.6, -500.3),
@@ -965,16 +967,9 @@ def sheets():
             (270.0, -511.0),
         ]
     )
-    return ring.difference(footprint().buffer(0.02))
-
-
-def fire_yard(m, p):
-    """The ground on that side: asphalt along the wall to the back, places with blue lines before
-    the entrance, a white and red sign, two round bushes, the retaining wall with its fence."""
-    site = fire_site(m)
-    ring = sheets()
+    ring = ring.difference(footprint().buffer(0.02))
     for g in getattr(ring, "geoms", [ring]):
-        for t in sheet(g):
+        for t in cdt(g.segmentize(2.5)):
             m.poly([(x, y, p.z(x, y) + 0.04) for x, y in t], ("asphalt", "drive_worn", "#66656a"))
     blue = ("", "trim_2f62a8", "#2f62a8")
     for k in range(5):

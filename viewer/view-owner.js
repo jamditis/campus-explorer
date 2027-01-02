@@ -1,6 +1,6 @@
 // Pure. Who drives the view: one owner at a time (docs/STATE-MACHINES.md "View owner"). null is the user; a module
-// that moves the camera or the walker by itself (the tour, the film, follow me) registers a
-// name, takes the view to run and releases it when it ends. Taking the view stops the
+// that moves the camera or the walker by itself (the tour, the film, follow me) or needs the view held still in one
+// mode (measure) registers a name, takes the view to run and releases it when it ends. Taking the view stops the
 // owner before it, so no two of them ever run together and none of them needs to know about the others.
 
 /**
@@ -15,7 +15,7 @@ export function createViewOwner({ cancel = () => {}, changed = () => {} } = {}) 
   /**
    * Register a module. `stop(reason, next)` ends it when the view goes to `next` for `reason`. `mode`: the navigation
    * mode it runs in (a switch to another mode hands the view to the user). `userDriven`: the user works in the view
-   * while it owns it (follow me: dragging to look), so their input and the moves they ask for
+   * while it owns it (measure: clicking points; follow me: dragging to look), so their input and the moves they ask for
    * leave it running (a move to a place still ends follow me: it switches to orbit, and follow me runs in walk).
    */
   function define(name, { stop, mode = null, userDriven = false }) {
@@ -69,8 +69,6 @@ export function createViewOwner({ cancel = () => {}, changed = () => {} } = {}) 
   return {
     define, take, release, moved, mode, input,
     get owner() { return owner; },
-    /** Whether the user works in the view: nobody owns it, or one that leaves it to them (`userDriven`). */
-    get byUser() { return owner === null || owners.get(owner).userDriven; },
     /** The mode `name` runs in, or null. */
     modeOf: name => owners.get(name)?.mode ?? null,
   };

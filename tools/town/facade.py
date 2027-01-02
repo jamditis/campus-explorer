@@ -65,8 +65,6 @@ class Wall:
 
     def flat(self, s0, s1, z0, z1, mat, out=0.0):
         if s1 - s0 > 1e-3 and z1 - z0 > 1e-3:
-            if mat == "garage" and s1 - s0 > 2 and z1 - z0 > 1.8 and hasattr(self.m, "gates"):
-                self.m.gates.append((self.at((s0 + s1) / 2, z0), self.n, s1 - s0))
             self.m.poly(
                 [self.at(s0, z0, out), self.at(s1, z0, out), self.at(s1, z1, out),
                  self.at(s0, z1, out)], self.mats[mat],

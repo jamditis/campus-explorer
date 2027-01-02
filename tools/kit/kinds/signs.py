@@ -16,7 +16,6 @@ INCH = 0.0254
 FOOT = 2.1  # the foot of a sign over a walk: MUTCD 2A, 7 ft
 ZINC, ZINC_DARK, REAR = "#8f9495", "#3b3e3f", "#a3a7a8"
 WHITE, BLACK, RED, GREEN = "#e6e5df", "#1d1d1f", "#b01f29", "#0c6844"
-BROWN, INK = "#8f493d", "#232527"
 SMALL, SIGN = (900, 220, 40), (1400, 300, 40)
 POST = (-0.05, -0.05, 0.05, 0.05)
 
@@ -648,68 +647,8 @@ def sign_one_way(s, lod):
     lay(s, word, 0.011, BLACK)
 
 
-def steeple(z, lod):
-    """The small plate on top of a name post: a low wide block with a spire, in convex pieces."""
-    rows = [(0.17, 0), (0.17, 0.1), (0.07, 0.14), (0.035, 0.2), (0.016, 0.34)]
-    rows = rows if lod < 2 else [rows[0], rows[1], rows[1], (0.03, 0.34)]
-    return [[(-a, z + g), (a, z + g), (b, z + h), (-b, z + h)]
-            for (a, g), (b, h) in zip(rows, rows[1:], strict=False) if h > g]  # fmt: skip
-
-
 @prop("sign_street_name", most=SMALL, solid=(*POST, 2.95), reach=160)
 def sign_street_name(s, lod):
-    """The two street name blades of a corner in Bloomfield, brown with a thin white edge, the
-    town's round mark at the left end, crossed on a round black post with a brown plate in the
-    shape of a steeple on top (photograph of Franklin and Fremont Streets, October 2024; its small
-    words cannot be read). The lower one hangs across the way of who reads the sign and names the
-    street that crosses, the upper one names their own; the names are the sheet's (words.py).
-    UNVERIFIED: the sizes, 36 x 8 inches, estimated against the STOP sign beside them."""
-    long, high, low = 36 * INCH, 8 * INCH, 8 * 12 * INCH
-    mark, aside = long / 2 - 4.2 * INCH, 3.5 * INCH  # where the mark is, how far the words go over
-    pipe(s, lod, (low - 0.01, low - 0.01, low)[lod], 0.036, INK)
-    tall = low + 2 * high + 0.06
-    o = [(-0.011, -0.011), (0.011, -0.011), (0.011, 0.011), (-0.011, 0.011)]
-    s.loft([[(x, y, h) for x, y in o] for h in (low - 0.02, tall)], "paint", INK, caps=False)
-    for i, z in enumerate((low, low + high + 0.02)):
-        with s.move(turn=90 * i):
-            o = sheet(long, high, 0.6 * INCH, lod, z=z)
-            for turn in (0, 180):
-                with s.move(turn=turn, x=0):
-                    if lod == 2:
-                        edge = 2 * (long + high) * 0.4 * INCH / (long * high)
-                        lay(s, [o], 0.004, mix(BROWN, WHITE, edge))
-                        continue
-                    lay(s, [o], 0.003, BROWN)
-                    rim = [(y * (1 - 0.5 * INCH / long * 2), z + high / 2 + (h - z - high / 2)
-                            * (1 - 0.5 * INCH / high * 2)) for y, h in o]  # fmt: skip
-                    lay(s, ribbon(rim, 0.35 * INCH, True), 0.006, WHITE)
-                    if lod:
-                        continue
-                    lay(s, ribbon(ring(2.5 * INCH, 14, -mark, z + high / 2), 0.3 * INCH, True),
-                        0.006, WHITE)  # fmt: skip
-                    lay(s, line("B", z + high / 2 - 1.4 * INCH, 2.8 * INCH, 2, y=-mark), 0.006,
-                        WHITE)  # fmt: skip
-                    with s.move(y=aside):
-                        s.words(("cross", "own")[i], z + high / 2, 27 * INCH, 5.9 * INCH, 0.008)
-            if lod == 0:
-                s.loft([[(x, y, h) for y, h in o] for x in (-0.003, 0.003)], "paint", INK,
-                       caps=False)  # fmt: skip
-                for y in (-0.16, 0.16):  # the black clamps that hold it
-                    for h in (z + high, z):
-                        s.box((0, y / 2, h), (0.014, 0.16, 0.02), "paint", INK)
-                continue
-            for turn in (90, -90):  # the two upright edges alone
-                with s.move(turn=turn):
-                    cut = 0.018 if lod == 1 else 0  # clear of the round corners
-                    edge = rect(-0.004, z + cut, 0.004, z + high - cut)
-                    s.poly([(long / 2, y, h) for y, h in edge], "paint", INK)
-    for turn in (90, 270):
-        with s.move(turn=turn):
-            lay(s, steeple(tall, lod), 0.004, BROWN)
-
-
-@prop("sign_street_name_green", most=SMALL, solid=(*POST, 2.95), reach=160)
-def sign_street_name_green(s, lod):
     """The two street name blades of a corner, green with a white border: each 30 x 8 inches (D3-1),
     crossed on a pipe of 2 3/8 inches, the lower foot 8 ft up. The lower one hangs across the way of
     who reads the sign and names the street that crosses, the upper one names their own; the

@@ -34,17 +34,6 @@ class Dips(unittest.TestCase):
         lawn = lawn.difference(cross)
         cls.d = dips.find(road, pave, lawn, yard, bars, props.thin, KERB)
 
-    def test_it_goes_down_before_a_way_for_cars_at_the_walk(self):
-        road = box(0, -5, 100, 5)
-        walk, lawn = box(0, 5, 100, 8), box(0, -30, 100, -5)
-        gates = [((30, 8), (0, -1), 5.0),  # at the walk
-                 ((50, -12), (0, 1), 5.0),  # lawn before it
-                 ((70, 20), (0, -1), 5.0)]  # too far from the street  # fmt: skip
-        d = dips.find(road, walk, lawn, box(200, 0, 201, 1), [], props.thin, KERB, gates)
-        self.assertEqual([(round(c[0]), round(c[1])) for c, *_ in d.spots], [(30, 5)])
-        self.assertGreater(d(30, 5.1), 0.1)
-        self.assertEqual(d(40, 5.1), 0.0)
-
     def test_it_goes_down_at_drives_and_at_both_ends_of_a_crossing(self):
         at = sorted((round(c[0]), round(c[1])) for c, *_ in self.d.spots)
         self.assertEqual(at, [(20, 5), (60, 5), (80, -5), (80, 5)])

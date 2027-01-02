@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FINE, awayFrom, beginWith, campusReady, eyeFrom, heightsOf, inLines, inOrder, levelOf, offSquare, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -37,12 +37,11 @@ test('until a square is there, plain ground lies in its place: whole over the to
   }
   assert.equal(area, (bounds.max[0] - bounds.min[0]) * (bounds.max[2] - bounds.min[2]));
   assert.ok(Math.min(...ground.y) > bounds.min[1] && Math.max(...ground.y) < 80);
-  const { low, usual } = heightsOf(ground); assert.equal(low, Math.min(...ground.y)); assert.ok(usual > 35 && usual < 45, `${usual}`);
 });
 
 test('a spot is on the square whose plain ground lies under it, also where the things on it stand to one side', () => {
-  const { ground, squares } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8')), on = (x, z) => squares.filter(s => offSquare(ground, s, x, z) === 0).map(s => s.file);
-  assert.deepEqual(on(-80, 7650), ['bloomfield_-1_-4.glb']); assert.deepEqual(on(0, 7650), ['bloomfield_-1_-4.glb', 'bloomfield_0_-4.glb']); assert.deepEqual(on(3000, 7650), []); assert.equal(offSquare(ground, { file: 'bloomfield_-1_-4.glb' }, 30, 7480), 50);
+  const { ground, squares } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8')), on = (x, z) => squares.filter(s => covers(ground, s, x, z)).map(s => s.file);
+  assert.deepEqual(on(-80, 7650), ['bloomfield_-1_-4.glb']); assert.deepEqual(on(0, 7650), ['bloomfield_-1_-4.glb', 'bloomfield_0_-4.glb']); assert.deepEqual(on(3000, 7650), []);
   for (const s of squares) {
     const { position: p, index: [a, b, c] } = plainGround(ground, s), mid = k => (p[a * 3 + k] + p[b * 3 + k] + p[c * 3 + k]) / 3;
     assert.deepEqual(on(mid(0), mid(2)), [s.file]);

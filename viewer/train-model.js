@@ -25,9 +25,7 @@ const DOOR = { ...K.door, deep: 1.15 };
 /** The door leaves of a coach's side: the middle of each, and the way it slides open (along z, into the wall toward the car's end: UNVERIFIED). */
 export const LEAVES = [-1, 1].map(way => ({ z: way * DOOR.z, way }));
 
-export function buildTrainModel(THREE) { const { track, parts } = trainParts(THREE); return { track, ...Object.fromEntries(Object.entries(parts).map(([k, make]) => [k, make()])) }; }
-/** The same in pieces: `parts`, a function for each that makes it. */
-export function trainParts(THREE) {
+export function buildTrainModel(THREE) {
   const _c = new THREE.Color(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _n = new THREE.Vector3();
   const PLAIN = uvAt('plain', 0.5, 0.5);
 
@@ -363,5 +361,5 @@ export function trainParts(THREE) {
     return s.geometry();
   }
 
-  return { track, parts: { loco, coach: () => coach(false), cab: () => coach(true), bogie, leaf, pantograph } };
+  return { track, loco: loco(), coach: coach(false), cab: coach(true), bogie: bogie(), leaf: leaf(), pantograph: pantograph() };
 }

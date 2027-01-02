@@ -1,6 +1,5 @@
 """The gap between two areas with tiles of their own (blender/scripted/gaps.py)."""
 
-import itertools
 import json
 import math
 import sys
@@ -13,7 +12,6 @@ sys.path.insert(0, str(ROOT / "blender" / "scripted"))
 import gaps  # noqa: E402
 import geom  # noqa: E402
 import layout  # noqa: E402
-import seam  # noqa: E402
 import supersede  # noqa: E402
 
 HERE = [(0, 0), (10, 0), (10, 5), (4, 5), (4, 9), (0, 9)]
@@ -23,11 +21,6 @@ THERE = [(10.1, -3), (20, -3), (20, 20), (4.1, 20), (4.1, 5.1), (10.1, 5.1)]
 
 def area(ring):
     return abs(geom.area(ring))
-
-
-def box(ring):
-    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
-    return min(xs), min(ys), max(xs), max(ys)
 
 
 class Gaps(unittest.TestCase):
@@ -102,88 +95,6 @@ class Gaps(unittest.TestCase):
                     mid = (x + over[0]) / 2, (y + over[1]) / 2
                     self.assertFalse(geom.inside(rules[other], *mid), f"{other} cuts {name}: {mid}")
         self.assertGreater(found, 1000)
-
-    def test_a_paved_joint_is_closed(self):
-        """Where paving runs on from one part into the next across a gap, one of the two closes
-        the gap: its edge then meets the other's paving. Left open, both meet the far ground that
-        stands in the gap, and the road bends to it from both sides."""
-        kinds = ("asphalt", "concrete", "concrete_worn", "brick", "pavers", "brick_pavers")
-        parts = {}
-        for d in layout.areas():
-            lay = layout.load(d)
-            if not lay["footprint"]:
-                continue
-            ring = [(p[0], p[1]) for p in lay["footprint"]]
-            paved = [geom.expand(s["ring"], True) for s in lay["surfaces"] if s["kind"] in kinds]
-            parts[d.name] = dict(
-                ring=(ring, box(ring)),
-                paved=[(r, box(r)) for r in paved],
-                closes=supersede.closes(d),
-                claim=lay["claim"],
-            )
-
-        def within(ring, at):
-            (x0, y0, x1, y1), (x, y) = ring[1], at
-            return x0 <= x <= x1 and y0 <= y <= y1 and geom.inside(ring[0], x, y)
-
-        joints, still_open = 0, []
-        for (a, pa), (b, pb) in itertools.combinations(parts.items(), 2):
-            if b in pa["claim"] or a in pb["claim"]:
-                continue
-            heirs = [p["ring"] for p in parts.values() if a in p["claim"] or b in p["claim"]]
-            x0, y0, x1, y1 = pb["ring"][1]
-            long = 0
-            for x, y, *_ in geom.resample(pa["ring"][0], 1.0, True):
-                if not (x0 - 1 <= x <= x1 + 1 and y0 - 1 <= y <= y1 + 1):
-                    continue
-                there, here = (gaps.across((x, y), [pb["ring"][0]], d) for d in (0.3, -0.5))
-                if not there or within(pb["ring"], (x, y)):
-                    continue
-                if math.dist((x, y), there) < 0.3 + seam.TOL:
-                    continue  # one shared edge, no gap (seam.py)
-                if any(within(h, p) for h in heirs for p in (here, there)):
-                    continue  # another part has taken the ground over
-                long += any(within(r, here) for r in pa["paved"]) and any(
-                    within(r, there) for r in pb["paved"]
-                )
-            if long >= 2:
-                joints += 1
-                if b not in pa["closes"] and a not in pb["closes"]:
-                    still_open.append(f"{a} and {b}: {long} m")
-        self.assertGreater(joints, 30)
-        self.assertEqual(still_open, [])
-
-    def test_paving_that_ends_just_short_of_the_outline_reaches_it(self):
-        road = [(0.5, 1.0), (9.994, 1.0), (9.97, 4.0, 2.0), (0.5, 4.0)]
-        [out] = gaps.to_outline([road], HERE)
-        self.assertEqual([out[0], out[3]], [road[0], road[3]])
-        self.assertAlmostEqual(out[1][0], 10.0 + gaps.PAST)
-        self.assertAlmostEqual(out[2][0], 10.0 + gaps.PAST)
-        self.assertEqual(out[2][1:], (4.0, 2.0))
-        on = [(10.0, 1.0), (10.0, 4.0), (9.9, 4.0), (9.9, 1.0)]
-        self.assertEqual(gaps.to_outline([on], HERE), [on])
-
-    def test_a_painted_line_runs_up_to_the_joint_where_the_neighbour_goes_on_with_it(self):
-        def line(*ps, colour="yellow"):
-            return dict(line=list(ps), width=0.1, colour=colour)
-
-        mine, go_on = line((2.0, 2.0), (9.2, 2.0)), line((9.9, 2.1), (15.0, 2.1))
-        (out,) = gaps.lines_meet([mine], HERE, [go_on])
-        self.assertEqual(out["line"][:2], mine["line"])
-        self.assertAlmostEqual(out["line"][2][0], 10 + gaps.PAST)
-        late = line((11.3, 2.0), (15.0, 2.0))  # each plan stops short of the joint
-        self.assertEqual(gaps.lines_meet([mine], HERE, [late])[0]["line"], out["line"])
-        back = line(*mine["line"][::-1])
-        self.assertAlmostEqual(gaps.lines_meet([back], HERE, [go_on])[0]["line"][0][0], 10.02)
-        for other in (
-            line((9.9, 2.1), (15.0, 2.1), colour="white"),  # another paint
-            line((9.9, 2.4), (15.0, 2.4)),  # the other line of a pair
-            line((11.6, 2.0), (15.0, 2.0)),  # it begins far past the joint: a gap that is meant
-            line((10.0, 1.0), (10.0, 5.0)),  # it crosses
-        ):
-            self.assertEqual(gaps.lines_meet([mine], HERE, [other])[0]["line"], mine["line"])
-        short, ring = line((2.0, 2.0), (8.0, 2.0)), dict(ring=HERE, colour="white")
-        self.assertEqual(gaps.lines_meet([short, ring], HERE, [go_on]), [short, ring])
 
     def test_the_published_gaps_are_closed(self):
         found = 0

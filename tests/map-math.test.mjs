@@ -2,8 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, within, wallAway, outlines, room, iconOf } from '../viewer/map-math.js';
-import { joinedStyles } from '../tools/web-export/join_styles.mjs';
-import { fileURLToPath } from 'node:url';
 
 const near = (a, b, tol = 1e-6) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < tol, `${a} is not ${b}`));
 const D = Math.PI / 180, STAND = 0.64;
@@ -67,10 +65,7 @@ test('signs do not lie on each other, and one without room takes none', () => {
 test('known places have a picture and plain halls none', () => {
   const of = (name, kind = 'building') => iconOf({ name, kind });
   assert.equal(of('Sprague Library'), 'book'); assert.equal(of('Bloomfield', 'station'), 'train'); assert.equal(of('Red Hawk Diner'), 'food');
-  assert.equal(of('Field House'), 'ball'); assert.equal(of('Bloomfield Presbyterian Church'), 'church', 'the town is no field'); assert.equal(of('Bloomfield College Gymnasium'), 'ball');
-  assert.equal(of('Central School'), 'school'); assert.equal(of('Feliciano School of Business'), null); assert.equal(of('Surgent Park'), null);
-  assert.equal(iconOf({ name: 'The Glen', kind: 'landmark', tags: { alt_name: 'park' } }), 'park'); assert.equal(iconOf({ name: 'Surgent Park', kind: 'landmark', tags: { leisure: 'park' } }), 'park');
-  assert.equal(of('Franklin Street Residence Hall'), null, 'no picture for a home'); assert.equal(of('Residence Hall'), null);
+  assert.equal(of('Field House'), 'ball'); assert.equal(of('Bloomfield Presbyterian Church'), null, 'the town is no field'); assert.equal(of('Bloomfield College Gymnasium'), 'ball');
   assert.equal(of('Blanton Hall'), null); assert.equal(of('Police station'), null, 'no train stops there');
 });
 
@@ -79,7 +74,7 @@ const light = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map
 const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 test('the arrow, the blocks, the streets, the names and the pictures stand out by day and by night', () => {
-  const css = joinedStyles(fileURLToPath(new URL('..', import.meta.url)));
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   for (const [name, rule] of [['day', /\n\.hud-arrow\{fill:(#\w{6});stroke:(#\w{3,6})/], ['night', /\n\.hud\[data-light=night\] \.hud-arrow\{fill:(#\w{6});stroke:(#\w{3,6})/]]) {
     const C = COLOURS[name], [, fill, line] = css.match(rule), rim = line.length === 4 ? line.replace(/\w/g, '$&$&') : line, land = [C.ground, C.campus, ...C.green];
     for (const g of land) assert.ok(contrast(fill, g) >= 3, `${name}: arrow on ${g} ${contrast(fill, g)}`);

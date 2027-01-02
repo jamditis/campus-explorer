@@ -162,11 +162,14 @@ class Furniture(unittest.TestCase):
             self.assertTrue(-2 <= x0 and x1 <= 2 and -1.5 <= y0 and y1 <= 1.5)
             self.assertLess(z1, FLOOR + 0.03)
 
-    def test_a_panel_hangs_on_its_wall_at_its_height(self):
+    def test_a_panel_hangs_on_its_wall_with_its_patches_before_it(self):
         more = dict(kind="panel", at=[0, 0], face=90, width=2.0, base=0.8, height=1.0)
-        boxes = self.boxes(**more)
+        patches = [[-0.5, 0.2, 0.3, 0.4, "#ff0000"]]
+        boxes = self.boxes(patches=patches, **more)
         self.assertAlmostEqual(min(z0 for _i, _r, z0, _z1 in boxes), FLOOR + 0.8, 1)
-        self.assertAlmostEqual(max(z1 for _i, _r, _z0, z1 in boxes), FLOOR + 1.8, 1)
+        (patch,) = [b for b in boxes if b[0]["colour"] == "#ff0000"]
+        sheet = max((b for b in boxes if b is not patch), key=lambda b: geom.area(b[1]))
+        self.assertGreater(max(p[1] for p in patch[1]), max(p[1] for p in sheet[1]))
 
 
 if __name__ == "__main__":

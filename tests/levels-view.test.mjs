@@ -29,8 +29,8 @@ test('every square stands in its last level first, then each asks for what the e
   const c = await campus(street(14, 1, { whole: true })), { world, asked } = c;
   try {
     await until(() => settled(world)); const levels = asked.filter(f => f.startsWith('levels/')), last = levels.map(f => f[7] === '3').lastIndexOf(true); assert.equal(last, 13, `${levels.slice(0, 20)}`);
-    // 50 degrees over 800 pixels: the first level is as good from 206 m, the second from 429, the last from 1715; one that stands already stays from 1429 on (level-math.js KEEP)
-    await until(() => /^0 0 1 1 2 2 2 2 2 2 ([23]) \1 3 3$/.test(drawn(world))); assert.equal(levels.length, 14 + 2 + 8); assert.equal(world.levels.in, 24);
+    // 50 degrees over 800 pixels: the first level is as good from 206 m, the second from 429, the last from 1715
+    await until(() => drawn(world) === '0 0 1 1 2 2 2 2 2 2 2 2 3 3'); assert.equal(levels.length, 14 + 2 + 8); assert.equal(world.levels.in, 24);
   } finally { c.close(); }
 });
 
@@ -124,13 +124,6 @@ test('for a visitor who asks to walk first, the squares of the start come before
     await until(() => world.tiles[0]?.state === 'loading'); await rest(150);
     assert.deepEqual([asked.filter(f => f.startsWith('levels/')), there], [[], false]); g.open(); await until(() => there); assert.ok(world.isLoaded(0, 0)); await until(() => world.viewState().ready && settled(world)); assert.equal(new Set(asked).size, asked.length);
     await world.startIn(); assert.ok(world.levels.in > 0); // later it holds nothing up
-  } finally { c.close(); }
-});
-test('once the squares of the start are in, the full tiles ahead of the walker come beside the levels, which are not waited for', async () => {
-  const c = await opening(), g = gate(u => u.includes('levels/')), { app, world, asked } = c; let there = false; app.on('scene:start', () => world.startIn().then(() => { there = true; }));
-  try {
-    await until(() => there && asked.includes('t_1_0.glb')); assert.equal(world.levels.in, 0);
-    g.open(); await until(() => world.viewState().ready && settled(world)); assert.equal(new Set(asked).size, asked.length);
   } finally { c.close(); }
 });
 test('while a view is held up, or someone waits for tiles by name, the levels out of view leave them the line', async () => {

@@ -15,7 +15,6 @@ import { apron, closings, CELL, corners, faces, lawn, leftovers, ring, routes, s
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
-import { meet, sumCells } from './cells.mjs';
 
 const [dir, pathsFile, report] = process.argv.slice(2);
 if (!dir || !pathsFile) { console.error('usage: node join_walks.mjs MODELS_DIR PATHS.json [REPORT.json]'); process.exit(2); }
@@ -37,11 +36,12 @@ const paths = JSON.parse(readFileSync(pathsFile, 'utf8')), lines = routes(paths)
 const SIGHT = 12; // metres each side of a route: the ground a walker looks at close by
 const NEAR = 4, nearKey = (x, y) => (Math.floor(x / NEAR) + 1e5) * 4e5 + Math.floor(y / NEAR) + 1e5, near = new Set();
 for (const S of lines) for (const { x, y } of S) for (let dx = -SIGHT; dx <= SIGHT; dx += NEAR) for (let dy = -SIGHT; dy <= SIGHT; dy += NEAR) near.add(nearKey(x + dx, y + dy));
-const nearSums = sumCells(near), meetsRoute = (a, b, c) => {
+const meetsRoute = (a, b, c) => {
   const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / NEAR), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / NEAR);
   const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / NEAR), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / NEAR);
   if ((x1 - x0 + 1) * (y1 - y0 + 1) > 4000) return true;
-  return meet(nearSums, x0, x1, y0, y1);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (near.has((x + 1e5) * 4e5 + y + 1e5)) return true;
+  return false;
 };
 
 function* prims(doc) {
@@ -228,38 +228,18 @@ paving.t.forEach(([a, b, c], i) => {
 const before = (p, o) => (old(p) !== old(o) ? old(o) : sinks(p) !== sinks(o) ? sinks(o) : ((pairs.get(pairOf(p, o)) ?? 0) >= 0) === p.key < o.key);
 // (a deck is built of layers on purpose: slats over a frame, a wearing surface over a slab)
 const DECK = /deck/i;
-const hides = o => (h, p, z) => !(sinks(p) && !sinks(o) && !old(o)) && h < z + UNDER && (h > z + FLUSH_WITH || (h > z - FLUSH_WITH && before(p, o)));
-const flickers = o => (h, p, z) => h > z - FLUSH_WITH && h < z + (old(o) ? FLUSH_WITH : LAYER) && before(p, o);
-// half metre squares with the paving of more than one source: elsewhere a triangle has no other paving over it
-const squares = (a, b, c, over = 0) => [0, 1].flatMap(k => [Math.floor((Math.min(a[k], b[k], c[k]) - over) * 2), Math.floor((Math.max(a[k], b[k], c[k]) + over) * 2)]);
-const mixed = (() => {
-  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity]; for (const t of paving.t) { const [l, h, d, u] = squares(...t); x0 = Math.min(x0, l); x1 = Math.max(x1, h); y0 = Math.min(y0, d); y1 = Math.max(y1, u); }
-  const w = y1 - y0 + 1, of = new Uint16Array(Math.max(0, (x1 - x0 + 1) * w)), MIXED = 65535, ids = new Map();
-  paving.t.forEach((t, i) => {
-    const { source } = paving.label[i], id = ids.get(source) ?? ids.set(source, ids.size + 1).get(source), [l, h, d, u] = squares(...t);
-    for (let x = l; x <= h; x++) for (let y = d, k = (x - x0) * w + d - y0; y <= u; y++, k++) of[k] = of[k] && of[k] !== id ? MIXED : id;
-  });
-  /** Whether triangle a, b, c lies on such a square. */
-  return (a, b, c) => {
-    const [l, h, d, u] = squares(a, b, c, 1e-6);
-    for (let x = Math.max(l, x0); x <= Math.min(h, x1); x++) for (let y = Math.max(d, y0), k = (x - x0) * w + y - y0; y <= Math.min(u, y1); y++, k++) if (of[k] === MIXED) return true;
-    return false;
-  };
-})();
-/** How much of triangle a, b, c (one of `paving`, or a piece of one) other paving takes as `test` says: 0 none, 1 some, 2 all. `whole`: only whether all of it, so 1 or 0 for less. */
-const share = (o, a, b, c, test, whole = false) => {
-  if ((o.road && !old(o)) || !mixed(a, b, c)) return 0;
-  // `test` takes a height from FLUSH_WITH under the place to UNDER over it
-  const others = paving.beside(a, b, c, p => p.source !== o.source, Math.min(a[2], b[2], c[2]) - 2 * FLUSH_WITH, Math.max(a[2], b[2], c[2]) + UNDER + FLUSH_WITH), takes = test(o);
-  if (!others.length) return 0;
+const hides = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old(o)) && !(sinks(p) && !sinks(o) && !old(o)) && h < z + UNDER && (h > z + FLUSH_WITH || (h > z - FLUSH_WITH && before(p, o)));
+const flickers = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old(o)) && h > z - FLUSH_WITH && h < z + (old(o) ? FLUSH_WITH : LAYER) && before(p, o);
+/** How much of triangle a, b, c other paving takes as `test` says: 0 none, 1 some, 2 all. */
+const share = (o, a, b, c, test) => {
   const n = Math.max(1, Math.ceil(Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / SPACING));
   const hair = Math.min(0.02, 0.015 / (n * SPACING));
   let some = false, all = true;
   for (let u = 0; u <= n; u++) for (let v = 0; u + v <= n; v++) {
     // a centimetre at most inside the triangle, so a point on its edge asks for the paving over it, not beside it
-    const wa = u / n * (1 - hair) + hair / 3, wb = v / n * (1 - hair) + hair / 3, wc = (n - u - v) / n * (1 - hair) + hair / 3, x = wa * a[0] + wb * b[0] + wc * c[0], y = wa * a[1] + wb * b[1] + wc * c[1], z = wa * a[2] + wb * b[2] + wc * c[2];
-    if (others.some(i => { const h = paving.height(i, x, y); return h !== null && takes(h, paving.label[i], z); })) some = true; else all = false;
-    if (!all && (some || whole)) return some ? 1 : 0;
+    const w = [u, v, n - u - v].map(q => q / n * (1 - hair) + hair / 3), [x, y, z] = [0, 1, 2].map(k => w[0] * a[k] + w[1] * b[k] + w[2] * c[k]);
+    if (paving.all(x, y).some(test(o, z))) some = true; else all = false;
+    if (some && !all) return 1;
   }
   return all ? 2 : 0;
 };
@@ -316,7 +296,7 @@ for (const f of files) {
       for (let t = 0; t < tris.length; t += 3) {
         const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
         const T = [P3(a), P3(b), P3(c)];
-        if (owner && meetsRoute(...T) && ((upness(...T) >= FLAT && share(owner, ...T, hides, true) === 2) || (owner.osm && tucked(...T)))) twice++;
+        if (owner && meetsRoute(...T) && ((upness(...T) >= FLAT && share(owner, ...T, hides) === 2) || (owner.osm && tucked(...T)))) twice++;
         else keep.push(a, b, c);
       }
       if (keep.length < tris.length) { tris = keep; touched = true; }

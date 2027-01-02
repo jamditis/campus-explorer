@@ -94,29 +94,6 @@ FORECOURTS = [
 ]
 # the paving between a drive and the roadway
 APRONS = [[(-149.6, 255.3), (-141.4, 253.7), (-142.6, 249.5), (-150.8, 251.5)]]
-# ways for cars through a building, as asphalt that runs from the roadway straight in between curbs
-# with round ends, two white lines for the walk across (frames of 2018 on Lackawanna Place, the
-# aerial on Glenwood Avenue): [(its two corners at the wall and two in the street, the radius of the
-# ends, how far the lines' middle lies from the wall, or None)]
-WAYS = [
-    # the passage beside the parking deck, and the court behind it
-    ([(-190.2, -394.35), (-193.5, -382.95), (-204.2, -386.1), (-200.8, -397.5)], 2.6, 2.6),
-    # the way in for deliveries, south of the deck
-    ([(-178.05, -431.0), (-176.45, -436.4), (-187.3, -439.6), (-188.9, -434.2)], 2.6, 2.6),
-    # the deck's way to Glenwood Avenue; the aerial shows no line across
-    ([(-101.62, -427.22), (-97.42, -421.62), (-87.58, -429.01), (-91.79, -434.6)], 2.0, None),
-]
-COURT = [(-190.8, -394.5), (-194.1, -383.1), (-193.2, -381.0), (-180.4, -377.0), (-128.6, -360.0),
-         (-116.4, -364.0), (-114.5, -372.4), (-189.0, -396.0)]  # fmt: skip
-# the small raised island in the mouth of Lackawanna Place, with a STOP sign on it (the aerial of
-# 2020 for its place, frames of July 2018; its exact outline is UNVERIFIED); the walk that leads
-# over it: the four corners of its strip of bars, which has a line at each side on the left part
-# only; the double yellow line that ends at it and the arrows of the two lanes (a view of October
-# 2026; where exactly they lie is UNVERIFIED): [(shape, middle, angle)]
-ISLAND = [(-215.0, -322.5), (-211.5, -320.8), (-210.9, -321.4), (-213.9, -324.7), (-215.0, -324.1)]
-MOUTH = [(-224.6, -325.2), (-206.9, -323.1), (-206.5, -326.1), (-223.9, -328.2)]
-MIDST = [[(-214.445, -340.2), (-214.2, -327.7)], [(-214.155, -340.2), (-213.91, -327.7)]]
-ARROWS = [("left", (-212.6, -333.2), 88), ("straight", (-209.9, -332.9), 86)]
 OVERCAST = ("corner house", "south of the church", "flats", "round the tree", "before the barn",
             "LOT")  # fmt: skip
 DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
@@ -137,52 +114,6 @@ def lanes():
     """The drives of this file as one shape."""
     bent = [eased(line).buffer(w / 2, cap_style="flat") for line, w in BENT.values()]
     return unary_union([*(Polygon(r).buffer(0) for r in DRIVES.values()), *bent])
-
-
-def mouth(d):
-    """The ISLAND, and the paint before it."""
-    import streetlines  # noqa: F401  (it finds the shapes of the campus's paint)
-    from layout import primitives
-
-    isle = Polygon(ISLAND).buffer(-0.3).buffer(0.3)
-    street = d["road"] | d["white"] | d["yellow"]
-    left = [[MOUTH[0], MOUTH[1]], [MOUTH[3], MOUTH[2]]]
-    white = [LineString(q).buffer(0.1, cap_style="flat") for q in left]
-    white = [unary_union(white).intersection(box(-226, -330, isle.centroid.x, -320))]
-    for shape, at, angle in ARROWS:
-        mark = {"type": "arrow", "shape": shape, "at": list(at), "angle": angle}
-        white += [Polygon(q["ring"]) for q in primitives(mark)]
-    yellow = unary_union([LineString(q).buffer(0.065, cap_style="flat") for q in MIDST])
-    yellow = d["yellow"] | yellow.intersection(street)
-    white = d["white"] | unary_union(white).intersection(street)
-    d["yellow"] = yellow.difference(isle)
-    d["white"] = white.difference(isle.buffer(0.2) | d["yellow"])
-    d["road"] = street.difference(d["white"] | d["yellow"] | isle)
-    d["pave"] = d["pave"] | isle
-    return d
-
-
-def ways(d):
-    """The roadway through WAYS, and the white lines of the walks across them."""
-    street = d["road"] | d["white"] | d["yellow"]
-    new, lines = [Polygon(COURT)], []
-    for ring, r, mid in WAYS:
-        way = Polygon(ring)
-        near = street.intersection(way.buffer(12))
-        both = near.union(way).buffer(r).buffer(-r)  # closes the corners with an arc
-        new.append(both.intersection(way.buffer(r + 0.5)))
-        (ax, ay), (bx, by), (cx, cy) = ring[:3]  # its corners at the wall, and one in the street
-        d1 = math.dist(ring[1], ring[2])
-        n = (cx - bx) / d1, (cy - by) / d1
-        for off in (mid - 1.35, mid + 1.35) if mid else ():
-            a, b = (ax + n[0] * off, ay + n[1] * off), (bx + n[0] * off, by + n[1] * off)
-            lines.append(LineString([a, b]).buffer(0.08, cap_style="flat"))
-    new, lines = unary_union(new), unary_union(lines)
-    for k in d.keys() - {"road", "white", "yellow"}:
-        d[k] = d[k].difference(new)
-    d["road"] = d["road"] | new.difference(d["white"] | d["yellow"])
-    d["white"] = d["white"] | lines
-    return d
 
 
 def redraw(d):
@@ -207,7 +138,7 @@ def redraw(d):
         ]
     ).intersection(d["lawn"])
     d["pave"], d["lawn"] = d["pave"] | apron, d["lawn"].difference(apron)
-    return ways(mouth(d))
+    return d
 
 
 def drawn():

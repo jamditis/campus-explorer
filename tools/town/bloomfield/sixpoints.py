@@ -254,11 +254,11 @@ class Dark:
         self.m.box(c, u, half, z0, z1, mat, **more)
 
 
-def name_plate(m, at, look, top, text, green, letters=0.17):
+def name_plate(m, at, look, top, text, green):
     """A street's name, white on green, or an order, black on white; both sides can be read."""
     rows = text.split(" / ")
     high = 0.36 if green else 0.12 + 0.22 * len(rows)
-    wide = max(word(r, letters if green else 0.14)[1] for r in rows) + 0.24
+    wide = max(word(r, 0.17 if green else 0.14)[1] for r in rows) + 0.24
     u = (-look[1], look[0])
     m.box(at, u, (wide / 2, 0.015), top - high, top, STREET_GREEN if green else WHITE, bottom=True)
     for way in (1, -1) if green else (1,):
@@ -266,7 +266,7 @@ def name_plate(m, at, look, top, text, green, letters=0.17):
         a, b = ((c[0] + u[0] * s * way, c[1] + u[1] * s * way) for s in (-wide / 2, wide / 2))
         w = Face(m, a, b, {"ink": WHITE if green else BLACK})
         for k, r in enumerate(rows):
-            write(w, r, letters if green else 0.14, wide / 2,
+            write(w, r, 0.17 if green else 0.14, wide / 2,
                   top - (0.27 if green else 0.23) - 0.22 * k, "ink", 0.006)  # fmt: skip
 
 
@@ -363,7 +363,8 @@ def shop_words(m, rows):
     if "786603420" in rows:
         w, low = Face(m, *PICKINS, INKS), z("786603420")
         for text, h in (("easy", 6.0), ("pickins", 4.85)):
-            write(w, text, 0.85, w.len * 0.55, low + h, "red", 0.19, raised=0.19)
+            for out in (0.05, 0.12, 0.19):  # raised letters
+                write(w, text, 0.85, w.len * 0.55, low + h, "red", out)
     if "786603417" in rows:
         w, low = Face(m, *SCHOOL, INKS), z("786603417")
         mid = w.len * 0.03 + w.len * 0.43 * 0.65

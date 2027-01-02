@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WIDE, halved, pieceOf, sizeOf, splitLand } from '../tools/web-export/landsplit.mjs';
-import { SMALL, bigEnough, drawnAs, isWideAndLow } from '../viewer/land-math.js';
+import { SMALL, drawnAs, isWideAndLow } from '../viewer/land-math.js';
 import { codec, land, open, triangles } from './land-file.mjs'; // it registers the hook for three
 
 const THREE = await import('../vendor/three.module.js');
@@ -93,16 +93,10 @@ test('look.js and world.js ask these rules, and the site build cuts after the la
   const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   assert.match(read('look.js'), /drawnAs\(bs\.radius, o\.userData\)/);
   assert.match(read('viewer/world.js'), /isWideAndLow\(box\.getSize\(_ms\), o\.userData\)/);
-  const site = read('tools/web-export/site.sh'), at = step => { const i = site.search(new RegExp(`^ *(\\[.*&& )?node ${step}\\.mjs`, 'm')); assert.ok(i > 0, step); return i; };
+  const site = read('tools/web-export/site.sh'), at = step => { const i = site.search(new RegExp(`^(\\[.*&& )?node ${step}\\.mjs`, 'm')); assert.ok(i > 0, step); return i; };
   for (const before of ['start_cut', 'skirt_lite', 'terrain_lite', 'town_lite', 'ground_far', 'plain_lite']) assert.ok(at(before) < at('land_split'), before);
   // the trees leave the land's own files before their light versions are made, or a phone loads meshes that the viewer throws away
-  const out = site.indexOf('| each_core node trees_out.mjs'); assert.ok(out > 0 && out < at('skirt_lite') && out < at('terrain_lite') && out < at('ground_far'), 'trees_out');
+  const out = site.indexOf('| xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs'); assert.ok(out > 0 && out < at('skirt_lite') && out < at('terrain_lite') && out < at('ground_far'), 'trees_out');
   assert.match(site.slice(site.lastIndexOf('\n', out), out), /\(n_\)\?context/);
   for (const after of ['share_tex', 'share_geo']) assert.ok(site.lastIndexOf(`node ${after}.mjs "$S" |`) > at('land_split'), after);
-});
-
-test('a mesh is hidden by its radius, one of Bloomfield by how wide a pixel is there', () => {
-  const view = { zoom: 1, share: 0.008, sharp: 1000 }; // from 1,000 m a pixel is 1 m wide
-  assert.equal(bigEnough({ r: 7 }, 1000, view), false); assert.equal(bigEnough({ r: 9 }, 1000, view), true); assert.equal(bigEnough({ r: 7 }, 1000, { ...view, zoom: 2 }), true, 'a long lens');
-  assert.equal(bigEnough({ r: 90, gone: 0.5 }, 1000, view), false, 'the kerbs of a whole square'); assert.equal(bigEnough({ r: 90, gone: 0.5 }, 499, view), true); assert.equal(bigEnough({ r: 7, gone: 2 }, 1000, view), true, 'a small flat roof');
 });

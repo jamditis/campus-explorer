@@ -8,7 +8,6 @@ The frame: s runs north along the east front, u west into the building, z is NAV
 from facade.carved import Side, shell
 
 FAR = 200.0
-LINED = {"inside": "lining"}  # the air of a room, and what its walls show to it
 HEADING = {"east": 0, "north": 90, "west": 180, "south": 270}
 
 
@@ -30,12 +29,6 @@ class Front:
         return self.box([left + self.right * v for v in a], d, z, what)
 
 
-def rooms(plan):
-    """The rooms of the first level, cut out of the solid block (`rooms`: boxes of s, u and z): the
-    windows show from inside too. blender/scripted/libraryinside/ has what stands in them."""
-    return [(*(tuple(r[k]) for k in "suz"), "inside") for r in plan.get("rooms", [])]
-
-
 def outside(zone):
     """Air round a zone: what is left of any boxes is only what lies in it."""
     out, whole = [], [(-FAR, FAR)] * 3
@@ -50,8 +43,8 @@ def split(boxes, zones, label, extra=()):
     """The boxes as one closed part, and each zone that no photograph shows as a part of its own:
     [(label, [(key, faces), ...], rods), ...]. `extra` are closed (key, faces) of the first part."""
     gaps = [(tuple(z["s"]), tuple(z["u"]), tuple(z["z"]), None) for z in zones]
-    out = [(label, [*shell([*boxes, *gaps], LINED).items(), *extra], [])]
+    out = [(label, [*shell([*boxes, *gaps]).items(), *extra], [])]
     for z in zones:
-        held = shell([*boxes, *outside({k: z.get(k, (-FAR, FAR)) for k in "suz"})], LINED)
+        held = shell([*boxes, *outside({k: z.get(k, (-FAR, FAR)) for k in "suz"})])
         out.append((f"_{z['name']}_UNVERIFIED", list(held.items()), []))
     return out

@@ -924,8 +924,6 @@ IRON = looks.paint("#26282a", "metal")
 CONCRETE = ("concrete", "stone_b9ab98", "#b9ab98")
 PALE = ("concrete", "stone_dedbd2", "#dedbd2")
 ASPHALT = ("concrete", "lane_84837f", "#84837f")
-LANE = [(-381.0, 478.4), (-383.4, 481.6), (-405.0, 491.4), (-403.0, 497.0), (-396.4, 495.0),
-        (-394.2, 492.0), (-380.0, 485.2), (-377.4, 486.6)]  # fmt: skip
 MARK = ("", "trim_e6e4de", "#e6e4de")
 
 
@@ -1162,12 +1160,6 @@ def green():
     return unary_union([court.difference(lane), street]).difference(footprint())
 
 
-def sheets():
-    """The drives and the rubber floor, which lie over the plan's ground."""
-    lane = LineString(DRIVE).buffer(3.8, cap_style="flat")
-    return unary_union([lane, Polygon(LANE), Polygon(RUBBER)]).difference(footprint())
-
-
 def court(s):
     """One curved drive round a half-round lawn, play squares on it, the pole in its small paved
     place with a low curved wall, steps down to the sidewalk, a fence and bushes."""
@@ -1297,7 +1289,9 @@ def street_wall(s):
         z = min(p.z(*a), p.z(*b))
         m.box(c, ((b[0] - a[0]) / d, (b[1] - a[1]) / d), (d / 2, 0.14), z - 0.3, z + 0.95, brown)
     stair(m, p, (-396.4, 463.8), (-389.4, 460.6), 2.0)
-    civic.laid(m, p, LANE if LinearRing(LANE).is_ccw else LANE[::-1], ASPHALT, 0.05)
+    lane = [(-381.0, 478.4), (-383.4, 481.6), (-405.0, 491.4), (-403.0, 497.0), (-396.4, 495.0),
+            (-394.2, 492.0), (-380.0, 485.2), (-377.4, 486.6)]  # fmt: skip
+    civic.laid(m, p, lane if LinearRing(lane).is_ccw else lane[::-1], ASPHALT, 0.05)
     for a, b in (((-381.6, 477.0), (-383.4, 481.4)), ((-383.4, 481.4), (-394.2, 486.4)),
                  ((-394.2, 486.4), (-405.0, 491.4)), ((-380.0, 485.2), (-394.2, 492.0)),
                  ((-394.2, 492.0), (-396.2, 494.6))):  # fmt: skip
@@ -1640,15 +1634,11 @@ def entrance_yard(s):
         letters.write(w, "to Glen Ridge", 0.13, w.len / 2, z + 1.1, "dark", 0.05)
         letters.write(w, "a School for a New", 0.1, w.len / 2, z + 0.9, "red", 0.05)
         letters.write(w, "Generation of Students", 0.1, w.len / 2, z + 0.73, "red", 0.05)
-    drive_words(s)
-
-
-def drive_words(s):
-    """The yellow words on the half-round drive, along the walk."""
-    for text, x, y in (("NO PARKING", -6.2, 34.0), ("FIRE LANE", -6.2, 21.5)):
+    words = [("NO PARKING", -9.4, 34.0), ("FIRE LANE", -9.4, 21.5)]
+    for text, x, y in words:  # yellow, on the half-round drive
         for t in letters.word(text, 0.6)[0]:
             pts = [s.xy(x + h, y - a) for a, h in t]
-            s.m.poly([(*q, s.p.z(*q) + 0.05) for q in pts], looks.paint("#d9b43a"))
+            m.poly([(*q, p.z(*q) + 0.05) for q in pts], looks.paint("#d9b43a"))
 
 
 RUBBER = [(-405.4, 382.2), (-391.2, 375.6), (-399.6, 358.8), (-411.6, 364.0), (-411.4, 369.4)]

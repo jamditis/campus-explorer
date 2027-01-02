@@ -19,14 +19,14 @@ at for reference and not in this repository).
   haze; the sky that lights the shade is as it was. It fades out as the sun goes from 24 to 7 degrees (`broadDay`), so
   golden hour, dusk and night are as they were.
 - **Surfaces** (`MEASURED` and `CLAY_ROOF_TONE`, `viewer/tone.js`; `COLOUR`, `blender/scripted/ground.py`). One clay for the red
-  roofs, a warm sand grey for the walks, dark grey-brown mulch, and the brick of the plazas, of Calcia Hall, Freeman Hall and
+  roofs, a warm sand grey for the walks, red-brown mulch, and the brick of the plazas, of Calcia Hall, Freeman Hall and
   Sprague Library.
 - **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
   0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
   fifth as light as the concrete beside them. The viewer's lawns go with the date, as its trees do: fresh green in summer, olive from December to March (`winter` of the grass, `viewer/surfaces.js`). Modelled asphalt lies
-  between the old streets of the photographs (0.11) and 0.155, a little darker than their grey lots (0.19): `ASPHALT`, `viewer/tone.js`, and the asphalt of the paint sheets has the same limit (`sheetGain`). The streets past campus
-  have the tone of the scripted roads (0.155), lighter than the old streets were in the photographs: US 46 and its side roads go
+  between the old streets of the photographs (0.11) and grey lots (0.19: `ASPHALT`, `viewer/tone.js`). The streets past campus
+  have the tone of the scripted roads (0.19), lighter than the old streets were in the photographs: US 46 and its side roads go
   over from one to the other, and a change of tone there read as the end of the road.
 - **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
 
@@ -67,11 +67,6 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   `viewer/weather-math.js`), so the ground only gets darker from sunset into the night. Fair-weather clouds lose their
   last colour as the sun goes and then stand dark before the blue. Set by eye beside a photograph of the campus taken 23
   minutes after sunset; UNVERIFIED colours and strengths.
-- **Ground under a low sun** (`up` in `light`, `viewer/weather-math.js`). The sky stays bright when the sun is low, but the sky picture that lights the scene does not, so streets and lawns went nearly black under a blue sky. Under 38 degrees of sun the upper
-  half of the hemisphere light grows, up to 4.6 times from 8 to 5 degrees, and goes back by 3.5 degrees under the horizon; its lower half stays as it was, so walls keep nearly their tone. A street in shade at sunset shows at 44 of 255 under a sky at 155, where it had 23. Dark
-  clouds do the same by `lift`. UNVERIFIED, by eye and by what a surface of that color can show under such a sky.
-- **Dark days** (`dull`, `viewer/weather-math.js`). Lamps and lit windows go by the height of the sun less 14 degrees times `dull` (`duskAt`): in a storm the lamps come on with the sun about 6 degrees higher than on a clear day, in rain 2. Rooms with their light on
-  show through the glass on a dull day too (`giDull`, `viewer/glass-look.js`). UNVERIFIED, by eye.
 - **Golden hour, opposite the sun** (`goldTint` in `viewer/sky-math.js`). three's sky is one flat grey there while the sun
   is low, and under 4 degrees it fell to a brown darker than the dusk that follows. Two photographs of New York from the
   campus (2023-02-11, and 2020-02-17 at sunset) show it cream to orange over the horizon, pale from about 4 degrees up and
@@ -92,7 +87,7 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
 - **Light after dark** (`look.js`). The hemisphere fill rises at night (sky `#5a6d96`, ground `#262a33`, up to 1.1). The one
   key light, by day the sun's, turns while its strength is 0 (`keyDirection`, `viewer/weather-math.js`): after dark it is a cool
   light (`#bcc8e2`, 0.3) from high toward the light dome over New York, so paths, lawns, walls and trees keep their shape at eye
-  level and from the air. The warm light that the ground throws up onto the walls falls to a fifth, so lit windows stand out. Each light that shines is there at every hour. The first time the sun is under 4 degrees, a dark point light joins them, and the programs that know the lamps are built in the background (`viewer/extras.js`, `docs/areas/drawing-speed.md`). The exposure grows from
+  level and from the air. The warm light that the ground throws up onto the walls falls to a fifth, so lit windows stand out. The scene has the same lights at every hour, so nothing compiles at dusk. The exposure grows from
   0.9 to 1.26 while the sun goes from 1 degree up to 5 down (`exposureAt`, `viewer/haze-math.js`; broad day has less).
 - **Lamps** (`look.js`, `viewer/lamp-math.js`, `viewer/lamp-glsl.js`). A lamp is known by its glass: posts placed as
   `Lamp_` instances, and every body of lamp glass in the scripted ground's meshes, by its material's name (`lampKind`,
@@ -109,24 +104,18 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   of it. The map lies round the view, a kilometre wide, two from the air (1024 texels, 512 on a phone); it is painted on the
   CPU after dark only, when the view has moved an eighth of it or lamps came in with a tile. It has one colour, so a blue phone
   keeps its glow alone, and knows no objects: light reaches round a corner, and only a walking character throws a shadow in it (see "Walking character" in [walking.md](walking.md)). What faces a lamp gets up to 2.9 times
-  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). The lit ground
-  throws a quarter of that light back (`BACK` in `viewer/lamp-glsl.js`, UNVERIFIED, by eye): the underside of a roof gets all of it, a wall half, the
-  ground none, so the platform roofs at Bloomfield station are not black over their lamps. Where a lamp's light only grazes a drawn surface, the
-  face's own direction counts (`LAMP_FACE`) and not its relief, or concrete looks like rock. A character also gets
+  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). A character also gets
   a part of it back from the lit ground, on the side away from the lamp too, and after dark the sky draws the edge of what looks up, so that a dark
   figure stands out where no lamp is near (as in [Team Fortress 2](https://steamcdn-a.akamaihd.net/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf), section 5.2; the strengths are UNVERIFIED, by eye). Falling rain and snow shine in the lamps
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is
-  lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others. The red script over the door of Café Diem (`sprague_lit_cafe_sign`) is lit by day too (`alwaysLit`), as in the photographs. The small lights in the canopy over it (`lamp_downlight`) throw a twelfth of a street lamp's light and glow 0.4 m wide. Buildings have their lamps in the glass of the street lamps (`lamp_lens`): a piece shorter than 0.42 m (`SMALL`) counts as a lamp on a wall (`wall`, but not on the poles of `POLES`), with three tenths of the light and a glow of 0.9 m.
+  lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others.
   The ceiling over the pumps (`station_lit_ceiling…`) shows pale by day too (`groundLit`): in the world the sunlit ground lights it from below.
-- **Shop windows** light the pavement after dark (`viewer/shine-math.js`). `shopLamps` puts a small lamp a meter behind each 4.6 m of shop glass, by the rooms that `viewer/window-math.js` found, and `shines` says which are on: a shop that
-  is closed throws no light. These lamps have the upper half of the lamp map for themselves, because a texel holds one way to the light: in one map with the street lamps they pulled the light off the walls above them. Their light
-  reaches 11 m and ends 1.5 m over the lamp, so it falls on the pavement, parked cars and walkers and not on the upper floors. The campus's glass walls at the ground do the same. The glass of a residence hall does not. UNVERIFIED strengths (`SHINE`), by eye.
 - **Floodlights** of the sports fields are lamps too (`field` in `viewer/lamp-math.js`), but off (`look.setFloods`): the film turns
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of
   the lamps' light holds a lamp no more than 18 m over the ground, so a mast stands in it at 8.5 m (`MAST_LOW`) with the reach
-  of its real height. No lamp shines on ground or walls from lower than 30 degrees (`viewer/lamp-glsl.js`; a ceiling takes the lamp's true direction, so its light fades), and artificial turf keeps
+  of its real height. No lamp shines on a material from lower than 30 degrees (`viewer/lamp-glsl.js`), and artificial turf keeps
   the lawn's small share of sheen (`spec` in `viewer/surfaces.js`): else a floodlit field turned white far from the eye, like plastic.
   Floodlights are aimed so that the light lies even: where many lamps add up, `evenLight` in `viewer/lamp-math.js` holds
   the sum under 2.1 times one lamp's light, so the seats and walks under a mast keep their colour, and on snow the lamps'
@@ -134,7 +123,7 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
 - **Traffic lights** (`viewer/signals.js`, `signals-math.js`). From dusk, and in weather as thick as rain, each lit lens of Bloomfield's signals shines and has a soft halo; by day the
   glass keeps the color of the model. The lenses are read from the shapes: in the street kit by the color of lit glass (`litAs`), in the squares by the names `signal_green`, `signal_red`
   and `sign_d9552b` (the hand). Every hand-built head has a green lens that is bright: at a crossing (60 m) the street that most heads look along keeps it, and the others show red (`turns`,
-  UNVERIFIED). The lights are steady, those that flash in the world too. All are one mesh in one draw call. On Low and Medium they light nothing round them; on High wet ground mirrors them. A lens is never drawn smaller than 0.16 % of its distance.
+  UNVERIFIED). The lights are steady, those that flash in the world too. All are one mesh in one draw call and light nothing round them. A lens is never drawn smaller than 0.16 % of its distance.
 - **Obstruction lamps** (`viewer/beacons.js`). Glass whose material name holds `lamp_beacon` is a red lamp on a tall tower
   (kind `beacon` in `viewer/lamp-math.js`). It comes on with the campus lamps, and by day in rain, storm, snow and fog
   (`beaconsUp`). It lights nothing round it and costs no light of the scene: all of them are one draw call of points,

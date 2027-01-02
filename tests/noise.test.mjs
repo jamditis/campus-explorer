@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cellDice, cellDiceGLSL, cellNoiseGLSL } from '../viewer/noise-math.js';
+import { cellDice, cellDiceGLSL } from '../viewer/noise-math.js';
 
 const root = new URL('../', import.meta.url), files = ['look.js', 'trees.js', ...readdirSync(new URL('viewer/', root)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)];
 
@@ -26,13 +26,4 @@ test('the numbers of the cells: from 0 to 1, evenly, and none like its neighbour
 
 test('the shader\'s text and the page\'s share their numbers', () => {
   const glsl = cellDiceGLSL('x'); for (const k of ['1597334673', '3812015801', '2246822519', '3266489917']) { assert.ok(glsl.includes(`${k}u`)); assert.ok(cellDice.toString().includes(k)); }
-});
-
-test('the noise in one step has the numbers of the four cells', () => {
-  const K = [1597334673, 3812015801], glsl = cellNoiseGLSL('x'); for (const k of [...K, 2246822519, 3266489917]) assert.ok(glsl.includes(`${k}u`));
-  const one = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n >>> 8) / 16777216; };
-  for (const [x, y] of [[0, 0], [-1, -1], [-90, 4000], [123456, -98765]]) {
-    const ax = Math.imul(x, K[0]), ay = Math.imul(y, K[1]), bx = ax + K[0] | 0, by = ay + K[1] | 0;
-    assert.deepEqual([ax ^ ay, bx ^ ay, ax ^ by, bx ^ by].map(one), [cellDice(x, y), cellDice(x + 1, y), cellDice(x, y + 1), cellDice(x + 1, y + 1)]);
-  }
 });

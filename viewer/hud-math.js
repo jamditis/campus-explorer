@@ -14,14 +14,14 @@ export function metresPerPixel(distance, fovDeg, heightPx) {
  * nearest the range. Returns { metres, px }.
  */
 export function niceScale(mpp, minPx = 60, maxPx = 140) {
-  if (!(mpp > 0) || !isFinite(mpp)) return { length: 0, px: 0 };
+  if (!(mpp > 0) || !isFinite(mpp)) return { metres: 0, px: 0 };
   let best = null, bestMiss = Infinity;
   const start = Math.floor(Math.log10(minPx * mpp)) - 1;
   for (let e = start; e <= start + 3; e++) {
     for (const m of [1, 2, 5]) {
-      const length = m * 10 ** e, px = length / mpp;
+      const metres = m * 10 ** e, px = metres / mpp;
       const miss = px < minPx ? minPx / px : px > maxPx ? px / maxPx : 1;
-      if (miss < bestMiss - 1e-9) { best = { length: roundSig(length), px }; bestMiss = miss; }
+      if (miss < bestMiss - 1e-9) { best = { metres: roundSig(metres), px }; bestMiss = miss; }
     }
   }
   return best;
@@ -29,19 +29,17 @@ export function niceScale(mpp, minPx = 60, maxPx = 140) {
 
 function roundSig(v) { return Number(v.toPrecision(6)); }
 
-/** The scale bar for `mpp` metres a pixel: a round length in feet, or in miles past 2000 feet, its label and its pixels. */
-export function scaleBar(mpp) {
-  const feet = niceScale(mpp / FT), miles = feet.length > 2000 ? niceScale(mpp / 1609.344) : null, { length, px } = miles ?? feet;
-  return { text: `${length} ${miles ? 'mi' : 'ft'}`, px };
+/** Scale-bar label such as `50 m · 164 ft` or `2 km · 1.24 mi`. */
+export function formatScale(metres) {
+  if (metres >= 1000) return `${roundSig(metres / 1000)} km · ${(metres / 1609.344).toFixed(2)} mi`;
+  const ft = metres / FT;
+  return `${roundSig(metres)} m · ${ft < 10 ? ft.toFixed(1) : Math.round(ft)} ft`;
 }
 
-/** NAVD88 metres to text such as `434 ft · 132.4 m NAVD88`; `rough`: known to a metre only, `about 434 ft · 132 m NAVD88`. */
+/** NAVD88 metres to text such as `132.4 m · 434 ft NAVD88`; `rough`: known to a metre only, `about 132 m · 434 ft NAVD88`. */
 export function formatElevation(y, rough = false) {
-  return `${rough ? 'about ' : ''}${Math.round(y / FT)} ft · ${rough ? Math.round(y) : y.toFixed(1)} m NAVD88`;
+  return `${rough ? `about ${Math.round(y)}` : y.toFixed(1)} m · ${Math.round(y / FT)} ft NAVD88`;
 }
-
-/** The N of the small map stands this far inside its rim, in pixels. */
-export const NORTH_PX = 9;
 
 /**
  * Camera offset from the orbit target that looks due true north, keeping horizontal distance

@@ -3,16 +3,12 @@
 // the light coping showed through the black roof of the library, issue #782). oneplane.mjs finds what is left.
 import { pairs } from './oneplane_geom.mjs';
 
-export const APART = 0.008, ROOF = 0.03, WIDE = 0.5; // metres; APART: the 4 mm that oneplane.mjs asks for and a step of the packed grid, 3.3 mm; WIDE: square metres of a face over a roof that a far eye sees
-// The ground is one net whose pieces share their edges: a piece that came forward alone would leave a slit beside it, and one would see the sky in it. So the ground
-// stays where it is, and what lies under it goes back.
-const NET = /^(walk_|sidewalk|city_lawn|drive_|herringbone|lot_|kerb|SW_asphalt_painted)/;
+export const APART = 0.006, ROOF = 0.03, WIDE = 0.5; // metres; WIDE: square metres of a face over a roof that a far eye sees
 const SAME = 0.001, MOST = 0.12; // metres under which two faces have no order of their own; the farthest that a face comes forward
 
 const find = (up, i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
 
-/** Moves the corners of the faces of `docs`, one document or several that are drawn together. Returns { faces, moved, most }: how many faces it has, how many it moved,
- * and the farthest move in metres. */
+/** Moves the corners of the faces of `docs`, one document or several that are drawn together. Returns { faces, moved }: how many faces it has, how many came forward. */
 export function settle(docs) {
   const P = [], look = [], from = [], looks = new Map(), prims = []; // `from`: the primitive and the first of the three indices of each triangle
   for (const node of [].concat(docs).flatMap(d => d.getRoot().listNodes())) {
@@ -20,7 +16,7 @@ export function settle(docs) {
     if (node.getWorldMatrix().some((v, k) => v !== +(k % 5 === 0))) continue; // a hand of a clock turns: it stays as it is
     for (const prim of mesh.listPrimitives()) {
       const pos = prim.getAttribute('POSITION').getArray(), col = prim.getAttribute('COLOR_0')?.getArray(), ix = prim.getIndices().getArray(), name = prim.getMaterial().getName(), p = prims.length;
-      prims.push({ prim, pos, ix, high: /^(roof|trim|wall)_/.test(name), net: NET.test(name), first: look.length });
+      prims.push({ prim, pos, ix, high: /^(roof|trim|wall)_/.test(name), first: look.length });
       for (let t = 0; t < ix.length; t += 3) {
         for (let k = 0; k < 3; k++) { const o = ix[t + k] * 3; P.push(pos[o], -pos[o + 2], pos[o + 1]); }
         const tone = col ? [0, 1, 2].map(k => Math.round(col[ix[t] * 4 + k] / 65535 * 20)).join() : '', key = `${name} ${tone}`;
@@ -64,11 +60,8 @@ export function settle(docs) {
     list.sort((i, j) => layers.get(i) - layers.get(j) || size[j] - size[i] || i - j).forEach((i, k) => place.set(i, k));
   }
   const over = [...rules.values()].map(({ a, b, want, off }) => place.get(a) < place.get(b) ? { a, b, gap: want - off } : { a: b, b: a, gap: want + off }).sort((p, q) => place.get(p.a) - place.get(q.a));
-  const go = new Float64Array(n), net = i => prims[from[i][0]].net && N[i * 3 + 2] > 0.5;
-  // from the top: what lies under the ground goes back, and what lies under that
-  for (const { a, b, gap } of over.toReversed()) if (!net(a) && (net(b) || go[b] < 0) && gap - go[b] > 1e-4) go[a] = Math.min(go[a], -Math.min(MOST, gap - go[b]));
-  // from below, the rest: in this order each lower face has its last place before the one over it is set
-  for (const { a, b, gap } of over) if (!net(b) && go[b] >= 0 && go[a] + gap > 1e-4) go[b] = Math.max(go[b], Math.min(MOST, go[a] + gap));
+  const go = new Float64Array(n); // in this order each lower face has its last place before the one over it is set
+  for (const { a, b, gap } of over) if (go[a] + gap > 1e-4) go[b] = Math.max(go[b], Math.min(MOST, go[a] + gap));
   // the corners of the face, and those of the faces that stand on its rim, so that no slit opens
   let moved = 0; const at = (o, pos) => `${Math.round(pos[o] * 1000)},${Math.round(pos[o + 1] * 1000)},${Math.round(pos[o + 2] * 1000)}`;
   for (const { prim, pos, ix, first } of prims) {
@@ -80,14 +73,14 @@ export function settle(docs) {
     if (!steps.size) continue;
     const next = Float32Array.from(pos), done = new Set();
     for (let t = 0; t < count; t++) for (let k = 0; k < 3; k++) {
-      const v = ix[t * 3 + k], i = first + t; if (done.has(v)) continue; done.add(v); if (net(i)) continue;
+      const v = ix[t * 3 + k], i = first + t; if (done.has(v)) continue; done.add(v);
       const here = steps.get(at(v * 3, pos)) ?? [];
       for (const s of here) {
-        if (alike(s.i, i) ? find(up, s.i) !== find(up, i) : here.some(q => q !== s && alike(q.i, s.i) && (Math.abs(q.d) > Math.abs(s.d) || q.d === s.d && q.i < s.i))) continue; // a neighbour in the same plane stays; of two that move one way, the farther counts
+        if (alike(s.i, i) ? find(up, s.i) !== find(up, i) : here.some(q => q !== s && alike(q.i, s.i) && (q.d > s.d || q.d === s.d && q.i < s.i))) continue; // a neighbour in the same plane stays; of two that move one way, the farther counts
         for (let q = 0; q < 3; q++) next[v * 3 + q] += s.d * [N[s.i * 3], N[s.i * 3 + 2], -N[s.i * 3 + 1]][q];
       }
     }
     prim.getAttribute('POSITION').setArray(next);
   }
-  return { faces: n ? new Set(Array.from({ length: n }, (_, i) => find(up, i))).size : 0, moved, most: go.reduce((a, b) => Math.max(a, Math.abs(b)), 0) };
+  return { faces: n ? new Set(Array.from({ length: n }, (_, i) => find(up, i))).size : 0, moved, most: go.reduce((a, b) => Math.max(a, b), 0) };
 }

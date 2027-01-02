@@ -113,22 +113,9 @@ def tube(part, colour, path, radii, weigh, n=8, flat=1.0, caps=(True, True)):
     return rings(part, colour, loops, weigh, caps)
 
 
-def feather(
-    part,
-    colours,
-    root,
-    along,
-    normal,
-    length,
-    width,
-    weigh,
-    curl=0.0,
-    steps=4,
-    keel=0.12,
-    ends=None,
-):
+def feather(part, colours, root, along, normal, length, width, weigh, curl=0.0, steps=4, keel=0.12):
     """One feather: a leaf with a raised shaft. `colours`: a list along its length. `curl` bends its
-    tip down the normal. `ends`: the weights of its tip, if another bone draws that out.
+    tip down the normal.
     """
     along, normal = Vector(along).normalized(), Vector(normal)
     normal = (normal - along * normal.dot(along)).normalized()
@@ -152,22 +139,8 @@ def feather(
             pts = [a[k], a[k + 1], b[k + 1], b[k]]
             if (pts[2] - pts[3]).length < 1e-5:
                 pts = pts[:3]
-            ws = [of] * len(pts)
-            if ends:
-                near, far = (lean(of, ends, (i + j) / steps) for j in (0, 1))
-                ws = [near, near, far, far][: len(pts)]
-            faces.append((part, col, pts, ws))
+            faces.append((part, col, pts, [of] * len(pts)))
     return faces
-
-
-def lean(a, b, t):
-    """Weights `t` of the way from `a` to `b`."""
-    return {k: a.get(k, 0) * (1 - t) + b.get(k, 0) * t for k in {**a, **b}}
-
-
-def fan(k):
-    """The weights of a tail feather at `k`, -1 (right) to 1 (left)."""
-    return {"tail": 1 - abs(k), f"fan.{'L' if k > 0 else 'R'}": abs(k)}
 
 
 # the trunk: height, middle (y), half width, half depth
@@ -402,7 +375,6 @@ def wing(side):
             curl=0.04,
             steps=5,
             keel=0.05,
-            ends={f"quill.{side}" if i < 7 else f"tip.{side}": 1.0},
         )
     for row, (lift, long, wide) in enumerate(((0.02, 0.17, 0.08), (0.037, 0.11, 0.075))):
         for sign, tone in ((1, ["bark", "rust"]), (-1, ["tan", "cream"])):
@@ -439,19 +411,18 @@ def wing(side):
             curl=0.12,
             steps=3,
         )
-    for k in (-1, -0.5, 0, 0.5, 1):  # the finger feathers
-        ends = {f"tip.{side}": 1 - abs(k), f"{'aft' if k > 0 else 'fore'}.{side}": abs(k)}
+    # three finger feathers
+    for k in (-1, 0, 1):
         out += feather(
             "flight",
             ["umber", "night"],
-            (s * 0.62, -0.085 + 0.012 * k, 1.43 - 0.001 * k),
+            (s * 0.62, -0.085 + 0.012 * k, 1.43),
             (s, 0.28 * k + 0.1, 0),
             up,
-            0.18 - 0.03 * abs(k),
-            0.042,
+            0.17 - 0.02 * abs(k),
+            0.045,
             w,
             steps=3,
-            ends=ends,
         )
     return out
 
@@ -541,6 +512,7 @@ def limb(side):
 
 def tail():
     out = []
+    down = {"hips": 1.0}
     for layer, count, long in ((0, 7, 0.44), (1, 4, 0.2)):
         for i in range(count):
             k = (i - (count - 1) / 2) / max(1, (count - 1) / 2)
@@ -560,7 +532,7 @@ def tail():
                 up,
                 long * (1 - 0.1 * abs(k)),
                 0.105,
-                fan(k),
+                down,
                 curl=-0.1 if layer == 0 else 0.02,
                 steps=6 if layer == 0 else 3,
                 keel=0.06,
@@ -601,9 +573,7 @@ def scarf():
 
 def hawk():
     trunk_loops = [oval((0, cy, z), (1, 0, 0), (0, 1, 0), rx, ry, 20) for z, cy, rx, ry in BODY]
-    # the end under the tail is pale too: it shows from behind in the glide
-    pale = lambda p: "cream" if p.y < -0.1 or p.z < 0.8 else "bark"  # noqa: E731
-    out = rings("trunk", pale, trunk_loops, trunk)
+    out = rings("trunk", lambda p: "cream" if p.y < -0.1 else "bark", trunk_loops, trunk)
     out += plumage() + head() + scarf() + tail()
     for side in "LR":
         out += wing(side) + limb(side)

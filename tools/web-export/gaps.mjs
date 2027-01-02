@@ -1,7 +1,5 @@
 // Narrow gaps between two road surfaces (road_gaps.mjs), or between ground and what it should reach (ground_seams.mjs). Pure, model frame (x east, y north, z up), unit tested in
 // tests/gaps.test.mjs.
-import { Places } from './cells.mjs';
-
 /** metres: a gap this narrow is a fault between two sources' asphalt; a real verge or median is wider. UNVERIFIED: a choice */
 export const WIDE = 0.6;
 export const LEVEL = 0.15; // metres: the two surfaces' heights at a gap agree within this, or it is a step, not a gap
@@ -11,9 +9,9 @@ const LAP = 0.05, UNDER = 0.008; // metres the fill runs on under each surface, 
 const FLUSH = 0.003; // metres: a straight fill that rises this little in its laps still lies under both (UNDER)
 const SPECK = 0.4; // metres: the shortest gap worth filling
 
-/** The edges [a, b] that only one triangle has, with the surface on their left. Points at one place (to `weld` metres) count as one. */
-export function openEdges(P, ix, weld = 0.005) {
-  const at = new Places(P.length), id = Int32Array.from(P, ([x, y, z]) => at.id(Math.round(x / weld), Math.round(y / weld), Math.round(z / weld)));
+/** The edges [a, b] that only one triangle has, with the surface on their left. Points at one place count as one. */
+export function openEdges(P, ix) {
+  const at = new Map(), id = P.map(p => { const k = p.map(v => Math.round(v * 200)).join(); if (!at.has(k)) at.set(k, at.size); return at.get(k); });
   const seen = new Map();
   for (let t = 0; t < ix.length; t += 3) {
     const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
@@ -22,7 +20,7 @@ export function openEdges(P, ix, weld = 0.005) {
       let i = ix[t + k], j = ix[t + (k + 1) % 3];
       if (!left) [i, j] = [j, i];
       if (id[i] === id[j]) continue;
-      const key = id[i] < id[j] ? id[i] * at.size + id[j] : id[j] * at.size + id[i];
+      const key = id[i] < id[j] ? `${id[i]} ${id[j]}` : `${id[j]} ${id[i]}`;
       seen.set(key, seen.has(key) ? null : [P[i], P[j]]);
     }
   }
@@ -90,62 +88,6 @@ export const reaches = (ground, built) => (x, y, z) => {
   const near = h.reduce((a, b) => Math.abs(b - z) < Math.abs(a - z) ? b : a);
   return Math.abs(near - z) <= STEP ? near : z;
 };
-
-const BY_IT = 0.02, TIP = 0.005, THIN = 0.003, BRIEF = 0.1, SAG = 0.002; // metres: how far from an edge a neighbour's corner belongs to it, and is the edge's own end; the narrowest and the shortest crack closed (choices: UNVERIFIED); how far under the ground its strip lies
-/**
- * Strips [a, b, c, d] (facing up) under the cracks where a corner of one sheet lies up to BY_IT beside an edge of another, and not on it:
- * the two sheets do not share that corner, and the sky shows between. `edges`: open edges with the surface on their left;
- * `covered(x, y, z)`: whether ground lies there, about as high. Where no other sheet's edge runs along, the ground simply ends, and no strip lies there.
- */
-export function cracks(edges, covered) {
-  const cell = 0.5, at = new Map(), out = [], key = (x, y) => Math.floor(x / cell) * 1e6 + Math.floor(y / cell);
-  for (const p of edges.flat()) { const k = key(p[0], p[1]); at.has(k) ? at.get(k).push(p) : at.set(k, [p]); }
-  const along = new Map(); // the cells that each edge runs through
-  for (const e of edges) {
-    const [a, b] = e, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / cell * 2) || 1, seen = new Set();
-    for (let i = 0; i <= n; i++) seen.add(key(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n));
-    for (const k of seen) along.has(k) ? along.get(k).push(e) : along.set(k, [e]);
-  }
-  /** Whether an edge other than `own` runs past `p`, as near as a crack is wide. */
-  const met = (own, p) => {
-    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const e of along.get(key(p[0] + i * cell / 2, p[1] + j * cell / 2)) ?? []) {
-      if (e === own) continue;
-      const [a, b] = e, w = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * w[0] + (p[1] - a[1]) * w[1]) / (w[0] ** 2 + w[1] ** 2 || 1)));
-      if (Math.hypot(a[0] + w[0] * t - p[0], a[1] + w[1] * t - p[1]) <= BY_IT + TIP && Math.abs(a[2] + (b[2] - a[2]) * t - p[2]) <= LEVEL) return true;
-    }
-    return false;
-  };
-  for (const edge of edges) {
-    const [a, b] = edge, l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (l < BRIEF) continue;
-    const n = Math.ceil(l / cell * 2), cells = new Set(), beside = new Map();
-    const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out2 = [u[1], -u[0]], on = s => a.map((v, k) => v + (b[k] - v) * s / l), off = (p, d, z = p[2]) => [p[0] + out2[0] * d, p[1] + out2[1] * d, z - SAG];
-    for (let i = 0; i <= n; i++) for (const x of [-BY_IT, BY_IT]) for (const y of [-BY_IT, BY_IT]) cells.add(key(a[0] + (b[0] - a[0]) * i / n + x, a[1] + (b[1] - a[1]) * i / n + y));
-    for (const c of cells) for (const p of at.get(c) ?? []) {
-      const x = p[0] - a[0], y = p[1] - a[1], s = x * u[0] + y * u[1], d = x * out2[0] + y * out2[1];
-      if (d < THIN || d > BY_IT || s < 0 || s > l) continue;
-      const e = on(s); if (Math.abs(p[2] - e[2]) > LEVEL / 2 || covered(...off(e, d / 2), e[2])) continue;
-      const k = Math.round(s / TIP); if (!(beside.get(k)?.d >= d)) beside.set(k, { s, d, z: p[2] });
-    }
-    if (!beside.size) continue;
-    const near = []; // corners less than BRIEF apart count as one: as far out as the farthest, as low as the lowest
-    for (const p of [...beside.values()].sort((p, q) => p.s - q.s)) { const o = near.at(-1); if (o && p.s - o.from < BRIEF) { o.d = Math.max(o.d, p.d); o.z = Math.min(o.z, p.z); o.s = p.s; } else near.push({ ...p, from: p.s }); }
-    const line = near.flatMap(({ from, s, d, z }) => s - from > TIP ? [{ s: from, d, z }, { s, d, z }] : [{ s, d, z }]);
-    if (line[0].s > TIP) line.unshift({ s: 0, d: 0, z: a[2] });
-    if (line.at(-1).s < l - TIP) line.push({ s: l, d: 0, z: b[2] });
-    for (let i = 1; i < line.length; i++) line[i].bare = !met(edge, on((line[i - 1].s + line[i].s) / 2)); // no sheet beside it since the corner before
-    for (let i = 1; i < line.length - 1;) { // a corner that the strip between its neighbours covers needs none of its own
-      const [p, c, q] = line.slice(i - 1, i + 2), t = (c.s - p.s) / (q.s - p.s || 1), d = p.d + (q.d - p.d) * t, z = p.z + (q.z - p.z) * t;
-      if (c.bare === q.bare && d >= c.d - TIP / 2 && d <= c.d + TIP && Math.abs(z - c.z) < SAG) line.splice(i, 1); else i++;
-    }
-    for (let i = 1; i < line.length; i++) {
-      if (line[i].bare) continue;
-      const [p, q] = [line[i - 1], line[i]].map(({ s, d, z }) => { const e = on(s); return [off(e, -TIP), off(e, d + TIP, z)]; });
-      out.push([p[0], p[1], q[1], q[0]]);
-    }
-  }
-  return out;
-}
 
 const BESIDE = 0.03, DEEP = 0.05; // metres in plan between two edges that face each other, and how far a lip goes under the lower one
 /**

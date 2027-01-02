@@ -2,13 +2,10 @@
 // of parts that touch, each with its foot. A thing that touches a building, a wall or a stair is part of it. Pure; unit-tested.
 // Model frame: x east, y north, z up, metres.
 
-import { cellId, meet, Places, sumCells } from './cells.mjs';
-
 export const PLANT = /^(SW_foliage|SW_blossom|Leaf_|Bark_)/; // by material: they stand on the ground one by one
 export const FENCE = /rail|fence|guard|gate|hedge|chain/i; // long things that follow the ground along their length
 const SMALL = 4, TOUCH = 0.03, VOXEL = 0.15; // metres: a thing's most in plan; parts this near are one thing; the grid of what is built
-const FINE = 3; // squares a metre, in which mark() looks for small parts
-const vox = v => Math.floor(v / VOXEL);
+const vox = p => (Math.floor(p[0] / VOXEL) + 1e5) * 4e10 + (Math.floor(p[1] / VOXEL) + 1e5) * 2e5 + Math.floor(p[2] / VOXEL) + 5e4;
 
 /** The box of a list of triangles: [[least, most] in x, y, z]. */
 export function boxOf(tris) {
@@ -20,35 +17,29 @@ export const long = b => Math.max(b[0][1] - b[0][0], b[1][1] - b[1][0]) > SMALL;
 
 /** Collects parts, then tells which of them stand together. */
 export class Things {
-  constructor() { this.parts = []; this.walls = []; this.built = new Places(); }
+  constructor() { this.parts = []; this.walls = []; this.built = new Set(); }
   /** A small part, `id` whatever its owner finds it by again. */
   add(id, tris) { this.parts.push({ id, tris, box: boxOf(tris) }); }
   /** Something built that is no small thing (a wall, a floor): what touches it does not stand on the ground. */
   build(tris) { for (const t of tris) this.walls.push(t); }
-  // the grid cells of what is built, only in the squares of 1 / FINE metres where a small part is
+  // the grid cells of what is built, only in the square metres where a small part is
   mark() {
-    const at = new Places(), lo = [], hi = [], keys = [], n0 = Math.floor, { min, max, hypot, ceil } = Math;
-    for (const { box: [x, y, z] } of this.parts) for (let i = n0((x[0] - 0.3) * FINE); i <= (x[1] + 0.3) * FINE; i++) for (let j = n0((y[0] - 0.3) * FINE); j <= (y[1] + 0.3) * FINE; j++) {
-      const k = at.id(i, j, 0);
-      if (k < lo.length) { lo[k] = min(lo[k], z[0]); hi[k] = max(hi[k], z[1]); } else { lo.push(z[0]); hi.push(z[1]); keys.push(cellId(i, j)); }
+    const at = new Map(), n0 = Math.floor;
+    for (const { box: [x, y, z] } of this.parts) for (let i = n0(x[0] - 0.3); i <= x[1] + 0.3; i++) for (let j = n0(y[0] - 0.3); j <= y[1] + 0.3; j++) {
+      const k = i * 1e5 + j, h = at.get(k);
+      if (h) { h[0] = Math.min(h[0], z[0]); h[1] = Math.max(h[1], z[1]); } else at.set(k, [...z]);
     }
-    const sums = sumCells(keys), far = (p, q) => hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), on = v => n0(v * FINE);
-    for (const t of this.walls) {
-      const ends = f => [0, 1].map(k => on(f(t[0][k], t[1][k], t[2][k]))), [i0, j0] = ends(min), [i1, j1] = ends(max);
-      if (!meet(sums, i0, i1, j0, j1)) continue;
-      // rows from a corner to the side that lies across from it, the shortest: a long thin face has few points then
-      const sides = [0, 1, 2].map(k => far(t[(k + 1) % 3], t[(k + 2) % 3])), q = sides.indexOf(min(...sides)), a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], n = max(1, ceil(max(...sides) / VOXEL));
+    const hit = (x, y, lo, hi) => { const h = at.get(n0(x) * 1e5 + n0(y)); return h !== undefined && hi > h[0] - VOXEL && lo < h[1] + VOXEL; };
+    for (const [a, b, c] of this.walls) {
+      const [lo, hi] = [0, 1, 2].map(k => [Math.min(a[k], b[k], c[k]), Math.max(a[k], b[k], c[k])]).reduce(([l, h], [p, q]) => [[...l, p], [...h, q]], [[], []]);
+      let any = false;
+      for (let i = n0(lo[0]); i <= hi[0] && !any; i++) for (let j = n0(lo[1]); j <= hi[1] && !any; j++) any = hit(i, j, lo[2], hi[2]);
+      if (!any) continue;
+      const n = Math.max(1, Math.ceil(Math.max(...[[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]))) / VOXEL));
       if (n > 400) continue;
-      let la = NaN, lb = NaN, lc = NaN, ci = NaN, cj = NaN, h; // the last cell and the last square, for the points come close together
-      for (let i = 0; i <= n; i++) {
-        const u = i / n, m = max(1, ceil(sides[q] * u / VOXEL)), x0 = a[0] + (b[0] - a[0]) * u, y0 = a[1] + (b[1] - a[1]) * u, z0 = a[2] + (b[2] - a[2]) * u, dx = (c[0] - b[0]) * u / m, dy = (c[1] - b[1]) * u / m, dz = (c[2] - b[2]) * u / m;
-        for (let j = 0; j <= m; j++) {
-          const x = x0 + dx * j, y = y0 + dy * j, mx = on(x), my = on(y);
-          if (mx !== ci || my !== cj) { ci = mx; cj = my; h = at.get(mx, my, 0); }
-          if (h < 0) continue;
-          const z = z0 + dz * j; if (z <= lo[h] - VOXEL || z >= hi[h] + VOXEL) continue;
-          const u = vox(x), v = vox(y), w = vox(z); if (u !== la || v !== lb || w !== lc) this.built.id(la = u, lb = v, lc = w);
-        }
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+        const u = i / n, v = j / n, x = a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * v, y = a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v, z = a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v;
+        if (hit(x, y, z, z)) this.built.add(vox([x, y, z]));
       }
     }
   }
@@ -73,7 +64,7 @@ export class Things {
     });
   }
   touches(tris) {
-    for (const t of tris) for (const p of t) for (const dx of [-VOXEL, 0, VOXEL]) for (const dy of [-VOXEL, 0, VOXEL]) if (this.built.get(vox(p[0] + dx), vox(p[1] + dy), vox(p[2])) >= 0) return true;
+    for (const t of tris) for (const p of t) for (const dx of [-VOXEL, 0, VOXEL]) for (const dy of [-VOXEL, 0, VOXEL]) if (this.built.has(vox([p[0] + dx, p[1] + dy, p[2]]))) return true;
     return false;
   }
 }

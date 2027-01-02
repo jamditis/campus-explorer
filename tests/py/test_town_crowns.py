@@ -51,10 +51,9 @@ class Crowns(unittest.TestCase):
     def test_a_length_of_hedge_with_a_trunk_in_it_goes(self):
         p = plan([[20, 0, 9, 3, 0]])
         rows = [("hedge_x", 20, 0.5, 0, 0), ("hedge_x", 20, 5, 0, 0), ("bench", 20, 0, 0, math.pi)]
-        rows += [("car_suv", 21.1, 2, 0, math.pi / 2), ("car_suv", 21.3, 2, 0, math.pi / 2)]
         p.props = SimpleNamespace(rows=list(rows), says={2: "a"})
         crowns.open_hedges(p)
-        self.assertEqual((p.props.rows, p.props.says), (rows[1:3] + rows[4:], {1: "a"}))
+        self.assertEqual((p.props.rows, p.props.says), (rows[1:], {1: "a"}))
 
     def test_a_cart_in_a_house_goes_and_one_beside_it_stays(self):
         p = plan([[-20, 0, 9, 3, 0]])

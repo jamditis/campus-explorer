@@ -4396,6 +4396,7 @@
      "face": "front",
      "at": 1.95,
      "kind": "garage",
+     "z": 113.81,
      "leaf": "trim"
     }
    ],
@@ -4461,8 +4462,8 @@
     {
      "face": "back",
      "at": 2.55,
+     "kind": "garage",
      "z": 115.11,
-     "steps": 0,
      "leaf": "trim"
     }
    ],
@@ -4525,6 +4526,7 @@
      "face": "back",
      "at": 1.0,
      "kind": "garage",
+     "z": 113.19,
      "leaf": "trim"
     }
    ],
@@ -4590,6 +4592,7 @@
      "face": "back",
      "at": 2.5,
      "kind": "garage",
+     "z": 113.67,
      "leaf": "trim"
     }
    ],
@@ -4708,6 +4711,7 @@
      "face": "front",
      "at": 3.4,
      "kind": "garage",
+     "z": 118.28,
      "leaf": "trim"
     }
    ],
@@ -4785,6 +4789,7 @@
      "face": "left",
      "at": 3.4,
      "kind": "garage",
+     "z": 118.52,
      "leaf": "trim"
     }
    ],
@@ -4850,6 +4855,7 @@
      "face": "front",
      "at": 2.85,
      "kind": "garage",
+     "z": 113.25,
      "leaf": "trim"
     }
    ],
@@ -4915,6 +4921,7 @@
      "face": "left",
      "at": 3.25,
      "kind": "garage",
+     "z": 113.43,
      "leaf": "trim"
     }
    ],

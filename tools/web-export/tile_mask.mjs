@@ -14,14 +14,10 @@ export const KINDS = [
 // `tree` only where no letter comes before it, so a street is still campus
 export const NOT_CAMPUS = /farfield|far_field|skirt|(^|[^a-z])tree|leaf|leaves|shrub|bush/i;
 
-/** The parts of the Valley Road buildings say what they are made of (`VR_wall_concrete_...`): a building, not a path of concrete. */
-const BUILT = /(^|\s)VR_(wall|roof|trim|window)_/;
-
 /** The kind (index into KINDS) of a tile mesh by its node, mesh and material names, or -1 for one that is not campus. */
 export function kindOf(names) {
   const s = names.filter(Boolean).join(' ');
   if (NOT_CAMPUS.test(s)) return -1;
-  if (BUILT.test(s)) return KINDS.length - 1;
   const k = KINDS.findIndex(c => c.re && c.re.test(s));
   return k >= 0 ? k : KINDS.length - 1;
 }

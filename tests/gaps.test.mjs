@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TopIndex } from '../tools/web-export/pave.mjs';
-import { cracks, openEdges, gapQuads, joined, lips, looks, meetsLook, reaches, risers, WIDE } from '../tools/web-export/gaps.mjs';
+import { openEdges, gapQuads, joined, lips, looks, meetsLook, reaches, risers, WIDE } from '../tools/web-export/gaps.mjs';
 
 /** A flat rectangle as points and triangles, counter-clockwise seen from above. */
 const slab = (x0, y0, x1, y1, z = 0) => ({ P: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], ix: [0, 1, 2, 0, 2, 3] });
@@ -154,36 +154,4 @@ test('looks: from 3 m on both sides of an open place, each through it', () => {
     assert.ok(Math.abs(meetsLook(r, [-9, -9, 3], [11, -9, 3], [1, 20, 3]) - 1) < 1e-9);
     assert.equal(meetsLook(r, [50, 50, 3], [51, 50, 3], [50, 51, 3]), null);
   }
-});
-
-// two sheets: one long edge, and beside it a corner that lies `off` metres away from it
-const torn = (off, drop = 0) => [slab(0, 0, 10, 5), { P: [[0, 5, 0], [4, 5 + off, -drop], [10, 5, 0], [10, 8, 0], [0, 8, 0]], ix: [0, 1, 4, 1, 3, 4, 1, 2, 3] }];
-const strips = slabs => {
-  const top = new TopIndex(), edges = slabs.flatMap(({ P, ix }) => { for (let t = 0; t < ix.length; t += 3) top.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]); return openEdges(P, ix, 5e-4); });
-  return cracks(edges, (x, y, z) => top.all(x, y).some(([h]) => Math.abs(h - z) < 0.15));
-};
-
-test('cracks: a corner that lies a little beside another sheet\'s edge gets a strip under the crack, along the whole edge', () => {
-  for (const [off, drop] of [[0.003, 0], [0.007, 0.006], [0.019, 0]]) {
-    const under = new TopIndex(), list = strips(torn(off, drop));
-    assert.equal(list.length, 2, 'from each end of the edge to the corner');
-    for (const [p, q, r, s] of list) {
-      assert.ok((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0, 'it faces up');
-      for (const c of [p, q, r, s]) assert.ok(c[2] < 0 && c[2] > -0.01, 'just under the ground');
-      under.add(p, q, r); under.add(p, r, s);
-    }
-    for (let x = 0.05; x < 10; x += 0.1) assert.ok(under.top(x, 5 + 0.5 * off * (x < 4 ? x / 4 : (10 - x) / 6)) !== null, `open at ${x}`);
-  }
-});
-
-test('cracks: none where the corner lies on the edge, over the other sheet, farther off, or where ground lies under it', () => {
-  for (const off of [0, 0.001, -0.01, 0.03]) assert.equal(strips(torn(off)).length, 0, `${off}`);
-  assert.equal(strips([...torn(0.01), slab(-1, 4, 11, 6, -0.05)]).length, 0);
-});
-
-test('cracks: a strip ends with the sheet beside it, so open ground gets no ledge', () => {
-  const list = strips([slab(0, 0, 10, 5), slab(4, 5.01, 4.2, 6)]), at = list.flat().map(p => p[0]);
-  assert.ok(list.length); assert.ok(Math.min(...at) >= 3.99 && Math.max(...at) <= 4.21, `${Math.min(...at)} ${Math.max(...at)}`);
-  const two = strips([slab(0, 0, 10, 5), slab(1, 5.01, 1.4, 6), slab(7, 5.01, 7.4, 6)]).flat().map(p => p[0]); // and none from the one to the other
-  assert.ok(two.length && two.every(x => x < 1.41 || x > 6.99));
 });

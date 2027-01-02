@@ -19,7 +19,6 @@ import { createDoors } from './viewer/doors.js';
 import { createClocks } from './viewer/clocks.js';
 import { createBeacons } from './viewer/beacons.js';
 import { createCamera } from './viewer/camera.js';
-import { createOut } from './viewer/out.js';
 import { createUI } from './viewer/ui.js';
 import { startTips } from './viewer/tips.js';
 import { createFollow } from './viewer/follow.js';
@@ -28,7 +27,6 @@ import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
-import { bringOr, fetchJson } from './viewer/fetching.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
@@ -36,7 +34,6 @@ import { floorPose } from './viewer/pose-math.js';
 import { BUILT, LAYER, SUNK, TOWN_LAND, landIn, surfacesDown, walkable } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
-import { createPhone } from './viewer/phone.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
@@ -46,11 +43,8 @@ import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewe
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
 import { viewCentre } from './viewer/bloomfield-math.js';
-import { FOG_Y } from './viewer/weather-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
-import { createEvents } from './viewer/events.js';
-import { createAreas } from './viewer/areas.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -78,6 +72,7 @@ const startup = startupProfile({
 });
 
 // ---- the shared app object ----
+const listeners = new Map();
 const FOV = { orbit: 50, fly: 60, walk: 68 }, NEAR = { orbit: 0.5, fly: 0.3, walk: 0.1 }; // each mode's lens (degrees) and near plane (m)
 // The campus opens as it is in Montclair now: the clock's sun (viewer/clock.js) and the National Weather Service's sky
 // (viewer/weather-now.js). With ?live=0 (checks, stills, films) it opens in this light under a clear sky and asks nobody:
@@ -87,14 +82,16 @@ const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
-  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [], land: FOG_Y, modelDate: null,
+  places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
-  ...createEvents(), // on, off, emit: a fault of one listener stays with it
+  on(type, fn) { (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn); return () => app.off(type, fn); },
+  off(type, fn) { listeners.get(type)?.delete(fn); },
+  emit(type, detail) { const set = listeners.get(type); if (set) for (const fn of set) fn(detail); },
   /**
    * Ask for a redraw. `lazy` is for changes that can wait a moment (a tile arrived while the view is still):
    * on a GPU that needs more than SLOW_FRAME_MS per frame the redraw is put off for a few frame times, so
@@ -121,8 +118,7 @@ const app = {
   covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
   instead: null, // draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   isIdle: () => performance.now() - lastMove > 400,
-  /** `hold`: until the next one, or until toast('', { ends: text }), which leaves any other. */
-  toast(text, { hold = false, ends = null } = {}) { app.emit('toast', { text, hold, ends }); },
+  toast(text) { app.emit('toast', { text }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
   say(text) { app.emit('say', { text }); },
 };
@@ -155,23 +151,19 @@ app.flyTo = (pose, opts = {}) => {
 };
 /**
  * Who drives the view (viewer/view-owner.js, docs/STATE-MACHINES.md "View owner"): null (the user), 'tour', 'film',
- * 'follow' or 'ride'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
+ * 'measure', 'follow' or 'ride'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
  * move, a mode switch or input on the view that the owner did not make gives it back to the user. Emits `view`.
  */
 app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit('view', d) });
-// input on the view: the user takes it (the tour and the film stop; follow me, which the user works in, stays) and any
+// input on the view: the user takes it (the tour and the film stop; measure, which the user works in, stays) and any
 // move or landing under way stops
 for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => app.view.input(), { passive: true });
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
-Object.defineProperty(app, 'gliding', { get: () => cam.busy }); // an eased move is under way
 app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); cam.cancel(); };
 app.treesIn = () => { scenery.trees.layLists(); return scenery.trees.cardsSettled; }; // the pictures of the trees, and those whose list came: the first view shows them, whatever they stand for later
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
-/** The trunks near (x, z) that stop a walker (trees.js trunksNear). */
-app.trunksNear = (x, z, r) => scenery.trees.trunksNear(x, z, r);
-Object.defineProperty(app, 'treesChanges', { get: () => scenery.trees.changes }); // counts up when trees come or go
 let lens = null; // the film's own lens, degrees; null: the mode's
 /**
  * A lens (degrees) and near plane (m) of the film's own, at once; null gives the mode's back, with `ease` over about half
@@ -196,7 +188,7 @@ app.weatherNow = createWeatherNow(app);
 /**
  * Move the sun to its real position for an instant (a Date). `preset` marks the default light, `live` the clock's
  * (viewer/clock.js). `step`: one of many small moves in a row, once a frame (the film's time lapse): no fresh shadow map
- * of its own, and the menu and the sound do not follow.
+ * of its own, and the panel and the sound do not follow.
  */
 app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.time = { date, preset, live };
@@ -216,11 +208,9 @@ app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app
 app.openWeather = opts => { if (app.live) app.weatherNow.follow(opts); else if (app.weather.name !== 'clear' || app.weather.state.wet || app.weather.state.white) app.weather.set('clear', opts); };
 
 // ---- size and quality ----
-let tall = innerHeight; // kept: to read it in each picture makes the browser lay the page out first
 function resize() {
-  const w = innerWidth, h = tall = innerHeight;
+  const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); app.look.resize();
-  if (phone) controls.rotateSpeed = h / Math.max(w, h); // OrbitControls turns by the height: a finger turns the view as far on a phone that is held sideways
   app.emit('resize', { width: w, height: h }); app.invalidate();
 }
 addEventListener('resize', resize);
@@ -252,68 +242,47 @@ app.goToPlace = (place, opts) => {
   app.emit('place', { place });
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
-/** A place picked by its label: a walker is shown the way there, from anywhere else the view flies to it, a flight goes on there, and a second pick sets the visitor down before it. */
-let going = null, picked = null, flew = false; // going: the place that the view goes to; flew: the glide to the place picked last began in flight
-app.on('place', ({ place }) => { going = place; if (place !== picked) { picked = null; flew = false; } });
-app.pickPlace = async place => {
-  const { mode } = app.state; if (mode === 'walk') return app.walkTo(place);
-  const at = mode === 'fly' ? camera.position : controls.target, near = (place.r || 20) + 20 + (mode === 'fly' ? Math.max(70, (place.r || 20) * 2.4) : 0);
-  const again = picked === place && Math.hypot(at.x - place.x, at.z - place.z) < near; picked = place;
-  if (again && place.kind !== 'room') return app.standBefore(place);
-  const fly = flew = mode === 'fly' || flew, ok = await app.goToPlace(place);
-  if (picked !== place) return ok;
-  flew = false; if (ok && fly && app.state.mode === 'orbit') await app.setMode('fly');
-  return ok;
-};
+/** A place picked by its label or in the search: a walker is shown the way there, from anywhere else the view flies to it. */
+app.pickPlace = place => (app.state.mode === 'walk' ? app.walkTo(place) : app.goToPlace(place));
 /**
  * Walk to a place from any mode. From a view that looks at the place itself, or a wide one, the walk begins at the
  * start of the campus or of the town; else where the view looks.
  */
-let walkAsked = 0;
 app.walkTo = async place => {
-  const my = ++walkAsked;
   if (app.state.mode !== 'walk') {
     const at = app.state.mode === 'orbit' ? controls.target : camera.position;
     if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');
     if (app.state.mode !== 'walk') return null; // a newer move took the view
   }
-  if (my !== walkAsked) return null; // another place was picked on the way down
   return app.route.go(place);
 };
 /** Stand on foot before a place, on the ground, looking at it. */
 app.standBefore = async place => {
   app.emit('place', { place });
-  const { x, z } = place, there = () => { if (going === place && app.state.mode === 'walk') app.emit('before', { place }); };
-  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) { await app.setMode('walk'); there(); } return; }
+  const { x, z } = place;
+  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
-  const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
-  if (ok === false) app.toast('Nothing to stand on there'); else if (ok) { if (to?.face) app.player.faceToward(to.face.x, to.face.z); there(); }
-};
-/** Off the train before a place: on foot on the ground, before its front where it has one, looking at it. A room: inside it. */
-app.arriveAt = async place => {
-  if (place.kind === 'room') return app.goToPlace(place, { duration: 0 });
-  app.emit('place', { place }); let to = null, stood = false; const { x, z } = place; // stood: this arrival put the walker down, and no newer move did
-  await app.setMode('walk', { at: { x, y: null, z }, put: async () => stood = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.arrival(x, z); } }) });
-  if (stood && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
 app.settle = () => app.player.settle(at => (landing.stands(at.x, at.y, at.z) ? null : landing.spot(at.x, at.z, null)));
-/** To what the search found (viewer/find.js): on foot before it, or a view of it. In the other place (`map`, null the campus) always on foot: the train's doors open on the ground. */
+/** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
-  if ((app.away ?? null) === map) return walk && place.kind !== 'room' ? app.standBefore(place) : app.goToPlace(place); // the flight to a room ends on foot in it
-  const stand = () => app.arriveAt(place);
-  return map ? app.toBloomfield({ at: place, stand }) : app.toMontclair(undefined, stand, place);
+  const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
+  if ((app.away ?? null) === map) return go();
+  const how = { at: place, stand: () => go({ duration: 0 }) };
+  return map ? app.toBloomfield(how) : app.toMontclair(undefined, how.stand, how.at);
 };
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
  * from the south-west (`southwest`, the tour). The ground is a first guess (collision that is already
- * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the usual
- * height of the land there); `land` corrects it on arrival.
+ * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the campus
+ * floor); `land` corrects it on arrival.
  */
 app.placePose = (place, from = 'heading') => {
-  const w = app.world;
-  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? app.land;
+  const w = app.world, floor = isFinite(app.bounds.min.y) ? app.bounds.min.y + 20 : 130;
+  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? floor;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
   const { foot } = place, dist = foot ? Math.max(45, place.r * 2.4) : Math.max(70, (place.r || 20) * 2.4);
@@ -322,11 +291,10 @@ app.placePose = (place, from = 'heading') => {
   const position = target.clone().addScaledVector(_v.normalize(), -dist * 0.8); position.y += dist * 0.6;
   return { position, target };
 };
-/** A room (viewer/rooms.json): glide to eye height on its floor, then stand there in walk mode, looking into the room. */
+/** A room (viewer/rooms.json): glide to eye height on its floor, then stand there in walk mode. */
 async function goToRoom(room, opts) {
   const at = new THREE.Vector3(room.x, room.y, room.z), eye = at.clone().setY(room.y + 1.65);
-  if (room.face) _v.set(room.face[0] - room.x, 0, room.face[1] - room.z); else camera.getWorldDirection(_v);
-  _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1); _v.normalize();
+  camera.getWorldDirection(_v); _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1); _v.normalize();
   app.world.prioritize(room.x, room.z); app.emit('place', { place: room });
   // the target sits a little low: orbit controls do not look up
   const ok = await app.flyTo({ position: eye, target: eye.clone().addScaledVector(_v, 4).setY(eye.y - 0.3) }, opts);
@@ -334,7 +302,7 @@ async function goToRoom(room, opts) {
   return ok;
 }
 /**
- * Where a visitor starts walking (Montclair on the start card, the home screen, the button of the place in the menu): on the paved
+ * Where a visitor starts walking (Montclair on the start card, the home screen, Back to start): on the paved
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
@@ -346,7 +314,7 @@ app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
  * A. Cole Hall with the afternoon sun on their faces, the rest of the campus behind. Chosen from renders. The
  * overview where the campus has no tile there (?tiles=n).
  */
-app.arrivalPose = () => (!app.away && app.world.tileAt(-150, 50)
+app.arrivalPose = () => (app.world.tileAt(-150, 50)
   ? { position: new THREE.Vector3(-390, 250.7, 280), target: new THREE.Vector3(-150, 140.7, 50) }
   : app.overviewPose());
 /**
@@ -370,16 +338,8 @@ let opens = 0;
 app.openView = async (view, { opens: page = false } = {}) => {
   const my = ++opens, under = page && !app.travelling; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
-  const { place = null, mode, position, target } = view, here = (app.away ?? null) === place, at = viewCentre(view);
-  // a link with a place and a mode from above, but no spot, shows all of the place
-  const pose = () => { if (position && target) return view; const p = app.overviewPose(); return { mode, position: p.position.toArray(), target: p.target.toArray() }; }, all = () => app.goToView(pose());
-  const stand = position && target ? () => app.goToView(view) : mode === 'orbit' || mode === 'fly' ? all : null;
-  if (here) { await stand?.(); return; }
-  // the train's doors open on the ground: a view from above begins on the platform, and the eye goes up from there. Without a train (`under`) the page opens on the view
-  const rises = stand && mode !== 'walk' && !under, foot = rises ? null : stand, from = app.away ?? null;
-  if (place) await app.toBloomfield({ at: rises ? null : at, stand: foot, opens: under }); else await app.toMontclair(undefined, foot, foot && at);
-  if (!rises || my !== opens || app.travelling || (app.away ?? null) === from) return; // another link, another trip, or a trip that was called off
-  const up = pose(); if (await app.flyTo({ position: new THREE.Vector3(...up.position), target: new THREE.Vector3(...up.target) }) && mode === 'fly' && my === opens) await app.goToView(up);
+  if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
+  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand, opens: under }); else await app.toMontclair(undefined, stand, stand && at); }
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {
@@ -401,7 +361,6 @@ app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);
 
 // ---- modes ----
-const LEVEL = -0.26; // radians: as far down as a walker looks who came on foot from above, 15 degrees
 const WIDE_M = 200; // an orbit view this far from its centre is a wide one (the welcome's is about 350 m)
 const NOSE_M = 4; // a walker dropped with a wall this close ahead turns to the most open way
 /** A walker just dropped facing a wall close ahead: turn, level, toward the farthest clear way of 16. */
@@ -419,8 +378,8 @@ function faceOpen() {
   }
   app.player.faceToward(p.x + bx, p.z + bz);
 }
-/** Switch between orbit, fly and walk. Walk drops you where the middle of the view points, or at the spot `at`; `put()`: who asks puts the walker down there, and it resolves as player.teleport. */
-app.setMode = async (mode, { at = null, put = null } = {}) => {
+/** Switch between orbit, fly and walk. Walk drops you where the middle of the view points. */
+app.setMode = async (mode, { at = null } = {}) => {
   // a walk to a given spot (a share link on scene:ready) waits for rooms.json, asked on scene:start, before anything
   // changes, so closedDoor below knows the closed buildings (app.rooms starts empty); a later mode change wins
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
@@ -432,16 +391,10 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
   }
   const from = app.state.mode;
   if (mode === from && !at) return;
-  const middle = () => { const r = canvas.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; let met = null;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
   // off: walk in at the spawn instead, as Montclair on the start card does
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
     && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
-  if (mode === 'walk' && app.away && from !== 'walk') { // in a town what the visitor will stand on has to be in the page first: else the view stays as it is
-    met = !at && from === 'orbit' && !landing.here(controls.target) ? await app.world.pickSure(...middle()) : null; if (met === false && ask === app.modeAsk) { app.player.sayMissing(); return; }
-    const to = at ?? met?.point ?? (from === 'orbit' ? controls.target : camera.position);
-    if (ask !== app.modeAsk || !app.away || !await app.player.bringHere(to.x, to.z, true) || ask !== app.modeAsk) return;
-  }
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
   if (mode === 'orbit') {
@@ -449,56 +402,55 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
     camera.getWorldDirection(_v);
     const hit = app.world.raycast(camera.position, _v, 400, { builtOnly: true });
     controls.target.copy(camera.position).addScaledVector(_v, hit ? Math.max(8, hit.distance) : 60);
-  } else app.player.lookFromCamera(mode === 'walk' && !at && !put ? LEVEL : undefined); // who comes down from above sees the place, not the ground before the feet
+  } else app.player.lookFromCamera();
   app.state.mode = mode;
   controls.enabled = mode === 'orbit';
   app.input.setEnabled(mode !== 'orbit'); if (mode !== 'orbit') app.input.setMode(mode);
   camera.near = NEAR[mode];
-  app.player.avatar.visible = mode !== 'orbit' && app.state.view === 'third';
+  app.player.avatar.visible = mode === 'walk' && app.state.view === 'third';
   app.emit('mode', { mode, view: app.state.view }); app.invalidate();
   if (mode === 'walk') {
     let spot = at;
     if (!spot) {
-      const hit = app.away ? met : from === 'orbit' && !landing.here(controls.target) ? app.world.pick(...middle()) : null;
+      const r = canvas.getBoundingClientRect();
+      const hit = from === 'orbit' && !landing.here(controls.target) ? app.world.pick(r.left + r.width / 2, r.top + r.height / 2) : null;
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
-    const door = app.away || put ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
+    const door = app.away ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
     if (door) { spot = door; at = door; }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    const ok = put ? await put() : await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
-    if (ok === false) { app.toast('Nothing to stand on there'); await app.player.respawn(); }
+    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = await landing.spot(spot.x, spot.z, y ?? null); } });
+    if (ok === false) await app.player.respawn();
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
     else if (ok && !at) faceOpen();
   }
 };
 app.setView = view => {
-  app.state.view = view; app.player.avatar.visible = app.state.mode !== 'orbit' && view === 'third';
+  app.state.view = view; app.player.avatar.visible = app.state.mode === 'walk' && view === 'third';
   app.player.refresh(); app.emit('mode', { mode: app.state.mode, view }); app.invalidate();
 };
 
 // ---- who walks in third person (viewer/avatar.js): loaded with the first walk, and kept as this device's choice ----
-let figure = null, figureFails = 0; // a promise of the module's character
+let figure = null; // a promise of the module's character
 app.walker = walkerOf((() => { try { return localStorage.getItem('campus-walker'); } catch { return null; } })());
 /** Walk as `id` from now on; without one, bring the character that is chosen. */
 app.wear = async id => {
   if (id) { app.walker = walkerOf(id); try { localStorage.setItem('campus-walker', app.walker); } catch { /* private mode */ } app.emit('walker', { id: app.walker }); }
   // a file that fails is asked for again with the next walk or choice, by the same avatar: the body that is there stays its own
-  figure ??= (figureFails ? import(`${import.meta.resolve('./viewer/avatar.js')}?${figureFails}`) : import('./viewer/avatar.js')).then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; figureFails++; throw e; });
+  figure ??= import('./viewer/avatar.js').then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; throw e; });
   try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
 };
-// A visit that begins through the walker's own eyes gets the body after the first picture: until then the network and the graphics chip have that to do
-const wearLater = () => { if (app.covered) return; app.off('drawn', wearLater); setTimeout(() => app.wear(), 1500); };
-app.on('mode', ({ mode }) => { if (mode === 'orbit') return; if (app.covered && app.state.view === 'first') { app.off('drawn', wearLater); app.on('drawn', wearLater); } else app.wear(); });
+app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 
 // ---- the campus ----
 /** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
 Object.defineProperty(app, 'saver', { get: () => navigator.connection?.saveData === true && !params.has('all') });
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
-app.load = async ({ view = null, place = null } = {}) => {
+app.load = async ({ view = null } = {}) => {
   app.state.ready = app.state.complete = false;
   if (app.state.mode !== 'orbit') await app.setMode('orbit');
   if (startup.profile === 'lite') app.hold.close();
@@ -507,36 +459,31 @@ app.load = async ({ view = null, place = null } = {}) => {
   try {
     await app.world.load({
       limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
-      begin: view?.target ? null : { ...SPAWN, lens: FOV.walk },
-      place, profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
+      begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
+      profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
   } catch (e) {
     if (e.name === 'AbortError') return;
     console.error(e); app.emit('scene:error', { error: e });
   }
 };
-app.on('scene:start', async ({ manifest }) => {
+app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
   app.look.setLamps(manifest.lamps); // only the site build writes them
   setLimit();
-  // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
-  // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
-  // the page goes on without a list that does not come, and takes it when it is there
-  const wanted = () => app.manifest === manifest, none = parseRooms(null); let rooms = none, places = [], begun = false;
-  const show = () => {
-    if (!begun) return; const was = app.rooms.volumes; app.rooms = rooms;
-    app.look.setInteriors(app.interiors = [...rooms.volumes, ...(app.interiors ?? []).filter(v => !was.includes(v))]); // the small rooms that stand keep theirs
-    elsewhere.nameCampus(places.filter(p => app.world.tileAt(p.x, p.z)), roomPlaces(rooms)); app.invalidate();
-  };
-  app.roomsReady = (params.get('interiors') === '0' ? Promise.resolve() : bringOr(async () => parseRooms(await fetchJson('./viewer/rooms.json')), got => { rooms = app.roomsLoaded = got; show(); }, { wanted }))
-    .then(() => { if (wanted()) app.roomsLoaded = rooms; }); // for closedDoor before places.json lets app.rooms be set
-  await bringOr(async () => (await fetchJson('./viewer/places.json')).places, got => { places = got; show(); }, { wanted });
-  await app.roomsReady; if (wanted()) { begun = true; show(); }
-});
-app.on('campus:start', ({ base }) => {
   // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
   // `small`): the full sheets take about 180 MB of GPU memory
-  app.look.setPaint((app.manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
+  app.look.setPaint((manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
+  // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
+  // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
+  app.roomsReady = (async () => {
+    try { return params.get('interiors') === '0' ? parseRooms(null) : parseRooms(await (await fetch('./viewer/rooms.json')).json()); } catch { return parseRooms(null); }
+  })().then(r => (app.roomsLoaded = r)); // for closedDoor before places.json lets app.rooms be set
+  try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
+  app.rooms = await app.roomsReady;
+  app.roomPlaces = roomPlaces(app.rooms);
+  app.look.setInteriors(app.interiors = app.rooms.volumes);
+  app.emit('places');
 });
 app.on('scene:ready', () => {
   app.state.ready = true; setLimit();
@@ -585,24 +532,14 @@ function groundUnder(x, z, y) {
     if (!(near.at(-1) <= y + SUNK)) near = sheets(app.bounds.max.y + 50); // sunk under all the land there
     const land = landIn(near, y);
     if (land !== null) return land;
-    low = w.groundsAt(x, z).at(-1) ?? w.roughGroundAt(x, z);
+    low = w.groundsAt(x, z).at(-1) ?? null;
     return app.away || low <= y + LAYER ? low : null;
   }
   low = w.roughGroundAt(x, z); // the highest surface of the last level, a roof as well as the land
   if (low > y + LAYER) for (const [dx, dz] of AROUND) low = Math.min(low, w.roughGroundAt(x + dx, z + dz) ?? low); // under the land only if it stands over the point all round
   return low;
 }
-const FLIGHT_CLEAR = 1.6, FLIGHT_NEAR = 12; // m over the land that a flight keeps, and over the highest thing below it from where the land is looked up
-let stoodClear = 0;
 function holdOverGround() {
-  if (app.state.mode === 'fly' && !app.view.owner) {
-    const eye = camera.position, clear = FLIGHT_CLEAR + app.player.ahead; if (eye.distanceToSquared(stoodEye) < 1e-6 && Math.abs(clear - stoodClear) < 1e-3) return;
-    stoodClear = clear;
-    const rough = app.world.roughGroundAt(eye.x, eye.z); if (rough !== null && eye.y > rough + FLIGHT_NEAR) { stoodEye.copy(eye); return; } // high up nothing is asked of the full tiles: that would build their collision
-    const low = groundUnder(eye.x, eye.z, Math.max(eye.y, stoodEye.y)); // from where the last frame was: a fast dive is under the land in one
-    if (low !== null && eye.y < low + clear) eye.y = low + clear;
-    stoodEye.copy(eye); return;
-  }
   // the film and the ride place their own camera, which looks up from low down
   if (app.state.mode !== 'orbit' || app.view.owner === 'film' || app.view.owner === 'ride') return;
   const eye = camera.position, aim = controls.target;
@@ -628,19 +565,17 @@ navigator.getBattery?.().then(b => {
 }).catch(() => {});
 /** Seconds since the last input: what moves by itself rests after a while (viewer/weather.js). */
 app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'); let reduced = calm.matches; calm.addEventListener('change', () => { reduced = calm.matches; }); // kept, as `tall` is
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** Whether what moves by itself rests now (viewer/pace.js atRest). A view that moves counts as input: a thumb held still on the stick, or a gamepad, sends none.
  * `saving: false`: a low battery alone does not count. */
-/** Seconds since the last input or move of the camera: a stick that is held moves it without a new input. */
-app.stillFor = () => Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000);
-app.rests = ({ saving = true } = {}) => atRest({ still: app.stillFor(), lite: lite(), reduced, battery: saving && app.batteryLow, owner: app.view.owner });
+app.rests = ({ saving = true } = {}) => atRest({ still: Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000), lite: lite(), reduced: calm.matches, battery: saving && app.batteryLow, owner: app.view.owner });
 /** Whether something solid stands between two points (only with what is ready for a ray: nothing is built for it). */
 const between = (from, to) => { const d = to.clone().sub(from), far = d.length() - 1; return far > 0 && !!app.world.raycast(from, d.normalize(), far, { builtOnly: true }); };
 /** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags (viewer/flags.js) and water (viewer/water.js) near enough to see their waves (on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */
 function swayFps() {
   if (app.weather.stopped || document.hidden || app.batteryLow || performance.now() >= swayUntil) return 0;
   const { swaying, flags, water, swayUniforms: { k } } = app.look, trees = swaying ? (lite() ? 8 : 14) : 0;
-  return !k.value || params.has('capture') || frameMs > SLOW_FRAME_MS || (lite() && app.sinceInput() > 45) ? trees : Math.max(trees, flags.rate(camera, tall, lite(), between), water.rate(camera, tall, lite(), between));
+  return !k.value || params.has('capture') || frameMs > SLOW_FRAME_MS || (lite() && app.sinceInput() > 45) ? trees : Math.max(trees, flags.rate(camera, innerHeight, lite(), between), water.rate(camera, innerHeight, lite(), between));
 }
 /** True while the idle sway loop runs (tests and the stats line). */
 app.swayIdle = () => swayFps() > 0;
@@ -686,7 +621,7 @@ app.on('scene:complete', () => pace.reset()); // frames between arriving tiles s
 addEventListener('gamepadconnected', () => { pads++; loop.rouse(); });
 addEventListener('gamepaddisconnected', () => { pads = Math.max(0, pads - 1); });
 function idles(now) {
-  if (params.has('capture') || app.covered || dirty > 0 || pace.going || app.view.owner) return false; // the film and the tour go by the clock, follow me by the phone
+  if (params.has('capture') || app.covered || dirty > 0 || pace.going || (app.view.owner && app.view.owner !== 'measure')) return false; // the film and the tour go by the clock, follow me by the phone
   if (cam.busy || app.player.moving || (pads > 0 && app.state.mode !== 'orbit')) return false; // a stick has no event
   return now - Math.max(lastMove, arrivedAt) > AWAKE_MS && performance.now() - drawnAt > LINGER_MS;
 }
@@ -699,9 +634,9 @@ function run(now, woken) {
   app.emit('frame', { dt, time: now });
   if (mode === 'orbit') orbit(moving ? dt : Math.min(dt, pace.interval / 1000)); else { gliding = false; app.player.step(dt, app.input.update(dt)); }
   clampView();
-  holdOverGround(); if (mode === 'fly') app.player.soars(dt);
+  holdOverGround();
   const want = lens ?? FOV[mode];
-  if (fov !== want) { fov = Math.abs(fov - want) > 0.05 ? fov + (want - fov) * (1 - Math.exp(-dt * 6)) : want; camera.fov = fov; camera.updateProjectionMatrix(); } // it ends at `want`, so that a view at rest is the same whatever its frames took (#938)
+  if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
   const changed = cameraChanged();
   if (changed) { lastMove = now; app.emit('camera'); }
   // the sway clock runs with every drawn frame (the skyline's red lights pulse with it too); in a storm a slow idle
@@ -728,31 +663,29 @@ function run(now, woken) {
 }
 
 // ---- start ----
-app.out = createOut();
 const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
-createPhone(app);
 const offline = startOffline(app, params);
 app.props = createProps(app);
 const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });
 app.follow = createFollow(app);
-app.route = createRoute(app, { picked: ui.shut });
+app.route = createRoute(app);
 const landing = app.landing = createLanding(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
-// what comes after the campus: finds, small rooms, cards, trains, the ride (viewer/areas.js)
-const areas = createAreas(app, params), offAreas = app.on('scene:ready', () => { offAreas(); areas.all(); });
-/** The small rooms, after the campus, or sooner for a trip. */
-app.bringSmallRooms = () => areas.begin('smallRooms');
+// places that answer a walker (viewer/finds.js): loaded once, after the campus
+const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
+// cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
-let town = null, townFails = 0;
-const townCode = () => (town ??= (townFails ? import(`${import.meta.resolve('./viewer/bloomfield.js')}?${townFails}`) : import('./viewer/bloomfield.js')).catch(e => { townFails++; throw e; }).then(m => m.createBloomfield(app, { away: elsewhere })));
+let town = null;
+const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));
 /** Someone is about to go there: its code and the list of its files come (50 KB), no models. */
-app.expectBloomfield = () => townCode().then(t => t.know().catch(() => {}), () => { town = null; }); // what fails is asked for again by the trip
+app.expectBloomfield = () => { const asked = townCode(); asked.then(t => t.know().catch(() => {}), () => { town = null; }); }; // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
 app.toBloomfield = how => travel(async () => {
-  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.world.rest(false); app.toast('Bloomfield did not load. Try again.'); return false; }
+  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
 app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
@@ -762,11 +695,17 @@ function travel(go) {
   if (app.travelling) return Promise.resolve(true);
   app.travelling = true; trip = go().finally(() => { app.travelling = false; app.emit('travel'); }); return trip;
 }
+// NJ Transit trains by the real timetable (viewer/trains.js), in the same way
+const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
+  app.trains = t; app.trainsLost = !t; app.emit('trains:there'); // Bloomfield can be on the screen before them
+  // the hidden ride waits for the trains: boarding needs a train standing at the campus station
+  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
+}, e => { app.trainsLost = true; console.warn(e); })); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();
 loop.start();
-offline.catch(e => console.warn(e)); ui.start();
+offline.catch(e => console.warn(e)).then(() => ui.start()); // the campus loads once a new offline version had its chance to take over
 
 // test hook for headless screenshots and the smoke test
 window.__campus = {

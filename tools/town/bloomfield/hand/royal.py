@@ -20,7 +20,6 @@ GLASS = ("glass", "window", "#2b3640")
 
 
 CARS = 4.0  # metres: a way in so deep is one for cars
-SILL = 0.5  # metres over the building's foot: an opening that begins higher gives air, no way in
 
 
 class Face(Wall):
@@ -74,10 +73,7 @@ class Face(Wall):
         self.m.tris(quad, [(0, 1, 2), (0, 2, 3)], looks.OPENING, turned, at=place)
 
     def garage(self, s0, s1, z0, z1, deep):
-        """A way in for cars, with a rolled-up grille behind the wall (UNVERIFIED). The ground
-        leads to it (`gates` of the mesh), but not to an opening for air over a sill."""
-        if z0 < SILL:
-            self.m.gates.append((self.at((s0 + s1) / 2, z0), self.n, s1 - s0))
+        """A way in for cars, with a rolled-up grille behind the wall (UNVERIFIED)."""
         with self.m.inferred():
             self.hole(s0, s1, z0, z1, deep)
             for k in range(5):  # the grille's last slats hang under its box

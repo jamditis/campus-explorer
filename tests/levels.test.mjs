@@ -200,7 +200,7 @@ test('every kind has a real material name that the viewer puts into that kind, a
 
 test('the colours that look.js gives lawns, water and panes are the ones repeated for the levels', () => {
   const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
-  assert.ok(readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8').includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
+  assert.ok(look.includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
   assert.ok(near(lookOf({ name: 'SW_water_base', cat: 'water' }).drawn, WATER));
   const [, pane, share] = /m\.color\.lerp\(new THREE\.Color\('(#\w+)'\), ([\d.]+)\)/.exec(look), color = [0.2, 0.3, 0.4];
   const glass = new THREE.Color(...color).lerp(new THREE.Color(pane), +share);
@@ -225,16 +225,8 @@ test('what lights up at night keeps a name that does: lit decks, lamp globes, wi
   assert.equal(lookOf({ name: 'SW_glass_window', cat: 'glass', blend: true, object: 'SW_lamp_post_12' }).kind, 'other', 'a lamp post has no window');
 });
 
-test('a roof keeps its kind and its tone on every level, and says that it holds its snow', () => {
-  for (const [name, cat] of [['SW_concrete_bond_flat_roof', 'concrete'], ['HouseProxy_Roof_Asphalt_20261014ad', 'asphalt'], ['SW_rubber_service_roof', '']]) {
-    const { roof, ...look } = lookOf({ name, cat }); assert.equal(roof, true, name);
-    assert.deepEqual(look, lookOf({ name: name.replace(/roof/i, 'ledge'), cat }), name);
-  }
-  for (const [name, cat] of [['clove_red_roof', 'metal'], ['SW_concrete_walk', 'concrete'], [KINDS.other.name, '']]) assert.ok(!lookOf({ name, cat }).roof, name);
-});
-
-test('what no level shows: parked trains', () => {
-  assert.equal(lookOf({ name: 'NJT_multilevel_side', cat: 'metal' }), null);
+test('what no level shows: parked trains, trunks that only stop the walker, stains', () => {
+  for (const name of ['NJT_multilevel_side', 'Bark_tree']) assert.equal(lookOf({ name, cat: 'metal' }), null, name);
 });
 
 test('hedges and shrubs have the green that the viewer gives them, whatever their category is', () => {

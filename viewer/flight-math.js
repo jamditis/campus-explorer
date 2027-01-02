@@ -12,8 +12,6 @@ export const SKIRT_INSET = 150;
 export const SOFT = 250;
 /** The ceiling over the campus floor, in campus spans: above the top view (1.05 spans). */
 export const CEILING_SPAN = 1.25;
-/** The ceiling over a place whose lowest ground is at `floorY` and that is `span` metres wide. */
-export const ceilingOver = (floorY, span) => floorY + span * CEILING_SPAN;
 const TILE = 160; // tile size of models/main (tools/web-export)
 
 /**
@@ -31,7 +29,7 @@ export function flightLimit(tiles, { skirtHalf = 2000, floorY = 100 } = {}) {
   return {
     x0: Math.max(-edge, x0 - MARGIN), x1: Math.min(edge, x1 + MARGIN),
     z0: Math.max(-edge, z0 - MARGIN), z1: Math.min(edge, z1 + MARGIN),
-    y1: ceilingOver(floorY, span),
+    y1: floorY + span * CEILING_SPAN,
   };
 }
 

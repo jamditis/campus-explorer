@@ -28,7 +28,6 @@ CARS = (["car_sedan"] * 5 + ["car_crossover"] * 7 + ["car_suv"] * 4 + ["car_hatc
         + ["car_minivan"] * 2 + ["car_pickup"] * 2)  # fmt: skip
 LONG = {"car_van": 6.0, "car_pickup": 5.9, "car_suv": 5.1, "car_minivan": 5.2}
 
-MOUTH = 20.0  # metres: signs of one side that stand nearer and look one way are of one street mouth
 SLANTS = [k / 5 for k in range(-4, 5)]  # how far a front walk goes along the street as it goes in
 
 
@@ -246,13 +245,6 @@ def along(curb, step, first, last):
         s += step
 
 
-def twice(a, b):
-    """Whether two signs of a corner (kind, side of the driver, spot, way of the look) are one: the
-    map draws a wide street mouth as two lines, and each brings the set that stands there once."""
-    along = a[3][0] * b[3][0] + a[3][1] * b[3][1]
-    return a[:2] == b[:2] and math.dist(a[2], b[2]) < MOUTH and along > math.cos(math.radians(50))
-
-
 class Streets:
     """The rules for a street's side. `look`: the place's streetscape module."""
 
@@ -429,26 +421,10 @@ class Streets:
 
     def corner_signs(self):
         """The signs that stand at the corners as somebody saw them (`look.CORNERS`: which, the
-        middle of the corner, the way the driver looks), each with the street's name beside it. At
-        a row that begins with "at" the STOP sign stands at that very spot, with no name; one that
-        begins with "names" is a name sign there, with the driver's street and the one across (None:
-        that blade is blank)."""
-        n, stand = 0, []
-        for which, x, y, heading, *streets in self.look.CORNERS:
+        middle of the corner, the way the driver looks), each with the street's name beside it."""
+        n = 0
+        for which, x, y, heading in self.look.CORNERS:
             u = math.sin(math.radians(heading)), math.cos(math.radians(heading))
-            face = math.atan2(-u[1], -u[0])
-            if which == "names":
-                if self.x.put(self.name_sign((x, y)), x, y, face, 0.3):
-                    n += 1
-                    both = zip(("own", "cross"), streets, strict=True)
-                    self.x.says[len(self.x.rows) - 1] = {k: v for k, v in both if v}
-                else:
-                    self.lost.append(("street name", x, y, heading, 1))
-                continue
-            if which == "at":
-                n += self.x.put("sign_stop", x, y, face, 0.3, always=True)
-                stand.append(("sign_stop", 1, (x, y), u))
-                continue
             way = self.approach((x, y), u)
             kind = "sign_yield" if which == "yield" else "sign_stop"
             for side in (1,) if which == "right" else (1, -1):
@@ -457,10 +433,6 @@ class Streets:
                     self.lost.append((which, x, y, heading, side))
                     continue
                 q, (c, s) = spot
-                if any(twice((kind, side, q, (c, s)), other) for other in stand):
-                    self.lost.append(("a second " + kind, x, y, heading, side))
-                    continue
-                stand.append((kind, side, q, (c, s)))
                 face = math.atan2(-s, -c)
                 n += self.x.put(kind, *q, face, 0.3, always=True)
                 name = (q[0] - c * 1.6 + s * 0.1, q[1] - s * 1.6 - c * 0.1)
@@ -468,13 +440,9 @@ class Streets:
                     own, cross = self.names((x, y), u)
                     if not (own and cross):
                         self.lost.append(("street name", x, y, heading, side))
-                    elif self.x.put(self.name_sign(name), *name, face, 0.3):
+                    elif self.x.put("sign_street_name", *name, face, 0.3):
                         self.x.says[len(self.x.rows) - 1] = {"own": own, "cross": cross}
         return n
-
-    def name_sign(self, at):
-        """The kind of street name sign at a spot (`look.name_sign`, where a place has two)."""
-        return getattr(self.look, "name_sign", lambda _: "sign_street_name")(at)
 
     def names(self, corner, u):
         """The names of the street on which a driver comes to `corner` looking along `u`, and of the
@@ -650,6 +618,7 @@ class Streets:
 
     def paint(self, m, mat):
         """The yellow curb of the shopping streets: at corners, crossings, hydrants, bus stops."""
+        top = getattr(self.p, "top", self.p.z)
         n, whole = 0, [(c, 0, 7) for c in self.curbs] + [(c, c.len - 7, c.len) for c in self.curbs]
         edge = self.x.road.boundary
         for c, s0, s1 in self.no_stop + whole:
@@ -669,7 +638,7 @@ class Streets:
                 if not one or not two:
                     continue
                 (a, b), (d, e) = one, two
-                up = [(*q, self.p.drawn(*q) + 0.012) for q in (a, d, e, b)]
+                up = [(*q, top(*q) + 0.012) for q in (a, d, e, b)]
                 foot = [(*q, self.p.z(*q) - 0.15) for q in (a, d)]
                 m.poly([up[3], up[2], up[1], up[0]], mat)
                 m.poly([foot[1], foot[0], up[0], up[1]], mat)
@@ -859,11 +828,9 @@ class Streets:
         """Cars at the curb. Nobody parks at a crossing, a corner, a drive or a hydrant."""
         n = 0
         for c in self.curbs:
-            full, last = self.look.parking(c.street, c.at(c.len / 2)[0]), None
+            full = self.look.parking(c.street, c.at(c.len / 2)[0])
             for s in along(c, 6.5, 9.0, 9.0) if full else ():
                 q, t = c.at(s, -1.18)
-                if last and math.dist(last, q) < 6.4:  # in a bend the curb is longer than the row
-                    continue
                 if dice("full", *q) > self.lane(c, s):
                     continue
                 if self.crossing(q, 8.5) or self.drive(c, s, 2.4) or self.front(c, s, 3.2):
@@ -875,8 +842,7 @@ class Streets:
                     a, b = line.interpolate(max(s0 - 1, 0)), line.interpolate(s0 + 1)
                     if math.cos(t) * (b.x - a.x) + math.sin(t) * (b.y - a.y) < 0:
                         t += math.pi
-                if self.x.car(*q, t + (dice("askew", *q) - 0.5) * 0.03, *q, kind=kind):
-                    n, last = n + 1, q
+                n += self.x.car(*q, t + (dice("askew", *q) - 0.5) * 0.03, *q, kind=kind)
         return n
 
     def lots(self, full=0.55):
@@ -926,18 +892,20 @@ class Streets:
                     continue
                 if any(math.dist(q, r) < 4.5 for r in lamps):  # no lamp in a crown
                     continue
-                n += self.tree(c, s, kinds)
+                name, high, crown = pick(kinds, "tree", c.street["name"])
+                k = 0.85 + 0.3 * dice("size", *q)
+                self.x.put("grate_tree", *q, t, 0.6)
+                self.p.d["trees"].append(
+                    [
+                        round(q[0], 1),
+                        round(q[1], 1),
+                        round(high * k, 1),
+                        round(crown * k, 1),
+                        self.p.d["kinds"].index(name),
+                    ]
+                )
+                n += 1
         return n
-
-    def tree(self, c, s, kinds):
-        """A young tree in its grate, `s` metres along a curb."""
-        q, t = c.at(s, 0.95)
-        name, high, crown = pick(kinds, "tree", c.street["name"])
-        k = 0.85 + 0.3 * dice("size", *q)
-        self.x.put("grate_tree", *q, t, 0.6)
-        size = round(q[0], 1), round(q[1], 1), round(high * k, 1), round(crown * k, 1)
-        self.p.d["trees"].append([*size, self.p.d["kinds"].index(name)])
-        return 1
 
 
 def species(d, mix, seed="kind"):
@@ -948,8 +916,6 @@ def species(d, mix, seed="kind"):
     d["kinds"] = names
     for t in d["trees"]:
         if isinstance(t[4], str):
-            if t[4] not in names:
-                names.append(t[4])
             t[4] = names.index(t[4])
             continue
         fit = [(i, m[1]) for i, m in enumerate(mix) if m[2] <= t[2] < m[3]]

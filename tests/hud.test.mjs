@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { metresPerPixel, niceScale, scaleBar, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from '../viewer/hud-math.js';
+import { metresPerPixel, niceScale, formatScale, formatElevation, northOffset, northYaw, horizontalFov, headingLabel } from '../viewer/hud-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b} (tol ${tol})`);
 
@@ -12,20 +12,22 @@ test('metres per pixel follows the view frustum', () => {
 
 test('nice scale picks 1, 2 or 5 × 10^n and keeps the bar in range when it can', () => {
   for (let mpp = 0.002; mpp < 200; mpp *= 1.07) {
-    const { length, px } = niceScale(mpp);
-    const lead = length / 10 ** Math.floor(Math.log10(length) + 1e-9);
-    assert.ok([1, 2, 5].some(m => Math.abs(lead - m) < 1e-6), `round length ${length}`);
-    near(px, length / mpp, 1e-6, 'px matches the length');
+    const { metres, px } = niceScale(mpp);
+    const lead = metres / 10 ** Math.floor(Math.log10(metres) + 1e-9);
+    assert.ok([1, 2, 5].some(m => Math.abs(lead - m) < 1e-6), `round length ${metres}`);
+    near(px, metres / mpp, 1e-6, 'px matches metres');
     // 1-2-5 steps can be 2.5× apart, so the 60-140 band is not always reachable; never far off it
     assert.ok(px >= 55 && px <= 150, `px ${px} for mpp ${mpp}`);
   }
-  assert.deepEqual(niceScale(0.5), { length: 50, px: 100 });
-  assert.deepEqual(niceScale(0), { length: 0, px: 0 });
+  assert.deepEqual(niceScale(0.5), { metres: 50, px: 100 });
+  assert.deepEqual(niceScale(0), { metres: 0, px: 0 });
 });
 
 test('labels', () => {
-  assert.deepEqual([0.15, 1, 3, 20].map(mpp => scaleBar(mpp).text), ['50 ft', '200 ft', '1000 ft', '1 mi']);
-  assert.equal(formatElevation(132.43), '434 ft · 132.4 m NAVD88'); assert.equal(formatElevation(132.43, true), 'about 434 ft · 132 m NAVD88');
+  assert.equal(formatScale(50), '50 m · 164 ft');
+  assert.equal(formatScale(2), '2 m · 6.6 ft');
+  assert.equal(formatScale(2000), '2 km · 1.24 mi');
+  assert.equal(formatElevation(132.43), '132.4 m · 434 ft NAVD88'); assert.equal(formatElevation(132.43, true), 'about 132 m · 434 ft NAVD88');
   assert.equal(headingLabel(225, 'SW'), 'SW 225°');
   assert.equal(headingLabel(359.7, 'N'), 'N 0°');
 });

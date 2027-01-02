@@ -89,8 +89,6 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Bushes and cones that a module draws wear leaves in the colour they are given (`garden.leafy`, `viewer/cat.js` `ownGreen`).
      A fir with boughs to the ground is a tree of the viewer (`garden.conifer`, kind `BlueSpruce` or `NorwaySpruce`).
    - Words stay on their boards: the build of Bloomfield fits them (`tools/town/boards.py`) and stops when one has no room, with its text and place.
-   - Words are flat: the site build draws the letters of both places from one sheet (`tools/web-export/flat_words.mjs`). Letters that
-     are metal or boxes in reality say so where they are written: `raised=` in Bloomfield, `RAISED` in the campus building's materials.
    - Closed bodies look outside: `tools/town/outward.py` finds those whose faces point into them, and the build of Bloomfield ends
      with an error when there is one. It does not judge a shape that is open somewhere.
    - Private drives are straight strips from the curb to the garage (`tools/town/strips.py`), and each front door gets a walk.
@@ -173,9 +171,6 @@ How to go on:
    - Front walks run by rule from each house door to the pavement (`tools/town/frontwalks.py`, their places UNVERIFIED). Of the
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
    - Two garages, s-706_-455 and s-651_-340, have no drive. Two small buildings near (-615, 416) and (-602, 412) and a garage near (-658, 31) need a check of their form.
-   - Parking deck on Lackawanna Place: whether cars may also drive in by the passage under the BPA PARKING board is open. The plan
-     of the flats shows one lane in and two out, and no dated view of the street settles it. So the model has no arrow and no word for
-     it there. The deck's ways to Washington Street and Glenwood Avenue are not drawn: the court behind the passage ends at a wall.
    - 1316392820 and 1316392821 are twin blocks with equal colors. The solar panels on the roof of s285_525 are not drawn.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    the words that somebody read in the street; where nobody did, the trade that OpenStreetMap has there (`trades.json`), else it
@@ -237,7 +232,7 @@ Things that cost time before:
 - The checks on GitHub have numpy and Pillow only: a test that needs scipy or shapely must skip without them.
 - The kernel stops browsers when the memory is full: one browser at a time on 16 GB.
 - After the first draw nothing may read a tile's `texture.image` or set `needsUpdate` on it.
-- GitHub keeps the built site of a pull request that passed its tests for three days (artifact `site-<head>-<tree>` of the `next` workflow): faster than building it.
+- GitHub keeps the built site of every pull request (artifact `smoke-site`): faster than building it.
 
 ## Known small faults
 

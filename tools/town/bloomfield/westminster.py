@@ -483,9 +483,8 @@ def corner(m, ground):
     x, y = 99.8, -283.9
     u, out = (0.777, -0.629), (-0.629, -0.777)
     signs.sign(
-        m, ground, (x, y), u, False, ("ROBERT V. VAN FOSSAN THEATER", "WESTMINSTER ARTS CENTER"),
-        both=True
-    )  # fmt: skip
+        m, ground, (x, y), u, False, ("ROBERT V. VAN FOSSAN THEATER", "WESTMINSTER ARTS CENTER")
+    )
     at = lambda s, t: (x + u[0] * s + out[0] * t, y + u[1] * s + out[1] * t)  # noqa: E731
     with m.inferred():
         garden.bed(m, [at(-3.2, -0.6), at(-3.0, 1.6), at(2.5, 1.7), at(2.9, -0.3)], ground)

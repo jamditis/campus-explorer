@@ -93,11 +93,6 @@ class Gates(unittest.TestCase):
         area, fine, made, _ = strips.to_gates([GATE], box(-3, -30, 3, 0), self.lawn, [], [])
         self.assertEqual((fine, made, area.area), (1, 0, 0))
 
-    def test_no_grass_lies_between_a_door_and_the_walk_before_it(self):
-        walk, grass = box(-20, -3, 20, -1), box(-20, -1, 20, 0)
-        self.assertAlmostEqual(strips.sills([GATE], walk, grass).area, 2.6, places=2)
-        self.assertEqual(strips.sills([GATE], box(-20, -9, 20, -8), grass).area, 0)
-
 
 if __name__ == "__main__":
     unittest.main()

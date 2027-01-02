@@ -90,22 +90,6 @@ test('the kit leaves no lamp of its own behind: the lamps of the campus are as m
   all.visit(null); assert.equal(lit.at(-1).length, 0);
 });
 
-test('a kit that fails once holds nothing up and comes by itself: squares dressed before it get their props then, and a sign its words when those come later still', async t => {
-  const { Group, Mesh, Vector3 } = await import('three'), { createProps } = await import('../viewer/props.js'), on = new EventTarget(), was = ['fetch', 'addEventListener', 'removeEventListener', 'createImageBitmap', 'document'].map(k => [k, globalThis[k]]), { warn } = console;
-  t.after(() => { console.warn = warn; for (const [k, v] of was) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }); console.warn = () => {};
-  globalThis.addEventListener = (...a) => on.addEventListener(...a); globalThis.removeEventListener = (...a) => on.removeEventListener(...a);
-  globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} }); globalThis.document = Object.assign(new EventTarget(), { createElement: () => ({ getContext: () => ({ drawImage() {} }) }) });
-  let asked = 0, sheets = 0, draws = 0; globalThis.fetch = async url => { if (/kit\.json/.test(url) && !asked++ || /words\.json/.test(url) && !sheets++) throw new TypeError('lost'); return new Response(read(String(url).replace(/^\.\//, '').replace(/\?.*/, ''))); };
-  let told, group; const came = new Promise(go => { told = go; }), app = { on() {}, emit: told, invalidate() { draws++; }, world: {}, renderer: { properties: { get: () => ({}) } }, scene: { add(o) { group = o; o.parent = this; } }, camera: { position: new Vector3(10, 1, 20) }, look: { signals: { mesh: new Mesh(), set() {}, far() {} }, decorateApart: async () => {}, forget() {} } };
-  const all = createProps(app), root = new Group(); root.userData.propList = { kinds: ['sign_street_name', 'bench'], rows: [0, 10, 0, 20, 0, 1, -1, 0, 0, 1, 12, 0, 20, 0, 1, -1, 0, 0], says: { 0: { own: 'Park Street', cross: 'State Street' } } };
-  await all.load(); all.dress(root); all.visit([root]); assert.equal(all.count, 0); assert.equal(all.missed(root), null, 'not yet');
-  on.dispatchEvent(new Event('online')); assert.equal(await came, 'kit'); assert.equal(asked, 2);
-  const own = all.missed(root); all.dress(own); all.visit([root, own]); assert.equal(all.count, 2); assert.ok(own.getObjectByName('prop_solids')); assert.equal(all.missed(root), null, 'once');
-  assert.equal(group.getObjectByName('prop_words'), undefined); const before = draws; on.dispatchEvent(new Event('online')); for (let i = 0; i < 100 && draws === before; i++) await new Promise(go => setTimeout(go, 10));
-  const words = group.getObjectByName('prop_words'); assert.deepEqual([words.visible, words.count], [true, 4], 'written without a move of the camera');
-  await all.load(); assert.equal(asked, 2, 'the next visit has it');
-});
-
 test('a walker\'s view of Bloomfield aims at the town, its heights counted from the ground', () => {
   for (const p of JSON.parse(read('tools/viewer-test/poses/bloomfield.json'))) if (p.mode === 'walk' && p.ground) assert.ok(p.camera[1] < 30 && p.target[1] < 30, `${p.name} looks at ${p.target[1]} m over the ground`);
 });

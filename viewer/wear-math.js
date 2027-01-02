@@ -62,11 +62,14 @@ const REPAIR_GLSL = `vec2 wrRepair(vec2 p, float share) {
  * The recipes of wear, which the rows of viewer/surfaces.js name: `numbers`, the strengths that a row gives, in the order of `wear` in the
  * shader (one that it does not give is 0), `call`, and `phone`: drawn on low quality too.
  * ground: `wide` light and dark, the share of places with sealed `cracks`, of fields with a mended place (`mends`), and of places with the oil `drops` of cars that stood.
+ * squares: how far the `tone` of a walk's squares differs. side: the `dirt` on the side of a kerb.
  * flatroof: the `dirt` of a flat roof, the width of a `sheet` in metres and that of a dark roof (`narrow`), and the share of fields with a mended place. It takes the colour
  * and gives it back, on the points that lie flat (FLAT) alone.
  */
 export const RECIPES = {
   ground: { numbers: ['wide', 'cracks', 'mends', 'drops'], call: 'wrGround(vTpPos.xz, px, tpAge)' },
+  squares: { numbers: ['tone'], call: 'wrSquare(walkSquare(vTpPos.xz, vWay), px, tpAge.x)', phone: true },
+  side: { numbers: ['dirt'], call: 'wrSide(vTpPos.xz, px, normalize(vTpNrm).y, tpAge.x)' },
   flatroof: { numbers: ['dirt', 'sheet', 'narrow', 'mends'], call: 'wrRoof(diffuseColor.rgb, vTpPos.xz, WR_WAY, px, tpAge)', phone: true },
 };
 
@@ -102,6 +105,14 @@ export const WEAR_GLSL = `${NOISE_GLSL}
               k.x *= 1.0 - 0.45 * oil; k.y -= 0.15 * oil;
             }
             return k;
+          }
+          vec2 wrSquare(vec2 i, float px, float tone) {
+            float a = wrDice(i), far = 1.0 - smoothstep(0.5, 1.4, px); // one in fourteen is new and light, one in fourteen old and dark
+            return vec2(1.0 + far * tone * (a - 0.5 + 0.55 * step(0.93, a) - 0.55 * step(a, 0.07)), 0.0);
+          }
+          vec2 wrSide(vec2 p, float px, float up, float dirt) {
+            float side = 1.0 - smoothstep(0.3, 0.8, up);
+            return vec2(1.0 - side * dirt * (1.0 + wrNoise(p / 0.9) * (1.0 - smoothstep(0.2, 0.6, px))), 0.0);
           }
           // the colour c of a flat roof and the change of its roughness: dirt, the rings of dried puddles, mended places, and sheets with their seams. Gravel has dirt and bald places
           vec4 wrRoof(vec3 c, vec2 p, float way, float px, vec4 wear) {

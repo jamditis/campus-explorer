@@ -95,13 +95,13 @@ export function changeWords(kind, from, to) {
 /**
  * A walking route to a room (`room`: a room place, rooms-math roomPlaces: { name, building, floor, ... } and
  * `number`, its number in the building). `g`: the outdoor graph (route-math parsePaths); `indoor`: parseIndoor.
- * `inside`: { floor, room, same } when the walker stands inside the room's building (`room`: the number of the room
- * they stand in, or null; `same(x, z)`: whether a point lies in that room too), else null.
+ * `inside`: { floor, room } when the walker stands inside the room's building (`room`: the number of the room
+ * they stand in, or null), else null.
  *
  * From outside: the outdoor route to the entrance whose walk to the room, added to the walk there, is
  * shortest. Only entrances cut into the model count while there is one; when none is cut, the route ends
  * at the entrance (`cut: false`) and the walk inside is told, not drawn. From inside: the walk from the
- * node of the room the walker stands in (when the plan draws a door into it, and the nearest node is not in that room), else the nearest node on their floor; the graph knows no walls, so the
+ * node of the room the walker stands in (when the plan draws a door into it), else the nearest node on their floor; the graph knows no walls, so the
  * route starts at that node, not with a line from the walker to it.
  *
  * Returns null when there is no route, { missing: true } when the building has no indoor graph, else the
@@ -122,9 +122,7 @@ export function roomRoute(g, indoor, from, room, { stepFree = false, inside = nu
     // a room with no door on the plan has its node outside its walls: that is no start for a walker inside it
     const mine = inside.room != null ? b.rooms.get(inside.room) : undefined;
     const own = mine?.door ? mine.node : undefined;
-    // the node of a hall can lie far behind the walker: the nearest one starts the route when it is in the same room
-    const near = nearestNode(b, from.x, from.z, inside.floor);
-    const start = own !== undefined && b.floor[own] === inside.floor && !(near >= 0 && inside.same?.(b.x[near], b.z[near])) ? own : near;
+    const start = own !== undefined && b.floor[own] === inside.floor ? own : nearestNode(b, from.x, from.z, inside.floor);
     const p = start >= 0 && indoorPath(b, start, target.node, { stepFree });
     if (p) {
       const points = indoorPts(p);

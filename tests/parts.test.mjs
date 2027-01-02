@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from './world-rig.mjs';
-import { NO_WAY } from '../viewer/walk-math.js';
 const { canBePart, evenScale, createParts } = await import('../viewer/parts.js');
 
 // ---- a chip that only remembers: the buffers' bytes, and what each draw takes from them ----
@@ -51,18 +50,9 @@ test('the table of a page holds colour, roughness and share of metal as they are
   const [{ pages: [{ table: { tones: { image: { data } } } }] }] = s.parts.kinds.values(), { r, g, b } = a.material.color; assert.deepEqual([...data.slice(0, 4), data[1024]], [r, g, b, 0.37, 0.81].map(Math.fround));
 });
 
-test("the way of a walk's joints lies in the table: each point names it with its colour, and takes no bytes for it", () => {
-  const s = setup(), o = mesh(0, 0, 0), ways = [0, 65535 / 4, 65000].map(Math.round), between = Uint16Array.from({ length: 2 * o.geometry.attributes.position.count }, (_, i) => (i % 2 ? ways[(i >> 1) % 3] : 7)); o.geometry.setAttribute('_way', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(between, 2), 1, 1, true)); // other numbers lie between
-  tile(s.scene, s.parts, o, mesh(3, 0, 0)); assert.equal(s.parts.stats.kinds, 1); const [{ layout, pages: [{ table: { tone, tones: { image: { data } } }, parts: [one, two] }] }] = s.parts.kinds.values();
-  assert.equal(layout.size, 16); assert.equal(tone.size, 4); assert.deepEqual(one.tones.map(i => data[1024 + i * 4 + 1]), ways.map(w => Math.fround(w / 65535))); assert.deepEqual(two.tones.map(i => data[1024 + i * 4 + 1]), [NO_WAY]);
-});
-
-test('walks, kerbs and plain concrete lie in one page, and the table tells them apart', () => {
-  const s = setup(), [walk, kerb, wall] = [0, 3, 6].map(x => mesh(x, 0, 0)); walk.geometry.setAttribute('_way', new THREE.BufferAttribute(new Uint16Array([0, 0, Math.round(65535 * 200 / 360)]), 1, true));
-  for (const [o, pave] of [[walk, [2, 2.5, 0.25]], [kerb, [0, 0, -0.5]], [wall, [0, 0, 0]]]) { o.material.userData.pave = pave; o.material.onBeforeCompile = sh => { sh.uniforms.tpPave = { value: new THREE.Vector3(...pave) }; }; o.material.customProgramCacheKey = () => 'pave'; }
-  tile(s.scene, s.parts, walk, kerb, wall); assert.equal(s.parts.stats.kinds, 1); assert.equal(s.parts.stats.pages, 1);
-  const [{ pages: [{ table: { tones: { image: { data } } }, parts }] }] = s.parts.kinds.values(), numbers = parts.map(({ tones }) => tones.map(i => [...data.slice(1024 + i * 4 + 2, 1024 + i * 4 + 4)]));
-  assert.deepEqual(numbers, [[[2, 0.25], [2.5, 0.25]], [[0, -0.5]], [[0, 0]]]);
+test("a walk's number for its joints goes along into the page", () => {
+  const s = setup(), o = mesh(0, 0, 0); o.geometry.setAttribute('_way', new THREE.BufferAttribute(new Uint16Array([1, 2, 3]), 1, true)); tile(s.scene, s.parts, o, mesh(3, 0, 0));
+  assert.equal(s.parts.stats.kinds, 2, 'not on a page with walls'); assert.deepEqual(s.parts.home.children.map(p => !!p.geometry.attributes._way), [true, false]);
 });
 
 test('what differs in more than the numbers of the table goes to another page', () => {
@@ -230,16 +220,4 @@ test('instanced meshes stand together: the pass that draws the normals has one m
   const k = setup(), plain = [1, 3, 5].map(id => ({ object: mesh(0, 0, 0), id })), many = [2, 4, 6].map(id => ({ object: new THREE.InstancedMesh(plain[0].object.geometry, new THREE.MeshStandardMaterial(), 2), id }));
   const items = [plain[0], many[0], plain[1], many[1], plain[2], many[2]].map(({ object, id }) => ({ object, id, z: id, material: { id }, groupOrder: 0, renderOrder: 0 }));
   assert.deepEqual(items.sort(k.renderer.sort).map(i => i.id), [1, 3, 5, 2, 4, 6]);
-});
-test('a page of words on signs says so, and the soft shadows leave it out', () => {
-  const { scene, parts } = setup(), o = mesh(0, 0, -5, { vertexColors: false }); o.geometry.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(6), 2, true)); o.material.userData.words = true; tile(scene, parts, o);
-  const pages = []; scene.traverse(p => { if (p.userData.page) pages.push(p); });
-  assert.equal(pages.length, 1); assert.ok(pages[0].material.userData.words); assert.ok(pages[0].geometry.getAttribute('uv'));
-});
-
-test('for its first draw ahead each page shows one corner, also outside the view, and then what it showed before', () => {
-  const { gl, scene, parts } = setup(); tile(scene, parts, mesh(0, 0, 0), mesh(0, 0, 900)); // in front of the camera and behind it
-  const own = scene.onBeforeRender, [page] = parts.pages; page.visible = false;
-  parts.oneEach(() => { assert.equal(page.visible, true); scene.onBeforeRender(); page.onBeforeRender(); assert.equal(page.geometry.drawRange.count, 3); page.onAfterRender(); });
-  assert.equal(page.visible, false); assert.equal(scene.onBeforeRender, own); assert.equal(gl.draws.length, 0, 'three.js draws it, and nothing comes after');
 });

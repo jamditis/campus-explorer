@@ -32,7 +32,7 @@ const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="
 /** `toast`: a word on the screen for the keys while the bar is closed. `home()`: where the focus goes when the bar closes with it. */
 export function createSkyBar(app, { toast, home, opened = () => {} }) {
   const bar = $('sky'), slider = $('sun-time'), drawers = { weather: $('sky-weather'), season: $('sky-season') }, weathers = ['now', ...app.weather.names];
-  let dragging = false, dayDrawn = '', wasBare = false;
+  let dragging = false, dayDrawn = '', wasBare = false, watcher = null;
   const parts = () => zonedParts(app.time.date), bare = () => app.weather.state.bare > 0.5;
   const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 
@@ -102,17 +102,24 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
   function draw(open) { for (const kind of Object.keys(drawers)) { drawers[kind].hidden = kind !== open; $(`sky-${kind}-open`).setAttribute('aria-expanded', kind === open); } bar.classList.toggle('drawn', !!open); }
 
   // ---- open and closed ----
-  // messages stand over it or under it: style.css reads where it is
-  const place = () => { const r = bar.getBoundingClientRect(); document.documentElement.style.setProperty('--sky-top', `${Math.round(innerHeight - r.top)}px`); document.documentElement.style.setProperty('--sky-end', `${Math.round(r.bottom)}px`); };
-  const sizes = new ResizeObserver(place); app.on('mode', () => { if (!bar.hidden) place(); });
+  // on a phone it stands clear of the compass and the small map, which change their size; the tour's words stand under it at any width
+  const place = () => {
+    const from = (sel, side) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r?.height ? Math.round(side === 'top' ? innerHeight - r.top : r.bottom) : 0; };
+    for (const [name, px] of [['--hud-top', from('.hud-left', 'top')], ['--tour-top', from('.tour-card', 'top')], ['--follow-end', from('.follow', 'bottom')]]) bar.style.setProperty(name, `${px}px`);
+    const r = bar.getBoundingClientRect(); document.documentElement.style.setProperty('--sky-top', `${Math.round(innerHeight - r.top)}px`); document.documentElement.style.setProperty('--sky-end', `${Math.round(r.bottom)}px`);
+  };
+  const sizes = new ResizeObserver(place); app.on('tour', () => { if (!bar.hidden) { watch(); place(); } }); app.on('mode', () => { if (!bar.hidden) { watch(); place(); } });
+  function watch() { sizes.disconnect(); for (const el of [bar, document.body, ...document.querySelectorAll('.hud-left, .tour-card, .follow')]) sizes.observe(el); }
   function setOpen(open) {
     if (open === !bar.hidden) return;
     const had = bar.contains(document.activeElement);
     if (!open) settle();
-    bar.hidden = !open; app.emit('sky', { open }); draw(null);
+    bar.hidden = !open; $('sky-open').setAttribute('aria-expanded', open); draw(null);
+    watcher?.destroy(); watcher = null;
     if (!open) { sizes.disconnect(); if (had) home(); return; }
-    show(); for (const el of [bar, document.body, ...document.querySelectorAll('.out')]) sizes.observe(el); place(); // what is out moves the bar (--out-end, --out-rise)
-    opened(bar);
+    show(); watch(); place(); opened(bar);
+    // the Back of an Android phone closes it, where the browser has the event for that; the page's own history holds one view and no steps
+    if (window.CloseWatcher && matchMedia('(pointer: coarse)').matches) { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; setOpen(false); }; }
   }
   $('sky-close').onclick = () => setOpen(false);
   addEventListener('keydown', e => {

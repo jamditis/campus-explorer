@@ -1,7 +1,7 @@
 """LiDAR surface and ground grids for far-field building heights (used by town.py).
 
-Reads USGS 3DEP point clouds over the +-2 km box round the campus (or HALF metres each way round CENTER=east,north)
-and writes a grid in model metres, row 0 at the north edge (cells of 1 m, or CELL): whole centimetres as int16, -32768 where a cell has none, which packs to a third of floats.
+Reads USGS 3DEP point clouds over the +-2 km box and writes a grid in model metres, row 0 at the north edge
+(cells of 1 m, or CELL): whole centimetres as int16, -32768 where a cell has none, which packs to a third of floats.
   b   highest non-noise return per cell (surface)
   bl  highest last return per cell (canopy over a roof mostly passes through, so this sees the roof)
   b6  highest building (class 6) return per cell, where the dataset classifies buildings
@@ -28,8 +28,7 @@ import numpy as np
 from pyproj import CRS, Transformer
 
 E0, N0, F = 575880.0, 738340.0, 1200 / 3937  # model origin (EPSG:6527 ftUS) and ftUS -> m
-H, R = int(os.environ.get("HALF", "2000")), float(os.environ.get("CELL", "1"))
-CX, CY = (float(v) for v in os.environ.get("CENTER", "0,0").split(","))
+H, R = 2000, float(os.environ.get("CELL", "1"))
 UA = {"User-Agent": "lidar-grid/1.0"}
 NC = int(2 * H / R)
 out, srcs = sys.argv[1], sys.argv[2:]
@@ -60,7 +59,7 @@ def add(las, to_sp, zf):
     if not m.any():
         return
     e, n = to_sp(np.asarray(las.x)[m], np.asarray(las.y)[m])
-    x, y = (e - E0) * F - CX, (n - N0) * F - CY
+    x, y = (e - E0) * F, (n - N0) * F
     z, c = np.asarray(las.z)[m] * zf, cl[m]
     last = (np.asarray(las.return_number) == np.asarray(las.number_of_returns))[m]
     col, row = ((x + H) / R).astype(int), ((H - y) / R).astype(int)
@@ -90,7 +89,7 @@ for src in srcs:
         crs = CRS.from_user_input(ept["srs"].get("wkt") or "EPSG:" + ept["srs"]["horizontal"])
         to_sp = Transformer.from_crs(crs, 6527, always_xy=True).transform
         to_src = Transformer.from_crs(6527, crs, always_xy=True).transform
-        cx, cy = to_src([E0 + (CX + dx) / F for dx in (-H, H, -H, H)], [N0 + (CY + dy) / F for dy in (-H, -H, H, H)])
+        cx, cy = to_src([E0 + dx / F for dx in (-H, H, -H, H)], [N0 + dy / F for dy in (-H, -H, H, H)])
         q = (min(cx) - 50, max(cx) + 50, min(cy) - 50, max(cy) + 50)
         nodes = []
 
@@ -126,6 +125,6 @@ def cm(a, there):
     return np.where(there, np.round(np.where(there, a, 0) * 100), -32768).astype("i2")
 
 
-np.savez_compressed(out, center=(CX, CY), cell=R, b=cm(bmax, bmax > -1e8), bl=cm(blast, blast > -1e8), b6=cm(b6, b6 > -1e8), g=cm(gs / np.maximum(gn, 1), gn > 0))
+np.savez_compressed(out, b=cm(bmax, bmax > -1e8), bl=cm(blast, blast > -1e8), b6=cm(b6, b6 > -1e8), g=cm(gs / np.maximum(gn, 1), gn > 0))
 print("saved", out, tot, "surface cells", int((bmax > -1e8).sum()), "last-return cells", int((blast > -1e8).sum()),
       "building cells", int((b6 > -1e8).sum()), "ground cells", int((gn > 0).sum()))

@@ -1,8 +1,8 @@
 {
  "about": "The street kit (tools/kit), written by tools/web-export/kit_pack.mjs: each prop with the metres past which it is not drawn, its triangles at three levels, the box a walker cannot enter and where its lamp is",
  "file": "street.glb",
- "bytes": 1310512,
- "sha256": "691449531cea8f2a2e6ccd4a3ea97e5c21b01ea50215e0152769c442bc66a98d",
+ "bytes": 1300056,
+ "sha256": "83dd6f1b03a4eba76c3b38f839a72c882e74e47768d7c7c96317ccdc6746c594",
  "kinds": {
   "arborvitae": {
    "reach": 260,
@@ -1199,95 +1199,6 @@
    ]
   },
   "sign_street_name": {
-   "reach": 160,
-   "tris": [
-    700,
-    186,
-    40
-   ],
-   "solid": [
-    -0.05,
-    -0.05,
-    0.05,
-    0.05,
-    2.95
-   ],
-   "words": [
-    {
-     "slot": "cross",
-     "at": [
-      0.008,
-      2.54,
-      -0.0889
-     ],
-     "along": [
-      0,
-      0,
-      -0.6858
-     ],
-     "up": [
-      0,
-      0.1499,
-      0
-     ]
-    },
-    {
-     "slot": "cross",
-     "at": [
-      -0.008,
-      2.54,
-      0.0889
-     ],
-     "along": [
-      0,
-      0,
-      0.6858
-     ],
-     "up": [
-      0,
-      0.1499,
-      0
-     ]
-    },
-    {
-     "slot": "own",
-     "at": [
-      -0.0889,
-      2.7632,
-      -0.008
-     ],
-     "along": [
-      -0.6858,
-      0,
-      0
-     ],
-     "up": [
-      0,
-      0.1499,
-      0
-     ]
-    },
-    {
-     "slot": "own",
-     "at": [
-      0.0889,
-      2.7632,
-      0.008
-     ],
-     "along": [
-      0.6858,
-      0,
-      0
-     ],
-     "up": [
-      0,
-      0.1499,
-      0
-     ]
-    }
-   ]
-  },
-  "sign_street_name_green": {
    "reach": 160,
    "tris": [
     456,

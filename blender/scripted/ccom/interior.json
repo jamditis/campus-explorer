@@ -1,12 +1,10 @@
 {
  "zone": "ccom_interior",
- "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (the way to the next building, a stage door), which is not drawn. Three rooms of floor 2 have a use in words, from Joe's answer of 27 Dec. 2026: 2025 is the radio station's studio (WMSC), 2021 and 2023 are podcast studios. The host's desk with its mixer, the booms, the rack and the grey wall panels follow the university's photograph of the radio studio (Broadcast and Media Operations, rental spaces page: \"seating and mics for four\"; reference only, not in this repository); where they stand in the room, and all of the two podcast rooms, is a guess. Room 2012 stands as on five photographs of it, whose cameras were solved together from the ceiling's lines, the posts of the glass, the desks and the known size of the screen (5 pixels; positions within 0.3 m): a solid white wall and a white door to the corridor, a pier in the north-east corner, the picture behind the desk at the north wall; boxes and other loose things are left out (Joe, 27 Dec. 2026). No other room is given a use in words but the vMix studio on floor 1. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The south-west corner, with room 1000, two lifts, a stair and the way to Morehead Hall, is a plan of its own (ccomlink/interior.json): the south corridor is open to it on both floors, and its slabs leave the well of the steps down to the link open.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs, and so does its white front to the corridor. The shapes of its chairs, desks, cabinets and plants, and all that lies on the desks, are a guess (UNVERIFIED). So are its ceiling tiles, air vents, sprinklers, light switch and wall sockets: they have the standard sizes, and the light panels stand in the tile nearest to their place on the photographs. On its north wall hangs the picture that Michael Hoeweler made for the 10th anniversary of the Center for Cooperative Media; the plan has its board, and the small room office_picture the picture and its label. Three screens show our own map (screen_map.json). 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).\n\nThe restrooms: on floor 1 walls, doors, basins, stalls and urinals stand as the university's level 1 plan draws them; on floor 2 the sign shows the way in, the south room's walls and its counter, and the part north of v 13, which the sign cuts off, repeats floor 1. Room 2050 is the computer lab (Joe, 27 Dec. 2026, recorded in #710: on the left at the top of the stairs, glass walls and a glass door, computers round the walls, open in the middle, two projector screens on the wall opposite the door). Its place and size are what is left of the shell there; the number of desks is a guess. The corridor behind the pair of doors by the restrooms leads into Life Hall, to the offices, control rooms and studios of Broadcast and Media Operations (lifehallinside/interior.json), as the university's level 1 plan draws it; the five doors in the north wall of the lounge's side lead into its south row of rooms.",
+ "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (the way to the next building, a stage door), which is not drawn. Three rooms of floor 2 have a use in words, from Joe's answer of 27 Dec. 2026: 2025 is the radio station's studio (WMSC), 2021 and 2023 are podcast studios. The host's desk with its mixer, the booms, the rack and the grey wall panels follow the university's photograph of the radio studio (Broadcast and Media Operations, rental spaces page: \"seating and mics for four\"; reference only, not in this repository); where they stand in the room, and all of the two podcast rooms, is a guess. Room 2012 stands as on five photographs of it, whose cameras were solved together from the ceiling's lines, the posts of the glass, the desks and the known size of the screen (5 pixels; positions within 0.3 m): a solid white wall and a white door to the corridor, a pier in the north-east corner, the picture behind the desk at the north wall; boxes and other loose things are left out (Joe, 27 Dec. 2026). No other room is given a use in words but the vMix studio on floor 1. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The south-west corner, with room 1000, two lifts, a stair and the way to Morehead Hall, is a plan of its own (ccomlink/interior.json): the south corridor is open to it on both floors, and its slabs leave the well of the steps down to the link open.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs; its front to the corridor is a guess. 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).\n\nThe restrooms: on floor 1 walls, doors, basins, stalls and urinals stand as the university's level 1 plan draws them; on floor 2 the sign shows the way in, the south room's walls and its counter, and the part north of v 13, which the sign cuts off, repeats floor 1. Room 2050 is the computer lab (Joe, 27 Dec. 2026, recorded in #710: on the left at the top of the stairs, glass walls and a glass door, computers round the walls, open in the middle, two projector screens on the wall opposite the door). Its place and size are what is left of the shell there; the number of desks is a guess. The corridor behind the pair of doors by the restrooms leads into Life Hall, to the offices, control rooms and studios of Broadcast and Media Operations (lifehallinside/interior.json), as the university's level 1 plan draws it; the five doors in the north wall of the lounge's side lead into its south row of rooms.",
  "interiors": [
   {
    "name": "CCOM_F1",
-   "skirting": "#8f8c87",
-   "skirting_height": 0.13,
-   "door_paint": "#565652",
+   "skirting": true,
    "level": 1,
    "floor": 137.53,
    "ceiling": 141.45,
@@ -719,8 +717,8 @@
    "slabs": [
     {
      "name": "SW_CCOM_F1_slab_south_UNVERIFIED",
-     "kind": "terrazzo",
-     "colour": "#b6b3a8",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "ring": [[18.0, -25.2], [20.08, -16.48], [23.82, -17.38], [27.23, -3.09], [-17.03, 7.73], [-17.4, 6.16], [-5.24, 3.19], [-10.19, -17.18], [-10.05, -17.21], [-10.35, -18.44]],
      "z0": 137.15,
      "z1": 137.55,
@@ -731,8 +729,8 @@
     },
     {
      "name": "SW_CCOM_F1_slab_notch_UNVERIFIED",
-     "kind": "terrazzo",
-     "colour": "#b6b3a8",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "ring": [
       [-12.051, -16.727],
       [-10.195, -17.178],
@@ -753,14 +751,14 @@
       "east_bay",
       "newsroom"
      ],
-     "kind": "terrazzo",
-     "colour": "#b6b3a8",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "unverified": "level 137.55 (Joe: one level); open where the Presentation Hall's seats step down"
     },
     {
      "name": "SW_CCOM_F1_slab_stack_UNVERIFIED",
-     "kind": "terrazzo",
-     "colour": "#b6b3a8",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "ring": [
       [-12.487, -15.386],
       [-7.337, -16.638],
@@ -2724,8 +2722,8 @@
      ],
      "z0": 137.55,
      "z1": 137.56,
-     "kind": "terrazzo",
-     "colour": "#b6b3a8",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
@@ -4973,6 +4971,126 @@
     },
     {
      "kind": "light",
+     "at": [20.893, 2.126],
+     "face": -13.66,
+     "count": 1,
+     "rows": 1,
+     "length": 15.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [21.743, 5.624],
+     "face": -13.66,
+     "length": 15.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [5.834, 20.193],
+     "face": 76.34,
+     "length": 15.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-3.451, -6.365],
+     "face": 76.34,
+     "length": 20.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [12.696, -5.35],
+     "face": 76.34,
+     "length": 11.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [3.9, -3.006],
+     "face": -13.66,
+     "count": 3,
+     "pitch": 3.4,
+     "length": 7.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [19.472, -10.495],
+     "face": -13.66,
+     "count": 3,
+     "pitch": 3.4,
+     "length": 10.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [10.603, -19.043],
+     "face": -13.66,
+     "count": 2,
+     "pitch": 3.4,
+     "length": 14.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-6.961, -3.66],
+     "face": 76.34,
+     "length": 5.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-9.299, -13.28],
+     "face": 76.34,
+     "length": 3.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-5.686, 1.588],
+     "face": -13.66,
+     "length": 3.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [8.894, -9.983],
+     "face": 76.34,
+     "length": 7.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [0.044, -10.405],
+     "face": -13.66,
+     "length": 3.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [10.405, -3.764],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [11.279, -0.168],
+     "face": 76.34,
+     "length": 2.2,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-0.863, -16.256],
+     "face": -13.66,
+     "length": 4.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
      "at": [-5.323, 20.229],
      "face": -13.66,
      "length": 7.0,
@@ -5045,44 +5163,48 @@
      "height": 3.4
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [6.445, 12.121],
       [11.09, 10.992],
       [12.136, 15.297],
       [7.491, 16.426]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [9.259, 15.996],
       [12.136, 15.297],
       [12.832, 18.163],
       [9.956, 18.862]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [9.989, 18.998],
       [12.865, 18.299],
       [13.527, 21.02],
       [10.65, 21.719]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [8.882, 22.149],
       [13.527, 21.02],
       [14.332, 24.334],
       [9.687, 25.462]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
      "kind": "basins",
@@ -5121,282 +5243,32 @@
      "urinals": 4
     },
     {
-     "kind": "tiles",
-     "ring": [[7.297, 16.472], [9.26, 15.995], [10.651, 21.719], [8.688, 22.196]],
-     "unverified": "as before the restrooms of floor 2"
-    },
-    {
-     "kind": "ceiling",
-     "at": [-5.765, 1.62],
+     "kind": "light",
+     "at": [9.102, 13.739],
      "face": 76.34,
-     "width": 4.97,
-     "depth": 3.175,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 3.87
     },
     {
-     "kind": "ceiling",
-     "at": [-7.074, -3.76],
+     "kind": "light",
+     "at": [10.267, 17.264],
      "face": 76.34,
-     "width": 4.97,
-     "depth": 7.6,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 3.87
     },
     {
-     "kind": "ceiling",
-     "at": [-9.787, -8.838],
+     "kind": "light",
+     "at": [10.976, 20.179],
      "face": 76.34,
-     "width": 2.095,
-     "depth": 3.25,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 3.87
     },
     {
-     "kind": "ceiling",
-     "at": [-7.3, -9.443],
+     "kind": "light",
+     "at": [11.44, 23.359],
      "face": 76.34,
-     "width": 2.725,
-     "depth": 3.25,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [-9.392, -13.295],
-     "face": 76.34,
-     "width": 4.97,
-     "depth": 4.925,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [3.889, -2.903],
-     "face": 76.34,
-     "width": 9.57,
-     "depth": 12.345,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [0.013, -10.372],
-     "face": 76.34,
-     "width": 5.425,
-     "depth": 3.7,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [4.701, -11.511],
-     "face": 76.34,
-     "width": 3.925,
-     "depth": 3.7,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [11.227, -0.118],
-     "face": 76.34,
-     "width": 2.975,
-     "depth": 3.325,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [10.339, -3.774],
-     "face": 76.34,
-     "width": 2.975,
-     "depth": 3.9,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [8.827, -9.993],
-     "face": 76.34,
-     "width": 2.975,
-     "depth": 8.6,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [13.902, -9.024],
-     "face": 76.34,
-     "width": 1.62,
-     "depth": 7.83,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [19.957, -10.087],
-     "face": 76.34,
-     "width": 10.65,
-     "depth": 11.725,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [-1.146, -17.307],
-     "face": 76.34,
-     "width": 6.45,
-     "depth": 5.825,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [-0.204, -13.432],
-     "face": 76.34,
-     "width": 6.45,
-     "depth": 1.85,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [10.631, -19.135],
-     "face": 76.34,
-     "width": 16.9,
-     "depth": 7.835,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [9.288, 13.704],
-     "face": 76.34,
-     "width": 4.775,
-     "depth": 4.42,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [11.064, 17.147],
-     "face": 76.34,
-     "width": 2.95,
-     "depth": 2.8,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [11.743, 19.94],
-     "face": 76.34,
-     "width": 2.95,
-     "depth": 2.65,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [11.606, 23.239],
-     "face": 76.34,
-     "width": 4.775,
-     "depth": 3.395,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [9.002, 19.089],
-     "face": 76.34,
-     "width": 1.675,
-     "depth": 5.6,
-     "height": 3.89,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [-3.338, -6.006],
-     "face": 76.34,
-     "width": 2.75,
-     "depth": 21.95,
-     "height": 3.89,
-     "bond": true,
-     "lines": [2],
-     "sprinklers": [[0, 2], [0, 8], [0, 14], [0, 20], [0, 26], [0, 32]],
-     "speakers": [[0, 5], [0, 17], [0, 29]],
-     "detectors": [[0, 11], [0, 23]],
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [2.704, 10.277],
-     "face": 76.34,
-     "width": 6.0,
-     "depth": 12.55,
-     "height": 3.89,
-     "bond": true,
-     "lines": [2, 7],
-     "sprinklers": [[4, 2], [4, 8], [4, 14]],
-     "speakers": [[4, 5], [4, 17]],
-     "detectors": [[4, 11]],
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [6.473, 22.817],
-     "face": 76.34,
-     "width": 4.6,
-     "depth": 13.2,
-     "height": 3.89,
-     "bond": true,
-     "lines": [4],
-     "sprinklers": [[2, 2], [2, 8], [2, 14]],
-     "speakers": [[2, 5], [2, 17]],
-     "detectors": [[2, 11]],
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [12.075, -8.009],
-     "face": 76.34,
-     "width": 2.1,
-     "depth": 7.02,
-     "height": 3.89,
-     "bond": true,
-     "lines": [1],
-     "sprinklers": [[0, 2], [0, 8]],
-     "speakers": [[0, 5]],
-     "detectors": [],
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [14.394, -2.069],
-     "face": 76.34,
-     "width": 3.8,
-     "depth": 5.62,
-     "height": 3.89,
-     "bond": true,
-     "lines": [1],
-     "sprinklers": [[0, 2]],
-     "speakers": [[0, 5]],
-     "detectors": [],
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
-    },
-    {
-     "kind": "ceiling",
-     "at": [16.807, 4.893],
-     "face": -13.66,
-     "width": 8.65,
-     "depth": 23.95,
-     "height": 3.89,
-     "bond": true,
-     "lines": [3, 10],
-     "sprinklers": [[6, 2], [6, 8], [6, 14], [6, 20], [6, 26], [6, 32]],
-     "speakers": [[6, 5], [6, 17], [6, 29]],
-     "detectors": [[6, 11], [6, 23], [6, 35]],
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of floor 2 (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 3.87
     }
    ],
    "top": 137.55,
@@ -6572,8 +6444,8 @@
       "east_bay"
      ],
      "unverified": "floor 2 up to the newsroom's open side, the lobby, the east bay and the stair (floor 2 sign); level from the main model; terrazzo by eye",
-     "kind": "terrazzo",
-     "colour": "#b6b3a8"
+     "kind": "stone",
+     "colour": "#dad7d0"
     },
     {
      "name": "SW_CCOM_F2_bridge_UNVERIFIED",
@@ -6591,8 +6463,8 @@
       "atrium_T1"
      ],
      "ceiling_below": true,
-     "kind": "terrazzo",
-     "colour": "#b6b3a8",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "unverified": "the bridge over the lobby's east side and its floor on to the wood wall, from the level 1 plan and Joe's photographs of the lobby of 26 Dec. 2026"
     },
     {
@@ -6605,8 +6477,8 @@
       "east_bay"
      ],
      "unverified": "floor 2 up to the newsroom's open side, the lobby, the east bay and the stair (floor 2 sign); level from the main model; terrazzo by eye",
-     "kind": "terrazzo",
-     "colour": "#b6b3a8"
+     "kind": "stone",
+     "colour": "#dad7d0"
     }
    ],
    "blocks": [
@@ -7912,7 +7784,7 @@
      "height": 2.2
     },
     {
-     "kind": "office_desk",
+     "kind": "desk",
      "at": [-7.456, 0.443],
      "face": 256.34,
      "width": 1.85,
@@ -7921,11 +7793,10 @@
      "chair": "#1d1e20",
      "screen": 1.1,
      "monitor": 2,
-     "shows": ["near", "wide"],
      "star": true
     },
     {
-     "kind": "partition",
+     "kind": "panel",
      "at": [-6.586, -0.169],
      "face": 166.34,
      "width": 0.74,
@@ -7967,28 +7838,28 @@
      "legs": "pipe"
     },
     {
-     "kind": "office_chair",
+     "kind": "chair",
      "at": [-7.083, 2.401],
      "face": -6.66,
      "colour": "#1d1e20",
      "star": true
     },
     {
-     "kind": "office_chair",
+     "kind": "chair",
      "at": [-6.943, 3.19],
      "face": -18.66,
      "colour": "#1d1e20",
      "star": true
     },
     {
-     "kind": "office_chair",
+     "kind": "chair",
      "at": [-5.47, 1.967],
      "face": 158.34,
      "colour": "#1d1e20",
      "star": true
     },
     {
-     "kind": "office_chair",
+     "kind": "chair",
      "at": [-5.232, 2.692],
      "face": 170.34,
      "colour": "#1d1e20",
@@ -7998,8 +7869,7 @@
      "kind": "laptop",
      "at": [-6.482, 2.378],
      "face": -13.66,
-     "base": 0.75,
-     "shows": "near"
+     "base": 0.75
     },
     {
      "kind": "laptop",
@@ -8008,7 +7878,7 @@
      "base": 0.73
     },
     {
-     "kind": "partition",
+     "kind": "panel",
      "at": [-5.892, 3.449],
      "face": 76.34,
      "width": 1.3,
@@ -8018,7 +7888,7 @@
      "height": 1.09
     },
     {
-     "kind": "partition",
+     "kind": "panel",
      "at": [-5.655, 4.256],
      "face": 166.34,
      "width": 1.56,
@@ -8039,7 +7909,7 @@
      "colour": "#4d7a3a"
     },
     {
-     "kind": "office_desk",
+     "kind": "desk",
      "at": [-6.306, 4.414],
      "face": -13.66,
      "width": 1.5,
@@ -8049,7 +7919,7 @@
      "star": true
     },
     {
-     "kind": "office_desk",
+     "kind": "desk",
      "at": [-4.71, 4.335],
      "face": 76.34,
      "width": 1.78,
@@ -8061,7 +7931,7 @@
      "monitor": 0
     },
     {
-     "kind": "office_desk",
+     "kind": "desk",
      "at": [-5.16, 3.878],
      "face": 166.34,
      "width": 1.08,
@@ -8089,7 +7959,7 @@
      "base": 0.75
     },
     {
-     "kind": "office_desk",
+     "kind": "desk",
      "at": [-3.514, 3.242],
      "face": -13.66,
      "width": 1.6,
@@ -8100,7 +7970,7 @@
      "star": true
     },
     {
-     "kind": "partition",
+     "kind": "panel",
      "at": [-3.309, 2.307],
      "face": 76.34,
      "width": 0.68,
@@ -8139,117 +8009,394 @@
      "height": 0.95
     },
     {
-     "kind": "keyboard",
-     "at": [-7.516, 0.283],
-     "face": 258.34,
-     "base": 0.73
-    },
-    {
-     "kind": "mouse",
-     "at": [-7.829, 0.348],
-     "face": 262.34,
-     "base": 0.73
-    },
-    {
-     "kind": "lamp",
-     "at": [-6.836, -0.222],
-     "face": 221.34,
-     "base": 0.73
-    },
-    {
-     "kind": "mug",
-     "at": [-7.037, 0.135],
-     "face": 326.34,
-     "base": 0.73,
-     "colour": "#3f5f78"
-    },
-    {
-     "kind": "paper",
-     "at": [-8.168, 0.307],
-     "face": 248.34,
-     "base": 0.73,
-     "sheets": 5
-    },
-    {
-     "kind": "keyboard",
-     "at": [-6.168, 4.432],
-     "face": 343.34,
-     "base": 0.73
-    },
-    {
-     "kind": "mouse",
-     "at": [-6.234, 4.119],
-     "face": 350.34,
-     "base": 0.73
-    },
-    {
-     "kind": "paper",
-     "at": [-5.892, 4.848],
-     "face": 355.34,
-     "base": 0.73,
-     "sheets": 3
-    },
-    {
-     "kind": "mug",
-     "at": [-4.277, 4.508],
-     "face": 96.34,
-     "base": 0.73
-    },
-    {
-     "kind": "paper",
-     "at": [-5.149, 4.647],
-     "face": 70.34,
-     "base": 0.73,
-     "sheets": 4
-    },
-    {
-     "kind": "keyboard",
-     "at": [-3.349, 3.202],
-     "face": 347.34,
-     "base": 0.73
-    },
-    {
-     "kind": "mouse",
-     "at": [-3.415, 2.889],
-     "face": 341.34,
-     "base": 0.73
-    },
-    {
-     "kind": "lamp",
-     "at": [-3.179, 2.502],
-     "face": 16.34,
-     "base": 0.73
-    },
-    {
-     "kind": "mug",
-     "at": [-3.177, 3.613],
-     "face": 126.34,
-     "base": 0.73,
-     "colour": "#8a5a46"
-    },
-    {
-     "kind": "paper",
-     "at": [-6.049, 2.211],
-     "face": 180.34,
-     "base": 0.75,
-     "sheets": 2
-    },
-    {
-     "kind": "mug",
-     "at": [-6.298, 3.094],
-     "face": 6.34,
-     "base": 0.75
-    },
-    {
      "kind": "panel",
-     "at": [-4.706, 4.9],
+     "at": [-4.708, 4.89],
      "face": 256.34,
      "base": 0.12,
-     "width": 0.984,
+     "width": 1.08,
      "height": 1.7,
      "depth": 0.03,
-     "colour": "#938f67",
-     "unverified": "the board of the anniversary picture (tools/town/montclair/rooms/office_picture.py hangs the picture itself on it): its place and height are from the photographs, its width from the picture's own proportions"
+     "colour": "#7fc48e",
+     "patches": [
+      [
+       -0.27,
+       0.85,
+       0.54,
+       0.85,
+       "#e2bf3e"
+      ],
+      [
+       -0.25,
+       0.0,
+       0.58,
+       0.85,
+       "#5b97c4"
+      ],
+      [
+       0.4,
+       0.1,
+       0.28,
+       0.5,
+       "#8cc063"
+      ],
+      [
+       -0.16,
+       0.12,
+       0.3,
+       0.3,
+       "#3f8f7c"
+      ],
+      [
+       0.074,
+       0.6,
+       0.088,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.072,
+       0.642,
+       0.156,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.073,
+       0.683,
+       0.243,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.075,
+       0.725,
+       0.335,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.061,
+       0.767,
+       0.382,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.04,
+       0.808,
+       0.408,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.016,
+       0.85,
+       0.409,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.011,
+       0.892,
+       0.386,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.038,
+       0.933,
+       0.363,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.059,
+       0.975,
+       0.339,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.079,
+       1.017,
+       0.313,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.088,
+       1.058,
+       0.311,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.083,
+       1.1,
+       0.336,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.029,
+       1.142,
+       0.345,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.009,
+       1.183,
+       0.364,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.036,
+       1.225,
+       0.392,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.028,
+       1.267,
+       0.42,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.004,
+       1.308,
+       0.448,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.017,
+       1.35,
+       0.454,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.031,
+       1.392,
+       0.44,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.043,
+       1.433,
+       0.417,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.023,
+       1.475,
+       0.326,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       -0.001,
+       1.517,
+       0.234,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.028,
+       1.558,
+       0.134,
+       0.044,
+       "#dd7a35"
+      ],
+      [
+       0.02,
+       1.06,
+       0.11,
+       0.11,
+       "#c8372d"
+      ],
+      [
+       0.03,
+       0.84,
+       0.2,
+       0.13,
+       "#2c2a2b"
+      ],
+      [
+       -0.1,
+       1.2,
+       0.2,
+       0.13,
+       "#efe0a8"
+      ],
+      [
+       0.08,
+       1.38,
+       0.15,
+       0.07,
+       "#33353a"
+      ],
+      [
+       -0.05,
+       0.9,
+       0.05,
+       0.05,
+       "#8d9093"
+      ],
+      [
+       0.48,
+       1.6,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.44,
+       1.52,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.48,
+       1.2,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.43,
+       1.12,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.48,
+       0.8,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.42,
+       0.72,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       -0.46,
+       1.62,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       -0.4,
+       1.55,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       -0.48,
+       1.1,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       -0.42,
+       1.0,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       -0.48,
+       0.62,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.44,
+       0.1,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.36,
+       0.16,
+       0.05,
+       0.05,
+       "#5e4a93"
+      ],
+      [
+       0.36,
+       1.61,
+       0.2,
+       0.05,
+       "#4f8f45"
+      ],
+      [
+       0.44,
+       1.38,
+       0.1,
+       0.12,
+       "#4f8f45"
+      ],
+      [
+       -0.3,
+       1.62,
+       0.16,
+       0.05,
+       "#4f8f45"
+      ],
+      [
+       -0.46,
+       1.3,
+       0.1,
+       0.16,
+       "#4f8f45"
+      ],
+      [
+       -0.42,
+       0.82,
+       0.14,
+       0.08,
+       "#4f8f45"
+      ],
+      [
+       0.46,
+       0.95,
+       0.1,
+       0.1,
+       "#4f8f45"
+      ]
+     ]
+    },
+    {
+     "kind": "light",
+     "at": [14.674, 3.637],
+     "face": -13.66,
+     "length": 28.0,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [4.181, 13.391],
+     "face": 76.34,
+     "length": 9.0,
+     "height": 2.98
     },
     {
      "kind": "light",
@@ -8273,42 +8420,252 @@
      "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [-5.591, 2.156],
+     "kind": "light",
+     "at": [-6.227, 4.652],
      "face": 76.34,
-     "width": 5.035,
-     "depth": 5.75,
-     "height": 3.0,
-     "lights": [[1, 7], [4, 7], [1, 4], [4, 4], [2, 0], [5, 0]],
-     "supply": [[3, 3]],
-     "returns": [[6, 2]],
-     "sprinklers": [[3, 0.5], [3, 6.5]],
-     "unverified": "standard sizes, no photograph at hand: tiles of 2 by 4 feet with two between the light panels, one supply vent, one return, two sprinklers in the middle line; the panels stand within 0.25 m of the places that the photographs gave"
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
     },
     {
-     "kind": "switch",
-     "at": [-3.451, 0.304],
-     "face": 166.34,
-     "base": 1.2,
-     "unverified": "standard sizes, no photograph at hand: on the handle side of the door"
+     "kind": "light",
+     "at": [-4.381, 4.204],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
     },
     {
-     "kind": "socket",
-     "at": [-3.151, 1.538],
-     "face": 166.34,
-     "unverified": "standard sizes, no photograph at hand: a guess"
+     "kind": "light",
+     "at": [-6.747, 2.514],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
     },
     {
-     "kind": "socket",
-     "at": [-5.386, 5.065],
-     "face": 256.34,
-     "unverified": "standard sizes, no photograph at hand: a guess"
+     "kind": "light",
+     "at": [-4.901, 2.066],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-6.573, 0.054],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-4.776, -0.383],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-7.798, -1.81],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-5.952, -2.258],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-8.317, -3.947],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-6.471, -4.396],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-9.002, -6.765],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-7.156, -7.214],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-9.522, -8.903],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-7.676, -9.352],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-10.207, -11.721],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-8.361, -12.17],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-10.726, -13.859],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-8.88, -14.308],
+     "face": 76.34,
+     "length": 0.6,
+     "width": 0.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [3.79, -0.921],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [10.689, -2.598],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [1.192, -11.61],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [8.091, -13.287],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [12.43, -16.605],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [13.446, -12.427],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [14.414, -8.443],
+     "face": 76.34,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [22.822, -7.296],
+     "face": -13.66,
+     "length": 6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [22.66, -13.37],
+     "face": 76.34,
+     "length": 6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [19.029, -13.166],
+     "face": -13.66,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [17.725, -17.686],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
     },
     {
      "kind": "light",
      "at": [16.591, -22.35],
      "face": 76.34,
      "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-2.643, -18.499],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [1.146, -19.42],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [4.936, -20.341],
+     "face": -13.66,
+     "length": 2.4,
      "height": 2.98
     },
     {
@@ -8327,60 +8684,89 @@
     },
     {
      "kind": "light",
+     "at": [14.061, 8.314],
+     "face": -13.66,
+     "length": 4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [18.434, 7.252],
+     "face": -13.66,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [21.155, 6.591],
+     "face": -13.66,
+     "length": 1.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [25.43, 5.551],
+     "face": -13.66,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [28.637, 4.772],
+     "face": -13.66,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
      "at": [3.948, -6.62],
      "face": -13.66,
      "length": 6,
      "height": 2.98
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [5.59, 8.603],
       [10.448, 7.422],
       [11.008, 9.726],
       [6.15, 10.906]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [7.86, 10.408],
       [10.989, 9.648],
       [11.303, 10.94],
       [8.174, 11.7]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [8.212, 11.856],
       [11.341, 11.096],
       [11.65, 12.368],
       [8.522, 13.129]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
-     "kind": "tiles",
-     "unverified": "the dark tiles of the way in, taken for the restroom behind it too",
+     "kind": "rug",
      "ring": [
       [6.775, 13.481],
       [11.634, 12.3],
       [12.715, 16.751],
       [7.857, 17.932]
-     ]
-    },
-    {
-     "kind": "tiles",
-     "unverified": "dark tiles after the photograph of the lounge; their size by eye, 0.45 by 0.3 m",
-     "ring": [
-      [5.956, 10.953],
-      [7.734, 10.521],
-      [8.360, 13.096],
-      [6.582, 13.528]
-     ]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
     },
     {
      "kind": "basins",
@@ -8532,305 +8918,71 @@
      "colour": "#f4f4f1"
     },
     {
-     "kind": "ceiling",
-     "at": [-9.293, -13.127],
+     "kind": "light",
+     "at": [6.409, 21.289],
      "face": 76.34,
-     "width": 5.0,
-     "depth": 4.7,
-     "height": 3.0,
-     "lights": [[1, 1], [5, 1], [1, 5], [5, 5]],
-     "supply": [[3, 3]],
-     "returns": [[5, 3]],
-     "sprinklers": [[3, 1.5], [3, 5]],
-     "detectors": [[1, 3]],
-     "unverified": "the light panels as in the room beside it; the kind of tiles and vents from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [-8.106, -8.244],
+     "kind": "light",
+     "at": [9.032, 20.651],
      "face": 76.34,
-     "width": 5.0,
-     "depth": 4.95,
-     "height": 3.0,
-     "lights": [[1, 1], [5, 1], [1, 5], [5, 5]],
-     "supply": [[3, 3]],
-     "returns": [[5, 3]],
-     "sprinklers": [[3, 1.5], [3, 5]],
-     "detectors": [[1, 3]],
-     "unverified": "the light panels as in the room beside it; the kind of tiles and vents from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [-6.89, -3.24],
+     "kind": "light",
+     "at": [11.656, 20.013],
      "face": 76.34,
-     "width": 5.0,
-     "depth": 4.95,
-     "height": 3.0,
-     "lights": [[1, 1], [5, 1], [1, 5], [5, 5]],
-     "supply": [[3, 3]],
-     "returns": [[5, 3]],
-     "sprinklers": [[3, 1.5], [3, 5]],
-     "detectors": [[1, 3]],
-     "unverified": "the light panels as in the room beside it; the kind of tiles and vents from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [6.934, -1.701],
-     "face": -13.66,
-     "width": 8.071,
-     "depth": 14.52,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [4.302, -12.427],
-     "face": -13.66,
-     "width": 8.321,
-     "depth": 14.47,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [12.37, -16.601],
+     "kind": "light",
+     "at": [7.306, 24.981],
      "face": 76.34,
-     "width": 2.881,
-     "depth": 4.019,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [13.399, -12.364],
+     "kind": "light",
+     "at": [9.93, 24.344],
      "face": 76.34,
-     "width": 2.879,
-     "depth": 4.301,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [14.449, -8.467],
+     "kind": "light",
+     "at": [12.553, 23.706],
      "face": 76.34,
-     "width": 2.68,
-     "depth": 3.37,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [15.061, -5.929],
-     "face": -13.66,
-     "width": 1.55,
-     "depth": 2.67,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [22.347, -7.101],
-     "face": -13.66,
-     "width": 4.801,
-     "depth": 7.643,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [23.094, -13.404],
+     "kind": "light",
+     "at": [8.204, 28.674],
      "face": 76.34,
-     "width": 3.255,
-     "depth": 6.803,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [19.133, -13.12],
-     "face": -13.66,
-     "width": 3.841,
-     "depth": 4.26,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [17.987, -17.502],
+     "kind": "light",
+     "at": [10.827, 28.036],
      "face": 76.34,
-     "width": 3.822,
-     "depth": 4.821,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
+     "length": 2.4,
+     "height": 2.98
     },
     {
-     "kind": "ceiling",
-     "at": [-2.748, -18.484],
-     "face": -13.66,
-     "width": 2.88,
-     "depth": 3.65,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [0.998, -19.395],
-     "face": -13.66,
-     "width": 2.88,
-     "depth": 3.76,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [4.821, -20.328],
-     "face": -13.66,
-     "width": 2.871,
-     "depth": 3.83,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [14.074, 8.472],
-     "face": -13.66,
-     "width": 3.711,
-     "depth": 5.651,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [18.447, 7.429],
+     "kind": "light",
+     "at": [13.451, 27.398],
      "face": 76.34,
-     "width": 3.001,
-     "depth": 3.792,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [21.128, 6.797],
-     "face": 76.34,
-     "width": 2.21,
-     "depth": 3.83,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [25.497, 5.744],
-     "face": 76.34,
-     "width": 2.901,
-     "depth": 3.845,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [28.66, 4.974],
-     "face": 76.34,
-     "width": 3.309,
-     "depth": 3.846,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [10.413, 24.936],
-     "face": 76.34,
-     "width": 11.06,
-     "depth": 14.621,
-     "height": 3.0,
-     "unverified": "the kind of tiles, light panels and vents is from Joe's photographs of other rooms of this floor (30 Nov. 2026); their places are a guess by the size of the room"
-    },
-    {
-     "kind": "ceiling",
-     "at": [3.546, 13.957],
-     "face": 76.34,
-     "width": 6.1,
-     "depth": 9.8,
-     "height": 3.0,
-     "bond": true,
-     "lines": [3, 7],
-     "sprinklers": [[5, 3], [5, 11]],
-     "speakers": [[5, 7.5]],
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): staggered tiles and two lines of light; the sizes by eye, the round parts are a guess"
-    },
-    {
-     "kind": "lounge_sofa",
-     "at": [0.229, 9.412],
-     "face": 76.34,
-     "arm": "left",
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "shell_chair",
-     "at": [0.644, 10.906],
-     "face": 88.34,
-     "colour": "#a6a8ab",
-     "shell": "#a6a8ab",
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "pedestal_table",
-     "at": [1.015, 11.588],
-     "face": 76.34,
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "shell_chair",
-     "at": [1.387, 12.27],
-     "face": 242.34,
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "lounge_sofa",
-     "at": [1.341, 13.773],
-     "face": 76.34,
-     "arm": "left",
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "pedestal_table",
-     "at": [1.784, 14.54],
-     "width": 0.6,
-     "face": 76.34,
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "lounge_sofa",
-     "at": [1.754, 15.473],
-     "face": 256.34,
-     "arm": "right",
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "display",
-     "at": [7.001, 15.382],
-     "face": 166.34,
-     "width": 1.25,
-     "height": 1.45,
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): the kinds, the colours and the row along the rail; the places by eye"
-    },
-    {
-     "kind": "ceiling",
-     "at": [14.748, 3.517],
-     "face": -13.66,
-     "width": 5.2,
-     "depth": 29.4,
-     "height": 3.0,
-     "bond": true,
-     "lines": [2, 6],
-     "sprinklers": [[4, 3], [4, 11], [4, 19], [4, 27], [4, 35], [4, 43]],
-     "speakers": [[4, 7.5], [4, 23.5], [4, 39.5]],
-     "unverified": "Joe's photographs of the lounge (30 Nov. 2026): staggered tiles and two lines of light; that the same ceiling goes on past the studios is a guess"
+     "length": 2.4,
+     "height": 2.98
     }
    ],
    "top": 141.85,
-   "skirting": "#8f8c87",
-   "skirting_height": 0.13,
-   "door_paint": "#565652",
+   "skirting": true,
    "doors": "glass",
    "writing": [
     {

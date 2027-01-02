@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addDays, railHoliday, timetableOf, readLive, lateBy, serviceDays, nextTrain, trainRow, trainSoon } from '../viewer/service.js';
+import { addDays, railHoliday, timetableOf, readLive, lateBy, serviceDays, nextTrain, trainRow } from '../viewer/service.js';
 import { followTrains, RELAY } from '../viewer/live-trains.js';
 
 const real = JSON.parse(readFileSync(new URL('../viewer/service.json', import.meta.url)));
@@ -88,11 +88,6 @@ test('trainRow: one short line for the panel', () => {
   assert.equal(row('2026-12-22', 6, 30, { 10: { late: 12, cancelled: false } }), 'Train to New York in 10 min');
   assert.equal(row('2026-12-22', 6, 30, { 10: { late: 0, cancelled: true } }), 'Train from New York 5:20 PM · 6:40 AM cancelled');
   assert.equal(trainRow({ timetables: [], days: {} }, at('2026-12-22', 6, 30)), '');
-});
-
-test('trainSoon: the time on the menu\'s button, and the day alone when the next train is not today\'s', () => {
-  const soon = (d, h, m) => trainSoon(service, at(d, h, m));
-  assert.deepEqual([soon('2026-12-22', 6, 30), soon('2026-12-22', 17, 20), soon('2026-12-22', 8, 20), soon('2026-12-24', 21, 40)], ['10 min', 'now', '5:20', 'Mon']);
 });
 
 test('readLive: the relay’s form, no older than 10 minutes, and nothing that is not in it', () => {

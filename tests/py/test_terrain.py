@@ -561,25 +561,6 @@ class RoadCuts(unittest.TestCase):
         lawn = t.surface(np.array([88.0]), np.array([10.0]), np.zeros(1, bool))[0]
         self.assertGreater(lawn, f(88.0, 10.0) + 0.2)
 
-    def test_a_road_meets_each_corner_of_a_coarse_neighbour(self):
-        # the neighbour's ground dips 0.15 m in the middle of the road: the road dips with it at
-        # the edge, and it has a vertex there
-        edge = [
-            [x, y, z - 0.05 * max(0, 3 - abs(x - 100)) * (y == 0)] for x, y, z in cut_samples(102.0)
-        ]
-        with tempfile.TemporaryDirectory() as d:
-            t = terrain.Terrain(
-                lidar_from(d, lambda x, y: 100 + 0.01 * x),
-                edge=edge,
-                footprint=FOOT,
-                paved=[CUT],
-                roads=[CUT],
-            )
-        x = np.array([98.0, 100.0, 101.0])
-        got = t.surface(x, np.zeros(3), np.ones(3, bool))
-        np.testing.assert_allclose(got, [101.95, 101.85, 101.9], atol=0.005)
-        self.assertIn([100.0, 0.0], np.round(t.break_points(), 6).tolist())
-
     def test_a_walk_that_crosses_the_edge_at_a_slant_ramps_too(self):
         # a 1.5 m walk crossing the south edge 30 degrees off its normal (a sidewalk beside a
         # road that meets the footprint at an angle): along the normal it leaves the walk within

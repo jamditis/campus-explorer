@@ -5,14 +5,13 @@ it three rows of windows in plum-red sheets and one in pale boards (seen in the 
 Google Earth, by eye). Outline and height are the laser scan's, the
 floors those of its neighbour (avalon.py). The plum sheets turn the corner toward the parking deck
 (frames of 2018); at the other end a strip of pale boards with pairs of windows stands a little
-forward. Cars leave by it; whether the lane beside the deck also lets them in is not settled, so no
-arrow and no word says either. UNVERIFIED: the back, how wide that strip is, how far the plum goes
-round the corner and where the barriers stand."""
+forward. UNVERIFIED: the back, how wide that strip is, how far the plum goes round the corner, what
+the court behind is paved with and where the barriers stand."""
 
 import letters
 import looks
 from hand.royal import GLASS, Face, grid, volume
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapes import cdt
 
@@ -41,6 +40,9 @@ MATS = {
 ROOF = ("plaster", "roof_e4e4e0", "#e4e4e0")
 THICK = 0.5
 RETURN = 2.2  # the plum sheets round the corner, about as far as this end stands clear of the deck
+LANE = [RING[0], (-180.4, -377.6), (-128.6, -360.6), (-117.0, -364.6), (-115.0, -372.8),
+        (-180.0, -392.0), *RING[6:]]  # the court, to the walls of flats and deck  # fmt: skip
+ASPHALT = ("asphalt", "drive_worn", "#66656a")
 STRIP, FORWARD = 2.3, 0.1  # the strip between this end and the neighbour's last bay
 
 
@@ -72,9 +74,9 @@ def walls():
 
 
 def footprint():
-    """The walls; the roadway of the ground goes on through the passage (drives.py, WAYS)."""
+    """The walls, and the lane that is paved here; the ground goes on through the passage."""
     sides, pier = walls()
-    return unary_union([Polygon(q).buffer(0) for q in (*sides, pier, joint())])
+    return unary_union([Polygon(q).buffer(0) for q in (*sides, pier, LANE, joint())])
 
 
 def street(w):
@@ -136,13 +138,26 @@ def sign(w, a, b):
 def barrier(m, w, a, b, back):
     """A grey post with a red and white arm across a lane."""
     x, y = w.at(a, 0, back)[:2]
-    z = Face.ground(x, y) - 0.15  # it stands on the roadway
+    z = Face.ground(x, y)
     m.box((x, y), w.u, (0.16, 0.2), z - 0.1, z + 1.1, MATS["grey"])
     step = (b - a - 0.2) / 6
     for k in range(6):
         c = w.at(a + 0.2 + step * (k + 0.5), 0, back)[:2]
         m.box(c, w.u, (step / 2, 0.04), z + 0.9, z + 1.0, MATS["red" if k % 2 else "pale"],
               bottom=True)  # fmt: skip
+
+
+def paving(m, p):
+    """The lane from the passage along the parking deck: a coat on the ground, which goes on under
+    it because the neighbour's module leaves its court open."""
+    lane, way = Polygon(LANE), LineString([RING[7], RING[0]])
+    coat = lambda q: p.z(*q) + 0.1 * min(1.0, way.distance(Point(q)))  # noqa: E731
+    for i in range(-184, -114, 2):
+        for j in range(-394, -360, 2):
+            piece = lane.intersection(box(i, j, i + 2, j + 2))
+            if piece.area > 0.01:
+                for t in cdt(piece):
+                    m.poly([(*q, coat(q)) for q in t], ASPHALT)
 
 
 def build(m, p):
@@ -166,6 +181,7 @@ def build(m, p):
     volume(m, LOW, ring, SOFFIT, TOP, MATS, ROOF, 0.5)
     m.poly([(*q, LOW + SOFFIT) for q in reversed((RING[0], *RING[3:6], RING[7]))], MATS["dark"])
     with m.inferred():
+        paving(m, p)
         f = Face(m, RING[0], (-180.9, -377.95), LOW, MATS)  # the gap's end toward the court
         f.flat(0, f.len, -1.0, SOFFIT, "tan")
         f.flat(0, f.len, SOFFIT, TOP, "wall")

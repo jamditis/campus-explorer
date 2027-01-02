@@ -1,5 +1,5 @@
 {
- "about": "The signs of the drivers who come to a corner, seen in the street on 30 December 2026 (views of 2017 to 2026; the two of Lackawanna Place in October 2026): which signs (right: STOP at the right side; both: STOP at both sides; yield: YIELD at both sides; at: one STOP at this very spot; names: a street name sign at this very spot, with the driver's street and the one across, null where nobody read the blade), the middle of the corner (metres of the plan), and the way the driver looks (degrees clockwise from north). A corner that is not here has none.",
+ "about": "The signs of the drivers who come to a corner, seen in the street on 30 December 2026 (views of 2017 to 2026): which signs (right: STOP at the right side; both: STOP at both sides; yield: YIELD at both sides), the middle of the corner (metres of the plan), and the way the driver looks (degrees clockwise from north). A corner that is not here has none.",
  "corners": [
   ["right", -83.3, 232.3, 102],
   ["right", -83.3, 232.3, 282],
@@ -53,9 +53,8 @@
   ["both", 418.0, 141.0, 288],
   ["both", -434.0, 356.0, 206],
   ["both", 182.0, -296.0, 172],
-  ["names", 162.0, -424.5, 155, "Franklin Street", "Washington Street"],
-  ["at", -214.3, -323.2, 344],
-  ["at", -207.8, -331.6, 344],
+  ["both", -202.0, -316.0, 50],
+  ["both", -221.0, -316.0, 344],
   ["both", -411.0, -409.0, 0],
   ["yield", -8.0, -517.0, 246]
  ]

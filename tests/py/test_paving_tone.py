@@ -57,10 +57,8 @@ class Tone(unittest.TestCase):
     def test_the_viewer_draws_every_bond(self):
         table = (ROOT / "viewer/surfaces.js").read_text()
         for bond in {b for words in layout.BONDS.values() for b in words}:
-            base = "concrete" if bond == "aggregate" else "pavers"
-            picture = "gravel" if bond == "aggregate" else bond
-            self.assertRegex(table, rf"(?m)^  {bond}: \{{ of: '{base}', picture: '{picture}'")
-            self.assertIn(f"['{base}', /{bond}/i, '{bond}']", table)
+            self.assertRegex(table, rf"(?m)^  {bond}: \{{ of: 'pavers', picture: '{bond}' \}}")
+            self.assertIn(f"['pavers', /{bond}/i, '{bond}']", table)
 
     def test_a_bond_the_viewer_does_not_draw_is_an_error(self):
         for kind, bond in (

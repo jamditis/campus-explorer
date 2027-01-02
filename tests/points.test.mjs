@@ -22,7 +22,7 @@ test('the points of a mesh are where three.js puts them: whole numbers, shares o
 test('beside the page: the windows, the lamps, the round shrubs and the trees come out as on the page', () => {
   const box = (x, y) => { const o = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, 0.1)); o.position.set(x, y, 5); o.updateMatrixWorld(true); return o; }, panes = [box(0, 3), box(1.3, 3), box(20, 9)];
   const at = panes.map(o => ({ at: spread(o.geometry.attributes.position, o.matrixWorld.elements), index: o.geometry.index.array })), own = panes.map((o, i) => ({ xyz: byThree(o.geometry.attributes.position, o.matrixWorld), index: at[i].index }));
-  assert.deepEqual(JOBS.rooms(sent({ meshes: at })).lights, roomLightsOf(own)); const counted = JOBS.bodies(sent({ meshes: at })); assert.deepEqual(counted, own.map(o => bodies(o.xyz, o.index)));
+  assert.deepEqual(JOBS.rooms(sent({ meshes: at })), roomLightsOf(own)); const counted = JOBS.bodies(sent({ meshes: at })); assert.deepEqual(counted, own.map(o => bodies(o.xyz, o.index)));
   const lamp = { name: 'globe', glass: 'lamp_globe' }, lit = lampsOf(own.map(o => ({ ...lamp, ...o }))); assert.ok(lit.glows.length > 0); assert.deepEqual(lampsOf(counted.map(list => ({ ...lamp, own: list }))), lit);
   const [n] = JOBS.round(sent({ bodies: [flatOf(new THREE.BoxGeometry(2, 2, 2), a => a)] })); assert.deepEqual(n, roundOff(new THREE.BoxGeometry(2, 2, 2)).attributes.normal.array); assert.ok(Math.abs(n[0] ** 2 - 1 / 3) < 1e-6, 'a corner looks out');
   const list = treeRows([treeRecord('PinOak', { c: [10, 8, 20], s: [3, 4, 3], base: [10, 0, 20], h: 12, rad: 6, yaw: 1 })]); assert.deepEqual(JOBS.trees(sent({ list })), rowTrees(list));

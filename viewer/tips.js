@@ -4,7 +4,7 @@
 const HOLD_MS = 450; // how long a touch stays down before it is a hold
 const MOVE_PX = 10; // a touch that moves this far is a drag, not a hold
 
-// its aria-label, else its text pieces with a space between them ("My location" and its note are two spans)
+// its aria-label, else its text pieces with a space between them ("Use my location" and its note are two spans)
 function nameOf(b) {
   const label = b.getAttribute('aria-label');
   if (label) return label.trim();

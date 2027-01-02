@@ -204,23 +204,11 @@ def write(path: Path, chosen, lamps=(), name="skyline") -> dict:
     out.mesh(NAMES[name][0], primitive, low, scale)
     told = {"vertices": len(short), "triangles": len(index) // 3, "lamps": len(lamps)}
     if lamps:
-        add_lamps(out, lamps, NAMES[name][1])
+        lamps = sorted(lamps, key=lambda p: (p[3], p[4]))  # by kind and brightness they pack best
+        low, scale = grid(np.array([p[:3] for p in lamps]))
+        at = np.array([(p[0], p[2], -p[1]) for p in lamps])
+        short = np.round((at - low) / scale).astype(np.uint16)
+        codes = [[*(byte(linear(c) ** 0.5) for c in p[3]), p[4]] for p in lamps]
+        points = out.vertices(short, np.array(codes, np.uint8), ("_LAMP",))
+        out.mesh(NAMES[name][1], {"attributes": points, "mode": 0, "material": 0}, low, scale)
     return told | {"bytes": out.save(path)}
-
-
-def add_lamps(out: Writer, lamps, name: str) -> None:
-    """The lamps of lights.py as one mesh of points."""
-    lamps = sorted(lamps, key=lambda p: (p[3], p[4]))  # by kind and brightness they pack best
-    low, scale = grid(np.array([p[:3] for p in lamps]))
-    at = np.array([(p[0], p[2], -p[1]) for p in lamps])
-    short = np.round((at - low) / scale).astype(np.uint16)
-    codes = [[*(byte(linear(c) ** 0.5) for c in p[3]), p[4]] for p in lamps]
-    points = out.vertices(short, np.array(codes, np.uint8), ("_LAMP",))
-    out.mesh(name, {"attributes": points, "mode": 0, "material": 0}, low, scale)
-
-
-def write_lamps(path: Path, lamps, name: str) -> dict:
-    """A file of lamps alone, for skyline_pack.mjs to put into another."""
-    out = Writer()
-    add_lamps(out, lamps, name)
-    return {"lamps": len(lamps), "bytes": out.save(path)}

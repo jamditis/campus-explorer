@@ -6,10 +6,6 @@ const WALKERS = ['hawk', 'hawkette', 'screech'];
 export const GIRTH = { hawk: 0.55, hawkette: 0.55, screech: 0.65 };
 /** m: half the width of each one's trunk, for the shadow that lamps throw of it (footing-glsl.js). By eye. */
 export const TRUNK = { hawk: 0.24, hawkette: 0.23, screech: 0.3 };
-/** The start of each file's SHA-256 (tools/web-export/walker_pack.mjs and hands_pack.mjs print it). The service worker answers with a stored file first: under
- *  the address of its content, a returning visitor never gets an old body with this code. */
-const FILES = { hawk: 'bcf7a6d1f8aa', hawkette: 'ceb36327afb6', screech: '8b763a634507', 'hand-hawk': '846a953ada28', 'hand-hawkette': 'b82f2c0ac3a8', 'hand-screech': 'dc521da42370' };
-export const walkerFile = name => `./models/walkers/${name}.glb?v=${FILES[name]}`;
 export const walkerOf = id => (WALKERS.includes(id) ? id : WALKERS[0]);
 
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

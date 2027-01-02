@@ -29,7 +29,6 @@ try:
     import heights
     import plain
     import prisms
-    import wide
 except ImportError:  # no shapely, duckdb or pyproj: CI has only numpy and Pillow
     build = None
 
@@ -592,28 +591,6 @@ class Check(unittest.TestCase):
         marks = [mark, lower, vague, crane, beside]
         self.assertEqual(check.against([t], marks, {"hall": []}), [("hall", -2.0)])
         self.assertEqual(check.against([t], marks, {}), [])  # its height is no measured one
-
-
-@unittest.skipIf(build is None, "shapely, duckdb or pyproj is not installed")
-class Wide(unittest.TestCase):
-    """The thin lights round the plain."""
-
-    def test_lamps_thin_out_with_the_distance_and_end(self):
-        away = np.array([1000.0, 3000.0, 6000.0, 12_000.0, 20_000.0, 24_000.0])
-        many = wide.wanted(away)
-        self.assertEqual(many[0], many[1])
-        self.assertAlmostEqual(many[2], many[1] / 4)
-        self.assertTrue((np.diff(many[1:]) < 0).all())
-        self.assertEqual(many[-1], 0)
-
-    def test_none_is_added_where_the_plain_has_its_own_or_round_the_campus(self):
-        chance = np.random.default_rng(3)
-        row = np.column_stack([np.linspace(-6000, -2100, 4000), np.zeros(4000)])
-        own = np.column_stack([np.linspace(-3600, -2100, 300), np.zeros(300)])
-        at, away = wide.choose(row, own, chance)
-        self.assertTrue(len(at) > 50 and (row[at, 0] < -3600).all())
-        self.assertTrue(np.allclose(away, -row[at, 0]))
-        self.assertEqual(len(wide.choose(row / 10, own, chance)[0]), 0)
 
 
 if __name__ == "__main__":

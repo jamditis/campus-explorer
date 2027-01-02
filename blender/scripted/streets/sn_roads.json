@@ -2,7 +2,7 @@
  "zone": "sn_roads",
  "made_by": "blender/scripted/network.py",
  "made_from": {
-  "network.json": "43352308895cb2e6358e293d63e52721b156e0567b052ae6be03d0b74e76a304",
+  "network.json": "23e6fbcf07d41bf0dd1b80a8ced1adf83a7dc90602534c6b99ac09e160f7f1c8",
   "network.py": "ebd2ad8acd16dca99d343367512307469b19b28f54a036bed3183f393413bdc5"
  },
  "notes": "The public streets round the campus as one network (README: streets): Valley Road from 114 m south of the Normal Avenue junction to the foot of Yogi Berra Drive (the descent area), the junction with Normal Avenue west and east, the slip lane from Valley Road south-bound, the mouth of the side street between the gatehouse island and the dining hall, and the first metres of each side street, driveway and lot entrance on Valley Road's east side. One carriageway outline (network.py), curb returns where two streets meet.",
@@ -2109,12 +2109,8 @@
      1999.7
     ],
     [
-     354.008975,
-     525.343054
-    ],
-    [
-     392.440348,
-     619.399479
+     392.592988,
+     619.336821
     ]
    ],
    "width": 0.1,
@@ -2189,12 +2185,8 @@
      1999.899
     ],
     [
-     354.193993,
-     525.267105
-    ],
-    [
-     392.625367,
-     619.32353
+     392.778007,
+     619.260872
     ]
    ],
    "width": 0.1,
@@ -2257,12 +2249,8 @@
      2003.399
     ],
     [
-     357.431811,
-     523.937995
-    ],
-    [
-     395.863185,
-     617.994421
+     396.015825,
+     617.931762
     ]
    ],
    "width": 0.15,
@@ -2289,12 +2277,8 @@
      1996.15
     ],
     [
-     350.724902,
-     526.691151
-    ],
-    [
-     389.154417,
-     620.743049
+     389.307057,
+     620.680391
     ]
    ],
    "width": 0.15,

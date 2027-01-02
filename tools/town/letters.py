@@ -1,6 +1,5 @@
 """Words as flat faces: outlines of the DejaVu faces that come with matplotlib."""
 
-import math
 from functools import cache
 
 import boards
@@ -52,17 +51,12 @@ def cdt_all(shape):
     return [t for g in getattr(shape, "geoms", [shape]) for t in cdt(g)]
 
 
-def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, free=False, raised=0.0, **font):
+def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, free=False, **font):
     """`text` on a facade.Wall: its middle at s, its foot at z. `boards.fit` puts it right on the
     board behind it when the town is built; not letters that stand `free` before a wall.
-    `wide`: the letters' width beside their own. `font`: bold and face, as for `word`.
-    `raised`: how many metres thick the letters are where a photograph shows that they stand off
-    their wall: those keep their shape and get sides. All others are drawn flat by the site build
-    (flat_words.mjs), which knows them by their material."""
+    `wide`: the letters' width beside their own. `font`: bold and face, as for `word`."""
     shape, long = word(text, height, **font)
-    m, at, mat = wall.m, wall.at(s, z, out), wall.mats[mat]
-    if not raised:
-        mat = ("", f"letter_{mat[2][1:]}", mat[2])
+    m, mat, at = wall.m, wall.mats[mat], wall.at(s, z, out)
     number, faces = {}, []
     for t in shape:
         faces.append([number.setdefault((x * wide, y), len(number)) for x, y in t])
@@ -71,30 +65,9 @@ def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, free=False, raised=
     along, off = (tuple(q - p for p, q in zip(at, e, strict=True))
                   for e in (wall.at(s + 1, z, out), wall.at(s, z, out + 1)))  # fmt: skip
     m.tris([wall.at(s + x, z + y, out) for x, y in number], faces, mat, [off] * len(number), at)
-    if raised:
-        sides(wall, [(s + x, z + y) for x, y in number], faces, out, raised, mat, at)
     m.words.append(
         boards.Word(text, part, a, len(part[0]), at, along, off, (x0, y0, x1, y1), height, free)
     )
-
-
-def sides(wall, points, faces, out, deep, mat, at):
-    """The sides of letters `deep` metres thick, from the edges that only one triangle has."""
-    edges = {(f[i], f[i - 2]) for f in faces for i in range(3)}
-    pts, ways, quads, (o, u, v) = [], [], [], (wall.at(*q, 0) for q in ((0, 0), (1, 0), (0, 1)))
-    u, v = (tuple(q - p for p, q in zip(o, e, strict=True)) for e in (u, v))
-    for i, j in sorted(edges):
-        if (j, i) in edges:
-            continue
-        (a, b), (c, d) = points[i], points[j]
-        long = math.hypot(c - a, d - b)
-        way = tuple((p * (d - b) - q * (c - a)) / long for p, q in zip(u, v, strict=True))
-        k = len(pts)
-        pts += [wall.at(a, b, out), wall.at(a, b, out - deep), wall.at(c, d, out - deep),
-                wall.at(c, d, out)]  # fmt: skip
-        ways += [way] * 4
-        quads += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
-    wall.m.tris(pts, quads, mat, ways, at)
 
 
 def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):

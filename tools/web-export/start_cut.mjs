@@ -6,7 +6,7 @@
 // up the square are drawn there into a depth buffer, and leaves and glass hide nothing. start.json names these files and
 // the circle the walk can stand in without them; the manifest marks each with it (`clear`, manifest.py), and the viewer
 // takes them right after the first tiles.
-//   node start_cut.mjs DIR APP.js [--files]   (--files: only says where the walk starts and which files it reads; DIR: models/main, rewritten in place; APP.js: the viewer's app.js, for SPAWN)
+//   node start_cut.mjs DIR APP.js   (DIR: models/main, rewritten in place; APP.js: the viewer's app.js, for SPAWN)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { prune } from '@gltf-transform/functions';
@@ -47,21 +47,15 @@ function itemsOf(node, owner) {
   return out;
 }
 
-/** Where the walk starts, and the tiles of that square: all that the cut depends on. */
-function startOf(dir, app) {
+async function main(dir, app) {
   const spawn = /^const SPAWN = \{ x: (-?[\d.]+), z: (-?[\d.]+)/m.exec(readFileSync(app, 'utf8'));
   if (!spawn) throw new Error(`${app}: no SPAWN`);
   const x = +spawn[1], z = +spawn[2], square = `t_${Math.floor(x / TILE)}_${Math.floor(-z / TILE)}.glb`;
-  return { x, z, files: readdirSync(dir).filter(f => f === square || f.endsWith(`_${square}`)).sort() };
-}
-
-async function main(dir, app) {
-  const { x, z, files } = startOf(dir, app);
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
   const tiles = [], items = [], size = new Map();
   const seen = new Set();
-  for (const f of files) {
+  for (const f of readdirSync(dir).filter(f => f === square || f.endsWith(`_${square}`)).sort()) {
     const tile = { f, doc: await io.read(`${dir}/${f}`) }; tiles.push(tile);
     tile.doc.getRoot().listNodes().forEach((node, i) => {
       if (CARDS.test(node.getMesh()?.getName() ?? '')) seen.add(`${f} ${i}`);
@@ -108,7 +102,7 @@ async function main(dir, app) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [, , dir, app, only] = process.argv;
-  if (!dir || !app || (only && only !== '--files')) { console.error('usage: node start_cut.mjs DIR APP.js [--files]'); process.exit(2); }
-  if (only) { const { x, z, files } = startOf(dir, app); console.log([x, z, ...files].join(' ')); } else await main(dir, app);
+  const [, , dir, app] = process.argv;
+  if (!dir || !app) { console.error('usage: node start_cut.mjs DIR APP.js'); process.exit(2); }
+  await main(dir, app);
 }

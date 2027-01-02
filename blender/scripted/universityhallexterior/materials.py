@@ -24,5 +24,3 @@ MATERIALS = {
     "white": ("rubber", "uhall_white_membrane", "#c9cccd", 0.85, 0),
     "roof": ("rubber", "uhall_membrane", "#3c3d3f", 0.9, 0),
 }
-# letters that stand off their wall: they keep their depth, all others are drawn flat
-RAISED = ("gold",)

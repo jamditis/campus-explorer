@@ -9,8 +9,6 @@ import { STEP, UP } from './edges.mjs';
 
 /** A corner whose normal is within this (a cosine: about 14 degrees) of the one it should have keeps it. */
 export const NEAR = 0.97;
-/** The same for the rough terrain round the campus, which keeps its own light but where a fold's underside takes part in it and a corner looks away from its face. */
-export const ASTRAY = 0;
 /** Two lying triangles that meet at more than this (a cosine: about 37 degrees) make an edge, not a smooth fold. */
 export const CREASE = 0.8;
 
@@ -48,15 +46,15 @@ export function underSeam(a, b, c, heights) {
  * Each corner of a lying triangle (not steeper than about 70 degrees, edges.mjs UP) should have the mean normal of the
  * lying triangles that meet at its place without an edge between (CREASE), weighted by their size (a sliver's normal is
  * chance). A corner farther than NEAR from that gets it: in place when all its triangles agree, as a copy when they do
- * not, so a steep triangle keeps its light. `near`: another limit than NEAR. One that `hidden(a, b, c, k)` names (k: the number of the triangle) is lit from above, as lying ground is. Returns { N, from, tris, changed }: the normals with the copies after the old ones, the old
+ * not, so a steep triangle keeps its light. One that `hidden(a, b, c)` names is lit from above, as lying ground is. Returns { N, from, tris, changed }: the normals with the copies after the old ones, the old
  * index each corner comes from, the triangles over them, and how many corners changed.
  */
-export function straighten(P, N, tris, hidden = () => false, near = NEAR) {
+export function straighten(P, N, tris, hidden = () => false) {
   const at = P.map(p => p.map(v => Math.round(v * 1000)).join()), meet = new Map(), face = [], under = [];
   for (let t = 0; t < tris.length; t += 3) {
     const c = [tris[t], tris[t + 1], tris[t + 2]], n = cross(...c.map(i => P[i])), l = Math.hypot(...n), u = n.map(v => v / l);
     face.push(l > 0 && u[2] >= UP ? u : null);
-    under.push(l > 0 && Math.abs(u[2]) < UP && hidden(...c.map(i => P[i]), t / 3));
+    under.push(l > 0 && Math.abs(u[2]) < UP && hidden(...c.map(i => P[i])));
     if (face.at(-1)) for (const i of c) {
       if (!meet.has(at[i])) meet.set(at[i], []);
       meet.get(at[i]).push([u, l]);
@@ -69,7 +67,7 @@ export function straighten(P, N, tris, hidden = () => false, near = NEAR) {
     const m = [0, 0, 0];
     for (const [u, w] of meet.get(at[i])) if (dot(u, n) >= CREASE) for (let k = 0; k < 3; k++) m[k] += u[k] * w;
     const l = Math.hypot(...m), u = l ? m.map(v => v / l) : n;
-    return dot(u, N[i]) < near ? u : null;
+    return dot(u, N[i]) < NEAR ? u : null;
   });
   const asks = new Map(), name = u => (u ? u.map(v => Math.round(v * 1000)).join() : '');
   tris.forEach((i, q) => { if (!asks.has(i)) asks.set(i, new Set()); asks.get(i).add(name(want[q])); });
@@ -87,6 +85,3 @@ export function straighten(P, N, tris, hidden = () => false, near = NEAR) {
   });
   return { N: out, from, tris: to, changed };
 }
-
-/** The corners 0 to n - 1 in the order in which the triangles `tris` first use them, the unused ones last. */
-export const inOrder = (tris, n) => [...new Set([...tris, ...Array(n).keys()])];

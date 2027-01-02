@@ -57,27 +57,6 @@ export function clearOf(tile, x, z) {
   return !!tile.clear && Math.hypot(x - tile.clear[0], z - tile.clear[1]) <= tile.clear[2];
 }
 
-export const UNDERFOOT = 45; // metres round a walker in which the ground and the walls are built before the first step (player.js teleport)
-/**
- * Whether a walker at (x, z) waits for `tile`, one of those that list this square: it is a tile of the square itself, or its
- * meshes come near. `box`: [x0, z0, x1, z1] round them (manifest.py); without one the list of squares decides.
- */
-export function underfoot(tile, x, z) {
-  return !tile.box || contains(tile, x, z) || boxAway(tile.box, x, z) <= UNDERFOOT;
-}
-/**
- * Whether the first picture of a walker at (x, z) who looks toward `face` can show `tile`: some of its box lies within `half` (radians)
- * to either side of that line, or within 30 m of the walker, who can turn round at once. Without a box or a face it counts as shown.
- */
-export function inFront(tile, { x, z, face }, half) {
-  const b = tile.box; if (!b || !face || half > 1.4 || boxAway(b, x, z) <= 30) return true;
-  const way = Math.atan2(face.z - z, face.x - x), off = (px, pz) => { const a = Math.atan2(pz - z, px - x) - way; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
-  for (let i = 0; i <= 8; i++) { const u = b[0] + (b[2] - b[0]) * i / 8, v = b[1] + (b[3] - b[1]) * i / 8; if (Math.min(off(u, b[1]), off(u, b[3]), off(b[0], v), off(b[2], v)) <= half) return true; }
-  return false;
-}
-/** Metres over the ground from (x, z) to a box [x0, z0, x1, z1]; 0 inside it. */
-export const boxAway = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
-
 /**
  * The centred tiles a view shows, interiors left out: those with a square for which `sees(minX, minZ, maxX, maxZ)`
  * is true (world.js passes the camera frustum). What the first view needs before the loading overlay lifts.
@@ -206,15 +185,15 @@ export function reachesTooFar(tiles) {
 /**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
  * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
- * with their detail tiles (nearestTiles), of which a walker who starts there waits for some only (underfoot, clearOf): the
- * levels of the squares draw the rest until it comes. `stay`: the batch keeps them all, for nothing loads
+ * with their detail tiles (nearestTiles). `stay`: what a walker at the start cannot see is kept in the batch: nothing loads
  * after it until the visitor asks (data saver), or the visit opens on a shared view, whose camera can stand anywhere.
  */
 export function firstBatch(tiles, focus, count, { stay = false } = {}) {
   if (!Array.isArray(tiles)) return [];
   const skirts = tiles.filter((t) => !hasCentre(t) && isSkirt(t));
-  const { x, z } = focus ?? {}, waits = (t) => !clearOf(t, x, z) && underfoot(t, x, z);
-  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late && (stay || waits(t))));
+  // a square's shrub leaves (`late`) and what is not seen from the start (clearOf) come after the first batch: the walk
+  // can start without them
+  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late && (stay || !clearOf(t, focus.x, focus.z))));
 }
 
 /**

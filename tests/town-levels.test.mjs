@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 
 const skip = !existsSync(new URL('../tools/web-export/node_modules/meshoptimizer', import.meta.url)) && 'the export\'s node tools are not installed';
-const { LISTS, byRadius, facesOf, goneAt, listsOf, near, partsOf, smears } = skip ? {} : await import('../tools/web-export/town_levels.mjs');
+const { LISTS, listsOf, near, partsOf, smears } = skip ? {} : await import('../tools/web-export/town_levels.mjs');
 if (!skip) await (await import('../tools/web-export/node_modules/meshoptimizer/index.js')).MeshoptSimplifier.ready;
 
 /** Flat cells of 1 m that share no points: { P, N, C, list }; `at(x, y)` gives a cell's corner and color. */
@@ -50,25 +50,4 @@ test('a wide list is measured right in its wide cells', { skip }, () => {
 });
 test('triangles that meet at a place are one part, also with points of their own', { skip }, () => {
   const P = Float32Array.from([0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 9, 0, 0, 10, 0, 0, 9, 0, 1]), { of, count } = partsOf([0, 1, 2, 3, 4, 5, 6, 7, 8], P); assert.equal(count, 2); assert.equal(of[0], of[5]); assert.notEqual(of[0], of[6]);
-});
-
-/** Boxes without a floor, each [x, z, wide, high, long], and a list over their points. */
-function boxes(...all) {
-  const P = [], list = [];
-  for (const [x, z, w, h, l] of all) {
-    const i = P.length / 3; for (const [a, b, c] of [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1], [0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]]) P.push(x + a * w, b * h, z + c * l);
-    for (const [a, b, c, d] of [[4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]) list.push(i + a, i + b, i + c, i + a, i + c, i + d);
-  }
-  return [Uint32Array.from(list), Float32Array.from(P)];
-}
-test('a face is as wide as the strip of its area and outline', { skip }, () => {
-  const faces = facesOf(...boxes([0, 0, 0.15, 0.15, 100])); assert.equal(faces.length, 5); assert.ok(Math.abs(faces[0].wide - 0.15) < 0.001, `${faces[0].wide} m`); assert.ok(Math.abs(faces[0].a - 15) < 0.01);
-});
-test('kerbs go long before a roof does, however far they run', { skip }, () => {
-  const kerb = goneAt(...boxes([0, 0, 0.15, 0.15, 100])), hut = goneAt(...boxes([0, 0, 3, 3, 3])), roof = goneAt(...boxes([0, 0, 20, 8, 30])), both = goneAt(...boxes([0, 0, 0.15, 0.15, 100], [5, 5, 3, 3, 3]));
-  assert.ok(kerb < 0.3, `kerb ${kerb}`); assert.ok(hut >= 1 && hut < 1.5, `hut ${hut}`); assert.ok(roof > 5, `roof ${roof}`); assert.ok(both >= hut, 'the kerbs wait for the hut in their mesh');
-});
-test('a clock goes whole: its dial and its hands both by the radius that they share', { skip }, () => {
-  for (const name of ['SW_clock_bloomfield_green_east_dial', 'CLOCK_bloomfield_green_east_hour', 'CLOCK_bloomfield_green_east_minute']) assert.ok(byRadius(name, 'stone'), name);
-  assert.ok(byRadius('BF_lamp', 'lamp_glass')); assert.ok(!byRadius('BF_kerb_1', 'kerb'));
 });

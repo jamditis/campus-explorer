@@ -14,7 +14,7 @@ function stage({ profile = 'full', precip = null, wood = async () => {} } = {}) 
   const on = new Map(), a = {
     seen: [], events: [], bare: [], grown: 0, warmed: 0, thunder: [], rested: 0, frames: 0, t: 0, idle: 0, pulses: false,
     look: { setWeather(w, settled) { a.seen.push({ cover: w.cover, front: w.front, wet: w.wet, white: w.white, sun: w.s.sun, top: w.s.top, flash: w.flash, bow: w.bow, settled }); }, get pulses() { return a.pulses; } },
-    land: 95, camera: { position: { x: 0, y: 121, z: 0 } }, sun: { elevation: 9 }, batteryLow: false, covered: false, state: { complete: true }, world: { profile }, view: { owner: null },
+    camera: { position: { x: 0, y: 121, z: 0 } }, sun: { elevation: 9 }, batteryLow: false, covered: false, state: { complete: true }, world: { profile }, view: { owner: null },
     on(k, f) { (on.get(k) ?? on.set(k, []).get(k)).push(f); }, emit(k, d) { if (k === 'weather') a.events.push(d); for (const f of on.get(k) ?? []) f(d); },
     hushed: 0, said: [], toast(t) { a.said.push(t); }, redraw() { a.frames++; return true; }, invalidate() {}, rests: () => atRest({ still: a.idle, lite: a.world.profile === 'lite', battery: a.batteryLow, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, owner: a.view.owner }),
     run(seconds) { const n = a.frames; for (let i = 0; i < Math.round(seconds * 60); i++) { a.t += 1000 / 60; a.idle += 1 / 60; a.emit('frame', { dt: 1 / 60, time: a.t }); a.emit('drawn'); } return (a.frames - n) / seconds; },

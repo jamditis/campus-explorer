@@ -41,7 +41,6 @@ for f in sorted(glob.glob(S + "/*.glb")):
             # These tiles follow the base tiles of every square their geometry reaches (viewer/schedule.js).
             if box := ground_box(f):
                 x0, z0, x1, z1 = box
-                t["box"] = [math.floor(x0), math.floor(z0), math.ceil(x1), math.ceil(z1)]
                 t["squares"] = [
                     [(i + 0.5) * TILE, -(j + 0.5) * TILE]
                     for i in range(math.floor(x0 / TILE), math.floor(x1 / TILE) + 1)

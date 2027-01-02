@@ -1,4 +1,0 @@
-# The warm patch on the small map
-
-- **Patch** (`viewer/card-patch.js`): none, or the patch of one card. It comes at 40 m from the patch's middle and goes at 50 m, with walk mode, with the place or with the find. Of two, the nearer one shows, and the one that shows has 10 m of advantage. Each change is the event `patch`. The map then draws by itself every 66 ms for the three breaths (9.6 s), without a new picture of the world, and after that only for its usual reasons.
-- **Map that rises:** `risen` in `viewer/hud.js`, beside the saved setting (`campus-map`). `patch` sets it and its end clears it. The map shows while either is on. Its × clears `risen` and, when the map was on, the setting. The map does not rise again for that patch until the page loads again. The Map button sets the setting alone.

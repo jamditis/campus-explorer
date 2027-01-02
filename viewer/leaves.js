@@ -3,8 +3,7 @@
 // tree moves (leafSway, woodSway), how the light falls on it (leafLight, woodShade). What builds and places the trees is not in here.
 import * as THREE from 'three';
 import { CELLS, CUT } from './leaf-math.js';
-import { SPAN, REACH, FEW, GROWN, LATES } from './crown-math.js';
-import { TURN_GLSL } from './season-math.js';
+import { SPAN, REACH, FEW, GROWN } from './crown-math.js';
 import { SURFACE } from './weather-math.js';
 import { GROUND, BOUGH_SNOW } from './weather-glsl.js';
 import { JULY, BARE } from './treecards-math.js';
@@ -135,14 +134,9 @@ export function leafLight(m) {
   return chain(m, '_leafLight', sh => {
     sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) };
     sh.vertexShader = into(sh.vertexShader, [
-      ['#include <common>', `#include <common>\nattribute float open; attribute vec4 turn; varying vec4 vLeafOpen, vLeafTint;${AMONG_EYE}\n${TURN_GLSL}`],
-      ['#include <color_vertex>', `#include <color_vertex>
-  float leafTag = floor(spray.w * 127.0 + 0.5);
-  #if defined( USE_INSTANCING_COLOR ) || defined( USE_COLOR )
-    vColor.rgb = treeTurn(vColor.rgb, turn, floor(leafTag / 8.0) / ${NUM(LATES - 1)}); // a tuft is of one colour
-  #endif`],
+      ['#include <common>', `#include <common>\nattribute float open; varying vec4 vLeafOpen, vLeafTint;${AMONG_EYE}`],
       ['transformed = leafAt(leafM);', `transformed = leafAt(leafM);
-  vLeafOpen = vec4((viewMatrix * vec4(mat3(leafM) * (normal / vec3(length(leafM[0].xyz), length(leafM[1].xyz), length(leafM[2].xyz))), 0.0)).xyz, pow(max(open, 0.001), 1.0 - clamp(stand.z, 0.0, 1.0))); vLeafTint = vec4(mod(leafTag, 8.0) / 7.0, mod(leaf.w, 128.0) / 96.0, ${AMONG_DEEP('leafMid.y')}, treeCrowd(stand.w, leafM, max(wxGround.w, stand.z)));`],
+  vLeafOpen = vec4((viewMatrix * vec4(mat3(leafM) * (normal / vec3(length(leafM[0].xyz), length(leafM[1].xyz), length(leafM[2].xyz))), 0.0)).xyz, pow(max(open, 0.001), 1.0 - clamp(stand.z, 0.0, 1.0))); vLeafTint = vec4(spray.w, mod(leaf.w, 128.0) / 96.0, ${AMONG_DEEP('leafMid.y')}, treeCrowd(stand.w, leafM, max(wxGround.w, stand.z)));`],
     ]);
     sh.fragmentShader = into(sh.fragmentShader, [
       ['#include <common>', `#include <common>

@@ -1,14 +1,16 @@
 import { campusTiles } from './campus-tiles.mjs';
+import { builtRooms } from './built-rooms.mjs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ease, glide, subjects, moveFor, walksFor, poseAt, pathOf, spotsOf, viewsOf, idleBlock, restoreOf,
+  ease, glide, subjects, moveFor, walksFor, insideFor, poseAt, pathOf, spotsOf, viewsOf, idleBlock, restoreOf,
   resample, smooth, frameWalk, lightInstant, railFor,
 } from '../viewer/cinema-math.js';
-import { SHOTS, MONTCLAIR } from '../viewer/film-shots.js';
+import { SHOTS } from '../viewer/film-shots.js';
 import { shotPose } from '../viewer/shot-math.js';
 import { parsePaths, STREET, STEPS } from '../viewer/route-math.js';
+import { parseRooms } from '../viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from '../viewer/flight-math.js';
 import { clockText } from '../viewer/finds-math.js';
 import { parseTracks, planDay, trainsOn } from '../viewer/trains-math.js';
@@ -40,6 +42,7 @@ function grid() {
   }
   return parsePaths({ nodes: nodes.flat(), edges });
 }
+const ROOM = { id: 'box', building: 'Hall A', ring: [[-20, -10], [20, -10], [20, 10], [-20, 10]], levels: [{ floor: 1, y: 140 }, { floor: 2, y: 144 }] };
 
 test('glide: eased, with some speed left at each end for the cross-fade', () => {
   assert.equal(ease(0), 0); assert.equal(ease(1), 1); assert.equal(glide(0), 0); assert.equal(glide(1), 1); assert.equal(glide(2), 1);
@@ -49,13 +52,13 @@ test('glide: eased, with some speed left at each end for the cross-fade', () => 
 });
 
 test('the train of the film: the through train from New York nearest to 45 minutes before sunset, shot by shot', () => {
-  const rail = railFor(RUNS, clock(18, 54), MONTCLAIR.rail); // September 22
+  const rail = railFor(RUNS, clock(18, 54)); // September 22
   assert.equal(clockText(rail.at / 60), '5:48 PM', 'not the 6:30: with the sun 5 degrees high the level ground gets hardly any of it');
-  assert.equal(clockText(railFor(RUNS, clock(16, 50), MONTCLAIR.rail).at / 60), '4:18 PM'); // January 12
-  assert.equal(clockText(railFor(RUNS, clock(20, 32), MONTCLAIR.rail).at / 60), '8:09 PM'); // June 21
-  const late = railFor(RUNS, clock(16, 29), MONTCLAIR.rail); // December 7: the 4:18 comes 11 minutes before sunset
+  assert.equal(clockText(railFor(RUNS, clock(16, 50)).at / 60), '4:18 PM'); // January 12
+  assert.equal(clockText(railFor(RUNS, clock(20, 32)).at / 60), '8:09 PM'); // June 21
+  const late = railFor(RUNS, clock(16, 29)); // December 7: the 4:18 comes 11 minutes before sunset
   assert.deepEqual([clockText(late.at / 60), late.light], ['4:18 PM', ['set', -14.2]], 'its light no later than shadows allow');
-  assert.equal(railFor([], clock(18, 54), MONTCLAIR.rail), null); assert.equal(railFor(null, clock(18, 54), MONTCLAIR.rail), null);
+  assert.equal(railFor([], clock(18, 54)), null); assert.equal(railFor(null, clock(18, 54)), null);
   const on = t => trainsOn(RUNS, t).find(q => q.dir === 'west' && q.run.stops.some(s => s.name === 'msu' && s.from === rail.at));
   for (const id of ['line', 'approach']) for (const k of [0.1, 0.5, 0.9]) assert.ok(on(rail.at + SHOTS[id].train + k * SHOTS[id].seconds)?.speed > 2, `${id}: it runs`);
   for (const k of [1, SHOTS.platform.still]) {
@@ -125,14 +128,32 @@ test('resample and smooth keep the ends', () => {
   assert.deepEqual(s[0], r[0]); assert.deepEqual(s[s.length - 1], r[r.length - 1]);
 });
 
-test('every frame of every generated shot: the subject in the middle of the frame, aerial targets below the camera, inside the flight limit', () => {
+test('interior glide candidates: from rooms and a grid inside the walls, at eye height on their storey, room ahead in the plan', () => {
+  const c = insideFor(ROOM, ROOM.levels[1]);
+  assert.ok(c.length > 10);
+  for (const s of c) {
+    assert.equal(s.eyeY, 144 + 1.65); assert.equal(s.caption, 'Hall A, floor 2');
+    assert.ok(Math.abs(Math.hypot(...s.dir) - 1) < 1e-9 && s.glide >= 4 && s.glide <= 16);
+    const [x, z] = s.from;
+    assert.ok(Math.abs(x) <= 17.5 + 1e-9 && Math.abs(z) <= 7.5 + 1e-9, `start ${s.from} 2.5 m inside the walls`);
+    // the plan leaves at least 12 m ahead (the end of the glide plus 8 m stays inside)
+    const end = [x + s.dir[0] * (s.glide + 8), z + s.dir[1] * (s.glide + 8)];
+    assert.ok(Math.abs(end[0]) <= 20 + 1e-6 && Math.abs(end[1]) <= 10 + 1e-6, `${s.from} ${s.dir}`);
+  }
+  assert.equal(insideFor({ ...ROOM, ring: [[0, 0], [8, 0], [8, 8], [0, 8]] }, ROOM.levels[0]).length, 0, 'too small for a glide');
+  const withRoom = insideFor(ROOM, ROOM.levels[0], [{ x: 10.3, z: 5.1 }]);
+  assert.ok(withRoom.some(s => s.from[0] === 10.3 && s.from[1] === 5.1), 'glides from the room');
+});
+
+test('every frame of every generated shot: the subject in the middle of the frame, aerial and interior targets below the camera, inside the flight limit', () => {
   const limit = flightLimit(campusTiles(), { skirtHalf: 2000, floorY: 100 });
-  const graph = parsePaths(json('paths.json'));
+  const graph = parsePaths(json('paths.json')), rooms = parseRooms(builtRooms());
   const places = json('places.json').places;
   const made = subjects(places).flatMap((p, i) => { const m = moveFor(p, seeded(i + 1)); return [m, ...m.alternates]; }), walks = subjects(places).filter(p => p.kind === 'building').flatMap((p, i) => walksFor(graph, p, seeded(i + 1), 2));
-  assert.ok(made.length > 100 && walks.length > 20, `${made.length} ${walks.length}`);
+  const inside = rooms.volumes.flatMap(v => v.levels.flatMap(l => insideFor(v, l, rooms.rooms.filter(r => r.building === v.building && r.floor === l.floor)).slice(0, 40)));
+  assert.ok(made.length > 100 && walks.length > 20 && inside.length > 20, `${made.length} ${walks.length} ${inside.length}`);
   {
-    for (const s of [...made, ...walks]) {
+    for (const s of [...made, ...walks, ...inside]) {
       s.base = 130; if (s.kind === 'walk') { s.heights = s.line.map(() => 130); s.subjectY = 133; }
       assert.ok(spotsOf(s).length >= 2, `${s.caption} names its tiles`);
       for (const { position: p, target: t } of pathOf(s, 20)) {

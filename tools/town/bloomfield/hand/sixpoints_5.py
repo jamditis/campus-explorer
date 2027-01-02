@@ -134,9 +134,8 @@ def home(m, p, b, parts, known, road, detail):
 
 def hall(m, p, b, known, road, detail):
     """The temple: a white front without door or window that stands as a thick gable over the roof,
-    two black boards on it and a third on its left side between the windows and the street, the
-    entrance beside its right corner, a round ventilator behind, one tall grey panel high at the
-    rear of its side. UNVERIFIED: the sizes."""
+    two black boards on it, the entrance beside its right corner, a round ventilator behind, one
+    tall grey panel high at the rear of its side. UNVERIFIED: the sizes."""
     h = home(m, p, b, known["parts"], known, road, detail)
     grey, white = looks.paint("#8f918e"), ("stucco", "wall_stucco_eceeee", "#eceeee")
     mats = h.mats | {
@@ -150,13 +149,6 @@ def hall(m, p, b, known, road, detail):
         w.flat(12.0, 13.2, h.low + 6.8, h.low + 9.2, "trim", 0.03)
         w.flat(12.1, 13.1, h.low + 6.9, h.low + 9.1, "board", 0.045)
     x0, x1, y0, y1, _, eave, rise = known["parts"][0]
-    side = Wall(m, h.xy(x0, y0), h.xy(x1, y0), mats | {
-        "black": looks.paint("#1b1c1e"), "word": looks.paint("#f0efe9")})  # fmt: skip
-    side.slab(17.5, 18.9, h.low + 2.15, h.low + 3.4, 0.14, "black")
-    letters.write(side, "TEMPLE", 0.2, 18.2, h.low + 2.5, "word", 0.15, 0.95)
-    with m.inferred():
-        for s in (0.15, 4.9, 9.9, 15.7):  # the white rain pipes between the windows
-            side.slab(s, s + 0.1, h.low, h.low + eave - 0.3, 0.12, "trim")
     f = Face(m, h.xy(x1 - 0.3, y0 + 0.3), h.xy(x1 - 0.3, y1 - 0.3), mats)
     n, eave, deep, up = f.len, h.low + eave, 2.0, 0.65
     peak, flat = eave + up + rise * n / 2, 0.9  # a small level shoulder at each end of the gable
@@ -299,8 +291,9 @@ def corner_shop(m, p, low):
             "post": looks.paint("#7f7c76")}  # fmt: skip
     w = Wall(m, (-4.29, -359.65), (5.75, -377.96), mats)
     v = Wall(m, (5.75, -377.96), (36.68, -388.45), mats)
-    write(w, "VALUE ZONE", 0.62, w.len * 0.55, low + 4.75, "blue", 0.1, raised=0.1)
-    write(w, "DEPARTMENT STORE", 0.3, w.len * 0.55, low + 4.25, "red", 0.1, raised=0.1)
+    for out in (0.05, 0.1):
+        write(w, "VALUE ZONE", 0.62, w.len * 0.55, low + 4.75, "blue", out)
+        write(w, "DEPARTMENT STORE", 0.3, w.len * 0.55, low + 4.25, "red", out)
     side = Wall(m, (36.68, -388.45), (49.67, -348.94), mats | {
         "frame": looks.paint("#3c4658", "metal"), "board": looks.paint("#c9ccc8"),
         "box": looks.paint("#b3262a", "metal")})  # fmt: skip

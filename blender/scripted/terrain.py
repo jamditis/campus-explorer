@@ -61,7 +61,6 @@ CUT_DEPTH = 8.0  # metres in from the edge over which a cut's paving is read
 CUT_SLANT = 40.0  # degrees: a road crossing this far off the edge's normal still makes a cut
 CUT_SHARE = 0.6  # paved share of CUT_DEPTH (paved 1 m in too) that makes a cut: a road crossing
 # the edge, also at a slant; a drive or a walk along the edge is not one
-ROAD_LIP = 0.02  # metres: a road that meets a coarse ground this close needs no corner there
 ON_ROAD = 0.05  # metres: a point this close to a road's outline is on the road
 FAR_OFF = 30.0  # metres: no ground of the plan lies this far above or below the measured ground
 CUT_SPREAD = 4  # samples each side over which a cut's ramp and share are spread along the edge
@@ -557,16 +556,7 @@ class Terrain:
         self.edge, self.relative = e, rel
         self.ramp, self.free = np.full(len(e), BLEND), np.zeros(len(e))
         if footprint is not None and self.roads:
-            runs = self._ramps(np.where(rel, ground + e[:, 2], e[:, 2]))
-            # a road that runs on over a coarse ground meets each corner of that ground: with the
-            # mean of the samples beside it Maclean Road stood up to 0.1 m over the far ground
-            new = runs & ~cut & (np.abs(e[:, 2] - v) > ROAD_LIP)
-            new = np.convolve(new, (1, 1, 1), "same").astype(bool) & runs & ~cut
-            if new.any():
-                e[new, 2] = v[new]
-                at = _project(footprint, e[new, 0], e[new, 1])
-                self.cut = np.r_[self.cut, np.c_[at, np.array(edge, float)[new, 2]]]
-                self.breaks = np.r_[self.breaks, at]
+            self._ramps(np.where(rel, ground + e[:, 2], e[:, 2]))
 
     def break_points(self):
         """[x, y] of the edge samples either side of a step in the neighbour's ground, and of those
@@ -615,7 +605,7 @@ class Terrain:
         edge, and the soft ground beside it ramps with it; elsewhere soft ground bends over
         BLEND as before (a coarse skirt over a hill must not flatten the hill). Both are spread
         along the run (`_windows`), first widened, so neither changes in a jump from one sample
-        to the next and a cut meets in full across its whole width. Returns the samples at a cut."""
+        to the next and a cut meets in full across its whole width."""
         e = self.edge
         nrm = _normals(self.footprint, e[:, 0], e[:, 1])
         real = self.step_across(e[:, 0], e[:, 1], nrm)
@@ -643,7 +633,6 @@ class Terrain:
         wider = np.array([cut[w].max() for w in wins], float)
         self.ramp = np.array([widest[w].mean() for w in wins])
         self.free = np.array([wider[w].mean() for w in wins])
-        return cut
 
     def step_across(self, x, y, n):
         """The step the LiDAR shows across an edge at each point (n: outward unit normals): the

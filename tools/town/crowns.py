@@ -156,18 +156,16 @@ def clear(m, p, say=print):
 
 
 def open_hedges(p, roofs=None):
-    """A length of hedge or fence with a trunk in it is left out: the tree was there first. So is a
-    parked car whose side touches one, and a hedge, a fence or a cart that stands in a house (a
-    module by hand can reach past the plan's outline)."""
+    """A length of hedge or fence with a trunk in it is left out: the tree was there first. So is
+    one, or a cart, that stands in a house (a module by hand can reach past the plan's outline)."""
     trunks = np.array([t[:2] for t in p.d["trees"]] or [(1e9, 1e9)])
     keep, says, sunk = [], {}, 0
     for n, row in enumerate(p.props.rows):
         kind, x, y, _, turn = row[:5]
-        if kind.startswith((*RUNS, "car_")):
-            deep, long = (2.75, 1.15) if kind.startswith("car_") else (0.55, 1.5)
+        if kind.startswith(RUNS):
             c, s = math.cos(turn), math.sin(turn)
             u = (trunks - (x, y)) @ np.array([[c, -s], [s, c]])  # along its face, along its run
-            if ((abs(u[:, 0]) < deep) & (abs(u[:, 1]) < long)).any():
+            if ((abs(u[:, 0]) < 0.55) & (abs(u[:, 1]) < 1.5)).any():
                 continue
         if roofs and kind.startswith((*RUNS, "cart_")) and roofs.over(x, y):
             sunk += 1

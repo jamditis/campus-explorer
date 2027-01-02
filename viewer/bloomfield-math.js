@@ -35,15 +35,12 @@ export function levelOf({ x0, z0, step, wide, y }, x, z) {
   return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
 }
 
-/** The lowest height of that net, and the one that half of it lies under. */
-export function heightsOf({ y }) { const all = [...y].sort((a, b) => a - b); return { low: all[0], usual: all[all.length >> 1] }; }
-
 /** The west and north edge { x, z } of a square on the map: the file's name has its place, counted east and north from `origin` (bloomfield.json `ground`). */
 function cornerOf({ origin }, { file }) {
   const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number); return { x: origin[0] + east * 2 * HALF, z: origin[1] - (north + 1) * 2 * HALF };
 }
-/** Metres from (x, z) to a square of the map: 0 on it and on its edges. */
-export function offSquare(ground, square, x, z) { const c = cornerOf(ground, square); return Math.hypot(Math.max(0, c.x - x, x - c.x - 2 * HALF), Math.max(0, c.z - z, z - c.z - 2 * HALF)); }
+/** Whether (x, z) is on a square of the map, its edges with it. */
+export function covers(ground, square, x, z) { const c = cornerOf(ground, square); return x >= c.x && x <= c.x + 2 * HALF && z >= c.z && z <= c.z + 2 * HALF; }
 
 /** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south): { position, index }. */
 export function plainGround(ground, square) {

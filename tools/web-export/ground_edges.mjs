@@ -4,7 +4,7 @@
 // ground stands over another's (#244, the core area's edge by Sprague Library), or ground that seems to float over
 // the far field. The ground beside an edge is read from every tile, so a tile seam or a flush neighbour gets no face.
 // Runs on the committed tiles' copies in _site; no committed tile changes.
-//   node ground_edges.mjs MODELS_DIR      (can be shared out, share.mjs)
+//   node ground_edges.mjs MODELS_DIR
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -12,15 +12,13 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { kind, upness } from './pave.mjs';
 import { Cells, Ground, OUT, RUN, UP, corners, drop, fan, flat, foot, openEdges, outward } from './edges.mjs';
 import { toModel } from './glbcut.mjs';
-import { having } from './outline.mjs';
-import { mine, out as outOf } from './share.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: node ground_edges.mjs MODELS_DIR'); process.exit(2); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), todo = mine(dir, files);
+const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 // water is ground beside an edge too (a pond's shore meets it), but has no edges of its own to close. So is terrain that
 // the exporter called asphalt for its aerial photo: its rim lies on other lawn, and faces there stood out as dark teeth
 const kindOf = (mesh, prim) => {
@@ -73,12 +71,11 @@ function edgesOf(w, list, skirted) {
 }
 
 // 1. where the ground beside an open edge is read (the index below holds only the ground near those points)
-const near = new Cells(), kept = new Map(); // each mesh's edges, by its file and place in it, for part 3
+const near = new Cells();
 let open = 0;
-for (const f of todo) {
+for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  kept.set(f, Array.from(grounds(doc, ['soft']), ({ node, mesh, list }) => edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))));
-  for (const edges of kept.get(f)) for (const [, , , n, m, p, q] of edges) {
+  for (const { node, mesh, list } of grounds(doc, ['soft'])) for (const [, , , n, m, p, q] of edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))) {
     near.add(m[0] + n[0] * OUT, m[1] + n[1] * OUT);
     for (const e of [m, p, q]) near.around(e[0], e[1], RUN); // a slope runs any way out of a corner, and round an end
     open++;
@@ -87,7 +84,7 @@ for (const f of todo) {
 // 2. the ground (soft and paving) of every tile near those points
 const lawn = new Ground(), hard = new Ground();
 const top = (x, y) => { const a = lawn.top(x, y), b = hard.top(x, y); return a === null ? b : b === null ? a : Math.max(a, b); };
-for (const f of having(dir, files, (_, [x0, y0, x1, y1]) => near.meets([x0, y0], [x1, y1], [x0, y0]))) {
+for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
   for (const { node, mesh, list } of grounds(doc, ['soft', 'aerial', 'paving', 'water'])) for (const prim of list) {
     const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray(), into = ['soft', 'aerial'].includes(kindOf(mesh, prim)) ? lawn : hard;
@@ -98,12 +95,12 @@ console.log(`ground edges: ${open} open soft-ground edges, ${lawn.n + hard.n} gr
 
 // 3. faces down from the open edges of soft ground
 let total = 0, slopes = 0, tilesChanged = 0;
-for (const f of todo) {
+for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  const what = new Map(), all = kept.get(f); let turn = 0; kept.delete(f);
+  const what = new Map();
   for (const { node, mesh, list } of grounds(doc, ['soft'])) {
     const w = node.getWorldMatrix();
-    const faces = list.map(() => []), edges = all[turn++], way = corners(edges.map(([, , , n, , p, q]) => [p, q, n]));
+    const faces = list.map(() => []), edges = edgesOf(w, list, SKIRTED.test(mesh.getName())), way = corners(edges.map(([, , , n, , p, q]) => [p, q, n]));
     // a face's four corners: the edge's end each comes from, its move from there and its normal (none: the end's own)
     const behind = [], ends = new Map(), stands = new Set(), upright = (a, b, d, n) => [[a, [0, 0, 0], n], [b, [0, 0, 0], n], [b, [0, 0, -d], n], [a, [0, 0, -d], n]];
     for (const [k, a, b, n, m, p, q, hung] of edges) {
@@ -191,7 +188,7 @@ for (const f of todo) {
   for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
   doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   const path = `${dir}/${f}`;
-  writeFileSync(`${outOf(dir)}/${f}`, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
+  writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
   tilesChanged++;
   for (const [k, n] of what) { console.log(`ground edges ${f} ${k}: ${n} faces`); total += n; }
 }

@@ -58,8 +58,8 @@ class Bloomfield(unittest.TestCase):
         seen = json.loads((TOWN / "signs.json").read_text())["corners"]
         stops = [r for r in self.rows if r[0] == "sign_stop"]
         used = set()
-        for kind, x, y, heading, *_ in seen:
-            if kind in ("yield", "names"):
+        for kind, x, y, heading in seen:
+            if kind == "yield":
                 continue
             look = math.radians(90 - heading)  # the way the driver looks
             mine = [
@@ -69,8 +69,6 @@ class Bloomfield(unittest.TestCase):
             ]
             used.update(mine)
             near = sorted(mine, key=lambda k: math.dist(stops[k][1:3], (x, y)))  # noqa: B023
-            if kind == "at":
-                self.assertLess(math.dist(stops[near[0]][1:3], (x, y)), 0.1)
             for k in near[:1] if kind == "right" else ():
                 _, a, b, *_ = stops[k]
                 self.assertGreater((a - x) * math.sin(look) - (b - y) * math.cos(look), 1, (x, y))

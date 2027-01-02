@@ -14,7 +14,7 @@ test('static imports and re-exports count, import() and comments do not', () => 
 
 test('the page asks for every script of its start at once, each one once, and for none that it loads later', () => {
   const files = startModules(root), text = f => readFileSync(root + f, 'utf8');
-  assert.deepEqual(files.slice(0, 2), ['viewer/ride-start.js', 'app.js'], 'the train of the start first'); assert.equal(new Set(files).size, files.length);
+  assert.equal(files[0], 'app.js'); assert.equal(new Set(files).size, files.length);
   for (const f of ['vendor/three.module.js', 'vendor/three-mesh-bvh.module.js', 'look.js', 'viewer/world.js', 'viewer/ui.js']) assert.ok(files.includes(f), f);
   for (const f of files) for (const n of importsOf(text(f)).filter(n => n.startsWith('.'))) assert.ok(files.includes(new URL(n, 'x:/' + f).pathname.slice(1)), `${f}: ${n}`);
   const later = new Set(files.flatMap(f => [...text(f).matchAll(/\bimport\('(\.[^']+)'\)/g)].map(m => new URL(m[1], 'x:/' + f).pathname.slice(1))));

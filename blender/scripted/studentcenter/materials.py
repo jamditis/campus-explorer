@@ -26,5 +26,3 @@ MATERIALS = {
     "silver": ("metal", "panzer_silver", "#b5b5ab", 0.35, 0.5),
     "lamp_lens": ("glass", "lamp_lens", "#e9e6d8", 0.3, 0),
 }
-# letters that stand off their wall: they keep their depth, all others are drawn flat
-RAISED = ("gold",)

@@ -99,7 +99,7 @@ from kasseraccess import model as terrace_model  # noqa: E402
 from kasseraccess import terrace  # noqa: E402
 
 LEVEL = 3.0
-extent = {"post_lamp": 4.6, "bollard": 1.0, "strap_bench": 0.87}
+extent = {"post_lamp": 4.6, "bollard": 1.0, "strap_bench": 0.87, "directory": 2.3}
 extent |= {"blue_light": 2.4, "flagpole": 8.0, "table_chairs": 0.88, "string_lights": 3.15}
 extent |= {"game_table": 0.765}
 check(set(extent) == set(furniture.KINDS), "every kind of furniture is tried")

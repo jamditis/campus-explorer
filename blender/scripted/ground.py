@@ -43,7 +43,7 @@ COLOUR = {
     # after the viewer's lawn tint; asphalt above 0.45 comes out at the viewer's top asphalt tone
     # (0.19), the tone of the main model's College Avenue
     "lawn": (0.312, 0.356, 0.184),
-    "mulch": (0.062, 0.054, 0.0415),
+    "mulch": (0.101, 0.071, 0.034),
     "gravel": (0.23, 0.21, 0.19),
     "river_stone": (0.27, 0.27, 0.27),  # rounded pale grey stones, 5 to 15 cm (Joe's photo)
     "asphalt": (0.5, 0.5, 0.49),

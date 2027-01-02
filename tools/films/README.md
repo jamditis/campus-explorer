@@ -30,7 +30,7 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
 ## What you need
 
 - The built viewer with its models: `tools/web-export/site.sh` makes `_site/` (about 40 minutes), or take the artifact
-  `site-<head>-<tree>` of a run of the `next` workflow on GitHub. Serve the folder with any static web server. The film tools and the site
+  `smoke-site` of a run of the checks on GitHub. Serve the folder with any static web server. The film tools and the site
   must come from the same commit.
 - Node with Playwright and Chromium, Python with numpy, scipy, Pillow and OpenCV (`opencv-python-headless`, for the
   travel film), ffmpeg, and for "slow to grand" the package `fonts-inter`.

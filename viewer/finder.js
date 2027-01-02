@@ -3,14 +3,13 @@
 import { findAny, parseIndex, streetPlaces } from './find.js';
 import { nearPlaces } from './places.js';
 import { searchPool } from './rooms-math.js';
-import { ofRelease } from './fetching.js';
 
 const TOWN = 'bloomfield';
 
 export function createFinder(app) {
   let index = null, town = [], loading = null, campus = { places: [], rooms: [] };
   app.on('places', () => { if (!app.away) campus = { places: app.places, rooms: app.roomPlaces ?? [] }; });
-  const get = f => fetch(ofRelease(`./viewer/${f}.json`)).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
+  const get = f => fetch(`./viewer/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
   /** The files, once. One that did not come is asked for again at the next search; until then the names of the place shown are found. */
   const load = () => loading ??= Promise.all([get('search'), get('bloomfield')])
     .then(([all, there]) => { index = parseIndex(all, [null, TOWN]); town = there.places; })
@@ -28,14 +27,10 @@ export function createFinder(app) {
     const say = hits => hits.map(({ place }) => ({ place, map: mapOf(place) }));
     const { hits, near } = findAny(index, named.filter(fits), asked, { here, limit, mapOf, fits });
     if (near) return { results: say(hits), note: `Number ${near.number} is not on the map. The nearest on ${near.street}:` };
-    const same = h => h.place.name.toLowerCase() === asked.toLowerCase(); // the very name that was typed comes first: "College Hall" is not Susan A. Cole Hall
-    if (hits.length) return { results: say([...hits.filter(same), ...hits.filter(h => !same(h))]), note: '' };
+    if (hits.length) return { results: say(hits), note: '' };
     const close = nearPlaces([...named, ...(index?.shops ?? []), ...streetPlaces(index)].filter(fits), asked, 3);
     const where = only === undefined && index ? 'Not on the map of the campus or of Bloomfield' : `Not on the map of ${here ? 'Bloomfield' : 'the campus'}`;
     return { results: say(close), note: `${where}: “${asked}”.${close.length ? ' Close to it:' : ''}` };
   }
-  /** The buildings of both places by name, for a search with nothing typed yet; those that begin with a number last. */
-  const all = () => [[campus.places, null], [app.away ? app.places : town, TOWN]].flatMap(([list, map]) => list.filter(p => p.kind === 'building').map(place => ({ place, map })))
-    .sort((a, b) => /^\d/.test(a.place.name) - /^\d/.test(b.place.name) || a.place.name.localeCompare(b.place.name));
-  return { load, find, all, get ready() { return !!index; } };
+  return { load, find };
 }

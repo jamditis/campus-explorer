@@ -3,7 +3,7 @@
 // an edge gets a face down from it, facing away from the mesh, in the mesh's own material, so the step reads as a
 // bank. Unit-tested from node --test.
 
-import { meet, Places, sumCells } from './cells.mjs';
+import { meet, sumCells } from './cells.mjs';
 import { upness } from './pave.mjs';
 
 // metres: ground beside an edge less than STEP under it meets it (a tile seam, a material seam, a flush neighbour)
@@ -17,16 +17,18 @@ export const UP = 0.34; // a triangle less upright-facing than this stands (stee
  * (EPS metres), so two copies of a point on a material seam meet: [[i, j, k], ...] with i, j the edge's ends in
  * the winding of its triangle and k that triangle's third corner. */
 export function openEdges(P, tris, eps = 1e-3) {
-  const at = new Places(P.length), K = Int32Array.from(P, ([x, y, z]) => at.id(Math.round(x / eps), Math.round(y / eps), Math.round(z / eps)));
-  const slot = new Map(), first = new Int32Array(3 * tris.length), count = new Uint32Array(tris.length); // each edge in the order it came
-  for (let t = 0; t < tris.length; t += 3) for (let q = 0; q < 3; q++) {
-    const i = tris[t + q], j = tris[t + (q + 1) % 3], e = K[i] < K[j] ? K[i] * at.size + K[j] : K[j] * at.size + K[i]; let n = slot.get(e);
-    if (n === undefined) { slot.set(e, n = slot.size); first[3 * n] = i; first[3 * n + 1] = j; first[3 * n + 2] = tris[t + (q + 2) % 3]; }
-    count[n]++;
+  const key = i => `${Math.round(P[i][0] / eps)},${Math.round(P[i][1] / eps)},${Math.round(P[i][2] / eps)}`;
+  const K = P.map((_, i) => key(i));
+  const count = new Map(), first = new Map();
+  for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
+    for (const [i, j, k] of [[a, b, c], [b, c, a], [c, a, b]]) {
+      const e = K[i] < K[j] ? `${K[i]}|${K[j]}` : `${K[j]}|${K[i]}`;
+      count.set(e, (count.get(e) ?? 0) + 1);
+      if (!first.has(e)) first.set(e, [i, j, k]);
+    }
   }
-  const out = [];
-  for (let n = 0; n < slot.size; n++) if (count[n] === 1) out.push([first[3 * n], first[3 * n + 1], first[3 * n + 2]]);
-  return out;
+  return [...count].filter(([, n]) => n === 1).map(([e]) => first.get(e));
 }
 
 /** The triangles that lie as ground does, not up as a bank's face or a skirt does (steeper than about 70 degrees). */

@@ -35,8 +35,6 @@ jobs:
             name: Both towns on a phone and a computer
           - check: smoke
             name: The steps that have found faults
-          - check: phonestart
-            name: The start on a phone with a slow line
     steps:
       - uses: actions/checkout@v7
         with:
@@ -124,63 +122,11 @@ jobs:
       - name: The export's tools, on small tiles
         # needs the export's node tools, which the unit test job does not install
         if: '!cancelled() && steps.site.outcome == ''success'''
-        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
+        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/etc2.test.mjs
       - run: mkdir .checked && echo "${{ inputs.commit }}" > .checked/commit
         if: steps.site.outcome == 'success'
       - uses: actions/cache/save@v6
         if: steps.site.outcome == 'success'
-        with:
-          path: .checked
-          key: ${{ steps.check.outputs.key }}
-
-  holes:
-    name: No new hole that a visitor sees into, in either town
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    concurrency:
-      group: after-release-holes
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.commit }}
-          sparse-checkout: |
-            .github
-            tests
-            tools
-            vendor
-            viewer
-      - id: check
-        uses: ./.github/actions/checked
-        with:
-          check: holes
-      - uses: actions/setup-node@v7
-        if: steps.check.outputs.run == 'true'
-        with:
-          node-version: 22
-      - name: Node tools of the export
-        if: steps.check.outputs.run == 'true'
-        run: npm ci --prefix tools/web-export
-      - name: The released site
-        if: steps.check.outputs.run == 'true'
-        uses: actions/download-artifact@v8
-        with:
-          name: site
-          run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - name: No new hole that a visitor sees into, in either town
-        if: steps.check.outputs.run == 'true'
-        run: |
-          tar -xf site.tar && rm site.tar
-          node tools/web-export/holes.mjs _site --pictures "$RUNNER_TEMP/holes"
-          mkdir .checked && echo "${{ inputs.commit }}" > .checked/commit
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: holes
-          path: ${{ runner.temp }}/holes
-          if-no-files-found: ignore
-      - uses: actions/cache/save@v6
-        if: steps.check.outputs.run == 'true'
         with:
           path: .checked
           key: ${{ steps.check.outputs.key }}

@@ -8,8 +8,6 @@ import json
 import math
 from pathlib import Path
 
-import doorways
-import gaps
 import geom
 import letters
 import marks
@@ -205,8 +203,6 @@ def load(plan_dir):
         beside=[],
         # bridges, road heights, barriers and raised paint (network.py writes it; roadworks.py)
         roadworks=None,
-        # the garage and truck doors of buildings with a builder of their own (doorways.py)
-        ways_in=[],
         fields={},  # heights of paving on two levels (court_steps.py), by name
     )
     out["area"] = Path(plan_dir).name
@@ -268,7 +264,6 @@ def load(plan_dir):
         # floors from plans and rough floors from footprints and levels (rough.py)
         out["interiors"].extend(dict(p, zone=zone) for p in rough.expand(plan))
         out["fields"].update(plan.get("fields", {}))
-        out["ways_in"].extend(plan.get("ways_in", []))
         if plan.get("roadworks"):
             out["roadworks"] = plan["roadworks"]
         if plan.get("adopt"):
@@ -276,17 +271,6 @@ def load(plan_dir):
         out["volumes"].extend((plan.get("supersede") or {}).get("volumes", []))
         out["claim"].extend((plan.get("supersede") or {}).get("claim", []))
     take_fields(out)
-    doorways.pave(out)
-    if out["footprint"]:
-        # an opening has the outline of the stair in it
-        paved = [
-            s
-            for s in out["surfaces"]
-            if LAYER[s["kind"]] >= LAYER["asphalt"] and not s.get("opening")
-        ]
-        rings = gaps.to_outline([s["ring"] for s in paved], out["footprint"])
-        for s, ring in zip(paved, rings, strict=True):
-            s["ring"] = ring
     for i, s in enumerate(out["surfaces"]):
         s["layer"] = (s.get("layer", LAYER[s["kind"]]), i)
         if geom.area(s["ring"]) < 0:
@@ -389,7 +373,7 @@ POINT_KINDS = {
     "bike_rack", "ticket_machine", "mini_high", "utility_pole", "pylon", "foul_pole",
     "soccer_goal", "tree", "mast", "clump", "cafe_table", "litter_bin", "boulder",
     # furniture.py
-    "post_lamp", "bollard", "strap_bench", "blue_light", "flagpole", "table_chairs",
+    "post_lamp", "bollard", "strap_bench", "directory", "blue_light", "flagpole", "table_chairs",
     "string_lights", "game_table",
     # details.py
     "equipment_box", "cover", "post_sign", "hall_sign", "planter", "hydrant", "vent_pipe",
@@ -491,11 +475,7 @@ def check_surface(s):
 
 
 # patterns of paving that need a word (viewer/pavers-math.js draws them); without one, running bond
-BONDS = {
-    "pavers": ("herringbone", "octagon"),
-    "brick_pavers": ("herringbone",),
-    "concrete_worn": ("aggregate",),  # a finish: the small stones show
-}
+BONDS = {"pavers": ("herringbone", "octagon"), "brick_pavers": ("herringbone",)}
 
 # kinds that show the colour of their plan. The viewer gives lawns and water theirs by place, and
 # asphalt and turf carry the tone of the paint sheets

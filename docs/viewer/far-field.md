@@ -8,26 +8,6 @@ What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile load
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
 without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
-## One far country for both places
-
-Bloomfield lies 7 km south of the campus in the same frame, so New York, the plain and the far land are the same for both places. They come with the campus's
-tiles (`skyline.glb`, `plain.glb`, and `BD_farfield_3DEP_ortho` out of `context.glb`) and hang in a group of their own, `horizon` (`viewer/horizon.js`), which stays in view when `away.js` hides the
-campus. They keep the haze, the light and the night of the campus.
-
-- **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that land (a box with round corners) are left out while the town is shown. The far land goes on a
-  cell under the town's edge: it lies 1 to 8 m lower there, so no gap opens and none of it comes through. Back on the campus the lists of corners are those of the files.
-- **Land past the edge.** The far land ends 1.4 km west and 3.3 km north of the campus, and has a hole where the campus stands. `viewer/horizon.json` (24 kB, 9 kB zipped) goes on with a net of
-  heights from the USGS 3D Elevation Program: 300 m wide near the two places, 600 m over the hills round Paterson, 2 km far out, and past the distance at which the haze hides all land (`HAZE_END`), from wherever a visitor flies (`tools/town/horizon.py`). It wears the material of the far land, comes once
-  that land is in, stays for the whole visit, and lies 6 m lower, under the edges of what is there. Round the campus it keeps out of the campus's own ground (`SKIRT`, `viewer/horizon-math.js`), or its wide steps would
-  come up through the ridge; round the town it also lies where the campus stands, as land without buildings. No houses or trees stand on it; its lamps are in `plain.glb` ("Lights round the plain" in [skyline.md](skyline.md)).
-- **Woods round the town.** The trees on the town's own land come from the same laser scan as those round the campus (`tools/town/woods.py`; scan of 2014, so a tree can be gone since; kinds are UNVERIFIED).
-  Near the town they stand in its own list and grow; from 60 m on they are cards (`woods.bin`, a phone has a share, `woods_lite.bin`) and come with the trip (`bringWoods`, `viewer/bloomfield.js`).
-  `trees.js` keeps one list for the campus and one for the other place, and shows that of the place where the visitor is. When the file fails, the trip goes on without these trees, and the next trip asks again.
-- **Picks.** The far land of `context.glb` is filed with the campus's solids before a place cuts its box out, so a double click or the measuring tool finds the whole of it on the campus. The net is not filed.
-- **Coming in.** Who opens a link into the town can be there before the far country: `world.bringHorizon()` asks for its three files when the town's squares are in or have failed three times, and for nothing else of the campus. A file that fails is asked for again after its wait, and the net on the next trip.
-  With data saver on, such a visitor sees the town without the far country: loading rests there.
-- **Limits.** The rows and buildings of the plain were chosen for the eye on the campus (`tools/skyline/plain.py`, `EYES`), so the plain has fewer of them as seen from the town.
-
 ## The town's lakes
 
 `tools/web-export/lakes.json` holds Cedar Grove Reservoir and the pond west of Clove Road: their outlines from OpenStreetMap, their levels from
@@ -53,8 +33,6 @@ and from the state's 2020 aerial (`tools/evidence/fetch.py ortho`).
   the other roofs' tones and all wall colours are chosen by place, in the shares of the houses that were looked at: UNVERIFIED.
 - **Windows** cost no triangle and no byte: the viewer works out a grid of whole cells for each wall when the file arrives
   (`viewer/house-math.js`), and the wall's shader draws the panes, dark by day (`look.js` `cityLights`). Where they sit is UNVERIFIED.
-  The land past Bloomfield's built squares has its windows the same way: `tools/town/outskirts.py` gives its walls the category `farwall`, and
-  `viewer/house-windows.js` lays the grid on them. Halls over 1,500 m2 that are lower than 9 m, and sheds, have bare walls.
 - **Trees** (`fartree.py`). Patches of canopy in the scan, 9 m wide near the campus, 12 and 16 m farther off, become one tree each, as high as the
   scan has it and as wide as its share of the canopy (the ground nearest to it that is under leaves). No trunk stands inside a house. The
   viewer draws the kind that fits the crown and stretches it by up to a quarter (`farShape`), so no tree loses height. The scans are of the bare season: a crown is 1.2 times as wide in leaf (UNVERIFIED).
@@ -92,15 +70,7 @@ and of the far houses:
   Bloomfield lies outside the map: its lawns are `LAWN_TONE`, the map's open land as it is drawn near the camera. Near the camera soft patches some
   8 m wide lie on them, lush to sun-dried, and on medium and high clover and thin places a metre or two wide
   (`wrLawn`, `viewer/wear-math.js`; UNVERIFIED, set by eye). They come from noise by position, read no picture and are gone by 600 m.
-  On the full profile at Medium and High the blades near the feet (`viewer/scenery.js`, `tuft-math.js`) stand on its lawns as on those of the campus.
-  The canopy map is read only past 150 m, where its crowns show.
-  **Where the viewer draws the trees, none are painted.** The map's cells are 60 m wide: on a slope with trees of its own, seen through a long lens, its bare
-  crowns of winter lay on the grass as soft grey-brown blobs and as slabs with a sharp edge. `treeChart` (`viewer/tree-chart-math.js`, counted in a worker)
-  charts the trees that stand, of the campus or of the town that is shown, in one picture of two numbers a spot (1024 to a side, 512 on the lite profile): how closely
-  the crowns stand, and how far all trees there are drawn. That ends over 35 m, from 25 m past the last tree on, and there the painted crowns come in. They come back from 2,080 m from the camera on too, since no tree of the campus is drawn past 2,600 m (`FAR` in `trees.js`). On the full profile the trees of the land round
-  the campus count too. On lite, which draws a share of them, they only shed their leaves. `trees.js` asks for a new chart when other trees stand.
-  **Leaves on the ground** lie under those trees and as far as the wind takes them, 9 m past 1.45 times the crown (UNVERIFIED). Under a closed wood they cover the floor, round a tree that stands alone
-  they are thin. Their edge is broken by noise of 9, 2.3 and 0.4 m, each gone before a pixel is as wide as it.
+  The canopy map is read only past 150 m, where its crowns show, or while leaves lie on the ground.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -125,14 +95,9 @@ and of the far houses:
   developed classes, barren land as half), green its share of open water, in steps of 1/16. The ground goes from
   open land (fields, lawns, marsh) to built-up land (roofs, roads, car parks seen from kilometres away) by the first,
   the crowns go over that, and water is a dark blue-grey that mirrors the sky (roughness 0.12), so the Passaic, the
-  Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box both maps go on with
-  what they have at their edge, out of focus (`FAR_PAST`: cells of 4 km, from 1 km before the edge on), so no line shows there; what is built and wooded so far out is UNVERIFIED. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
+  Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
+  box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
-- The land round Bloomfield (the material `far_lawn`) reads the same map past 450 m from the camera: on the share that is
-  built up, patches as large as a house take `FAR_BUILT`, and after dark they have the far ground's glow (`SUBURB`). The map has each
-  share, where a patch lies is UNVERIFIED. It costs one texture read and no file.
-- **Crowns close at a flat angle** (`crownsSeen`, `FAR_CLOSE` in `viewer/farview-math.js`): from above the far ground shows the map's share of crowns, and the flatter the look, the less of the ground between them. They lean away from the sun less than
-  walls do, for leaves let light through. So the far land goes on in the colour of the trees that are drawn before it, in each season. The strengths are UNVERIFIED, set by eye.
 - It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
   the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`spec` in `viewer/surfaces.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn

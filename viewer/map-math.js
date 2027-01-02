@@ -8,11 +8,11 @@
 export const COLOURS = {
   day: {
     ground: '#eef0f2', campus: '#e3e7eb', green: ['#cfe0c4', '#bdd3b1', '#c3dbc6'], water: '#8cc0de', road: '#ffffff', main: '#ffd166', edge: '#737c87', walk: '#ffffff', walkEdge: '#aab2bb',
-    rail: '#5f6670', other: '#c5ccd4', own: '#73859c', text: '#1c1d1f', halo: '#ffffff', icon: '#2b4a6b', iconInk: '#ffffff', warm: '255,126,28',
+    rail: '#5f6670', other: '#c5ccd4', own: '#73859c', text: '#1c1d1f', halo: '#ffffff', icon: '#2b4a6b', iconInk: '#ffffff',
   },
   night: {
     ground: '#141920', campus: '#1c242e', green: ['#1d3a2d', '#183226', '#234637'], water: '#2d6e99', road: '#c3ccd8', main: '#dcb455', edge: '#0a0d11', walk: '#66727f', walkEdge: null,
-    rail: '#8793a1', other: '#33404f', own: '#6f839c', text: '#ffffff', halo: '#0a0d11', icon: '#dfe7f0', iconInk: '#141920', warm: '255,158,66',
+    rail: '#8793a1', other: '#33404f', own: '#6f839c', text: '#ffffff', halo: '#0a0d11', icon: '#dfe7f0', iconInk: '#141920',
   },
 };
 
@@ -96,7 +96,7 @@ export function room(taken = []) {
 }
 
 const KINDS = [
-  ['train', null, p => p.kind === 'station'], ['book', /library/i], ['church', /church/i], ['school', /\bschool$/i], ['park', null, p => p.kind === 'landmark' && (p.tags?.leisure === 'park' || p.tags?.alt_name === 'park')], ['stage', /theat|auditorium|arts center/i],
+  ['train', null, p => p.kind === 'station'], ['book', /library/i], ['stage', /theat|auditorium|arts center/i],
   ['ball', /stadium|\bfield\b|arena|recreation|panzer|gymnasium|courts/i, p => p.kind === 'sports'], ['food', /diner|kitchen|dante|student center$/i],
 ];
 /** What picture stands for a place, or null: most halls have none. */

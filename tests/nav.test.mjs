@@ -67,10 +67,10 @@ test('next step and arrival', () => {
 });
 
 test('distances read in round numbers', () => {
-  assert.equal(roundDistance(2), '10 ft');
-  assert.equal(roundDistance(47), '150 ft');
-  assert.equal(roundDistance(234), '750 ft');
-  assert.equal(roundDistance(1260), '0.8 mi');
+  assert.equal(roundDistance(2), '5 m');
+  assert.equal(roundDistance(47), '45 m');
+  assert.equal(roundDistance(234), '230 m');
+  assert.equal(roundDistance(1260), '1.3 km');
 });
 
 test('the arrow turns from the view toward the route ahead', () => {
@@ -153,12 +153,6 @@ test('the marker stands on its point in view, and at the side to turn to when it
   assert.equal(markerAt(0, 0.98, false, 400, 800).y, 120, 'under the banner');
   assert.equal(markerAt(0, -0.98, false, 400, 800).y, 620, 'over the walk controls');
   assert.equal(markerAt(0, 0.9, false, 800, 200).y, 100, 'a low screen keeps it in the middle');
-  const boxes = [{ left: 12, right: 378, top: 12, bottom: 86 }, { left: 12, right: 142, top: 94, bottom: 224 }, { left: 117, right: 161, top: 199, bottom: 243 }]; // the directions, the small map and its cross
-  assert.equal(markerAt(-3, 0.9, false, 390, 844, { boxes }).y, 297, 'at the left side: under the small map and its cross');
-  assert.equal(markerAt(3, 0.9, false, 390, 844, { boxes }).y, 140, 'at the right side: under the directions');
-  assert.equal(markerAt(160 / 195 - 1, 1 - 140 / 422, false, 390, 844, { boxes }).y, 297, 'on a place in view that the small map covers: under it too');
-  assert.equal(markerAt(0.8, 0.2, false, 390, 844, { boxes }).y, 0.4 * 844, 'clear of them it stays on its place');
-  assert.equal(markerAt(-3, 0.9, false, 360, 400, { boxes }).y, 220, 'and still over the walk controls');
 });
 
 test('two turns with the same words are two steps to tell; one turn seen from nearer is not', () => {

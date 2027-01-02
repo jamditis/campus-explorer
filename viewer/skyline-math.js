@@ -21,13 +21,12 @@ export const DROP = 6.83e-8;
 
 // ---- the end of the ground ----
 /**
- * The far ground with its net of heights (viewer/horizon.json) ends so many metres west, east, south and
- * north of the campus. From the campus the foot of a tower behind that end stands on the horizon, from
+ * The model's far ground (models/main/context.glb, BD_farfield_3DEP_ortho) ends so many metres west, east, south and
+ * north of the campus; the city goes on. From the campus the foot of a tower behind that end stands on the horizon, from
  * high up it would hang in the air: `aloft` is the gap under it in radians, seen from `high` metres over the campus.
- * It fades as the gap opens (`gap`: from, to). tools/skyline/build.py leaves out what would
- * hang in the air from the campus without the net.
+ * It fades as the gap opens (`gap`: from, to). tools/skyline/build.py leaves out what hangs in the air from the campus.
  */
-export const GROUND = { west: 32000, east: 32000, south: 39000, north: 32000, gap: [0.0018, 0.0045] };
+export const GROUND = { west: 1414, east: 23336, south: 17910, north: 3330, gap: [0.0018, 0.0045] };
 export function aloft(x, y, high) {
   const d = Math.hypot(x, y), end = (v, a, b) => (v > 0 ? b : a) / Math.max(Math.abs(v), 1);
   const k = Math.min(1, end(x, GROUND.west, GROUND.east), end(y, GROUND.south, GROUND.north)); // the ground's share of the way

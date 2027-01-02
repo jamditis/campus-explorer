@@ -15,7 +15,6 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { groundTest, region, cutVolume, inset } from './volume.mjs';
 import { toModel, boxMeets, rewrite } from './glbcut.mjs';
-import { having } from './outline.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 // metres under level 1 from which the rooms reach down: ground that close under the slab could show through it
@@ -34,8 +33,7 @@ await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const total = Object.fromEntries(vols.map(v => [v.id, { removed: 0, cut: 0 }]));
 
-const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), inRooms = (_, [x0, y0, x1, y1]) => vols.some(v => boxMeets([x0, y0], [x1, y1], v.reg.bx));
-for (const f of having(dir, files, inRooms)) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   const doc = await io.read(`${dir}/${f}`);
   let changed = false;
   const what = new Map(); // 'volume mesh material' -> triangles removed or cut

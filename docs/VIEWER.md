@@ -52,8 +52,7 @@ heading, and some are a label or the first words of a paragraph in that file.
 Before you open a viewer PR:
 
 - [ ] `node --test` passes and new pure logic has a test
-- [ ] A new download goes through `bring` (`viewer/fetching.js`), or the visitor's next use asks for it again and it has its line in `tests/bring.test.mjs`
-- [ ] The viewer opens locally with no console errors (browser checks look at the live page after a release)
+- [ ] The viewer opens locally with no console errors (the `viewer-smoke` CI job checks this and every mode and tool)
 - [ ] Before/after screenshots of the same views for any visual change
 - [ ] No new network host (`api.weather.gov` for the actual weather is an approved exception, and `campus-explorer-live-trains.jamditis.workers.dev`, the trains' relay, is another), no build step, nothing hand-edited in `models/` or `vendor/`
 - [ ] No explainer text ("Words on the screen"): a new control or readout shows its name or value only. What is inferred is named in the info box's notes, and is UNVERIFIED in object names and this PR

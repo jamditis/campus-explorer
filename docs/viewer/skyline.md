@@ -18,9 +18,6 @@ python3 tools/skyline/roofs.py DATA                      # New Jersey's roofs an
 python3 tools/skyline/build.py DATA RAW                  # RAW/skyline.glb and RAW/plain.glb (10 minutes)
 node tools/web-export/skyline_pack.mjs RAW/skyline.glb models/main/skyline.glb
 node tools/web-export/skyline_pack.mjs RAW/plain.glb models/main/plain.glb
-node tools/web-export/lamps_out.mjs models/main/plain.glb DATA/lamps.json
-python3 tools/skyline/wide.py DATA DATA/horizon.tif DATA/lamps.json RAW/wide.glb    # the lights round the plain
-node tools/web-export/skyline_pack.mjs models/main/plain.glb models/main/plain.glb RAW/wide.glb
 python3 tools/skyline/check.py DATA                      # the 60 highest known towers against the lists
 ```
 
@@ -44,8 +41,8 @@ python3 tools/skyline/check.py DATA                      # the 60 highest known 
 - **What is in it.** Buildings of 30 m or more that show over the ridges from one of eight places on and over the campus
   (`order.py` draws every face from each), and only the faces that turn to it. So the towers are hollow from behind:
   see "Flight limit". The model's far ground ends 23.3 km east, 17.9 km south and 3.3 km north of the campus and the city
-  goes on: what would hang in the air past that end as seen from the campus is left out (`shows`), and the
-  viewer's net of heights carries the rest. Past the end of the net (32 to 39 km) `grounded` fades what the eye, as it rises, sees a gap under.
+  goes on: what would hang in the air past that end as seen from the campus is left out (`shows`), and the viewer fades
+  the rest as the eye rises and a gap opens under it (`grounded`), so from high up the city keeps to its ground.
 - **The sky comes after the solids.** Its box lies at the far end of the depth buffer and writes no depth, and `look.js`
   draws it last of all that is solid (`sky.renderOrder`), so its shader runs only where nothing stands before it: solids
   cover more than half of most pictures. What is seen through (stars, moon, skyline, rain, glass, glows) is drawn after all solids,
@@ -98,9 +95,9 @@ while someone looks (the one compile of every lit material at dusk, "Light after
 Between the campus and the Palisades lies a built-up plain: woods and houses, then long pale warehouses, apartment
 slabs, chimneys, the Meadowlands with its stadium and its mall. `models/main/plain.glb` holds it, from the edge of the
 4 km square round the campus (`EDGE`, `tools/skyline/plain.py`) out to 17 km (`REACH`), where the skyline's own file begins:
-2,662 buildings, 62 masts, chimneys and pylons and 5,600 rows of houses and trees; 45,161 triangles, 21,629 lamps, 642 kB
-(491 kB zipped); one draw by day, four after dark. The lite profile loads a third of it (`lite/plain.glb`, 15,395 triangles,
-209 kB: `plain_lite.mjs`, in the site build). It is made with the skyline, by the same commands, and drawn by the same two materials.
+2,662 buildings, 62 masts, chimneys and pylons and 5,600 rows of houses and trees; 45,161 triangles, 17,295 lamps, 617 kB
+(468 kB zipped); one draw by day, three after dark. The lite profile loads a third of it (`lite/plain.glb`, 15,395 triangles,
+201 kB: `plain_lite.mjs`, in the site build). It is made with the skyline, by the same commands, and drawn by the same two materials.
 
 - **Buildings** of 18 m or more, or the larger the farther out they stand (900 m2 at 5 km). Outlines come from Overture
   Maps. Its heights there are right for low roofs and stop at about 40 m for high ones, so each takes its height and its steps
@@ -121,11 +118,6 @@ slabs, chimneys, the Meadowlands with its stadium and its mall. `models/main/pla
   where in its row is a pattern, not data. In the square round the campus, where every house is modelled, rows of the
   trees behind the houses stand as well (`gardens`), none within 450 m of the campus. A row goes before the camera comes within 220 m of it or looks down on it steeply (`SHEET`);
   the flight limit keeps the camera inside the square anyway.
-- **Lights round the plain.** The plain's own lamps end 5 km west and 4 km north of the campus, and only those are kept that an eye on the campus sees.
-  `wide.py` adds 4,334 along the real roads of Overture Maps out to 24 km from Montclair and Bloomfield (`BD_plain_lamps_wide`, 25 kB; 1,307 in the
-  lite profile). Near the two places as many stand on a square kilometre as at the edge of the plain, farther out fewer by the square of the distance,
-  fewer where the roads lie thin, and none where the plain has its own. They stand on the net of heights (`viewer/horizon.json`). The roads are real; the
-  number of the lamps, their colours and which are kept are UNVERIFIED.
 - **What is in it** is what shows: each face is drawn from eight places on and over the campus and stays when it covers
   enough points of the picture (`FEW`), and the rows that show most stay (`ROWS`).
 - **Order of drawing** as the skyline's, after it: far to near, no depth written. After dark the buildings within 4 km
@@ -142,8 +134,7 @@ slabs, chimneys, the Meadowlands with its stadium and its mall. `models/main/pla
   show when the crowns are bare, and from the air all do (`pastCrowns`). The ground under them glows a little where the land cover
   map has it built up (`FAR_GLOW`, `farGlow` in `farview-math.js`, in the far ground's own shader), and in the town round the
   campus along its streets (`STREET_GLOW`, from the street map). Strengths UNVERIFIED, set by eye beside a night photograph
-  from the campus. The light of the street lamps falls on the lowest floors of a wall and not on a roof (one steeper than about
-  45 degrees counts as a wall). On the buildings close by it is weak and low (`skOut`), as the walls of the town beside them have none.
+  from the campus.
 
 **The far ground's tone.** The far ground has the
 square's tone where they meet and its own from 8 km on (`FAR_RIM`, `farTone`). Almost edge on, one sees less of a plain's ground

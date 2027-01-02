@@ -3,7 +3,6 @@
 // (world.js), a little after each picture. A picture goes by renderer.initTexture, a mesh by one draw out of sight, with one plain material, into
 // a target of one pixel: three.js has no other way to send it, and so no shader of the tile is built for it.
 import * as THREE from 'three';
-import { compileReady } from './compile.js';
 
 /** Bytes after a picture of a view that moves: one picture of 1024 x 1024. In a view that rests a halt is hardly seen: REST. Under a cover (app.covered) and in a hidden tab everything goes at once. */
 export const STEP = 4 * 2 ** 20, REST = 4 * STEP;
@@ -56,8 +55,6 @@ export function createUpload(app) {
   }`, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }' });
   const room = Object.assign(new THREE.Scene(), { overrideMaterial: plain, matrixWorldAutoUpdate: false }), eye = new THREE.Camera(); eye.layers.enableAll();
   const dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
-  // its shader is built now: behind those of the first tiles it would wait for 2 s on some drivers, and the page with it
-  const one = new THREE.PlaneGeometry(); room.children = [new THREE.Mesh(one, plain), new THREE.InstancedMesh(one, plain, 1)]; compileReady(renderer, room, eye, null, { into: dot }); room.children = [];
 
   function costOf(o) {
     if (o.run) return o.bytes;
@@ -103,8 +100,6 @@ export function createUpload(app) {
     },
     /** `things` in the same steps: meshes, textures, and pieces of other work with the chip, { bytes, run }. */
     pass(things, wanted) { const through = line.add(things, wanted); if (unseen()) turn(Infinity); else if (!timer) next(); return through; },
-    /** The turn of other work on what arrives, in the same line: after a picture that nothing is sent in, so that no picture waits for both; under a cover and in a hidden tab at once. */
-    turn() { return this.pass([{ bytes: REST, run() {} }]); },
     /** `things` now, for one who shares out the time. */
     put(things) { const left = things.filter(costOf); if (left.length) send(left); },
     /** The chip no longer has the shape of mesh `o`. */

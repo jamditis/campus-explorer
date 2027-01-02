@@ -2,7 +2,7 @@
 // shows, what each one looks like, which lie as sheets, and everything welded and cut into the four cells once, so that all
 // levels start from the same places.
 import { Document } from '@gltf-transform/core';
-import { alone, roomLightsOf } from '../../viewer/window-math.js';
+import { dice, KIND, roomLightsOf } from '../../viewer/window-math.js';
 import { skinMarks, skins, soup, treeOf } from './level_check.mjs';
 import { apart, byCell, cellAt, closeJoints, cutAt, endsOf, isFlight, isSheet, joined, levelOrNot, lockNear, locks, merged, piecesOf, single,
   staysWhole, together } from './level_geom.mjs';
@@ -88,7 +88,7 @@ function inWorld(P, m) {
 class Looks {
   constructor() { this.list = []; this.of = new Map(); }
   add(look) {
-    const key = JSON.stringify([look.kind, look.drawn.map(v => +v.toFixed(3)), look.metal, look.alpha, look.sheet ?? -1, !!look.line, !!look.letter, !!look.roof]);
+    const key = JSON.stringify([look.kind, look.drawn.map(v => +v.toFixed(3)), look.metal, look.alpha, look.sheet ?? -1, !!look.line, !!look.letter]);
     if (!this.of.has(key)) { this.of.set(key, this.list.length); this.list.push(look); }
     return this.of.get(key);
   }
@@ -123,7 +123,7 @@ function lightRooms(panes) {
   own.forEach((p, i) => { p.rooms = lights[i]; });
   for (const p of panes) {
     if (p.rooms) continue;
-    const room = [...alone(p.m[12], p.m[13], p.m[14]), UPPER, MIDDLE]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
+    const [a, b] = dice(p.m[12], p.m[13], p.m[14]), room = [a, 64 * KIND.hall + Math.min(62, b >> 2), UPPER, MIDDLE]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
   }
 }
 

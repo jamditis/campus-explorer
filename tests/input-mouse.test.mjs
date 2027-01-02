@@ -14,10 +14,10 @@ function page({ lock = true } = {}) {
   // the browser answers when the test says so
   if (lock) canvas.requestPointerLock = () => new Promise((yes, no) => answers.push({
     grant() { doc.pointerLockElement = canvas; doc.send('pointerlockchange'); yes(); }, refuse() { doc.send('pointerlockerror'); no(Object.assign(new Error(), { name: 'SecurityError' })); } }));
-  const shown = [], overlay = target(); overlay.appendChild = el => shown.push(el); const input = createInput(canvas, overlay); input.setMode('walk'); input.setEnabled(true);
+  const input = createInput(canvas, target()); input.setMode('walk'); input.setEnabled(true);
   const settle = () => new Promise(r => setTimeout(r)), move = (x, buttons = 0) => canvas.send('pointermove', { clientX: x, buttons });
   const press = x => { win.send('pointerdown', { clientX: x }); canvas.send('pointerdown', { clientX: x, buttons: 1 }); }, release = x => { user.isActive = true; canvas.send('pointerup', { clientX: x }); canvas.send('click', { clientX: x }); };
-  return { shown, input, win, doc, canvas, user, answers, settle, move, press, release, click: x => { press(x); release(x); } };
+  return { input, win, doc, canvas, user, answers, settle, move, press, release, click: x => { press(x); release(x); } };
 }
 
 test('a click after a refused one asks again and takes the mouse', async () => {
@@ -48,20 +48,3 @@ test('a drag turns the view whenever the mouse is free, and its end neither take
 });
 
 test('touch never asks for the mouse', () => { const p = page(); p.canvas.send('click', { pointerType: 'touch' }); assert.equal(p.answers.length, 0); });
-
-test('the touch buttons show while touch is the last way of steering', () => {
-  const p = page(), [stick, buttons] = p.shown, touch = { pointerType: 'touch', pointerId: 7, clientX: 90 }, see = (on, what) => assert.equal(!buttons.hidden, on, what);
-  const tap = () => { p.canvas.send('pointerdown', touch); p.canvas.send('pointerup', touch); };
-  see(false, 'nobody has touched'); tap(); see(true, 'a touch');
-  p.doc.send('mousemove'); p.canvas.send('pointermove'); see(true, 'a mouse that only passes, and what a browser sends after a touch');
-  p.win.send('keydown', { code: 'KeyW', target: p.canvas }); see(false, 'a key'); tap(); see(true, 'and a touch again');
-  p.canvas.send('pointerdown', { buttons: 1 }); see(false, 'a press of the mouse'); tap();
-  p.canvas.send('pointerdown', { ...touch, clientX: 1 }); assert.equal(stick.hidden, false); p.win.send('keydown', { code: 'KeyW', target: p.canvas }); assert.equal(stick.hidden, true, 'the stick goes with them'); p.canvas.send('pointermove', { ...touch, clientX: 9 }); see(true, 'the same finger moves on'); assert.equal(stick.hidden, false); p.canvas.send('pointerup', touch);
-  tap(); p.doc.pointerLockElement = p.canvas; p.doc.send('pointerlockchange'); see(false, 'the mouse is taken'); tap(); p.doc.send('mousemove', { movementX: 0, movementY: 0 }); see(true); p.doc.send('mousemove', { movementX: 3, movementY: 0 }); see(false, 'and looks round');
-  p.input.setEnabled(false); tap(); see(false, 'not in the view from above'); p.input.setEnabled(true); see(true, 'whose touch counts for the walk');
-});
-
-test('a finger takes the view with it: to the left shows what is on the right, down shows what is above', () => {
-  const p = page(), touch = { pointerType: 'touch', pointerId: 7, clientX: 900, clientY: 50 }, look = (x, y) => { p.canvas.send('pointerdown', touch); p.canvas.send('pointermove', { ...touch, clientX: 900 + x, clientY: 50 + y }); const { lookX, lookY } = p.input.update(0.016); p.canvas.send('pointerup', touch); return [Math.sign(lookX) + 0, Math.sign(lookY) + 0]; };
-  assert.deepEqual(look(-30, 0), [1, 0]); assert.deepEqual(look(0, 30), [0, 1]);
-});

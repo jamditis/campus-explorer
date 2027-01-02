@@ -79,16 +79,6 @@ test('after a lost context every texture gets its picture back, and until then i
   c.dispose(); await p.restore(); assert.equal(p.stats.sent, 0); assert.equal(c.image.width, 1, 'one whose tile has left stays gone');
 });
 
-test('pictures that stay away after a lost context come later, four at a time, and the shadows are told of each round', async t => {
-  const on = new EventTarget(), was = [globalThis.addEventListener, globalThis.removeEventListener]; t.after(() => { [globalThis.addEventListener, globalThis.removeEventListener] = was; });
-  globalThis.addEventListener = (...a) => on.addEventListener(...a); globalThis.removeEventListener = (...a) => on.removeEventListener(...a);
-  let offline = true, at = 0, most = 0, rounds = 0; const p = createPictures({ decode: async () => { if (offline) throw new Error('offline'); most = Math.max(most, ++at); await new Promise(go => setTimeout(go)); at--; return new ImageBitmap(256, 128); }, changed() {}, wait: async () => {} });
-  const all = Array.from({ length: 12 }, () => texture(new ImageBitmap(256, 128))); await p.lend(new Map(all.map((o, i) => [o, { url: `${i}` }])), Infinity); all.forEach(draw); drawn = new WeakMap();
-  await p.restore(() => rounds++); assert.equal(rounds, 1); assert.equal(all[0].image.width, 1); offline = false; all[11].dispose();
-  on.dispatchEvent(new Event('online')); for (let i = 0; i < 200 && rounds < 2; i++) await new Promise(go => setTimeout(go, 5));
-  assert.equal(rounds, 2); assert.equal(most, 4); assert.deepEqual(all.map(o => o.image.width), [...Array(11).fill(256), 1]);
-});
-
 test('a surface shows what its origin says while its picture is gone, one that stands on its head comes back so, and one drawn in code is drawn again', async () => {
   const asked = [], was = [globalThis.fetch, globalThis.createImageBitmap]; globalThis.fetch = async url => new Response(new Uint8Array([url.length])); globalThis.createImageBitmap = async (_, how) => { asked.push(how.imageOrientation); return new ImageBitmap(64, 64); };
   try {

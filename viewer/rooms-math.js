@@ -24,7 +24,7 @@ export function parseRooms(data) {
   }
   for (const r of Array.isArray(data?.rooms) ? data.rooms : []) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
-    rooms.push({ name: r.name, x: r.x, y: r.y, z: r.z, floor: r.floor, building: String(r.building ?? ''), unverified: r.unverified !== false, face: Array.isArray(r.face) && point(r.face) ? r.face : null });
+    rooms.push({ name: r.name, x: r.x, y: r.y, z: r.z, floor: r.floor, building: String(r.building ?? ''), unverified: r.unverified !== false });
   }
   // closed buildings (blender/scripted/closed.json): an outline to keep the walker out of, and its door
   const closed = [];
@@ -145,7 +145,7 @@ export function roomPlaces(data) {
   const short = new Map(data.volumes.map(v => [v.building, v.short || v.building]));
   return data.rooms.map(r => ({
     name: `${short.get(r.building) ?? r.building} ${r.name}`, kind: 'room', x: r.x, z: r.z, y: r.y, r: 3,
-    face: r.face, floor: r.floor, building: r.building, number: r.name, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },
+    floor: r.floor, building: r.building, number: r.name, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },
   }));
 }
 

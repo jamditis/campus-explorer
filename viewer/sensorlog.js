@@ -14,7 +14,8 @@ export function createSensorLog(box) {
   const rows = [];
   let lastOrient = -Infinity, started = 0;
   const save = document.createElement('button');
-  save.type = 'button'; save.className = 'follow-save';
+  save.type = 'button'; save.className = 'follow-btn follow-save';
+  // the second line is the full notice: a phone hides the follow button's note and title, never this button's text
   save.innerHTML = '<span></span><span class="follow-save-note">Position and compass, kept on this device</span>';
   const main = save.firstChild;
   box.append(save);

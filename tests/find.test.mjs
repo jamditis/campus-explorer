@@ -64,13 +64,3 @@ test('streetMiss: words mistyped or left out cost, another street is null', () =
 test('the file names no person: a number, a town and two points for each address', () => {
   for (const s of data.streets) for (const r of s.numbers) assert.ok(r.length === 6 && r.slice(1).every(Number.isFinite) && /^\d+[A-Z]?$/.test(r[0]));
 });
-
-test('a named place stands in the results once: search.json does not repeat it', () => {
-  const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), maps = [null, 'bloomfield'];
-  for (const p of data.places) {
-    // (a shop can have the name of its corner: the pub at Six Points)
-    const twin = named.find(n => n.kind !== 'intersection' && n.map === maps[p.map] && key(n.name) === key(p.name) && Math.hypot(n.x - p.x, n.z - p.z) < 60);
-    assert.equal(twin, undefined, p.name);
-  }
-  assert.deepEqual(names("Children's Library"), ["Children's Library"]);
-});

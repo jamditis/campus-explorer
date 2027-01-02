@@ -8,8 +8,9 @@
 // done. The viewer makes the same steps with the level's material and multiplies by the vertex colour last, so the vertex
 // colour is `drawn` divided by what the viewer makes of the kind's own base colour. Pure: no file, no three.js.
 import { fixCat, isSeeThroughSolid, shrubPart } from '../../viewer/cat.js';
-import { ASPHALT, asphaltGain, sheetGain, fixClayRoofTone, fixTone, snowyRoof, takesPaintLayers, WARM } from '../../viewer/tone.js';
+import { ASPHALT, asphaltGain, fixClayRoofTone, fixTone, takesPaintLayers } from '../../viewer/tone.js';
 import { LAWN_TONE, leafGreen, ownLeaf } from '../../viewer/farview-math.js';
+import { SURFACES } from '../../viewer/surfaces.js';
 import { lampKind, litSurface } from '../../viewer/lamp-math.js';
 
 const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
@@ -26,12 +27,12 @@ const paned = c => c.map((v, i) => 0.2 * v + 0.8 * PANE[i]);
  * what the viewer draws where the vertex colour is white (`drawn`). `ground` lies on the ground.
  */
 export const KINDS = {
-  asphalt: { name: 'SW_asphalt_base', cat: 'asphalt', drawn: WARM.asphalt.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
+  asphalt: { name: 'SW_asphalt_base', cat: 'asphalt', drawn: SURFACES.asphalt.warm.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
   // shows the paint layers of paint.json
-  lot: { name: 'fn_lot_asphalt', cat: 'asphalt', drawn: WARM.asphalt.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
-  concrete: { name: 'SW_concrete_carparc_white', cat: 'concrete', drawn: WARM.concrete.slice(0, 3), ground: true },
-  pavers: { name: 'SW_pavers_977f78', cat: 'pavers', drawn: WARM.pavers.slice(0, 3), ground: true },
-  brick: { name: 'SW_brick_calcia_brick', cat: 'brick', drawn: WARM.brick.slice(0, 3) },
+  lot: { name: 'fn_lot_asphalt', cat: 'asphalt', drawn: SURFACES.asphalt.warm.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
+  concrete: { name: 'SW_concrete_carparc_white', cat: 'concrete', drawn: SURFACES.concrete.warm.slice(0, 3), ground: true },
+  pavers: { name: 'SW_pavers_977f78', cat: 'pavers', drawn: SURFACES.pavers.warm.slice(0, 3), ground: true },
+  brick: { name: 'SW_brick_calcia_brick', cat: 'brick', drawn: SURFACES.brick.warm.slice(0, 3) },
   plaster: { name: 'SW_stucco_student_center_white', cat: 'plaster', drawn: WHITE },
   stone: { name: 'SW_stone_boulder', cat: 'stone', drawn: WHITE },
   gravel: { name: 'SW_gravel_a39480', cat: 'gravel', drawn: WHITE, ground: true },
@@ -39,7 +40,7 @@ export const KINDS = {
   wood: { name: 'SW_wood_cole_frame', cat: 'wood', drawn: WHITE },
   rooftile: { name: 'SW_rooftile_recreation_clay', cat: 'rooftile', drawn: WHITE },
   metal: { name: 'SW_metal_galvanised', cat: 'metal', drawn: WHITE },
-  other: { name: 'SW_plastic_delta_black', cat: '', drawn: WHITE },
+  other: { name: 'SW_rubber_service_roof_seam', cat: '', drawn: WHITE },
   grass: { name: 'SW_lawn_base', cat: 'grass', drawn: LAWN_TONE, ground: true }, // look.js gives every lawn one colour and tones it by place
   turf: { name: 'SW_turf_base', cat: 'turf', base: TURF, drawn: TURF, ground: true },
   water: { name: 'SW_water_base', cat: 'water', drawn: WATER, ground: true },
@@ -58,14 +59,14 @@ const OPAL = [0.877, 0.838, 0.76]; // look.js opalFor: a lamp post whose glass i
 const CLUMP = /^SW_foliage_clump_/; // plants: a tuft of plain blades has no class of its own in the tiles
 const LINE = /paint|line|stripe|marking|yellow/i;
 const LETTER = /letter(?!_box)/i; // the letters of a sign: their material or their object says so
-/** Materials that no level shows: a parked train (the viewer takes it out). */
-const NEVER = /^NJT_/;
+/** Materials that no level shows: a parked train (the viewer takes it out), a trunk that only stops the walker. */
+const NEVER = /^NJT_|^Bark_tree$/;
 
 /**
  * The look of a material on an object of the name `object`: `{ kind, drawn, metal, alpha }`, or null for one that no level shows. `drawn` is the linear
  * colour that the viewer gives it. `cards`: leaves cut out of a picture. A surface with a picture (`map`) has `drawn` as the factor on its picture's colours.
  * `kind` is a key of KINDS, `sheet:<class>` for a picture that lies on the ground, or `lit:<name>` for a surface that is
- * bright at night by its own name (`base`: the colour it shines in, `cat`: its class). `roof`: it holds its snow (viewer/tone.js snowyRoof). `line`: a painted line; `letter`: a letter of a sign.
+ * bright at night by its own name (`base`: the colour it shines in, `cat`: its class). `line`: a painted line; `letter`: a letter of a sign.
  */
 export function lookOf({ name, object = '', cat = '', color = WHITE, blend = false, cards = false, map = false, metal = 0, alpha = 1 }) {
   if (!name || NEVER.test(name)) return null;
@@ -85,22 +86,22 @@ export function lookOf({ name, object = '', cat = '', color = WHITE, blend = fal
   if (shrubPart(name) || (cards && !ownLeaf(name))) return is('shrub', SHRUB); // the viewer gives these leaves its own greens
   if (own === 'leaf' || CLUMP.test(name)) return is('plant', rgb);
   if (map && /_painted_/.test(name)) return is(`sheet:${own}`, rgb);
-  if (litSurface(name)) return is(`lit:${name}`, warmed(rgb, WARM[own] ?? PLAIN), { base: rgb, cat: own }); // it shines in its base colour
+  if (litSurface(name)) return is(`lit:${name}`, warmed(rgb, SURFACES[own]?.warm ?? PLAIN), { base: rgb, cat: own }); // it shines in its base colour
   if (own === 'grass') return is('grass', LAWN_TONE);
-  const k = own === 'asphalt' && !map ? asphaltGain(c) : 1, toned = warmed(rgb.map(v => v * k), WARM[own] ?? PLAIN);
-  const roof = snowyRoof(name, own) && { roof: true };
-  if (own === 'asphalt') return is(takesPaintLayers(name) ? 'lot' : 'asphalt', toned, roof);
+  if (own === 'asphalt') {
+    const k = map ? 1 : asphaltGain(c);
+    return is(takesPaintLayers(name) ? 'lot' : 'asphalt', warmed(rgb.map(v => v * k), SURFACES.asphalt.warm));
+  }
   const kind = kindOfCat[own] ?? (KINDS[own] ? own : 'other');
-  return is(kind, toned, { ...roof, ...(kind === 'metal' && { metal }), ...(kind === 'other' && LINE.test(name) && { line: true }),
+  return is(kind, warmed(rgb, SURFACES[own]?.warm ?? PLAIN), { ...(kind === 'metal' && { metal }), ...(kind === 'other' && LINE.test(name) && { line: true }),
     ...(LETTER.test(`${name} ${object}`) && { letter: true }) });
 }
 
 /** The colour of a painted sheet's picture where a sheet becomes a plain surface: paint in colour keeps its hue (look.js `painted`). */
 export function sheetTone(cls, rgb) {
   const l = lum(rgb), chroma = (Math.max(...rgb) - Math.min(...rgb)) / Math.max(l, 0.001), t = Math.min(1, Math.max(0, (chroma - 0.15) / 0.3));
-  const [r, g, b, desat] = WARM[cls] ?? PLAIN;
-  const k = cls === 'asphalt' ? sheetGain(l) : 1;
-  return warmed(rgb.map(v => v * k), [r, g, b, desat * (1 - t * t * (3 - 2 * t))]);
+  const [r, g, b, desat] = SURFACES[cls]?.warm ?? PLAIN;
+  return warmed(rgb, [r, g, b, desat * (1 - t * t * (3 - 2 * t))]);
 }
 
 // The kind that takes another one in, from the first level on where there is little of it. Mulch and gravel go to plaster, for it holds as much snow

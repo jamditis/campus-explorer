@@ -9,7 +9,6 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { kind, TopIndex } from './pave.mjs';
 import { gapQuads, LEVEL, openEdges } from './gaps.mjs';
-import { cellId, meet, sumCells } from './cells.mjs';
 import { toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -47,9 +46,8 @@ for (const f of files) {
     edges.push(...openEdges(P, flat));
   }
 }
-const first = gapQuads(edges, roads), spots = new Set(), CELL = 1, spot = (x, y) => cellId(Math.floor(x / CELL), Math.floor(y / CELL));
+const first = gapQuads(edges, roads), spots = new Set(), CELL = 1, spot = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
 for (const q of first) for (const [x, y] of q) spots.add(spot(x, y));
-const sums = sumCells(spots);
 
 // 2. what else stands at those gaps: anything built, and soft ground that is a bank and not the lawn in the slit
 const other = new TopIndex(0), soft = new TopIndex(0.3);
@@ -57,10 +55,12 @@ for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
   if (what === 'road') continue;
   const P = points();
   for (let t = 0; t < ix.length; t += 3) {
-    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], [a, b, c] = T;
-    const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL), y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
+    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], xs = T.map(p => p[0]), ys = T.map(p => p[1]);
+    let near = false;
+    const x0 = Math.floor(Math.min(...xs) / CELL), x1 = Math.floor(Math.max(...xs) / CELL), y0 = Math.floor(Math.min(...ys) / CELL), y1 = Math.floor(Math.max(...ys) / CELL);
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > 1e4) continue; // the far ground's large faces
-    if (meet(sums, x0, x1, y0, y1)) (what === 'soft' ? soft : other).add(...T);
+    for (let x = x0; x <= x1 && !near; x++) for (let y = y0; y <= y1 && !near; y++) near = spots.has(`${x} ${y}`);
+    if (near) (what === 'soft' ? soft : other).add(...T);
   }
 }
 const blocked = (x, y, z) => {

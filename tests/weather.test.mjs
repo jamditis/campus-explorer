@@ -61,7 +61,6 @@ test('fog grows out of the mist that rain leaves: the layer rises, nothing is sw
     let was = null; for (let k = 0; k <= 1.0001; k += 0.004) { const v = hidden(W.between(W.STATES[a], W.STATES[b], Math.min(1, k)), y, d); if (was !== null) near(v, was, 0.03, `${a}>${b} at ${k.toFixed(3)}, ${d} m`); was = v; }
   }
   assert.deepEqual(W.layerOf(W.STATES.fog, 0), { d: W.STATES.fog.fog, y: W.FOG_Y, h: W.FOG_H }); assert.deepEqual(W.layerOf(W.STATES.clear, 1), { d: W.MIST.d, y: W.MIST.y, h: W.MIST.h });
-  for (const [n, air] of [['fog', 0], ['clear', 1]]) assert.equal(W.layerOf(W.STATES[n], air, 40).y, W.layerOf(W.STATES[n], air).y - 55, 'as high over a town on lower land');
 });
 test('the sky light tells one closed sky from another, and from an open one', () => {
   const sky = n => { const s = W.STATES[n]; return W.skyOf({ cover: s.cover, white: s.white, zen: [s.zr, s.zg, s.zb], hor: [s.hr, s.hg, s.hb] }); }, far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
@@ -107,11 +106,6 @@ test('rainbow: a low sun after rain, none at night, at noon in June or in fallin
 test('at sunset the grey sky fades with the light on the ground: it does not go out', () => {
   for (let el = 4; el > -4; el -= 0.25) assert.ok(W.daylight(el - 1) > 0.7 * W.daylight(el), `from ${el} degrees: ${W.daylight(el)} to ${W.daylight(el - 1)}`);
   assert.equal(W.daylight(-10), 0); near(W.daylight(41.5), 1, 1e-12);
-});
-test('a fold of the lawn that shows its back is lit as the lawn: no black line in the grass, and no other surface changes', async () => {
-  const { SURFACE_MAIN } = await import('../viewer/weather-glsl.js'), line = SURFACE_MAIN.split('\n').find(l => l.includes('normal = - normal'));
-  const [, mark] = line.match(/wxMat\.w > ([\d.]+) &&/), lawns = Object.keys(W.SURFACE).filter(k => W.SURFACE[k][3] > Number(mark)).sort();
-  assert.deepEqual(lawns, ['grass', 'turf']); assert.ok(line.includes('nonPerturbedNormal = - nonPerturbedNormal'), 'snow and puddles mix the plain normal in again'); assert.ok(SURFACE_MAIN.indexOf(line) < SURFACE_MAIN.indexOf('if ( wxGround.x'), 'in every weather');
 });
 test('snow lies on no water', () => { assert.equal(W.SURFACE.water[3], 0); });
 test('from below one sees the dark side of the snowy boughs, from above their snow', () => {
@@ -171,15 +165,6 @@ test('the light on the ground only falls from sunset into the night: no dark gap
   for (const name of W.NAMES) assert.ok(of(name, -12) < 1.06 * of(name, -4), `${name}: the night is no lighter than the dusk`);
   assert.ok(of('clear', -4) > 1.4 * of('clear', -12), 'the blue hour is clearly lighter than the night');
   assert.ok(of('storm', -4) < of('clear', -4), 'and darker under cloud');
-});
-
-test('a low sun and a storm leave the ground its light from above, and it only falls from there into the night', () => {
-  const day = el => W.smooth(-5, 8, el), ground = el => { const L = W.light(W.STATES.clear, el); return L.hemi * L.up * (0.153 + 0.694 * day(el)); }; // look.js: the sky's color goes from the night's to the day's
-  for (let el = 5; el > -12; el -= 0.5) assert.ok(ground(el - 0.5) <= ground(el) + 1e-9, `${el - 0.5}`);
-  assert.ok(W.light(W.STATES.clear, 3).up > 3); assert.ok(W.light(W.STATES.storm, 20).up > 3); for (const el of [41.5, 60, -8]) assert.equal(W.light(W.STATES.clear, el).up, 1, `${el}: as it was`);
-});
-test('dark clouds bring the evening on sooner', () => {
-  const S = W.STATES; assert.equal(W.duskAt(S.clear, 3), 3); assert.ok(W.duskAt(S.storm, 6) < 1); assert.ok(W.duskAt(S.storm, 3) < W.duskAt(S.rain, 3) && W.duskAt(S.rain, 3) < W.duskAt(S.overcast, 3)); assert.ok(W.duskAt(S.storm, 20) > 10, 'at noon the lamps stay off');
 });
 
 test('the trees move in a storm and in the film, and stand still in all other weather', () => {

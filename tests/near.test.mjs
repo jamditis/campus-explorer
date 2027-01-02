@@ -45,13 +45,6 @@ test('tiles load by the metres that brought them here: from the eye or from the 
   const at = t => order.indexOf(tiles[t]); assert.ok(at(1) < at(6), 'beside the eye before what is two squares past the place ahead'); assert.ok(at(3) < at(1)); assert.ok(at(5) < at(1), 'as near each: ahead first');
 });
 
-test('for a walker the files whose own meshes lie ahead come first, in the order of the way, and then the rest of the square', () => {
-  const file = (name, box, more = {}) => ({ file: name, center: [0, 0], box, ...more }), behind = file('behind.glb', [-60, -70, 60, -50]), next = file('next.glb', [-60, 90, 60, 120]), then = file('then.glb', [-60, 125, 60, 160]), leaves = file('leaves.glb', [-60, 90, 60, 120], { late: true }), plain = { file: 'plain.glb', center: [0, 0] };
-  const tiles = [leaves, then, plain, behind, next], rank = new Map(tiles.map(t => [t, t.late ? 0.5 : 0])), names = walker => loadOrder(tiles, rank, { x: 0, z: 85 }, { x: 0, z: 1 }, walker).map(t => t.file);
-  assert.deepEqual(names({ x: 0, z: 50 }).slice(0, 2), ['next.glb', 'then.glb']); assert.equal(names({ x: 0, z: 50 }).at(-1), 'leaves.glb');
-  assert.deepEqual(names(null).slice(0, 2), ['then.glb', 'plain.glb'], 'in flight and from above the squares say it');
-});
-
 test('the tiles of a square come and go together, by its nearest cell, wherever each of them lies', () => {
   const square = plot(0, 0), [a, b, c] = ['a.glb', 'b.glb', 'leaves.glb'].map((file, i) => tile(i, 0, { file, square, late: i === 2 })), at = x => ({ x, z: 0 });
   assert.equal(choose([a, b, c], at(-190)).want.size, 3); assert.equal(choose([a, b, c], at(-210)).want.size, 0); assert.deepEqual(files(choose([a, b, c], at(-210), { here: [b] }).want), ['b.glb'], 'past the ring nothing new comes');
@@ -279,7 +272,7 @@ test('the panel offers the whole campus, says how far it is, and nothing once it
   const words = more => { const w = detailWords({ lite: false, whole: false, paused: false, share: 0.254, left: '90 MB', done: false, ...more }); return w && [w.text, w.busy]; };
   assert.deepEqual(words(), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ whole: true }), ['Loading full campus · 25%', true]);
   for (const over of [{ whole: true, done: true }, { done: true }, { lite: true, whole: true, done: true }]) assert.equal(words(over), null); assert.deepEqual(words({ paused: true }), ['Load full campus · 90 MB', false]);
-  for (const done of [false, true]) assert.deepEqual(words({ lite: true, done }), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ lite: true, paused: true }), ['Load more detail', false]); assert.deepEqual(words({ paused: true, what: 'town' }), ['Load full town · 90 MB', false]);
+  for (const done of [false, true]) assert.deepEqual(words({ lite: true, done }), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ lite: true, paused: true }), ['Load more detail', false]);
 });
 
 // ---- the same on a computer (the full profile). 50 degrees over 800 pixels: a square is drawn in full nearer than 206 m
@@ -374,7 +367,7 @@ test('a phone too brings what the film shows, round the camera and round what it
   } finally { c.close(); }
 });
 
-test('a pick meets what stands where the full tiles are not in', async () => {
+test('a pick meets what stands where the full tiles are not in, and an exact one brings them first', async () => {
   const S0 = S, tiles = Array.from({ length: 12 }, (_, i) => ({ file: `t_${i}_0.glb`, center: [i * S0, 0] })), files = {}; // a wall 4 m high in each square, 0.4 m nearer in the last level
   for (const t of tiles) files[t.file] = glb({ parts: [{ name: 'Wall', at: [t.center[0], 2, 0], size: [1, 4, 40] }] });
   const c = await campus({ profile: 'full', tiles, files, levels: levelsOf(tiles, files, (k, t, name) => glb({ parts: [{ name, at: [t.center[0], 2, 0], size: [1 + k * 0.8 / 3, 4, 40] }] })) }), { app, world } = c;
@@ -382,38 +375,31 @@ test('a pick meets what stands where the full tiles are not in', async () => {
     await until(() => settledNow(world)); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(8.5 * S0, 2, 0); app.camera.lookAt(9 * S0, 2, 0); app.camera.updateMatrixWorld();
     assert.equal(world.groundAt(9 * S0, 0), null); assert.ok(Math.abs(world.roughGroundAt(9 * S0, 0) - 4) < 1e-6); assert.equal(world.roughGroundAt(9 * S0 + 20, 0), null); assert.equal(world.roughGroundAt(0, 0), null, 'the full tile is in');
     const seen = world.pick(100, 50); assert.ok(seen.rough); assert.ok(Math.abs(seen.point.x - (9 * S0 - 0.9)) < 1e-3, `${seen.point.x}`); assert.ok(seen.normal.x < -0.99);
+    const g = gate('t_9_0.glb'), exact = world.pickExact(100, 50); await until(() => g.asked); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld(); g.open(); // the visitor turns while it waits
+    const hit = await exact; assert.ok(!hit.rough); assert.ok(Math.abs(hit.point.x - (9 * S0 - 0.5)) < 1e-3, `${hit.point.x}`); assert.equal(hit.object.name, 'Wall');
+    app.camera.lookAt(8.5 * S0, 900, 0.1); app.camera.updateMatrixWorld(); assert.equal(await world.pickExact(100, 50), null);
   } finally { c.close(); }
 });
 
-// ---- the choice on the start card (world.load `place`) ----
-const ring = () => { const s = street(6); s.files['skirt.glb'] = file; s.tiles.push({ file: 'skirt.glb', center: null }); return s; };
-const glbs = asked => asked.filter(f => f.endsWith('.glb'));
+test('an exact pick by the edge of a square brings the next square too, where something may stand before what it met', async () => {
+  const S0 = S, edge = 8.5 * S0, tiles = Array.from({ length: 12 }, (_, i) => ({ file: `t_${i}_0.glb`, center: [i * S0, 0] })), files = {}, front = { 8: [0.2, -0.1], 9: [0.05, 0.5] }; // metres past the edge: the full wall, and that of the last level
+  const wall = (i, name, last) => glb({ parts: [{ name, at: [(front[i] ? edge + front[i][last] : i * S0) + 0.5, 2, 0], size: [1, 4, 40] }] }); tiles.forEach((t, i) => { files[t.file] = wall(i, 'Wall', 0); });
+  const c = await campus({ profile: 'full', tiles, files, levels: levelsOf(tiles, files, (k, t, name) => wall(tiles.indexOf(t), name, 1)) }), { app, world } = c;
+  try {
+    await until(() => settledNow(world)); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(8 * S0, 2, 0); app.camera.lookAt(9 * S0, 2, 0); app.camera.updateMatrixWorld();
+    const seen = world.pick(100, 50); assert.ok(seen.rough && Math.abs(seen.point.x - (edge - 0.1)) < 1e-3, `${seen.point.x - edge}`);
+    const g = gate('t_9_0.glb'); let told = false; const exact = world.pickExact(100, 50).finally(() => { told = true; }); await until(() => world.tiles[8].root && g.asked); await new Promise(f => setTimeout(f, 200)); assert.ok(!told, 'it waits for the next square'); g.open();
+    const hit = await exact; assert.ok(!hit.rough && world.isReady(hit.point.x, hit.point.z)); assert.ok(Math.abs(hit.point.x - (edge + 0.05)) < 1e-3, `${hit.point.x - edge}`);
+  } finally { c.close(); }
+});
 
-test('nothing of the campus is asked for until the visitor chooses it', async () => {
-  let choose; const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: new Promise(r => { choose = r; }), wait: false }), { app, world, asked } = c, said = []; for (const e of ['campus:start', 'scene:ready']) app.on(e, () => said.push(e));
+test('an exact pick of a square whose tile never comes gives what stands there', async () => {
+  const set = desk(3, { whole: true }), was = console.error; console.error = () => {}; set.files['t_1_0.glb'] = ''; const c = await campus({ ...set, wait: false }), { app, world } = c;
   try {
-    await until(() => world.tiles.length); await rest(50); assert.deepEqual(glbs(asked), []); assert.deepEqual(said, []); let bar = null; app.on('progress', p => { bar = { ...p }; }); world.startIn(); choose('walk');
-    await until(() => inNow(world).startsWith('0 1') && said.length === 2); assert.deepEqual(said, ['campus:start', 'scene:ready']); assert.ok(world.tiles.find(t => t.file === 'skirt.glb').root);
-    assert.ok(bar.loaded > 0 && bar.loaded <= bar.first, 'the bar of a walk ends with the squares round its start, not with the ground');
-  } finally { c.close(); }
-});
-test('a visit that begins in the town gets the campus with the way back, its ground too', async () => {
-  const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: 'bloomfield', wait: false }), { app, world, asked } = c, said = []; for (const e of ['campus:start', 'scene:ready']) app.on(e, () => said.push(e));
-  try {
-    await until(() => said.length); world.rest(true); world.holdCampus(true); world.useGuest(); world.rest(false); await rest(100);
-    assert.deepEqual(said, ['scene:ready']); assert.deepEqual(glbs(asked), []);
-    await world.early(2 * S, 0); assert.deepEqual(said, ['scene:ready', 'campus:start']); assert.deepEqual(glbs(asked).sort(), ['skirt.glb', 't_2_0.glb']); assert.equal(inNow(world), '', 'it waits beside the town');
-    app.camera.position.x = 2 * S; world.clearGuest(); world.holdCampus(false); world.prioritize(2 * S, 0); await until(() => world.isReady(2 * S, 0) && world.tiles.find(t => t.file === 'skirt.glb').root);
-    await go(c, 2.5 * S); await until(() => world.tiles[3].root && outlined(world)); assert.equal(said.length, 2); assert.equal(glbs(asked).filter(f => f === 'skirt.glb').length, 1);
-  } finally { c.close(); }
-});
-test('with data saver the first batch of the campus comes when the town does not, and no more', async () => {
-  for (const whole of [false, true]) {
-    const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: 'bloomfield', stream: false, whole }), { world } = c;
-    try { await until(() => world.paused); world.rest(false); await until(() => world.tiles.find(t => t.file === 'skirt.glb').root && world.isLoaded(0, 0)); await rest(100); assert.ok(!world.tiles[5].root); } finally { c.close(); }
-  }
-});
-test('the campus comes at once when the town does not', async () => {
-  const c = await campus({ ...ring(), begin: { x: 0, z: 0 }, place: 'bloomfield', wait: false }), { app, world } = c; let ready = false; app.on('scene:ready', () => { ready = true; });
-  try { await until(() => ready); world.rest(false); await until(() => inNow(world).startsWith('0 1') && world.tiles.find(t => t.file === 'skirt.glb').root && outlined(world)); } finally { c.close(); }
+    await until(() => outlined(world) && world.tiles[1].fails); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(0, 2, 20); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld();
+    world.tiles[1].fails = 3; const hit = await world.pickExact(100, 50); assert.ok(hit); // both squares' walls stand at the origin in this set
+    for (const ready of [true, false]) { // a town: what stands there is measured, the plain ground of a square that does not come is not
+      const ground = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 1)); ground.updateMatrixWorld(); world.useGuest({ squares: { isReady: () => ready, isLoaded: () => true, prioritize() {} } }); world.addSolid(ground); assert.equal(Boolean(await world.pickExact(100, 50)), ready);
+    }
+  } finally { console.error = was; c.close(); }
 });
