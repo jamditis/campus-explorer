@@ -171,8 +171,10 @@ export function standY(volumes, x, z, from = null) {
   const v = volumes.find(v => inRing(v.ring, x, z));
   if (!v) return null;
   const y = from && num(from.y) && inVolume(v, from.x, from.y, from.z) ? from.y : v.levels[0]?.y ?? v.y0;
-  return v.blocks.some(b => y + 0.5 >= b.y0 && y + 0.5 <= b.y1 && inRing(b.ring, x, z)) ? null : y;
+  return inBlock(v, x, y, z) ? null : y;
 }
+/** Whether someone with the feet at (x, y, z) would stand inside a closed block of the volume `v`: a stair or lift core. */
+export const inBlock = (v, x, y, z) => v.blocks.some(b => y + 0.5 >= b.y0 && y + 0.5 <= b.y1 && inRing(b.ring, x, z));
 
 /** Fragments nearer than this (metres) to the outline are the shell's outer face: no interior light. A volume's own
  * `edge` (rooms.json: the plan's wall, outline to the shell's inner line) takes its place. */

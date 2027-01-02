@@ -2038,7 +2038,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     skyLight: () => hemi.intensity / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
     /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
     warm(meshes, shade = false) { // `shade`: meshes that wear their shadow material, drawn into a shadow map
-      const g = new THREE.Group(); g.children = [...meshes, shade ? plainShade : sky]; // borrowed, not re-parented; the sky and the shadow of a plain wall go along: no tile brings them
+      const g = new THREE.Group(); g.children = [...meshes, ...shade ? [plainShade] : [sky, glow, beacons.points]]; // borrowed, not re-parented; the sky, the glow of the lamps and the shadow of a plain wall go along: no tile brings them
       if (shade) {
         const one = new THREE.WebGLRenderTarget(1, 1);
         try { return compileReady(renderer, g, camera, shadeOf(scene), { into: one }); } finally { one.dispose(); }
