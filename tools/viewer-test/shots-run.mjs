@@ -279,8 +279,9 @@ async function openGroup(browser, job, build, group, t0) {
   page.on('crash', () => { g.crashed = true; });
   page.on('console', m => {
     if (m.type() === 'error') g.problems.push(`console: ${m.text()}`);
-    // a lost WebGL context (Chrome on a Windows GPU loses the first page's once, at start): poses wait until it is back
-    else if (/^THREE\.WebGLRenderer: Context (Lost|Restored)/.test(m.text())) log(`${build.label}${group.query}: ${m.text()}`);
+    else if (/^THREE\.WebGLRenderer: Context (Lost|Restored)/.test(m.text())) {
+      log(`${build.label}${group.query}: ${m.text()}`); if (job.gpu && / Lost/.test(m.text())) lostContext(browser, job.gpu, `${build.label}${group.query}`.trim());
+    }
   });
   page.on('pageerror', e => g.problems.push(`page error: ${e.message}`));
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') g.problems.push(`request failed: ${r.url()}`); });
@@ -455,6 +456,14 @@ async function gpuSettled(browser) {
     if (held) return;
   }
   await log('no WebGL context lasted 2 s in 5 tries: the pages may lose theirs');
+}
+
+let ending = false;
+/** On the GPU a page that loses its WebGL context ends the run: it may never get it back, and what it timed or drew is not to be trusted. */
+async function lostContext(browser, { browser: name = 'Chrome' }, where) {
+  if (ending) return; ending = true;
+  await send({ problems: [`LOST CONTEXT: ${where}: the graphics process of ${name} ${browser.version()} ended, so this run stops and its frame times do not count. Start it again; when it comes back, use another browser (GPU_BROWSER)`], fatal: true });
+  await browser.close().catch(() => {}); process.exit(1);
 }
 
 async function main(job) {

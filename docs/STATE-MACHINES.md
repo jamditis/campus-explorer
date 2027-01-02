@@ -803,6 +803,7 @@ stateDiagram-v2
   waiting --> killed: signal (the time limit does not count in the line)
   locked --> killed: time limit or signal
   warming --> killed: time limit, a step with no progress for --stall minutes (15), or signal
+  shooting --> failed: on a GPU, a page lost its WebGL context (`LOST CONTEXT` in the log): the run stops at once, and its frame times do not count
   shooting --> killed: time limit, a step with no progress for --stall minutes (15), or signal, SIGKILL to the shots-run and Chrome groups
 ```
 
