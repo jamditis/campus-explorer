@@ -451,6 +451,36 @@ try {
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
+  await step('a walker keeps the keys after a click on any button, the view has no ring, and Tab still reaches and presses each control', async () => {
+    for (const [place, at] of [['montclair', 'm=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'], ['bloomfield', 'p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0']]) {
+      const own = await open(`${base}?lite=1&quality=low&tiles=2#v=1&${at}&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 2 });
+      try {
+        const p = own.page; await p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? 'montclair') === w && document.getElementById('load').hidden && !document.getElementById('do-trains').disabled; }, place);
+        await p.evaluate(() => window.__campus.app.setMode('walk')); await comes(p, 60, `${place}: no walker`, () => window.__campus.app.player.placed && !window.__campus.app.player.busy);
+        // the phone is where the walker stands: this light page has no ground elsewhere
+        const spot = await p.evaluate(async () => { const { x, z } = window.__campus.app.player.position, g = (await import('./viewer/geo.js')).localToLatLon(x, z); return { latitude: g.lat, longitude: g.lon, accuracy: 8 }; });
+        await p.context().grantPermissions(['geolocation']); await p.context().setGeolocation(spot);
+        await p.evaluate(() => { window.__jumps = 0; window.__campus.app.on('jump', () => { window.__jumps++; }); });
+        const now = () => p.evaluate(() => { const a = document.activeElement, { app } = window.__campus, line = getComputedStyle(a); return { focus: a.id, ring: line.outlineStyle === 'none' ? '0px' : line.outlineWidth, names: document.getElementById('do-names').ariaPressed, menu: !document.getElementById('menu').hidden, follow: app.follow.active }; });
+        /** Walks a step with W and jumps with Space; gives what the page holds then. */
+        const walks = async what => {
+          await p.keyboard.press('KeyW', { delay: 300 }); await comes(p, 10, `${place}: the walker does not land`, () => window.__campus.app.player.grounded); const before = await p.evaluate(() => window.__jumps);
+          await p.keyboard.press('Space', { delay: 60 }); await comes(p, 10, `${place}: no jump after ${what}`, n => window.__jumps > n, before);
+          const s = await now(); assert.deepEqual([s.focus, s.ring], ['canvas', '0px'], `${place}: after ${what}`); return s;
+        };
+        await p.mouse.click(500, 200); await walks('a click on the view'); await p.evaluate(() => document.exitPointerLock()); await p.waitForFunction(() => !document.pointerLockElement);
+        await p.click('#menu-call'); await p.click('#do-names'); const was = await now(); let s = await walks('a click on Names'); assert.equal(s.names, was.names, `${place}: Space pressed Names`);
+        await p.click('#do-locate'); await comes(p, 30, `${place}: My location did not start`, () => window.__campus.app.follow.active); await p.click('#menu-call'); await p.click('#do-locate');
+        s = await walks('My location on and off'); assert.equal(s.follow, false, `${place}: Space started My location`);
+        // Tab: the control has a ring and takes Space; a key that walks gives the keys back to the walker
+        const tab = async id => { for (let i = 0; i < 80; i++) { await p.keyboard.press('Tab'); const n = await now(); if (n.focus === 'canvas') assert.equal(n.ring, '0px', `${place}: a ring round the view after Tab`); if (n.focus === id) return n; } assert.fail(`${place}: Tab does not reach ${id}`); };
+        assert.equal((await tab('menu-call')).ring, '2px'); await p.keyboard.press('Space'); assert.equal((await now()).menu, true, `${place}: Space did not press the menu's button`);
+        const names = (await tab('do-names')).names; await p.keyboard.press('Space'); s = await now(); assert.deepEqual([s.focus, s.names === names], ['do-names', false], `${place}: Space did not press Names`);
+        s = await walks('Tab to Names'); assert.notEqual(s.names, names, `${place}: Space pressed Names on foot`);
+        assert.deepEqual(own.problems, [], `${place}: the page reported problems`);
+      } finally { await own.browser.close(); }
+    }
+  });
   await step('nothing is drawn while the view is still', async () => {
     // the sway is off (lighten), so only stray draws are left. In software the GPU process can still work through frames
     // already sent, and the frame loop does not tick until it is done. A window counts only once the loop runs freely

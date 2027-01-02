@@ -106,13 +106,13 @@ function lookCurve(x, y) {
   return mag > 0 ? [x * mag, y * mag] : [0, 0];
 }
 
-// A focused button only swallows Space (which would press it); after clicking a mode button the
-// focus stays there, and WASD and arrows should still move.
-function isTypingTarget(el, code) {
+// A focused button or checkbox takes only Space (which would press it), a slider the arrows and not the letters.
+export function isTypingTarget(el, code) {
   if (!el || typeof el !== 'object') return false;
   if (el.isContentEditable) return true;
   const tag = el.tagName;
-  if (tag === 'BUTTON' || tag === 'SUMMARY') return code === 'Space'; // a summary opens its More on Space
+  if (tag === 'BUTTON' || tag === 'SUMMARY' || el.type === 'checkbox') return code === 'Space'; // a summary opens its More on Space
+  if (el.type === 'range') return !code.startsWith('Key');
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
 }
 
