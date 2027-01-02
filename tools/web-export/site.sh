@@ -148,24 +148,17 @@ else
   node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
   (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
 fi
-# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences, the social card or
+# the offline cache (sw.js): the list of the page's files, every served file outside models/ (not the licences, the social card or
 # the ending pictures of the trip film, which only a long download shows; without them a blur comes),
-# each with a hash of what is in it (an update downloads only the files that changed), and its version a hash of all of
-# them, so a deploy that changes only models keeps the installed worker
+# each with a hash of what is in it: a page that opens gets the files of this list, and downloads only those that changed
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
-skip = re.compile(r"^(models/|viewer/ending-|sw\.js$|LICENSE|social-card\.png$)|\.md$")
+skip = re.compile(r"^(models/|viewer/ending-|(sw\.js|shell\.json)$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
-h = hashlib.sha256(json.dumps(shell).encode())
-sw = out / "sw.js"
-text = sw.read_text()
-text, n1 = re.subn(r"^const BUILD = .*$", f"const BUILD = '{h.hexdigest()[:12]}';", text, count=1, flags=re.M)
-text, n2 = re.subn(r"^const SHELL = .*$", "const SHELL = " + json.dumps(shell) + ";", text, count=1, flags=re.M)
-assert n1 == n2 == 1, "sw.js: BUILD or SHELL line not found"
-sw.write_text(text)
-print(f"sw.js: shell {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes, version {h.hexdigest()[:12]}")
+(out / "shell.json").write_text(json.dumps(shell, separators=(",", ":")))
+print(f"shell.json: {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes")
 PY
 
 # 3. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a

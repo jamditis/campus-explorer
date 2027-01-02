@@ -2,7 +2,7 @@
 // shows, what each one looks like, which lie as sheets, and everything welded and cut into the four cells once, so that all
 // levels start from the same places.
 import { Document } from '@gltf-transform/core';
-import { dice, KIND, roomLightsOf } from '../../viewer/window-math.js';
+import { alone, roomLightsOf } from '../../viewer/window-math.js';
 import { skinMarks, skins, soup, treeOf } from './level_check.mjs';
 import { apart, byCell, cellAt, closeJoints, cutAt, endsOf, isFlight, isSheet, joined, levelOrNot, lockNear, locks, merged, piecesOf, single,
   staysWhole, together } from './level_geom.mjs';
@@ -123,7 +123,7 @@ function lightRooms(panes) {
   own.forEach((p, i) => { p.rooms = lights[i]; });
   for (const p of panes) {
     if (p.rooms) continue;
-    const [a, b] = dice(p.m[12], p.m[13], p.m[14]), room = [a, 64 * KIND.hall + Math.min(62, b >> 2), UPPER, MIDDLE]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
+    const room = [...alone(p.m[12], p.m[13], p.m[14]), UPPER, MIDDLE]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
   }
 }
 

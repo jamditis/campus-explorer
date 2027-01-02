@@ -28,7 +28,7 @@ test('a slim walk has joints across it alone, a broad one along it too', () => {
 test('the shader has the same measures, and a walk, a kerb and plain concrete are one kind of draw', () => {
   assert.ok(PAVE_GLSL.includes(String(HALF)) && PAVE_GLSL.includes(String(1 - KEEP)) && PAVE_VERTEX.main.includes('_way > 0.999 ? 0.0') && NO_WAY > 0.999 && NONE / 65535 === NO_WAY);
   assert.ok(PAVE_VERTEX.head.includes(PAVE_POINT.way) && PAVE_VERTEX.head.includes(PAVE_POINT.kind), 'parts.js finds both and puts its table there');
-  assert.match(readFileSync(new URL('../look.js', import.meta.url), 'utf8'), /pave \? '_pave' : ''/);
+  assert.match(readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8'), /pave \? '_pave' : ''/);
   const without = ({ kind, pave, ...row }) => row; for (const kind of ['squares', 'slabs', 'kerb']) assert.deepEqual(without(SURFACES[kind]), without(concrete), kind);
 });
 

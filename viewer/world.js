@@ -140,7 +140,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // images several tiles share (models/main/tex/): one texture for all of them, and their bytes counted once
   const textures = createTextureShare();
   // equal materials of several tiles, once dressed (look.js decorate): one for all of them. The skyline's are its own, and
-  // the scripted tiles' glass is another than the others' (look.js seeThrough), and that of the levels (`lv_`) is never looked through
+  // the scripted tiles' glass is another than the others' (glass-look.js seeThrough), and that of the levels (`lv_`) is never looked through
   const materials = createMaterialShare(), OWN = /^(skyline|plain)$/;
   const share = root => { if (!OWN.test(root.name)) shareMaterials(root, materials, /^(sw|lv)_/.exec(root.name)?.[0] ?? ''); };
   let texSizes = {}, texSeen = new Set();

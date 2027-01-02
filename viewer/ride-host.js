@@ -13,7 +13,7 @@ export function createRide(app, { box }) {
   let send = null, run = null, over = false, lost = false; // lost: the worker had a fault, and nobody waits for it
   const fault = () => { lost = true; for (const go of waits.values()) go(null); };
 
-  function inWorker() {
+  async function inWorker() {
     const worker = new Worker(new URL('./ride-worker.js', import.meta.url), { type: 'module' }), own = canvas.transferControlToOffscreen();
     return new Promise((done, fail) => {
       worker.onmessage = ({ data }) => { if (data.type === 'failed') { fail(new Error(data.text)); fault(); } else if (data.type === 'ready') done(); else waits.get(data.type)?.(data.stats); };

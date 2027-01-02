@@ -67,7 +67,7 @@ test('the shader takes the pixel steps of the picture outside its branches', () 
   }
   assert.equal(RELIEF_GLSL.match(/textureGrad/g).length, 3); assert.doesNotMatch(RELIEF_GLSL, /texture2D/);
   assert.equal(TRIPLANAR_GLSL.match(/texture2D/g).length, 1, 'one read on level ground');
-  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  const look = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8');
   assert.equal(look.match(/fade > 0\.0\)/g).length, 2, 'the relief of walls and of roofs'); assert.doesNotMatch(look, /texture2D\(tpNMap/);
   assert.match(FADE, new RegExp(`${RELIEF_END}`));
 });

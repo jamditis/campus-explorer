@@ -44,7 +44,7 @@ class RoomFittings(unittest.TestCase):
             self.assertAlmostEqual(b - a, 1.2192)
 
     def test_a_light_fills_its_half_of_a_tile_and_a_tee_closes_the_other_half(self):
-        plain = rf.ceiling(self.f, ROOM)
+        plain = rf.ceiling(self.f, dict(ROOM, lights=[]))
         lit = rf.ceiling(self.f, dict(ROOM, lights=[[1, 7], [4, 4]]))
         self.assertEqual(len(self.parts(lit, "light")), 2)
         more = len(self.parts(lit, "ceiling_tees")) - len(self.parts(plain, "ceiling_tees"))
@@ -62,11 +62,9 @@ class RoomFittings(unittest.TestCase):
         for part in made:
             self.assertLessEqual(part[5], 3.0 + 1e-9, part[0])
             self.assertGreater(part[4], 2.9, part[0])
-        steps = [p for p in self.parts(made, "ceiling_trim") if len(p) > 6]
-        dark = sorted((p[4] for p in self.parts(made, "vent_dark")), reverse=True)[1:]
-        self.assertEqual(len(steps), 3)
-        for step, gap in zip(steps, dark[1:], strict=False):  # the next gap shows under a step
-            self.assertGreater(step[4] - gap, HEIGHTS)
+        plate = next(p for p in self.parts(made, "ceiling_trim") if p[6][2][1:])
+        for hole in self.parts(made, "vent_dark"):  # the opening shows round the plate under it
+            self.assertGreater(hole[4] - plate[4], HEIGHTS)
         for name in ("light", "vent_dark", "sprinkler"):
             self.assertTrue(self.parts(made, name), name)
 
@@ -82,7 +80,7 @@ class RoomFittings(unittest.TestCase):
     def test_bodies_are_closed_and_look_outside(self):
         e = dict(ROOM, supply=[[3, 3]], sprinklers=[[3, 0.5]])
         made = rf.ceiling(self.f, e) + rf.switch(self.f, {}) + rf.socket(self.f, {})
-        bodies = [p[6] for p in made if len(p) > 6]
+        bodies = [p[6] for p in made if len(p) > 6 and len(p[6][0]) > 4]
         self.assertGreater(len(bodies), 6)
         for points, curved, flat in bodies:
             edges = Counter(
@@ -92,6 +90,51 @@ class RoomFittings(unittest.TestCase):
             )
             self.assertTrue(all(n == 1 and edges[b, a] == 1 for (a, b), n in edges.items()))
             self.assertGreater(rounded._volume(points, curved + flat), 0)
+
+    def test_flat_parts_look_down(self):
+        for p in rf.ceiling(self.f, ROOM):
+            points, _, faces = p[6]
+            if len(points) == 4:
+                (ax, ay, _), (bx, by, _), (cx, cy, _) = (points[i] for i in faces[0][:3])
+                self.assertLess((bx - ax) * (cy - by) - (by - ay) * (cx - bx), 0, p[0])
+
+    def test_a_ceiling_without_places_gets_a_layout_in_which_nothing_meets(self):
+        for w, deep in ((2.67, 1.55), (2.88, 4.02), (4.98, 4.7), (8.07, 14.52), (11.06, 14.62)):
+            made, taken = rf.layout(w, deep), []
+            n, m = rf.modules(w), rf.modules(deep)
+            for name, places in made.items():
+                for i, j in places:
+                    taken += [(i, int(j))] + [(i, j + 1)] * (name == "troffers")
+            self.assertEqual(len(taken), len(set(taken)), (w, deep, made))
+            self.assertTrue(all(0 <= i < n and 0 <= j < m for i, j in taken), (w, deep, made))
+            self.assertTrue(made["troffers"] and made["supply"])
+            area = w * deep / len(made["troffers"])
+            self.assertTrue(4 < area < 12, (w, deep, area))
+
+    def test_tiles_in_a_bond_start_half_a_tile_later_in_each_second_row(self):
+        made = self.parts(rf.ceiling(self.f, dict(ROOM, bond=True, lines=[2])), "ceiling_tees")
+        joints = {}
+        for p in made:
+            (s0, s1), (d0, d1) = self.span(p, 0), self.span(p, 1)
+            if s1 - s0 < 0.7 and d1 - d0 < 0.03 and s1 - s0 > 0.5:
+                joints.setdefault(round((s0 + s1) / 2, 1), set()).add(round(sum((d0, d1)) / 2, 3))
+        rows = [joints[s] for s in sorted(joints)]
+        self.assertGreater(len(rows), 4)
+        for a, b in zip(rows, rows[1:], strict=False):
+            self.assertFalse(a & b)
+
+    def test_nothing_crosses_a_line_of_light(self):
+        made = rf.ceiling(self.f, dict(ROOM, bond=True, lines=[2, 6]))
+        lights = self.parts(made, "light")
+        self.assertEqual(len(lights), 2)
+        for lens in lights:
+            (s0, s1), (d0, d1) = self.span(lens, 0), self.span(lens, 1)
+            self.assertGreater(d1 - d0, 4)
+            for p in self.parts(made, "ceiling_tees"):
+                (a0, a1), (b0, b1) = self.span(p, 0), self.span(p, 1)
+                self.assertFalse(
+                    a0 < s1 - 1e-6 and s0 < a1 - 1e-6 and b0 < d1 - 1e-6 and d0 < b1 - 1e-6
+                )
 
     def test_a_wall_plate_has_its_standard_size_and_height(self):
         for make, e, middle in ((rf.switch, {}, 1.2), (rf.socket, {}, 0.46)):
