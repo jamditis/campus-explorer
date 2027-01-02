@@ -3,6 +3,7 @@
 // many times in one call, at one of three levels by its distance (props-math.js), wherever the camera looks, so a turn of the head writes nothing.
 // The names on the street signs and the plates of the cars are one more draw: squares that each show a piece of one sheet (tools/kit/words.py).
 // Walkers meet boxes that nobody sees, and look.js finds the lamps by small bodies of their glass, as in the tiles.
+// The campus has one such list of its own (campus-props.json): parked cars, signal masts and bicycle racks.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -35,6 +36,7 @@ export function createProps(app) {
   const held = new WeakMap(); // a square's root -> its props; a root that is dropped goes
   const without = new WeakSet(); let loads = 0; // the squares that were dressed before the kit was there; how often a visit asked for it
   let gone = false; // the tender plants are (winter-props.js)
+  let home = null; // the campus's own props, under a root as a square carries them; they show when no town does
   const lenses = {}, heads = new WeakMap(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
   group.add(app.look.signals.mesh);
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
@@ -89,7 +91,7 @@ export function createProps(app) {
   function write(cp, bands) {
     if (!words) return;
     const { sheet, mesh } = words, reach = wordReach(bands), list = [];
-    for (const p of all) if (kinds[p.kind].words && Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z) < (p.says ? reach.name : reach.plate)) list.push(...wordsOf(p, kinds, sheet));
+    for (const p of all) if (kinds[p.kind].words && !p.plain && Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z) < (p.says ? reach.name : reach.plate)) list.push(...wordsOf(p, kinds, sheet));
     room(mesh, list.length); mesh.count = list.length; mesh.visible = list.length > 0; if (!list.length) return;
     let cell = mesh.geometry.getAttribute('cell'); if (cell?.count !== mesh.instanceMatrix.count) mesh.geometry.setAttribute('cell', cell = new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count * 4), 4).setUsage(THREE.DynamicDrawUsage));
     list.forEach((q, i) => { mesh.instanceMatrix.array.set(q.m, i * 16); mesh.instanceColor.array.set(INK[q.slot] ?? INK.name, i * 3); cell.array.set(q.cell, i * 4); });
@@ -140,7 +142,7 @@ export function createProps(app) {
     heads.set(root, headsIn(root)); // also without the kit
     const list = root.userData.propList; if (!list) return; if (!kinds) { without.add(root); return; }
     const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
-    for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];
+    for (const p of props) { p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1]; p.plain = list.plain; }
     const add = (position, index, material, name) => {
       const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); g.setIndex(index); g.computeVertexNormals();
       const o = new THREE.Mesh(g, material); o.name = name; o.visible = false; o.userData.treeLod = true; o.userData.rise = 200; root.add(o); // no floor, however wide the square is (land-math.js isWideAndLow)
@@ -157,13 +159,27 @@ export function createProps(app) {
     if (!kinds || !without.delete(root)) return null;
     return Object.assign(new THREE.Group(), { name: `${root.name}_props`, userData: { propList: root.userData.propList } });
   }
-  /** The props of the squares that are shown; null: the campus is, which has none of these. */
+  /** The props of the squares that are shown; null: the campus is, with its own. */
   function visit(roots) {
-    all = (roots ?? []).flatMap(r => held.get(r) ?? []); boxes = all.length ? createBoxes(all, kinds) : null;
+    all = (roots ?? (home ? [home] : [])).flatMap(r => held.get(r) ?? []); boxes = all.length ? createBoxes(all, kinds) : null;
     const own = (roots ?? []).map(r => heads.get(r)).filter(Boolean), of = key => own.flatMap(h => h[key]);
     app.look.signals.set([...all.flatMap(p => (lenses[p.kind] ?? []).map(l => placed(l, p.m))), ...turns(of('green'), of('red')), ...of('hand').map(l => ({ ...l, lit: 'hand' }))]);
-    if (roots && !group.parent) app.scene.add(group); if (!roots) group.removeFromParent();
+    if ((roots || all.length) && !group.parent) app.scene.add(group); if (!roots && !all.length) group.removeFromParent();
+    group.visible = true; // a town can come while away.js holds what the campus shows
     eye = null; update();
+  }
+  /** The campus's list, once: drawn after its shaders are made, and solid for whoever walks the campus. */
+  async function campus(list) {
+    await load();
+    if (!kinds) await new Promise(done => { const off = app.on('kit', () => { off(); done(); }); }); // it did not come: load asks again
+    await compile({ pause: () => new Promise(requestAnimationFrame) });
+    const root = Object.assign(new THREE.Group(), { name: 'campus_props', userData: { propList: list } });
+    dress(root); home = root;
+    const meet = () => { const solid = root.getObjectByName('prop_solids'); if (solid) app.world.addSolid(solid); };
+    const show = () => { visit(null); app.look.invalidateShadows(); app.invalidate(); };
+    if (!app.away) { meet(); show(); return root; }
+    const off = app.on('away', ({ place }) => { if (!place) { off(); meet(); } }); // away.js shows them on the way back
+    return root;
   }
   /** Which props draw, and at which level, for the eye where it is. */
   function update() {
@@ -196,5 +212,5 @@ export function createProps(app) {
   }
   dated(); app.on('sun', dated); app.on('season', dated);
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
-  return { load, dress, missed, visit, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
+  return { load, dress, missed, visit, campus, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }

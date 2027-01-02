@@ -18,6 +18,8 @@ export const AREAS = [
   // cards that lie about in both campuses and those that were picked up, and the warm patch on the small map near one
   { name: 'cards', code: n => (n ? import(`./cards.js?${n}`) : import('./cards.js')), start: (m, app) => m.createCards(app) },
   { name: 'cardPatch', after: 'cards', code: n => (n ? import(`./card-patch.js?${n}`) : import('./card-patch.js')), start: (m, app) => m.createCardPatch(app) },
+  // the campus's parked cars, signal masts and bicycle racks, drawn with a town's street kit (props.js)
+  { name: 'street', code: () => fetchJson('./viewer/campus-props.json'), start: (list, app) => app.props.campus(list) },
   // NJ Transit trains by the real timetable; Bloomfield can be on the screen before them
   { name: 'trains', code: n => (n ? import(`./trains.js?${n}`) : import('./trains.js')), start: (m, app, params) => m.createTrains(app, params, () => trainsLate(app)), late: trainsLate, there: app => { app.trainsLost = false; app.emit('trains:there'); } },
   // the hidden ride: boarding needs a train standing at the campus station
