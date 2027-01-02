@@ -24,7 +24,7 @@ import { ASPHALT } from './tone.js';
 const ROOF = { recipe: 'flatroof', dirt: 0.28, sheet: 3, narrow: 1, mends: 0.45 };
 
 const ROWS = {
-  asphalt: { picture: 'asphalt', size: 2.2, mix: true, k: 1, relief: 1, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
+  asphalt: { picture: 'asphalt', size: 2.2, mix: true, k: 2.2, relief: 1, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
   road: { of: 'asphalt', wear: { recipe: 'ground', wide: 0.40, cracks: 0.45 } },
   lot: { of: 'road', wear: { drops: 0.25 } },
   street: { of: 'road', wear: { mends: 0.35 } }, // in a town's grid: a mended place lies along its streets

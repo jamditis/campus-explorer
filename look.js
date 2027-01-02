@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain, ASPHALT, SHEET } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
@@ -1224,20 +1224,25 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec3 t = ${mix ? 't4.rrr' : 't4.rgb'};
             ${mix ? '' : courses ? 't *= tpTab(p, dx, dy);' : 'if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);'}
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
-            ${mix ? `float px = sqrt(max(dot(dx, dx), dot(dy, dy))) / tpScale, tone = 1.0 + 0.30 * (tpSlow - 0.5);${painted ? `
-            vec3 own = diffuseColor.rgb; float rolled = 0.0;
+            ${mix ? `float px = sqrt(max(dot(dx, dx), dot(dy, dy))) / tpScale, tone = 1.0 + 0.55 * (tpSlow - 0.5);${painted ? `
+            vec3 own = diffuseColor.rgb; float rolled = 0.35; // where nothing says how the wheels go
             #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
               own *= vColor.rgb;
             #endif
             #ifdef USE_COLOR_ALPHA
               rolled = 1.0 - vColor.a;
             #endif
-            float paint = smoothstep(0.22, 0.32, dot(own, vec3(0.2126, 0.7152, 0.0722)));
-            if (paint > 0.0) { // lighter than any asphalt: paint, which fills the grain
+            float ownL = dot(own, vec3(0.2126, 0.7152, 0.0722)), paint = smoothstep(${SHEET.paint[0]}, ${SHEET.paint[1]}, ownL), inked = paint, rise = length(vec2(dFdx(ownL), dFdy(ownL))) / px; // the sheet's slope, per metre
+            if (ownL > ${SHEET.asphalt}) { // lighter than any asphalt: paint, which fills the grain
+              float near = 1.0 - smoothstep(0.02, 0.05, px); // near by, the soft rim of a paint sheet is a step on the grain
+              paint = mix(paint, smoothstep(0.25, 0.29, ownL + 0.16 * (0.65 - t4.b) * smoothstep(0.2, 0.26, ownL)), near);
+              vec3 rim = own * mix(1.0, mix(${SHEET.asphalt}, clamp(ownL + 0.035 * rise, 0.35, 0.95), paint) / ownL, near); inked = paint;
+              diffuseColor.rgb *= rim / max(own, vec3(0.02)); own = rim;
               float bare = paint * mixBare(at, t4.b, tpSlow, rolled, px); paint -= bare;
               diffuseColor.rgb *= mix(vec3(1.0), vec3(0.135, 0.13, 0.125) / max(own, vec3(0.02)), bare);
-              t = mix(t, mix(vec3(1.0), t, 0.35), paint); tone = mix(tone, 1.0, paint);
-            }` : ''}
+              t = mix(t, mix(vec3(1.0), t, 0.16), paint); tone = mix(tone, 1.0, paint);
+            }
+            diffuseColor.rgb *= mix(min(1.0, ${ASPHALT.high} / clamp(ownL, 0.01, ${SHEET.asphalt})), 1.0, inked); // viewer/tone.js sheetGain` : ''}
             diffuseColor.rgb *= tone;` : ''}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
