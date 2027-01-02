@@ -59,6 +59,7 @@ test('the map puts a walker on the floor of a hall, else before the building, lo
   const ring = [[-40, 10], [-6, 10], [-6, 30], [-40, 30]], { landing, went } = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [] }] });
   await landing.go(-20, 20); assert.deepEqual(went.pop(), [-20, 20, 0.5]); await landing.go(0, -30); assert.deepEqual(went.pop(), [0, -30, null]);
   const core = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [{ ring: [[-22, 18], [-18, 18], [-18, 22], [-22, 22]], y0: 0, y1: 8 }] }] }); await core.landing.go(-20, 20); assert.deepEqual(core.went, [[-20, 20, null]], 'a stair core: its top');
+  assert.deepEqual([core.landing.stands(-30, 0.5, 20), core.landing.stands(-20, 0.5, 20)], [true, false], 'a link to a floor of the hall, and into its core');
   await landing.go(20, 20); const [, z, y, face] = went.pop(); assert.ok(z < 9 && y === null && face[1] > z);
 });
 test('follow me keeps its side of a building while the fix moves about in the middle of it', () => {

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { goalsFor, approach } from './route-math.js';
 import { FAN, glance, SEE_M, shutIn, WALKS_M, walksNear } from './landing-math.js';
-import { inRing, inVolume, isDeck, keepAim, openGroundNear, roofed, standY } from './rooms-math.js';
+import { inBlock, inRing, inVolume, isDeck, keepAim, openGroundNear, roofed, standY } from './rooms-math.js';
 
 const UNDER = 1.2; // metres over the camera's storey that still count as its floor (player.js teleport reads from there)
 const PAVED = /pav|walk|path|plaza|platform|terrace|steps/i; // materials of the campus and the town
@@ -85,7 +85,7 @@ export function createLanding(app) {
   const ray = (x, y, z, dx, dz, far) => world.raycast(_eye.set(x, y, z), _to.set(dx, 0, dz).normalize(), far, { glass: true })?.distance ?? far; // a shop's window is as near as its wall
   const solid = { ground: (x, z, from) => world.groundAt(x, z, from) ?? world.groundAt(x + NUDGE, z + NUDGE, from), wall: (x, y, z, dx, dz) => ray(x, y, z, dx, dz, 1.3) < 1.3 };
   /** In a room one can go into: of the campus, or one of Bloomfield's that stands. */
-  const inRoom = (x, y, z) => volumes().some(v => inVolume(v, x, y + 1, z)) || !!app.smallRooms?.rooms.some(r => !r.open && inVolume(r, x, y + 1, z));
+  const inRoom = (x, y, z) => volumes().some(v => inVolume(v, x, y + 1, z) && !inBlock(v, x, y, z)) || !!app.smallRooms?.rooms.some(r => !r.open && inVolume(r, x, y + 1, z));
   /** A spot at (x, z) with the building at (bx, bz) before it: { x, z, face, shows }, `shows`: its front is in the picture, or null where a walker sees a wall alone, or stands on or under something. */
   function seen(x, z, bx, bz, { want, below = Infinity } = {}) {
     const lies = world.groundsAt(x, z); if (!lies.length || lies[0] > below || roofed(lies) || onRoof(x, z, null) || world.raycast(_eye.set(x, lies[0] + EYE, z), _to.set(0, 1, 0), LOW_M)) return null;
