@@ -43,7 +43,7 @@ import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, SLOPE_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
-import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
+import { PAVE_GLSL, PAVE_VERTEX, paveOf } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
@@ -1225,14 +1225,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (isAsphalt && !m.map && !painted) {
       m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
-    const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name), squares = row.kind === 'squares';
+    const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name);
     const mix = row.mix, courses = cat === 'shingle'; // its picture lies on each slope, the way the normal says: along the eave and up
     const flat = row.wear?.recipe === 'flatroof' && m.vertexColors; // some of its points may lie on a flat roof: their colour says so (layFlat)
     const worn = flat || row.wear?.recipe !== 'flatroof' ? RECIPES[row.wear?.recipe] : undefined;
+    const pave = flat ? undefined : m.userData.pave = row.pave && paveOf(row.pave);
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(row) };
       sh.uniforms.tpScale = { value: 1 / (row.size ?? PICTURES[row.picture].size) };
       sh.uniforms.tpK = { value: row.k };
+      if (pave) sh.uniforms.tpPave = { value: new THREE.Vector3(...pave) };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
       sh.uniforms.tpMacro = row.drawn ? { value: 0 } : macroUniform;
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
@@ -1244,8 +1246,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (worn) sh.uniforms.tpAge = { value: new THREE.Vector4(...Array.from({ length: 4 }, (_, i) => row.wear[worn.numbers[i]] ?? 0)) };
       sh.uniforms.wxMat = { value: new THREE.Vector4(...weatherOf(m.name, row)) };
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
+        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${pave ? ` ${PAVE_VERTEX.head}` : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${pave ? PAVE_VERTEX.main : ''}
           vec4 tpW = vec4(transformed, 1.0); vec3 tpN = objectNormal;
           #ifdef USE_INSTANCING
             tpW = instanceMatrix * tpW;
@@ -1263,13 +1265,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
-          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : mix ? NOISE_GLSL : ''}${mix ? `float tpSlow = 0.5;${MIX_GLSL}` : ''}${flat ? `
+          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : mix || pave ? NOISE_GLSL : ''}${mix ? `float tpSlow = 0.5;${MIX_GLSL}` : ''}${flat ? `
           #ifdef USE_COLOR_ALPHA
             #define WR_WAY vColor.a
           #else
             #define WR_WAY 1.0
           #endif` : ''}
-          ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
+          ${roof ? ROOF_GLSL : ''}${pave ? PAVE_GLSL : ''}
           ${roof ? '' : courses ? SLOPE_GLSL : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           {
@@ -1318,7 +1320,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             diffuseColor.rgb *= mix(min(1.0, ${ASPHALT.high} / clamp(ownL, 0.01, ${SHEET.asphalt})), 1.0, inked); // viewer/tone.js sheetGain` : ''}
             diffuseColor.rgb *= tone;` : ''}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
-            ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
+            ${pave ? 'diffuseColor.rgb *= walkLook(vTpPos.xz, dx.xz / tpScale, dy.xz / tpScale, vPave, normalize(vTpNrm).y, tpMacro > 0.5);' : ''}
             {
               float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
               ${painted ? `
@@ -1383,7 +1385,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '') + (mix ? '_mix' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (pave ? '_pave' : '') + (worn ? '_' + row.wear.recipe : '') + (courses ? '_courses' : '') + (mix ? '_mix' : '');
     m.needsUpdate = true;
   }
 

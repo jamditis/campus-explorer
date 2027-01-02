@@ -117,13 +117,13 @@ export function createHud(app) {
     turned(h); return h;
   }
   const byHand = () => app.view.byUser && !app.gliding; // not the tour, the film or a flight to a place
-  // it comes out while the visitor turns the view, unless the small map shows the way north or the phone's own compass turns the view
+  // it comes out while the visitor turns the view, unless the small map is on the screen and shows the way north or the phone's own compass turns the view
   let from = NaN, last = NaN; const apart = (a, b) => Math.abs((a - b + 540) % 360 - 180);
   function turned(h) {
     const by = apart(h, last), leap = !(by < TURN_DEG); last = h; if (leap) { from = h; return; } // at once: a place turns the visitor to face it, no drag does
     if (by > STILL_DEG && app.out.on('compass') && byHand()) { comeOut(); return; } // out already: it stays while the turn goes on, however small
     if (apart(h, from) < TURN_DEG) return;
-    from = h; if (!(out() && shownMap) && !app.follow?.active && byHand()) comeOut();
+    from = h; if (!(out() && shownMap && map.offsetWidth) && !app.follow?.active && byHand()) comeOut();
   }
   function comeOut() { app.out.show('compass', true); app.out.show('compass', false); } // it goes after its linger
   function faceNorth() {

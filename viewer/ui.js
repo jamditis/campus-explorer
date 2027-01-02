@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { CONTROLS } from './controls.js';
 import { createFinder } from './finder.js';
+import { createFirstDraw } from './first-draw.js';
+import { drawUnderCover } from './first-draw-math.js';
 import { createMenu } from './menu.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
@@ -129,10 +131,11 @@ export function createUI(app) {
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const drawn = drawUnderCover(app, createFirstDraw(app));
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   // a walker who has no ground yet, or whose walk has not begun, has no view: the camera is still where the view from above or the start left it
   const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
-  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
@@ -149,6 +152,10 @@ export function createUI(app) {
     const { profile, whole, paused, fuller } = app.world, rest = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: downloadOf(p.total - p.loaded + fuller), done: p.tiles >= p.count });
     offerRest(!!rest); if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
   });
+  // the date of the model that is shown: the campus's from its manifest, another place's its own (away.js)
+  let campusModel = '';
+  const dated = () => { const day = app.modelDate ?? campusModel; $('model-updated').textContent = day ? `Model updated ${day}` : ''; };
+  app.on('away', dated);
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk' || installed() && !start0) app.world.startIn(); // the walk's squares ahead of the view from above
     if (asked === 'bloomfield') toTown(); // tapped before this script was in
@@ -157,7 +164,7 @@ export function createUI(app) {
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
     const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
     const day = saved.sort((a, b) => Date.parse(b) - Date.parse(a))[0];
-    $('model-updated').textContent = day ? `Model updated ${day}` : '';
+    campusModel = day ?? ''; dated();
   });
   app.on('scene:ready', () => {
     // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then My location) keeps it;
