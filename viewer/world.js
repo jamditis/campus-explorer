@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot } from './schedule.js';
 import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, createMaterialShare, shareMaterials } from './texshare.js';
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
@@ -117,9 +117,10 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // a square's shrub leaves (late), and what is not seen from the start (clearOf) for a walker there, are not ground to
   // wait for: the walker stands in the square before they arrive
-  const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && !clearOf(t, x, z) && squareDistance(t, x, z) === 0);
+  const reaching = (x, z) => tiles.filter(t => t.center && !t.late && !clearOf(t, x, z) && squareDistance(t, x, z) === 0);
+  const tilesAt = (x, z) => reaching(x, z).filter(t => underfoot(t, x, z));
   // a late tile's square is in (or settled): until then the square's level draws its shrubs
-  const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
+  const squareIn = t => reaching(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
   // a tile in view holds the first view no longer: its square stands, or it is in, or it has settled after its retries (shownInView). In a
   // campus without levels (an older manifest) a phone shows only what is near (inView)
   let onlyNear = null;
@@ -580,7 +581,7 @@ export function createWorld(app, prepare, release = () => {}) {
     if (!pending.length) return null;
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const side = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null, dir = side && { x: side.x, z: side.z };
-    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir) : orderTiles(pending, _focus, dir);
+    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir, app.state.mode === 'walk' ? _focus : null) : orderTiles(pending, _focus, dir);
     // from above, what the view still misses comes first: the tiles round the campus with no square of their own (the
     // town, the far houses: 9 MB; the skirt, the ground, came in the first batch) and the squares in view, with nothing
     // standing in for them. For a walker the town comes last
@@ -590,7 +591,8 @@ export function createWorld(app, prepare, release = () => {}) {
     }
     // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for the rest of their square, so a walker
     // stands in it before its hedges fill in, and the leaves of a near square still come before a farther square
-    return order.find(t => t.center && (!t.late || squareIn(t))) ?? order.find(t => t.center) ?? order[0];
+    const next = order.find(t => t.center && (!t.late || squareIn(t))); if (next || viewing) return next; // the town waits for its light stand-in
+    return order.find(t => t.center) ?? order[0];
   }
 
   /**
@@ -652,7 +654,7 @@ export function createWorld(app, prepare, release = () => {}) {
     let rest = [];
     if (stream) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
-      viewing = true; if (hurried) await bringStart?.();
+      viewing = true; if (hurried) await bringStart?.(); if (my === token) runOff();
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
       // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
       const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) && stillNear(t) : !t.stand)).map(t => loadTile(t, my)); };
@@ -674,11 +676,13 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) return;
     complete = true; app.emit('scene:complete'); land.pump();
   }
+  /** Whoever stands at the start can run off at once: what lies ahead of them comes beside the levels of the view. */
+  function runOff() { if (viewing && !bringStart) { flowing = true; pump(token); } }
   /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
   async function startIn() {
     if (!bringStart) return;
     const my = token; hurried = true; await bringStart();
-    if (my === token) { hurried = false; levels.pump(); }
+    if (my === token) { hurried = false; levels.pump(); runOff(); }
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, cells: undefined, levels: undefined, full: t });
