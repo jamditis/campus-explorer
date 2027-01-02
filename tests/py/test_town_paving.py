@@ -68,6 +68,22 @@ class Shapes(unittest.TestCase):
         self.assertEqual(paving.jags(new, green), [])
         self.assertAlmostEqual(new.area + green.area, 30 * 25, 3)
 
+    def test_asphalt_too_small_for_a_car_is_walk_or_lawn(self):
+        empty = Polygon()
+        d = {"road": box(0, -10, 40, 0), "white": empty, "yellow": empty, "lot": empty,
+             "pave": box(0, 0, 40, 2), "lawn": box(20, 2, 40, 20),
+             "yard": unary_union([box(2, 2, 8, 3),  # a slip between the walk and a wall
+                                  box(12, 2, 16, 10),  # a drive
+                                  box(30, 8, 32, 10)])}  # a spot in the lawn  # fmt: skip
+        d["lawn"] = d["lawn"].difference(d["yard"])
+        wall = box(2, 3, 8, 12)
+        cut = {k: g.intersection(box(-5, -12, 5, 30)) for k, g in d.items()}
+        self.assertEqual(paving.no_yards(cut, wall, box(-5, -12, 5, 30)), 0)  # the rest is outside
+        self.assertEqual(paving.no_yards(d, wall, box(-5, -12, 45, 30)), 2)
+        self.assertEqual(d["yard"].bounds, (12, 2, 16, 10))
+        self.assertTrue(d["pave"].contains(Point(5, 2.5)))
+        self.assertTrue(d["lawn"].contains(Point(31, 9)))
+
     def test_a_drive_reaches_the_walk(self):
         yard, walk = box(0, 3, 3, 15), box(-20, -2, 20, 0)
         new, scraps, lost = paving.reach_out(yard, box(-20, 0, 20, 20).difference(yard), walk)
@@ -127,7 +143,8 @@ class Trees(unittest.TestCase):
             "pave": box(-50, 0, 50, wide),
             "lawn": lawn or Polygon(),
         }
-        return types.SimpleNamespace(laid=laid, dip=None, top=lambda x, y: 0.0,
+        level = lambda x, y: 0.0  # noqa: E731
+        return types.SimpleNamespace(laid=laid, dip=None, top=level, drawn=level,
                                      d={"trees": [[0.0, 1.8, 8.0, 3.0, "PinOak"]]})  # fmt: skip
 
     def test_a_tree_stands_in_a_bed_at_the_kerb(self):
