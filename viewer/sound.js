@@ -4,7 +4,7 @@
 //   master -> `glue` (one compressor: what is loud leaves room, nothing clips) -> the speakers.
 // sound-life.js (single calls, trains) and sound-walk.js (the room round the walker, doors) load with the first start.
 // States and their changes: docs/STATE-MACHINES.md "Ambient sound". Sources and licences: viewer/sound/CREDITS.md.
-import { LAYERS, INDOORS, breath, layerGains, indoorGains, loopBounds, pondDistance, roadDistance, streetSegments, throughWalls } from './sound-math.js';
+import { LAYERS, INDOORS, breath, layerGains, indoorGains, loopBounds, pondDistance, roadDistance, streetSegments, throughWalls, WATERS } from './sound-math.js';
 import { createBed } from './sound-bed.js';
 import { DEPTH } from './sound-levels.js';
 import { zonedParts } from './sun.js';
@@ -16,6 +16,7 @@ const FADE = 0.25;      // seconds, time constant of a master fade in or out
 const GLIDE = 0.8;      // seconds, time constant of a layer gain change
 const MIX_MS = 250;     // at most this often the layer gains are worked out again
 const GROUND_MS = 500;  // and the ground under the camera looked up (fly mode)
+const TREES_M = 14;     // trees this near are heard rustling
 const IDLE_MS = 12000;   // a loop that nobody hears for this long stops (its sound stays in memory)
 const FORGET_MS = 120000; // and after this long its sound goes from memory
 const RETRY_MS = 60000; // a loop that did not load is asked for again after this
@@ -210,7 +211,9 @@ export function createSound(app) {
     }
     road = roadDistance(c.x, c.z, segs);
     const p = zonedParts(app.time?.date ?? new Date()), day = dayOf(p.month, p.day), room = walk?.room(force) ?? null;
-    Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road, day, pond: pondDistance(c.x, c.z) }));
+    const water = WATERS[app.away], to = at => at ? roadDistance(c.x, c.z, at) : Infinity;
+    Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road, day, pond: pondDistance(c.x, c.z),
+      brook: to(water?.brook), fountain: to(water?.fountain), trees: app.treesNear(c.x, c.z, TREES_M).length }));
     const w = app.weather?.state.s; // the weather's share of each layer: all 1 when clear
     if (w) {
       for (const k of ['birds', 'spring', 'winter']) target[k] *= w.birdS;
