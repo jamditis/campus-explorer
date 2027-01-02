@@ -1,0 +1,77 @@
+// Where the tour looks at a stop from (viewer/tour.js loads it when a tour that asks for it starts): before the side of the building that
+// faces its street, as far off as its size asks for, low, and where nothing stands between.
+import * as THREE from 'three';
+import { goalsFor } from './route-math.js';
+import { BASE_FOV } from './shot-math.js';
+
+const DEG = Math.PI / 180;
+const SOUTHWEST = 225; // for a place without a side, and as the campus's tour looks
+const RISES = [16, 22, 29, 37], TURNS = [0, 20, -20, 40, -40]; // degrees: over the middle of the place, and off its side
+const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times its radius a place counts as high at the most (a mast)
+
+/** The side a place shows to its street, degrees from north: to `foot`, the point of the street before it, or to where its mapped entrances lie. Null when nothing says so. */
+export function sideOf(place, graph = null) {
+  const to = (x, z) => { const dx = x - place.x, dz = z - place.z, far = Math.hypot(dx, dz) || 1; return [dx / far, dz / far]; };
+  const ways = place.foot ? [to(place.foot.x, place.foot.z)] : graph ? goalsFor(graph, place).filter(o => o.mapped).map(o => to(graph.x[o.node], graph.z[o.node])) : [];
+  const x = ways.reduce((n, w) => n + w[0], 0), z = ways.reduce((n, w) => n + w[1], 0);
+  return ways.length && Math.hypot(x, z) > ways.length * 0.3 ? (Math.atan2(x, -z) / DEG + 360) % 360 : null;
+}
+
+/** How far off (m) a place of radius `r` and height `high` fills a picture of this shape. An upright picture cuts the sides of a wide one. */
+export function distanceFor(r, high, aspect) {
+  const up = Math.tan(BASE_FOV / 2 * DEG), across = up * Math.min(1.6, Math.max(0.6, aspect));
+  return Math.min(MOST_M, Math.max(LEAST_M, r * 0.6 + Math.max(1.15 * r / across, 0.7 * high / up)));
+}
+
+/** How far along `dir` from `p` a tree of `trees` ({ c, s }: middle and half-size) begins: 0 in one, Infinity without one. */
+function treeAt(trees, p, dir) {
+  let best = Infinity;
+  for (const { c, s } of trees) {
+    const ox = (p.x - c.x) / s.x, oy = (p.y - c.y) / s.y, oz = (p.z - c.z) / s.z, dx = dir.x / s.x, dy = dir.y / s.y, dz = dir.z / s.z;
+    const k = ox * ox + oy * oy + oz * oz - 1; if (k <= 0) return 0;
+    const a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, root = b * b - a * k, t = root < 0 ? -1 : (-b - Math.sqrt(root)) / a;
+    if (t > 0 && t < best) best = t;
+  }
+  return best;
+}
+
+/**
+ * The view of `place` at the start of a stop that turns the camera by `sweep` degrees round it: { position, target }. Null where its ground is not in yet.
+ * It is worked out in pieces, so that the page goes on.
+ */
+export async function frameStop(app, place, sweep = 0) {
+  const { world, limit } = app, { x, z, r = 20 } = place;
+  await app.landing.bring(); // the paths, for the entrances
+  const side = sideOf(place, app.route.graph) ?? SOUTHWEST, at = (bearing, m) => ({ x: x + Math.sin(bearing * DEG) * m, z: z - Math.cos(bearing * DEG) * m });
+  const before = at(side, r + 40);
+  if (!world.isReady(x, z) || !world.isReady(before.x, before.z)) return null;
+  await world.warm(x, z, r + 10); await world.warm(before.x, before.z, 60);
+  const step = Math.max(1.5, r / 6); let top = -Infinity, low = place.floor ?? Infinity;
+  for (let dx = -r; dx <= r; dx += step) for (let dz = -r; dz <= r; dz += step) {
+    if (Math.hypot(dx, dz) > r) continue;
+    const y = world.topAt(x + dx, z + dz)?.y; if (y === undefined) continue;
+    top = Math.max(top, y); if (place.floor === undefined) low = Math.min(low, world.groundsAt(x + dx, z + dz).at(-1) ?? y);
+  }
+  if (top < low || !isFinite(low)) return null;
+  const high = Math.min(top - low, r * STEEPLE), far = distanceFor(r, high, app.camera.aspect), target = new THREE.Vector3(x, low + high * 0.45, z);
+  const trees = (app.treesNear?.(x, z, far + 20) ?? []), eye = new THREE.Vector3(), to = new THREE.Vector3(), dir = new THREE.Vector3();
+  const from = (bearing, rise) => { const flat = at(bearing, far * Math.cos(rise * DEG)); return new THREE.Vector3(flat.x, target.y + far * Math.sin(rise * DEG), flat.z); };
+  /** The share of the place's front that something hides from `p`. */
+  const hidden = (p, bearing) => {
+    let n = 0; eye.copy(p); const near = at(bearing, r * 0.9), ax = Math.cos(bearing * DEG), az = Math.sin(bearing * DEG);
+    for (const across of [-0.6, 0, 0.6]) for (const up of [0.2, 0.5, 0.85]) {
+      to.set(near.x + ax * r * across, low + Math.max(2, high * up), near.z + az * r * across); const m = to.distanceTo(eye) - 2; dir.copy(to).sub(eye).normalize();
+      if (world.raycast(eye, dir, m) || treeAt(trees, eye, dir) < m) n++;
+    }
+    return n / 9;
+  };
+  let best = null;
+  for (const [i, rise] of RISES.entries()) for (const turn of TURNS) {
+    const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise));
+    if (limit && eyes.some(p => p.x < limit.x0 || p.x > limit.x1 || p.z < limit.z0 || p.z > limit.z1)) continue;
+    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 6 + Math.abs(turn) / 40 + i * 0.4;
+    if (!best || cost < best.cost) best = { cost, position: eyes[0] };
+    await new Promise(done => setTimeout(done)); // one at a time: a phone draws between two
+  }
+  return best && { position: best.position, target };
+}

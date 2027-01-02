@@ -31,9 +31,14 @@ class Names(unittest.TestCase):
             ["Bloomfield station", "Christ Episcopal Church", "Knox Hall"],
         )
         self.assertEqual((got[2]["x"], got[2]["z"]), (10.0, 7035.0))
+        self.assertEqual([p.get("use") for p in got], [None, "church", "college"])
         self.assertEqual((got[0]["x"], got[0]["z"]), (5.0, 7033.0))
         self.assertEqual((got[0]["floor"], got[2]["floor"]), (40.0, 41.5))
         self.assertAlmostEqual(got[2]["r"], 8.0, delta=0.1)
+        church = {"id": "1071175226", "name": "A Church", "use": "yes", "low": 42.0, "body": [ring]}
+        (got,) = kit.places([church], [], (0.0, -7040.0))
+        self.assertEqual(got["foot"], {"x": 84.3, "z": 6813.5})
+        self.assertTrue(got["built"]["source"].startswith("https://"))
         (got,) = kit.places([], [], (0.0, -7040.0), [("Six Points", -21.0, -355.0, 38.1)])
         self.assertEqual(
             (got["name"], got["kind"], got["z"]), ("Six Points", "intersection", 7395.0)

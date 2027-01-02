@@ -432,13 +432,15 @@ export function createUI(app) {
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
       away: !!app.away,
     }));
-    // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
-    // reload or a link shared later opens the view
-    const url = new URL(location.href), film = url.searchParams.get('film');
-    if (film !== null && tools.cinema) {
-      url.searchParams.delete('film'); history.replaceState(null, '', url);
-      const off = app.on('drawn', () => { if (!waiting) { off(); tools.cinema.start({ programme: film }); } }); app.invalidate();
-    }
+    // ?film=<programme> (viewer/film-shots.js) opens on the film and ?tour on the tour of the place in the link, once the cover has
+    // lifted. The address loses it, so a reload or a link shared later opens the view
+    const opensOn = (name, start) => {
+      const url = new URL(location.href), value = url.searchParams.get(name); if (value === null) return;
+      url.searchParams.delete(name); history.replaceState(null, '', url);
+      const off = app.on('drawn', () => { if (!waiting && !app.travelling) { off(); start(value); } }); app.invalidate();
+    };
+    if (tools.cinema) opensOn('film', programme => tools.cinema.start({ programme }));
+    if (tools.tour) opensOn('tour', () => tools.tour.start());
   }
 
   // ---- panel: open on a desktop, a drop-down sheet on a phone ----

@@ -1,14 +1,15 @@
-// Guided tour: the camera visits a fixed list of places, circles each one slowly while a caption
-// card names it, then returns to the overview. Built on app.flyTo; any direct input on the view, and any
+// Guided tour of the place on screen: the camera visits a fixed list of its stops, circles each one slowly while a
+// caption card names it, then returns to the overview of the same place. Built on app.flyTo; any direct input on the view, and any
 // camera move that another module asks for, stops it.
 import * as THREE from 'three';
-import { selectStops, tourCaption, TOUR_NAMES } from './labels-math.js';
+import { selectStops, tourCaption, TOURS } from './labels-math.js';
 import { BASE_FOV } from './shot-math.js';
 
 const FLY_SECONDS = 3.2;
 const CIRCLE_SECONDS = 7;
 const HOLD_SECONDS = 5;        // reduced motion: hold still instead of circling
 const DEG_PER_SECOND = 4;
+const TURN_SECONDS = 1.6;      // from the guess at a view to the view itself, once the place is in
 // keys that move the camera in fly or walk; pressing one means the user wants the view back
 const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyC', 'Space',
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown']);
@@ -22,6 +23,7 @@ export function createTour(app) {
   const { camera, controls } = app;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running = false, index = 0, stops = [], token = 0;
+  let views = null;             // a framed tour: each stop -> its view (viewer/tour-view.js), from when it is worked out
   let circling = null;          // { until, resolve, spin } while holding at a stop
   const offset = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
 
@@ -66,12 +68,22 @@ export function createTour(app) {
     app.emit('tour', { running, index, count: stops.length, place: running ? stops[index] : null });
   }
 
-  // framed from the south-west; `land` puts it on the real ground once the tiles there are in (app.js)
-  const poseFor = place => app.placePose(place, 'southwest');
+  /** From the south-west, or a place on a street from its street; `land` puts it on the real ground once the tiles there are in (app.js). */
+  const guess = place => app.placePose(place, place.foot ? 'heading' : 'southwest');
+  /** The view of a stop of a framed tour, or null while its ground is not in: then the next call works it out. */
+  async function look(place) {
+    const mine = views; if (!mine || !place) return null;
+    if (!mine.has(place)) mine.set(place, import('./tour-view.js').then(m => m.frameStop(app, place, calm ? 0 : DEG_PER_SECOND * CIRCLE_SECONDS)).catch(e => { console.warn('tour:', e); return null; }));
+    const view = await mine.get(place); if (!view) mine.delete(place);
+    return view;
+  }
 
-  /** What the camera looks at while it circles a place, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
-  function viewsAt(place, later) {
-    const { position, target } = poseFor(place), turn = calm ? 0 : THREE.MathUtils.degToRad(DEG_PER_SECOND) * CIRCLE_SECONDS;
+  /** The view of a place as the tour shows it, for pictures (tools/viewer-test/shots.mjs `stop`). */
+  const viewOf = async (place, framed = TOURS[app.away ?? 'montclair'].framed) => (framed && (await import('./tour-view.js')).frameStop(app, place)) || guess(place);
+
+  /** What the camera looks at while it circles a place seen in this pose, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
+  function viewsAt({ position, target }, later) {
+    const turn = calm ? 0 : THREE.MathUtils.degToRad(DEG_PER_SECOND) * CIRCLE_SECONDS;
     return [0, turn].map(a => ({ position: position.clone().sub(target).applyAxisAngle(_y, a).add(target).toArray(), target: target.toArray(), fov: BASE_FOV, later }));
   }
 
@@ -94,11 +106,18 @@ export function createTour(app) {
       const place = stops[index];
       announce();
       app.emit('place', { place });
+      if (views && stops[index + 1]) app.world.prioritize(stops[index + 1].x, stops[index + 1].z); // the last one asked for comes first
       app.world.prioritize(place.x, place.z);
-      app.world.foresee([place, stops[index + 1]].flatMap((p, i) => (p ? viewsAt(p, i) : []))); // the next one comes while this one is shown
-      const arrived = await app.flyTo(poseFor(place), { duration: FLY_SECONDS, by: 'tour', land: true });
+      let view = null; if (views) { view = await look(place); if (my !== token) return; }
+      app.world.foresee([view ?? guess(place), stops[index + 1] && guess(stops[index + 1])].flatMap((pose, i) => (pose ? viewsAt(pose, i) : []))); // the next one comes while this one is shown
+      let arrived = await app.flyTo(view ?? guess(place), { duration: FLY_SECONDS, by: 'tour', land: !view });
       if (my !== token) return;
+      if (arrived && views && !view) { // its ground came during the flight
+        view = await look(place); if (my !== token) return;
+        if (view) { arrived = await app.flyTo(view, { duration: TURN_SECONDS, by: 'tour' }); if (my !== token) return; }
+      }
       if (!arrived) { stop(); return; }
+      look(stops[index + 1]);
       await hold();
       if (my !== token) return;
       index++;
@@ -107,9 +126,11 @@ export function createTour(app) {
     finish();
   }
 
-  /** Start the tour from the first stop: it takes the view (stopping whatever drove it) and needs orbit. */
+  /** Start the tour of the place on screen from its first stop: it takes the view (stopping whatever drove it) and needs orbit. */
   function start() {
-    stops = selectStops(app.places, TOUR_NAMES);
+    if (app.travelling) return;
+    const { names, framed } = TOURS[app.away ?? 'montclair'];
+    stops = selectStops(app.places, names); views = framed ? new Map() : null;
     if (!stops.length) { app.toast('The tour is still loading'); return; }
     app.view.take('tour');
     if (app.state.mode !== 'orbit') app.setMode('orbit');
@@ -170,10 +191,10 @@ export function createTour(app) {
   // a move another module asks for (search, a label, the map, a share link) or a mode switch gives the view to the
   // user, and the film or follow me can take it: each stops the tour through its owner entry
   app.view.define('tour', { stop: () => stop(), mode: 'orbit' });
-  const offs = [app.on('frame', onFrame)];
+  const offs = [app.on('frame', onFrame), app.on('away', () => stop())]; // the stops are of one place
 
   return {
-    start, stop: () => stop(), next, previous,
+    start, stop: () => stop(), next, previous, viewOf,
     get running() { return running; },
     get index() { return index; },
     dispose() {

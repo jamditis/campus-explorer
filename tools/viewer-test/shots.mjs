@@ -42,7 +42,7 @@ if (only) poses = poses.filter(p => only.includes(p.name));
 if (!poses.length) fail(`no poses to shoot in ${posesFile}${only ? ` named ${only.join(', ')}` : ''}`);
 for (const p of poses) {
   const vec = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
-  if (!p.name || !/^[\w.-]+$/.test(p.name) || (!p.strip?.film && (!vec(p.camera, 3) || !vec(p.target, 3))) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z] (neither for a film strip), optional ground [x, z]`);
+  if (!p.name || !/^[\w.-]+$/.test(p.name) || (!p.strip?.film && !p.stop && (!vec(p.camera, 3) || !vec(p.target, 3))) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z] (neither for a film strip or a stop), optional ground [x, z]`);
   if (p.mode && !['orbit', 'walk', 'fly'].includes(p.mode)) fail(`pose ${p.name}: mode is orbit, walk or fly`);
   const count = n => n === undefined || (Number.isInteger(n) && n > 0);
   if (p.frametime !== undefined && p.frametime !== true && !(typeof p.frametime === 'object' && count(p.frametime.frames) && count(p.frametime.seconds) && (p.frametime.warmup === undefined || p.frametime.warmup === 0 || count(p.frametime.warmup)) && (p.frametime.blank === undefined || typeof p.frametime.blank === 'boolean'))) fail(`pose ${p.name}: frametime is true or { "frames": N, "warmup": N, "seconds": N, "blank": true|false }`);

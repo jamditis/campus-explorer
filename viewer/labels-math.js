@@ -4,13 +4,22 @@
 /** How much a kind of place matters when labels compete for room. */
 export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, intersection: 4, sports: 2, parking: 1 };
 
-/** Stops of the guided tour, in visiting order. Names match viewer/places.json. */
-export const TOUR_NAMES = [
-  'Red Hawk Deck', 'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
-  'Life Hall', 'Memorial Auditorium', 'Schmitt Hall', 'Dickson Hall', 'Feliciano School of Business',
-  'Student Center', 'University Hall', 'Center for Environmental and Life Sciences', 'Blanton Hall',
-  'Montclair State University Ice Arena', 'NJ Transit Deck',
-];
+/**
+ * The guided tour of each place: its stops in visiting order. The names match the list of the place (viewer/places.json, `places` of
+ * viewer/bloomfield.json). `framed`: each stop is looked at from before its own front (viewer/tour-view.js), else from the south-west.
+ */
+export const TOURS = {
+  montclair: { names: [
+    'Red Hawk Deck', 'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
+    'Life Hall', 'Memorial Auditorium', 'Schmitt Hall', 'Dickson Hall', 'Feliciano School of Business',
+    'Student Center', 'University Hall', 'Center for Environmental and Life Sciences', 'Blanton Hall',
+    'Montclair State University Ice Arena', 'NJ Transit Deck',
+  ] },
+  bloomfield: { framed: true, names: [
+    'Bloomfield station', 'Six Points', 'Westminster Arts Center', 'Talbott Hall', 'Sacred Heart Church', 'Bloomfield Public Library',
+    'Bloomfield Town Green', 'Park United Methodist Church', 'Bloomfield Presbyterian Church', 'Bloomfield High School',
+  ] },
+};
 
 /**
  * The university's own short names for buildings whose full names do not fit a label. The label shows the short
@@ -29,7 +38,13 @@ export function labelText(name) {
   return SHORT_NAMES[name] ?? name;
 }
 
-const KIND_TEXT = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', intersection: 'Intersection' };
+const KIND_TEXT = {
+  building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', intersection: 'Intersection',
+  // what a building or a landmark is used for, where the place says so (`use`, tools/town/bloomfield/names.py)
+  church: 'Church', college: 'College building', school: 'School', library: 'Library', townhall: 'Town hall', firehouse: 'Fire station', park: 'Park',
+};
+/** What a place is, in words: its use where that is known, else its kind. */
+export const kindOf = place => KIND_TEXT[place?.use] ?? KIND_TEXT[place?.kind] ?? '';
 
 /**
  * Label priority: kind weight x footprint size x nearness. Bigger is more important.
@@ -91,7 +106,7 @@ export function declutter(items, { max = Infinity, pad = 2, blocked = [] } = {})
 }
 
 /** Tour stops: the places named in `names`, in that order, skipping names that are missing. */
-export function selectStops(places, names = TOUR_NAMES) {
+export function selectStops(places, names) {
   if (!Array.isArray(places)) return [];
   const byName = new Map();
   for (const p of places) if (p && typeof p.name === 'string' && !byName.has(p.name)) byName.set(p.name, p);
@@ -99,13 +114,12 @@ export function selectStops(places, names = TOUR_NAMES) {
 }
 
 /**
- * Caption text for a tour stop. Only facts from OpenStreetMap: the name, the kind and, when tagged,
- * start_date (which may be a construction date, so it is quoted as the tag, not as an opening year).
+ * Caption text for a tour stop: the name, what it is and when it was built, where the place has that with its source (`built`)
+ * or OpenStreetMap has a start_date.
  */
 export function tourCaption(place, index, count) {
-  const details = [];
-  if (KIND_TEXT[place?.kind]) details.push(KIND_TEXT[place.kind]);
-  const start = place?.tags?.start_date;
+  const details = [kindOf(place)].filter(Boolean);
+  const start = place?.built?.year ?? place?.tags?.start_date;
   if (typeof start === 'string' && start.trim()) details.push(`Built ${start.trim()}`);
   return { title: place?.name ?? '', counter: `${index + 1} of ${count}`, details };
 }
