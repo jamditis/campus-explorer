@@ -97,14 +97,16 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   except in the last file. The site grows by 11.1 MB. Counted in the same 60 views with every level in: 0.87 to 0.63 million triangles of land for a laptop, as many draws. The light
   profile has no levels: its own ground files are lighter than these (0.27 against 0.41 million).
 
-After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
+After those, `twins.mjs` makes points that are alike to the last bit one: TWINTEXT
+
+Then `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets
 the fewest bits that keep every vertex of its mesh within 1 mm of where the unfiltered transform put it, checked on
 the decoded values, and records them in the node's extras (`inst_bits`) so a later rewrite re-encodes at the same
 bits and the error does not add up. A rotation batch with quaternions off unit length (some shrub leaf cards: the
 filter stores unit quaternions, and normalizing one moves its card by more than 1 mm) keeps its 16-bit values.
 
-Then `pos_grid.mjs` stores the positions of the full tiles, the light ones and the land on a grid of 2^-11 m through the
+Last, `pos_grid.mjs` stores the positions of the full tiles, the light ones and the land on a grid of 2^-11 m through the
 same EXPONENTIAL filter. The last bits of a raw float are noise that no compression shortens. No point moves more than 0.25 mm along an axis
 on the campus: a mesh that its node or its instances make larger (the land round the campus is stored in units of
 1,980 m) gets a grid as much finer. The far ground, 12 km wide, moves by no more than the last step of its own floats,
