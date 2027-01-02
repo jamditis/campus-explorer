@@ -149,9 +149,9 @@ if ( vSkLife.x > ${f((CODE.row - 1) / 255)} && vSkLife.x < ${f((CODE.mast - 1) /
       up = mix( pane, up, sees );
       skLamps += warm * on * up.x * up.y * ( office ? 2.1 : 1.9 );
     }
-    // floodlight on a crown, brightest at its foot where the lamps stand; the streets' light on the lowest floors, and none on a roof: the lamps stand under it
+    // floodlight on a crown, brightest at its foot where the lamps stand; the streets' light on the lowest floors, and none on a roof: the lamps stand under it. Close by it is weak and low, as no wall of the town beside them has it (UNVERIFIED, by eye)
     skLamps += vSkGlow.rgb * vSkGlow.rgb * vSkGlow.a * mix( wall + 0.35, vec3( 0.9 ), curtain ) * ( 1.0 - 0.6 * hole * ( 1.0 - curtain ) ) * 1.15 * skNight.x;
-    if ( ! mast && ! level ) skLamps += vec3( 1.0, 0.7, 0.42 ) * ( 0.08 + 0.5 * wall ) * mix( 0.45, 0.8, skOut ) * exp( - max( skHigh, 0.0 ) / 16.0 ) * skNight.x;
+    if ( ! mast && ! level ) skLamps += vec3( 1.0, 0.7, 0.42 ) * ( 0.08 + 0.5 * wall ) * mix( 0.13, 0.8, skOut ) * exp( - max( skHigh, 0.0 ) / mix( 6.0, 16.0, skOut ) ) * skNight.x;
     skLamps *= mix( 0.6, 1.0, smoothstep( 0.0, 200.0, skHigh ) ) * skGather;
   }
 }`;
