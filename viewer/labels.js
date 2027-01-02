@@ -3,7 +3,7 @@
 // a fixed height above their floor and show only near, on the camera's floor, in walk mode or inside.
 // Layout runs only when the camera moved, writes transforms only, and never reads layout in the frame path (sizes are measured once per label).
 import * as THREE from 'three';
-import { labelPriority, distanceOpacity, inRange, labelReach, declutter, labelText } from './labels-math.js';
+import { labelPriority, distanceOpacity, inRange, labelReach, declutter, heldIn, labelText } from './labels-math.js';
 import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './rooms-math.js';
 
 const STORE = 'campus-labels';
@@ -11,6 +11,7 @@ const ABOVE = 6;            // metres above the top of the model
 const PARKING = 200;        // lots only show within this, half as far in flight, never on foot (a walker reads the signs)
 const SMALL_R = 15, SMALL = 250; // places (not stations) under SMALL_R m in footprint radius only show within SMALL m
 const NEAR_MOVING = 12;     // in walk and fly, hide labels nearer than this
+const HERE = 30;            // metres from a place's footprint that a walker is at it
 const TRIES_PER_FRAME = 3;  // ground lookups per frame while anchors are missing
 const RETRY_MS = 1500;      // wait before asking again for a place that missed
 const CONFIRM_MS = 4000;    // wait between confirming lookups for a place that hit
@@ -18,7 +19,7 @@ const CONFIRMS = 3;         // hits needed before a place stops being asked
 const GROUP = 30;           // labels that come into the page at a time
 const HIGHLIGHT_MS = 6000;
 const ROOM_ABOVE = 2.1;      // room numbers: metres above their floor, about a door head
-const BLOCKERS = '#top, #menu:not([hidden]), #menu-call, .out'; // what stands over the view (.out holds the directions); the shut menu keeps its box
+const BLOCKERS = '#top, #menu:not([hidden]), #menu-call, .hud-map, .out'; // what stands over the view (.out holds the directions); the shut menu keeps its box
 
 /**
  * Create the place labels.
@@ -191,17 +192,21 @@ export function createLabels(app) {
       const isOn = l.place === highlighted;
       const dist = camera.position.distanceTo(l.anchor);
       const ok = l.room >= 0 ? !!rooms?.has(l.room)
-        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far: (l.place.r ?? 0) < SMALL_R && l.place.kind !== 'station' ? Math.min(far, SMALL) : far, parking: app.state.mode === 'walk' ? 0 : moving ? PARKING / 2 : PARKING, minimum: moving ? NEAR_MOVING : 0 });
+        : isOn ? onFoot || !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far: (l.place.r ?? 0) < SMALL_R && l.place.kind !== 'station' ? Math.min(far, SMALL) : far, parking: app.state.mode === 'walk' ? 0 : moving ? PARKING / 2 : PARKING, minimum: moving ? NEAR_MOVING : 0 });
       if (!ok) { hide(l); continue; }
       // camera space first: anything at or behind the camera plane has no sensible projection
       v.copy(l.anchor).applyMatrix4(camera.matrixWorldInverse);
-      if (v.z > -camera.near) { hide(l); continue; }
+      // on foot at the place just picked its name stays in the view: before the door the roof is over the top of it, and the middle of the building often beside it
+      const here = isOn && onFoot && l.room < 0 && Math.hypot(l.anchor.x - camera.position.x, l.anchor.z - camera.position.z) < (l.place.r ?? 0) + HERE, ahead = v.z <= -camera.near;
+      if (!ahead && !here) { hide(l); continue; }
       v.applyMatrix4(camera.projectionMatrix);
-      const sx = (v.x + 1) / 2 * width, sy = (1 - v.y) / 2 * height;
+      const sx = ahead ? (v.x + 1) / 2 * width : width / 2, down = (1 - v.y) / 2 * height, sy = here && (!ahead || down > height) ? 0 : down; // a held name stands at the top, also while its point is still on the ground
       // anchor is the bottom centre of the label (the dot at the foot of the stem)
-      const x = sx - l.w / 2, y = sy - l.h;
+      let x = sx - l.w / 2, y = sy - l.h; const own = y;
+      if (here) ({ x, y } = heldIn({ x, y, w: l.w, h: l.h }, { width, height, blocked }));
+      l.el.classList.toggle('lbl-held', y !== own || x !== sx - l.w / 2);
       // only whole labels: one cut by the screen edge reads as a different name
-      if (x < 0 || x + l.w > width || y < 0 || sy > height) { hide(l); continue; }
+      if (x < 0 || x + l.w > width || y < 0 || y + l.h > height) { hide(l); continue; }
       if (onFoot && !isOn && l.room < 0 && behind(l)) { hide(l); continue; }
       // near room numbers come before place names: inside a building they are what you look for
       const priority = l.room >= 0 ? 1000 - dist : labelPriority(l.place.kind, l.place.r, dist);
@@ -243,6 +248,12 @@ export function createLabels(app) {
     dirty = true;
   }
 
+  /** A place was picked, or the walker stands before it now: its name is the red one from then on for 6 s. */
+  function picked({ place }) {
+    highlight(place);
+    highlightTimer = setTimeout(() => { if (highlighted === place || highlighted?.osm === place?.osm) highlight(null); }, HIGHLIGHT_MS);
+  }
+
   const offs = [
     app.on('places', build),
     app.on('tile', () => { for (const l of labels) if (!l.found) l.nextTry = 0; }),
@@ -252,10 +263,7 @@ export function createLabels(app) {
     app.on('resize', ({ width: w, height: h }) => { width = w; height = h; measure(true); readBlocked(); }),
     app.on('mode', () => setTimeout(readBlocked)),
     app.on('route', () => setTimeout(readBlocked)), // the route card and navigation card open and close
-    app.on('place', ({ place }) => {
-      highlight(place);
-      highlightTimer = setTimeout(() => { if (highlighted === place || highlighted?.osm === place?.osm) highlight(null); }, HIGHLIGHT_MS);
-    }),
+    app.on('place', picked), app.on('before', picked),
     app.on('frame', ({ time }) => {
       if (visible && labels.length) pump(time ?? performance.now());
       if (dirty || performance.now() >= recheckAt) layout();
@@ -266,7 +274,7 @@ export function createLabels(app) {
   const onClick = () => setTimeout(readBlocked, 50);
   addEventListener('click', onClick, true);
   addEventListener('keyup', onClick, true);
-  const outs = new ResizeObserver(() => { readBlocked(); layout(); }); for (const el of document.querySelectorAll('.out')) outs.observe(el);
+  const outs = new ResizeObserver(() => { readBlocked(); layout(); }); for (const el of document.querySelectorAll('.out, .hud-map')) outs.observe(el);
   readBlocked();
   document.fonts?.ready.then(() => { measure(true); dirty = true; });
 

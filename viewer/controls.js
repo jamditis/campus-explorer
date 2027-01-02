@@ -6,7 +6,6 @@
  * `icon`: lines on a grid of 24, in the colour of the words; `picture`: has one of its own, `viewer/walker-<id>.webp`
  * `key`: the key's code; `shown`: how the tip and the help write it; `help`: the help's words, where the button's do not do
  * `repeats`: holding the key goes on
- * `modes`: the modes it shows in, else all. In flight the speed stands in the room of the figures, so the card keeps its height
  * A control works in each place, and none but the places moves the visitor to another place
  * `state`: the event that says whether it is on, and its field
  * `opens`: the id of what it opens
@@ -25,10 +24,10 @@ export const CONTROLS = [
   { id: 'fly', words: 'Fly', part: 'mode', key: 'Digit2', shown: '2', icon: '<path d="M3 11.5 21 4l-6 16.5-3.5-7zM11.5 13.5 21 4"/>' },
   { id: 'walk', words: 'Walk', part: 'mode', key: 'Digit3', shown: '3', icon: '<path d="M13 4.7a.6.6 0 1 0 0-.01M11 9l-2.5 5H12l1.2 6M11 9l3.5 1.2 2.5 3.3M11 9 9 13.5M13 14l-3 6"/>' },
   // and as whom: the ids behind the first are those of viewer/avatar-math.js
-  { id: 'eyes', words: 'Own eyes', part: 'figure', modes: ['orbit', 'walk'], icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>' },
-  { id: 'hawk', words: 'Hawk', part: 'figure', modes: ['orbit', 'walk'], picture: true },
-  { id: 'hawkette', words: 'Hawkette', part: 'figure', modes: ['orbit', 'walk'], picture: true },
-  { id: 'screech', words: 'Screech', part: 'figure', modes: ['orbit', 'walk'], picture: true },
+  { id: 'eyes', words: 'Own eyes', part: 'figure', icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>' },
+  { id: 'hawk', words: 'Hawk', part: 'figure', picture: true },
+  { id: 'hawkette', words: 'Hawkette', part: 'figure', picture: true },
+  { id: 'screech', words: 'Screech', part: 'figure', picture: true },
   // tools
   { id: 'names', words: 'Names', stays: true, part: 'tool', key: 'KeyL', shown: 'L', state: ['labels', 'on'], icon: '<path d="M4 5h9l7 7-8 8-8-8zM8.5 9.5h.01"/>' },
   { id: 'map', words: 'Map', stays: true, part: 'tool', key: 'KeyM', shown: 'M', state: ['hud:map', 'on'], icon: '<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20"/>' },
@@ -43,7 +42,7 @@ export const CONTROLS = [
   { id: 'help', words: 'Controls', part: 'last', key: 'Shift+Slash', shown: '?' },
   { id: 'info', words: 'About', part: 'last', opens: 'info', key: 'KeyI', shown: 'I' },
   // no button in the menu
-  { id: 'figure', words: 'Own eyes or a character, on foot', key: 'KeyV', shown: 'V' },
+  { id: 'figure', words: 'Own eyes or a character, on foot and in flight', key: 'KeyV', shown: 'V' },
   { id: 'find', words: 'Find a place', key: 'Slash', shown: '/' },
   { id: 'earlier', words: 'Earlier sunlight', key: 'BracketLeft', shown: '[', repeats: true },
   { id: 'later', words: 'Later sunlight', key: 'BracketRight', shown: ']', repeats: true },

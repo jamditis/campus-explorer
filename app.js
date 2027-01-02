@@ -36,6 +36,7 @@ import { floorPose } from './viewer/pose-math.js';
 import { BUILT, LAYER, SUNK, TOWN_LAND, landIn, surfacesDown, walkable } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
+import { createPhone } from './viewer/phone.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
@@ -219,6 +220,7 @@ let tall = innerHeight; // kept: to read it in each picture makes the browser la
 function resize() {
   const w = innerWidth, h = tall = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); app.look.resize();
+  if (phone) controls.rotateSpeed = h / Math.max(w, h); // OrbitControls turns by the height: a finger turns the view as far on a phone that is held sideways
   app.emit('resize', { width: w, height: h }); app.invalidate();
 }
 addEventListener('resize', resize);
@@ -251,8 +253,8 @@ app.goToPlace = (place, opts) => {
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
 /** A place picked by its label: a walker is shown the way there, from anywhere else the view flies to it, a flight goes on there, and a second pick sets the visitor down before it. */
-let picked = null, flew = false; // flew: the glide to the place picked last began in flight
-app.on('place', ({ place }) => { if (place !== picked) { picked = null; flew = false; } });
+let going = null, picked = null, flew = false; // going: the place that the view goes to; flew: the glide to the place picked last began in flight
+app.on('place', ({ place }) => { going = place; if (place !== picked) { picked = null; flew = false; } });
 app.pickPlace = async place => {
   const { mode } = app.state; if (mode === 'walk') return app.walkTo(place);
   const at = mode === 'fly' ? camera.position : controls.target, near = (place.r || 20) + 20 + (mode === 'fly' ? Math.max(70, (place.r || 20) * 2.4) : 0);
@@ -281,12 +283,12 @@ app.walkTo = async place => {
 /** Stand on foot before a place, on the ground, looking at it. */
 app.standBefore = async place => {
   app.emit('place', { place });
-  const { x, z } = place;
-  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
+  const { x, z } = place, there = () => { if (going === place && app.state.mode === 'walk') app.emit('before', { place }); };
+  if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) { await app.setMode('walk'); there(); } return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
   const ok = await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = await landing.spot(x, z, null); } });
-  if (ok === false) app.toast('Nothing to stand on there'); else if (ok && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  if (ok === false) app.toast('Nothing to stand on there'); else if (ok) { if (to?.face) app.player.faceToward(to.face.x, to.face.z); there(); }
 };
 /** Off the train before a place: on foot on the ground, before its front where it has one, looking at it. A room: inside it. */
 app.arriveAt = async place => {
@@ -399,6 +401,7 @@ app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);
 
 // ---- modes ----
+const LEVEL = -0.26; // radians: as far down as a walker looks who came on foot from above, 15 degrees
 const WIDE_M = 200; // an orbit view this far from its centre is a wide one (the welcome's is about 350 m)
 const NOSE_M = 4; // a walker dropped with a wall this close ahead turns to the most open way
 /** A walker just dropped facing a wall close ahead: turn, level, toward the farthest clear way of 16. */
@@ -446,7 +449,7 @@ app.setMode = async (mode, { at = null, put = null } = {}) => {
     camera.getWorldDirection(_v);
     const hit = app.world.raycast(camera.position, _v, 400, { builtOnly: true });
     controls.target.copy(camera.position).addScaledVector(_v, hit ? Math.max(8, hit.distance) : 60);
-  } else app.player.lookFromCamera();
+  } else app.player.lookFromCamera(mode === 'walk' && !at && !put ? LEVEL : undefined); // who comes down from above sees the place, not the ground before the feet
   app.state.mode = mode;
   controls.enabled = mode === 'orbit';
   app.input.setEnabled(mode !== 'orbit'); if (mode !== 'orbit') app.input.setMode(mode);
@@ -729,6 +732,7 @@ app.out = createOut();
 const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
+createPhone(app);
 const offline = startOffline(app, params);
 app.props = createProps(app);
 const elsewhere = createAway(app, { trees: scenery.trees, props: app.props });
