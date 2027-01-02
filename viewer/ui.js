@@ -117,12 +117,12 @@ export function createUI(app) {
   let ride = null, landed; const there = new Promise(r => { landed = r; }); // there: the first view has nothing over it
   async function board() { if (ride && await ride.ready && app.covered) ride?.play(); }
   function leave() { ride?.end(); ride = null; }
-  /** A train in the light of the place: one that was made for the night, or for another sky, goes while nobody sees it. */
+  /** A train in the light of the place: one that was made for the other half of the day goes while nobody sees it, and the clouds follow. */
   function suit() {
-    if (ride?.playing || ride && ride.dark === app.sun.elevation < 0 && Math.abs(ride.cloud - app.weather.state.s.cover) < 0.2) return;
-    leave(); ride = createRide(app, { box: load });
+    if (!ride || !ride.playing && ride.dark !== app.sun.elevation < 0) { leave(); ride = createRide(app, { box: load }); }
+    ride.ready.then(ok => { if (ok) ride?.relight(app.weather.state.s.cover); });
   }
-  app.on('weather', () => { if (ride && decide) suit(); });
+  app.on('weather', () => { if (ride && app.covered) suit(); });
   async function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
     const clear = ride?.playing && !ride.calm; if (ride?.playing) { // clear: the train has left nothing over the view

@@ -37,9 +37,11 @@ export function createRide(app, { box }) {
   const resize = () => { const s = size(); send?.('resize', s); run?.resize(s); };
   ready.then(ok => { if (ok && !over) { resize(); addEventListener('resize', resize); } });
   return {
-    ready, calm, dark: light.dark, cloud: light.cloud, playing: false,
+    ready, calm, dark: light.dark, playing: false,
     /** The train comes over the loading screen. */
     play() { if (over || this.playing) return; this.playing = true; send?.('play'); run?.play(); canvas.classList.add('on'); },
+    /** The cloud cover of the place, 0 to 1. */
+    relight(cloud) { send?.('relight', { cloud }); run?.relight({ cloud }); },
     /** It brakes, with plain light in its windows, until arrive(). */
     brake() { send?.('brake'); run?.brake(); },
     /** It brakes and its doors open on what lies behind the canvas. */
