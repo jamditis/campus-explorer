@@ -117,7 +117,7 @@ try {
     for (const id of ['do-names', 'do-map', 'do-measure', 'do-tour', 'do-film']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
     assert.deepEqual(await app(() => [...document.querySelectorAll('#menu-place [aria-pressed=true]')].map(b => b.id)), ['do-montclair'], 'the place one is in');
     // the overlay ignores pointer events; what comes out in it (viewer/out.js) still takes a click, and goes when its tool is off
-    await press(page, 'measure'); await comes(page, 30, 'the bar of the measure tool did not come out', taps, '.msr-done');
+    await press(page, 'measure'); await comes(page, 30, 'the bar of the measure tool did not come out', shows, '.msr-done');
     await page.click('.msr-done'); await comes(page, 30, 'the bar of the measure tool did not go', hides, '.msr-bar');
   });
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
