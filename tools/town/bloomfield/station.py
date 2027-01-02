@@ -187,6 +187,7 @@ def platforms(f, p):
         ring = list(Polygon(pts).exterior.coords)
         if not Polygon(pts).exterior.is_ccw:
             ring.reverse()
+        ring = list(Polygon(ring).segmentize(6.0).exterior.coords)  # its foot follows the ground
         for a, b in zip(ring, ring[1:], strict=False):
             za, zb = (p.z(*f.xy(*q)) - 0.6 for q in (a, b))
             f.face(TRIM, (*a, min(za, FLOOR - 0.9)), (*b, min(zb, FLOOR - 0.9)), (*b, FLOOR),
