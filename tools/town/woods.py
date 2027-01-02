@@ -91,6 +91,8 @@ def measure(folder, grid):
     data = np.load(grid)
     top, ground = (np.where(data[k] > -32768, data[k] / 100, np.nan) for k in ("b", "g"))
     half = len(top) / 2
+    if "cell" in data and data["cell"] != 1:
+        raise SystemExit("woods.py needs a grid with cells of 1 m (ndsm_ept.py without CELL)")
     middle = data["center"] - np.array(place["origin"])
     land = filled(ground)
     solid = roofs(far["buildings"], middle, half, top.shape)

@@ -85,7 +85,7 @@ export function createBloomfield(app, { away }) {
   let wooded = null; // the file whose trees stand
   async function bringWoods(how, alone) {
     const { woods } = meta, f = app.world.profile === 'lite' ? woods?.lite : woods; if (!f || wooded === f.file) return;
-    try { const data = await once(urlOf(f), how); await alone(() => away.wood(farRows(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), woods.frame))); wooded = f.file; } catch (e) { if (!how.signal.aborted) console.warn('the trees round the town did not load', e); }
+    try { const data = await once(urlOf(f), how); await alone(() => away.wood(farRows(data, woods.frame))); wooded = f.file; } catch (e) { if (!how.signal.aborted) console.warn('the trees round the town did not load', e); }
   }
 
   /**

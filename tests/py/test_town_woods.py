@@ -10,6 +10,7 @@ TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path.insert(0, str(TOWN))
     import numpy as np
+    import outskirts
     import shapely
     import woods
 
@@ -31,6 +32,10 @@ class Woods(unittest.TestCase):
         at = shapely.points(rows[:, :2])
         self.assertTrue((shapely.distance(street, at) >= woods.ROOM - 1e-6).all())
         self.assertAlmostEqual(200 - woods.ROOM, rows[1, 0])
+
+    def test_a_track_goes_straight_on_past_its_ends(self):
+        way = outskirts.onward([(0, 0), (0, 300)])
+        self.assertEqual([(0, -240), (0, 0), (0, 300), (0, 540)], list(way.coords))
 
     def test_a_list_comes_back_from_its_text(self):
         corner = (-2530.0, -9490.0)

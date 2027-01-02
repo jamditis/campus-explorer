@@ -256,6 +256,18 @@ def wall_of(area, tall, tone):
     return (*(("", "wall_far") if plain else WALL), tone)
 
 
+def onward(line, beyond=240.0, back=64.0):
+    """A track and the straight way on past both its ends, where the viewer draws it too
+    (trains.js, `track_beyond_the_modelled_rails_UNVERIFIED`; rails.py PAST)."""
+    line = LineString(line)
+    ends = []
+    for end, inner in ((0, back), (line.length, line.length - back)):
+        a, b = line.interpolate(max(0, inner)), line.interpolate(end)
+        k = beyond / max(1e-6, a.distance(b))
+        ends.append((b.x + (b.x - a.x) * k, b.y + (b.y - a.y) * k))
+    return LineString([ends[0], *line.coords, ends[1]])
+
+
 def planted(rows, blocked, land, core, reach):
     """The trees of woods.py on the land as it is drawn: those close to the town as rows of the
     viewer's own list ([x, y, height, radius, kind, ground]), the others as (x, y, ground, radius,
@@ -305,7 +317,7 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
     for o in more:
         o.build(m, land.z, shapes["road"])
-    rail = unary_union([LineString(r).buffer(12) for r in p.d["rails"]]
+    rail = unary_union([onward(r).buffer(12) for r in p.d["rails"]]
                        + [o.footprint() for o in more])  # fmt: skip
     n = 0
     for i, (ring, tall) in enumerate(far["buildings"]):
@@ -330,10 +342,11 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
     m.cell = old
     shut = [Polygon(r).buffer(1) for r, _ in far["buildings"]]
     shut += [o.footprint(23) for o in more]
+    if drawn is not None:
+        shut.append(drawn.buffer(1))
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
     trees, wood = [], []
     if far.get("woods") is not None:
         trees, wood = planted(far["woods"], blocked, land, core, reach)
     trees += [t for o in more for t in o.trees(land.z)]
     return n, trees, [row for o in more for row in o.shrubs(land.z)], wood
-

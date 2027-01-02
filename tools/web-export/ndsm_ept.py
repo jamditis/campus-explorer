@@ -126,6 +126,6 @@ def cm(a, there):
     return np.where(there, np.round(np.where(there, a, 0) * 100), -32768).astype("i2")
 
 
-np.savez_compressed(out, center=(CX, CY), b=cm(bmax, bmax > -1e8), bl=cm(blast, blast > -1e8), b6=cm(b6, b6 > -1e8), g=cm(gs / np.maximum(gn, 1), gn > 0))
+np.savez_compressed(out, center=(CX, CY), cell=R, b=cm(bmax, bmax > -1e8), bl=cm(blast, blast > -1e8), b6=cm(b6, b6 > -1e8), g=cm(gs / np.maximum(gn, 1), gn > 0))
 print("saved", out, tot, "surface cells", int((bmax > -1e8).sum()), "last-return cells", int((blast > -1e8).sum()),
       "building cells", int((b6 > -1e8).sum()), "ground cells", int((gn > 0).sum()))
