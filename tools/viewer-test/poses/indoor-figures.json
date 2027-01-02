@@ -1,0 +1,446 @@
+[
+{
+"name": "corridor_hawk_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+7,
+143.45,
+7.4
+],
+"target": [
+16.7,
+143.2,
+9.850000000000001
+],
+"walk": {
+"as": "hawk"
+}
+},
+{
+"name": "park_hawk_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+519.6,
+38.08,
+6486.8
+],
+"target": [
+529.1,
+37.83,
+6483.7
+],
+"walk": {
+"as": "hawk"
+},
+"away": "bloomfield"
+},
+{
+"name": "corridor_hawk_day",
+"mode": "walk",
+"view": "third",
+"time": "13:00",
+"camera": [
+7,
+143.45,
+7.4
+],
+"target": [
+16.7,
+143.2,
+9.850000000000001
+],
+"walk": {
+"as": "hawk"
+}
+},
+{
+"name": "park_hawk_day",
+"mode": "walk",
+"view": "third",
+"time": "13:00",
+"camera": [
+519.6,
+38.08,
+6486.8
+],
+"target": [
+529.1,
+37.83,
+6483.7
+],
+"walk": {
+"as": "hawk"
+},
+"away": "bloomfield"
+},
+{
+"name": "corridor_hawkette_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+7,
+143.45,
+7.4
+],
+"target": [
+16.7,
+143.2,
+9.850000000000001
+],
+"walk": {
+"as": "hawkette"
+}
+},
+{
+"name": "park_hawkette_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+519.6,
+38.08,
+6486.8
+],
+"target": [
+529.1,
+37.83,
+6483.7
+],
+"walk": {
+"as": "hawkette"
+},
+"away": "bloomfield"
+},
+{
+"name": "corridor_hawkette_day",
+"mode": "walk",
+"view": "third",
+"time": "13:00",
+"camera": [
+7,
+143.45,
+7.4
+],
+"target": [
+16.7,
+143.2,
+9.850000000000001
+],
+"walk": {
+"as": "hawkette"
+}
+},
+{
+"name": "park_hawkette_day",
+"mode": "walk",
+"view": "third",
+"time": "13:00",
+"camera": [
+519.6,
+38.08,
+6486.8
+],
+"target": [
+529.1,
+37.83,
+6483.7
+],
+"walk": {
+"as": "hawkette"
+},
+"away": "bloomfield"
+},
+{
+"name": "corridor_screech_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+7,
+143.45,
+7.4
+],
+"target": [
+16.7,
+143.2,
+9.850000000000001
+],
+"walk": {
+"as": "screech"
+}
+},
+{
+"name": "park_screech_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+519.6,
+38.08,
+6486.8
+],
+"target": [
+529.1,
+37.83,
+6483.7
+],
+"walk": {
+"as": "screech"
+},
+"away": "bloomfield"
+},
+{
+"name": "corridor_screech_day",
+"mode": "walk",
+"view": "third",
+"time": "13:00",
+"camera": [
+7,
+143.45,
+7.4
+],
+"target": [
+16.7,
+143.2,
+9.850000000000001
+],
+"walk": {
+"as": "screech"
+}
+},
+{
+"name": "park_screech_day",
+"mode": "walk",
+"view": "third",
+"time": "13:00",
+"camera": [
+519.6,
+38.08,
+6486.8
+],
+"target": [
+529.1,
+37.83,
+6483.7
+],
+"walk": {
+"as": "screech"
+},
+"away": "bloomfield"
+},
+{
+"name": "theater_hawk_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+0.2,
+139.18,
+-30.4
+],
+"target": [
+-2.25,
+138.93,
+-20.7
+],
+"walk": {
+"as": "hawk"
+}
+},
+{
+"name": "library_screech_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+-73.2,
+139.55,
+-47.4
+],
+"target": [
+-75.65,
+139.3,
+-37.7
+],
+"walk": {
+"as": "screech"
+}
+},
+{
+"name": "door_0",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+517.4714,
+38.08,
+6494.39
+],
+"target": [
+520.6014,
+37.83,
+6484.89
+],
+"walk": {
+"as": "hawk",
+"move": [
+0,
+1
+],
+"seconds": 0
+},
+"away": "bloomfield"
+},
+{
+"name": "door_0_8",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+517.4714,
+38.08,
+6494.39
+],
+"target": [
+520.6014,
+37.83,
+6484.89
+],
+"walk": {
+"as": "hawk",
+"move": [
+0,
+1
+],
+"seconds": 0.8
+},
+"away": "bloomfield"
+},
+{
+"name": "door_1_1",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+517.4714,
+38.08,
+6494.39
+],
+"target": [
+520.6014,
+37.83,
+6484.89
+],
+"walk": {
+"as": "hawk",
+"move": [
+0,
+1
+],
+"seconds": 1.1
+},
+"away": "bloomfield"
+},
+{
+"name": "door_1_5",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+517.4714,
+38.08,
+6494.39
+],
+"target": [
+520.6014,
+37.83,
+6484.89
+],
+"walk": {
+"as": "hawk",
+"move": [
+0,
+1
+],
+"seconds": 1.5
+},
+"away": "bloomfield"
+},
+{
+"name": "door_2_2",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+517.4714,
+38.08,
+6494.39
+],
+"target": [
+520.6014,
+37.83,
+6484.89
+],
+"walk": {
+"as": "hawk",
+"move": [
+0,
+1
+],
+"seconds": 2.2
+},
+"away": "bloomfield"
+},
+{
+"name": "outside_montclair_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+-41.2,
+1.65,
+-188
+],
+"target": [
+-41.2,
+1.4,
+-178
+],
+"walk": {
+"as": "hawk"
+},
+"ground": [
+-41.2,
+-188
+]
+},
+{
+"name": "outside_bloomfield_night",
+"mode": "walk",
+"view": "third",
+"time": "22:00",
+"camera": [
+39,
+1.65,
+7016
+],
+"target": [
+39,
+1.4,
+7006
+],
+"walk": {
+"as": "hawk"
+},
+"away": "bloomfield",
+"ground": [
+39,
+7016
+]
+}
+]

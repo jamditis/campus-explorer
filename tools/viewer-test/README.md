@@ -18,6 +18,7 @@
 - `slot.mjs`: the machine's browser slots. Start each other tool that opens a browser through it: `node tools/viewer-test/slot.mjs COMMAND [ARGS...]`, or `--alone` before the command when it measures time. The command runs in a process group of its own: a signal goes to all of it, and what it leaves running is stopped before the slot goes back. It too has a turn of 5 minutes: a command that works in rounds calls `roundDone(state)` after each one and starts from `kept()` (`townfirst.mjs` does), or exits with 75 and keeps what it needs in the file `SLOT_KEEP`; the tool then lets others past and starts it again. A command alone that does neither is ended after 10 minutes, once another worker waits (exit code 124).
 - `lib.mjs`: the static server and the Chrome launch the tools use.
 - `boxes.mjs`: the box check of `gate.mjs`, in both towns. On a phone, upright and sideways, no two things on the view may cross, and none may leave the screen. A new thing that stands on the view gets its selector in `BOXES`.
+- `figure-light.mjs`: the walker's three figures in a lit room at night, in both towns: the light of the back against the floor beside it. `--url URL` takes any page. Its measure of Screech is not yet right.
 
 ## Setup
 
