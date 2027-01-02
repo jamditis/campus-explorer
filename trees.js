@@ -428,6 +428,8 @@ export function createTrees(app, onChange = () => {}) {
     prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
+    /** The trees stand as they will: they wear the day that was asked for last, and none near the eye still grows or goes over between card and meshes. Pictures and measurements wait for it. */
+    get settled() { return season === wanted && !grown?.stats.waiting; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
     get cardsSettled() { return !!cards || failedCards; },
     /** Trees that stand, cards (one for each, also where its meshes draw all of it), shrub batches thinned, and what has grown (growntrees.js). */
