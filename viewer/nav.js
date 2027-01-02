@@ -89,7 +89,7 @@ export function createNav(app) {
       // a wall top or a tree it passes under, and still climbs a steep slope
       const run = i ? Math.hypot(x - flat[i - 1].x, z - flat[i - 1].z) : 0;
       const g = groundAhead(top => world.groundAt(x, z, top), Number.isFinite(fy) ? fy : y, run);
-      if (g !== null) y = g; else if (Number.isFinite(fy)) y = fy;
+      if (g !== null) y = g; else if (Number.isFinite(fy)) y = fy; else if (app.away) { const land = world.roughGroundAt(x, z); if (land !== null) { y = land; nav.rough = true; } } // far off, until the ground there can be measured
       // the two edges, half the width either side across the direction of travel
       const hx = -dz * WIDTH / 2, hz = dx * WIDTH / 2;
       pos.set([x + hx, y + LIFT, z + hz, x - hx, y + LIFT, z - hz], i * 6);
@@ -108,7 +108,7 @@ export function createNav(app) {
   function build() {
     if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; }
     if (!nav) { app.invalidate(); return; }
-    const { geo, along, first } = ribbon(nav.line.pts);
+    nav.rough = false; const { geo, along, first } = ribbon(nav.line.pts);
     nav.along = along; nav.first = first;
     mesh = new THREE.Mesh(geo, material); mesh.name = 'route-ribbon'; mesh.renderOrder = 3;
     scene.add(mesh); trim(); app.invalidate();
@@ -135,7 +135,8 @@ export function createNav(app) {
     if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);
     build(); update(performance.now(), true);
   });
-  app.on('tile', () => { if (nav) build(); });
+  app.on('tile', () => { if (nav && !arrived) build(); }); // (at the end the ribbon is gone)
+  app.on('ground', ({ seen }) => { if (nav && !arrived && (!seen || nav.rough)) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
 
   // A wall across the last stretch of an outdoor route (a path that meets a building where the model has no way
   // through): where along the line the walker must stop, the last open metre before it, or null for none. Looks once
@@ -194,7 +195,7 @@ export function createNav(app) {
       if (Math.hypot(from.x - wx, from.z - wz) < ARRIVE_M) {
         arrived = true; hud.classList.add('arrived');
         stepEl.textContent = `You are at ${nav.place.name}`;
-        leftEl.textContent = `Entrance ${roundDistance(nav.line.length - nav.wall)} ahead`;
+        leftEl.textContent = nav.goal?.mapped ? `Entrance ${roundDistance(nav.line.length - nav.wall)} ahead` : ''; // a guessed one is not told as a fact
         app.say(`${stepEl.textContent}.`); done();
         return;
       }

@@ -1,11 +1,11 @@
-"""The low bank beside the shops on Bloomfield Avenue: one broad roof of brown shingles, sloped only
-at its edge, over a small house of orange-red brick, a corner entrance behind white columns and
-two lanes for cars. Street photographs of August 2018 (its look names them) show the south and
-east sides, the 2020 aerial the lanes that pass under it and the sign on the lawn. Brick, white
-shutters, the grille, the entrance with its ramp and rails and the white, red and blue sign are
-as seen in the street, October 2026, after the works of the photographs; the white middle of the
-roof as seen from above in Google Earth, by eye, December 2026. UNVERIFIED: the north and west
-sides, the window at the lanes, how the ramp runs, the sizes of the sign."""
+"""The low bank beside the shops on Bloomfield Avenue: one broad roof of brown shingles, sloped
+only at its edge, over a small house of orange-red brick, a corner entrance behind white columns
+and two lanes for cars. Street photographs of August 2018 (its look names them) show the south
+and east sides, the 2020 aerial the lanes that pass under it and the sign on the lawn. Brick,
+white shutters, the grille, the entrance with its ramp and rails and the white sign with two grey
+stripes are as seen in the street, October 2026, after the works of the photographs; the white
+middle of the roof as seen from above in Google Earth, by eye, December 2026. UNVERIFIED: the
+north and west sides, the window at the lanes, how the ramp runs, the sizes of the sign."""
 
 import math
 
@@ -26,8 +26,8 @@ MATS = looks.mats("brick", "#b4603f", "#e9e7e0", "#e4e3dc", "#e9e7e0") | {
     "flat": looks.paint("#dddeda"),
     "floor": looks.paint("#c9c6bd"),
     "door": looks.paint("#3a3f42", "metal"),
-    "red": looks.paint("#b0322c", "metal"),
-    "blue": looks.paint("#26427a", "metal"),
+    "light": looks.paint("#8b8f92", "metal"),
+    "dark": looks.paint("#3a3d42", "metal"),
     "white": looks.paint("#f0f0ec", "metal"),
     "rail": looks.paint("#8a8f92", "metal"),
 }
@@ -81,16 +81,16 @@ def cased(w, s, z0, wide, tall):
 
 
 def board(m, p):
-    """The low sign near the pavement, white, red and blue, with a neutral word."""
+    """The low sign near the pavement, white with two grey stripes and a neutral word."""
     x, y = POST
     foot = p.z(x, y)
     for way in (1, -1):
         ends = [(x + V[0] * s * way, y + V[1] * s * way) for s in (-1.2, 1.2)]
         w = Wall(m, *ends, MATS)
         w.slab(0, w.len, foot - 0.2, foot + 1.35, 0.12, "white")
-        w.flat(0, w.len, foot + 0.2, foot + 0.36, "blue", 0.125)
-        w.flat(0, w.len, foot + 0.4, foot + 0.56, "red", 0.125)
-        letters.write(w, "BANK", 0.42, w.len / 2, foot + 0.72, "blue", 0.13)
+        w.flat(0, w.len, foot + 0.2, foot + 0.36, "dark", 0.125)
+        w.flat(0, w.len, foot + 0.4, foot + 0.56, "light", 0.125)
+        letters.write(w, "BANK", 0.42, w.len / 2, foot + 0.72, "dark", 0.13)
 
 
 def way_up(m, p):

@@ -8,6 +8,7 @@ import { upload } from './treecards.js';
 import { isSkirt } from './schedule.js';
 import { zonedParts } from './sun.js';
 import { dayOf, seasonAt } from './season-math.js';
+import { TENDER, frosted } from './winter-props.js';
 import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
 import { houseCells } from './house-math.js';
@@ -63,16 +64,28 @@ export function createScenery(app) {
     // each level brings the list of its square's trees (tools/web-export/levels.mjs), whichever comes first: they stand without the full tiles
     if (level) {
       root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); // the light behind a pane (window-math.js), by the loader's name for it
-      app.look.decorate(root, level); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
+      app.look.decorate(root, level); if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
     }
     if (tile.file === 'far_houses.glb') flatNormals(root);
     trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
     app.look.decorate(root);
-    if (standIn) return;
+    if (standIn) return; if (drawBeds(root)) beds.add(root);
     if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
     if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
   }
-  function release(root) { trees.remove(root); }
+  function release(root) { trees.remove(root); beds.delete(root); }
+
+  // ---- the campus's flower beds: their tender plants are not drawn in winter (viewer/winter-props.js) ----
+  const beds = new Set(); let bare = false; // the roots of the tiles that have such plants; tiles share equal materials (texshare.js), so they are asked each time
+  function drawBeds(root) {
+    let any = false; root.traverse(o => { for (const m of [].concat(o.material ?? [])) if (TENDER.test(m.name)) { any = m.userData.tender = true; m.visible = !bare; } });
+    return any;
+  }
+  function dateBeds(day) {
+    if (frosted(day) === bare) return; bare = !bare;
+    beds.forEach(drawBeds);
+    if (beds.size) { app.look.invalidateShadows(); app.invalidate(); }
+  }
 
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => fn({ timeRemaining: () => 8 }), 30));
 
@@ -156,7 +169,7 @@ export function createScenery(app) {
 
   /** The trees and the woods beyond on the day that the Explorer shows (viewer/season-math.js), or in summer when `app.season` is off. */
   async function followSeason() {
-    const p = app.season ? zonedParts(app.time.date) : null, day = p && dayOf(p.month, p.day); if (day !== trees.day) await trees.setSeason(p && seasonAt(day));
+    const p = app.season ? zonedParts(app.time.date) : null, day = p && dayOf(p.month, p.day); dateBeds(day); if (day !== trees.day) await trees.setSeason(p && seasonAt(day));
   }
   app.on('sun', followSeason);
 
@@ -164,7 +177,7 @@ export function createScenery(app) {
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
     if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
-    trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; tufts.forget(); grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; groundY = null; moved = fresh = true;
+    beds.clear(); trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; tufts.forget(); grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; groundY = null; moved = fresh = true;
   });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.

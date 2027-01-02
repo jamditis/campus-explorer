@@ -11,9 +11,10 @@ import { SORTS, woodsBare, woodsOn } from '../viewer/season-math.js';
 
 const script = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
 /** Run the script at `now` on a page: does it show the still of the afternoon? */
-function poster(now, { hash = '', search = '', home = false, chose = null, trees = false, dark = false } = {}) {
+function poster(now, { hash = '', search = '', home = false, chose = null, trees = false, dark = false, start = false, back = false } = {}) {
   const seen = [], page = { documentElement: { dataset: {}, classList: { add: c => seen.push(c) } } }, D = class extends Date { static now() { return now; } };
-  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(page, { hash, search }, () => ({ matches: home }), {}, D, { getItem: k => { if (chose === 'shut') throw new Error('storage is off'); return k === 'campus-trees' ? chose : null; } });
+  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(page, { hash, search }, () => ({ matches: home }), {}, D, { getItem: k => { if (chose === 'shut') throw new Error('storage is off'); return k === 'campus-trees' ? chose : k === 'campus-welcome' && back ? '1' : null; } });
+  if (start) return seen.includes('start');
   if (dark) return 'dark' in page.documentElement.dataset;
   return trees ? page.documentElement.dataset.trees : seen.includes('poster');
 }
@@ -31,6 +32,12 @@ test('no still over a shared view, or on the home screen; the checks\' fixed aft
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
   assert.equal(poster(noon), true); assert.equal(poster(night), false); assert.equal(poster(night, { search: '?lite=0&live=0' }), true);
   assert.equal(poster(noon, { hash: '#v=1' }), false); assert.equal(poster(noon, { home: true }), false);
+});
+test('the card is there from the first paint with the sharp still, and on a first visit at any hour', () => {
+  const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
+  assert.equal(poster(noon, { start: true }), true); assert.equal(poster(noon, { start: true, back: true }), true);
+  assert.equal(poster(night, { start: true }), true); assert.equal(poster(night, { start: true, back: true }), false);
+  for (const o of [{ hash: '#v=1' }, { home: true }]) assert.equal(poster(night, { ...o, start: true }), false); assert.equal(poster(night, { chose: 'shut', start: true }), false);
 });
 test('every visit has the campus picture behind its loading bar, darker once the sun is down', () => {
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
@@ -67,13 +74,34 @@ test('both opening screens name the university under its crest, whose file stays
   assert.deepEqual(readFileSync(new URL('../favicon.svg', import.meta.url)), crest, 'the tab shows the same crest');
   assert.equal(createHash('sha256').update(crest).digest('hex'), 'b64d6666c3c7c8a3a61ae32ce5d8e19d5ba39352a6e21d011a9d965790b23a36');
 });
-test('a tap on the welcome card shows the loading bar until the campus is there', () => {
-  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /if \(document\.documentElement\.classList\.contains\('poster'\)\) \{\n([\s\S]*?)\n\}\n<\/script>/.exec(page)[1];
-  for (const way of ['walk', 'above']) {
-    const names = new Set(['poster']), at = { welcome: { hidden: true }, 'welcome-walk': {}, 'welcome-above': {} }, window = {};
-    new Function('document', 'window', src)({ documentElement: { classList: { remove: c => names.delete(c) } }, getElementById: id => at[id] }, window);
+/** Run the page's second script, which stands after the card, on a page with or without the card in its first paint. */
+function card({ start = true, dark = false } = {}) {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /<\/section>\n<script>\n([\s\S]*?)<\/script>/.exec(page)[1];
+  const names = new Set(start ? ['poster', 'start'] : []), window = {}, asked = [], dataset = dark ? { dark: '' } : {};
+  const at = new Proxy({ welcome: { hidden: true }, 'welcome-day': { hidden: true } }, { get: (t, id) => (t[id] ??= { focus() { t.focused = id; } }) });
+  new Function('document', 'window', 'Image', 'getComputedStyle', src)({ documentElement: { dataset, classList: { add: c => names.add(c), contains: c => names.has(c), remove: (...all) => all.forEach(c => names.delete(c)) } }, getElementById: id => at[id] }, window,
+    class { constructor() { asked.push(this); } }, () => ({ getPropertyValue: () => ' url("viewer/poster-winter-tall.webp")' }));
+  return { at, window, names, dataset, still: asked[0] };
+}
+test('a tap on the card before the scripts are in shows the loading bar, and is kept for them', () => {
+  for (const way of ['walk', 'bloomfield', 'find']) {
+    const { at, window, names } = card();
     assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
-    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.has('poster'), false, 'the plain look, with the bar');
+    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.size, 0, 'the plain look, with the bar'); assert.equal(at.focused, 'load-text', 'the focus goes to the loading words');
+  }
+  assert.equal(card({ start: false }).at.welcome.hidden, true);
+});
+test('after sunset the card offers the day from the first paint, and an early tap on it is kept', () => {
+  assert.equal(card().at['welcome-day'].hidden, true);
+  const { at, window, dataset } = card({ dark: true }); assert.equal(at['welcome-day'].hidden, false); at['welcome-day'].onclick();
+  assert.equal(window.campusDay, true); assert.equal('dark' in dataset, false); assert.equal(at['welcome-day'].hidden, true); assert.equal(at.welcome.hidden, false, 'the card stays'); assert.equal(at.focused, 'welcome-walk');
+});
+test('the two small pictures wait for the large still, and come also when it fails', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  for (const [id, place] of [['walk', 'montclair'], ['bloomfield', 'bloomfield']]) assert.deepEqual(css.match(new RegExp(`.*place-${place}\\.webp`, 'g')), [`html.still #welcome-${id}::before{background-image:url(viewer/place-${place}.webp`]);
+  for (const end of ['onload', 'onerror']) {
+    const { still, names } = card(); assert.equal(still.src, 'viewer/poster-winter-tall.webp'); assert.equal(names.has('still'), false);
+    still[end](); assert.equal(names.has('still'), true);
   }
 });
 test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then', () => {
@@ -90,6 +118,10 @@ test('the six stills are there under the names that the page asks for, small eno
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), viewer = new URL('../viewer/', import.meta.url), all = ['autumn', 'summer', 'winter'].flatMap(k => [`poster-${k}-tall.webp`, `poster-${k}-wide.webp`]);
   assert.deepEqual([...new Set(css.match(/(?<=url\(viewer\/)poster-[a-z-]+\.webp/g))].sort(), all); assert.deepEqual(readdirSync(viewer).filter(f => f.startsWith('poster-')).sort(), all);
   for (const f of all) { const b = readFileSync(new URL(f, viewer)); assert.equal(b.toString('latin1', 8, 12), 'WEBP', f); assert.ok(b.length <= 92 * 1024, `${f}: ${b.length}`); }
+});
+test('the start card has two small pictures and no other', () => {
+  const viewer = new URL('../viewer/', import.meta.url), all = ['place-bloomfield.webp', 'place-montclair.webp']; assert.deepEqual(readdirSync(viewer).filter(f => f.startsWith('place-')).sort(), all);
+  for (const f of all) { const b = readFileSync(new URL(f, viewer)); assert.equal(b.toString('latin1', 8, 12), 'WEBP', f); assert.ok(b.length <= 25 * 1024, `${f}: ${b.length}`); }
 });
 test('every page a tool opens holds the campus still in time, so no check depends on the hour or asks for the weather, and tells of a shader that fails', () => {
   const tools = new URL('../tools/', import.meta.url), files = readdirSync(tools, { recursive: true }).filter(f => f.endsWith('.mjs') && !f.includes('node_modules'));

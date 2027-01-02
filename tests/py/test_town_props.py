@@ -171,6 +171,21 @@ class Places(unittest.TestCase):
         for x, free in ((60, False), (16, False), (40, True)):
             self.assertEqual(self.x.clear(x, 5.6, 0.3), free, x)
 
+    def test_a_curb_sign_says_what_the_cars_do_and_stands_clear_of_a_pole(self):
+        for share, kind in ((0.5, "sign_parking"), (0, "sign_no_parking")):
+            self.setUp()
+            s = self.streets()
+            s.p.d["signals"], s.p.x0, s.p.y0, s.p.x1, s.p.y1 = [], 0, -50, 100, 50
+            s.map["streets"][0]["oneway"] = False
+            s.look.parking = lambda *_, share=share: share
+            self.x.rows = [["utility_pole", x, 5.6, 0, 0, 1, -1, 0, 0] for x in (3, 47, 91)]
+            s.small_signs()
+            signs = [r for r in self.x.rows if r[0] in ("sign_parking", "sign_no_parking")]
+            self.assertGreater(len(signs), 2)
+            self.assertEqual({r[0] for r in signs}, {kind})
+            for r in signs:
+                self.assertTrue(all(math.dist(r[1:3], (x, 5.6)) >= 2.5 for x in (3, 47, 91)))
+
     def test_a_crossing_has_a_plate_at_both_ends_on_the_walks(self):
         bars = [[[[49, y], [51.9, y], [51.9, y + 0.5], [49, y + 0.5]]] for y in range(-4, 4)]
         s, got = self.streets(white=bars), []

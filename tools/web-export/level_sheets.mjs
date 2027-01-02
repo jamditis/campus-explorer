@@ -1,6 +1,6 @@
 // The pictures of the detail levels of a square (levels.mjs). A road or a field of the scripted ground has its markings in
 // a picture that lies on it (a paint sheet, 5 cm a pixel). A level puts all sheets of the square into one picture, no finer than its
-// distance shows. A sheet that has no marks left at that size is plain asphalt in its mean colour. Every other picture (the statue's
+// distance shows. A sheet that has no marks left at that size is a plain surface of its own class. Every other picture (the statue's
 // feathers) becomes a tone for each vertex. The places in the picture and the tones are pure; sharp reads and writes the images.
 import sharp from 'sharp';
 import { normal } from './level_geom.mjs';

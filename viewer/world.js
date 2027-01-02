@@ -260,7 +260,7 @@ export function createWorld(app, prepare, release = () => {}) {
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
       app.emit('tile', { tile }); app.emit('progress', progress); app.invalidate(true); // lazy: see app.invalidate
     } catch (e) {
-      if (root && root !== tile.root) { free(root); tile.plain = null; }
+      if (root && root !== tile.root) { free(root); release(root); tile.plain = null; }
       if (my !== token || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
       tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
@@ -708,7 +708,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   // The proxy stand-ins are not in the scene graph: drop their BVHs with the scene.
-  function home(at) { app.home ??= new THREE.Vector3(at.x, 0, at.z); }
+  function home(at) { app.home ??= { x: at.x, z: at.z }; }
 
   // ---- collision ----
   /** Bring the collision boxes of the meshes under `obj` to where they are now (doors.js, after a leaf moved). */

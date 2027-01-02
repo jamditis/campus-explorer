@@ -17,6 +17,9 @@ https://:worker.:account.workers.dev/*
 /viewer/poster-*
   ! Cache-Control
   Cache-Control: public, max-age=86400
+/viewer/place-*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
 # the names hold a hash of what is in the file
 /models/main/tex/*
   ! Cache-Control

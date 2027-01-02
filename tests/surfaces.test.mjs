@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PICTURES } from '../viewer/aside-jobs.js';
+import { MIX_GLSL, OLD, WORN } from '../viewer/mix-math.js';
 import { SURFACES, surfaceOf } from '../viewer/surfaces.js';
+import { wearDice } from '../viewer/wear-math.js';
 
 const kind = (name, category, own) => surfaceOf(name, category, own)?.kind;
 
@@ -32,4 +34,24 @@ test('a material takes another kind only by its data, with a reason', () => {
 
 test('a row inherits what it does not say, the wear too', () => {
   const { road, lot, asphalt } = SURFACES; assert.equal(asphalt.wear, undefined); assert.deepEqual(lot.wear, { ...road.wear, drops: lot.wear.drops }); assert.deepEqual([lot.base, lot.rough, lot.weather], ['asphalt', asphalt.rough, asphalt.weather]);
+});
+
+test('road paint stays nearly whole, and only a few places have old paint', () => {
+  const grid = Array.from({ length: 200 * 200 }, (_, k) => [k % 200, Math.floor(k / 200)]);
+  /** The shader's `wrNoise`. */
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = v => v * v * (3 - 2 * v), f = s(x - i), g = s(y - j), mix = (a, b, t) => a + (b - a) * t; return mix(mix(wearDice(i, j), wearDice(i + 1, j), f), mix(wearDice(i, j + 1), wearDice(i + 1, j + 1), f), g); };
+  const old = grid.filter(([x, y]) => noise(x / 3.7, y / 3.7) > (OLD[0] + OLD[1]) / 2).length / grid.length;
+  assert.ok(old > 0.02 && old < 0.15, `old places: ${old}`);
+  assert.ok(WORN.all + WORN.patch < 0.15, 'the usual stripe'); assert.ok(WORN.all + WORN.patch + 1.3 * Math.max(WORN.old, WORN.rolled) < 0.65, 'the oldest still shows');
+});
+
+test('the asphalt has no seam where one step of its noise goes over to the next', () => {
+  /** A function of the shader's text, run as it stands there. */
+  const shader = name => { const [, args, body] = MIX_GLSL.match(new RegExp(`vec2 ${name}\\(([^)]*)\\) \\{(.*)\\}`)); return new Function('mod', 'mix', 'vec2', 'sin', ...args.split(',').map(a => a.trim().split(' ')[1]), body.replace(/\bfloat /, 'const ')).bind(null, (a, b) => a - b * Math.floor(a / b), (a, b, t) => a + (b - a) * t, (x, y) => [x, y], Math.sin); };
+  const turn = shader('mixTurn'), move = shader('mixMove'), g = { x: 0.3, y: 1.7 };
+  const read = (name, k) => { const [, t, m, dx, dy] = MIX_GLSL.match(new RegExp(`\\b${name} = textureGrad\\(map, mixTurn\\(g, (\\w)\\) \\+ mixMove\\((\\w)\\), mixTurn\\(gx, (\\w)\\), mixTurn\\(gy, (\\w)\\)\\)`)), at = { i: k, j: k + 1 }; assert.ok(t === dx && t === dy); return turn(g, at[t]).map((v, n) => v + move(at[m])[n]); };
+  assert.match(MIX_GLSL, /i = floor\(l\), j = i \+ 1\.0;/);
+  const ways = Array.from({ length: 8 }, (_, k) => { assert.deepEqual(read('b', k), read('a', k + 1), `step ${k}`); return turn(g, k); });
+  for (const w of ways) assert.ok(Math.abs(Math.hypot(...w) - Math.hypot(g.x, g.y)) < 1e-12, 'a turn, no stretch');
+  assert.equal(new Set(ways.map(String)).size, 4, 'four ways to lie');
 });
