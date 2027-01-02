@@ -7,8 +7,8 @@ in the light of a real sunset or sunrise and in its own weather. It starts from 
 `?film=<programme>`, and by itself after 30 seconds with no input (`IDLE_SECONDS`). Any pointer press or move, key, touch or
 wheel stops it and gives back the pose, the navigation mode (fly looks from the old camera; walk stands where the walker
 stood), the lens, the time, the weather and the trains. A pointer move counts past 12 px, and not in the first 2 s after a
-start (the hand leaving the button). The film is a view owner (see "View owner"): starting it stops the tour, measure or
-follow me; the tour, measure or follow me starting, a move another module asks for, or a mode switch stops it where the view
+start (the hand leaving the button). The film is a view owner (see "View owner"): starting it stops the tour or
+follow me; the tour or follow me starting, a move another module asks for, or a mode switch stops it where the view
 then is, giving back all but the pose and the mode.
 
 **Shots are data.** `SHOTS` in `viewer/film-shots.js` holds the film's own 69 shots in Montclair, each chosen from renders: keys for the
@@ -185,7 +185,7 @@ library in its own light. Look at them before a change of the shots, of the grou
 
 **Idle start** is checked once a second. It needs `idleSeconds` of no input (camera moves no event reports, such as
 a gamepad, restart the wait) and nothing else going on (`idleBlock`, facts gathered in `viewer/ui.js`): the campus
-ready, the tab visible, no view owner (tour, measure, follow me), no route or guidance, no search or place picker in use,
+ready, the tab visible, no view owner (tour, follow me), no route or guidance, no search or place picker in use,
 no dialog, the phone sheet closed, and no low battery. `?idle=N` sets the wait in seconds (0: off); automated
 browsers (`navigator.webdriver`: the screenshot and smoke scripts) get 0 unless the URL says. When the film stops by
 itself the idle start waits for real input before it fires again, so an unattended tab does not draw

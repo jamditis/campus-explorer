@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, reachesTooFar, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, reachesTooFar, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -242,4 +242,13 @@ test('what is not seen from the start (clear) is left out of the first batch the
   assert.equal(clearOf(rest, 15, -5), true);
   assert.equal(clearOf(rest, 16, -5), false);
   assert.equal(clearOf(tile(0, 0), 5, -5), false);
+});
+
+test('the first step waits for the tiles of its own square and for what comes near it, not for all that reach the square', () => {
+  const at = { x: 60, z: 0 }, hall = (name, i, box) => ({ ...tile(i, 0), file: `sw_${name}_t_${i}_0.glb`, overlay: true, squares: [tile(0, 0).center, tile(1, 0).center], box });
+  const deck = hall('deck', 0, [-90, -60, -50, 0]), near = hall('near', 1, [70, -20, 200, 60]), far = hall('far', 1, [79, 70, 200, 90]), old = hall('old', 1);
+  const tiles = [skirt, tile(0, 0), deck, near, far, old];
+  assert.deepEqual(names(firstBatch(tiles, at, 4)), ['skirt.glb', 't_0_0.glb', 'sw_deck_t_0_0.glb', 'sw_near_t_1_0.glb', 'sw_old_t_1_0.glb']);
+  assert.deepEqual(firstBatch(tiles, at, 4, { stay: true }), tiles); // data saver: nothing comes after it
+  assert.equal(underfoot(far, 75, 40), true); // the walker has come nearer
 });

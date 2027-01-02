@@ -74,6 +74,21 @@ echo > "${'$'}{0%/bin/node}/ran"; exit 69`);
   assert.equal(await end(run), 0); assert.equal(m.read('rest'), '[{"name":"a"}]'); assert.equal(m.read('out/a.png'), 'new');
 });
 
+test('remote.sh: of a run with --only the poses that were asked for move here, and no others', async t => {
+  const m = await machine(t, `[ "$1" != - ] || exec ${process.execPath} "$@"
+if [ -e "${'$'}{0%/bin/node}/ran" ]; then mkdir -p "$3"; cat "$2" > "${'$'}{0%/bin/node}/rest"; exit 0; fi
+echo > "${'$'}{0%/bin/node}/ran"; exit 69`);
+  writeFileSync(join(m.dir, 'poses.json'), '[{"name":"a"},{"name":"b"},{"name":"c"}]');
+  const run = spawn('bash', [TOOL, '--on', 'there', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url, '--only', 'c,a'], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+  assert.equal(await end(run), 0); assert.equal(m.read('rest'), '[{"name":"a"},{"name":"c"}]');
+});
+
+test('remote.sh: frame times asked of Legion while it is closed are refused, not measured on another machine', async t => {
+  const m = await machine(t, 'mkdir -p "$3"'); writeFileSync(join(m.dir, 'poses.json'), '[{"name":"a","frametime":true}]');
+  const run = spawn('bash', [TOOL, '--on', 'legion2025', join(m.dir, 'poses.json'), join(m.dir, 'out'), m.url], { env: { ...process.env, SHOTS_CARD: 'yes', PATH: `${m.dir}/bin:${process.env.PATH}` }, stdio: 'ignore' });
+  assert.equal(await end(run), 69); assert.ok(!existsSync(join(m.dir, 'ssh')) && !existsSync(join(m.dir, 'node')), 'no connection and no run');
+});
+
 test('after a lost context both builds of each pose that browser timed are timed again, and the rest stays', async () => {
   const { again, shot } = await import('../tools/viewer-test/lib.mjs'), t = (pose, build) => ({ pose, build }), kept = [t('hill', 'before'), t('hill', 'after'), t('road', 'before')], all = [...kept, t('road', 'after'), t('lake', 'before')];
   const done = { 'before/hill': 1, 'after/hill': 1, 'compare/hill': 1, 'before/road': 1, 'after/road': 1, 'compare/road': 1, 'before/lake': 1, 'before/plain': 1 };

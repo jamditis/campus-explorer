@@ -14,7 +14,7 @@ assert.ok(part === null || [1, 2, 3, 4, 5, 6, 7, 8].includes(part), `--part ${fl
 const server = flag('--url') ? null : await serve();
 const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
-// (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
+// (Kasser Theater, Cole Hall), where the steps below search and walk.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
 const NO_TRAINS = '2026-12-20T12:00'; // a Sunday on the trains' clock, so a train passing by does not draw while a step waits for a still view
 // A wait with no limit of its own ends here, well before CI ends the part (30 minutes) without a word. The longest whole step took 514 s on CI.
@@ -116,11 +116,9 @@ try {
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass', { state: 'attached' });
-    for (const id of ['do-names', 'do-map', 'do-measure', 'do-tour', 'do-film']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
+    for (const id of ['do-names', 'do-map', 'do-tour', 'do-film']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
     assert.deepEqual(await app(() => [...document.querySelectorAll('#menu-place [aria-pressed=true]')].map(b => b.id)), ['do-montclair'], 'the place one is in');
     // the overlay ignores pointer events; what comes out in it (viewer/out.js) still takes a click, and goes when its tool is off
-    await press(page, 'measure'); await comes(page, 30, 'the bar of the measure tool did not come out', shows, '.msr-done');
-    await page.click('.msr-done'); await comes(page, 30, 'the bar of the measure tool did not go', hides, '.msr-bar');
   });
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
@@ -344,7 +342,7 @@ try {
     assert.equal(await app(() => window.__campus.app.state.mode), 'orbit');
   });
   await step('tools toggle', async () => {
-    for (const [key, id] of [['KeyL', 'do-names'], ['KeyM', 'do-map'], ['KeyR', 'do-measure']]) {
+    for (const [key, id] of [['KeyL', 'do-names'], ['KeyM', 'do-map']]) {
       // the button has its new state when the press returns, so it is read at once, however long the next picture takes
       const pressed = () => page.getAttribute(`#${id}`, 'aria-pressed'), before = await pressed();
       await page.keyboard.press(key); assert.notEqual(await pressed(), before, `${id} did not toggle`);
@@ -449,7 +447,7 @@ try {
       });
       assert.ok(way.to === 'Six Points' && way.far < 20, JSON.stringify(way)); assert.deepEqual(way.mine, [true, true], 'Follow me is for a visitor in the town too, and offers no other place before a fix'); assert.deepEqual(way.off, [], 'the ribbon does not lie on the ground');
       // the tour and the film are in the menu there too, and none runs by itself
-      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-measure'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [true, true, true], place: 'bloomfield', goes: false, runs: false });
+      assert.deepEqual(await p.evaluate(() => ({ seen: ['do-tour', 'do-film', 'do-map'].map(id => !document.getElementById(id).hidden), place: window.__campus.app.away, goes: !!window.__campus.app.travelling, runs: ['do-tour', 'do-film'].some(id => document.getElementById(id).getAttribute('aria-pressed') === 'true') })), { seen: [true, true, true], place: 'bloomfield', goes: false, runs: false });
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });
@@ -658,9 +656,9 @@ try {
       // offsetHeight: while the card slides in, the rectangle of a 44 px button measures 43.99998
       const faults = () => app(() => {
         const edge = document.getElementById('menu').getBoundingClientRect().right + 0.5;
-        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.id !== 'do-info' && b.offsetHeight < 44)).map(b => b.id || b.textContent);
+        return [...document.querySelectorAll('#menu button')].filter(b => b.checkVisibility({ visibilityProperty: true }) && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge || b.offsetHeight < 44)).map(b => b.id || b.textContent);
       });
-      for (const id of [null, 'way', 'trains', 'settings']) {
+      for (const id of [null, 'way', 'trains']) {
         if (id) await page.click(`#do-${id}`);
         assert.deepEqual(await faults(), [], `cut off or too small at ${width} px, ${id ?? 'the menu'}`);
         if (id) await page.click('#menu-back');
@@ -700,6 +698,7 @@ try {
       await p.tap('#welcome-find');
       assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.load-body')).visibility === 'visible' && document.getElementById('welcome').hidden), 'phone profile: nothing shows after the choice that the campus loads');
       await viewReady(p); await lighten(p, FAR.lite);
+      await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search'); // before a press on another control takes it
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
@@ -711,13 +710,15 @@ try {
       await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
       await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
-      await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.evaluate(() => document.activeElement.blur());
       if (!await p.isVisible('#menu:not([hidden])')) await p.tap('#menu-call');
       await p.tap('#do-walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
-      await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
+      assert.equal(await p.isVisible('#menu:not([hidden])'), false, 'the menu stayed over the walk');
+      await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the menu did not open on foot'), shows, '#menu:not([hidden]) #do-walk');
+      await p.setViewportSize({ width: 844, height: 390 }); await comes(p, PHONE_S, inVain('the page did not turn'), () => innerWidth === 844); // upright the card covers the view
+      await p.touchscreen.tap(100, 120); // the first touch on the view, beside the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
       const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; });
@@ -728,7 +729,7 @@ try {
         assert.match(await jumpTap(), /touch-jump/, `the jump button does not receive taps at ${width} by ${height}`);
       }
       // the Map button and the map agree, on foot too
-      for (const on of [true, false]) {
+      for (const on of [false, true]) { // it stands there from the start
         await p.evaluate(() => document.getElementById('do-map').click());
         await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('do-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
       }
@@ -740,10 +741,10 @@ try {
       await p.tap('#menu-call'); await p.tap('#do-info');
       // a tap returns before the browser sends its click, so wait for what the click does
       await comes(p, PHONE_S, inVain('the info button does not show the position readout'), shows, '.hud-readout');
-      assert.match(await p.evaluate(() => document.querySelector('#menu-settings #load-rest:not([hidden])')?.textContent), /^Load full campus · \d+ MB$/);
+      assert.match(await p.evaluate(() => document.querySelector('#info #load-rest:not([hidden])')?.textContent), /^Load full campus · \d+ MB$/);
       await p.tap('#info-close');
       await comes(p, PHONE_S, inVain('the close button does not close the info panel'), hides, '#info');
-      await p.tap('#menu-call'); await p.tap('#do-settings'); await p.tap('#do-fullscreen');
+      await p.tap('#menu-call'); await p.tap('#do-fullscreen');
       await comes(p, PHONE_S, inVain('the full screen button did not turn on'), () => document.getElementById('do-fullscreen').getAttribute('aria-pressed') === 'true');
       // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
       // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
@@ -805,7 +806,7 @@ try {
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
-  await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off brings the tiles there', async () => {
+  await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off meets a level', async () => {
     // the step asks what the page holds and looks at no picture, and in software each picture of the whole campus takes seconds
     const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init: drawNothing });
     try {
@@ -826,11 +827,11 @@ try {
       await settled('by the plaza');
       assert.equal(await p.evaluate(() => document.getElementById('load-rest').hidden), false, 'the full profile has no button for the full campus');
       await p.evaluate(() => window.__campus.goto(20, 190, -900, -60, 132, -160)); await settled('at the north end');
-      const [seen, exact] = await p.evaluate(async () => {
+      const seen = await p.evaluate(() => {
         const { app, camera } = window.__campus, r = app.canvas.getBoundingClientRect(), at = [r.left + r.width / 2, r.top + r.height / 2]; camera.updateMatrixWorld();
-        const told = h => h && { rough: !!h.rough, name: h.object.name, x: h.point.x, y: h.point.y, z: h.point.z, in: app.world.isReady(h.point.x, h.point.z) }, seen = told(app.world.pick(...at)); return [seen, told(await app.world.pickExact(...at))];
+        const h = app.world.pick(...at); return h && { rough: !!h.rough, name: h.object.name, x: h.point.x, y: h.point.y, z: h.point.z, in: app.world.isReady(h.point.x, h.point.z) };
       });
-      assert.ok(seen?.rough && !seen.in, `the middle of the view far off: ${JSON.stringify(seen)}`); assert.ok(exact && !exact.rough && exact.in, `the same with its tiles: ${JSON.stringify(exact)}`);
+      assert.ok(seen?.rough && !seen.in, `the middle of the view far off: ${JSON.stringify(seen)}`);
       assert.deepEqual(own.problems, [], 'the page reported problems');
     } finally { await own.browser.close(); }
   });
