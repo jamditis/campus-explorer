@@ -23,9 +23,9 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import boards
 import build
 import byhand
-import letters
 import loose
 import mesh
 import outward
@@ -72,15 +72,15 @@ def facts(module, room, where):
 def model(room, where):
     """The room as a mesh, and what is wrong with it."""
     m = mesh.Mesh(where["square"], where["name"], "ROOM")
-    letters.past.clear()
     with m.inferred():
         room["draw"](m)
+    _, past = boards.fit(m)
     wrong = [
         f"hangs in the air: {size} m at {at}"
         for at, size in loose.town(m, lambda x, y: room["floor"])
     ]
     wrong += [f"inside out: {name}, {size} m at {at}" for name, at, size in outward.town(m)]
-    wrong += [f"reaches past its wall: {text!r}" for text, *_ in letters.past]
+    wrong += [f"words past their board: {line}" for line in past]
     return m, wrong
 
 

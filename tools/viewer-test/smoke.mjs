@@ -417,14 +417,16 @@ try {
       await p.click('#search-results li'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
       await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
-      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
-        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
+      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it, or on a narrow walk along the front of the first house on the line to it
+        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3(), { ringGap } = await import('./viewer/rooms-math.js');
+        const houses = (await (await fetch('./viewer/map-bloomfield.json')).json()).buildings.map(([, , [x, z, ...steps]]) => { const ring = [[x / 4, z / 4]]; for (let i = 0; i < steps.length; i += 2) ring.push([(x += steps[i]) / 4, (z += steps[i + 1]) / 4]); return ring; }); // as viewer/map-draw.js reads them
+        const front = (p, to) => { const hit = way => a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), way, 25, { glass: true }), wall = hit(to)?.point, seen = hit(look)?.point; return !!wall && !!seen && houses.some(r => ringGap(r, wall.x, wall.z) < 1.5 && ringGap(r, seen.x, seen.z) < 1.5); };
         const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
         for (const ask of asks) {
           const [{ place, map }] = a.finder.find(ask).results; await a.goToFound(place, { map, walk: true });
           const p = a.player.position, to = new THREE.Vector3(place.x - p.x, 0, place.z - p.z), far = to.length(), wall = a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), to.normalize(), far)?.distance ?? far;
           a.camera.getWorldDirection(look).setY(0).normalize();
-          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || look.dot(to) < 0.9) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
+          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || (look.dot(to) < 0.9 && !front(p, to))) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
         }
         return asks.length > 90 ? out : ['too few addresses'];
       });

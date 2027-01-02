@@ -21,6 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
 
+import boards
 import byhand
 import crowns
 import cuttings
@@ -878,6 +879,10 @@ def main(folder, out, window=None):
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
     for kind, x, y in p.props.in_the_paint():
         print(f"lies in the paint of a crossing: {kind} at {x:.1f}, {y:.1f}")
+    moved, past = boards.fit(m)
+    print("blocks of words fitted to their boards:", len(moved))
+    for line in past:
+        print("words past their board:", line)
     print("small draws put in others:", mesh_math.gather(m))
     free = loose.town(m, p.z)
     for at, size in free:
@@ -898,8 +903,6 @@ def main(folder, out, window=None):
         print(f"gaps at the foot of what stands on a cut: {len(seen)}, {len(new)} of them new")
         for x, y, low, high, n in new:
             print(f"gap: {x}, {y}, {low} to {high} m over the ground, {n} looks")
-    for text, x, y in letters.past:
-        print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
         p.props.keep(lambda row: p.window.intersects(Point(row[1], row[2])))
         extras = {"treeList": tree_list(p, []),
@@ -947,10 +950,10 @@ def main(folder, out, window=None):
         extras |= {"propList": props.listed(things, where["origin"])} if things else {}
         mesh_math.write_glb(shifted, path, extras, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free, astray, turned, split, new)
+    finish(free, astray, turned, split, past, new)
 
 
-def finish(free, astray, turned=(), split=(), gap=()):
+def finish(free, astray, turned=(), split=(), past=(), gap=()):
     """A town with parts that hang in the air or with a pole in the roadway is not done."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
@@ -960,6 +963,8 @@ def finish(free, astray, turned=(), split=(), gap=()):
         sys.exit(f"{len(turned)} closed bodies are inside out (outward.py)")
     if split:
         sys.exit(f"{len(split)} cracks between the town and the land round it (seam.py)")
+    if past:
+        sys.exit(f"{len(past)} signs have words past their board (boards.py): {'; '.join(past)}")
     if gap:
         sys.exit(f"{len(gap)} gaps at the foot of buildings that gaps.json does not have (gaps.py)")
 

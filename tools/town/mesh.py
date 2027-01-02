@@ -46,6 +46,7 @@ class Mesh:
         self.ways = {}  # {part: a number for each of its points}: a walk's joints, paint's wear
         self.gates = []  # (middle, the way out, width) of each way in for cars
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
+        self.words = []  # boards.Word of each word that letters.py wrote
         self.props = None  # props.Props of the place, for the plants of its beds
         self.place, self.mark = place, mark  # in the names of shared materials and of nodes
 
