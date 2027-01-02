@@ -153,6 +153,7 @@ export function createUI(app) {
   const standing = () => app.state.mode === 'walk' ? app.player.placed : asked !== 'walk';
   app.on('frame', () => { if (waiting && !opens && app.covered && standing() && (app.state.mode !== 'orbit' || settled()) && app.treesIn() && drawn()) uncover(); });
   app.on('travel', () => { opens = false; });
+  app.on('mode', ({ mode }) => { if (opens && mode === 'walk' && app.covered && ride?.playing) ride.brake(); }); // Bloomfield: the train brakes beside the last steps
   app.on('town:bytes', ({ share }) => { lastBytesAt = performance.now(); if (opens) showLoad(share); });
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
@@ -192,8 +193,8 @@ export function createUI(app) {
     app.hold.run(loadTools);
     waiting = true; viewAt = -Infinity; // the overlay lifts on a drawn frame of that view once its tiles are in
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
-    // walker stands; any other view needs it now
-    if (asked === 'walk') walkNow(); else app.hold.open();
+    // walker stands, and in Bloomfield until the train's doors have opened; any other view needs it now
+    if (asked === 'walk') walkNow(); else if (opens) there.then(app.hold.open); else app.hold.open();
   });
   app.on('scene:complete', () => { if (app.world.whole) offerRest(null); });
   let rests = null; // what is left to load of the campus (detailWords); in the town it is what data saver holds back
