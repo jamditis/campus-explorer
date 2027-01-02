@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, reachesTooFar, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, reachesTooFar, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf, underfoot, inFront } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -251,4 +251,10 @@ test('the first step waits for the tiles of its own square and for what comes ne
   assert.deepEqual(names(firstBatch(tiles, at, 4)), ['skirt.glb', 't_0_0.glb', 'sw_deck_t_0_0.glb', 'sw_near_t_1_0.glb', 'sw_old_t_1_0.glb']);
   assert.deepEqual(firstBatch(tiles, at, 4, { stay: true }), tiles); // data saver: nothing comes after it
   assert.equal(underfoot(far, 75, 40), true); // the walker has come nearer
+});
+
+test('the first picture of a walk shows what stands before the walker, not what stands beside or behind', () => {
+  const at = { x: 0, z: 0, face: { x: -10, z: 0 } }, box = (...b) => inFront({ box: b }, at, 0.5);
+  assert.ok(box(-60, -5, -40, 5)); assert.ok(box(-60, -80, -40, 0)); assert.ok(!box(-10, -80, 10, -30)); assert.ok(!box(30, -5, 60, 5)); assert.ok(box(5, -5, 60, 5)); // within 8 m
+  assert.ok(box(-30, -30, 30, 30)); assert.ok(inFront({}, at, 0.5)); assert.ok(inFront({ box: [30, -5, 60, 5] }, { x: 0, z: 0 }, 0.5)); assert.ok(inFront({ box: [30, -5, 60, 5] }, at, 1.5));
 });

@@ -119,7 +119,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let wake = null, opening = []; // wake: what the first file of the campus brings with it, once; opening: the first batch of a visit that began in another place
   let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
-  let landed = () => {}, beside = new Set(); // squares of the walk's start that lie outside its first picture: while the cover is on, nobody waits for them
+  let landed = () => {}, beside = new Set(); // squares of the walk's start that lie outside its first picture: nobody waits for them while the cover is on
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -274,7 +274,7 @@ export function createWorld(app, prepare, release = () => {}) {
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
       if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
       if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
-      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; beside.delete(tile); // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
@@ -291,7 +291,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (root && root !== tile.root) { free(root); release(root); tile.plain = null; }
       if (my !== token || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
-      tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
+      tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1; beside.delete(tile);
       tile.retryAt = performance.now() + retryWait(tile.fails);
       console.error(e);
       trimFloor(); // the town counts as in once its last tile has settled
@@ -414,7 +414,7 @@ export function createWorld(app, prepare, release = () => {}) {
     ...place, take: (f, wanted) => takeLevel(f, `lv_${nameOf(f.file)}`, f.square, wanted, root => {
       return { root, letGo: f.base ? null : lendShapes(root, f.square.files.at(-1)), holds: contentsOf(root, f.file, texturesOf(root), pictureKey, pictureSizes, f.base ? 2 : 1) };
     }),
-    allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear) may come later
+    allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || beside.has(t) || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear, beside) may come later: a level in place of what stands there would take it away again
     stays: () => { if (!near) return () => true; const r = ring(), at = points(r); return s => { const n = nearness({ square: s }, at, r); return n.far <= r || n.later < Infinity; }; },
     may: () => !away() && !hurried && (flowing || viewing),
     // the opening view from above is still covered, or someone waits for tiles by name: the levels out of view take none of the line
