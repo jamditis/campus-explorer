@@ -54,12 +54,18 @@ test('the camera behind the walker looks for a wall when it moves, and four time
 });
 
 test('a walker sent to a building far off, whose tiles are not in yet, stands outside it and not on its roof (#584)', async () => {
-  const { outsideRoof } = await import('../viewer/rooms-math.js'), { app, player } = await start('walk'), asked = []; let here = false; // the hall: 40 m wide round (900, 0), its roof 20 m over the ground
+  const { openGroundNear } = await import('../viewer/rooms-math.js'), { app, player } = await start('walk'), asked = []; let here = false; // the hall: 40 m wide round (900, 0), its roof 20 m over the ground
   const under = x => Math.abs(x - 900) < 20, tops = x => (!here ? [] : under(x) ? [20, 0] : [0]);
   Object.assign(app.world, { isLoaded: x => x < 500 || here, prioritize: (x, z) => { asked.push([x, z]); setTimeout(() => { here = true; }, 50); }, groundAt: (x, z, from) => tops(x).find(y => from === null || y <= from) ?? null });
-  const outside = () => outsideRoof([], 900, 0, null, tops);
+  const outside = () => openGroundNear(900, 0, tops);
   assert.equal(await player.teleport(900, 0, null, { outside }), true); assert.deepEqual(asked, [[900, 0]]); assert.ok(!under(player.position.x) && Math.abs(player.position.x - 900) < 30, `${player.position.x}`); assert.ok(player.position.y < 1);
   assert.equal(await player.teleport(100, 0, null, { outside: () => null }), true); assert.equal(player.position.x, 100); // nothing to go round
+});
+
+test('a move that waits for the walking paths holds the walker still, and a newer move ends it', async () => {
+  const { player } = await start('walk'); let come; const first = player.teleport(50, 0, null, { outside: () => new Promise(r => { come = r; }) }); await new Promise(r => setTimeout(r, 5));
+  for (let i = 0; i < 30; i++) player.step(1 / 60, { ...REST, moveZ: 1 }); assert.deepEqual([player.position.x, player.position.z], [0, 0]);
+  assert.equal(await player.teleport(5, 5), true); come({ x: 60, z: 0 }); assert.equal(await first, null); assert.deepEqual([player.position.x, player.position.z], [5, 5]);
 });
 
 test('back to the start: only the start itself has a known height, home and the middle take the ground that is there', async () => {
