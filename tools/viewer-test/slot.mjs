@@ -304,10 +304,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${LOCAL_SLOTS} browser slots`} (${LOCK})`), 1000);
     const back = await takeSlot({ alone, slots: LOCAL_SLOTS, endless: !alone, holders }); clearTimeout(say);
     const busy = mayStart(); if (busy) { console.error(`not started: ${busy}`); process.exit(BUSY); }
+    const door = watch(keep, (_, name) => { if (name === 'release') { awake(); back(); } }); // its browser is on another machine (lib.mjs `launch`): the place here is free. Before the command starts, so that no word of it is missed
     child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json'), ...(!alone && { SHOTS_RELEASE: join(keep, 'release') }) } });
     let ended = false, eye = null; const beside = alone && TIMED_BESIDE, says = when => { if (beside) console.error(`load ${when} the timed run: ${JSON.stringify(load())}`); }; says('before');
     const awake = beside ? () => {} : watchStill({ pid: child.pid, onStill: () => { ended = true; console.error(STOOD); group('SIGTERM'); } });
-    const door = watch(keep, (_, name) => { if (name === 'release') { awake(); back(); } }); // its browser is on another machine (lib.mjs `launch`): the place here is free
     const late = alone && !beside ? setTimeout(async () => { // a ticket that comes is what ends it from now on
       const look = async () => { if (!ended && await othersWait({ holders }) && !ended) { ended = true; console.error(`alone for ${2 * TURN / 60000} min while others wait: ended. Let the command work in rounds (roundDone)`); group('SIGTERM'); } };
       eye = watch(join(LOCK, 'line'), look); await look();
