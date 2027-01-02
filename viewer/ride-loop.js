@@ -6,7 +6,7 @@ import { buildTrainModel, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 
 export const PERIOD = 240, COPIES = [-2, -1, 0, 1, 2]; // metres; the view reaches about 450 m back and 330 m ahead
-export const SPEED = 21, VIEW_S = 8, ARRIVE_S = 2.75; // m/s, and seconds
+export const SPEED = 21, VIEW_S = 5, ARRIVE_S = 2.75; // m/s, and seconds
 const BRAKE_S = 1.1, LIGHT = [0.1, 0.95], CLEAR = [0.95, 1.45], OPEN = [1.35, 2.25], WALK = [1.75, 3]; // the arrival: the train brakes, the land goes to plain light, the light goes clear, the doors open, the eye goes out
 const LOCO_M = 21.8, COACH_M = 25.91, COACHES = 4; // lengths over the couplers, and the cars behind the locomotive (the last has a cab)
 const TRACK = 4.1; // the second track's middle
@@ -32,8 +32,8 @@ export function gone(ms, from = Infinity) {
 }
 
 const PALETTE = {
-  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
-  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, light: [0.17, 0.115, 0.065], haze: '#2a3049', night: 1, tree: '#434c66' },
+  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], grey: ['#7f868d', '#b4babf', '#c3c8cc'], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
+  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, light: [0.17, 0.115, 0.065], grey: ['#1a1d27', '#343847', '#4c5468'], haze: '#2a3049', night: 1, tree: '#434c66' },
 };
 const SEASON = {
   winter: { grass: '#7c7651', wood: '#6b5f4b', leaves: null },
@@ -190,9 +190,10 @@ function leaf(THREE) {
 }
 
 // The views, in order; `s` is the seconds since the view began. `fov` is the height of the picture in degrees, and a narrow
-// screen opens it until `wide` degrees fit across.
+// screen opens it until `wide` degrees fit across; `tall` is the view for a picture that is higher than wide.
 const VIEWS = [
-  { fov: 34, wide: 30, at: s => [-9.5 - s * 0.35, 1.5 + s * 0.12, 31 - s * 0.7], to: s => [-0.6, 2.5, 4 - s * 0.5] }, // the front, from beside the track
+  { fov: 34, wide: 30, at: s => [-9.5 - s * 0.35, 1.5 + s * 0.12, 31 - s * 0.7], to: s => [-0.6, 2.5, 4 - s * 0.5],
+    tall: { wide: 27, at: s => [-5.4 - s * 0.16, 1.6 + s * 0.08, 27 - s * 0.6], to: s => [-0.5, 2.9 + s * 0.03, 8 - s * 0.3] } }, // the front, from beside the track
   { fov: 40, wide: 36, at: s => [-38 + s * 1.3, 17 + s * 0.35, -96 + s * 2.2], to: s => [4, 1, -22 + s * 1.6] }, // from over the houses, along the train
   { fov: 46, wide: 34, at: s => [-4.6, 2.1 + s * 0.05, -14 - s * 1.5], to: s => [-0.9, 2.5, -2 - s * 1.5] }, // close along the side
   { fov: 58, wide: 42, inside: true, at: s => [1.0, 2.86 + Math.sin(s * 9.1) * 0.0025 + Math.sin(s * 3.7) * 0.004, 0.3], to: s => [DOOR.wall, 2.5 + Math.sin(s * 2.9) * 0.006, 0.02 + Math.sin(s * 1.3) * 0.02] }, // inside at the doors
@@ -210,16 +211,16 @@ const hazeFirst = (sh, haze) => { sh.uniforms.rlHaze = haze; sh.fragmentShader =
 
 /**
  * The ride on a canvas of its own. Resolves when everything is on the graphics chip and each view was drawn once.
- * `light`: { dark, trees: 'summer' | 'autumn' | 'winter' }; `calm`: one still picture.
+ * `light`: { dark, trees: 'summer' | 'autumn' | 'winter', cloud: 0 (a clear sky, the default) to 1 (overcast) }; `calm`: one still picture.
  */
 export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, light = {}, calm = false }) {
-  const P = PALETTE[light.dark ? 'dark' : 'day'], season = SEASON[light.trees] ?? SEASON.winter, random = seeded(20270102);
+  const P = PALETTE[light.dark ? 'dark' : 'day'], grey = Math.min(1, Math.max(0, light.cloud ?? 0)), under = (colour, cloudy) => new THREE.Color(colour).lerp(new THREE.Color(cloudy), grey * 0.85), season = SEASON[light.trees] ?? SEASON.winter, random = seeded(20270102);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = new THREE.Color(P.haze), sunAt = new THREE.Vector3(...P.sunAt).normalize();
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = under(P.haze, P.grey[1]), sunAt = new THREE.Vector3(...P.sunAt).normalize();
   const FAR = { near: 70, far: 460 }; scene.fog = new THREE.Fog(haze.clone(), FAR.near, FAR.far);
-  scene.add(new THREE.HemisphereLight(P.sky, P.ground, P.hemi)); const sun = new THREE.DirectionalLight(P.sun, P.sunI); sun.position.copy(sunAt); scene.add(sun);
-  const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, beam = { value: 0 }, sky = { clear: { value: 0 }, plain: { value: new THREE.Color(...P.light) }, top: { value: new THREE.Color(P.top) }, low: { value: new THREE.Color(P.low) }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
+  scene.add(new THREE.HemisphereLight(under(P.sky, P.grey[2]), P.ground, P.hemi * (1 + 0.2 * grey))); const sun = new THREE.DirectionalLight(P.sun, P.sunI * (1 - 0.85 * grey)); sun.position.copy(sunAt); scene.add(sun);
+  const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, beam = { value: 0 }, sky = { clear: { value: 0 }, plain: { value: new THREE.Color(...P.light) }, top: { value: under(P.top, P.grey[0]) }, low: { value: under(P.low, P.grey[1]) }, grey: { value: grey }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
 
   /** A drawn sheet as a texture. */
   const sheet = (w, h, draw, options = {}) => {
@@ -233,16 +234,20 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   const dome = add(new THREE.Mesh(new THREE.SphereGeometry(1000, 24, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: sky,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform vec3 top, low, sunAt, sunCol, plain; uniform float night, white, clear; varying vec3 vDir; ${NOISE}
+    fragmentShader: `uniform vec3 top, low, sunAt, sunCol, plain; uniform float night, white, clear, grey; varying vec3 vDir; ${NOISE}
       float fbm( vec2 p ) { return rlNoise( p, 4096.0 ) * 0.55 + rlNoise( p * 2.3, 4096.0 ) * 0.28 + rlNoise( p * 5.1, 4096.0 ) * 0.17; }
       void main() {
         vec3 d = normalize( vDir ); float h = max( d.y, 0.0 ), s = max( dot( d, sunAt ), 0.0 );
         vec3 c = mix( low, top, 1.0 - exp( -h * 3.2 ) );
-        c += sunCol * ( pow( s, 6.0 ) * 0.16 + pow( s, 900.0 ) * 2.5 ) * ( 1.0 - night * 0.8 );
-        c += vec3( 0.34, 0.17, 0.08 ) * night * exp( -h * 11.0 ) * 0.5;
-        vec2 q = d.xz / ( h + 0.16 ) * 1.5 + 40.0; float cloud = smoothstep( 0.5, 0.82, fbm( q + vec2( fbm( q * 0.7 ), 0.0 ) ) ) * smoothstep( 0.02, 0.22, h );
-        c = mix( c, mix( vec3( 0.95, 0.93, 0.9 ) + sunCol * pow( s, 3.0 ) * 0.3, low * 0.55, night ), cloud * 0.62 );
-        c += night * step( 0.9975, rlHash( floor( d.xz / ( h + 0.25 ) * 170.0 ) ) ) * ( 1.0 - cloud ) * smoothstep( 0.1, 0.4, h ) * 0.7;
+        c += sunCol * ( pow( s, 6.0 ) * 0.16 + pow( s, 900.0 ) * 2.5 ) * ( 1.0 - night * 0.8 ) * ( 1.0 - grey );
+        c += vec3( 0.34, 0.17, 0.08 ) * night * ( 1.0 - grey * 0.6 ) * exp( -h * 11.0 ) * 0.5;
+        vec2 q = d.xz / ( h + 0.16 ) * 1.5 + 40.0; float cloud = smoothstep( 0.5 - 0.22 * grey, 0.82, fbm( q + vec2( fbm( q * 0.7 ), 0.0 ) ) ) * smoothstep( 0.02, 0.22, h );
+        c = mix( c, mix( mix( vec3( 0.95, 0.93, 0.9 ) + sunCol * pow( s, 3.0 ) * 0.3, top * 0.72, grey ), low * 0.55, night ), cloud * 0.62 );
+        if ( night > 0.0 ) { // stars: at most one in a cell, at its own place in it and of its own brightness, fewer near the horizon
+          vec2 p = d.xz / ( 1.0 + h ) * 38.0, cell = floor( p ), spot = 0.15 + 0.7 * vec2( rlHash( cell + 3.1 ), rlHash( cell + 17.7 ) ); float wide = max( 0.02, length( fwidth( d.xz / ( 1.0 + h ) ) ) * 38.0 * 0.75 ), lit = rlHash( cell + 41.3 );
+          float here = step( rlHash( cell ), 0.5 * smoothstep( 0.06, 0.55, h ) ) * ( 1.0 - smoothstep( wide * 0.4, wide, length( p - cell - spot ) ) );
+          c += night * here * mix( 0.12, 1.1, lit * lit * lit ) * mix( vec3( 1.0, 0.9, 0.78 ), vec3( 0.8, 0.9, 1.0 ), rlHash( cell + 9.4 ) ) * ( 1.0 - cloud ) * ( 1.0 - grey );
+        }
         gl_FragColor = vec4( mix( c, plain, white ), 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -272,17 +277,17 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         float rlUnder = ( 1.0 - smoothstep( 1.2, 2.2, abs( vOn.x ) ) ), rlAlong = smoothstep( ${(train.back - 0.6).toFixed(2)}, ${(train.back + 0.6).toFixed(2)}, vOn.z ) * ( 1.0 - smoothstep( ${(train.front - 0.6).toFixed(2)}, ${(train.front + 0.6).toFixed(2)}, vOn.z ) );
         float rlX = vOn.x + ${slope.toFixed(4)} * max( 0.0, 1.1 - vOn.y ), rlX2 = vOn.x + ${slope.toFixed(4)} * max( 0.0, 4.3 - vOn.y ); // along the ray to the sun, at the floor and at the roof
-        float rlShade = ( 1.0 - smoothstep( 1.4, 1.7, max( min( rlX, rlX2 ), -max( rlX, rlX2 ) ) ) ) * rlAlong * ( 1.0 - step( 4.3, vOn.y ) ) * step( vFin.x, 0.001 );
+        float rlShade = ${(1 - 0.7 * grey).toFixed(2)} * ( 1.0 - smoothstep( 1.4, 1.7, max( min( rlX, rlX2 ), -max( rlX, rlX2 ) ) ) ) * rlAlong * ( 1.0 - step( 4.3, vOn.y ) ) * step( vFin.x, 0.001 );
         reflectedLight.directDiffuse *= 1.0 - rlShade; reflectedLight.indirectDiffuse *= 1.0 - 0.72 * rlUnder * rlAlong * step( vOn.y, 0.6 ) * step( vFin.x, 0.001 );
         // after dark: light from the train's windows beside it, from its lamps ahead, and under each lamp of the street
         float rlSide = exp( -max( 0.0, abs( vOn.x ) - 1.5 ) * 0.3 ) * smoothstep( ${train.back.toFixed(1)}, ${(train.back + 6).toFixed(1)}, vOn.z ) * ( 1.0 - smoothstep( ${(-LOCO_M / 2 - 5).toFixed(1)}, ${(-LOCO_M / 2).toFixed(1)}, vOn.z ) );
-        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = step( 0.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -pow( vOn.x / ( 1.6 + max( rlGo, 0.0 ) * 0.16 ), 2.0 ) );
+        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = smoothstep( 0.0, 5.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -vOn.x * vOn.x / pow( 1.6 + max( rlGo, 0.0 ) * 0.16, 2.0 ) );
         vec2 rlPost = vec2( vOwn.x + 18.1, mod( vOwn.z, 40.0 ) - 20.0 ); float rlPool = exp( -dot( rlPost, rlPost ) * 0.016 ) * ( 1.0 - smoothstep( 4.0, 7.0, vOwn.y ) );
         reflectedLight.directDiffuse += diffuseColor.rgb * rlNight * ( vec3( 1.0, 0.76, 0.46 ) * ( rlSide * 0.5 + rlPool * 1.1 ) + vec3( 1.0, 0.93, 0.8 ) * rlAhead * 1.6 );
         if ( vFin.y > 2.5 ) { // inside the car: its own lamps along the ceiling, and the light that comes in at the doors
           float up = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), high = smoothstep( 1.2, 3.5, vOwn.y ), corner = smoothstep( 0.0, 0.5, 3.5 - vOwn.y ) * 0.35 + 0.65;
           vec3 lamp = vec3( 1.0, 0.93, 0.82 ) * ( up > 0.5 ? 0.5 : up < -0.5 ? 0.62 : mix( 0.42, 0.95, high ) * corner );
-          float spill = exp( -( vOn.x + 1.45 ) * 1.1 ) * exp( -pow( vOn.z / 1.3, 2.0 ) ) * max( up, 0.0 );
+          float spill = exp( -( vOn.x + 1.45 ) * 1.1 ) * exp( -vOn.z * vOn.z / 1.69 ) * max( up, 0.0 );
           reflectedLight.directDiffuse = diffuseColor.rgb * ( lamp * 0.92 + vec3( 0.75, 0.85, 1.0 ) * spill * ( 0.5 * ( 1.0 - rlNight ) + rlWhite * 1.8 ) + rlWhite * 0.1 ); reflectedLight.indirectDiffuse = vec3( 0.0 );
         }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.x * mix( 0.3, 1.7, rlNight );');
@@ -343,7 +348,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   }
   /** One picture: view `v` after `s` seconds of it, the land `metres` on, and of the arrival, each 0 to 1: the plain light outside, how clear it is, the doors, the way out through them. */
   function picture(v, s, metres, { bright = 0, clear = 0, open = 0, walk = 0 } = {}) {
-    const view = VIEWS[v], half = Math.tan(view.wide * Math.PI / 360) / camera.aspect; camera.fov = Math.min(84, Math.max(view.fov, Math.atan(half) * 360 / Math.PI)); camera.updateProjectionMatrix();
+    const view = camera.aspect < 1 ? { ...VIEWS[v], ...VIEWS[v].tall } : VIEWS[v], half = Math.tan(view.wide * Math.PI / 360) / camera.aspect; camera.fov = Math.min(84, Math.max(view.fov, Math.atan(half) * 360 / Math.PI)); camera.updateProjectionMatrix();
     camera.position.set(...view.at(s)); target.set(...view.to(s));
     if (walk) { const { x, y, z } = camera.position; camera.position.set(mix(x, DOOR.wall - 0.5, walk), y, mix(z, 0, walk)); target.x = DOOR.wall - 3 * walk; target.y = mix(target.y, y, walk); }
     camera.lookAt(target); dome.position.copy(camera.position);

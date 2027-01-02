@@ -10,7 +10,8 @@ import { NO_WAY, PAVE_POINT, paveAt } from './walk-math.js';
 import { readTarget } from './treecards.js';
 
 const PIECE = 2 ** 16;            // bytes of a page that go to the chip in one piece of work, when a whole page comes back (unstow)
-const MOST = 65535, FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
+export const MOST = 65535;
+const FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
 const TONES = 256;                // colours of a table: one byte of a point names its own
 const CLOSE = 80 ** 2;            // a page nearer than this, metres squared, is drawn in its turn from near to far; those beyond it material by material
 
@@ -32,7 +33,7 @@ export function canBePart(o) {
   const m = o.material, g = o.geometry, n = g?.attributes.normal;
   return !!o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !!m?.isMeshStandardMaterial && !m.transparent && !(m.transmission > 0) && !m.userData.sway && !m.userData.tender && m.userData.lampDay === undefined
     && !o.renderOrder && o.receiveShadow && (o.onBeforeRender === plainHook || m.userData.words) && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
-    && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m) && !moves(o);
+    && !o.userData.alone && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m) && !moves(o);
 }
 /** Whether matrix `m` turns nothing and scales all three axes alike: the normals stay as they are. */
 export function evenScale({ elements: e }) {
@@ -265,6 +266,14 @@ export function createParts(renderer, scene) {
     plan, put, home,
     /** What of the parts the light sees whose frustum is `f`; asked for when three.js has listed the picture and before it draws the shadow map (look.js). */
     forShadow(f) { each(f, 'shade', true); },
+    /** The pages that the chip holds, in the view or not: for their first draw ahead (first-draw.js). */
+    get pages() { const all = []; for (const k of kinds.values()) for (const p of k.pages) if (!p.stowed && p.parts.length) all.push(p.mesh); return all; },
+    /** While `draw` runs, each page shows one corner of its first part, wherever the camera looks. */
+    oneEach(draw) {
+      const own = scene.onBeforeRender, was = []; scene.onBeforeRender = () => {};
+      for (const k of kinds.values()) for (const p of k.pages) { const { view: v, mesh } = p; was.push([p, mesh.visible, v]); mesh.visible = !p.stowed && p.parts.length > 0; p.view = { from: [p.parts[0]?.cat ?? 0], count: [3], n: 1 }; }
+      try { draw(); } finally { scene.onBeforeRender = own; for (const [p, visible, v] of was) { p.mesh.visible = visible; p.view = v; } }
+    },
     /** What to compile for `root`, a tile or the scene (compile.js): its meshes that are no parts, and for a tile the pages of the kinds of those that are. */
     toCompile(root) {
       const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.stand));

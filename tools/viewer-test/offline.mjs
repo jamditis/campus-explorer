@@ -80,6 +80,9 @@ const deploy = (page, seconds) => poll(() => page.evaluate(async () => {
 // when a page request starts it again in between, makes the switch only 5 minutes after it was asked
 // (`kMaxLameDuckTime`)
 const SWITCH_SECONDS = 330;
+// a start ends here with its first bytes: `load` takes longer than Playwright's 30 s on a busy machine without a graphics chip, and each step waits for a state of the page
+const START = { waitUntil: 'commit', timeout: 120e3 };
+const again = page => page.reload(START);
 const cacheState = page => page.evaluate(async () => {
   const names = await caches.keys(), state = {};
   for (const n of names) {
@@ -98,7 +101,7 @@ try {
   checkChrome((await cdp.send('Browser.getVersion')).product.split('/')[1]);
   const problems = [];
   page.on('pageerror', e => problems.push(e.message));
-  await page.goto(still(`${url}?lite=1&quality=low`));
+  await page.goto(still(`${url}?lite=1&quality=low`), START);
 
   // 1. install criteria
   await until(page, () => window.__campus?.ready);
@@ -123,7 +126,7 @@ try {
   assert.ok(visit.models.campus <= MODEL_BUDGET.lite, 'the lite budget holds');
 
   await context.setOffline(true);
-  await page.reload();
+  await again(page);
   await until(page, () => window.__campus?.ready, null, 10);
   await until(page, () => window.__campus.loaded, null, 10);
   const shown = await page.evaluate(() => window.__campus.app.world.tiles.filter(t => t.state === 'ready').length);
@@ -174,7 +177,7 @@ try {
   const afterNew = await storedKinds();
   assert.deepEqual(afterNew, { hashed: kinds.hashed, named: 0 }, 'a new manifest drops the named files only');
   say(`manifest: 503 answered from the store; a new build time kept the files; new models dropped ${kinds.named} named files, kept ${afterNew.hashed} content-hash files`);
-  await page.reload();
+  await again(page);
   await until(page, () => window.__campus?.ready, null, 10);
 
   // 5. a new release: the first start after it shows it at once, with no reload, and downloads only the changed file
@@ -182,7 +185,8 @@ try {
   const hash = createHash('sha256').update(index(readFileSync(join(SITE_ROOT, 'index.html'), 'utf8'))).digest('hex').slice(0, 12);
   edit = { ...edit, index, list: s => s.replace(`"index.html":"${shell['index.html']}"`, `"index.html":"${hash}"`) };
   asked.length = 0; let starts = 0; page.on('domcontentloaded', () => { starts++; });
-  await page.reload();
+  await again(page);
+  await until(page, () => document.readyState !== 'loading', null, 5);
   assert.equal(await page.evaluate(() => document.querySelector('meta[name=build]')?.content), 'next', 'the first page after a release is the new one');
   await until(page, () => window.__campus?.loaded, null, 10);
   await poll(async () => (await wholeList(page))?.['index.html'] === hash, 60);
@@ -205,7 +209,7 @@ try {
   await poll(gone, SWITCH_SECONDS + 60);
   assert.ok(await gone(), `the worker and its caches are gone: ${await state()}`);
   // a page that registers it again gets the same
-  await page.reload();
+  await again(page);
   await until(page, () => window.__campus?.ready, null, 10);
   await poll(gone, 60);
   assert.ok(await gone(), `after the next start, still no worker and no caches: ${await state()}`);
@@ -213,10 +217,10 @@ try {
   assert.deepEqual(problems, [], 'page errors');
   // 7. ?sw=0 on a device: the worker that controls the page stops storing, then it and its caches go
   edit.sw = edit.index = edit.list = s => s; // both of one version again: the worker stores no file that is not the one its list names
-  await page.goto(still(`${url}?lite=1&quality=low`));
+  await page.goto(still(`${url}?lite=1&quality=low`), START);
   await until(page, () => window.__campus?.ready, null, 10);
   await until(page, () => navigator.serviceWorker.controller, null, 5);
-  await page.goto(still(`${url}?lite=1&quality=low&sw=0`));
+  await page.goto(still(`${url}?lite=1&quality=low&sw=0`), START);
   await until(page, () => window.__campus?.loaded, null, 10);
   await poll(gone, 60);
   assert.ok(await gone(), `?sw=0 leaves no worker and no caches: ${await page.evaluate(async () => JSON.stringify(await caches.keys()))}`);

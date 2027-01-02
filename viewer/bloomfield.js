@@ -131,7 +131,7 @@ export function createBloomfield(app, { away }) {
       app.world.rest(true);
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && offSquare(meta.ground, f, spot.x, spot.z) === 0; // where the visitor will stand; any other that fails comes later (follow)
-      const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
+      const kit = away.props.load(inTurn), flying = new Set(), gently = { known: compiled, flying, hidden: () => app.covered, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
       const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
       const grove = bringWoods(how, alone);
       await inLines(files, LINES, async f => {
@@ -189,7 +189,7 @@ export function createBloomfield(app, { away }) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     const known = new Set();
     /** Dressed, and its shaders built before it joins the scene: a picture that has to build one stands still for a second or two on some drivers. */
-    const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, pause: () => turn(() => {}) }); };
+    const ready = async (root, turn) => { await away.dress(root, turn); await compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known, hidden: () => app.covered, pause: () => turn(() => {}) }); };
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
       load: f => fetchBytes(urlOf(f)), unpack, dress: ready, drop: away.drop, points, add: (root, f) => { lift(f.file); keep(root, f); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (offSquare(meta.ground, f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested() { lastAsk = ''; if (squares.settled) { app.world.bringHorizon(); app.emit('town:complete'); } return plant(); }, // the device has kept more files meanwhile

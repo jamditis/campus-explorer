@@ -22,6 +22,26 @@ stateDiagram-v2
 
 Nothing is shown and nothing is kept on the device. Meeting a place starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its `output`. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile; a hawk call that sounds fades with its bus when the walker leaves. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top.
 
+## Surprises
+
+`viewer/surprises.js` starts after the finds and holds one row for each surprise (`SPOTS`: the town, the spot and a radius). It asks for the file of a surprise once, when the camera comes within that radius. No control and no text goes with them.
+
+- **The rocks that stare** (`viewer/rock-eyes.js`, Montclair). One painted rock in each cluster has Screech's eye: `starers` takes the largest of the rocks that lie within 25 m of one another, never rock 247, which shows the coats of a photograph. Within 40 m the eye slides round the rock after the walker and looks at their head (at the camera in orbit and in flight). Within 18 m it blinks each 3 to 8 s, not with reduced motion and not while the page rests. The eyes are a joke; that students paint the rocks is true (`facts.json` `painted-rocks`).
+- **The starlings of the Green** (`viewer/green-birds.js`, `birds-math.js`, Bloomfield). By day 15 of them feed on the lawn.
+
+```mermaid
+stateDiagram-v2
+  [*] --> gone
+  gone --> feed: day, the Green's ground is in, the camera within 150 m
+  feed --> hop: a walker within 9.7 m, or 14.2 m when faster than 3.5 m/s
+  hop --> feed: 4.2 s later, on another part of the lawn
+  feed --> ball: Hawk or Hawkette on open wings within 48 m (event `glide`)
+  ball --> feed: 40 s later, 15 come back to the lawn
+  feed --> gone: night, the camera farther away, or the way back to Montclair
+```
+
+In `ball`, 185 more birds come out of the nearest crowns. `openSky` puts the ball before the visitor, about 21 m off, where the fewest crowns hide it. A bird watcher in Bloomfield counted 15 starlings in 1903 and 200 the next March, on a farm (`facts.json` `starlings-fifteen`); that they feed on the Green is UNVERIFIED. They are drawn 1.7 times their real size, or nobody sees them across the lawn. With reduced motion they stand on another part of the lawn at once, without the flight.
+
 ## Arrival in Bloomfield
 
 The visitor arrives on the west platform of Bloomfield station, south of the station house, and looks north along the platform with the station house on the right. `PLATFORM` in `tools/town/bloomfield/own.py` makes the spot, and `platform` in `viewer/bloomfield.json` holds it.

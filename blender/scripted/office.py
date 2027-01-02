@@ -87,6 +87,39 @@ def chair(f, colour, back=None):
     return out
 
 
+def side_chair(f, colour, back=None):
+    """A light chair of a class or a meeting, its sitter looking ahead: a thin seat and a back that
+    bends round the sitter, on four legs that stand out a little."""
+    seat = [
+        [(s, d, z) for s, d in rounded.corners(-w, w, -0.21 + g, 0.23 - g, 0.07, 1)]
+        for z, w, g in ((0.435, 0.19, 0.03), (0.45, 0.225, 0.0), (0.465, 0.215, 0.01))
+    ]
+    shell = [
+        [(w * t, d + 0.04 * t * t, z) for t in (-1, -0.4, 0.4, 1)]
+        + [(w * t, d - 0.014 + 0.04 * t * t, z) for t in (1, 0.4, -0.4, -1)]
+        for z, w, d in ((0.58, 0.17, -0.20), (0.64, 0.21, -0.205), (0.82, 0.215, -0.235))
+        + ((0.88, 0.17, -0.25),)
+    ]
+    out = [
+        rounded.loft(f, seat, "seat", "plastic", colour),
+        rounded.loft(f, shell, "back" if back else "seat", "plastic", back or colour),
+    ]
+    for side in (-1, 1):
+        for d0, d1, z1 in ((0.17, 0.21, 0.44), (-0.17, -0.24, 0.44), (-0.17, -0.215, 0.66)):
+            s0, s1, z0 = side * 0.17, side * 0.20, 0.0
+            if z1 > 0.5:  # the bar that holds the back
+                s0, s1, z0 = side * 0.14, side * 0.16, 0.42
+                d0, d1 = d1, d0
+            ends = ((s1, d1, z0), (s0, d0, z1))
+            leg = [
+                [(s + a, d + b, z) for a, b in ((-r, -r), (r, -r), (r, r), (-r, r))]
+                for r, (s, d, z) in zip((0.009, 0.011), ends, strict=True)
+            ]
+            *bar, (points, sides, _) = rounded.loft(f, leg, "chair_leg", "metal", "#9fa3a6")
+            out.append((*bar, (points, sides, [])))  # its ends stand in the seat and the floor
+    return out
+
+
 def office_chair(f, e):
     """That chair on its own, its sitter looking along `face`."""
     return chair(f, e.get("colour", BLACK), e.get("back"))

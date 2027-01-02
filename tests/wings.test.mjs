@@ -109,7 +109,7 @@ test('Screech is round with the mouth shut while they float, and lets it all out
   t.mock.timers.enable({ apis: ['setTimeout'] }); // the clock to their next fidget
   for (const still of [false, true]) {
     calm = still; const w = (await start({ who: 'screech', body: true, ground: () => -5 })), size = n => w.player.avatar.getObjectByName(n).scale.x; w.player.position.y = 0; w.run(0.1, AHEAD);
-    let most = 0; w.run(1.5, { ...AHEAD, jump: true }, 60, () => { most = Math.max(most, size('spine1')); }); assert.ok(Math.abs(size('spine1') - 1.34) < 0.03 && size('cheekL') > 1.6 && size('mouth') < 0.05, `${size('spine1')} ${size('mouth')}`);
-    assert.ok(still ? most === 1.34 : most > 1.36, `${most}`); w.down(AHEAD, 60); w.run(0.4, REST); assert.ok(size('mouth') > 0.8); w.run(3, REST); assert.equal(size('spine1'), 1); assert.ok(size('mouth') < 0.05); calm = false;
+    let most = 0; w.run(1.5, { ...AHEAD, jump: true }, 60, () => { most = Math.max(most, size('spine1')); }); assert.ok(Math.abs(size('spine1') - 1.5) < 0.04 && size('hips') > 1.15 && size('cheekL') > 1.6 && size('mouth') < 0.05, `${size('spine1')} ${size('mouth')}`);
+    assert.ok(still ? most === 1.5 : most > 1.53, `${most}`); w.down(AHEAD, 60); w.run(0.4, REST); assert.ok(size('mouth') > 0.8); w.run(3, REST); for (const n of ['hips', 'spine1', 'footL', 'armL']) assert.equal(size(n), 1); assert.ok(size('mouth') < 0.05); calm = false;
   }
 });
