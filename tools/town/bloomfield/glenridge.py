@@ -287,6 +287,8 @@ def build(m, p):
         top = [(s, v, p.z(*f.xy(s + out[0], v + out[1])) + 0.4) for s, v in ends]
         f.face(WALL, *low, *top[::-1])
         f.face(WALL, *low[::-1], *top)
+    with m.inferred():
+        wing(f, floor)
     between_tracks(f, floor)
     for s, z in ((-48.9, 60.9), (65.5, 59.9)):
         gantry(f, s, z)
@@ -297,6 +299,17 @@ def build(m, p):
     for v, k in ((-9.0, 1), (4.2, -1)):  # lamps under the arch
         for s in (2.0, 7.0, 12.0, 16.5):
             bell(f, (s - 0.2 * v, v + 0.4 * k), 55.75)
+
+
+def wing(f, floor):
+    """The low wall that holds the bank beside the bridge, behind the railing of the eastern
+    platform: it falls with the edge of the lawn until the platform is as high (UNVERIFIED)."""
+    v, top = 5.5, [(side(5.5, True) + 0.05, 55.75), (18.84, 54.95), (22.5, 52.27)]
+    for (a, za), (b, zb) in zip(top, top[1:], strict=False):
+        low = min(floor(a, 0), floor(b, 0)) - 0.3
+        for w, turn in ((v, 1), (v + 0.3, -1)):
+            f.face(RUBBLE, *[(a, w, low), (b, w, low), (b, w, zb), (a, w, za)][::turn])
+        f.face(RUBBLE, (a, v, za), (b, v, zb), (b, v + 0.3, zb), (a, v + 0.3, za))
 
 
 def platforms(f, p, floor):
@@ -332,15 +345,18 @@ def platforms(f, p, floor):
         track_ = lambda q, way=way: abs(q[1] - middle(q[0]) - 3.5 * way) < 0.3  # noqa: E731
         for a, b in zip(ring, ring[1:], strict=False):
             n = max(1, math.ceil(math.dist(a, b) / 5))
-            at = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
-                  for i in range(n + 1)]  # fmt: skip
+            parts = [i / n for i in range(n + 1)]
+            if track_(a) and track_(b):  # in the pieces of the floor, so that no slit opens
+                cuts = ((s - a[0]) / (b[0] - a[0]) for s in range(-60, 82, 7))
+                parts = [0.0, *sorted(k for k in cuts if 0 < k < 1), 1.0]
+            at = [(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k) for k in parts]
             for c, d in zip(at, at[1:], strict=False):
                 if math.dist(c, d) < 0.02:
                     continue
                 zc, zd = floor(*c), floor(*d)
                 foot = [min(z - 0.7, p.z(*f.xy(*q)) - 0.4) for z, q in ((zc, c), (zd, d))]
                 if way > 0 or (track_(c) and track_(d)) or c[0] == d[0]:
-                    lip = 0.02 if track_(c) and track_(d) else 0  # the floor's pieces end elsewhere
+                    lip = 0.005 if track_(c) and track_(d) else 0
                     f.face(WALL, (*c, foot[0]), (*d, foot[1]), (*d, zd + lip), (*c, zc + lip))
                     continue
                 k = 0.35 / math.dist(c, d)  # the cutting's wall, seen from the platform
