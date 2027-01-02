@@ -13,9 +13,6 @@ poses=$1 out=$2 after=$3; shift 3
 before=; case ${1:-} in http*) before=$1; shift;; esac
 here=$(cd "$(dirname "$0")" && pwd) card=${SHOTS_CARD-none}; [ "$card" != none ] || { card=; for f in /dev/dri/renderD*; do [ ! -w "$f" ] || card=yes; done; } # a graphics card of this machine
 [ -n "$host" ] || if grep -q '"frametime"' "$poses" || [ -z "$card" ]; then host=a4000; else host=here; fi
-# closed until a guard there ends our runs when somebody uses the machine: not even a connection goes there
-if [ "$host" = legion2025 ] && grep -q '"frametime"' "$poses"; then echo "Legion is closed for browser runs, and frame times of two machines do not compare: leave --on out to measure on a4000" >&2; exit 69; fi
-if [ "$host" = legion2025 ]; then echo "Legion is closed for browser runs: this machine's own card draws" >&2; host=here; fi
 here() { local poses=$1 out=$2; shift 2; node "$here/shots.mjs" "$poses" "$out" --url "$after" ${before:+--before-url "$before"} --gpu "$@"; }
 # nothing stays there to carry on, and there is no checkout there to take a build from
 for o in "$@"; do case $o in --resume|--compare|--base) echo "remote.sh does not take $o: each run is a whole one, and the build before is a second URL" >&2; exit 2;; esac; done
