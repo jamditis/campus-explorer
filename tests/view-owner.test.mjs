@@ -112,3 +112,8 @@ test('follow me during the tour, the tour during the film, the film during follo
   assert.equal(log.length, 7, 'each takeover stopped exactly the one before');
   assert.throws(() => v.take('doors'), /no view owner/);
 });
+test('the view is the user\'s while nobody owns it, and while they work in it', () => {
+  const v = createViewOwner(); v.define('tour', { stop() {} }); v.define('measure', { stop() {}, userDriven: true });
+  const seen = [v.byUser]; for (const name of ['tour', 'measure', null]) { v.take(name); seen.push(v.byUser); }
+  assert.deepEqual(seen, [true, false, true, true]);
+});
