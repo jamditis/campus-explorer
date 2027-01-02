@@ -286,14 +286,15 @@ def glen_white(w):
     g = w.len - 10.5
     f = w.part(0, g)
     wing(f, "white", [c for c in cols if c[0] < g - 0.8])
-    under(f, 0, f.len, awning=True)
+    under(f, 0, g - 2.6, awning=True)
     f = w.part(g, w.len)
     wing(f, "white", [(1.6, 2), (4.9, 2), (8.2, 2)], 10.8, SILLS[1:])
-    f.flat(0, f.len, 5.6, 10.8, "tan")
+    f.flat(0, f.len, 6.0, 10.8, "tan")
     f.win(0.4, f.len - 0.4, 6.9, 10.4, 9, (0.33, 0.66), frame="iron", out=0.05)
-    f.pierced(-1.0, 5.6, [(1.2, 8.6, -0.05, 3.9)], "tan", 5.0)
-    f.slab(1.0, 8.8, 3.95, 5.15, 0.15, "green")
-    letters.write(f, "GARAGE", 0.6, 4.9, 4.25, "pale", 0.17)
+    f = w.part(g - 2.6, w.len)  # the way in lies where the roadway bends to it on the aerial
+    f.pierced(-1.0, 6.0, [(0.4, 7.4, -0.05, 3.9)], "tan", 5.0)
+    f.slab(0.2, 7.6, 3.95, 5.15, 0.15, "green")
+    letters.write(f, "GARAGE", 0.6, 3.9, 4.25, "pale", 0.17)
 
 
 def shade(w):
@@ -324,7 +325,7 @@ def wash_white(w):
 def lack(m, a, b, bays, way=7.4):
     """A stretch of Lackawanna Place: bays of maroon sheets with a pale top floor, grey boards in
     the joints between; `bays` = [(from, to, [(middle, lights)])] as seen from the street. In its
-    first `way` metres a way in for cars runs under the wing."""
+    first `way` metres a way in for cars runs under the wing (0: none)."""
     w = Face(m, a, b, LOW, MATS)
     under(w, way, w.len, 6.0, 4.8)
     w.flat(0, w.len, 6.0, TOP, "board")
@@ -572,7 +573,7 @@ def build(m, p):
         lack(m, side.at(16.0, 0)[:2], side.at(44.2, 0)[:2], [
             (0.6, 13.0, [(2.2, 3), (6.2, 2), (10.2, 3)]),
             (14.6, 27.4, [(2.2, 3), (6.4, 2), (10.6, 3)]),
-        ])  # fmt: skip
+        ], way=0)  # fmt: skip
         for a, b in zip(OUTER[6:17], OUTER[7:18], strict=True):
             grid(Face(m, a, b, LOW, MATS), -1, TOP, [0.6, 4.0, *(z - 0.7 for z in SILLS)], 5.2,
                  1.8, "wall", 1.8, 0.85, 1, 0)  # fmt: skip

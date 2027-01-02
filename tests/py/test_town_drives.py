@@ -40,7 +40,7 @@ class Drives(unittest.TestCase):
         import drives
         from shapely.geometry import LineString, Point, Polygon, box
 
-        for ring, *_ in drives.WAYS:
+        for ring, _, mid in drives.WAYS:
             (ax, ay), (bx, by), (cx, cy), (ex, ey) = ring
             street = LineString([(3 * cx - 2 * ex, 3 * cy - 2 * ey),
                                  (3 * ex - 2 * cx, 3 * ey - 2 * cy)]).buffer(6)  # fmt: skip
@@ -55,7 +55,8 @@ class Drives(unittest.TestCase):
             self.assertTrue(one[0].intersects(inside))
             self.assertLess(out["pave"].intersection(Polygon(ring)).area, 0.01)
             lines = out["white"].intersection(box(*Polygon(ring).buffer(2).bounds))
-            self.assertEqual(len(lines.geoms), 2)  # of the walk across
+            n = len([g for g in getattr(lines, "geoms", [lines]) if g.area > 0])
+            self.assertEqual(n, 2 if mid else 0)  # of the walk across
 
 
 if __name__ == "__main__":

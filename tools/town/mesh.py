@@ -44,7 +44,7 @@ class Mesh:
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
         self.zones = None  # (cuts, colours of each piece, whether a source has them): parted()
         self.ways = {}  # {part: a number for each of its points}: a walk's joints, paint's wear
-        self.gates = []  # (middle, the way out, width) of each garage door at the ground (sides.py)
+        self.gates = []  # (middle, the way out, width) of each way in for cars
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
         self.props = None  # props.Props of the place, for the plants of its beds
         self.place, self.mark = place, mark  # in the names of shared materials and of nodes

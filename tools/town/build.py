@@ -47,6 +47,7 @@ import shapely
 import sides
 import sidewalls
 import skyholes
+import strips
 import treebeds
 import verges
 from cuttings import deck_heights
@@ -95,6 +96,7 @@ class Plan:
         self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
         self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
         self.net = None  # the ground as drawn (`dips.Net`)
+        self.gates = ()  # the ways in for cars: [(middle, the way out, width)] (main)
         self.ramps = None  # where a freeway's surface goes over into a street's, and the streets
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
@@ -251,7 +253,8 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
     lower = unary_union([d[k] for k in low]).buffer(0.01)
     if hasattr(p.own, "streetscape"):
         yards = d["yard"] | d["lot"]
-        p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB)
+        p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB,
+                          p.gates)  # fmt: skip
     creases = [*p.dip.lines()] if p.dip else []
     if "kerb" in getattr(p.own, "GROUND", {}):  # a place that knows its stone has the top too
         stone = lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower)
@@ -823,7 +826,9 @@ def main(folder, out, window=None):
     holes = mended(holes, p.own.holes(), once, p.window.bounds)
     way = lambda b: heading(b, table.get(b["id"]), road)  # noqa: E731
     p.drives = driveways.rows(p.d["buildings"], table, way, road, footprint)
-    d = surfaces(p, hand, once.gates)
+    # the ways in for cars, but for openings that lie over the ground
+    p.gates = strips.paired([g for g in once.gates if g[0][2] - p.z(*g[0][:2]) < 0.6])
+    d = surfaces(p, hand, p.gates)
     (rows, why), laid = front_walks(p, trial, d), {}
     for key, w in rows:
         if "walk" in (table.get(key) or {}):

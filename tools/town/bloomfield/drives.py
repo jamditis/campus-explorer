@@ -95,13 +95,16 @@ FORECOURTS = [
 # the paving between a drive and the roadway
 APRONS = [[(-149.6, 255.3), (-141.4, 253.7), (-142.6, 249.5), (-150.8, 251.5)]]
 # ways for cars through a building, as asphalt that runs from the roadway straight in between curbs
-# with round ends, two white lines for the walk across (frames of 2018 on Lackawanna Place):
-# [(the way from inside to the middle of the street, the radius of the ends, the lines' middle)]
+# with round ends, two white lines for the walk across (frames of 2018 on Lackawanna Place, the
+# aerial on Glenwood Avenue): [(its two corners at the wall and two in the street, the radius of the
+# ends, how far the lines' middle lies from the wall, or None)]
 WAYS = [
     # the passage beside the parking deck, and the court behind it
     ([(-190.2, -394.35), (-193.5, -382.95), (-204.2, -386.1), (-200.8, -397.5)], 2.6, 2.6),
     # the way in for deliveries, south of the deck
     ([(-178.05, -431.0), (-176.45, -436.4), (-187.3, -439.6), (-188.9, -434.2)], 2.6, 2.6),
+    # the deck's way to Glenwood Avenue; the aerial shows no line across
+    ([(-101.62, -427.22), (-97.42, -421.62), (-87.58, -429.01), (-91.79, -434.6)], 2.0, None),
 ]
 COURT = [(-190.8, -394.5), (-194.1, -383.1), (-193.2, -381.0), (-180.4, -377.0), (-128.6, -360.0),
          (-116.4, -364.0), (-114.5, -372.4), (-189.0, -396.0)]  # fmt: skip
@@ -135,17 +138,17 @@ def ways(d):
         way = Polygon(ring)
         near = street.intersection(way.buffer(12))
         both = near.union(way).buffer(r).buffer(-r)  # closes the corners with an arc
-        new.append(both.intersection(way.buffer(r + 0.5)).difference(near).buffer(0))
+        new.append(both.intersection(way.buffer(r + 0.5)))
         (ax, ay), (bx, by), (cx, cy) = ring[:3]  # its corners at the wall, and one in the street
         d1 = math.dist(ring[1], ring[2])
         n = (cx - bx) / d1, (cy - by) / d1
-        for off in (mid - 1.35, mid + 1.35):
+        for off in (mid - 1.35, mid + 1.35) if mid else ():
             a, b = (ax + n[0] * off, ay + n[1] * off), (bx + n[0] * off, by + n[1] * off)
             lines.append(LineString([a, b]).buffer(0.08, cap_style="flat"))
     new, lines = unary_union(new), unary_union(lines)
     for k in d.keys() - {"road", "white", "yellow"}:
         d[k] = d[k].difference(new)
-    d["road"] = d["road"] | new
+    d["road"] = d["road"] | new.difference(d["white"] | d["yellow"])
     d["white"] = d["white"] | lines
     return d
 

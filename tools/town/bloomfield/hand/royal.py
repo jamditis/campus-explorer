@@ -73,7 +73,9 @@ class Face(Wall):
         self.m.tris(quad, [(0, 1, 2), (0, 2, 3)], looks.OPENING, turned, at=place)
 
     def garage(self, s0, s1, z0, z1, deep):
-        """A way in for cars, with a rolled-up grille behind the wall (UNVERIFIED)."""
+        """A way in for cars, with a rolled-up grille behind the wall (UNVERIFIED). The ground
+        leads to it (`gates` of the mesh)."""
+        self.m.gates.append((self.at((s0 + s1) / 2, z0), self.n, s1 - s0))
         with self.m.inferred():
             self.hole(s0, s1, z0, z1, deep)
             for k in range(5):  # the grille's last slats hang under its box
