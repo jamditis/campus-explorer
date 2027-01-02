@@ -61,6 +61,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
 | `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
+| `trunks.py` | No tree on a drive, a parking lot, a curb, a track or a brook: it goes to the nearest lawn within 6 m or is taken out. Then each trunk gets its foot on the ground as it is drawn |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `gaps.py` | Looks from the walk down to the foot of each building, terrace and bridge: a recess without a floor, a step without a face, two sides of a base that do not meet. The build ends with an error at one that the place's `gaps.json` does not list |

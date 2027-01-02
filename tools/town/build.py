@@ -51,6 +51,7 @@ import sidewalls
 import skyholes
 import strips
 import treebeds
+import trunks
 import verges
 from cuttings import deck_heights
 from shapely.affinity import affine_transform
@@ -874,6 +875,9 @@ def main(folder, out, window=None):
         print("props", street.build(m, p, read(folder, "streets")))
     print("own buildings", m.triangles() - n)
     crowns.clear(m, p)
+    aside, gone = trunks.off(m, p)
+    print(f"trees on ground for cars: {aside} moved to a lawn, {gone} taken out")
+    print("trees set on the ground as drawn:", trunks.stand(m, p))
     astray = p.props.in_the_road()
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")

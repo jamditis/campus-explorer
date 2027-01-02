@@ -335,7 +335,7 @@ def green(x):
 def young(s, x, p):
     """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026,
     and the DECK."""
-    n = sum(s.tree(*s.nearest(q, 14), YOUNG) for q in DECK_TREES)
+    n = sum(s.tree(*at, YOUNG) for q in DECK_TREES if (at := s.nearest(q, 14)))
     rows, trees = len(x.rows), len(p.d["trees"])
     n += s.trees(YOUNG)
     way = unary_union([LineString(q) for q in AVENUE]).buffer(16)
