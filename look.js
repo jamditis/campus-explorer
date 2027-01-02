@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, SUBURB, FAR_RIM, FAR_LEAN, FAR_GLOW, FAR_PAST, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -1026,6 +1026,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             return mix(mix(caHash(i), caHash(i + vec2(1.0, 0.0)), f.x), mix(caHash(i + vec2(0.0, 1.0)), caHash(i + 1.0), f.x), f.y);
           }
           const float caQ[21] = float[](${NOISE_Q.map(v => v.toFixed(4)).join(', ')});
+          // how far (0 to 1) a point of a map that is "wide" metres large lies past the map's edge (farview-math.js farPast)
+          float caPast(vec2 uv, vec2 wide) { vec2 o = max(-uv, uv - 1.0) * wide; return smoothstep(${FAR_PAST.reach.map(v => v.toFixed(1)).join(', ')}, max(o.x, o.y)); }
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
@@ -1088,9 +1090,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${far ? `
           if (farOn > 0.0) {
             // open land (fields, lawns, marsh), built up (roofs, roads, car parks) and water by the land cover map;
-            // past its box, the box's mean
+            // past its box the country goes on as it is at the edge, out of focus (farview-math.js FAR_PAST)
             vec2 fuv = (vCaPos.xz - farBox.xy) / farBox.zw;
-            vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
+            vec2 fc = texture2D(farMap, clamp(fuv, 0.0, 1.0), ${FAR_PAST.blur.built.toFixed(1)} * caPast(fuv, farBox.zw)).rg;
             float fFar = length(vCaPos.xz), fOwn = smoothstep(${FAR_RIM.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farview-math.js farTone: the skirt's tone where it ends
             diffuseColor.rgb = mix(mix(vec3(${FAR_RIM.open.join(', ')}), vec3(${FAR_OPEN.join(', ')}), fOwn), mix(vec3(${FAR_RIM.built.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fOwn), fc.r);
             caWet = fc.g;
@@ -1100,9 +1102,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${(land || far) && !m.userData.shrub ? `diffuseColor.rgb *= wrWinter(diffuseColor.rgb, wxLawn, ${land ? 'wrPatch' : '0.0'});` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
-            bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
+            ${far ? 'bool caIn = canopyOn > 0.0; float caBlur = ' + FAR_PAST.blur.woods.toFixed(1) + ' * caPast(cuv, canopyBox.zw); cuv = clamp(cuv, 0.0, 1.0);' : 'bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;'}
             // the map is read only where its crowns show
-            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv${far ? ', caBlur' : ''}).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
             // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
             float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `

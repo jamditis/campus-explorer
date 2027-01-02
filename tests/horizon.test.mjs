@@ -95,3 +95,12 @@ test('a far file that failed comes for the other place when its wait is over', a
     await until(() => world.horizon.children.length === 1, 'it did not come');
   } finally { close(); }
 });
+
+test('a ray finds the far land again, the whole of it, though a place had cut its box out when it came', async () => {
+  const files = { 'a.glb': HOUSE, 'context.glb': FAR_LAND }, { world, close } = await campus({ files, tiles: [{ file: 'a.glb', center: [0, 0] }, { file: 'context.glb', bytes: FAR_LAND.length }], wait: false });
+  try {
+    await until(() => world.tiles.length, 'no manifest'); world.holdCampus(true); world.useGuest({ land: { x0: 8000, z0: -900, x1: 10000, z1: 900 } }); world.bringHorizon();
+    await until(() => world.horizon.children.length, 'it did not come: ' + JSON.stringify(world.tiles.map(t => [t.file, t.state, String(t.error)]))); world.clearGuest(); world.holdCampus(false);
+    const hit = world.raycast(new THREE.Vector3(9100, 50, 100), new THREE.Vector3(0, -1, 0), 200); assert.ok(hit && Math.abs(hit.point.y - 0.5) < 0.01);
+  } finally { close(); }
+});

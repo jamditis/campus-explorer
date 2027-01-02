@@ -254,6 +254,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
       if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
+      if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
       if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
