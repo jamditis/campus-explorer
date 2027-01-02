@@ -1,4 +1,4 @@
-// The browser run after a release: the checks that have found faults which no other test found. Each step has a page of its own, in which nothing is drawn
+// The browser run on the site of each pull request and after a release: the checks that have found faults which no other test found. Each step has a page of its own, in which nothing is drawn
 // (`drawNothing`), as they ask what the page holds and look at no picture. gate.mjs opens both towns and draws them.
 //   node tools/viewer-test/smoke.mjs [--url URL]
 import assert from 'node:assert/strict';
@@ -146,6 +146,100 @@ await step('no shot of the film runs into anything', async () => {
     assert.deepEqual(own.problems, [], 'the page reported problems');
   } finally { await own.browser.close(); }
 });
+const press = async (p, id) => { if (!await p.isVisible('#menu:not([hidden])')) await comes(p, 60, 'the button of the menu takes no click', taps, '#menu-call'); await comes(p, 60, `no ${id} in the menu`, taps, `#do-${id}`); };
+const arrived = place => { const a = window.__campus?.app; return !!a?.state.ready && (a.away ?? 'montclair') === place && !a.travelling && !a.covered && document.getElementById('load').hidden && document.getElementById('ride-film').hidden; };
+/** Where the walker stands after a trip: on foot, at eye height over the ground, and how far from `to` ({ x, z }). */
+const stands = (p, to) => p.evaluate(to => {
+  const { state, player, world } = window.__campus.app, q = player.position;
+  return { mode: state.mode, placed: player.placed, over: +(q.y - world.groundAt(q.x, q.z, q.y + 1)).toFixed(2), off: to && Math.round(Math.hypot(q.x - to.x, q.z - to.z)), at: [q.x, q.y, q.z].map(Math.round) };
+}, to);
+const onFoot = (s, what) => assert.ok(s.mode === 'walk' && s.placed && Math.abs(s.over) < 0.5, `${what}: ${JSON.stringify(s)}`);
+const walking = () => { const { state, player } = window.__campus.app; return state.mode === 'walk' && player.placed && !player.busy; };
+const SUNDAY = '2026-12-20T12:00'; // on the trains' clock: no train passes
+
+await step('the search box: Enter and a click fly to a place, a slip of the keys is answered, and a house of the other town leads there on foot, before it', async () => {
+  const own = await open(`?lite=0&quality=low&trainclock=${SUNDAY}${PLAZA}`, { width: 1280, height: 800 });
+  try {
+    const p = own.page, near = ([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; };
+    await waitFor(p, 'ready');
+    await p.fill('#search', 'kasser'); await p.waitForSelector('#search-results li'); await p.keyboard.press('Enter');
+    await comes(p, 60, 'Enter does not fly to Kasser', near, [-216, 30]);
+    await p.evaluate(() => window.__campus.goto(0, 500, 0, 0, 120, -1));
+    await p.fill('#search', 'kasser'); await comes(p, 60, 'the result of the search takes no click', taps, '#search-results li');
+    await comes(p, 60, 'a click does not fly to Kasser', near, [-216, 30]);
+    await p.evaluate(() => window.__campus.app.finder.load());
+    await p.fill('#search', 'fraklin hall'); await comes(p, 60, 'a slip of the keys has no answer', shows, '.search-note');
+    assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
+    const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
+    await p.fill('#search', '55 park ave'); await comes(p, 60, 'the address is not found', () => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
+    const house = await p.evaluate(() => { const [{ place }] = window.__campus.app.finder.find('55 Park Avenue, Bloomfield').results; return { x: place.x, z: place.z }; });
+    await comes(p, 60, 'the address takes no click', taps, '#search-results li');
+    await comes(p, 600, 'the search does not lead to Bloomfield', arrived, 'bloomfield'); await comes(p, 60, 'the walk to the address does not begin', walking);
+    const there = await stands(p, house); console.log(`     the search to Bloomfield: ${JSON.stringify(there)}`);
+    onFoot(there, 'at 55 Park Avenue'); assert.ok(there.off < 40, `the walk begins ${there.off} m from the house`);
+    assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), [], 'a request carries the typed address');
+    await press(p, 'montclair'); await comes(p, 60, 'no way to skip the scenes', taps, '.ride-skip'); await comes(p, 600, 'no way back to Montclair', arrived, 'montclair');
+    assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+    assert.deepEqual(own.problems, [], 'the page reported problems');
+  } finally { await own.browser.close(); }
+});
+await step('the Trains button: it opens words or rests, a train that comes is told, Watch flies to its station and offers the ride, and a late train says so', async () => {
+  const own = await open(`?lite=0&quality=low&trainclock=${SUNDAY}${PLAZA}`, { width: 1280, height: 800 });
+  try {
+    const p = own.page, app = (fn, arg) => p.evaluate(fn, arg);
+    await waitFor(p, 'ready'); await comes(p, 60, 'the trains did not load', () => !!window.__campus.app.trains);
+    const menu = async clock => { // the menu's line is that of the clock, then the button: pressed, a page with words; at rest, nothing to press
+      await app(t => new Promise(done => { const { app: a } = window.__campus, off = a.on('trains', () => { off(); done(); }); a.trains.setClock(t); }), clock); // the menu's button follows that event (ui.js)
+      assert.equal(await app(() => document.getElementById('trains-next').textContent), await app(() => window.__campus.app.trains.next()), `${clock}: the menu's line is not that of the clock`);
+      const rests = await app(() => document.getElementById('do-trains').disabled); if (rests) return null;
+      await press(p, 'trains'); await comes(p, 60, `${clock}: the Trains page does not open`, shows, '#menu-trains');
+      const page = await app(() => ({ words: document.getElementById('trains-next').textContent, watch: [...document.querySelectorAll('#trains-watch button')].filter(b => !b.hidden).map(b => b.dataset.stop) }));
+      assert.ok(page.words, `${clock}: the Trains page is empty: ${JSON.stringify(page)}`);
+      await comes(p, 60, 'no way back in the menu', taps, '#menu-back');
+      return page;
+    };
+    for (const clock of ['2026-12-19T12:00', SUNDAY, '2026-12-22T02:30']) console.log(`     ${clock}: ${JSON.stringify(await menu(clock))}`); // a Saturday, a Sunday, a weekday night
+    const STANDS = '2026-12-22T16:18:05'; // train 1003 from New York stands at the campus from 4:18 PM, for 45 s
+    const busy = await menu(STANDS); console.log(`     ${STANDS}: ${JSON.stringify(busy)}`);
+    assert.ok(busy && /^Train /.test(busy.words) && busy.watch.includes('msu'), `a train at the campus station is not offered: ${JSON.stringify(busy)}`);
+    for (const stop of busy.watch) {
+      await app(t => window.__campus.app.trains.setClock(t), STANDS); // the flights can take longer than the train stands, in software
+      const { target: [x, , z] } = await app(s => window.__campus.app.trains.stations[s], stop);
+      await press(p, 'trains'); await comes(p, 60, `no Watch for ${stop}`, taps, `#trains-watch [data-stop=${stop}]`);
+      await comes(p, 120, `Watch does not fly to ${stop}`, ([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15 && !window.__campus.app.view.owner; }, [x, z]);
+      if (stop === 'msu') await comes(p, 60, 'the watched train does not offer the ride to Bloomfield', () => document.getElementById('ride-board')?.hidden === false);
+    }
+    await app(() => { // the relay's news (viewer/service.js readLive): six minutes late, the train is still on its way, and the menu says so
+      const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:18:05');
+      trains.setLive({ asOf: new Date().toISOString(), trains: [{ train: '1003', day: '20261222', late: 360, cancelled: false }] });
+    });
+    await comes(p, 60, 'the late train stands at the station', () => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'));
+    assert.match(await app(() => document.getElementById('trains-next').textContent), /^Train from New York in \d+ min, 6 min late/);
+    assert.deepEqual(own.problems, [], 'the page reported problems');
+  } finally { await own.browser.close(); }
+});
+await step('a train from the campus platform brings a phone to the platform of Bloomfield, on foot, and the menu brings it back, on the ground', async () => {
+  const own = await open(`?lite=1&quality=low${PLAZA}`, { width: 390, height: 844, touch: true });
+  try {
+    const p = own.page, app = (fn, arg) => p.evaluate(fn, arg);
+    await waitFor(p, 'loaded'); await comes(p, 120, 'the ride did not load after the trains', () => !!window.__campus.ride);
+    await app(async () => { const { STOPS: { msu: { x, y, z } } } = await import('./viewer/ride-math.js'); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
+    await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05'));
+    const height = await comes(p, 120, 'no train to board at the campus platform', () => { const b = document.getElementById('ride-board'), { height } = b.getBoundingClientRect(); if (b.hidden || !height) return null; b.click(); return height; });
+    assert.ok(height >= 44, `the button to board is ${height} px high, too small for a finger`);
+    await comes(p, 600, 'the train does not come to Bloomfield', arrived, 'bloomfield'); await comes(p, 60, 'nobody walks in Bloomfield', walking);
+    const platform = await app(async () => (await (await fetch('./viewer/bloomfield.json')).json()).platform);
+    const there = await stands(p, platform); console.log(`     the train to Bloomfield: ${JSON.stringify(there)}`);
+    onFoot(there, 'off the train in Bloomfield'); assert.ok(there.off < 10, `${there.off} m from the platform of Bloomfield`);
+    await press(p, 'montclair'); await comes(p, 60, 'no way to skip the scenes', taps, '.ride-skip'); await comes(p, 600, 'no way back to Montclair', arrived, 'montclair');
+    if (!await app(walking)) await press(p, 'walk');
+    await comes(p, 60, 'nobody walks in Montclair', walking); onFoot(await stands(p, null), 'back in Montclair');
+    assert.equal(await app(() => window.__campus.app.scene.getObjectByName('away')?.children.length ?? 0), 0, 'the town stays after the way back');
+    assert.deepEqual(own.problems, [], 'the page reported problems');
+  } finally { await own.browser.close(); }
+});
+// The station shots on each trip (viewer/ride-scenes.js and tests/ride-scenes.test.mjs) went in #1012; the check comes back with them (hlo-train-and-search).
+console.log('skip the trip shows the train at the real stations, seen from outside, each way (no station shots on main)');
 await step('the back of every card fits its frame on a phone, and a longer one scrolls', async () => {
   const browser = await launch(); try { await cardBacks(browser, new URL('./', base).href); } finally { await browser.close(); }
 });

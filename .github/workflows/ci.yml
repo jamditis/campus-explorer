@@ -1,6 +1,7 @@
 name: checks
 
-# The required checks of a pull request: lint, viewer, repo-guard. main gets no second run: pages.yml publishes it, and after.yml looks at the live page.
+# The required checks of a pull request: lint, viewer, viewer-smoke, repo-guard. viewer-smoke builds the site of the pull request and opens it in a browser.
+# main gets no second run: pages.yml publishes it, and after.yml looks at the live page.
 on:
   pull_request:
 
@@ -124,6 +125,108 @@ jobs:
         with:
           docs-only: ${{ needs.affected.outputs.docs-only }}
           skip-viewer-code: ${{ needs.affected.outputs.skip-viewer-code }}
+
+  viewer-smoke-site:
+    name: viewer-smoke site
+    needs: affected
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      checks: ${{ steps.checks.outputs.left }}
+    steps:
+      - uses: actions/checkout@v7
+      # a check that was green for the same files, on main or in this pull request, is not run again (tools/ci/checked.sh)
+      - id: gate
+        uses: ./.github/actions/checked
+        with:
+          check: gate
+      - id: smoke
+        uses: ./.github/actions/checked
+        with:
+          check: smoke
+      - id: phonestart
+        uses: ./.github/actions/checked
+        with:
+          check: phonestart
+      - name: The checks that have to run
+        id: checks
+        env:
+          RUN: gate=${{ steps.gate.outputs.run }} smoke=${{ steps.smoke.outputs.run }} phonestart=${{ steps.phonestart.outputs.run }}
+        run: |
+          left=$(tr ' ' '\n' <<< "$RUN" | sed -n 's/=true$//p' | jq -Rnc '[inputs]')
+          echo "left=$left" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.checks.outputs.left != '[]'
+        with:
+          node-version: 22
+      - name: Node tools of the export
+        if: steps.checks.outputs.left != '[]'
+        run: npm ci --prefix tools/web-export
+      - uses: ./.github/actions/site
+        if: steps.checks.outputs.left != '[]'
+      - name: Pack the site
+        if: steps.checks.outputs.left != '[]'
+        run: tar -cf site.tar _site
+      - uses: actions/upload-artifact@v7
+        if: steps.checks.outputs.left != '[]'
+        with:
+          name: smoke-site
+          path: site.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  viewer-smoke-part:
+    # gate: both towns on a phone and a computer. smoke: the steps that have found faults. phonestart: the start on a phone with a slow line
+    name: viewer-smoke ${{ matrix.check }}
+    needs: viewer-smoke-site
+    if: ${{ !cancelled() && needs.viewer-smoke-site.result == 'success' && needs.viewer-smoke-site.outputs.checks != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ${{ fromJSON(needs.viewer-smoke-site.outputs.checks) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: smoke-site
+      - name: Unpack the site
+        run: tar -xf site.tar && rm site.tar
+      - uses: ./.github/actions/browser
+        with:
+          check: ${{ matrix.check }}
+      - name: The name of this green run
+        id: green
+        run: |
+          tools/ci/checked.sh ${{ matrix.check }} >> "$GITHUB_OUTPUT"
+          mkdir .checked && echo "$GITHUB_SHA" > .checked/commit
+      - uses: actions/cache/save@v6
+        with:
+          path: .checked
+          key: ${{ steps.green.outputs.key }}
+
+  viewer-smoke:
+    # the required check. It reports also when no browser had to run: a change of documents alone, or a site that was green before
+    name: viewer-smoke
+    needs: [affected, viewer-smoke-site, viewer-smoke-part]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Every browser check passed on the site of this pull request
+        run: |
+          case "$DOCS_ONLY,$SITE,$CHECKS,$PARTS" in
+            true,skipped,,skipped | *,success,'[]',skipped | *,success,*,success) ;;
+            *) echo "documents alone: $DOCS_ONLY, site: $SITE, to run: $CHECKS, browser checks: $PARTS"; exit 1 ;;
+          esac
+        env:
+          DOCS_ONLY: ${{ needs.affected.outputs.docs-only }}
+          SITE: ${{ needs.viewer-smoke-site.result }}
+          CHECKS: ${{ needs.viewer-smoke-site.outputs.checks }}
+          PARTS: ${{ needs.viewer-smoke-part.result }}
 
   repo-guard:
     name: repo-guard
