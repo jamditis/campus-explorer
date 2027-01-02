@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, groundLit, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
+import { alwaysLit, beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, groundLit, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -162,11 +162,19 @@ test('lampsUp: the lamps are on at sunset at full strength, and off by day', () 
   assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
 });
 
+test('a small light in a soffit is no street lamp: it lights little and glows small', () => {
+  const small = lampKind('SW_glass_lamp_downlight', 'SW_Sprague_Library_fittings_soffit_lights');
+  assert.ok(small.strung && small.size < 0.5 && small.light <= 0.1 && small.light > 0);
+});
+
 test('litSurface: a deck\'s tubes outshine what they light, and no other surface glows', () => {
   const [tube, sign, wall] = ['SW_plaster_deck_lit_tube', 'SW_plaster_deck_lit_exit', 'SW_concrete_deck_lit_slab'].map(litSurface);
   assert.ok(tube > sign && sign > wall && wall > 0, `${tube} ${sign} ${wall}`);
   for (const name of ['SW_concrete_red_hawk_deck_wall', 'SW_glass_lamp_globe', 'SW_plaster_station_grey_siding', undefined]) assert.equal(litSurface(name), 0);
   assert.ok(litSurface('SW_plastic_station_lit_board_white') > litSurface('SW_metal_station_lit_white') && litSurface('SW_metal_station_lit_white') > 0, 'the signs on US 46 outshine what the pump roof lights');
+  const cafe = 'SW_plastic_sprague_lit_cafe_sign', phone = 'SW_metal_sprague_red_sign';
+  assert.ok(alwaysLit(cafe) > 0.3 && litSurface(cafe) > 0 && alwaysLit(cafe) + litSurface(cafe) < 0.8, 'the letters over the cafe shine all day, and stay red at night');
+  assert.ok(!alwaysLit(phone) && !litSurface(phone) && !alwaysLit(undefined), 'the red phone beside them does not');
   assert.ok(litSurface('SW_plastic_burger_golden_arch') > 1); assert.equal(lampKind('SW_plastic_lamp_canopy_lens', 'SW_Route46_Station_canopy_canopy_lamp').id, 'canopy');
   assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
 });
