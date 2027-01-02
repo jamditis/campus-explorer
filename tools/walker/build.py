@@ -14,6 +14,7 @@ from mathutils import Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
+from glide import flare, glide, loop
 from hawk import hawk
 from hawkette import hawkette
 from rig import BONES, JOINT, PARENT, Clips, first_step, ground, local, stride
@@ -220,6 +221,7 @@ def main():
     made["idle"] = motion(ground([(turn, Vector())] * 2), 1)
     made["air"] = motion(*library.sample("Jump_Loop", 12))
     made["land"] = motion(*library.sample("Jump_Land", 20))
+    made["glide"], made["flare"] = motion(loop(glide), 2.4), motion(loop(flare), 0.5)
     bodies = {"hawk": painted(hawk(), PLUMAGE), "hawkette": painted(hawkette(), PLUMAGE)}
     for name, faces in bodies.items():
         write(out, name, bones_of(PARENT, JOINT), made, finish(faces))
