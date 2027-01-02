@@ -140,7 +140,8 @@ class Trees(unittest.TestCase):
             "pave": box(-50, 0, 50, wide),
             "lawn": lawn or Polygon(),
         }
-        return types.SimpleNamespace(laid=laid, dip=None, top=lambda x, y: 0.0,
+        level = lambda x, y: 0.0  # noqa: E731
+        return types.SimpleNamespace(laid=laid, dip=None, top=level, drawn=level,
                                      d={"trees": [[0.0, 1.8, 8.0, 3.0, "PinOak"]]})  # fmt: skip
 
     def test_a_tree_stands_in_a_bed_at_the_kerb(self):
