@@ -79,7 +79,7 @@ let progress = null, times = []; // times: frame time results (poses with "frame
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
 function loadProgress() {
   sameRun = runHash();
-  progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [], frametime: [] };
+  progress = { run: sameRun, gpu, total: poses.length * (compare ? 3 : 1), done: {}, problems: [], frametime: [] };
   if (resume && existsSync(PROGRESS)) {
     const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
     if (old.run !== sameRun) throw new Error(`--resume: ${PROGRESS} is from another run (other poses, options, working tree or before commit); run without --resume to start again`);
@@ -353,11 +353,20 @@ async function lendBrowser() {
  * A signal goes on to it: it ends the run elsewhere before it ends itself.
  */
 async function wherever(urls) {
+  if (existsSync(PROGRESS)) rmSync(PROGRESS); // an earlier run's
   clearTimeout(hardStop); setStep('drawing on the machine with a free place');
   const options = ['--quality', quality, '--size', size, '--timeout', String(minutes), '--stall', String(stallMin), ...(only ? ['--only', only.join(',')] : []), ...(slow > 1 ? ['--slow', String(slow)] : []), ...(line ? ['--line', line.join(',')] : []), ...(ui ? ['--ui'] : [])];
-  const child = spawn('bash', [join(ROOT, 'tools/viewer-test/remote.sh'), posesFile, out, ...urls, ...options], { stdio: ['ignore', 'inherit', 'inherit'], detached: true });
+  const child = spawn('bash', [join(ROOT, 'tools/viewer-test/remote.sh'), posesFile, out, ...urls, ...options], { stdio: ['ignore', 'inherit', 'inherit'], detached: true, env: { ...process.env, SHOTS_AUTO: '1' } });
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) { process.removeAllListeners(sig); process.on(sig, () => child.kill('SIGTERM')); }
-  return new Promise((done, no) => { child.on('error', no); child.on('close', code => done(code ?? 1)); });
+  const code = await new Promise((done, no) => { child.on('error', no); child.on('close', c => done(c ?? 1)); });
+  // what came back counts as this run's own, so that --resume carries it on; not with frame times, which two machines never share. A pose without all of its builds is drawn again, as one card draws a pair
+  if (!timing && existsSync(PROGRESS)) {
+    progress = JSON.parse(readFileSync(PROGRESS, 'utf8')); if (!progress.gpu) return code; // drawn in software after all: --resume on a card refuses it
+    progress.run = runHash(); progress.total = poses.length * (compare ? 3 : 1);
+    if (compare) for (const key of Object.keys(progress.done)) if (!progress.done[`compare/${key.slice(key.indexOf('/') + 1)}`]) delete progress.done[key];
+    saveProgress();
+  }
+  return code;
 }
 let browserVersion = null;
 let browsers = 1; // how many this run started, one after another
