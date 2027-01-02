@@ -10,6 +10,7 @@ import { roundNormals, worldOf } from './points-math.js';
 import { rowTrees } from './trees-math.js';
 import { treeChart } from './tree-chart-math.js';
 import { roomLightsOf } from './window-math.js';
+import { shopLamps } from './shine-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
 const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
@@ -36,8 +37,8 @@ export const JOBS = {
   /** The square of waves on all water (water.js). */
   waves: () => wavePicture(),
   // What a square of the town needs counted before it can stand (look.js decorateApart, away.js dress). `at`: a mesh's points (points-math.js spread)
-  /** The light of the room behind each vertex of some glass: window-math.js. */
-  rooms: ({ meshes }) => roomLightsOf(meshes.map(({ at, index, open }) => ({ xyz: worldOf(at), index, open }))),
+  /** The light of the room behind each vertex of some glass (window-math.js), and the lamps behind the shops' (shine-math.js). */
+  rooms({ meshes }) { const glass = meshes.map(({ at, index, open, town }) => ({ xyz: worldOf(at), index, open, town })), lights = roomLightsOf(glass); return { lights, shine: shopLamps(glass, lights) }; },
   /** The separate bodies of each mesh of lamp glass: lamp-math.js. */
   bodies: ({ meshes }) => meshes.map(({ at, index }) => bodies(worldOf(at), index)),
   /** The normals of round shrubs. */

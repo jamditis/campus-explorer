@@ -19,7 +19,9 @@ import { CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv } from './viewer/farv
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { alwaysLit, beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
-import { roomLightsOf, litShare } from './viewer/window-math.js';
+import { litShare } from './viewer/window-math.js';
+import { shines } from './viewer/shine-math.js';
+import { JOBS } from './viewer/aside-jobs.js';
 import { spread, worldOf } from './viewer/points-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
 import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
@@ -134,8 +136,8 @@ for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) li
 
 
 export const QUALITY = {
-  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4, mirrors: 0 }, // lamps: how many of them light the rain and the snow that fall; mirrors: how many of them wet ground mirrors (on High alone: on Medium the high school in rain took about 0.5 ms more)
-  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6, mirrors: 0 },
+  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4, mirrors: 0 }, // lamps: how many of them light the rain and the snow that fall; mirrors: how many of them wet ground mirrors (none on a phone)
+  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6, mirrors: 4 },
   high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8, mirrors: 8 },
 };
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -466,6 +468,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function setSun(dir, elevationDeg, localHour = hour, { step = false } = {}) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg; hour = localHour; LIT.value = litShare(hour); lapsing = step;
+    const open = Math.round(40 * LIT.value) / 40; if (open !== shopShare) { shopShare = open; mapLights(); }
     // the sun's bearing for the haze tint and the crowns' sun side; set here too, since sampleHorizon may fall back
     // before it sets it (no float read back)
     const bl = Math.hypot(sunDir.x, sunDir.z);
@@ -706,12 +709,18 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
   let lights = [], lampXyz = [], mapped = [], mirrored = []; // what the real lights can go to, the places alone, what the map is painted from, and what wet ground can mirror
+  const shops = new Map(); let shopShare = 0, shopsLit = []; // tile root -> the lamps behind its shops' glass (shine-math.js); the share of the rooms that are lit, in steps; the lamps of the shops that are open
+  /** What the map is painted from: the lamps, and the shops that are open. It holds one colour: a blue phone keeps its glow alone. */
+  function mapLights() {
+    mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); lampDirty = true;
+    shopsLit = [...shops.values()].flat().filter(l => shines(l, shopShare));
+  }
   function showLamps() {
     const all = guest ? guest.map(r => lamps.get(r)).filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
     mirrored = lights.filter(l => !l.kind.field); // a field's masts stand in the list at a height made for the map, whose light has its own sheen
-    mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); // the map holds one colour: a blue phone keeps its glow alone
+    mapLights();
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(glows.flatMap(l => l.kind.rgb), 3));
@@ -728,8 +737,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (c === lampAt && !lampDirty) return;
     if (lampAt && now - lampMs < 500) { lampTimer ||= setTimeout(() => { lampTimer = 0; if (lampsOn()) { paintLampMap(); onChange(true); } }, 500); return; } // tiles come in one after the other
     const t = LAMPS.map.value[0];
-    if (t.image.width !== lampPx) { t.dispose(); t.image = { data: new Uint16Array(4 * lampPx * lampPx), width: lampPx, height: lampPx }; }
-    paintLamps(mapped, { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat);
+    const half = 4 * lampPx * lampPx, of = { x: c[0], z: c[1], size: lampM, px: lampPx }; if (t.image.width !== lampPx) { t.dispose(); t.image = { data: new Uint16Array(2 * half), width: lampPx, height: 2 * lampPx }; }
+    paintLamps(mapped, of, t.image.data.subarray(0, half), THREE.DataUtils.toHalfFloat); paintLamps(shopsLit, of, t.image.data.subarray(half), THREE.DataUtils.toHalfFloat); // a wall gets its light from one way, so the shops have a half of their own
     t.needsUpdate = true; Object.assign(LAMPS.box.value, { x: c[0], y: c[1], z: 1 / lampM }); lampAt = c; lampDirty = false; lampMs = now;
   }
   // what falls shines in the light of the lamps nearest the view (precip.js): a place, a colour and candela each, no lights
@@ -1138,7 +1147,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
-    wear(root, level); const panes = panesOf(root); layRooms(panes, roomLightsOf(panes.map(g => ({ xyz: worldOf(g.at), index: g.index, open: g.open }))));
+    wear(root, level); const panes = panesOf(root); layRooms(panes, JOBS.rooms({ meshes: panes }), !level && root);
     enlist(root, level); addLamps(root, lampsIn(root, !level));
   }
   /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
@@ -1147,8 +1156,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const bare = []; root.traverse(o => { if (o.isMesh && o.material.userData?.cat === 'farwall' && !o.geometry.attributes.pane) bare.push(o); });
     for (const o of bare) await turn(() => layWindows(o)); // a mesh a turn: wear finds the grids of windows laid
     await turn(() => wear(root, 0));
-    const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open }) => ({ at, index, open })) }) : [];
-    const lit = await turn(() => { layRooms(panes, lights); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
+    const panes = await turn(() => panesOf(root)), made = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open, town }) => ({ at, index, open, town })) }) : { lights: [], shine: [] };
+    const lit = await turn(() => { layRooms(panes, made, root); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
     const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : []; foundLamps.set(root, [lit, own]); // they shine when the root stands (visit)
   }
   /** The normals of the round shrubs of `root`, counted beside the page. */
@@ -1217,18 +1226,22 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     root.traverse(o => {
       if (!o.isMesh) return;
       if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
-      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, open: o.material.name === 'opening', ...pointsOf(o) });
+      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, open: o.material.name === 'opening', town: o.material.name === 'window', ...pointsOf(o) });
     });
     return [...panes.values()];
   }
-  function layRooms(panes, lights) { panes.forEach(({ geometry }, i) => geometry.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true))); }
+  /** `from`: the root whose shops light the pavement; none for a lighter level, which stands far off. */
+  function layRooms(panes, { lights, shine }, from) {
+    if (from && shine.length) { shops.set(from, shine); mapLights(); }
+    panes.forEach(({ geometry }, i) => geometry.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true)));
+  }
   function enlist(root, level) { register(root); if (!level) { decorated.add(root); claim(root); } }
   /** Forget a tile that was dropped from memory. */
   function forget(root) {
     const stays = it => { if (it.root === root && it.on) throwsNow(it); return it.root !== root; };
-    flags.forget(root); water.forget(root); items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); if (lamps.delete(root)) showLamps();
+    flags.forget(root); water.forget(root); items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); const shop = shops.delete(root); if (lamps.delete(root) || shop) showLamps();
   }
-  function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
+  function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); shops.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
     applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
