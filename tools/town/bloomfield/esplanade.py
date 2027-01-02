@@ -15,7 +15,7 @@ from civic import laid
 from forms import turned
 from looks import material
 from openings import Face
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 HOURS = (
@@ -71,6 +71,10 @@ def green():
             Polygon([(-6.0, 8.0), (-1.2, 9.0), (-1.0, 31.0), (-6.0, 37.0), (-22.0, 37.0),
                      (-22.0, 30.0), (-6.0, 30.0)])]  # fmt: skip
     return unary_union(beds)
+
+
+def sheets():
+    return unary_union([box(*f) for f in FIELDS])
 
 
 def field(m, p, x0, y0, x1, y1):

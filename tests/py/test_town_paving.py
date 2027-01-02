@@ -68,6 +68,19 @@ class Shapes(unittest.TestCase):
         self.assertEqual(paving.jags(new, green), [])
         self.assertAlmostEqual(new.area + green.area, 30 * 25, 3)
 
+    def test_asphalt_too_small_for_a_car_is_walk_or_lawn(self):
+        empty = Polygon()
+        d = {"road": box(0, -10, 40, 0), "white": empty, "yellow": empty, "lot": empty,
+             "pave": box(0, 0, 40, 2), "lawn": box(20, 2, 40, 20),
+             "yard": unary_union([box(2, 2, 8, 3),  # a slip between the walk and a wall
+                                  box(12, 2, 16, 10),  # a drive
+                                  box(30, 8, 32, 10)])}  # a spot in the lawn  # fmt: skip
+        d["lawn"] = d["lawn"].difference(d["yard"])
+        self.assertEqual(paving.no_yards(d, box(2, 3, 8, 12)), 2)
+        self.assertEqual(d["yard"].bounds, (12, 2, 16, 10))
+        self.assertTrue(d["pave"].contains(Point(5, 2.5)))
+        self.assertTrue(d["lawn"].contains(Point(31, 9)))
+
     def test_a_drive_reaches_the_walk(self):
         yard, walk = box(0, 3, 3, 15), box(-20, -2, 20, 0)
         new, scraps, lost = paving.reach_out(yard, box(-20, 0, 20, 20).difference(yard), walk)

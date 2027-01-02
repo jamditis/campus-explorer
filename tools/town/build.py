@@ -61,7 +61,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
-from shapes import cdt, edges, faces_of, scraps
+from shapes import cdt, edges, faces_of, fine, scraps
 
 FORK = get_context("fork")
 KERB, CELL = 0.15, 15.0
@@ -103,6 +103,7 @@ class Plan:
         self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
         self.net = None  # the ground as drawn (`dips.Net`)
         self.gates = ()  # the ways in for cars: [(middle, the way out, width)] (main)
+        self.sheets = Polygon()  # where modules by hand lay a thin sheet over the ground (surfaces)
         self.ramps = None  # where a freeway's surface goes over into a street's, and the streets
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
@@ -126,6 +127,12 @@ class Plan:
         a, b = u - i, v - j
         low = g[j][i] * (1 - a) + g[j][i + 1] * a
         return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
+
+    def drawn(self, x, y):
+        """The top of the ground, or of its drawn triangle where that lies higher: what is laid on
+        it thinner than two centimetres starts here."""
+        z = float(self.top(x, y))
+        return max(z, self.net.z(x, y, z) or z) if self.net else z
 
     def top(self, x, y):
         """The height of the walks and lawns: `z`, and lower where the kerb goes down."""
@@ -206,6 +213,7 @@ def surfaces(p, hand=(), gates=()):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
     green = byhand.shapes(hand, "green")
+    p.sheets = byhand.shapes([*hand, *getattr(p.own, "SHEETS", ())], "sheets")
     if hasattr(p.own, "green"):
         green = green | p.own.green()
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
@@ -239,6 +247,8 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
         hard = unary_union([d[k] for k in ("road", "pave", "yard", "lot")])
         sills = strips.sills(p.gates, hard, d["lawn"])
         d["yard"], d["lawn"] = d["yard"] | sills, d["lawn"].difference(sills)
+    gone = paving.no_yards(d, unary_union([holes, hidden]))
+    print(gone, "pieces of asphalt too small for a car are walk or lawn", flush=True)
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
@@ -268,6 +278,7 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
                           p.gates)  # fmt: skip
     creases = [*p.dip.lines()] if p.dip else []
     creases += p.own.creases() if hasattr(p.own, "creases") else []
+    creases += fine(p.sheets.intersection(p.window))
     if "kerb" in getattr(p.own, "GROUND", {}):  # a place that knows its stone has the top too
         stone = lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower)
         stone = areas(stone.intersection(box(p.x0, p.y0, p.x1, p.y1)))  # none across a street's end
