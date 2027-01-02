@@ -197,7 +197,7 @@ export function createUI(app) {
     $('retry').onclick = () => { const u = new URL(location.href); u.searchParams.set('lite', '1'); u.searchParams.set('quality', 'low'); location.href = u; };
   });
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
-  canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load(); } });
+  canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load({ place }); } });
   app.on('scene:error', ({ error }) => {
     clearInterval(stallTimer); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the map did not load. Trying again…'); });

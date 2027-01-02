@@ -17,6 +17,8 @@ export function retryWait(fails) {
   return Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** Math.max(0, fails - 1));
 }
 
+/** A small file that much else waits for is asked for again after this long without a byte (fetchEither): three times the longest pause in a download that came, on slow 4G (1.3 s). */
+export const QUIET_MS = 4000;
 /**
  * Fetch `url` and read the whole body. `onBytes(n)` is called for each chunk. Rejects with an AbortError when
  * `signal` aborts, and with a plain Error on an HTTP error or after `stall` ms with no data.
@@ -48,6 +50,27 @@ export async function fetchBytes(url, { signal = null, onBytes = () => {}, stall
   } finally {
     clearTimeout(timer); signal?.removeEventListener('abort', stop);
   }
+}
+
+/**
+ * As fetchBytes, for a small file that much else waits for: when nothing comes for `quiet` ms it is asked for once more beside the first time, and the first to
+ * be whole counts. The second one goes round the browser's cache, where it would wait for the first, and `stall` ms after the last byte of either it is over. Rejects then, and when none is left on its way.
+ */
+export function fetchEither(url, { signal = null, onBytes = () => {}, quiet = QUIET_MS, stall = STALL_MS, fetch: get = globalThis.fetch } = {}) {
+  return new Promise((done, fail) => {
+    const stops = []; let timer = 0, last = 0, left = 0;
+    const end = () => { clearTimeout(timer); clearTimeout(last); signal?.removeEventListener('abort', end); for (const stop of stops) stop.abort(); };
+    const wait = () => {
+      clearTimeout(timer); clearTimeout(last); last = setTimeout(() => { end(); fail(new Error(`${url}: no data for ${stall / 1000} s`)); }, stall);
+      if (stops.length < 2) timer = setTimeout(() => ask({ cache: 'no-store' }), quiet);
+    };
+    const ask = more => {
+      const stop = new AbortController(); stops.push(stop); left++;
+      fetchBytes(url, { stall, signal: stop.signal, onBytes: n => { wait(); onBytes(n); }, fetch: (u, o) => get(u, { ...o, ...more }) })
+        .then(all => { end(); done(all); }, e => { if (!--left) { end(); fail(e); } });
+    };
+    signal?.addEventListener('abort', end, { once: true }); ask({}); wait(); if (signal?.aborted) end();
+  });
 }
 
 /** The JSON of a file. */

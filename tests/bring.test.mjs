@@ -44,9 +44,9 @@ test('the JSON of an error page is an error', async () => {
 const OWN = {
   'app.js ./viewer/avatar.js': 'the next walk or choice of a walker', 'app.js ./viewer/bloomfield.js': 'the next trip',
   'viewer/aside-worker.js ./aside-steps.js': 'the next job', 'viewer/aside.js ./aside-steps.js': 'the next job',
-  'viewer/avatar.js ./models/walkers/': 'the next walk or choice of a walker', 'viewer/avatar.js ./screech.js': 'the next walk or choice of a walker',
+  'viewer/avatar.js walkerFile': 'the next walk or choice of a walker', 'viewer/avatar.js ./screech.js': 'the next walk or choice of a walker',
   'viewer/bitmap.js url': 'the callers of loadInto', 'viewer/bloomfield.js url': 'the next trip, and the squares by their list', 'viewer/bloomfield.js urlOf': 'the squares by their list, near files after 15 s',
-  'viewer/card-held.js ./models/walkers/hand-': 'the next card', 'viewer/card-type.js TABLE': 'the next look at the cards',
+  'viewer/card-held.js walkerFile': 'the next card', 'viewer/card-type.js TABLE': 'the next look at the cards',
   'viewer/cinema.js ./film-bloomfield.js': 'the next film', 'viewer/tour.js ./tour-view.js': 'the next stop',
   'viewer/finder.js ./viewer/': 'the next search', 'viewer/hud.js ./map-draw.js': 'the next drawing, after 10 s', 'viewer/hud.js ./viewer/': 'the next drawing, after 10 s',
   'viewer/props.js ./models/kit/': 'bringOr, for the words', 'viewer/props.js ./viewer/words.json': 'bringOr',

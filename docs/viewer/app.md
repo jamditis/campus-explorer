@@ -90,6 +90,7 @@ app = {
 | `scene:complete` | none | The round of loading is over for the tiles near the visitor, or every one (`world.whole`). A tile that failed is not in. Sent again after `world.loadAll`. |
 | `mode` | `{ mode, view }` | Navigation mode or walking view changed. |
 | `jump` | `{}` | The walker leaves the ground by a jump, once for each. |
+| `glide` | `{ on }` | The walker of third person opens the wings in the air (`true`), or the glide ends: by a press, a wall, the ground or a move (`false`). |
 | `sun` | `{ azimuth, elevation, date, preset, live, step }` | The sun moved: once a minute while the campus follows the clock. `step`: one of many small steps of a time lapse (the film), so what costs a while can wait. |
 | `weather` | `{ name, by }` | A weather was set (`app.weather.set`); the change itself takes some seconds. `by`: `live`, `link`, `film`, or null for the visitor. |
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
@@ -97,6 +98,7 @@ app = {
 | `place` | `{ place }` | The view is going to a place. |
 | `room` | `{ id, root, card }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). `card`: where its card lies, if it has one. |
 | `card` | `{ id }` | A walker picked up a card (`viewer/cards.js`). |
+| `patch` | `{ patch }` | The warm patch that the small map shows now (`viewer/card-patch.js`): `{ id, x, z, r }`, or null. |
 | `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |

@@ -51,6 +51,18 @@ GREEN = {
     ("leisure", "stadium"): 2,
     ("leisure", "track"): 2,
 }
+# buildings that are open to the public or the university's own: dark on the map, in both places. By
+# their kind on record alone; a house or a flat is never one.
+PUBLIC = {
+    "building": {
+        *("university", "college", "dormitory", "school", "library", "church", "government"),
+        *("public", "civic", "fire_station", "police_station", "hospital", "train_station"),
+    },
+    "amenity": {
+        *("place_of_worship", "school", "library", "townhall", "courthouse", "police"),
+        *("fire_station", "community_centre", "theatre"),
+    },
+}
 # the two boxes in the viewer's frame: what the map can show from anywhere a visitor can stand
 BOX = {"campus": (-1750, -1750, 1750, 1750), "bloomfield": (-1550, 5600, 1450, 8450)}
 BESIDE = 6  # metres from the point of a building to its outline
@@ -157,7 +169,7 @@ def draw(name, file, own_names):
             ):
                 continue
             built += [
-                (g, tags.get("building") in ("university", "dormitory", "college"))
+                (g, any(tags.get(key) in kinds for key, kinds in PUBLIC.items()))
                 for g in parts(area, "Polygon")
             ]
         elif tags.get("natural") == "water" or tags.get("waterway") == "riverbank":
@@ -176,7 +188,7 @@ def draw(name, file, own_names):
             shape = unary_union(
                 [Polygon([(x, TOWN - y) for x, y in ring]).buffer(0) for ring, _ in b["body"]]
             )
-            built += [(g, b["use"] == "college") for g in parts(shape, "Polygon")]
+            built += [(g, b["use"] in PUBLIC["building"]) for g in parts(shape, "Polygon")]
 
     names = [(Point(p["x"], p["z"]), p) for p in own_names]
     tree = STRtree([g for g, _ in built])
