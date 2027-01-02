@@ -59,8 +59,8 @@ const OPAL = [0.877, 0.838, 0.76]; // look.js opalFor: a lamp post whose glass i
 const CLUMP = /^SW_foliage_clump_/; // plants: a tuft of plain blades has no class of its own in the tiles
 const LINE = /paint|line|stripe|marking|yellow/i;
 const LETTER = /letter(?!_box)/i; // the letters of a sign: their material or their object says so
-/** Materials that no level shows: a parked train (the viewer takes it out), a trunk that only stops the walker. */
-const NEVER = /^NJT_|^Bark_tree$/;
+/** Materials that no level shows: a parked train (the viewer takes it out). */
+const NEVER = /^NJT_/;
 
 /**
  * The look of a material on an object of the name `object`: `{ kind, drawn, metal, alpha }`, or null for one that no level shows. `drawn` is the linear

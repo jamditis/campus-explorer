@@ -58,6 +58,18 @@ for (const [place, file, at] of [['the campus', '../models/main/sw_quadsmcmb_t_-
   } finally { close(); }
 });
 
+test('low branches that nobody sees stop no walker: a tree that is a mesh of its own is met at its trunk from every side', async () => {
+  const { player, world, stems, close } = await among('../models/main/sw_quadsmbpb_t_-1_1.glb', [-100, -200]), t = stems.find(t => Math.hypot(t.x + 141.39, t.z + 212.55) < 0.5); // the pine beside the bench before Feliciano
+  try {
+    let met = 0, from = 0;
+    for (let n = 0; n < 8; n++) {
+      const a = n * Math.PI / 4, ux = Math.cos(a), uz = Math.sin(a), x = t.x + ux * 2.5, z = t.z + uz * 2.5, y = world.groundAt(x, z, t.low + 2.2); if (y === null || await player.teleport(x, z, y) !== true || Math.hypot(player.position.x - x, player.position.z - z) > 0.3) continue;
+      from++; player.yaw = Math.atan2(ux, uz); let near = Infinity; for (let i = 0; i < 120; i++) { player.step(1 / 60, { ...REST, moveZ: 1 }); near = Math.min(near, Math.hypot(player.position.x - t.x, player.position.z - t.z)); } if (near < t.r + 0.35) met++;
+    }
+    assert.ok(from >= 6, `${from} sides with room`); assert.equal(met, from);
+  } finally { close(); }
+});
+
 const paving = { name: 'Paving', at: [0, -0.5, 0], size: [60, 1, 60] }, trunk = (x, z, r = 0.25) => ({ x, z, r, low: -1, high: 5 }), wall = { name: 'Wall', at: [0, 2, -11.5], size: [20, 20, 20] }; // its face at z = -1.5; a cube, for the collision of a mesh takes one scale for all its axes
 test('nobody is held: two trunks that are too near, a trunk at a wall, and a place inside a trunk', async () => {
   for (const [which, own, from, to] of [['two trunks', [trunk(-0.4, 0), trunk(0.4, 0)], [0, 3], [0, -1]], ['a trunk at a wall', [trunk(0, -1.3)], [0, 2], [0, -1]]]) {

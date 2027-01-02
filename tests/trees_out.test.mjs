@@ -41,7 +41,7 @@ test('trees_out: the viewer finds the same trees before and after, a trunk stays
   assert.ok(statSync(full).size < size / 2);
   const names = async file => { const r = (await io.read(file)).getRoot(); return { extras: r.listScenes()[0].getExtras(), parts: r.listNodes().filter(n => n.getMesh()).map(n => `${n.getName()}: ${n.getMesh().listPrimitives().map(p => `${p.getMaterial().getName()} ${p.listSemantics()}`)}`).sort() }; };
   const a = await names(full);
-  assert.deepEqual(a.parts, ['Bench: Steel POSITION,NORMAL', 'ShrubLeafCard_1: Leaf_Shrub_Yew POSITION,NORMAL', 'Wall: Brick POSITION,NORMAL', 'northMaple: Bark_tree POSITION'], 'the walker still meets the plain tree\'s trunk');
+  assert.deepEqual(a.parts, ['Bench: Steel POSITION,NORMAL', 'ShrubLeafCard_1: Leaf_Shrub_Yew POSITION,NORMAL', 'Wall: Brick POSITION,NORMAL'], 'the wood of the plain tree goes too');
   assert.equal(a.extras.label, 'kept');
   const was = readFileSync(full); execFileSync(process.execPath, [fileURLToPath(new URL('trees_out.mjs', tool)), full]); assert.deepEqual(readFileSync(full), was, 'a second run changes nothing');
   rmSync(dir, { recursive: true });

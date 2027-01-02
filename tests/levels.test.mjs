@@ -233,8 +233,8 @@ test('a roof keeps its kind and its tone on every level, and says that it holds 
   for (const [name, cat] of [['clove_red_roof', 'metal'], ['SW_concrete_walk', 'concrete'], [KINDS.other.name, '']]) assert.ok(!lookOf({ name, cat }).roof, name);
 });
 
-test('what no level shows: parked trains, trunks that only stop the walker, stains', () => {
-  for (const name of ['NJT_multilevel_side', 'Bark_tree']) assert.equal(lookOf({ name, cat: 'metal' }), null, name);
+test('what no level shows: parked trains', () => {
+  assert.equal(lookOf({ name: 'NJT_multilevel_side', cat: 'metal' }), null);
 });
 
 test('hedges and shrubs have the green that the viewer gives them, whatever their category is', () => {
