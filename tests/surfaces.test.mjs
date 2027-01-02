@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PICTURES } from '../viewer/aside-jobs.js';
+import { OLD, WORN } from '../viewer/mix-math.js';
 import { SURFACES, surfaceOf } from '../viewer/surfaces.js';
+import { wearDice } from '../viewer/wear-math.js';
 
 const kind = (name, category, own) => surfaceOf(name, category, own)?.kind;
 
@@ -32,4 +34,13 @@ test('a material takes another kind only by its data, with a reason', () => {
 
 test('a row inherits what it does not say, the wear too', () => {
   const { road, lot, asphalt } = SURFACES; assert.equal(asphalt.wear, undefined); assert.deepEqual(lot.wear, { ...road.wear, drops: lot.wear.drops }); assert.deepEqual([lot.base, lot.rough, lot.weather], ['asphalt', asphalt.rough, asphalt.weather]);
+});
+
+test('road paint stays nearly whole, and only a few places have old paint', () => {
+  const grid = Array.from({ length: 200 * 200 }, (_, k) => [k % 200, Math.floor(k / 200)]);
+  /** The shader's `wrNoise`. */
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = v => v * v * (3 - 2 * v), f = s(x - i), g = s(y - j), mix = (a, b, t) => a + (b - a) * t; return mix(mix(wearDice(i, j), wearDice(i + 1, j), f), mix(wearDice(i, j + 1), wearDice(i + 1, j + 1), f), g); };
+  const old = grid.filter(([x, y]) => noise(x / 3.7, y / 3.7) > (OLD[0] + OLD[1]) / 2).length / grid.length;
+  assert.ok(old > 0.02 && old < 0.15, `old places: ${old}`);
+  assert.ok(WORN.all + WORN.patch < 0.15, 'the usual stripe'); assert.ok(WORN.all + WORN.patch + 1.3 * Math.max(WORN.old, WORN.rolled) < 0.65, 'the oldest still shows');
 });
