@@ -22,7 +22,7 @@ uses the same splines. A lens is given for a 16:9 screen; `lensFor` gives a narr
 shots, the programmes, the middle that a film does not stay in, the train (its stop, and what the caption says of it), which places of the map a shot may be made about, and whether there are rooms. The planner and the
 player read it and hold no name of a place. Another place needs a record and a row in `PLACES` (`viewer/cinema.js`). `trains.weekday()` gives the trains of an ordinary weekday of the place that is shown.
 
-**In Bloomfield** the film has 16 shots: the town with New York behind it, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
+**In Bloomfield** the film has 15 shots: the town and the church tower with New York behind them, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
 a building of the college, like one with classrooms, so a shot is made only about a place whose name says what it is (`PUBLIC`: church, library, school). Its programmes are `evening`, `front` and `winter`. The film starts there only
 from a link, `?film=evening#p=bloomfield`: the button, the key and the 30 seconds do nothing in the town until the owner has seen the storyboard. Its file comes when a film starts there.
 
