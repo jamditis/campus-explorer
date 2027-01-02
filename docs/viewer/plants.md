@@ -60,7 +60,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   version, and stays one object while one of them gives way to the other. The tree meshes of the files never reach the GPU. The bark of a
   tree that is no instance stays as a solid that nobody sees (`SOLID`): a walker still meets its trunk and a ray still finds bark.
 - **Cards first.** The first view needs the cards' pictures and nothing else of the trees: `loadCards` asks for them with the first
-  tiles, and `viewer/ui.js` lifts the cover when they are in too. Until a form has grown, its trees are cards at every distance.
+  tiles, and `viewer/ui.js` lifts the cover when they are in too and the shaders of the cards are built. Until a form has grown, its trees are cards at every distance.
   Once the first picture is drawn (`drawn`, `app.hold`) `trees.grow()` loads `viewer/growntrees.js`. It grows each form
   in a worker (`asideLong`, `viewer/aside.js`), those of the trees nearest the eye first; where a browser starts none, in idle time on the page, 6 ms at a time (`SLICE_MS`: more where a frame takes long). A form that has grown comes in over its cards, at the
   same place and size and in the same light.

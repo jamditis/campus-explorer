@@ -83,7 +83,7 @@ export function createWorld(app, prepare, release = () => {}) {
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
-    scene.add(floor); trimFloor();
+    scene.add(floor); trimFloor(); app.look?.arrive([floor]);
   }
   /** Level quads, one per rectangle [x0, z0, x1, z1], facing up. */
   function floorGeometry(rects) {
