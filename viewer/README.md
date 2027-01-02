@@ -6,6 +6,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | File | What it does |
 |---|---|
 | `app.js` | Entry. Renderer, the shared `app` object, frame loop (draws on demand), modes, sun |
+| `viewer/events.js` | The events of the page (`app.on`, `app.emit`); a listener that fails stops no other one (pure, tested) |
 | `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, brings the files of the detail levels; collision (BVH on demand), ray casts |
