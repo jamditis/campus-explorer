@@ -82,7 +82,7 @@ export async function frameStop(app, place, sweep = 0) {
   for (const [i, rise] of RISES.entries()) for (const near of NEARER) for (const turn of TURNS) {
     const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise, far * near));
     if (limit && eyes.some(p => p.x < limit.x0 || p.x > limit.x1 || p.z < limit.z0 || p.z > limit.z1)) continue;
-    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 6 + Math.max(...eyes.map(filled)) * 3 + Math.abs(turn) / 40 + i * 0.4 + (1 - near) * 2;
+    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 4 + Math.max(...eyes.map(filled)) * 6 + Math.abs(turn) / 40 + i * 0.7 + (1 - near) * 4;
     if (!best || cost < best.cost) best = { cost, position: eyes[0] };
     await new Promise(done => setTimeout(done)); // one at a time: a phone draws between two
   }
