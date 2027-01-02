@@ -23,6 +23,7 @@ test('the page asks for every script of its start at once, each one once, and fo
 
 test('the list stands behind the import map, which no browser takes after the first module', () => {
   const page = withPreloads(html, ['app.js', 'vendor/three.module.js']), map = page.indexOf('type="importmap"'), first = page.indexOf('rel="modulepreload"');
+  assert.equal(page.match(/fetchpriority="low"/g).length, 2, 'the still and the style sheet go ahead of the scripts');
   assert.ok(map > 0 && first > map); assert.equal(page.match(/rel="modulepreload" href="\.\/[a-z./]+"/g).length, 2); assert.equal(page.replace(/<link rel="modulepreload"[^>]*>\n/g, ''), html);
   assert.throws(() => withPreloads('<p>', []), /import map/);
 });

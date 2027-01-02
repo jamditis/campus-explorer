@@ -79,6 +79,11 @@ export function snaps(g, x, z, { stepFree = false, reach = SNAP_M, limit = 6 } =
   return out.sort((p, q) => p.distance - q.distance).slice(0, limit);
 }
 
+/** The nearest point of a walk (no roadway) to (x, z), or null past `reach` metres. */
+export function walkNear(g, x, z, reach) {
+  return snaps(g, x, z, { reach, limit: Infinity }).find(s => !(g.edges[s.edge].flags & STREET)) ?? null;
+}
+
 /** The nearest point on a usable edge, or null past `reach` metres. */
 export function snap(g, x, z, opts = {}) {
   return snaps(g, x, z, { ...opts, limit: 1 })[0] ?? null;

@@ -13,6 +13,10 @@ uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m)
 const LIGHT = `
 #if defined( STANDARD ) && defined( RE_Direct )
 if ( lampBox.w > 0.0 ) {
+  #if defined( WALKER ) && NUM_HEMI_LIGHTS > 0 // after dark the sky draws the edge of a body that looks up, so it stands out from what is behind it
+  float rim = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) );
+  reflectedLight.indirectSpecular += hemisphereLights[ 0 ].skyColor * min( lampBox.w, 1.0 ) * 0.5 * rim * rim * rim * saturate( 0.6 + 0.6 * dot( geometryNormal, viewMatrix[ 1 ].xyz ) );
+  #endif
   vec3 lampP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
   vec2 lampUv = ( lampP.xz - lampBox.xy ) * lampBox.z;
   float lampEdge = max( abs( lampUv.x ), abs( lampUv.y ) );
@@ -27,6 +31,9 @@ if ( lampBox.w > 0.0 ) {
       #endif
       e /= 1.0 + max( - up, 0.0 ) * max( - up, 0.0 ) / 25.0; // crowns and upper floors, over the lamp
       e *= 1.0 - smoothstep( 9.0, 18.0, up ); // a road below the terrace that the lamp stands on${LAMP_SHADE}
+      #ifdef WALKER // the visitor mostly sees the side away from the lamp: it gets what the lit ground throws back, most of it from below
+      reflectedLight.indirectDiffuse += lampRgb * e * ( 0.8 - 0.4 * dot( geometryNormal, viewMatrix[ 1 ].xyz ) ) * BRDF_Lambert( material.diffuseColor );
+      #endif
       directLight.direction = normalize( ( viewMatrix * vec4( to, 0.0 ) ).xyz );
       directLight.color = lampRgb * e;
       directLight.visible = true;

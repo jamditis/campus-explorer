@@ -3,11 +3,13 @@
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY } from './rooms-math.js';
+import { walkNear } from './route-math.js';
 import { createSensorLog } from './sensorlog.js';
-import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
+import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, otherPlace, AREAS, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
+const WALK_M = 8;         // metres from a fix under a roof to a walk that may pass there, under a bridge or a canopy
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -20,7 +22,8 @@ export function createFollow(app) {
   button.type = 'button'; button.className = 'follow-btn'; button.setAttribute('aria-pressed', 'false');
   button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span>';
   const info = document.createElement('span'); info.className = 'follow-info'; info.setAttribute('aria-live', 'polite');
-  box.append(button, info); overlay.append(box);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'follow-btn follow-go'; go.hidden = true; // to the place where the visitor is
+  box.append(button, info, go); overlay.append(box);
   const label = button.querySelector('.follow-main');
   const sensors = createSensorLog(box); // null unless ?sensors=1 (#271)
 
@@ -57,10 +60,12 @@ export function createFollow(app) {
     const { latitude, longitude, accuracy: acc } = p.coords;
     const { x, z } = latLonToLocal(latitude, longitude);
     sensors?.fix(p.coords, x, z, Date.now() - p.timestamp, correction);
-    const b = app.bounds;
-    const where = campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z });
+    const b = app.bounds, town = app.away === 'bloomfield';
+    const where = town ? campusCheck(x, z, AREAS.bloomfield, 0) : campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); // the town ends at its edge
+    const other = where.on || acc > WEAK_M ? null : otherPlace(x, z, app.away);
+    offer(other && { to: other, x, z });
     if (!where.on) {
-      say(`${formatDistance(where.distance)} from the campus`);
+      say(other ? `You are ${other === 'campus' ? 'on the campus' : 'in Bloomfield'}` : `${formatDistance(where.distance)} from ${town ? 'Bloomfield' : 'the campus'}`);
       return;
     }
     if (acc > WEAK_M) { say(`Weak GPS · ±${Math.round(acc)} m`); return; }
@@ -77,6 +82,18 @@ export function createFollow(app) {
     else if (placed && player.guide) { const at = player.position, lv = levelAt(at.x, at.z, at.y); player.guide.y = lv?.by === 'altitude' ? lv.y : null; }
   }
 
+  /** The button that goes to the place where the visitor is, `at` { to, x, z }; null: none. Once there, Follow me goes on. */
+  function offer(at) {
+    go.hidden = !at; if (!at) return;
+    const text = at.to === 'campus' ? 'Go to the campus' : 'Go to Bloomfield'; if (go.textContent !== text) go.textContent = text;
+    go.onclick = async () => {
+      stop();
+      const { to, x, z } = at, stand = async () => { await app.setMode('walk', { at: { x, y: null, z } }); shown = to; }; // the view is at the visitor's position before the first fix there
+      await (to === 'campus' ? app.toMontclair(undefined, stand, { x, z }) : app.toBloomfield({ at: { x, z }, stand }));
+      if (here() === to && app.state.mode === 'walk') await start();
+    };
+  }
+
   /** The lowest surface at (x, z): a person with a phone is on the ground or the ground floor, not on a roof. */
   function lowestAt(x, z) {
     let y = app.world.groundAt(x, z), low = y;
@@ -86,11 +103,14 @@ export function createFollow(app) {
 
   // the point to stand at for a fix at (x, z): itself, or before a building with no inside to stand in (y: standY; landing.js aim).
   // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
-  // level, not a roof.
+  // level, not a roof. A walk of the path map that passes under it and is nearer than that place comes first: a visitor
+  // under a railway bridge stays under it.
   const aimAt = (x, z, y, current = null, prev = null) => {
     const top = app.world.groundsAt(x, z)[0], lv = levelAt(x, z, current);
     if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
-    return y === null ? app.landing.aim(x, z, prev) : { x, z };
+    const out = y === null ? app.landing.aim(x, z, prev) : { x, z }; if (out.x === x && out.z === z) return out;
+    const walk = app.route.graph && walkNear(app.route.graph, x, z, WALK_M), lies = walk && walk.distance <= Math.hypot(out.x - x, out.z - z) ? app.world.groundsAt(walk.x, walk.z) : [];
+    return lies.length > 1 && app.landing.stands(walk.x, lies.at(-1), walk.z) ? { x: walk.x, z: walk.z } : out;
   };
   let aim = null;
   const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
@@ -145,7 +165,7 @@ export function createFollow(app) {
     active = true; placed = false; aim = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Stop following';
-    say('Finding you…');
+    say('Finding you…'); app.route.loadGraph(); // the walks, for the first fix (place)
     sensors?.start();
     addEventListener(orientEvent, onOrient);
     watch = navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
@@ -162,7 +182,7 @@ export function createFollow(app) {
     sensors?.stop();
     button.setAttribute('aria-pressed', 'false'); button.classList.remove('on'); document.body.classList.remove('following');
     label.textContent = 'Use my location';
-    say(''); app.invalidate();
+    say(''); offer(null); app.invalidate();
   }
 
   button.onclick = () => (active || starting ? stop() : start());

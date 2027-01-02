@@ -28,10 +28,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
-<link rel="stylesheet" href="./style.css">
-<!-- no paint before the loading screen is in the page: a browser can else paint the empty page while it still reads -->
-<!-- [html-validate-disable-next attribute-misuse -- the validator does not know rel="expect", to which the HTML standard gives `blocking`] -->
-<link rel="expect" href="#load" blocking="render">
 <script>
 // a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
 // -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
@@ -54,8 +50,16 @@ try {
   const plain = !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true;
   if (plain && sun > 12) page.classList.add('poster');
   if (plain && (sun > 12 || first)) page.classList.add('start');
+  // asked for here, in the order of the first paint and before the style sheet and the scripts: as backgrounds alone they came behind 150 scripts
+  const shape = matchMedia('(orientation:portrait)').matches ? 'tall' : 'wide', shown = [`poster-${trees}-${shape}`];
+  if (page.classList.contains('start')) shown.push('place-montclair', 'place-bloomfield');
+  for (const name of shown) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: `./viewer/${name}.webp` }));
 } catch { /* no still: the plain loading screen */ }
 </script>
+<link rel="stylesheet" href="./style.css">
+<!-- no paint before the loading screen is in the page: a browser can else paint the empty page while it still reads -->
+<!-- [html-validate-disable-next attribute-misuse -- the validator does not know rel="expect", to which the HTML standard gives `blocking`] -->
+<link rel="expect" href="#load" blocking="render">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
 <body>
@@ -104,12 +108,11 @@ try {
         <button type="button" id="view-third" aria-pressed="false">Third person</button>
       </div>
       <div class="mode walk-as" role="group" aria-label="Walk as" hidden>
-        <button type="button" data-walker="hawk" aria-pressed="false">Red hawk</button>
-        <button type="button" data-walker="hoodie" aria-pressed="false">Hoodie</button>
-        <button type="button" data-walker="tee" aria-pressed="false">T-shirt</button>
-        <button type="button" data-walker="screech" aria-pressed="false">Screech</button>
+        <button type="button" data-walker="hawk" aria-pressed="false"><img src="./viewer/walker-hawk.webp" width="56" height="56" alt="" loading="lazy"><span>Hawk</span></button>
+        <button type="button" data-walker="hawkette" aria-pressed="false"><img src="./viewer/walker-hawkette.webp" width="56" height="56" alt="" loading="lazy"><span>Hawkette</span></button>
+        <button type="button" data-walker="screech" aria-pressed="false"><img src="./viewer/walker-screech.webp" width="56" height="56" alt="" loading="lazy"><span>Screech</span></button>
       </div>
-      <div class="row"><button type="button" id="jump">Jump</button><button type="button" id="respawn">Back to start</button></div>
+      <div class="row"><button type="button" id="respawn">Back to start</button></div>
       <p id="walk-status" role="status" aria-live="polite"></p>
     </div>
     <div class="row"><button type="button" id="reset"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3 2.5 7.5 10 12l7.5-4.5zM2.5 12.5 10 17l7.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></button><button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 17V3m0 1h10l-2 3.5 2 3.5H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tour</span></button></div>
@@ -165,11 +168,7 @@ try {
 </section>
 <script>
 {
-  const $ = id => document.getElementById(id), page = document.documentElement, load = $('load');
-  // the two small pictures are asked for when the large still is there, so they never hold it up
-  const still = new Image(); still.fetchPriority = 'high';
-  still.onload = still.onerror = () => page.classList.add('still'); // style.css names them
-  still.src = getComputedStyle(load).getPropertyValue('--still').trim().replace(/^url\(["']?|["']?\)$/g, '');
+  const $ = id => document.getElementById(id), page = document.documentElement;
   if (page.classList.contains('start')) {
     $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for

@@ -1,6 +1,7 @@
-"""Screech, a portly cyclops: shapes that flow into each other, on a skeleton of his own.
+"""Screech, a portly cyclops: shapes that flow into each other, on a skeleton of their own.
 
-Our own design, from a brief in words. He looks along -y here, z is up, metres; build.py turns him.
+Our own design, from a brief in words. They look along -y here, z is up, metres;
+build.py turns them.
 A colour is a function of the point, so that belly and cheeks shade off softly.
 """
 
@@ -17,7 +18,7 @@ LOW, HIGH = np.array([-0.68, -0.52, -0.06]), np.array([0.68, 0.5, 1.2])
 EYE, EYE_R = Vector((0, -0.165, 0.845)), 0.142
 LID = EYE_R + 0.008  # the inside of the lids: clear of the shine on the eye
 
-# joints: parent and place; the feet hang from the hips, for his legs are too short for knees
+# joints: parent and place; the feet hang from the hips, for their legs are too short for knees
 SKELETON = {
     "hips": (None, (0, 0, 0.3)),
     "spine1": ("hips", (0, 0, 0.3)),
@@ -341,7 +342,7 @@ def face():
             turn,
             power=0.65,
         )
-    # the open mouth and the tongue: drawn small as nothing until he runs or jumps
+    # the open mouth and the tongue: drawn small as nothing until they run or jump
     # (viewer/screech.js)
     p, n = on_skin(0.006, 0.575)
     turn = n.to_track_quat("Y", "Z")
@@ -392,7 +393,7 @@ def face():
 
 # ---- clips: turns of each bone in its parent's axes, and where hips and feet are ----
 def deg(x=0.0, y=0.0, z=0.0):
-    """x: forward (+), y: over to his left side (+), z: to his left (+), degrees."""
+    """x: forward (+), y: over to their left side (+), z: to their left (+), degrees."""
     return Euler((x * pi / 180, y * pi / 180, z * pi / 180), "XYZ").to_quaternion()
 
 
@@ -415,7 +416,7 @@ def pose(turns=None, hips=(0, 0, 0), feet=None):
     return turns or {}, Vector(hips), feet or {"L": ((0, 0, 0), 0), "R": ((0, 0, 0), 0)}
 
 
-ARMS = {"arm.L": deg(0, 3), "arm.R": deg(0, -3)}  # + lowers his left arm, - his right one
+ARMS = {"arm.L": deg(0, 3), "arm.R": deg(0, -3)}  # + lowers their left arm, - their right one
 
 
 WALK, JOG, RUN = 0.85, 1.4, 2.6  # metres of ground in a cycle
@@ -473,7 +474,7 @@ def swell(t, a, b, c, d):
 
 
 def fidget(t):
-    """He sways, looks the wrong way, and scratches his belly."""
+    """They sway, look the wrong way, and scratch their belly."""
     sway, scratch, look = (
         sin(tau * 2 * t) * swell(t, 0, 0.15, 0.85, 1),
         swell(t, 0.34, 0.46, 0.8, 0.93),
@@ -496,7 +497,7 @@ def fidget(t):
 
 
 def wobble(t):
-    """After a run he goes too far, tips back, and has himself again, all on the walker's place."""
+    """They go too far after a run, tip back and recover, all on the walker's place."""
     fade = float(1 - smooth(0.55, 1, t))
     tip = cos(tau * 1.6 * t) * (1 - t) ** 1.3 * fade
     return pose(
@@ -531,7 +532,7 @@ def air(t):
 
 
 def land(t):
-    """The knees he has not, and a stumble to the side."""
+    """The knees they have not, and a stumble to the side."""
     down, fade = float(1 - smooth(0.05, 0.4, t)), float(1 - smooth(0.6, 1, t))
     trip = sin(tau * 1.1 * t) * fade
     feet = {
