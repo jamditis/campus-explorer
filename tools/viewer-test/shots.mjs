@@ -348,6 +348,7 @@ try {
     try { runner = await gpuRunner(); } catch (e) {
       if (askedGpu) throw e;
       console.log(`no GPU browser, so this run renders in software: ${e.message}`); gpu = false;
+      if (SOFT_SLOTS < SLOTS) { giveBack(); await browserSlot(); } // software takes more of the machine: a place under that limit
     }
   }
   runner ??= asUser();
