@@ -47,7 +47,7 @@ export function createUI(app) {
   // ---- what each control of the menu does, by its id in controls.js ----
   const FIGURES = CONTROLS.filter(c => c.part === 'figure').map(c => c.id); // the first: no figure, one's own eyes
   const figure = () => (app.state.view === 'first' ? FIGURES[0] : app.walker), showFigure = () => { for (const id of FIGURES) menu.set(id, id === figure()); };
-  /** Walk as one of the figures, or see with one's own eyes. */
+  /** Walk or fly as one of the figures, or see with one's own eyes. */
   function be(id) { if (id === FIGURES[0]) app.setView('first'); else { app.wear(id); app.setView('third'); } if (app.state.mode === 'orbit') app.setMode('walk'); }
   /** The trip to a place; to where its walks begin for one who is there. */
   const travel = id => { if (app.travelling) return; if ((app.away ?? 'montclair') !== id) (id === 'bloomfield' ? app.toBloomfield() : app.toMontclair()); else if (app.state.mode === 'walk') app.player.respawn(); else app.walkIn(); };
@@ -55,7 +55,7 @@ export function createUI(app) {
   const menu = createMenu(app, {
     orbit: () => (app.state.mode === 'orbit' ? app.overview() : app.setMode('orbit')), fly: () => app.setMode('fly'), walk: () => app.setMode('walk'),
     ...Object.fromEntries(FIGURES.map(id => [id, () => be(id)])),
-    figure: () => { if (app.state.mode === 'walk') be(FIGURES[(FIGURES.indexOf(figure()) + 1) % FIGURES.length]); else toast('The characters are for walking'); },
+    figure: () => { if (app.state.mode !== 'orbit') be(FIGURES[(FIGURES.indexOf(figure()) + 1) % FIGURES.length]); else toast('The characters walk and fly'); },
     montclair: () => travel('montclair'), bloomfield: () => travel('bloomfield'),
     weather: () => sky.setOpen(true),
     locate: () => app.follow.toggle(),
@@ -87,9 +87,9 @@ export function createUI(app) {
   addEventListener('change', e => { if (!viaKeys && e.target.matches('select')) toView(); });
   addEventListener('close', () => { if (!viaKeys && holds('')) toView(); }, true); // a dialog gives the focus back to the button that opened it
   document.addEventListener('keydown', e => { if (moves(e) && !e.defaultPrevented && holds(e.code.startsWith('Key') ? ', input[type=range]' : '')) { byKeys(false); toView(); } });
-  // start: a visit with no shared view begins with the choice between the two places (index.html sets the class). The choice, `asked` ('walk',
-  // 'bloomfield' or 'find'), starts the loading and holds until the overlay lifts
-  let asked = window.campusAsked ?? null; const start = page.classList.contains('start');
+  // start: a visit with no shared view begins with the choice between the two places (index.html sets the class). The choice, `asked` ('walk' or
+  // 'bloomfield'), starts the loading and holds until the overlay lifts; `goal`: the building that the search on the card found, in that place
+  let asked = window.campusAsked ?? null, goal = window.campusGoal ?? null; const start = page.classList.contains('start'); let choosing = start && !asked; if (goal) $('load').dataset.stop = goal.name; // choosing: the card is up, and the search stands on it
   // place: the choice on the card. Until it is made only what both places need is loaded (world.js load)
   let decide = null; const place = start0?.place ? 'bloomfield' : start && !asked ? new Promise(r => { decide = r; }) : asked;
   const load = $('load'), STALL_MS = 15000, FADE_MS = 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
@@ -125,13 +125,13 @@ export function createUI(app) {
   }
   app.on('weather', () => { if (ride && app.covered) suit(); });
   async function lift() {
-    const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
+    waiting = false; asked = null; clearInterval(stallTimer);
     const clear = ride?.playing && !ride.calm; if (ride?.playing) { // clear: the train has left nothing over the view
       load.classList.add('open'); await ride?.arrive(); app.firstRide = await ride?.stats(); }
-    if (find) toSearch(); else if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
+    if (load.contains(document.activeElement)) toView(); // from the loading words or a credit link
     load.classList.add('lift'); landed();
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
-    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; leave(); }, clear ? 0 : FADE_MS);
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; ride?.keep(); ride = null; }, clear ? 0 : FADE_MS);
     foldCreditLater();
   }
   cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
@@ -174,7 +174,7 @@ export function createUI(app) {
   const dated = () => { const day = app.modelDate ?? campusModel; $('model-updated').textContent = day ? `Model updated ${day}` : ''; };
   app.on('away', dated);
   app.on('scene:start', ({ manifest }) => {
-    if (asked === 'walk') app.world.startIn(); // the walk's squares ahead of the view from above
+    if (asked === 'walk') app.world.startIn(goal); // the walk's squares ahead of the view from above
     if (asked === 'bloomfield') toTown(); // tapped before this script was in
     clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed', 'open'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
@@ -230,7 +230,7 @@ export function createUI(app) {
 
   // ---- welcome: a visit with no shared link begins with the two places, each by its picture, and the search, under the crest and the name of
   // the loading screen, which stay where they are. Nothing of either place loads until the visitor chooses; then the train comes ----
-  const welcome = $('welcome');
+  const welcome = $('welcome'), box = $('search');
   // the start card gives the time and the weather of now, and after dark offers the day; the menu's line gives those that the view shows
   function tellSky() {
     const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null, what = r ? `${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : live && app.weatherNow.on ? '' : app.weather.name; // on with no report yet: nothing is known of the sky
@@ -245,18 +245,20 @@ export function createUI(app) {
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
     // still under the overlay: straight to eye level at the plaza, while the train brakes, then it lifts on the first frame of the walker
-    app.world.startIn().then(() => { if (ride?.playing) ride.brake(); return app.walkIn({ glide: false }); }).then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
+    app.world.startIn(goal).then(() => { if (ride?.playing) ride.brake(); return goal ? app.arriveAt(goal) : app.walkIn({ glide: false }); }).then(() => { asked = null; if (waiting && app.state.mode === 'walk') uncover(); app.invalidate(); }).finally(app.hold.open); // another mode chosen meanwhile ends the walk: then its view lifts the cover
   }
-  /** Bloomfield chosen on the card: the page opens there, without the train. */
-  function toTown() { opens = true; app.toBloomfield({ opens }); }
-  const toSearch = () => { if (narrow.matches) setMenu(true); box.focus(); box.select(); };
-  /** A choice on the card: `walk`, `bloomfield` or `find`. From here the loading bar is what the visitor sees. */
-  function enter(way) {
+  /** Bloomfield chosen on the card, or a place there: the page opens there, and the train runs over its cover. */
+  function toTown() { opens = true; const at = goal; app.toBloomfield(at ? { opens, at, stand: () => app.arriveAt(at) } : { opens }); }
+  const toSearch = () => { if (choosing) { box.focus(); findHere(); return; } if (narrow.matches) setMenu(true); box.focus(); box.select(); };
+  /** A choice on the card: `walk` or `bloomfield`, and there the building `found`. From here the loading bar and the train are what the visitor sees. */
+  function enter(way, found = null) {
+    leaveSearch(); choosing = false; box.placeholder = box.dataset.words ?? box.placeholder; layout();
+    goal = window.campusGoal = found; load.dataset.stop = found?.name ?? (way === 'walk' ? 'Montclair' : 'Bloomfield');
     asked = window.campusAsked = page.dataset.chosen = way; lastBytesAt = performance.now(); showLoad(0); welcome.hidden = true; decide?.(way); decide = null; board();
     $('load-text').focus({ preventScroll: true });
-    if (way === 'bloomfield') toTown(); else if (way === 'walk') app.world.startIn(); // the walk begins at scene:ready
+    if (way === 'bloomfield') toTown(); else app.world.startIn(goal); // the walk begins at scene:ready
   }
-  for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => enter(way);
+  for (const way of ['walk', 'bloomfield']) $(`welcome-${way}`).onclick = () => enter(way);
   for (const b of ['welcome-bloomfield', 'do-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
   const showPlace = place => { for (const { id, words } of CONTROLS.filter(c => c.part === 'place')) { const here = (place ?? 'montclair') === id; menu.set(id, here); if (here) { $('menu-name').textContent = words; menu.button(id).lastChild.append(back); } } };
   // on the picture of the place one is in, once one has left the start of its walks: the way back there
@@ -276,7 +278,7 @@ export function createUI(app) {
     if (mode === 'orbit') return;
     try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
-    there.then(() => toast(HINT[kind] ?? HINT.keyboard, 7000)); // long enough to read after the glide down
+    there.then(() => toast([goal?.name, HINT[kind] ?? HINT.keyboard].filter(Boolean).join(' · '), 7000)); // long enough to read after the glide down
   });
   // the first jump of a character on this device says once that a second press opens the wings (player.js)
   const offJump = app.on('jump', () => {
@@ -318,20 +320,20 @@ export function createUI(app) {
 
   // ---- search ----
   const finder = app.finder = createFinder(app);
-  const box = $('search'), list = $('search-results'); let results = [], cursor = -1, note = '';
+  const list = $('search-results'); let results = [], cursor = -1, note = '';
   function renderResults() {
     list.textContent = '';
     if (note) { const li = document.createElement('li'); li.className = 'search-note'; li.setAttribute('role', 'presentation'); li.textContent = note; li.onmousedown = e => e.preventDefault(); list.append(li); }
     results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
+      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && (app.away || choosing) ? 'Montclair' : ''); kind.textContent = [place.what ?? kindOf(place), place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
       other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind); if (place.kind !== 'campus') li.append(other);
+      li.append(name, kind); if (place.kind !== 'campus' && !choosing) li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -343,6 +345,7 @@ export function createUI(app) {
   }
   function choose(i, other = false) {
     const r = results[i]; if (!r) return;
+    if (choosing) { enterAt(r); return; }
     closeResults(); box.value = r.place.name; box.blur(); setMenu(false);
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
@@ -352,20 +355,56 @@ export function createUI(app) {
     if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
   }
   function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
+  // ---- the search on the start card: the same box and list, for both places. A place that is chosen starts the train ----
+  let hasty = !!window.campusHasty, opened = false, named = false, tried = false; // hasty: Enter was pressed before the names were in; opened: the browser's way back closes the search; named: the campus's names are in; tried: the other files are in, or did not come, and then the names that are here do
+  /** The list under the box on the card: what fits the words, or with none typed every building of both places. */
+  function listHere(came = finder.ready) {
+    const typed = !!box.value.trim(); ({ results, note } = typed ? finder.find(box.value, { more: [MONTCLAIR, BLOOMFIELD] }) : { results: finder.all(), note: '' });
+    if (note && !(came && named)) note = ''; // the names are still on their way
+    cursor = typed && results.length && !note ? 0 : -1; if (note) app.say(note); renderResults();
+    if (hasty && cursor >= 0 && (finder.ready || tried) && named) { hasty = false; choose(cursor); }
+  }
+  function findHere() {
+    if (!opened) { opened = true; history.pushState({ finding: true }, ''); }
+    load.classList.add('finding'); finder.load().then(() => { tried = true; if (choosing && load.classList.contains('finding')) listHere(true); }); listHere();
+  }
+  /** Back to the two pictures; `gone`: the browser has gone back already. */
+  function leaveSearch(gone = false) {
+    if (!load.classList.contains('finding') && !opened) return;
+    load.classList.remove('finding'); hasty = false; box.value = ''; closeResults(); box.blur(); if (opened && !gone) history.back(); opened = false;
+    if (choosing) welcome.focus({ preventScroll: true });
+  }
+  /** Off to what was found. A room is reached through the front of its building. */
+  function enterAt({ place, map }) {
+    const way = map || place === BLOOMFIELD ? 'bloomfield' : 'walk'; if (place === BLOOMFIELD || place === MONTCLAIR) { enter(way); return; }
+    const hall = place.kind === 'room' ? app.places.find(p => p.kind === 'building' && p.name === place.building) ?? { name: place.building, kind: 'building', x: place.x, z: place.z, r: 20, tags: {} } : place;
+    enter(way, hall); there.then(() => toast(hall.name)); if (hall !== place) there.then(() => app.walkTo(place));
+  }
+  if (choosing) {
+    $('welcome-back').onclick = () => leaveSearch(); addEventListener('popstate', () => { if (choosing) leaveSearch(true); });
+    app.on('places', () => { named = true; if (choosing && load.classList.contains('finding')) listHere(); });
+    box.onclick = () => { if (choosing && !load.classList.contains('finding')) findHere(); };
+  }
   box.oninput = () => {
+    if (choosing) { hasty = false; findHere(); return; }
     ({ results, note } = finder.find(box.value, { more: [app.away ? MONTCLAIR : BLOOMFIELD] })); cursor = results.length && !note ? 0 : -1; // guesses are not chosen by Enter alone
     if (note) app.say(note);
     renderResults();
   };
   app.on('away', () => { box.value = ''; closeResults(); }); // the names there are others
   box.onkeydown = e => {
+    if (choosing) {
+      if (e.key === 'Escape') { leaveSearch(); e.preventDefault(); return; }
+      if (!load.classList.contains('finding')) { if (e.key === 'Enter' || e.key === 'ArrowDown') { findHere(); e.preventDefault(); } return; }
+      if (e.key === 'Enter' && !((finder.ready || tried) && named)) { hasty = true; e.preventDefault(); return; }
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = e.key === 'ArrowDown' ? (cursor + 1) % results.length : (cursor > 0 ? cursor : results.length) - 1; renderResults(); } e.preventDefault(); }
     else if (e.key === 'Enter') { choose(cursor, e.shiftKey); e.preventDefault(); }
     else if (e.key === 'Escape') { box.value = ''; closeResults(); box.blur(); }
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
-  box.onblur = () => setTimeout(() => { if (document.activeElement === box) return; card.classList.remove('finding'); if (!list.hidden) closeResults(); }, 200);
-  box.onfocus = () => { card.classList.toggle('finding', card.contains(box)); finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
+  box.onblur = () => setTimeout(() => { if (choosing || document.activeElement === box) return; card.classList.remove('finding'); if (!list.hidden) closeResults(); }, 200);
+  box.onfocus = () => { if (choosing) { finder.load(); return; } card.classList.toggle('finding', card.contains(box)); finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
   function currentView() {
@@ -497,8 +536,8 @@ export function createUI(app) {
     if (type === 'pointerup' && (quick || far > card.offsetHeight / 5)) setMenu(false); else card.style.translate = '';
   });
   // the search stands alone at the top of a desktop, and in the card on a phone
-  function layout() { if (narrow.matches) $('menu-go').prepend(document.querySelector('.search')); else $('top').append(document.querySelector('.search')); }
-  layout(); narrow.addEventListener('change', layout); showCall();
+  function layout() { if (choosing) return; if (narrow.matches) $('menu-go').prepend(document.querySelector('.search')); else $('top').append(document.querySelector('.search')); }
+  layout(); narrow.addEventListener('change', layout); if (choosing && load.classList.contains('finding')) findHere(); showCall();
 
   // ---- the hint of the move stick, while the view is all there is ----
   const busy = () => app.covered || waiting || !!app.view.owner || app.gliding || app.travelling || sky.open || !card.hidden || !welcome.hidden || !$('info').hidden || !!document.querySelector('dialog[open]');

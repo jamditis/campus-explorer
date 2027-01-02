@@ -1,14 +1,14 @@
 // Points that stand twice in a mesh, alike to the last bit in all that they carry (place, normal, colour, place in a picture), become one. In the site build (site.sh), after the last step
 // that cuts the campus's files: the ground steps give each piece of a cut its own corners. No triangle changes: each must have the same numbers at its three corners as before, or the build
 // stops. Not for the squares of Bloomfield, which would grow (docs/viewer/export-steps.md).
-//   node one_point.mjs MODELS_DIR...
+//   node one_point.mjs FILE.glb...
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { createHash } from 'node:crypto';
-import { readdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -34,16 +34,14 @@ export async function unTwin(doc) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dirs = process.argv.slice(2); if (!dirs.length) { console.error('usage: node one_point.mjs MODELS_DIR...'); process.exit(2); }
+  const paths = process.argv.slice(2); if (!paths.length) { console.error('usage: node one_point.mjs FILE.glb...'); process.exit(2); }
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-  for (const dir of dirs) {
-    let all = 0, gone = 0, files = 0;
-    for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
-      const path = join(dir, f), doc = await io.read(path), [was, now] = await unTwin(doc); all += was; if (was - now < MANY) continue; gone += was - now; files++;
-      doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); // no filter: it would round the normals again
-      writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
-    }
-    console.log(`one_point: ${dir.split('/').slice(-2).join('/')}: ${gone} of ${all} points stood twice, in ${files} files`);
+  let all = 0, gone = 0, files = 0;
+  for (const path of paths) {
+    const doc = await io.read(path), [was, now] = await unTwin(doc); all += was; if (was - now < MANY) continue; gone += was - now; files++;
+    doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); // no filter: it would round the normals again
+    writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
   }
+  console.log(`one_point: ${gone} of ${all} points stood twice, in ${files} of ${paths.length} files`);
 }

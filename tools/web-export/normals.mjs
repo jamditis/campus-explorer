@@ -48,7 +48,7 @@ export function underSeam(a, b, c, heights) {
  * Each corner of a lying triangle (not steeper than about 70 degrees, edges.mjs UP) should have the mean normal of the
  * lying triangles that meet at its place without an edge between (CREASE), weighted by their size (a sliver's normal is
  * chance). A corner farther than NEAR from that gets it: in place when all its triangles agree, as a copy when they do
- * not, so a steep triangle keeps its light. `near`: another limit than NEAR. One that `hidden(a, b, c)` names is lit from above, as lying ground is. Returns { N, from, tris, changed }: the normals with the copies after the old ones, the old
+ * not, so a steep triangle keeps its light. `near`: another limit than NEAR. One that `hidden(a, b, c, k)` names (k: the number of the triangle) is lit from above, as lying ground is. Returns { N, from, tris, changed }: the normals with the copies after the old ones, the old
  * index each corner comes from, the triangles over them, and how many corners changed.
  */
 export function straighten(P, N, tris, hidden = () => false, near = NEAR) {
@@ -56,7 +56,7 @@ export function straighten(P, N, tris, hidden = () => false, near = NEAR) {
   for (let t = 0; t < tris.length; t += 3) {
     const c = [tris[t], tris[t + 1], tris[t + 2]], n = cross(...c.map(i => P[i])), l = Math.hypot(...n), u = n.map(v => v / l);
     face.push(l > 0 && u[2] >= UP ? u : null);
-    under.push(l > 0 && Math.abs(u[2]) < UP && hidden(...c.map(i => P[i])));
+    under.push(l > 0 && Math.abs(u[2]) < UP && hidden(...c.map(i => P[i]), t / 3));
     if (face.at(-1)) for (const i of c) {
       if (!meet.has(at[i])) meet.set(at[i], []);
       meet.get(at[i]).push([u, l]);

@@ -6,20 +6,19 @@ export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, intersection:
 
 /**
  * The guided tour of each place: its stops in visiting order. The names match the list of the place (viewer/places.json, `places` of
- * viewer/bloomfield.json). `framed`: each stop is looked at from before its own front
- * (viewer/tour-view.js), but for those in `except`, which show more from the south-west.
+ * viewer/bloomfield.json). Each has its view in viewer/tour-view.js.
  */
 export const TOURS = {
-  montclair: { framed: true, except: ['Student Center'], names: [
-    'Red Hawk Deck', 'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
+  montclair: [
+    'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
     'Life Hall', 'Memorial Auditorium', 'Schmitt Hall', 'Dickson Hall', 'Feliciano School of Business',
     'Student Center', 'University Hall', 'Center for Environmental and Life Sciences', 'Blanton Hall',
-    'Montclair State University Ice Arena', 'NJ Transit Deck',
-  ] },
-  bloomfield: { framed: true, names: [
+    'Montclair State University Ice Arena', 'Yogi Berra Stadium', 'NJ Transit Deck',
+  ],
+  bloomfield: [
     'Bloomfield station', 'Six Points', 'Bloomfield Municipal Building', 'Westminster Arts Center', 'Seibert Hall', 'Sacred Heart Church',
     'Bloomfield Public Library', 'Bloomfield Town Green', 'Bloomfield Presbyterian Church', 'Bloomfield High School',
-  ] },
+  ],
 };
 
 /**
@@ -112,6 +111,20 @@ export function declutter(items, { max = Infinity, pad = 2, blocked = [] } = {})
     placed.push(i);
   }
   return placed;
+}
+
+/**
+ * Where a label of w by h stands whose own place { x, y } lies outside the view or under the interface: in the view,
+ * beside each `blocked` box where the width has room for it, else below it.
+ */
+export function heldIn({ x, y, w, h }, { width, height, blocked = [], pad = 8 }) {
+  const at = { x: Math.max(pad, Math.min(width - w - pad, x)), y: Math.max(pad, Math.min(height - h - pad, y)), w, h };
+  for (const b of [...blocked].sort((a, b) => a.y - b.y)) {
+    if (!overlaps(b, at, pad)) continue;
+    const beside = Math.max(at.x, b.x + b.w + pad);
+    if (beside + w + pad <= width) at.x = beside; else at.y = b.y + b.h + pad;
+  }
+  return { x: at.x, y: at.y };
 }
 
 /** Tour stops: the places named in `names`, in that order, skipping names that are missing. */

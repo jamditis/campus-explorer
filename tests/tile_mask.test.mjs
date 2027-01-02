@@ -12,6 +12,7 @@ test('kindOf: tile meshes by name; far field and trees are not campus', () => {
   assert.equal(KINDS[kindOf(['Terrain_LiDAR_DTM_1m', '', 'Ground_ortho_grass'])].name, 'ground');
   assert.equal(KINDS[kindOf(['Pond_south', '', 'Water'])].name, 'water');
   assert.equal(KINDS[kindOf(['Dickson Hall', 'dk_shell', 'Brick'])].name, 'building');
+  for (const name of ['VR_wall_concrete_0', 'VR_roof_concrete_0', 'VR_trim_concrete_0']) assert.equal(KINDS[kindOf([name, name, 'Concrete'])].name, 'building');
   assert.equal(kindOf(['BD_farfield_3DEP_ortho', 'TS_farfield_skirt_hole']), -1);
   assert.equal(kindOf(['', 'Tree_PinOak_LOD1', 'Leaf_PinOak']), -1);
   assert.equal(KINDS[kindOf(['SW_ground_streets_asphalt_0_0_UNVERIFIED', '', 'SW_asphalt_base'])].name, 'road'); // a street is not a tree

@@ -27,7 +27,7 @@ test('equal materials of all tiles are one, those that look.js lights by tile ar
     assert.equal(mat(next.root, 'Wall'), brick); assert.equal(last(next), last(first), 'and those of the levels'); assert.notEqual(last(first), brick); assert.notEqual(mat(next.root, 'Roof'), brick); assert.notEqual(mat(next.root, 'Lamp'), lamp);
     app.camera.position.x = 2 * TILE_SIZE; await until(() => !first.root && world.tiles[3].root);
     assert.ok(freed.has(lamp)); assert.ok(!freed.has(brick), 'its own tile has gone, the others wear it still'); assert.equal(mat(world.tiles[3].root, 'Wall'), brick);
-    world.dispose(); assert.ok(freed.has(brick)); assert.ok(roots.every(r => freed.has(mat(r, 'Lamp'))));
+    world.dispose(); assert.ok(freed.has(brick)); await until(() => roots.every(r => freed.has(mat(r, 'Lamp')))); // one that was being dressed goes at its next turn
   } finally { close(); }
 });
 
@@ -121,4 +121,12 @@ test('a tile that fails after it was prepared is given back to who prepared it',
   const { app, close } = await campus({ ...row(2), levels: undefined, wait: false, prepare(root, tile) { if (tile.file === 't_1_0.glb') { held.add(root); throw new Error('no room'); } }, release: root => held.delete(root) });
   app.on('tile:error', () => failed++);
   try { await until(() => failed > 0); assert.equal(held.size, 0); } finally { close(); console.error = was; }
+});
+
+for (const [what, kind] of [['a tile', /^t_/], ['a level', /^lv_/]]) test(`${what} that is being dressed when the campus goes is let go of: nothing more is done to it, and it does not join the scene`, async () => {
+  const held = new Set(), faults = [], was = console.error, warn = console.warn; console.error = console.warn = (...a) => faults.push(a); let open, late = 0; const wait = new Promise(r => { open = r; });
+  const { app, world, close } = await campus({ ...row(3), wait: false, async prepare(root, tile, turn) { if (!kind.test(root.name)) return; await turn(() => { held.add(root); }); await wait; await turn(() => { late++; }); }, release: root => held.delete(root) });
+  try {
+    await until(() => held.size > 0); const [root] = held; world.dispose(); open(); await until(() => !held.size); assert.equal(late, 0); assert.equal(root.parent, null); assert.deepEqual(faults, []); assert.equal(app.scene.getObjectByName('Wall'), undefined);
+  } finally { close(); console.error = was; console.warn = warn; }
 });

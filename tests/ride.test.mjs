@@ -1,7 +1,7 @@
 // The hidden train ride's maths (viewer/ride-math.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boardingTrain, berths, watchedTrain, STOPS } from '../viewer/ride-math.js';
+import { boardingTrain, berths, watchedTrain, outOfTrain, STOPS } from '../viewer/ride-math.js';
 
 test('boardingTrain: only a train standing at a stop, and only when the walker is near a car', () => {
   const cars = t => t.cars;
@@ -32,4 +32,10 @@ test('watchedTrain: the train that stands at the station the wide view looks at,
   assert.equal(watched([here], { x: msu.x + 90, z: msu.z }, eye), null, 'the view looks past the station');
   assert.equal(watched([here], msu, { x: msu.x, z: msu.z + 900 }), null, 'from far away');
   assert.equal(watched([here], heights, heights), null); assert.equal(watched(undefined, msu, eye), null);
+});
+
+test('who steps out of a train at a stop looks square to its track and away from it', async () => {
+  const { parseTracks } = await import('../viewer/trains-math.js'), { routes } = parseTracks(JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../viewer/tracks.json', import.meta.url), 'utf8')));
+  for (const { name, x, z, face } of Object.values(STOPS)) { const out = outOfTrain(routes, x, z); assert.ok(out, name); const l = Math.hypot(face.x - x, face.z - z), along = Math.abs(out[0] * (face.x - x) + out[1] * (face.z - z)) / l; assert.ok(along < 0.2, `${name}: ${along} of the way along the platform`); assert.ok(Math.abs(Math.hypot(...out) - 1) < 1e-9); }
+  assert.deepEqual(outOfTrain({ a: { points: [0, 0, -9, 0, 0, 9] } }, 3, 0).map(v => v + 0), [1, 0]); assert.deepEqual(outOfTrain({ a: { points: [0, 0, -9, 0, 0, 9] } }, -3, 0).map(v => v + 0), [-1, 0]); assert.equal(outOfTrain({ a: { points: [0, 0, -9, 0, 0, 9] } }, 30, 0), null);
 });

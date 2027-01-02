@@ -12,7 +12,7 @@
 //   slot-1 ... slot-N   one browser each
 //   the folder itself   shared by every run in a slot, whole for a run alone (a plain `flock /tmp/campus-shots COMMAND` is alone too)
 //   gate                taken on the way to the folder
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs';
 import { constants, cpus, tmpdir, totalmem } from 'node:os';
 import { dirname, join, sep } from 'node:path';
@@ -25,14 +25,15 @@ export const LOCK = (process.env.NODE_TEST_CONTEXT && process.env.SHOTS_LOCK) ||
 export const slotsFor = (threads, bytes) => Math.max(1, Math.min(Math.floor(threads / 6), Math.floor(bytes / 8e9)));
 /** The same where Windows' Chrome draws on a graphics card: it takes less of the processor, and none of WSL's memory. Measured on a4000 (3) and Legion (5: each run takes 7 % longer than with 4; with 7 it takes 57 % longer, and the processors are full). */
 export const cardSlotsFor = threads => Math.max(1, Math.min(5, Math.floor(threads / 5)));
-/** The same where the local Chrome draws on a Linux machine's graphics chip. Measured on halo with 3 to 5 other runs beside: 5.1 runs a minute with 5 side by side, 7.1 with 8, 8.3 with 12, 7.0 with 16: its processors are full then, its chip two thirds busy. */
-export const chipSlotsFor = (threads, bytes) => Math.max(1, Math.min(12, Math.floor(threads / 2), Math.floor(bytes / 6e9)));
+/** The same where the local Chrome draws on a Linux machine's graphics chip. Measured on halo with 3 to 5 other runs beside: 5.1 runs a minute with 5 side by side, 7.1 with 8, 8.3 with 12, 7.0 with 16: its processors are full then, its chip two thirds busy.
+ * With 12 the builds and checks of the other workers had no processors left (load 97 of 32 threads), so it is half of that, and the other runs go to the desktops (far.mjs, remote.sh). */
+export const chipSlotsFor = (threads, bytes) => Math.max(1, Math.min(6, Math.floor(threads / 5), Math.floor(bytes / 6e9)));
 /** For a browser that draws in software: inside WSL on a Windows machine, where WSL's memory is the limit. */
 const WINDOWS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), CHIP = !WINDOWS && renderNode({ env: {} }), THREADS = cpus().length; // the machine's, also in a process that is held to a few of them: every run in the line must count the same slots
 export const SOFT_SLOTS = slotsFor(THREADS, totalmem());
 export const SLOTS = WINDOWS ? cardSlotsFor(THREADS) : CHIP ? chipSlotsFor(THREADS, totalmem()) : SOFT_SLOTS;
-/** Whether a timed run starts at once, beside the others, and says what else worked here (load): with a graphics chip that many share, as on halo. Its numbers compare only within the run; a4000 gives the machine alone. */
-export const TIMED_BESIDE = CHIP && LOCK === COMMON;
+/** Whether a timed run starts at once, beside the others, and says what else worked here (load): with a graphics chip that many share, as on halo, and on Legion, which has most of the places and a person at it: while a timed run waited there for the machine alone, its other places stood empty. Its numbers compare only within the run; a4000 gives the machine alone. */
+export const TIMED_BESIDE = LOCK === COMMON && (CHIP || (WINDOWS && SLOTS > 3));
 /** For a browser that starts on this side: inside WSL it draws in software. */
 const LOCAL_SLOTS = WINDOWS ? SOFT_SLOTS : SLOTS;
 /** How long a run works before it lets others past, in ms, and the exit code of a command that has more to do (EX_TEMPFAIL). */
@@ -166,8 +167,22 @@ export async function othersWait({ dir = LOCK, who = workerOf(), holders = [] } 
 /** A folder that is open to every user from the moment it exists. */
 function makeFolder(d) { const mask = process.umask(0); try { mkdirSync(d, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); } }
 
+const SLICE = 'workers.slice', SYSTEMD = ['org.freedesktop.systemd1', '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager'];
+/**
+ * Puts this process, with all that it starts from now on, in a scope of its own in `workers.slice`, as `systemd-run --user --scope --slice=workers.slice` does. That slice holds the limits for all workers of a
+ * shared Linux machine, and its pause. A script that another machine started over ssh stands outside of it. The name begins as that of the scope which Chrome makes for itself, so the machine's limit for one browser holds for it; Chrome stays in it (lib.mjs `chromeOptions`). Says whether it is in there; where the slice does not exist nothing happens.
+ */
+export async function joinWorkers({ group = () => readFileSync('/proc/self/cgroup', 'utf8'), slice = `/sys/fs/cgroup/user.slice/user-${process.getuid?.()}.slice/user@${process.getuid?.()}.service/${SLICE}`, call = (...a) => execFileSync('busctl', a, { stdio: 'ignore', timeout: 5000, env: { ...process.env, XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR || `/run/user/${process.getuid()}` } }) } = {}) {
+  const inside = () => { try { return group().includes(`/${SLICE}/`); } catch { return false; } };
+  if (inside()) return true; if (!existsSync(slice)) return false;
+  try { call('--user', 'call', ...SYSTEMD, 'StartTransientUnit', 'ssa(sv)a(sa(sv))', `app-com.google.Chrome-pictures-${process.pid}-${Date.now()}.scope`, 'fail', '3', 'PIDs', 'au', '1', String(process.pid), 'Slice', 's', SLICE, 'CollectMode', 's', 'inactive-or-failed', '0'); } catch { return false; }
+  for (let i = 0; i < 100 && !inside(); i++) await new Promise(f => setTimeout(f, 20)); // systemd answers before it has moved the process
+  return inside();
+}
+
 /** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. `beside`: a run alone starts at once, beside the others: halo, where a timed run stopped a line of ten. Returns the function that gives it back. */
 export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf(), beside = TIMED_BESIDE && dir === COMMON } = {}) {
+  if (CHIP && dir === COMMON && !await joinWorkers()) console.error(`this run stands outside of ${SLICE}: the limits for all workers do not reach it`);
   if (alone && beside) { // no place, and nobody waits for it; what else worked here stands beside its numbers (load)
     let open = true; const id = `t${process.pid}`, end = () => { if (!open) return; open = false; process.off('exit', end); note(dir, { event: 'end', n: id }); delete process.env.SHOTS_SLOT; };
     makeFolder(dir); process.on('exit', end); process.env.SHOTS_SLOT = dir; note(dir, { event: 'start', n: id, who, place: 'timed', pid: process.pid, folder: process.cwd() }); return end;
@@ -303,7 +318,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${LOCAL_SLOTS} browser slots`} (${LOCK})`), 1000);
     const back = await takeSlot({ alone, slots: LOCAL_SLOTS, endless: !alone, holders }); clearTimeout(say);
     const busy = mayStart(); if (busy) { console.error(`not started: ${busy}`); process.exit(BUSY); }
-    child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json') } });
+    const door = watch(keep, (_, name) => { if (name === 'release') { awake(); back(); } }); // its browser is on another machine (lib.mjs `launch`): the place here is free. Before the command starts, so that no word of it is missed
+    child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json'), ...(!alone && { SHOTS_RELEASE: join(keep, 'release') }) } });
     let ended = false, eye = null; const beside = alone && TIMED_BESIDE, says = when => { if (beside) console.error(`load ${when} the timed run: ${JSON.stringify(load())}`); }; says('before');
     const awake = beside ? () => {} : watchStill({ pid: child.pid, onStill: () => { ended = true; console.error(STOOD); group('SIGTERM'); } });
     const late = alone && !beside ? setTimeout(async () => { // a ticket that comes is what ends it from now on
@@ -314,7 +330,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       child.on('error', e => { console.error(e.message); f(127); });
       child.on('exit', (c, sig) => f(c ?? 128 + constants.signals[sig]));
     });
-    clearTimeout(late); eye?.close(); awake(); says('after');
+    clearTimeout(late); eye?.close(); door.close(); awake(); says('after');
     group('SIGKILL'); for (let i = 0; i < 50 && group(0); i++) await new Promise(f => setTimeout(f, 100)); // what the command left running goes before the slot does
     if (code !== MORE || ended) process.exit(ended ? 124 : code);
     child = null; ended = true; back();

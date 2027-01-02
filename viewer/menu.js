@@ -35,12 +35,6 @@ export function createMenu(app, act, pressed) {
     }
   }
   $('help-keys').prepend(...keys); // before Esc, which has no row: each tool listens for it itself
-  const some = CONTROLS.filter(c => c.part && c.modes);
-  function show() {
-    for (const c of some) button(c.id).hidden = !c.modes.includes(app.state.mode);
-    for (const part of new Set(some.map(c => c.part))) { const g = $(`menu-${part}`); g.hidden = [...g.children].every(b => b.hidden); }
-  }
-  app.on('mode', show);
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;

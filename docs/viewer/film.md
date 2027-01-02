@@ -34,7 +34,7 @@ from the menu, the key or a link, `?film=evening#p=bloomfield`. It does not star
 **Each film is drawn anew** (`planPlay`, `viewer/film-plan.js`). The maintainer asked for a film that answers to the place of
 the visitor or to chance, or to both, over the whole campus, with a list of shots that keeps growing (Joe, 27 December 2026,
 [recorded in #722](https://github.com/jamditis/campus-explorer/pull/722)). So a film has no fixed list. It begins near the visitor (`NEAR_YOU`, 300 m): with a shot of the library
-there, or with a move made round one of the three nearest places. From there it goes over the campus. Each next shot is drawn
+there, or with a move made round one of the three nearest places (on a phone: with the nearest shot of the library). From there it goes over the campus. Each next shot is drawn
 at random from those that fit the hour and the weather, and these make a shot more likely:
 
 - this visitor has not seen it (`newness`). What played is kept on the device (`campus-film` in `localStorage`: the names of
@@ -72,7 +72,7 @@ weather the viewer does not have is left out. A row whose shot cannot show is sk
 at the end of its programme. A programme goes one way through the day; only the train comes when it comes.
 
 **Shots made from the campus data.** Some shots are made while the film runs (`made` in `viewer/film-plan.js`), so new buildings
-in the data get shots with no code change. None goes to a building that the film has shown, nor to the plants and
+in the data get shots with no code change. A phone shows none of them: with a processor slowed 4 times the checks of one take 0.7 to 19 s (a computer: 2.1 s at most, `world.warm` builds the collision), and the picture would stand for that time. None goes to a building that the film has shown, nor to the plants and
 yards that serve the campus (`subjects`):
 
 - a move round a building, quad or field of `viewer/places.json` (`moveFor`): round it, up and away from it, or down to it. In Montclair none is made about a building where
@@ -170,7 +170,7 @@ collision only:
   unless a wall stands in front of it, and the camera's path never passes through one (each segment between the points checked
   is tested too). A tree is let closer than a wall because campus paths are lined with them.
 
-A shot that fails tries its alternates, then is skipped (`skips` lists the last 20, with the reason; `joins` how long the
+A shot that fails a check tries its alternates, then is skipped; one whose tiles do not come is skipped at once (`skips` lists the last 20, with the reason; `joins` how long the
 last joins took; `row` what plays now).
 
 **Pictures.** A pose file's film strip takes a shot at given moments in a given light and weather, without playing the film

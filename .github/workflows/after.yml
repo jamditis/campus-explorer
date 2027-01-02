@@ -1,6 +1,7 @@
 name: after the release
 # The browser runs on the live page, and the checks of the site and the models that it was built from. It blocks nothing: a failure is a red run on main.
-# A run that has begun goes on to its end, also when a newer release comes; of the runs that wait, the newest stays.
+# The checks run side by side, each in a line of its own: one that has begun goes on to its end, also when a newer release comes, and of the runs that
+# wait for it the newest stays. A check that was green is not run again until something that it reads has changed (tools/ci/checked.sh).
 
 on:
   workflow_call: # by pages.yml, when the release is out
@@ -11,84 +12,209 @@ on:
       commit:
         type: string
         required: true
+      live: # the hash of the page and the manifest that went out
+        type: string
+        required: true
 
 permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: after-release
-
 jobs:
-  checks:
-    name: checks after the release
+  page:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
+    concurrency:
+      group: after-release-${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: gate
+            name: Both towns on a phone and a computer
+          - check: smoke
+            name: The steps that have found faults
+          - check: phonestart
+            name: The start on a phone with a slow line
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.commit }}
+          sparse-checkout: |
+            .github
+            tools/ci
+            tools/viewer-test
+            viewer
+      - id: check
+        uses: ./.github/actions/checked
+        with:
+          check: ${{ matrix.check }}
       - uses: actions/setup-node@v7
+        if: steps.check.outputs.run == 'true'
         with:
           node-version: 22
-      - name: Node tools of the export, and Playwright for the runner's own Chrome
+      - name: Playwright for the runner's own Chrome
+        if: steps.check.outputs.run == 'true'
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: ${{ matrix.name }}
+        if: steps.check.outputs.run == 'true'
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/viewer-test/${{ matrix.check }}.mjs --url https://redhawk.world/
+      - name: Whether the page is still the one of this release
+        # a newer release that came during the check was looked at in part, and this one too: neither counts as checked
+        id: same
+        if: steps.check.outputs.run == 'true'
         run: |
-          npm ci --prefix tools/web-export
-          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+          live=$(curl -fsS --compressed https://redhawk.world/ https://redhawk.world/models/main/manifest.json | sha256sum | cut -c1-64)
+          if [ "$live" = "${{ inputs.live }}" ]; then mkdir .checked; echo "${{ inputs.commit }}" > .checked/commit; echo 'yes=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/cache/save@v6
+        if: steps.same.outputs.yes
+        with:
+          path: .checked
+          key: ${{ steps.check.outputs.key }}
+
+  files:
+    name: The files of the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: after-release-files
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - id: check
+        uses: ./.github/actions/checked
+        with:
+          check: files
+      - uses: actions/setup-node@v7
+        if: steps.check.outputs.run == 'true'
+        with:
+          node-version: 22
+      - name: Node tools of the export
+        if: steps.check.outputs.run == 'true'
+        run: npm ci --prefix tools/web-export
       - name: The released site
+        if: steps.check.outputs.run == 'true'
         uses: actions/download-artifact@v8
         with:
           name: site
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
-      - run: tar -xf site.tar && rm site.tar
-      - name: Both towns on a phone and a computer
-        if: '!cancelled()'
-        env:
-          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/viewer-test/gate.mjs --url https://redhawk.world/
-      - name: The steps that have found faults
-        if: '!cancelled()'
-        env:
-          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/viewer-test/smoke.mjs --url https://redhawk.world/
-      - name: The start on a phone with a slow line
-        if: '!cancelled()'
-        env:
-          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/viewer-test/phonestart.mjs --url https://redhawk.world/
+      - id: site
+        if: steps.check.outputs.run == 'true'
+        run: tar -xf site.tar && rm site.tar
       - name: A phone loads every tile it stands on
-        if: '!cancelled()'
+        if: '!cancelled() && steps.site.outcome == ''success'''
         run: node tools/ci/phone_tiles.mjs
       - name: Curbs, walks, covers and roads agree in height
-        if: '!cancelled()'
+        if: '!cancelled() && steps.site.outcome == ''success'''
         run: node tools/web-export/curb_check.mjs _site/models/main --limits
+      - name: No tree grows through a building
+        if: '!cancelled() && steps.site.outcome == ''success'''
+        run: node tools/web-export/tree_walls.mjs
+      - name: Bloomfield has no trees in houses, props in each other or blank street signs
+        if: '!cancelled() && steps.site.outcome == ''success'''
+        run: node tools/web-export/town_clash.mjs --limit 10
+      - name: Bloomfield has no faces that lie in one plane and flicker
+        if: '!cancelled() && steps.site.outcome == ''success'''
+        run: node tools/web-export/oneplane.mjs --limit 60
+      - name: The export's tools, on small tiles
+        # needs the export's node tools, which the unit test job does not install
+        if: '!cancelled() && steps.site.outcome == ''success'''
+        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
+      - run: mkdir .checked && echo "${{ inputs.commit }}" > .checked/commit
+        if: steps.site.outcome == 'success'
+      - uses: actions/cache/save@v6
+        if: steps.site.outcome == 'success'
+        with:
+          path: .checked
+          key: ${{ steps.check.outputs.key }}
+
+  holes:
+    name: No new hole that a visitor sees into, in either town
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: after-release-holes
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+          sparse-checkout: |
+            .github
+            tests
+            tools
+            vendor
+            viewer
+      - id: check
+        uses: ./.github/actions/checked
+        with:
+          check: holes
+      - uses: actions/setup-node@v7
+        if: steps.check.outputs.run == 'true'
+        with:
+          node-version: 22
+      - name: Node tools of the export
+        if: steps.check.outputs.run == 'true'
+        run: npm ci --prefix tools/web-export
+      - name: The released site
+        if: steps.check.outputs.run == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
       - name: No new hole that a visitor sees into, in either town
-        if: '!cancelled()'
-        run: node tools/web-export/holes.mjs _site --pictures "$RUNNER_TEMP/holes"
+        if: steps.check.outputs.run == 'true'
+        run: |
+          tar -xf site.tar && rm site.tar
+          node tools/web-export/holes.mjs _site --pictures "$RUNNER_TEMP/holes"
+          mkdir .checked && echo "${{ inputs.commit }}" > .checked/commit
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: holes
           path: ${{ runner.temp }}/holes
           if-no-files-found: ignore
-      - name: No tree grows through a building
-        if: '!cancelled()'
-        run: node tools/web-export/tree_walls.mjs
-      - name: Bloomfield has no trees in houses, props in each other or blank street signs
-        if: '!cancelled()'
-        run: node tools/web-export/town_clash.mjs --limit 10
-      - name: Bloomfield has no faces that lie in one plane and flicker
-        if: '!cancelled()'
-        run: node tools/web-export/oneplane.mjs --limit 60
+      - uses: actions/cache/save@v6
+        if: steps.check.outputs.run == 'true'
+        with:
+          path: .checked
+          key: ${{ steps.check.outputs.key }}
+
+  doors:
+    name: Every door of Bloomfield has a walk or a reason
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: after-release-doors
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+          sparse-checkout: |
+            .github
+            blender/scripted
+            tests/py
+            tools
+            viewer
+      - id: check
+        uses: ./.github/actions/checked
+        with:
+          check: doors
       - name: Every door of Bloomfield has a walk or a reason
-        if: '!cancelled()'
+        if: steps.check.outputs.run == 'true'
         env:
           WHOLE_TOWN: 1
         run: |
           python3 -m pip install -q --disable-pip-version-check --only-binary=:all: numpy==2.3.5 scipy==1.16.3 pyproj==3.7.2 pillow==11.3.0 shapely==2.1.2 matplotlib==3.10.7
           python3 tools/ci/py_tests.py frontwalks
-      - name: The export's tools, on small tiles
-        # needs the export's node tools, which the unit test job does not install
-        if: '!cancelled()'
-        run: node --test tests/tool-files.test.mjs tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/one_point.test.mjs tests/etc2.test.mjs
+          mkdir .checked && echo "${{ inputs.commit }}" > .checked/commit
+      - uses: actions/cache/save@v6
+        if: steps.check.outputs.run == 'true'
+        with:
+          path: .checked
+          key: ${{ steps.check.outputs.key }}

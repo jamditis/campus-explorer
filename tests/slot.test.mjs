@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MORE, SOFT_SLOTS, TURN, cardSlotsFor, chipSlotsFor, draws, hold, kept, load, mayStart, next, othersWait, pressure, recordOf, roundDone, runsOf, slotForBrowser, slotsFor, takeSlot, usedBy, watchStill, workerOf } from '../tools/viewer-test/slot.mjs';
+import { MORE, SOFT_SLOTS, TURN, cardSlotsFor, chipSlotsFor, draws, hold, joinWorkers, kept, load, mayStart, next, othersWait, pressure, recordOf, roundDone, runsOf, slotForBrowser, slotsFor, takeSlot, usedBy, watchStill, workerOf } from '../tools/viewer-test/slot.mjs';
 
 const none = spawnSync('flock', ['--version']).error ? 'flock is not installed' : false;
 const folder = t => { const dir = mkdtempSync(join(tmpdir(), 'slot-')); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
@@ -19,7 +19,7 @@ const now = async (run, t) => { const probe = hold(folder(t)); await probe.got; 
 test('slots: one for 6 threads and 8 GB, and always one', () => {
   assert.deepEqual([[12, 64e9], [32, 128e9], [4, 16e9], [12, 8e9], [2, 2e9]].map(a => slotsFor(...a)), [2, 5, 1, 1, 1]);
   assert.deepEqual([16, 32, 64, 4].map(cardSlotsFor), [3, 5, 5, 1], 'on a graphics card: a4000, Legion, never more than was measured');
-  assert.deepEqual([[32, 128e9], [12, 32e9], [64, 256e9], [2, 4e9]].map(a => chipSlotsFor(...a)), [12, 5, 12, 1], 'on the graphics chip of a Linux machine: halo');
+  assert.deepEqual([[32, 128e9], [12, 32e9], [64, 256e9], [2, 4e9]].map(a => chipSlotsFor(...a)), [6, 2, 6, 1], 'on the graphics chip of a Linux machine: halo');
 });
 
 test('a timed run beside the others starts at once, holds nobody up and stands in the record', { skip: none }, async t => {
@@ -246,4 +246,20 @@ test('slotForBrowser: the browsers of one process share one slot, and it is free
 test('a ticket says whether its run ends its turn: one that does not has the name that older copies of the tool give to pictures', { skip: none }, async t => {
   const dir = folder(t), name = async options => { const back = await takeSlot({ dir, slots: 1, who: 'a', ...options }), [file] = readdirSync(join(dir, 'line')); back(); return file.split('.')[1]; };
   assert.deepEqual([await name({}), await name({ endless: true }), await name({ alone: true })], ['turns', 'pictures', 'alone']);
+});
+
+test('slot.mjs: a command whose browser is on another machine gives its place back while it works', { skip: none, timeout: 60000 }, async t => {
+  const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), env = { ...process.env, SHOTS_LOCK: dir }, works = () => readdirSync(join(dir, 'line')).filter(f => f.includes('.run.')).length;
+  const run = spawn(process.execPath, [file, 'sh', '-c', `till() { while [ ! -e ${dir}/$1 ]; do sleep 0.05; done; }; echo began; till one; echo > "$SHOTS_RELEASE"; till two; exit 7`], { env, stdio: ['ignore', 'pipe', 'inherit'] }), ended = new Promise(f => run.on('exit', f)); t.after(() => run.kill());
+  await new Promise(f => run.stdout.once('data', f)); assert.equal(works(), 1); writeFileSync(join(dir, 'one'), ''); while (works()) await new Promise(f => setTimeout(f, 20)); assert.ok(allFree(dir));
+  writeFileSync(join(dir, 'two'), ''); assert.equal(await ended, 7);
+});
+
+test('a run on a shared machine joins the slice of the workers once, and goes on where there is none', async t => {
+  const slice = folder(t), calls = []; let at = '0::/user.slice/session-1.scope';
+  const call = (...a) => { calls.push(a); setTimeout(() => { at = '0::/user.slice/workers.slice/pictures-1.scope'; }, 30); }, group = () => at;
+  assert.equal(await joinWorkers({ slice, group, call }), true); assert.ok(calls[0].includes(String(process.pid)) && calls[0].includes('workers.slice'));
+  assert.equal(await joinWorkers({ slice, group, call }), true); assert.equal(calls.length, 1, 'it is in there');
+  at = ''; assert.equal(await joinWorkers({ slice: join(slice, 'none'), group, call }), false); assert.equal(calls.length, 1);
+  assert.equal(await joinWorkers({ slice, group, call() { throw new Error('no systemd'); } }), false);
 });

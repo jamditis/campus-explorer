@@ -75,7 +75,7 @@ export function newness(seen, id) {
  * One film: its rows, [{ shot, light, train, weather, after, turn, join }]. `light` as in film-shots.js; `train`: seconds after midnight of the train's day at
  * the shot's start, or null; `weather`: one or two names. `place`: what the film is made of there (film-shots.js MONTCLAIR). `focus`: [x, z] where the visitor is: the first shot is one of the places near it, made from the
  * campus data where the library has none. `seen`: the library's shots this visitor has seen, in order. `rail`: railFor's answer with a `caption`; without it
- * no train comes. `lite`: a phone. `wings`: the visitor is on open wings, and the first shot shows them so, where the place has one (`fly`) that suits the hour and the weather. `graph`, `places`: what the made shots come from.
+ * no train comes. `lite`: a phone, which shows only shots of the library. `wings`: the visitor is on open wings, and the first shot shows them so, where the place has one (`fly`) that suits the hour and the weather. `graph`, `places`: what the made shots come from.
  */
 export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [], wings = false } = {}) {
   const { shots: SHOTS, middle: MIDDLE } = place, inMiddle = p => gap(p, MIDDLE) < MIDDLE.r;
@@ -112,8 +112,9 @@ export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], graph
     if (s.then && fits(s.then, act)) { used.add(s.then); const t = keys(s.then); add(t, lightIn(t, act.hour), act, { join: 'match' }); }
     return true;
   };
-  /** A shot made for a place that the film has not shown: anywhere on the map, or the nearest to `at`. */
+  /** A shot made for a place that the film has not shown: anywhere on the map, or the nearest to `at`. None on a phone: the checks of one take up to 19 s there. */
   const made = (act, at = null) => {
+    if (lite) return false;
     if (!['morning', 'day', 'gold'].includes(act.hour) && !at) return false;
     const free = pool.filter(p => !names.has(p.name) && (at || !last || gap(p, last) >= APART) && (at || middle < MIDDLE.share * (rows.length + 1) || !inMiddle(p)));
     if (!free.length) return false;
@@ -134,9 +135,10 @@ export function planPlay({ place = MONTCLAIR, id = 'evening', places = [], graph
     const act = { ...plan }, from = rows.length;
     const own = !rows.length && wings && Object.keys(SHOTS).find(n => SHOTS[n].fly && fits(n, act));
     if (own) { used.add(own); const s = keys(own); add(s, lightIn(s, act.hour), act); } else if (!rows.length && you) { // near the visitor first
-      const near = Object.keys(SHOTS).filter(n => fits(n, act) && !SHOTS[n].far && gap(placeOf(SHOTS[n]), you) <= NEAR_YOU);
-      const name = draw(near, n => newness(seen, n) / (60 + gap(placeOf(SHOTS[n]), you)), rng);
-      if (name && rng() < 0.7) { used.add(name); const s = keys(name); add(s, lightIn(s, act.hour), act); } else made(act, you);
+      const off = n => gap(placeOf(SHOTS[n]), you), all = Object.keys(SHOTS).filter(n => fits(n, act) && !SHOTS[n].far); let near = all.filter(n => off(n) <= NEAR_YOU);
+      if (lite && !near.length) near = all.sort((a, b) => off(a) - off(b)).slice(0, 1);
+      const name = draw(near, n => newness(seen, n) / (60 + off(n)), rng);
+      if (name && (lite || rng() < 0.7)) { used.add(name); const s = keys(name); add(s, lightIn(s, act.hour), act); } else made(act, you);
     }
     const trainAt = act.train && rail ? 1 + Math.floor(rng() * Math.max(1, act.shots - 1)) : -1, madeAt = act.shots > 2 ? 1 + Math.floor(rng() * (act.shots - 1)) : -1;
     for (let n = 0; n < act.shots; n++) {
