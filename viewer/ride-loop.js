@@ -32,8 +32,8 @@ export function gone(ms, from = Infinity) {
 }
 
 const PALETTE = {
-  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], grey: ['#7f868d', '#b4babf'], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
-  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, light: [0.17, 0.115, 0.065], grey: ['#1a1d27', '#343847'], haze: '#2a3049', night: 1, tree: '#434c66' },
+  day: { top: '#3f78b8', low: '#cfdde4', sun: '#ffe3bd', sunAt: [-0.62, 0.46, 0.5], sunI: 3.1, sky: '#b9d0e6', ground: '#8a8069', hemi: 2.1, light: [3, 2.9, 2.7], grey: ['#7f868d', '#b4babf', '#c3c8cc'], haze: '#b3c6d6', night: 0, tree: '#ffffff' },
+  dark: { top: '#0b1530', low: '#3f4460', sun: '#9fb6e8', sunAt: [-0.5, 0.6, 0.4], sunI: 0.9, sky: '#5468a0', ground: '#2c2a33', hemi: 1.5, light: [0.17, 0.115, 0.065], grey: ['#1a1d27', '#343847', '#4c5468'], haze: '#2a3049', night: 1, tree: '#434c66' },
 };
 const SEASON = {
   winter: { grass: '#7c7651', wood: '#6b5f4b', leaves: null },
@@ -219,7 +219,7 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1600), haze = under(P.haze, P.grey[1]), sunAt = new THREE.Vector3(...P.sunAt).normalize();
   const FAR = { near: 70, far: 460 }; scene.fog = new THREE.Fog(haze.clone(), FAR.near, FAR.far);
-  scene.add(new THREE.HemisphereLight(under(P.sky, '#c3c8cc'), P.ground, P.hemi * (1 + 0.2 * grey))); const sun = new THREE.DirectionalLight(P.sun, P.sunI * (1 - 0.85 * grey)); sun.position.copy(sunAt); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(under(P.sky, P.grey[2]), P.ground, P.hemi * (1 + 0.2 * grey))); const sun = new THREE.DirectionalLight(P.sun, P.sunI * (1 - 0.85 * grey)); sun.position.copy(sunAt); scene.add(sun);
   const mist = { value: haze.clone() }, night = { value: P.night }, white = { value: 0 }, beam = { value: 0 }, sky = { clear: { value: 0 }, plain: { value: new THREE.Color(...P.light) }, top: { value: under(P.top, P.grey[0]) }, low: { value: under(P.low, P.grey[1]) }, grey: { value: grey }, sunAt: { value: sunAt }, sunCol: { value: new THREE.Color(P.sun) }, night, white };
 
   /** A drawn sheet as a texture. */
@@ -281,13 +281,13 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
         reflectedLight.directDiffuse *= 1.0 - rlShade; reflectedLight.indirectDiffuse *= 1.0 - 0.72 * rlUnder * rlAlong * step( vOn.y, 0.6 ) * step( vFin.x, 0.001 );
         // after dark: light from the train's windows beside it, from its lamps ahead, and under each lamp of the street
         float rlSide = exp( -max( 0.0, abs( vOn.x ) - 1.5 ) * 0.3 ) * smoothstep( ${train.back.toFixed(1)}, ${(train.back + 6).toFixed(1)}, vOn.z ) * ( 1.0 - smoothstep( ${(-LOCO_M / 2 - 5).toFixed(1)}, ${(-LOCO_M / 2).toFixed(1)}, vOn.z ) );
-        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = smoothstep( 0.0, 5.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -pow( vOn.x / ( 1.6 + max( rlGo, 0.0 ) * 0.16 ), 2.0 ) );
+        float rlGo = vOn.z - ${train.front.toFixed(1)}, rlAhead = smoothstep( 0.0, 5.0, rlGo ) * exp( -rlGo * 0.028 ) * exp( -vOn.x * vOn.x / pow( 1.6 + max( rlGo, 0.0 ) * 0.16, 2.0 ) );
         vec2 rlPost = vec2( vOwn.x + 18.1, mod( vOwn.z, 40.0 ) - 20.0 ); float rlPool = exp( -dot( rlPost, rlPost ) * 0.016 ) * ( 1.0 - smoothstep( 4.0, 7.0, vOwn.y ) );
         reflectedLight.directDiffuse += diffuseColor.rgb * rlNight * ( vec3( 1.0, 0.76, 0.46 ) * ( rlSide * 0.5 + rlPool * 1.1 ) + vec3( 1.0, 0.93, 0.8 ) * rlAhead * 1.6 );
         if ( vFin.y > 2.5 ) { // inside the car: its own lamps along the ceiling, and the light that comes in at the doors
           float up = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), high = smoothstep( 1.2, 3.5, vOwn.y ), corner = smoothstep( 0.0, 0.5, 3.5 - vOwn.y ) * 0.35 + 0.65;
           vec3 lamp = vec3( 1.0, 0.93, 0.82 ) * ( up > 0.5 ? 0.5 : up < -0.5 ? 0.62 : mix( 0.42, 0.95, high ) * corner );
-          float spill = exp( -( vOn.x + 1.45 ) * 1.1 ) * exp( -pow( vOn.z / 1.3, 2.0 ) ) * max( up, 0.0 );
+          float spill = exp( -( vOn.x + 1.45 ) * 1.1 ) * exp( -vOn.z * vOn.z / 1.69 ) * max( up, 0.0 );
           reflectedLight.directDiffuse = diffuseColor.rgb * ( lamp * 0.92 + vec3( 0.75, 0.85, 1.0 ) * spill * ( 0.5 * ( 1.0 - rlNight ) + rlWhite * 1.8 ) + rlWhite * 0.1 ); reflectedLight.indirectDiffuse = vec3( 0.0 );
         }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.x * mix( 0.3, 1.7, rlNight );');
