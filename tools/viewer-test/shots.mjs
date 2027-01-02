@@ -299,8 +299,8 @@ async function tryLaunch({ cmd, argv, gpu }) {
 // ---- --gpu on Linux: the local Chrome on the machine's GPU through Vulkan (halo) ----
 const renderNode = () => { try { return readdirSync('/dev/dri').some(f => /^renderD\d+$/.test(f)); } catch { return false; } };
 /**
- * Whether this Windows has the part of NVIDIA's workstation driver (597.16 has it) in which the graphics process of a headless Chrome 159
- * ends a second after the viewer opens at Medium or High. Edge, and a Chrome that shows a window, do not: such a machine takes Edge.
+ * Whether this Windows has the part of NVIDIA's workstation driver (597.16 has it) in which the graphics process of a headless Chrome or Edge 159
+ * ends soon after the viewer opens, through Direct3D 11. Through Direct3D 11 on 12 it does not: such a machine takes that.
  */
 const DRIVERS = '/mnt/c/Windows/System32/DriverStore/FileRepository';
 const crashes = () => { try { return readdirSync(DRIVERS).some(d => d.startsWith('nv') && existsSync(join(DRIVERS, d, 'NvMemMapStoragex.dll'))); } catch { return false; } };
@@ -319,18 +319,18 @@ async function gpuRunner() {
     console.log(`installing playwright-core@${GPU_PLAYWRIGHT} for Windows node in ${toWin(pw)}`);
     await run('cmd.exe', ['/c', 'npm', 'install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', '--prefix', toWin(pw), `playwright-core@${GPU_PLAYWRIGHT}`]);
   }
-  const browser = process.env.GPU_BROWSER || (crashes() ? [...GPU_BROWSERS].reverse() : GPU_BROWSERS).map(b => b.replace('%LOCALAPPDATA%', local)).find(b => existsSync(toWsl(b)));
+  const browser = process.env.GPU_BROWSER || GPU_BROWSERS.map(b => b.replace('%LOCALAPPDATA%', local)).find(b => existsSync(toWsl(b)));
   if (!browser) throw new Error(`--gpu: no Chrome or Edge on the Windows side (looked for ${GPU_BROWSERS.join(', ')}); set GPU_BROWSER`);
   // what the launch would refuse, checked here, where a run that did not ask for --gpu can still fall back to software
   out('node.exe', ['--version']);
   checkChrome(out('powershell.exe', ['-NoProfile', '-Command', `(Get-Item '${browser}').VersionInfo.ProductVersion`]));
   gpuDir = mkdtempSync(join(home, 'run-'));
   for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
-  const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, pipe: true, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
+  const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, pipe: true, gpu: { browser, playwright: `${toWin(pw)}\\node_modules`, ...(crashes() && { angle: 'd3d11on12' }) } };
   await tryLaunch(runner);
   // Windows' own programs use the card too, and no lock knows them
   if (timing) try { console.log(`the graphics card before the run: ${out('nvidia-smi.exe', ['--query-gpu=utilization.gpu,memory.used', '--format=csv,noheader'])}`); } catch { /* another maker's card */ }
-  console.log(`--gpu: ${browser} through Windows node.exe`);
+  console.log(`--gpu: ${browser} through Windows node.exe, ANGLE on ${runner.gpu.angle ?? 'd3d11'}`);
   return runner;
 }
 /** frametime.json: every frame time so far, rewritten as each pose's arrives. */
