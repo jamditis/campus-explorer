@@ -8,6 +8,7 @@ import { wavePicture } from './water-math.js';
 import { bodies } from './lamp-math.js';
 import { roundNormals, worldOf } from './points-math.js';
 import { rowTrees } from './trees-math.js';
+import { treeChart } from './tree-chart-math.js';
 import { roomLightsOf } from './window-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
@@ -43,6 +44,8 @@ export const JOBS = {
   round: ({ bodies: list }) => list.map(([xyz, normals]) => roundNormals(worldOf(xyz), worldOf(normals))),
   /** The trees of a list: trees-math.js. */
   trees: ({ list }) => rowTrees(list),
+  /** Where trees stand, for the ground under them: tree-chart-math.js. */
+  chart: ({ trees, beside, size }) => treeChart(trees, beside, size),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
   async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
   /** What is in a gzip file (blocks.js). The browser unpacks it where it is asked, and on a phone that is some ms of the page for each sheet. */

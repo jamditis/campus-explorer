@@ -912,6 +912,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     farOn: { value: 0 }, // the same for the land cover map
     farMap: { value: EMPTY },
     farBox: { value: box4(FARCOVER.box) },
+    treeOn: { value: 0 }, // the same for the chart of the trees that are drawn (setChart)
+    treeMap: { value: EMPTY },
+    treeBox: { value: new THREE.Vector4(0, 0, 1, 1) },
     landOn: { value: 0 }, // the same for the skirt's land cover map (setLand)
     landMap: { value: EMPTY },
     landBox: { value: new THREE.Vector4(-2000, -2000, 4000, 4000) },
@@ -928,6 +931,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
     CANOPY_U.streetOn.value = 0; CANOPY_U.streetMap.value = EMPTY; clearTimeout(retry.streetMap);
     if (LAND.used) loadLand();
+  }
+  /** Where trees stand and are drawn (viewer/tree-chart-math.js treeChart), or null: litter lies under them, and no crowns are painted on the ground there. */
+  function setChart(chart) {
+    CANOPY_U.treeMap.value.dispose(); CANOPY_U.treeOn.value = chart ? 1 : 0; CANOPY_U.treeMap.value = EMPTY;
+    if (chart) {
+      const t = CANOPY_U.treeMap.value = new THREE.DataTexture(chart.data, chart.size, chart.size, THREE.RGFormat);
+      t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; CANOPY_U.treeBox.value.fromArray(chart.box); arrive(t);
+    }
+    onChange();
   }
   function loadLand() {
     LAND.used = true;
@@ -980,7 +992,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
-          uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
+          uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;${land ? ' uniform sampler2D treeMap; uniform vec4 treeBox; uniform float treeOn;' : ''}
           uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun; uniform vec3 wxLawn;
           uniform sampler2D streetMap; uniform float streetOn;${houses ? '' : ' uniform float cityK;'}
           ${cellDiceGLSL('caHash')}
@@ -1001,6 +1013,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${far ? 'float caLean = 0.0; // how far its normal leans toward the eye' : ''}
           float caDist = length(vCaPos - cameraPosition);
           float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
+          ${land ? `vec2 caPx = fwidth(vCaPos.xz), caTrees = treeOn * texture2D(treeMap, (vCaPos.xz - treeBox.xy) / treeBox.zw).rg; // nothing at its rim
+          caNear *= 1.0 - caTrees.g; // where the trees are drawn, none is painted` : ''}
           ${land ? `
           {
             // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), brought to the lawns of the
@@ -1053,10 +1067,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
-            // the map is read only where its crowns or its litter show
-            float cover = caIn && (caNear > 0.0${houses ? '' : ` || wxWoods[${2 * SORTS.length}].a > 0.0`}) ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
-            ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
-            if (wxWoods[${2 * SORTS.length}].a > 0.0 && cover > 0.35) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
+            // the map is read only where its crowns show
+            float cover = caIn && caNear > 0.0 ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn. Of the trees
+            // that are drawn the leaves lie under their own crowns, and thin out into the grass: tufts stand through, and drifts of all sizes reach out
+            float bare = wxWoods[${2 * SORTS.length}].a, lie = ${land ? 'caTrees.r' : '0.0'}, leaf = 0.5;${land ? `
+            if (bare > 0.0 && lie > 0.0) {
+              float px = max(caPx.x, caPx.y);
+              leaf = mix(caNoise(mat2(0.8, 0.6, -0.6, 0.8) * vCaPos.xz / 0.43), 0.5, smoothstep(0.15, 0.5, px));
+              float drift = 0.55 * (caNoise(mat2(0.6, -0.8, 0.8, 0.6) * vCaPos.xz / 2.3) - 0.5) * (1.0 - smoothstep(0.8, 2.5, px)) + 0.45 * (caNoise(vCaPos.xz / 9.1 + 5.0) - 0.5) + 0.5 * (leaf - 0.5);
+              lie = smoothstep(0.35, 0.95, lie + drift);
+            }` : ''}
+            lie = max(lie * step(0.001, bare), smoothstep(0.35, 0.8, cover) * caNear);
+            if (bare > 0.0 && lie > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * leaf), 0.85 * lie * bare * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
               ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
@@ -2026,7 +2049,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setChart, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
