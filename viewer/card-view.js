@@ -17,7 +17,7 @@ export function createCardView(app, held) {
   const place = el('div', 'card-place'), front = el('div', 'sr-only'), back = el('div', 'ticket'), tools = el('div', 'card-tools');
   const turnBtn = button('Turn the card over (E)', 'M4 10a6 6 0 0 1 10.5-4M16 10a6 6 0 0 1-10.5 4M14.5 2.5V6H11M5.5 17.5V14H9'), closeBtn = button('Put the card away (Esc)', 'M5 5l10 10M15 5L5 15');
   place.append(front, back); tools.append(turnBtn, closeBtn); root.append(place, tools); document.body.append(root);
-  let shown = false, done = null, from = null, over = false, level = null; // shown: a card is in the hand. The page's cover sets `inert` on everything too (ui.js)
+  let done = null, from = null, over = false, level = null;
 
   const rect = () => { const r = place.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
   function turn(to = !over) { over = to; root.classList.toggle('over', over); front.inert = over; back.inert = !over; held.turn(over); }
@@ -43,34 +43,34 @@ export function createCardView(app, held) {
   /** `pictures`: { front, back, mesh } for card-held.js; `day`: when it was found (YYYY-MM-DD); `closed` runs once at its end. */
   function open({ card, day, pictures, closed = null }) {
     close({ atOnce: true }); done = closed; from = document.activeElement; over = false; level = null; write({ card, day });
-    shown = true; root.hidden = root.inert = false; reach(); document.body.classList.add('holding'); held.open({ ...pictures, rect: rect(), written: back }); turn(false); free(); turnBtn.focus({ preventScroll: true });
+    root.hidden = root.inert = false; reach(); document.body.classList.add('holding'); held.open({ ...pictures, rect: rect(), written: back }); turn(false); free(); turnBtn.focus({ preventScroll: true });
   }
   /** The page's part is `inert` from here on, and `hidden` once the card is gone: on its way out it keeps its text. */
   function close({ atOnce = false } = {}) {
-    if (!shown) return;
-    const had = root.contains(document.activeElement), then = done; shown = false; root.inert = true; done = null;
+    if (root.inert) return;
+    const had = root.contains(document.activeElement), then = done; root.inert = true; done = null;
     if (had) { document.activeElement.blur(); if (from?.isConnected && from.offsetParent !== null) from.focus({ preventScroll: true }); }
-    held.close({ atOnce, then: () => { if (!shown) { root.hidden = true; document.body.classList.remove('holding'); } then?.(); } });
+    held.close({ atOnce, then: () => { if (root.inert) { root.hidden = true; document.body.classList.remove('holding'); } then?.(); } });
   }
-  const free = () => { if (shown && document.pointerLockElement) document.exitPointerLock(); }; // the mouse is for the card now
+  const free = () => { if (!root.inert && document.pointerLockElement) document.exitPointerLock(); }; // the mouse is for the card now
 
   app.canvas.addEventListener('webglcontextrestored', () => close({ atOnce: true })); // the picture behind the card is lost with the context
   document.addEventListener('pointerlockchange', free);
   for (const [type, on] of [['pointerdown', true], ['keydown', false]]) addEventListener(type, () => document.body.classList.toggle('tapped', on), { capture: true }); // who taps needs no ring round the button that has the keyboard
   root.addEventListener('pointermove', e => { const r = rect(); held.lean((e.clientX - r.left - r.width / 2) / r.width, (e.clientY - r.top - r.height / 2) / r.height); });
   addEventListener('deviceorientation', e => { // it comes where the phone gives it unasked, or has been allowed to for the compass
-    if (!shown || e.beta === null) return;
+    if (root.inert || e.beta === null) return;
     level ??= { b: e.beta, g: e.gamma }; held.lean((e.gamma - level.g) / PHONE_LEAN, (e.beta - level.b) / PHONE_LEAN);
   });
   root.addEventListener('click', e => { if (e.target === root) close(); });
   place.addEventListener('click', e => { if (!e.target.closest('a') && !String(getSelection())) turn(); });
   turnBtn.addEventListener('click', () => turn()); closeBtn.addEventListener('click', () => close());
   addEventListener('keydown', e => {
-    if (!shown || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if (root.inert || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
     if (SCROLL_KEYS.has(e.code) && back.contains(e.target)) { e.stopPropagation(); return; } // they scroll the text, and do not walk
     const own = e.target.closest?.('button, a'); // which has its own Enter and Space. Escape is stopped here, or it would close the pile that opens again after this
     if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.code === 'KeyE' || (!own && (e.code === 'Enter' || e.code === 'Space'))) { if (!e.repeat) turn(); e.preventDefault(); } else return;
     e.stopPropagation();
   }, { capture: true });
-  return { open, close, get shown() { return shown; } };
+  return { open, close, get shown() { return !root.inert; } };
 }
