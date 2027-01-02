@@ -45,32 +45,26 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 /* ---- panel ---- */
 .panel{position:fixed;top:var(--gap);right:var(--gap);width:256px;max-height:calc(100% - 60px);overflow:auto;padding:12px;font-size:13px;top:max(var(--gap),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-right))}
 .mode{display:flex;gap:4px;margin:0 0 8px}.mode button{flex:1}
-.walk-as button{display:grid;justify-items:center;gap:4px;padding:6px 2px}.walk-as button img{display:block;border-radius:50%}
-#campuses{margin-top:8px}
 .mode button svg{display:none}
-#flight-controls,#walk-controls{margin:0 0 8px}
+#menu-figure button{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:6px 0;font-size:12px;white-space:nowrap}
+#menu-figure :is(img,svg){display:block;border-radius:50%}#menu-figure svg{width:48px;height:48px;padding:10px;background:#dfe7ea;color:var(--ink)}
+#flight-controls{margin:0 0 8px}
 #flight-controls label{display:inline;margin:0}#speed-label{font-size:12px;font-variant-numeric:tabular-nums}
-#walk-status{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0}
-#walk-status:empty{display:none}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
-.tools button{padding:6px 2px;font-size:12px}
-.tools-main{grid-template-columns:repeat(3,1fr)}
-#more .tools{display:flex}#more .tools button{flex:1 1 auto;white-space:nowrap} /* the buttons that show fill the row, as wide as their words ask */
-#panel-body>.row,.tools-main{margin-top:6px}
-#panel-body>.row button,.tools-main button{min-height:36px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-#panel-body>.row button svg,.tools-main button svg{flex:none;opacity:.85}
-#load-rest{width:100%;min-height:36px;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
-#trains-row{margin-top:8px}#trains-row[hidden]{display:none}
+#menu-tool,#menu-setting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#menu-tool button,#menu-setting button{min-height:36px}
+#menu-tool button{display:flex;align-items:center;gap:5px;padding:6px;text-align:left;white-space:nowrap}
+#menu-tool svg{flex:none;width:18px;height:18px;opacity:.85}#menu-tool small{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#menu-tool button[aria-expanded=true] small{color:inherit}
+#load-rest{width:100%;min-height:36px;margin-top:4px;font-variant-numeric:tabular-nums}
+#trains-row{margin-top:8px}
 #trains-row p{margin:0 0 6px;font-size:13px;line-height:1.35}#trains-watch{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}#trains-watch-name{flex:0 0 100%}
 #trains-watch button{flex:1 1 auto;min-height:36px;padding:0 6px;font-size:13px;white-space:nowrap}
-#more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
-#more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
-#more>summary::-webkit-details-marker{display:none}
-#more>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
-#more[open]>summary::before{transform:rotate(45deg)}
-#more>summary:hover{color:var(--ink)}
-#sky-open{width:100%;min-height:36px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
-#sky-open[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#settings{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+#settings>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
+#settings>summary::-webkit-details-marker{display:none}
+#settings>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
+#settings[open]>summary::before{transform:rotate(45deg)}
+#settings>summary:hover{color:var(--ink)}
 
 /* ---- the bar for sun and weather (viewer/sky-bar.js): at the bottom, beside the small map. By day and by night it has its own colours.
    No blur behind it: the graphics chip would draw that again with each frame ---- */
@@ -121,6 +115,8 @@ dialog::backdrop{background:rgba(20,22,26,.35)}
 dialog h2{font-size:17px;margin:0 0 10px}dialog h3{font-size:13px;margin:0 0 6px;color:var(--accent)}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;font-size:13px}
 .keys dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0}
+.keys section:last-child{grid-column:1/-1}
+@media (min-width:701px){dialog:has(.keys){width:690px}#help-keys{grid-template-columns:auto 1fr auto 1fr}}
 .keys dt{font-weight:600;white-space:nowrap}.keys dd{margin:0;color:var(--muted)}
 dialog form{margin-top:14px;text-align:right}
 
@@ -301,8 +297,7 @@ body.shoot>:not(#viewer){display:none!important}
   input[type=search]{font-size:16px} /* below 16 px iOS zooms the page on focus */
   .panel{top:calc(var(--top-h,96px) + var(--gap));left:auto;width:min(300px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - var(--top-h,96px) - 56px);z-index:10}
   #top:has(#search-results:not([hidden])){z-index:11} /* the results lie over the open controls */
-  .tools button{font-size:13px}
-  #sky-open,#more>summary{min-height:44px}
+  #menu-tool button,#menu-setting button,#load-rest,#settings>summary{min-height:44px}
   #credit{position:absolute;right:0;bottom:100%;margin-bottom:6px}
   #info-toggle{width:36px;height:36px}
   #toast{bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -610,7 +605,6 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
 @media (prefers-reduced-motion:reduce){.ride-still.drift,.ride-picture{animation:none}.ride-fact{animation-name:ride-hold}}
 .ride-button{min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
 /* In another place (viewer/away.js) what works only on the campus goes. */
-body.away :is(#load-rest,#tool-tour,#tool-cinema){display:none}
 .ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .ride-choice p{margin:0;font-size:13px;color:var(--muted)}
 .ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}

@@ -93,6 +93,12 @@ export function nextTrain(service, { minute, date }, live = null, stop = 'msu') 
 const WAY = { east: 'to New York', west: 'from New York' };
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+/** The time of the next train at the station, for the menu's button; '' when none is known. */
+export function trainSoon(service, clock, live = null) {
+  const n = nextTrain(service, clock, live);
+  return !n ? '' : n.wait < 1 ? 'now' : n.wait < 60 ? `${n.wait} min` : clockText(n.clock).slice(0, -3); // no AM or PM: the line behind the button has it
+}
+
 /** The panel's line for the next train at the station, or the one a walker on the platform of `stop` reads; '' when none is known. */
 export function trainRow(service, clock, live = null, stop) {
   const n = nextTrain(service, clock, live, stop);

@@ -302,7 +302,7 @@ async function goToRoom(room, opts) {
   return ok;
 }
 /**
- * Where a visitor starts walking (Montclair on the start card, the home screen, Back to start): on the paved
+ * Where a visitor starts walking (Montclair on the start card, the home screen, the button of the place in the menu): on the paved
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
@@ -423,7 +423,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
     const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = landing.spot(spot.x, spot.z, y ?? null); } });
-    if (ok === false) await app.player.respawn();
+    if (ok === false) { app.toast('Nothing to stand on there'); await app.player.respawn(); }
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
     else if (ok && !at) faceOpen();
