@@ -723,7 +723,8 @@ try {
       assert.equal(await p.evaluate(() => { const b = document.querySelector('.touch-hint').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2).id; }), 'canvas', 'the hint of the stick takes touches');
       await p.tap('#menu-call'); await comes(p, PHONE_S, inVain('the hint of the stick did not go at a touch'), () => !document.querySelector('.touch-hint'));
       await comes(p, PHONE_S, inVain('the menu did not open on foot'), shows, '#menu:not([hidden]) #do-walk');
-      await p.touchscreen.tap(300, 120); // the first touch on the view, over the menu, shuts it and brings up the touch controls
+      await p.setViewportSize({ width: 844, height: 390 }); await comes(p, PHONE_S, inVain('the page did not turn'), () => innerWidth === 844); // upright the card covers the view
+      await p.touchscreen.tap(100, 120); // the first touch on the view, beside the menu, shuts it and brings up the touch controls
       await comes(p, PHONE_S, inVain('a touch on the view did not shut the menu'), () => document.getElementById('menu').hidden);
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
       const jumpTap = () => p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; });
