@@ -248,9 +248,9 @@ test('a ticket says whether its run ends its turn: one that does not has the nam
   assert.deepEqual([await name({}), await name({ endless: true }), await name({ alone: true })], ['turns', 'pictures', 'alone']);
 });
 
-test('slot.mjs: a command whose browser is on another machine gives its place back while it works', { skip: none }, async t => {
+test('slot.mjs: a command whose browser is on another machine gives its place back while it works', { skip: none, timeout: 60000 }, async t => {
   const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), env = { ...process.env, SHOTS_LOCK: dir }, works = () => readdirSync(join(dir, 'line')).filter(f => f.includes('.run.')).length;
-  const run = spawn(process.execPath, [file, 'sh', '-c', `till() { while [ ! -e ${dir}/$1 ]; do sleep 0.05; done; }; echo began; till one; echo > "$SHOTS_RELEASE"; till two; exit 7`], { env, stdio: ['ignore', 'pipe', 'inherit'] }), ended = new Promise(f => run.on('exit', f));
+  const run = spawn(process.execPath, [file, 'sh', '-c', `till() { while [ ! -e ${dir}/$1 ]; do sleep 0.05; done; }; echo began; till one; echo > "$SHOTS_RELEASE"; till two; exit 7`], { env, stdio: ['ignore', 'pipe', 'inherit'] }), ended = new Promise(f => run.on('exit', f)); t.after(() => run.kill());
   await new Promise(f => run.stdout.once('data', f)); assert.equal(works(), 1); writeFileSync(join(dir, 'one'), ''); while (works()) await new Promise(f => setTimeout(f, 20)); assert.ok(allFree(dir));
   writeFileSync(join(dir, 'two'), ''); assert.equal(await ended, 7);
 });
