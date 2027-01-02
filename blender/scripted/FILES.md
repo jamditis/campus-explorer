@@ -17,6 +17,7 @@ room list.
 | `gaps.py` | The 0.1 m between two areas with tiles of their own: the area that names the neighbour (`closes_gap_to`) cuts the older ground out of it and lets its own ground reach under the neighbour's edge; where the neighbour closes the gap, the other cut spares the strip (pure, tested) |
 | `stand.py`, `seating.py`, `fixtures.py`, `place.py` | Grandstands (aluminium kit, solid concrete bowl; `seating.py`: planks measured row by row, with aisles, guards and a press box) and fixtures, and where the plan puts them |
 | `furniture.py`, `details.py`, `plants.py`, `leafcard.py` | What stands on the campus grounds (walk lamps, bollards, festoon lights, strap benches, directories, blue-light phones, flagpoles, café tables), the small details (railings, planters, equipment boxes, covers, signs, hydrants, pipes, shelters) and the bed plants (evergreen, red-leaved, conifer, juniper, grasses; own colours and flowers) with the twig pictures on their cards |
+| `doorways.py` | Ways in for cars: paves the ground up to every garage and truck door, puts the sill of a plain garage on its drive, and stops the build at a door without a drive (pure, tested) |
 | `marks.py` | Paint outlines of lane arrows, crosswalks and the wheelchair symbol, and the width and box of a pavement word (pure, tested) |
 | `panelrail.py` | The Kasser Theater's panel rail along a path, level or on a slope (pure, tested) |
 | `rocks.py` | Field stones and boulders, each its own shape from its place (pure, tested) |

@@ -8,7 +8,7 @@
 // done. The viewer makes the same steps with the level's material and multiplies by the vertex colour last, so the vertex
 // colour is `drawn` divided by what the viewer makes of the kind's own base colour. Pure: no file, no three.js.
 import { fixCat, isSeeThroughSolid, shrubPart } from '../../viewer/cat.js';
-import { ASPHALT, asphaltGain, fixClayRoofTone, fixTone, takesPaintLayers } from '../../viewer/tone.js';
+import { ASPHALT, asphaltGain, sheetGain, fixClayRoofTone, fixTone, takesPaintLayers } from '../../viewer/tone.js';
 import { LAWN_TONE, leafGreen, ownLeaf } from '../../viewer/farview-math.js';
 import { SURFACES, snowyRoof } from '../../viewer/surfaces.js';
 import { lampKind, litSurface } from '../../viewer/lamp-math.js';
@@ -101,7 +101,8 @@ export function lookOf({ name, object = '', cat = '', color = WHITE, blend = fal
 export function sheetTone(cls, rgb) {
   const l = lum(rgb), chroma = (Math.max(...rgb) - Math.min(...rgb)) / Math.max(l, 0.001), t = Math.min(1, Math.max(0, (chroma - 0.15) / 0.3));
   const [r, g, b, desat] = SURFACES[cls]?.warm ?? PLAIN;
-  return warmed(rgb, [r, g, b, desat * (1 - t * t * (3 - 2 * t))]);
+  const k = cls === 'asphalt' ? sheetGain(l) : 1;
+  return warmed(rgb.map(v => v * k), [r, g, b, desat * (1 - t * t * (3 - 2 * t))]);
 }
 
 // The kind that takes another one in, from the first level on where there is little of it. Mulch and gravel go to plaster, for it holds as much snow

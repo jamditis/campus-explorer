@@ -96,9 +96,9 @@ test('formatLatLon', () => {
 });
 
 test('formatDistance', () => {
-  assert.equal(formatDistance(12.4), '12.4 m · 40.7 ft');
-  assert.equal(formatDistance(0), '0.0 m · 0.0 ft');
-  assert.equal(formatDistance(1609.344), '1.61 km · 1.00 mi');
+  assert.equal(formatDistance(12.4), '40.7 ft · 12.4 m');
+  assert.equal(formatDistance(0), '0.0 ft · 0.0 m');
+  assert.equal(formatDistance(1609.344), '1.00 mi · 1.61 km');
 });
 
 test('compassPoint', () => {
