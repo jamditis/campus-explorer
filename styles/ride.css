@@ -1,13 +1,13 @@
 /* ---- hidden train ride (viewer/ride.js): what to do beside a train, and the film of a trip with its bars (viewer/ride-film.js) ---- */
 .ride-board{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border-radius:8px;background:rgba(24,22,21,.9);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:var(--shadow);font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
-:is(.ride-board,#ride-near) kbd{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:5px;background:#fff;color:#181615;box-shadow:0 2px 0 rgba(255,255,255,.45);font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ride-board kbd{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:5px;background:#fff;color:#181615;box-shadow:0 2px 0 rgba(255,255,255,.45);font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button.ride-board:hover{background:#181615;border-color:#fff}
 p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font-weight:400;font-size:14px;white-space:normal;pointer-events:none;cursor:default}
 .ride-board:focus-visible,.ride-button:focus-visible{outline:var(--ring) solid #fff;outline-offset:2px}
-.ride-board[hidden],body:has(#card-near:not([hidden])) :is(#ride-board,#ride-near){display:none} /* a card at hand comes before a train at the platform */
+.ride-board[hidden],body:has(#card-near:not([hidden])) #ride-board{display:none} /* a card at hand comes before a train at the platform */
 body:has(#card-near:not([hidden])) #ride-next{margin-bottom:64px} /* when the next train comes stands over "Pick up" */
 @media (hover:none),(pointer:coarse){
-  :is(.ride-board,#ride-near) kbd{display:none}
+  .ride-board kbd{display:none}
   button.ride-board{min-height:52px;padding:0 24px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px}
 }
 @media (max-width:700px),(max-height:520px){
@@ -37,9 +37,3 @@ body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the pag
 @keyframes ride-hold{from,to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ride-still.drift,.ride-picture{animation:none}.ride-fact{animation-name:ride-hold}}
 .ride-button{min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
-/* In another place (viewer/away.js) what works only on the campus goes. */
-.ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-.ride-choice p{margin:0;font-size:13px;color:var(--muted)}
-.ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}
-#ride-near button{display:flex;align-items:center;gap:10px}
-#ride-near{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100vw - 2*var(--gap))}

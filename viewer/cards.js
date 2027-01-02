@@ -71,7 +71,7 @@ export async function createCards(app) {
     open(e, { mesh: e.mesh, sheet: e.sheet, at: e.at, closed: () => app.look.invalidateShadows() }); chime(); app.emit('card', { id: card.id });
   }
   grab.addEventListener('click', pick);
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && !grab.hidden && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { e.preventDefault(); e.stopPropagation(); pick(); } }, { capture: true }); // before a train beside the walker, which E boards too (ride-home.js)
+  addEventListener('keydown', e => { if (e.code === 'KeyE' && !grab.hidden && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { e.preventDefault(); e.stopPropagation(); pick(); } }, { capture: true }); // ahead of the card view, where E turns the card
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
   app.canvas.addEventListener('click', e => { // on the card itself: with the mouse held by the walk, in the middle of the view
     if (grab.hidden) return;

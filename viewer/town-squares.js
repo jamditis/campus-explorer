@@ -70,10 +70,11 @@ const GONE = new Error('the town is not wanted any more');
  * Brings the `squares` of a place that is shown: `load`, `unpack`, `dress` and `add` one after the other for each, `lines` side by side, but the last two go through
  * `apart(job)`, which runs one job at a time, a picture between two: `dress(root, turn)` does each piece of its work in a `turn(job)`; one that is dressed and not wanted any more is dropped (`drop`). Before each step it waits for
  * `held()` (a promise, or null), so that nothing is done behind a film, and it ends when they are not `wanted()` any more. `eye()` and `reach()`: for squares.next. `rested()` runs when no square is on its way any more.
+ * `missed(f)`: one that has never stood did not come, and waits for its next try.
  * For a square that stands and is out, `points(root, f)` puts those of the unpacked file back, in place of `dress` and `add`.
  * Returns the function that fills the lines: it is to be called when the visitor has moved, when a wait may be over and after a film.
  */
-export function bringSquares(squares, { lines, held, wanted, eye, reach = () => Infinity, load, unpack, dress, add, drop, points, apart, rested = () => {} }) {
+export function bringSquares(squares, { lines, held, wanted, eye, reach = () => Infinity, load, unpack, dress, add, drop, points, apart, rested = () => {}, missed = () => {} }) {
   let busy = 0; const go = async () => { while (held()) await held(); return wanted(); };
   async function bring(f) {
     let dressed = null; // a root that is dressed and does not stand yet: nobody else lets go of it
@@ -84,7 +85,7 @@ export function bringSquares(squares, { lines, held, wanted, eye, reach = () => 
       const turn = job => apart(async () => { if (!await go()) throw GONE; return job(); }); // one piece of the work, for one picture
       dressed = root; if (!await go()) throw GONE; // `dress` begins with work outside a turn
       await dress(root, turn); await turn(() => { dressed = null; add(root, f); squares.came(f); });
-    } catch (e) { if (e !== GONE) { console.warn(e); squares.failed(f); } } finally { if (dressed) drop(dressed); }
+    } catch (e) { if (e !== GONE) { console.warn(e); squares.failed(f); if (!squares.stands(f)) missed(f); } } finally { if (dressed) drop(dressed); }
   }
   function fill() {
     while (busy < lines && !held() && wanted()) {

@@ -150,15 +150,15 @@ test('a train to Bloomfield that does not get there leaves the visitor on the pl
   } finally { c.close(); }
 });
 
-test('a train goes to Bloomfield, and from its platform home to the stop that was chosen', async () => {
+test('a train goes to Bloomfield, and from its platform home to the stop where the visitor got on', async () => {
   const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }) }, tiles = [{ file: name, center: [-80, -1040] }];
   const c = await visit({ files, tiles, whole: true, at: { x, z } }), { player, ride, app } = c, { routes } = parseTracks(JSON.parse(read('viewer/tracks.json'))), went = [];
   try {
     app.trains = { tracks: { routes }, warm: async () => {}, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
-    app.toBloomfield = async how => { went.push(how); app.away = 'bloomfield'; return true; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
+    app.toBloomfield = async () => { went.push('town'); app.away = 'bloomfield'; return true; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
     assert.ok(await player.teleport(x, z, y)); await ride.board();
     assert.equal(went.length, 1, 'by train');
-    await ride.board(); assert.equal(went.length, 1, 'in Bloomfield a train goes only back'); await ride.rideBack('heights'); assert.equal(went[1], STOPS.heights); assert.equal(app.away, null);
+    await ride.board(); assert.equal(went[1], STOPS.msu, 'the same button goes back'); assert.equal(app.away, null);
   } finally { c.close(); }
 });
 
