@@ -398,8 +398,8 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
     brake(); stop.go ??= clock();
     return stop.opened;
   }
-  /** Back to before the first picture, with no room for one: resize() gives it again. */
-  function rest() { stop = null; leaving = false; last = 0; resize(1, 1, 1); }
+  /** Back to before the first picture. The canvas keeps its size: a smaller one made Chrome on Windows take 340 MB more (D3D, measured), not less. */
+  function rest() { stop = null; leaving = false; last = 0; stale = true; }
   function dispose() {
     scene.traverse(o => { o.geometry?.dispose(); for (const k of [o.material].flat()) { k?.map?.dispose(); k?.dispose(); } o.dispose?.(); });
     renderer.dispose();
