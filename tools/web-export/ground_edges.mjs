@@ -73,11 +73,12 @@ function edgesOf(w, list, skirted) {
 }
 
 // 1. where the ground beside an open edge is read (the index below holds only the ground near those points)
-const near = new Cells();
+const near = new Cells(), kept = new Map(); // each mesh's edges, by its file and place in it, for part 3
 let open = 0;
 for (const f of todo) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, mesh, list } of grounds(doc, ['soft'])) for (const [, , , n, m, p, q] of edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))) {
+  kept.set(f, Array.from(grounds(doc, ['soft']), ({ node, mesh, list }) => edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))));
+  for (const edges of kept.get(f)) for (const [, , , n, m, p, q] of edges) {
     near.add(m[0] + n[0] * OUT, m[1] + n[1] * OUT);
     for (const e of [m, p, q]) near.around(e[0], e[1], RUN); // a slope runs any way out of a corner, and round an end
     open++;
@@ -99,10 +100,10 @@ console.log(`ground edges: ${open} open soft-ground edges, ${lawn.n + hard.n} gr
 let total = 0, slopes = 0, tilesChanged = 0;
 for (const f of todo) {
   const doc = await io.read(`${dir}/${f}`);
-  const what = new Map();
+  const what = new Map(), all = kept.get(f); let turn = 0; kept.delete(f);
   for (const { node, mesh, list } of grounds(doc, ['soft'])) {
     const w = node.getWorldMatrix();
-    const faces = list.map(() => []), edges = edgesOf(w, list, SKIRTED.test(mesh.getName())), way = corners(edges.map(([, , , n, , p, q]) => [p, q, n]));
+    const faces = list.map(() => []), edges = all[turn++], way = corners(edges.map(([, , , n, , p, q]) => [p, q, n]));
     // a face's four corners: the edge's end each comes from, its move from there and its normal (none: the end's own)
     const behind = [], ends = new Map(), stands = new Set(), upright = (a, b, d, n) => [[a, [0, 0, 0], n], [b, [0, 0, 0], n], [b, [0, 0, -d], n], [a, [0, 0, -d], n]];
     for (const [k, a, b, n, m, p, q, hung] of edges) {

@@ -6,12 +6,12 @@ export const cellId = (x, y) => (x + 1e5) * 4e5 + y + 1e5;
 
 /** The summed counts of the cells with `keys` (cellId): { x0, x1, y0, y1, w, s }, s[(x - x0) * w + y - y0] the cells left of x and below y. */
 export function sumCells(keys) {
-  const at = Array.from(keys, k => [Math.floor(k / 4e5) - 1e5, k % 4e5 - 1e5]);
+  const at = Float64Array.from(keys), X = k => Math.floor(k / 4e5) - 1e5, Y = k => k % 4e5 - 1e5;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const [x, y] of at) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (const k of at) { const x = X(k), y = Y(k); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   if (!at.length) return { x0: 0, x1: -1, y0: 0, y1: -1, w: 1, s: new Int32Array(1) };
   const w = y1 - y0 + 2, s = new Int32Array((x1 - x0 + 2) * w);
-  for (const [x, y] of at) s[(x - x0 + 1) * w + y - y0 + 1] = 1;
+  for (const k of at) s[(X(k) - x0 + 1) * w + Y(k) - y0 + 1] = 1;
   for (let i = w; i < s.length; i++) if (i % w) s[i] += s[i - 1] + s[i - w] - s[i - w - 1];
   return { x0, x1, y0, y1, w, s };
 }
