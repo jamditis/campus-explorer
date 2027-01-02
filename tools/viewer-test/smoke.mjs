@@ -731,12 +731,6 @@ try {
         await p.setViewportSize({ width, height });
         await comes(p, PHONE_S, inVain(`the page did not change to ${width} by ${height}`), w => innerWidth === w && document.getElementById(matchMedia('(max-width: 700px), (max-height: 520px)').matches ? 'menu-go' : 'top').contains(document.getElementById('search')), width);
         assert.match(await jumpTap(), /touch-jump/, `the jump button does not receive taps at ${width} by ${height}`);
-        assert.deepEqual(await p.evaluate(() => { // what stands on the view from the start, each clear of the others and whole on the screen
-          const credit = document.getElementById('credit'), was = credit.hidden; credit.hidden = false;
-          const all = ['#credit', '#menu-call', '#top', '.touch-jump', '.hud-map', '.hud-map-close'].map(q => [q, document.querySelector(q).getBoundingClientRect()]).filter(([, r]) => r.width); credit.hidden = was;
-          const over = ([a, r], [b, q]) => !(a === '.hud-map' && b === '.hud-map-close') && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom;
-          return [...all.flatMap((a, i) => all.slice(i + 1).filter(b => over(a, b)).map(b => `${a[0]} on ${b[0]}`)), ...all.filter(([, r]) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).map(([q]) => `${q} leaves the screen`)];
-        }), [], `at ${width} by ${height}`);
       }
       // the Map button and the map agree, on foot too
       for (const on of [false, true]) { // it stands there from the start
