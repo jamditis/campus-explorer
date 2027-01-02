@@ -242,7 +242,6 @@ export function createUI(app) {
   addEventListener('keydown', e => { if (e.key === 'Escape' && e.target !== $('search') && !welcome.hidden && !app.covered && !waiting) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
   app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
-  $('search').addEventListener('focus', endWelcome);
 
   // ---- modes ----
   const walkAs = document.querySelector('.walk-as'), worn = id => { for (const b of walkAs.children) { b.classList.toggle('active', b.dataset.walker === id); b.setAttribute('aria-pressed', b.dataset.walker === id); } };
