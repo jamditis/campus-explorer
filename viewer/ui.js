@@ -227,7 +227,7 @@ export function createUI(app) {
     const line = [fmtTime(p.hour, p.minute), what].filter(Boolean).join(' · ').replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
     $('welcome-now').textContent = live ? line : ''; $('welcome-now').hidden = !live;
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
-    menu.button('weather').lastChild.textContent = line;
+    const sky = menu.button('weather'); sky.lastChild.textContent = line; sky.setAttribute('aria-label', `Weather: ${line}`);
   }
   app.on('sun', tellSky); app.on('weather:now', tellSky); app.on('weather', tellSky);
   $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
@@ -429,7 +429,7 @@ export function createUI(app) {
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
-      search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
+      search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden,
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: !card.hidden, lowBattery: app.batteryLow,
       away: !!app.away,
     }));

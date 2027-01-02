@@ -53,6 +53,14 @@ test('a visitor in the other place is offered it, and only the tap goes there, t
   }
 });
 
+test('a tour that starts on the way down to the ground keeps the view', async () => {
+  for (const [owner, active] of [[null, true], ['tour', false]]) {
+    const { app } = page(), taken = []; app.state.mode = 'orbit'; Object.assign(app.view, { owner: null, take: name => taken.push(name) });
+    app.setMode = async mode => { app.state.mode = mode; app.view.owner = owner; };
+    await app.follow.start(); assert.deepEqual([app.follow.active, taken], [active, active ? ['follow'] : []]);
+  }
+});
+
 test('a visitor under a bridge stays on the walk that passes there, and is not put beside it', async () => {
   const { app, fix } = page('bloomfield'), bridge = (x, z) => Math.abs(z - 7378) < 10; app.world.groundsAt = (x, z) => (bridge(x, z) ? [43, 37] : [37]);
   const walk = await import('../viewer/route-math.js').then(m => m.parsePaths({ nodes: [-253, 7300, -253, 7450, -300, 7380, -200, 7380], edges: [[0, 1, 0, 0], [2, 3, 4, 0]], entrances: [] }));

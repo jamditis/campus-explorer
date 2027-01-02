@@ -157,8 +157,11 @@ export function createFollow(app) {
         try { if (await ask.call(DeviceOrientationEvent) !== 'granted') app.toast('Drag to look around'); }
         catch { /* not from a tap, or refused */ }
       }
-      if (my === gen && app.state.mode !== 'walk') await app.setMode('walk'); // from above or in flight: down to the ground first
-      if (my === gen) app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
+      if (my === gen && app.state.mode !== 'walk') { // from above or in flight: down to the ground first
+        await app.setMode('walk');
+        if (my === gen && app.view.owner !== null) gen++; // the tour or the film started on the way down: it keeps the view
+      }
+      if (my === gen && app.state.mode === 'walk') app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
