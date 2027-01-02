@@ -19,9 +19,11 @@ export function outside(index, n, at, box, { over = false } = {}) {
 
 /** Where the model's far land lies (context.glb, BD_farfield_3DEP_ortho), and the hole in it where the campus stands: metres of the campus's frame. */
 export const LAND = { x0: -1414, z0: -3330, x1: 23336, z1: 17910 }, CAMPUS = { x0: -1950, z0: -1950, x1: 1950, z1: 1950 };
+/** The campus's own ground (skirt.glb): while the campus is shown the net keeps out of it, or its wide steps would come up through the ridge. */
+export const SKIRT = { x0: -1970, z0: -1970, x1: 1970, z1: 1970 };
 /**
- * The net of heights `{ xs, zs, y }` (rows from the north, tools/town/horizon.py) as points and faces, for what the far land leaves open round a place with land of its own
- * in `box`: a cell that lies in the box, or on the far land, has no faces. It lies `under` metres lower, so that it goes on below the edges of both.
+ * The net of heights `{ xs, zs, y }` (rows from the north, tools/town/horizon.py) as points and faces, for what the far land leaves open round land of its own
+ * in `box` (a place's, or the campus's: SKIRT): a cell that lies in the box, or on the far land, has no faces. It lies `under` metres lower, so that it goes on below the edges of both.
  */
 export function netOf({ xs, zs, y }, box, under = 6) {
   const W = xs.length, position = new Float32Array(3 * y.length), index = [], there = (x, z) => within(LAND, x, z) && !within(CAMPUS, x, z);

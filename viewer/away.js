@@ -25,10 +25,10 @@ export function createAway(app, { trees, props }) {
   }
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for the button of the place and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land; `squares`: which of it is in (town-squares.js). */
-  async function enter({ id, bounds, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, land = null, net = null, stand = null }, list) {
+  async function enter({ id, bounds, limit, spawn, arrival = spawn, placed, places, level = null, squares = null, land = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
-    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares, land, net });
+    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares, land });
     app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();

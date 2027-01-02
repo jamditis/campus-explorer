@@ -16,7 +16,7 @@ campus. They keep the haze, the light and the night of the campus.
 
 - **The town's own land** reaches 1.8 km past the town (`tools/town/far.py`). Buildings, rows and lamps of the plain that reach into that land (a box with round corners) are left out while the town is shown. The far land goes on a
   cell under the town's edge: it lies 1 to 8 m lower there, so no gap opens and none of it comes through. Back on the campus the lists of corners are those of the files.
-- **Land that only the town sees.** The far land ends 1.4 km west of the campus and has a hole where the campus stands. `viewer/horizon-bloomfield.json` (15 kB) closes both with a net of
+- **Land that only the town sees.** The far land ends 1.4 km west of the campus and has a hole where the campus stands. `viewer/horizon.json` (15 kB) closes both with a net of
   heights from the USGS 3D Elevation Program, 300 m wide near the two places and 2 km far out, with the Watchung ridges west of the town (`tools/town/horizon.py`). It wears the material of the far land, comes with the first trip, and lies 6 m lower,
   under the edges of what is there. The campus itself is land without its buildings in that view.
 - **Coming in.** Who opens a link into the town can be there before the far country: `world.bringHorizon()` asks for its three files when the town's squares are in or have failed three times, and for nothing else of the campus. A file that fails is asked for again after its wait, and the net on the next visit.

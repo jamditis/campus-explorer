@@ -55,10 +55,15 @@ test('the net closes what the far land leaves open round a place: none of it in 
   assert.ok(cells.has('0,0') && cells.has('-9000,6000'), 'by the campus, and in the west'); assert.ok(!cells.has('0,3000'), 'in the place'); assert.ok(!cells.has('3000,3000') && !cells.has('3000,6000'), 'on the land');
 });
 
-test('the net comes with the far land and goes with the place', () => {
-  const scene = new THREE.Scene(), h = createHorizon(scene), net = { xs: [-9000, -6000], zs: [0, 3000], y: [1, 2, 3, 4] }, there = () => h.group.children.filter(o => o.name === 'far_net').length;
-  h.leaveOut(BOX, net); assert.equal(there(), 0); const land = mesh('BD_farfield_3DEP_ortho'); h.add(h.from(tile('context', land)));
-  assert.equal(there(), 1); assert.equal(h.group.getObjectByName('far_net').material, land.material); h.leaveOut(null); assert.equal(there(), 0);
+test('the net comes with the far land and stays, round the campus and round a place', () => {
+  const at = [-6000, -3000, -1000, 1000, 3000], net = { xs: at, zs: at, y: at.flatMap(() => at) }, scene = new THREE.Scene(), h = createHorizon(scene), nets = () => h.group.children.filter(o => o.name === 'far_net');
+  const cells = () => { const { index, attributes: { position: p } } = nets()[0].geometry, out = new Set(); for (let i = 0; i < index.count; i += 6) out.add(`${p.getX(index.getX(i))},${p.getZ(index.getX(i))}`); return out; };
+  assert.ok(!h.open, 'nothing to close yet'); const land = mesh('BD_farfield_3DEP_ortho'); h.add(h.from(tile('context', land))); assert.ok(h.open);
+  h.close(net); assert.ok(!h.open); assert.equal(nets().length, 1); assert.equal(nets()[0].material, land.material);
+  assert.ok(!cells().has('-1000,-1000') && cells().has('-6000,-1000') && cells().has('-1000,-6000'), 'it keeps out of the campus, and lies west and north of it');
+  h.leaveOut({ x0: -3100, z0: 900, x1: 1100, z1: 3100 }); assert.equal(nets().length, 1);
+  assert.ok(cells().has('-1000,-1000') && !cells().has('-3000,1000'), 'in a place it lies where the campus stood, and not in the place'); h.leaveOut(null); assert.ok(!cells().has('-1000,-1000'));
+  h.clear(); assert.equal(nets().length, 0); h.add(h.from(tile('context', mesh('BD_farfield_3DEP_ortho')))); assert.equal(nets().length, 1, 'the next load has it at once');
 });
 
 const HOUSE = glb({ parts: [{ name: 'House', at: [0, 2, 0], size: [4, 4, 4] }] }), PLAIN = glb({ parts: [{ name: 'BD_plain_walls', at: [9000, 2, 0], size: [4, 4, 4] }] });
