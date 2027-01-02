@@ -1,13 +1,12 @@
 // The start of the page on a phone, and the film of the train, in numbers (README.md, "The start on a phone").
-//   node tools/viewer-test/phonestart.mjs [--url https://redhawk.world/] [--out DIR] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--json FILE]
+//   node tools/viewer-test/phonestart.mjs [--url https://redhawk.world/] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--json FILE]
 // Visit 1 has an empty cache and chooses Montclair once nothing more comes; visit 2 has the cache of visit 1 and chooses as soon as the card shows. Each then
-// takes the train to Bloomfield, where there is a graphics card (halo): in software the drawing itself takes longer than a frame may. --out keeps a picture every 100 ms from the first byte to the walk. Exit code 1: a limit of `faults` is passed.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// takes the train to Bloomfield, where there is a graphics card (halo): in software the drawing itself takes longer than a frame may. Exit code 1: a limit of `faults` is passed.
+import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { drawsOn, launch } from './lib.mjs';
 
-const { values: o } = parseArgs({ options: { url: { type: 'string', default: 'https://redhawk.world/' }, out: { type: 'string' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
+const { values: o } = parseArgs({ options: { url: { type: 'string', default: 'https://redhawk.world/' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
   mbps: { type: 'string', default: '5' }, visits: { type: 'string', default: '1,2' }, hour: { type: 'string', default: '13' } } });
 const LONG = 50, LIMIT = 15 * 60; // ms of a long frame; seconds for one step
 const card = drawsOn();
@@ -60,7 +59,7 @@ async function until(what, ok) {
 
 async function visit(context, n) {
   const page = await context.newPage(), line = await context.newCDPSession(page);
-  const notes = [], files = new Map(), pictures = [], errors = []; let first = null, quiet = Date.now();
+  const notes = [], files = new Map(), errors = []; let first = null, quiet = Date.now();
   page.on('pageerror', e => errors.push(e.message));
   await page.exposeFunction('__note', e => { notes.push(e); });
   const now = new Date(), noon = new Date(now); noon.setUTCHours(+o.hour + 5, 0, 0, 0);
@@ -72,14 +71,6 @@ async function visit(context, n) {
   await line.send('Network.enable');
   await line.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: o.mbps * 125000, uploadThroughput: o.mbps * 31250 });
   await line.send('Emulation.setCPUThrottlingRate', { rate: +o.cpu });
-  if (o.out) {
-    let kept = 0;
-    line.on('Page.screencastFrame', e => {
-      line.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {});
-      const t = e.metadata.timestamp * 1000; if (t - kept >= 95) { kept = t; pictures.push([t, e.data]); }
-    });
-    await line.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: 412, maxHeight: 915 });
-  }
   await page.goto(o.url, { waitUntil: 'commit' });
   const start = first ?? Date.now(), since = t => +((t - start) / 1000).toFixed(2);
   const models = () => [...files.values()].filter(f => /\/models\//.test(f.url) && !/\/manifest\.json/.test(f.url) && f.came); // the list of the files may come before the choice (docs/areas/loading.md)
@@ -96,16 +87,12 @@ async function visit(context, n) {
   await until('the walk', () => page.evaluate(() => { const a = window.__campus?.app, l = document.getElementById('load'); return !!a && a.state.mode === 'walk' && !a.covered && !a.gliding && (!l || getComputedStyle(l).opacity < 0.5); }));
   const walks = Date.now();
   await sleep(1500); // the crest of the top bar comes and goes within the fade
-  if (o.out) await line.send('Page.stopScreencast');
 
+  const loading = card ? await page.evaluate(() => window.__campus.app.firstRide ?? null) : null; // the train over the loading screen: it draws in a worker, which counts its own frames (viewer/ride-run.js)
   let ride = null;
   if (card) {
     await page.evaluate(() => { window.__campus.app.toBloomfield(); });
     ride = await until('the end of the film', () => page.evaluate(() => !window.__campus.app.travelling && window.__ride));
-  }
-  if (o.out) {
-    const dir = join(o.out, `visit-${n}`); mkdirSync(dir, { recursive: true });
-    for (const [t, data] of pictures) writeFileSync(join(dir, `${String(Math.max(0, Math.round(t - start))).padStart(6, '0')}.jpg`), Buffer.from(data, 'base64'));
   }
   await page.close();
   const crests = notes.filter(e => e.at < walks + 1500 && /^(crest|page)/.test(e.what));
@@ -113,7 +100,7 @@ async function visit(context, n) {
     visit: n, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
     crest: crests.filter(e => e.what === 'crest').length, crests: crests.map(e => `${since(e.at)} s ${e.what}${e.where ? ` (${e.where})` : ''}`),
     before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file) },
-    train: ride && { seconds: +(ride.ms / 1000).toFixed(1), frames: ride.frames, long: ride.long.length, longest: Math.round(ride.longest), when: ride.long.sort((a, b) => b[1] - a[1]).slice(0, 12) }, errors,
+    loading, train: ride && { seconds: +(ride.ms / 1000).toFixed(1), frames: ride.frames, long: ride.long.length, longest: Math.round(ride.longest), when: ride.long.sort((a, b) => b[1] - a[1]).slice(0, 12) }, errors,
   };
 }
 
@@ -123,6 +110,7 @@ const faults = r => [
   r.reloads > 0 && `the page reloads itself ${r.reloads} times`,
   r.before.files > 0 && `${r.before.files} files of a campus (${(r.before.bytes / 1e6).toFixed(2)} MB) come before the choice`,
   r.train?.long > 0 && `${r.train.long} frames of the train take more than ${LONG} ms, the longest ${r.train.longest} ms`,
+  r.loading?.over50 > 0 && `${r.loading.over50} frames of the train over the loading screen take more than ${LONG} ms, the longest ${r.loading.longest} ms`,
   ...r.errors.map(e => `page error: ${e}`),
 ].filter(Boolean);
 
@@ -136,7 +124,8 @@ try {
     console.log(`  start card after ${r.chooser} s; from the choice to the walk ${r.walk} s`);
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
     console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
-    if (r.train) console.log(`  train: ${r.train.seconds} s, ${r.train.frames} frames, ${r.train.long} over ${LONG} ms, longest ${r.train.longest} ms; [ms into the film, ms long] ${JSON.stringify(r.train.when)}`);
+    if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms`);
+    if (r.train) console.log(`  train to Bloomfield: ${r.train.seconds} s, ${r.train.frames} frames, ${r.train.long} over ${LONG} ms, longest ${r.train.longest} ms; [ms into the film, ms long] ${JSON.stringify(r.train.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
   }
 } finally { await browser.close(); }
