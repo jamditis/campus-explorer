@@ -95,7 +95,7 @@ async function visit(context, n) {
   const trips = {};
   if (card && o.trip && o.place === 'montclair') for (const [to, go] of [['Bloomfield', 'toBloomfield'], ['Montclair', 'toMontclair']]) {
     await page.evaluate(go => { const { app } = window.__campus; window.__ride = app.tripRide = null; app[go](); }, go);
-    trips[to] = await until(`the end of the film to ${to}`, () => page.evaluate(() => !window.__campus.app.travelling && window.__ride && { ...window.__ride, drawn: window.__campus.app.tripRide }));
+    trips[to] = await until(`the end of the film to ${to}`, () => page.evaluate(() => !window.__campus.app.travelling && window.__ride && { ...window.__ride, drawn: window.__campus.app.tripRide, train: window.__campus.app.trainMs }));
     await sleep(3000); // the visitor looks round before the way back
   }
   await page.close();
@@ -104,7 +104,7 @@ async function visit(context, n) {
     visit: n, place: o.place, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
     crest: crests.filter(e => e.what === 'crest').length, crests: crests.map(e => `${since(e.at)} s ${e.what}${e.where ? ` (${e.where})` : ''}`),
     before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file) },
-    loading, trains: Object.entries(trips).map(([to, { ms, frames, long, longest, tap, drawn }]) => ({ to, seconds: +(ms / 1000).toFixed(1), worker: !!drawn, // drawn: the pictures of the train that a worker drew; else the page drew them
+    loading, trains: Object.entries(trips).map(([to, { ms, frames, long, longest, tap, drawn, train }]) => ({ to, seconds: +(ms / 1000).toFixed(1), train, when: drawn?.when, worker: !!drawn, // drawn: the pictures of the train that a worker drew; else the page drew them
       ...(drawn ? { frames: drawn.frames, long: drawn.over50, longest: drawn.longest } : { frames, long: long.length, longest: Math.round(longest) }), page: { long: long.length, longest: Math.round(longest), tap: Math.round(tap), when: long.sort((a, b) => b[1] - a[1]).slice(0, 12) } })), errors,
   };
 }
@@ -130,7 +130,7 @@ try {
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
     console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
     if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms (it draws in a worker, which the slower CPU does not slow: a phone can do worse)`);
-    for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker, which the slower CPU does not slow,' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms, longest while a button shows ${t.page.tap} ms; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
+    for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker, which the slower CPU does not slow,' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms, longest while a button shows ${t.page.tap} ms; the train ready ${t.train}, its halts ${JSON.stringify(t.when)}; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
   }
 } finally { await browser.close(); }

@@ -398,6 +398,8 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
     brake(); stop.go ??= clock();
     return stop.opened;
   }
+  /** Back to before the first picture, with no room for one: resize() gives it again. */
+  function rest() { stop = null; leaving = false; last = 0; resize(1, 1, 1); }
   function dispose() {
     scene.traverse(o => { o.geometry?.dispose(); for (const k of [o.material].flat()) { k?.map?.dispose(); k?.dispose(); } o.dispose?.(); });
     renderer.dispose();
@@ -409,5 +411,5 @@ export async function createRideLoop({ THREE, canvas, width, height, dpr = 1, li
   await renderer.compileAsync(scene, camera);
   VIEWS.forEach((_, v) => picture(v, 0, 0));
   stale = true; draw(0);
-  return { draw, resize, relight, depart, brake, arrive, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
+  return { draw, resize, relight, depart, brake, arrive, rest, dispose, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs.length }) };
 }

@@ -7,6 +7,7 @@ import { createStory } from './ride-story.js';
 const FADE = 450; // ms; style.css .ride-film and canvas.ride have the same
 const STILL_PX = 1600; // the picture on top is at most so wide
 const READY_MS = 3000; // ms: how long the view stays for a train that gets ready; then its last picture, until the train comes or the place stands
+const LIGHT_MS = 1100; // ms: from the brakes until the train stands, with plain light in its windows (ride-loop.js)
 const RIDE_MS = 6000, BACK_MS = 8000, STORY_MS = 24000; // ms of the ride: the shortest one; from when a visitor who still waits can go back; from when pictures and lines come over it
 
 export function createRideFilm(app, { createRide } = host) {
@@ -31,8 +32,9 @@ export function createRideFilm(app, { createRide } = host) {
   app.view.define('ride', { stop: () => cancel?.(), mode: 'orbit' });
 
   function raise() { if (root.hidden) { root.hidden = false; document.body.classList.add('riding'); } }
+  function train() { if (ride) return; const t0 = performance.now(); app.trainMs = null; ride = createRide(app, { box: track }); ride.ready.then(ok => { app.trainMs = [ok, Math.round(performance.now() - t0)]; }); }
   /** Before the files of a trip to `name` are asked for: the train gets ready, and the first picture of a long wait. */
-  function ahead(name) { story.ahead(name); if (!app.covered) ride ??= createRide(app, { box: track }); }
+  function ahead(name) { story.ahead(name); if (!app.covered) train(); }
   /** Nothing of the view is seen while it changes: the train runs over it, or its last picture stays on the screen. Not under the loading cover (ui.js), which shows a picture of its own. */
   function hold() {
     show(backBtn, false); show(skipBtn, false); if (from || held || app.covered) return;
@@ -49,7 +51,7 @@ export function createRideFilm(app, { createRide } = host) {
   /** The end of a trip: the doors open on the view, or what is on top fades, and the page is the visitor's again. */
   async function end() {
     const doors = from && open && !calm; let fades = !!from || held; story.end();
-    if (doors) { ride.brake(); app.ownTrain.brakes = true; } // the train brakes while the first picture is drawn
+    if (doors) { ride.brake(); app.ownTrain.brakes = true; await sleep(LIGHT_MS); } // the first picture of a place can hold the graphics chip for a second: the train stands in plain light then, so nobody sees it
     if (fades) { app.covered = false; await drawn(2); }
     if (doors) {
       const skipped = new Promise(r => { skip = r; }); show(skipBtn, true);
@@ -58,7 +60,7 @@ export function createRideFilm(app, { createRide } = host) {
     }
     app.ownTrain = null; if (from) app.tripRide = await Promise.race([ride.stats(), sleep(500)]); // a worker that stopped gives none
     track.classList.remove('on'); still.classList.remove('on', 'drift'); if (fades) await sleep(FADE);
-    ride?.end(); ride = null; from = 0; held = open = false; story.clear(); root.hidden = true; document.body.classList.remove('riding');
+    ride?.keep(); ride = null; from = 0; held = open = false; story.clear(); root.hidden = true; document.body.classList.remove('riding');
   }
 
   /**
@@ -80,7 +82,7 @@ export function createRideFilm(app, { createRide } = host) {
     const later = (ms, f) => timers.push(setTimeout(() => { if (!done && !ended) f(); }, ms));
     try {
       later(BACK_MS, () => show(backBtn, true));
-      let aboard; ride ??= createRide(app, { box: track }); ride.ready.then(ok => { aboard = ok; nudge?.(); });
+      let aboard; train(); ride.ready.then(ok => { aboard = ok; nudge?.(); });
       const board = async () => { ride.play({ leave: true }); track.classList.add('on'); from = performance.now(); app.ownTrain = { brakes: false }; later(STORY_MS, story.run); show(skipBtn, done); await sleep(FADE); app.covered = true; still.classList.remove('on', 'drift'); held = false; }; // the train hides the view from here on, and the doors open on what comes
       for (let left = READY_MS, t0 = performance.now(); went && !over && aboard === undefined && left > 0; left = t0 + READY_MS - performance.now()) await woken(left);
       if (went && !over && aboard) await board();
