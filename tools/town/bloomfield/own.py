@@ -5,6 +5,7 @@ talbott.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what t
 to know of it."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 import broadbridge
@@ -76,10 +77,12 @@ FAR = {
 }
 ORIGIN = (0.0, -7040.0)  # place.json
 START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower
+# Bloomfield station's west side, where trains to New York stop: south of the station house, looking
+# north along the platform, with the house on the right and the stairs' end ahead
 PLATFORM = (
-    (-230.3, -409.4),
-    (-246.9, -356.9),
-)  # Bloomfield station's west side, where trains to New York stop, and the stairs to the street
+    (-200.0, -515.1),
+    (-208.2, -486.3),
+)
 SUNK = {"setts"}  # ground that lies as low as the roadway
 NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
@@ -255,6 +258,7 @@ def plain(p, x0, z0):
 def place(p, rail_z):
     """What the viewer needs to know of the place, in the frame of the campus (y up, z south)."""
     dx, dy = ORIGIN
+    built = date.today()
     x0, x1, z0, z1 = p.x0 + dx, p.x1 + dx, -p.y1 - dy, -p.y0 - dy
 
     def stand(at, to, z, up):
@@ -268,6 +272,7 @@ def place(p, rail_z):
     return {
         "spawn": stand(*START, round(p.z(*START[0]), 2), 4),
         "platform": stand(*PLATFORM, station.FLOOR, 2.5),
+        "modelDate": f"{built:%B} {built.day}, {built.year}",  # About shows it in Bloomfield
         "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5},
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
         "places": names.places(
