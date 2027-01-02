@@ -75,7 +75,7 @@ async function poseAndSettle({ pose, time, quietMs }) {
   if (pose.stop) { // as the tour shows that place, once its ground is in
     await v.until(() => c.tools.tour); const place = app.places.find(q => q.name === pose.stop); if (!place) throw new Error(`no place named ${pose.stop}`);
     const list = ({ position, target }) => [...position.toArray(), ...target.toArray()];
-    c.goto(...list(app.placePose(place, 'southwest'))); await v.settle(quietMs); p = list(await c.tools.tour.viewOf(place, pose.framed));
+    c.goto(...list(app.placePose(place, 'southwest'))); await v.settle(quietMs); p = list(await c.tools.tour.viewOf(place));
   }
   if (app.player.held) { app.player.step = app.player.held; app.player.held = null; }
   if (pose.ground) { const g = await v.groundAt(...pose.ground); p[1] += g; p[4] += g; }
