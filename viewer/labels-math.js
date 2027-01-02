@@ -10,7 +10,7 @@ export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, intersection:
  * (viewer/tour-view.js), but for those in `except`, which show more from the south-west.
  */
 export const TOURS = {
-  montclair: { framed: true, except: ['Memorial Auditorium', 'Student Center'], names: [
+  montclair: { framed: true, except: ['Student Center'], names: [
     'Red Hawk Deck', 'Alexander Kasser Theater', 'Susan A. Cole Hall', 'College of Communication and Media',
     'Life Hall', 'Memorial Auditorium', 'Schmitt Hall', 'Dickson Hall', 'Feliciano School of Business',
     'Student Center', 'University Hall', 'Center for Environmental and Life Sciences', 'Blanton Hall',

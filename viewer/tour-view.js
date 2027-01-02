@@ -18,9 +18,11 @@ const LEAST_M = 30, MOST_M = 150, STEEPLE = 2.5; // metres; and how many times i
 // (degrees from north), its `rise` (degrees) and how `far` off (m). `upright`: in an upright picture only
 export const SPOTS = {
   'Bloomfield station': { at: [-212, 46, 7465], side: 74, rise: 20, far: 34 }, // before the garage, over the street
+  'Six Points': { at: [-21, 41, 7395], side: 218, rise: 24, far: 58 }, // over the roofs that a lower camera flies through on its way
   'Bloomfield Municipal Building': { at: [156, 45, 7590], side: 318, rise: 18, far: 58, upright: true }, // past the corner of the post office
   'Bloomfield Public Library': { at: [-44.3, 43.5, 7040.2], side: 98, rise: 12, far: 14 }, // on the plaza, before its trees
-  'Bloomfield Town Green': { at: [49, 42, 7010], side: 12, rise: 7, far: 70 }, // under the crowns, over the lawn
+  'Bloomfield Town Green': { at: [49, 43, 7010], side: 50, rise: 9, far: 70 }, // from over the street beside it, where no crown is close
+  'Memorial Auditorium': { at: [64.3, 149, -101.1], side: 305, rise: 18, far: 82 }, // its round front, over the lawn
 };
 
 /** The side a place shows to its street, degrees from north: to `foot`, the point of the street before it, or to where its mapped entrances lie. Null when nothing says so. */
@@ -106,11 +108,17 @@ export async function frameStop(app, place, sweep = 0) {
     }
     return n / 9;
   };
+  // the camera looks from the whole arc, and a tree can stand before its middle only; the middle and the ends first: most of the bad ones go there
+  const ends = sweep ? [0.5, 0.25, 0, -0.25, -0.5].map(a => a * sweep) : [0], order = sweep ? [2, 0, 4, 1, 3] : [0];
+  // every way to look with what it costs by itself, the cheapest first: once that alone is dearer than the best one found, none that follows can be better
+  const ways = RISES.flatMap((rise, i) => shape.shares.flatMap(near => TURNS.map(turn => ({ rise, near, turn, asked: Math.abs(turn) / 40 + i * 0.7 + (1 - near) * shape.price })))).sort((a, b) => a.asked - b.asked);
   let best = null;
-  for (const [i, rise] of RISES.entries()) for (const near of shape.shares) for (const turn of TURNS) {
-    const ends = sweep ? [sweep / 2, -sweep / 2] : [0], eyes = ends.map(a => from(side + turn + a, rise, far * near));
+  for (const { rise, near, turn, asked } of ways) {
+    if (best && asked >= best.cost) break;
+    const eyes = ends.map(a => from(side + turn + a, rise, far * near));
     if (limit && eyes.some(p => p.x < limit.x0 || p.x > limit.x1 || p.z < limit.z0 || p.z > limit.z1)) continue;
-    const worst = Math.max(...eyes.map((p, k) => hidden(p, side + turn + ends[k]))), cost = worst * 4 + Math.max(...eyes.map(filled)) * 6 + Math.abs(turn) / 40 + i * 0.7 + (1 - near) * shape.price;
+    let worst = 0, most = 0, cost = asked; // the moment of the turn in which the place is seen worst counts
+    for (const k of order) { worst = Math.max(worst, hidden(eyes[k], side + turn + ends[k])); most = Math.max(most, filled(eyes[k])); cost = asked + worst * 4 + most * 6; if (best && cost >= best.cost) break; }
     if (!best || cost < best.cost) best = { cost, position: eyes[0] };
     await new Promise(done => setTimeout(done)); // one at a time: a phone draws between two
   }
