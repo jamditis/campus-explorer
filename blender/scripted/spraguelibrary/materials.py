@@ -1,16 +1,17 @@
 """What Sprague Library is made of: {key: (kind, name, colour, roughness, metal)}. The colours are
 means of the photographs taken by day (2020 to 2026), evened out for their light. A brick's colour
 is the wall's with its joints, for the viewer draws brick and joint round it: the south block has a
-pink-buff brick over an orange-brown one, the north one red brick between pale concrete."""
+pink-buff brick over an orange-brown one, the north one red brick between pale concrete. The
+viewer's light deepens a brick's hue, so the browns here are greyer than in the photographs."""
 
 MATERIALS = {
     # the south block
     "buff": ("brick", "sprague_buff_brick", "#c1a593", 0.9, 0),
-    "orange": ("brick", "sprague_orange_brick", "#a17157", 0.9, 0),
-    "soldier": ("brick", "sprague_orange_course", "#a56e54", 0.9, 0),
+    "orange": ("brick", "sprague_orange_brick", "#a17c69", 0.9, 0),
+    "soldier": ("brick", "sprague_orange_course", "#a5806d", 0.9, 0),
     "course": ("brick", "sprague_buff_course", "#b89a86", 0.9, 0),
     "purple": ("brick", "sprague_purple_band", "#674444", 0.9, 0),
-    "base": ("brick", "sprague_base_brick", "#91634f", 0.9, 0),
+    "base": ("brick", "sprague_base_brick", "#917260", 0.9, 0),
     "lintel": ("plaster", "sprague_terracotta", "#bd7050", 0.9, 0),
     "coping": ("metal", "sprague_coping", "#c6b5a4", 0.55, 0.1),
     "joint": ("plaster", "sprague_joint", "#d8d2c6", 0.9, 0),
@@ -24,7 +25,7 @@ MATERIALS = {
     "column": ("brick", "sprague_column_brick", "#5c4640", 0.9, 0),
     "bright_roof": ("rubber", "sprague_bright_roof", "#e4e5e4", 0.9, 0),  # new since 2023
     # the north block
-    "red": ("brick", "sprague_red_brick", "#a97560", 0.9, 0),
+    "red": ("brick", "sprague_red_brick", "#9c7d71", 0.9, 0),
     "concrete": ("plaster", "sprague_concrete", "#a48b76", 0.9, 0),
     "fin": ("plaster", "sprague_pale_concrete", "#c2b2a0", 0.9, 0),
     "steel": ("metal", "sprague_white_steel", "#ddd6cb", 0.6, 0.1),
@@ -34,7 +35,7 @@ MATERIALS = {
     "ribbed": ("metal", "sprague_ribbed_sheet", "#a39b93", 0.55, 0.2),
     # the cafe and the entrance
     "canopy": ("metal", "sprague_canopy_edge", "#8a8581", 0.5, 0.2),
-    "soffit": ("metal", "sprague_soffit", "#3d312c", 0.6, 0.1),
+    "soffit": ("metal", "sprague_soffit", "#2a221f", 0.6, 0.1),
     "bronze": ("metal", "sprague_glass_posts", "#7d7873", 0.5, 0.2),
     "alloy": ("metal", "sprague_door_alloy", "#b9b7b2", 0.45, 0.2),
     "grey_door": ("metal", "sprague_grey_door", "#5c666e", 0.6, 0.1),

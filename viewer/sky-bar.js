@@ -112,7 +112,8 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
     bar.hidden = !open; app.emit('sky', { open }); draw(null);
     watcher?.destroy(); watcher = null;
     if (!open) { sizes.disconnect(); if (had) home(); return; }
-    show(); sizes.observe(bar); sizes.observe(document.body); place(); opened(bar);
+    show(); for (const el of [bar, document.body, ...document.querySelectorAll('.out')]) sizes.observe(el); place(); // what is out moves the bar (--out-end, --out-rise)
+    opened(bar);
     // the Back of an Android phone closes it, where the browser has the event for that; the page's own history holds one view and no steps
     if (window.CloseWatcher && matchMedia('(pointer: coarse)').matches) { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; setOpen(false); }; }
   }

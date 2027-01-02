@@ -104,7 +104,10 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
   of it. The map lies round the view, a kilometre wide, two from the air (1024 texels, 512 on a phone); it is painted on the
   CPU after dark only, when the view has moved an eighth of it or lamps came in with a tile. It has one colour, so a blue phone
   keeps its glow alone, and knows no objects: light reaches round a corner, and only a walking character throws a shadow in it (see "Walking character" in [walking.md](walking.md)). What faces a lamp gets up to 2.9 times
-  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). A character also gets
+  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). The lit ground
+  throws a quarter of that light back (`BACK` in `viewer/lamp-glsl.js`, UNVERIFIED, by eye): the underside of a roof gets all of it, a wall half, the
+  ground none, so the platform roofs at Bloomfield station are not black over their lamps. Where a lamp's light only grazes a drawn surface, the
+  face's own direction counts (`LAMP_FACE`) and not its relief, or concrete looks like rock. A character also gets
   a part of it back from the lit ground, on the side away from the lamp too, and after dark the sky draws the edge of what looks up, so that a dark
   figure stands out where no lamp is near (as in [Team Fortress 2](https://steamcdn-a.akamaihd.net/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf), section 5.2; the strengths are UNVERIFIED, by eye). Falling rain and snow shine in the lamps
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
@@ -115,7 +118,7 @@ they do not redraw a still view. The flashing obstruction lamps (below) do.
 - **Floodlights** of the sports fields are lamps too (`field` in `viewer/lamp-math.js`), but off (`look.setFloods`): the film turns
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of
   the lamps' light holds a lamp no more than 18 m over the ground, so a mast stands in it at 8.5 m (`MAST_LOW`) with the reach
-  of its real height. No lamp shines on a material from lower than 30 degrees (`viewer/lamp-glsl.js`), and artificial turf keeps
+  of its real height. No lamp shines on ground or walls from lower than 30 degrees (`viewer/lamp-glsl.js`; a ceiling takes the lamp's true direction, so its light fades), and artificial turf keeps
   the lawn's small share of sheen (`spec` in `viewer/surfaces.js`): else a floodlit field turned white far from the eye, like plastic.
   Floodlights are aimed so that the light lies even: where many lamps add up, `evenLight` in `viewer/lamp-math.js` holds
   the sum under 2.1 times one lamp's light, so the seats and walks under a mast keep their colour, and on snow the lamps'
