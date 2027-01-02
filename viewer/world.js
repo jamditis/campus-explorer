@@ -1059,7 +1059,7 @@ export function createWorld(app, prepare, release = () => {}) {
       return () => campusHeld || levels.ground(sees);
     },
     /** While another place loads nothing of the campus is asked for, but for tiles that someone waits for by name. Levels on their way stop, and come again later. */
-    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; wake?.(); if (near) { _last.x = Infinity; ask(token, true); } else if (flowing) pump(token); levels.pump(); land.pump(); },
+    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; wake?.(); for (const t of opening.splice(0)) asked.add(t, performance.now()); if (near) { _last.x = Infinity; ask(token, true); } else if (flowing || paused) pump(token); levels.pump(); land.pump(); },
     /** Hide the campus and stop streaming while another place (away.js) is shown. */
     holdCampus(on) {
       campusHeld = !!on;
