@@ -466,6 +466,29 @@ try {
     w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
     assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
   });
+  await step('My location on, then W: the walker moves, stays where it went, and the button shows that it is off', async () => {
+    for (const [place, at] of [['montclair', 'm=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'], ['bloomfield', 'p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0']]) {
+      const own = await open(`${base}?lite=1&quality=low&tiles=2#v=1&${at}&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 2 });
+      try {
+        const p = own.page; await p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? 'montclair') === w && document.getElementById('load').hidden && !document.getElementById('do-trains').disabled; }, place);
+        await p.evaluate(() => window.__campus.app.setMode('walk')); await comes(p, 60, `${place}: no walker`, () => window.__campus.app.player.placed && !window.__campus.app.player.busy);
+        // the phone is where the walker stands: this light page has no ground elsewhere
+        const phone = await p.evaluate(async () => { const { x, z } = window.__campus.app.player.position, g = (await import('./viewer/geo.js')).localToLatLon(x, z); return { latitude: g.lat, longitude: g.lon, accuracy: 8 }; });
+        const context = p.context(); await context.grantPermissions(['geolocation']); await context.setGeolocation(phone);
+        const now = () => p.evaluate(() => { const { app } = window.__campus, { x, z } = app.player.position; return { x, z, on: app.follow.active, pressed: document.getElementById('do-locate').ariaPressed }; });
+        const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), follows = () => comes(p, 30, `${place}: My location does not lead the walker`, () => window.__campus.app.player.guide && !window.__campus.app.player.busy);
+        await p.click('#menu-call'); await p.click('#do-locate'); await follows(); const from = await now(); assert.deepEqual([from.on, from.pressed], [true, 'true'], place);
+        await p.mouse.move(700, 250); await p.mouse.down(); await p.mouse.move(760, 250, { steps: 4 }); await p.mouse.up(); assert.ok((await now()).on, `${place}: a look around ended My location`);
+        await p.evaluate(() => document.exitPointerLock()); await p.waitForFunction(() => !document.pointerLockElement);
+        await p.keyboard.down('KeyW'); await comes(p, 20, `${place}: W does not move the walker`, f => Math.hypot(window.__campus.app.player.position.x - f.x, window.__campus.app.player.position.z - f.z) > 1, from); await p.keyboard.up('KeyW');
+        await comes(p, 10, `${place}: the walker does not stop`, () => !window.__campus.app.player.moving); const went = await now(); assert.deepEqual([went.on, went.pressed], [false, 'false'], `${place}: My location after W`);
+        await context.setGeolocation({ ...phone, accuracy: 9 }); await p.evaluate(() => window.__within(2, () => false, null)); // a new fix, and two seconds of the page to bring the walker back
+        const then = await now(); assert.ok(far(then, went) < 0.05 && far(then, from) > 0.9, `${place}: the walker went from ${JSON.stringify(from)} to ${JSON.stringify(went)} and then to ${JSON.stringify(then)}`);
+        await p.click('#menu-call'); await p.click('#do-locate'); await follows(); await comes(p, 20, `${place}: one press does not follow again`, f => Math.hypot(window.__campus.app.player.position.x - f.x, window.__campus.app.player.position.z - f.z) < 0.6, from);
+        assert.deepEqual(own.problems, [], `${place}: the page reported problems`);
+      } finally { await own.browser.close(); }
+    }
+  });
   await step('a train stops at the campus by the timetable, and Watch flies there', async () => {
     await comes(page, 60, 'the trains did not load', () => !!window.__campus.app.trains);
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // train 1003 from New York stands from 4:18 PM
