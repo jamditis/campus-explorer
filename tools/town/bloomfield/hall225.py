@@ -99,7 +99,7 @@ def window(w, s, z0, z1, wide, out=0.0, pair=True, grille=True):
         bars.append((s - 0.07, s + 0.07, z0, z1))
     for b in bars:
         w.flat(*b, "frame", o)
-    w.slab(s0 - 0.08, s1 + 0.08, z0 - 0.1, z0, out + 0.06, "trim")
+    w.slab(s0 - 0.08, s1 + 0.08, z0 - 0.1, z0, out + 0.06, "trim", back=out - 0.12)
 
 
 def wall(f, a, b, mat, top, columns=(), wide=1.85, floors=WINDOWS, bands=BANDS, crown=0.18,
