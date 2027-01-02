@@ -471,9 +471,7 @@ export function createCinema(app) {
       const item = line.shift(), { r, made } = item;
       if (item.first) { rowsNow = item.play.rows; sun = item.play.sun; shown = 0; }
       if (item.last) load(choose(false, r.shot.id)); // before the last shot plays, which brings what the first one after it needs
-      // one that is made now and did not get ready in time would hold up the picture with its checks: the film goes on to the next
-      const late = made === undefined && r.shot.kind !== 'keys' && !item.last; if (late) skip(r.shot, 'not ready in time');
-      const s = late || made === null ? null : await show(r, line[0].r.shot, my, made);
+      const s = made === null ? null : await show(r, line[0].r.shot, my, made); // one that did not get ready in time has most of what it needs, the one after it has nothing yet
       if (s) { shown++; await hold(s, line, my); }
       if (my !== token) return;
       if (!item.last) continue;
