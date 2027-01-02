@@ -256,9 +256,10 @@ export function createUI(app) {
   app.on('player:speed', ({ speed }) => { $('speed').value = Math.round(speed); $('speed-label').textContent = `${Math.round(speed)} m/s`; });
   app.on('player:status', ({ text }) => { $('walk-status').textContent = text; });
   // double-click in orbit mode: centre the orbit on that spot
-  canvas.addEventListener('dblclick', async e => {
+  let taps = 0; canvas.addEventListener('dblclick', async e => {
     if (app.state.mode !== 'orbit' || tools.measure?.active) return;
-    const hit = await app.world.pickSure(e.clientX, e.clientY); if (!hit || app.state.mode !== 'orbit') return;
+    const my = ++taps, hit = await app.world.pickSure(e.clientX, e.clientY); if (my !== taps || app.state.mode !== 'orbit') return; // the last tap counts
+    if (hit === false) app.player.sayMissing(); if (!hit) return;
     const offset = camera.position.clone().sub(controls.target).multiplyScalar(0.6);
     app.flyTo({ position: hit.point.clone().add(offset), target: hit.point }, { duration: 0.9, lift: 0 });
   });

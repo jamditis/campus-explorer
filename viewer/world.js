@@ -816,9 +816,9 @@ export function createWorld(app, prepare, release = () => {}) {
   /** The squares of a town that `ray` enters before `far()` and whose points are out come back, one after the other, `again()` after each: false when one does not. */
   async function closeGaps(ray, far, again) { for (let gap, more = false; (gap = gapOn(ray, far())); more = true) { if (!await bringRound(gap.x, gap.z, 0, more)) return false; again(); } return true; }
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
-  /** The same, after what the ray could miss in a town is back in the page; null when that does not come. */
+  /** The same, after what the ray could miss in a town is back in the page; false when that does not come. */
   async function pickSure(clientX, clientY) {
-    const caster = rayAt(clientX, clientY); let hit = firstOn(caster); return await closeGaps(caster.ray, () => hit?.distance ?? PICK_M, () => { hit = firstOn(caster); }) ? hit : null;
+    const caster = rayAt(clientX, clientY); let hit = firstOn(caster); return await closeGaps(caster.ray, () => hit?.distance ?? PICK_M, () => { hit = firstOn(caster); }) ? hit : false;
   }
   /**
    * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over

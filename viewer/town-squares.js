@@ -43,6 +43,10 @@ export function createSquares(list, off, now = () => performance.now()) {
     came(square) { Object.assign(all.get(square), { state: 'ready', stands: true, fails: 0, asked: 0 }); tell(); },
     failed(square) { const s = all.get(square); s.state = s.stands ? 'out' : 'queued'; s.fails++; s.due = now() + retryWait(s.fails); tell(); },
     stands: square => all.get(square).stands,
+    /** Whether a square that is out and failed to come back lies within `r` metres: a walker ends at its edge. */
+    lostNear: (x, z, r) => within(x, z, r).some(q => { const s = all.get(q); return s.stands && !ready(s) && s.fails > 0; }),
+    /** The network is back: no square waits any longer after its failures. */
+    again() { for (const s of all.values()) s.due = -Infinity; },
     lend(square) { Object.assign(all.get(square), { state: 'out', fails: 0, due: -Infinity }); },
     /** The squares whose points nobody near `eye` needs. */
     idle: eye => [...all].filter(([q, s]) => ready(s) && !(want && s.want === want) && !q.wide && off(q, eye.x, eye.z) > LET).map(([q]) => q),

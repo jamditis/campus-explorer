@@ -77,7 +77,7 @@ test('a phone lends the squares that nobody near needs, and has them again befor
   assert.deepEqual(idle(0), ['3', '4', '5'], 'farther than LET'); assert.equal(400 - LET, 120); for (const q of s.idle(EYE)) s.lend(q); assert.deepEqual(idle(0), []); assert.deepEqual(s.left, [], 'they stand');
   assert.ok(!s.isReady(480, 0)); assert.ok(!s.isLoaded(480, 0), 'nobody walks there yet'); assert.equal(s.next(EYE), null, 'farther than WALLS');
   assert.equal(s.next({ x: 400 - WALLS, z: 0 }), null); assert.equal(s.next({ x: 401 - WALLS, z: 0 }).file, '3'); assert.ok(WALLS < LET, 'a step back and forth brings and lends nothing');
-  s.failed(list[3]); assert.ok(s.stands(list[3])); assert.equal(s.next({ x: 480, z: 0 }).file, '4', 'the one that failed waits'); t = 5000; assert.equal(s.next({ x: 480, z: 0 }).file, '3'); s.came(list[3]); assert.ok(s.isReady(480, 0));
+  assert.ok(!s.lostNear(399, 0, 2)); s.failed(list[3]); assert.ok(s.lostNear(399, 0, 2)); assert.ok(!s.lostNear(390, 0, 2)); assert.ok(s.stands(list[3])); assert.equal(s.next({ x: 480, z: 0 }).file, '4', 'the one that failed waits'); t = 5000; assert.equal(s.next({ x: 480, z: 0 }).file, '3'); s.came(list[3]); assert.ok(s.isReady(480, 0));
 });
 
 test('an errand waits for the square under its spot and for those round it that are out, and keeps them until the next', async () => {
@@ -86,6 +86,7 @@ test('an errand waits for the square under its spot and for those round it that 
   let woken = 0; s.onAsk(() => { woken++; }); const a = bring(800, 100); assert.equal(woken, 1); assert.equal(s.next(EYE), list[5], 'where the visitor will stand comes first'); assert.equal(s.next(EYE), list[4]); assert.equal(s.next(EYE, 0), null, 'the seventh never came: its plain ground holds nobody up');
   s.came(list[5]); await settle(); assert.equal(told[a], undefined); s.came(list[4]); await settle(); assert.equal(told[a], true);
   assert.deepEqual(s.idle(EYE), [], 'the errand needs them'); await s.bring(0, 0); assert.deepEqual(s.idle(EYE), [list[4], list[5]]);
+  s.lend(list[4]); const d = bring(640, 0); assert.equal(s.next(EYE), list[4]); s.failed(list[4]); assert.equal(s.next(EYE, 0), null, 'it waits'); s.again(); assert.equal(s.next(EYE), list[4], 'the network is back'); s.came(list[4]); await settle(); assert.equal(told[d], true); await s.bring(0, 0);
   const b = bring(960, 0); assert.equal(s.next(EYE), list[6]); s.failed(list[6]); await settle(); assert.equal(told[b], undefined, 'it is tried again'); s.came(list[6]); await settle(); assert.equal(told[b], true);
 });
 

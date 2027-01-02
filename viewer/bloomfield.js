@@ -53,7 +53,7 @@ export function createBloomfield(app, { away }) {
   // What only a near eye sees of each square (gutters, chimney pots) is a file of its own: a computer loads it as the visitor comes near, a phone never does.
   const fine = new Map(); let asked = 0, looked = 0; // square's file: { root } once it is in, { wait } after a download that failed; asked: how many are on their way
   app.townFine = { get loading() { return asked > 0; } };
-  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && now - looked > 250) { looked = now; if (!busy) { closeUp(now); lendFar(); } more?.(); } }); // a trip, too, can wait for a square
+  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && now - looked > 250) { looked = now; if (!busy) { closeUp(now); lendFar(); atEdge(); } more?.(); } }); // a trip, too, can wait for a square
   let asking = false, lastAsk = '';
   /**
    * On a phone the squares far from the visitor lend their points: they are drawn as before, and no ray meets them. Only those whose file this device keeps (offline.js), so that they are back
@@ -68,6 +68,10 @@ export function createBloomfield(app, { away }) {
       for (const f of far()) if (kept.has(new URL(urlOf(f), document.baseURI).href)) { const { root, loan } = stood.get(f); town.lend(f); app.world.lendGuest(root); loan.lend(); }
     }).catch(e => console.warn(e)).finally(() => { asking = false; });
   }
+  let edge = false; // the walker stands at it, and was told
+  /** A square whose file has left the device since, and that no network brings, has no ground: one who walks up to it is told. */
+  function atEdge() { const P = app.player.position, was = edge; edge = !!town && app.state.mode === 'walk' && town.lostNear(P.x, P.z, 2); if (edge && !was) app.player.sayMissing(); }
+  globalThis.addEventListener?.('online', () => { town?.again(); more?.(); });
   /** The points of a square are back, from its `fresh` file. */
   function points(fresh, f) { const { root, loan } = stood.get(f); loan.back(places.get(fresh)); app.world.addGuest(root); app.emit('ground', { seen: true }); } // seen: it looks as before
   app.renderer.domElement.addEventListener('webglcontextlost', () => { // what has left the page cannot go to the chip again: it comes anew, and the rest has to be there first
