@@ -144,7 +144,8 @@ def cap(m, ring, z0, z1, out, mat):
 
 def volume(m, low, ring, z0, z1, mats, roof, parapet=0.8, coping="cap", plain="wall"):
     """A body of the building: `ring` = [(point, what draws the wall that begins there)],
-    anticlockwise. None: a plain wall from z0 to z1; False: no wall (another body covers it)."""
+    anticlockwise. None: a plain wall from z0 to z1; False: no wall (another body covers it). Its
+    underside shows where it stands out over the body below."""
     pts = [tuple(p) for p, _ in ring]
     if not Polygon(pts).exterior.is_ccw:
         raise ValueError("the outline runs the wrong way")
@@ -154,6 +155,8 @@ def volume(m, low, ring, z0, z1, mats, roof, parapet=0.8, coping="cap", plain="w
             w.flat(0, w.len, z0, z1, plain)
         elif draw:
             draw(w)
+    for t in cdt(Polygon(pts)) if z0 > 0 else ():
+        m.poly([(*q, low + z0) for q in t[::-1]], mats[plain])
     kit.roof(m, pts, low + z1 - parapet, low + z1, roof, mats[coping])
     return pts
 

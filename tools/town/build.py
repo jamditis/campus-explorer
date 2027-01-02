@@ -80,6 +80,7 @@ DECK = {
     "freeway": ("asphalt", "freeway_asphalt", "#5d5e60"),
     "wall": ("plaster", "bank_wall", "#8f897e"),
     "girder": ("metal", "bridge_girder", "#4b5a52"),
+    "under": ("concrete", "bridge_under", "#7f857d"),  # painted steel that no sky shines on
     "steel": ("metal", "rail_steel", "#6f665d"),
     "tie": ("concrete", "rail_tie", "#7d776d"),
 }
@@ -358,10 +359,8 @@ def decks(m, p, streets, ways):
             lay(m, f, GROUND[name] if name in lines else DECK[kind], z)
             name = "bank" if name in lines else name
             if name == "gap":
-                r = [(a, b, z(a, b) - thick) for a, b in list(f.exterior.coords)[:-1]]
                 for t in cdt(f):
-                    m.poly([(a, b, z(a, b) - thick) for a, b in reversed(t)], DECK["girder"])
-                del r
+                    m.poly([(a, b, z(a, b) - thick) for a, b in reversed(t)], DECK["under"])
             for a, b in edges(f):
                 side[(a, b)] = name
         rows = [(a, b, name, side.get((b, a)), z(*a), z(*b)) for (a, b), name in side.items()]
@@ -372,8 +371,12 @@ def decks(m, p, streets, ways):
             if other == "gap":  # an abutment under the bridge
                 m.poly([(*a, fa), (*b, fb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
             elif name == "gap":
-                m.poly([(*a, za - thick), (*b, zb - thick), (*b, zb + 0.9), (*a, za + 0.9)],
+                low = thick + (0.42 if kind == "rail" else 0)  # below the beams of `steelwork`
+                m.poly([(*a, za - low), (*b, zb - low), (*b, zb + 0.9), (*a, za + 0.9)],
                        DECK["girder"])  # fmt: skip
+                if low > thick:
+                    m.poly([(*b, zb - low), (*a, za - low), (*a, za - thick), (*b, zb - thick)],
+                           DECK["under"])  # fmt: skip
                 m.poly([(*b, zb), (*a, za), (*a, za + 0.9), (*b, zb + 0.9)], DECK["girder"])
             elif a[0] not in (p.x0, p.x1) or b[0] != a[0]:
                 top = 0.9 if kind == "freeway" else 0.25
@@ -394,8 +397,46 @@ def decks(m, p, streets, ways):
                 ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)
                 m.poly([(*a, min(fa, za)), (*b, min(fb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
                 m.poly([(*b, zb), (*a, za), (*a, ta), (*b, tb)], DECK["wall"])
+        if kind == "rail":
+            steelwork(m, under, p.d["rails"], lambda x, y, z=z, low=thick: z(x, y) - low)
         hidden.append(shape.difference(unary_union([gap, over]).buffer(0.01)))
     return unary_union(hidden)
+
+
+def steelwork(m, spans, rails, z):
+    """What one sees from the street under a railway bridge: floor beams from girder to girder, and
+    the ribs on the girders' outside. UNVERIFIED: a plate girder bridge's usual parts."""
+    for g in spans:
+        c = g.centroid
+        line = min((LineString(r) for r in rails), key=c.distance)
+        s = line.project(c)
+        a, b = (line.interpolate(s + k).coords[0] for k in (-1, 1))
+        u = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+        way, at = (-u[1], u[0]), line.interpolate(s).coords[0]
+        reach = math.hypot(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1])
+        put = lambda t, v, at=at, u=u, way=way: (at[0] + u[0] * t + way[0] * v,  # noqa: E731
+                                                 at[1] + u[1] * t + way[1] * v)  # fmt: skip
+        with m.inferred():
+            for k in range(-int(reach / 1.5), int(reach / 1.5) + 1):
+                beam = LineString([put(k * 1.5, -reach), put(k * 1.5, reach)]).buffer(
+                    0.14, cap_style="flat"
+                )
+                part = beam.intersection(g.buffer(-0.12))
+                for f in getattr(part, "geoms", [part]):
+                    if f.geom_type == "Polygon" and f.area > 0.3:
+                        top = min(z(*q) for q in f.exterior.coords)
+                        ring = list(f.simplify(0.01).exterior.coords)[:-1]
+                        m.prism(ring, top - 0.38, top + 0.05, DECK["under"], True, False)
+            for a, b in edges(g):
+                n = (b[1] - a[1], a[0] - b[0])
+                long = math.hypot(*n)
+                if abs(n[0] * u[0] + n[1] * u[1]) > 0.5 * long:
+                    continue  # over an abutment
+                d = (-n[1] / long, n[0] / long)
+                for k in range(1, int(long / 1.5) + 1):
+                    x, y = a[0] + d[0] * 1.5 * (k - 0.5), a[1] + d[1] * 1.5 * (k - 0.5)
+                    spot = (x + n[0] / long * 0.07, y + n[1] / long * 0.07)
+                    m.box(spot, d, (0.03, 0.07), z(x, y) - 0.42, z(x, y) + 2.35, DECK["girder"])
 
 
 def span(m, p, over, track):

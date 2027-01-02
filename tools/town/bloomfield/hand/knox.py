@@ -351,7 +351,7 @@ def low_part(m, ring, skip, floor_top, great):
             pierced(w, FLOOR, band, singles)
             for h in singles:
                 windows.window(w, h, 2, 2, False)
-        w.slab(0, w.len, band, band + 0.25, 0.08, "trim")
+        w.slab(0, w.len, band, band + 0.25, 0.09, "trim")
         w.flat(0, w.len, band + 0.25, floor_top - 0.55, "trim", 0.03)
         w.slab(-0.3, w.len + 0.3, floor_top - 0.55, floor_top - 0.35, 0.3, "trim")
         w.slab(0, w.len, floor_top - 0.35, floor_top, 0.02, "wall", back=-0.3)
