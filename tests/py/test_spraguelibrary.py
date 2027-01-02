@@ -61,6 +61,7 @@ HIDDEN = {
     ("cafe", "_north_end_UNVERIFIED"),
     ("cafe", "_back_wall_north_UNVERIFIED"),
     ("cafe", "_canopy_north_end_UNVERIFIED"),
+    ("cafe", "_door_notices_UNVERIFIED"),
 }
 EAST_UP, EAST_LOW = Side(0.05, 0).line, Side(0.0, 0).line
 
