@@ -1,4 +1,4 @@
-// Points that stand twice become one (tools/web-export/twins.mjs). Needs `npm ci --prefix tools/web-export`.
+// Points that stand twice become one (tools/web-export/one_point.mjs). Needs `npm ci --prefix tools/web-export`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -14,7 +14,7 @@ async function square(normals, more = {}) {
   for (const [name, type, array] of Object.values(more)) prim.setAttribute(name, put(type, array));
   doc.createScene().addChild(doc.createNode().setMesh(doc.createMesh().addPrimitive(prim))); return { doc, prim };
 }
-const up = [0, 127, 0], aside = [90, 90, 0], load = () => import('../tools/web-export/twins.mjs');
+const up = [0, 127, 0], aside = [90, 90, 0], load = () => import('../tools/web-export/one_point.mjs');
 
 test('corners alike in all become one, and each triangle has the corners it had', { skip }, async () => {
   const { unTwin } = await load(), { doc, prim } = await square(Array(6).fill(up)), corners = () => [...prim.getIndices().getArray()].map(i => prim.getAttribute('POSITION').getElement(i, []).join()), before = corners();

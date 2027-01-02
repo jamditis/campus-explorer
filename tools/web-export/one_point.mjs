@@ -1,7 +1,7 @@
 // Points that stand twice in a mesh, alike to the last bit in all that they carry (place, normal, colour, place in a picture), become one. In the site build (site.sh): the town's squares
 // before their lists for the distance are made, the campus's files after the last step that cuts them. The ground steps give each piece of a cut its own corners, and packing puts points
 // on a grid after it looked for twins. No triangle changes: each must have the same numbers at its three corners as before, or the build stops. The chip and the download have less to hold.
-//   node twins.mjs MODELS_DIR...
+//   node one_point.mjs MODELS_DIR...
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { weld } from '@gltf-transform/functions';
@@ -30,11 +30,11 @@ const points = doc => [...new Set(prims(doc).map(p => p.getAttribute('POSITION')
 /** Makes twins one in `doc`: [points before, points after]. */
 export async function unTwin(doc) {
   const was = points(doc), before = prims(doc).map(corners); await doc.transform(weld());
-  prims(doc).forEach((p, i) => { if (corners(p) !== before[i]) throw new Error(`twins: ${p.getMaterial()?.getName()} has another corner than before`); }); return [was, points(doc)];
+  prims(doc).forEach((p, i) => { if (corners(p) !== before[i]) throw new Error(`one_point: ${p.getMaterial()?.getName()} has another corner than before`); }); return [was, points(doc)];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dirs = process.argv.slice(2); if (!dirs.length) { console.error('usage: node twins.mjs MODELS_DIR...'); process.exit(2); }
+  const dirs = process.argv.slice(2); if (!dirs.length) { console.error('usage: node one_point.mjs MODELS_DIR...'); process.exit(2); }
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
   for (const dir of dirs) {
@@ -44,6 +44,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); // no filter: it would round the normals again
       writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
     }
-    console.log(`twins: ${dir.split('/').slice(-2).join('/')}: ${gone} of ${all} points stood twice, in ${files} files`);
+    console.log(`one_point: ${dir.split('/').slice(-2).join('/')}: ${gone} of ${all} points stood twice, in ${files} files`);
   }
 }

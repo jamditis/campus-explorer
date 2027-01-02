@@ -51,11 +51,11 @@ PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
 # lighter triangle lists for the distance in Bloomfield's squares (town_levels.mjs), with their new sizes and hashes in
-# viewer/bloomfield.json, after the points that stand twice became one (twins.mjs): before the shell step, which takes the hash of that file; from the cache where nothing changed
-town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex,twins}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+# viewer/bloomfield.json, after the points that stand twice became one (one_point.mjs): before the shell step, which takes the hash of that file; from the cache where nothing changed
+town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex,one_point}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$town" ]; then tar -xf "$town" -C "$OUT"; say "town levels from the cache"
 else
-  node "$W/twins.mjs" "$OUT/models/bloomfield"; node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
+  node "$W/one_point.mjs" "$OUT/models/bloomfield"; node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
   (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
 fi
 # the stills of the loading screen, very small and in style.css, for the first paint
@@ -200,8 +200,8 @@ say "detail levels: $built squares built, $cached from the cache, $(du -sh "$S/l
 # 4d. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1
-# 4d2. points that the cuts of the ground left twice, alike to the last bit, become one (twins.mjs); no triangle changes
-node twins.mjs "$S" "$S/lite"
+# 4d2. points that the cuts of the ground left twice, alike to the last bit, become one (one_point.mjs); no triangle changes
+node one_point.mjs "$S" "$S/lite"
 # 4e. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)
 node inst_filter.mjs "$S"/*.glb | tail -1

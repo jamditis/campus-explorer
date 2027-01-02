@@ -97,7 +97,7 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   except in the last file. The site grows by 11.1 MB. Counted in the same 60 views with every level in: 0.87 to 0.63 million triangles of land for a laptop, as many draws. The light
   profile has no levels: its own ground files are lighter than these (0.27 against 0.41 million).
 
-After those, `twins.mjs` makes points that are alike to the last bit one: TWINTEXT
+After those, `one_point.mjs` makes points that are alike to the last bit one: TWINTEXT
 
 Then `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets
