@@ -146,7 +146,7 @@ export function createTrees(app, onChange = () => {}) {
     return coming ??= picturesIn().then(a => {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
       const look = dressed && winter ? winter : cards; wear(look); if (app.covered) ahead(look, a.maps); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
-      for (const of in waits) if (waits[of]) addFar(waits[of], of); update(true); onChange(true); return cards;
+      for (const of in farWaits) if (farWaits[of]) addFar(farWaits[of], of); update(true); onChange(true); return cards;
     }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); cardFails++; if (!again) { again = true; due(e, cardFails).then(() => { again = false; cardsIn().catch(() => {}); }); } throw e; });
   }
   /** While the first view is still covered its largest pictures and slowest shaders, those of the trees, go to the graphics chip: the first draw would stand still for them. */
@@ -387,14 +387,14 @@ export function createTrees(app, onChange = () => {}) {
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
   // out of view in the view and in the shadow map. Built once the pictures are in. The campus and another place have a list each (`woods`);
   // that of the place that is shown stands.
-  const woods = { home: null, guest: null }, waits = { home: null, guest: null }; // each: { a, beside, group, at }, the list and the shapes that the cards of `group` show
+  const woods = { home: null, guest: null }, farWaits = { home: null, guest: null }; // each: { a, beside, group, at }, the list and the shapes that the cards of `group` show
   const shownWood = () => (guest ? woods.guest : woods.home), farCards = () => Object.values(woods).flatMap(w => w?.group.children ?? []);
   function showWoods() { if (woods.home) woods.home.group.visible = !guest; if (woods.guest) woods.guest.group.visible = !!guest; }
   const farYaw = i => (i * 2.399) % 6.283;
   /** `of`: whose trees they are, the campus's ('home') or those of the other place ('guest'). */
   function addFar(a, of = 'home') {
-    if (!cards) { waits[of] = a; ensureCards(); return; }
-    waits[of] = null; const { rows } = cards.meta, look = dressed ? winter : cards, old = woods[of]?.group;
+    if (!cards) { farWaits[of] = a; ensureCards(); return; }
+    farWaits[of] = null; const { rows } = cards.meta, look = dressed ? winter : cards, old = woods[of]?.group;
     if (old) { scene.remove(old); for (const o of old.children) { o.geometry.dispose(); o.dispose(); } }
     const group = stillGroup('far_trees_cells'), base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
     const n5 = Math.floor(a.length / 5), beside = Array.from({ length: n5 }, (_, i) => {
