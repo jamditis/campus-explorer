@@ -54,6 +54,18 @@ class Names(unittest.TestCase):
             [("Bloomfield Town Green", "landmark"), ("Sacred Heart Church", "building")],
         )
         self.assertEqual(got[0]["tags"], {"alt_name": "park"})
+        town = {"id": "1202455691", "use": "government", "low": 37.0, "body": [ring]}
+        (got,) = kit.places([town], [], (0.0, -7040.0))
+        self.assertEqual(
+            (got["name"], got["tags"]),
+            ("Bloomfield Municipal Building", {"alt_name": "Bloomfield Town Hall"}),
+        )
+        hall = ("Annex", "building", 157.8, -549.5, 37.0, 21)
+        (got,) = kit.places([], [], (0.0, -7040.0), halls=[hall])
+        self.assertEqual(
+            (got["kind"], got["x"], got["z"], got["floor"], got["r"]),
+            ("building", 157.8, 7589.5, 37.0, 21),
+        )
 
 
 if __name__ == "__main__":

@@ -40,6 +40,15 @@
  },
  "places": [
   {
+   "name": "Bloomfield Civic Center",
+   "kind": "building",
+   "x": -18.5,
+   "z": 7069.5,
+   "floor": 41.21,
+   "r": 11.8,
+   "osm": "way/1126027208"
+  },
+  {
    "name": "Bloomfield College Gymnasium",
    "kind": "building",
    "x": 325.6,
@@ -85,7 +94,27 @@
    "foot": {
     "x": 144.7,
     "z": 7557
+   },
+   "tags": {
+    "alt_name": "Bloomfield Town Hall"
    }
+  },
+  {
+   "name": "Bloomfield Police Headquarters",
+   "kind": "building",
+   "x": 201.2,
+   "z": 7575.2,
+   "floor": 37,
+   "r": 18
+  },
+  {
+   "name": "Bloomfield Post Office",
+   "kind": "building",
+   "x": 105.2,
+   "z": 7543.4,
+   "floor": 36.91,
+   "r": 22.7,
+   "osm": "way/786603408"
   },
   {
    "name": "Bloomfield Presbyterian Church",
@@ -192,6 +221,16 @@
    "use": "school"
   },
   {
+   "name": "Children's Library",
+   "kind": "building",
+   "x": -19.4,
+   "z": 7019.2,
+   "floor": 41.13,
+   "r": 14.6,
+   "osm": "way/1075610646",
+   "use": "library"
+  },
+  {
    "name": "Christ Episcopal Church",
    "kind": "building",
    "x": -309.6,
@@ -279,6 +318,14 @@
    "r": 13.2,
    "osm": "way/289099358",
    "use": "townhall"
+  },
+  {
+   "name": "Glen Ridge Community Pool",
+   "kind": "sports",
+   "x": -388,
+   "z": 6953,
+   "floor": 41.1,
+   "r": 20
   },
   {
    "name": "Glen Ridge Public Library",
