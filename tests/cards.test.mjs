@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { creditOf, SPARK_LOW, sparkAt, sparkScale, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
+import { creditOf, MOTE_HIGH, MOTE_SECONDS, moteAt, MOTES, dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 import { joinedStyles } from '../tools/web-export/join_styles.mjs';
 import { fileURLToPath } from 'node:url';
@@ -109,7 +109,10 @@ test('beside a train, "Pick up" has its own place and its own key', () => {
   assert.ok(css.includes(`${at}#ride-board{display:none}`)); assert.match(js, /stopPropagation\(\); pick\(\); \} \}, \{ capture: true \}/);
 });
 
-test('the spark over a card comes and goes softly and has one size on the screen with every lens', () => {
-  assert.equal(sparkAt(null), SPARK_LOW); assert.equal(sparkAt(0), SPARK_LOW); assert.ok(SPARK_LOW > 0.3 && Math.abs(sparkAt(0.5) - 1) < 1e-9 && sparkAt(0.1) < 0.7 && Math.abs(sparkAt(1) - SPARK_LOW) < 1e-9); // never gone while the card is in sight
-  for (const fov of [30, 50, 68]) { const wide = sparkScale(30, 844, fov) / (2 * Math.tan(fov * Math.PI / 360)) * 844; assert.ok(Math.abs(wide - 30) < 1e-9); } // the share of the view's height, as the sprite's program draws it
+test('the specks over a card rise from it, fade in and out, and stay near it', () => {
+  for (let t = 0; t < 2 * MOTE_SECONDS; t += 0.13) for (let i = 0; i < MOTES; i++) {
+    const [x, y, z, a] = moteAt(i, t);
+    assert.ok(Math.hypot(x, z) <= 0.6 && y > 0 && y <= MOTE_HIGH + 0.11 && a >= 0 && a <= 1);
+  }
+  assert.ok(moteAt(0, 0)[3] === 0 && moteAt(0, MOTE_SECONDS / 2)[3] === 1 && moteAt(0, MOTE_SECONDS / 2)[1] > moteAt(0, MOTE_SECONDS / 4)[1]);
 });

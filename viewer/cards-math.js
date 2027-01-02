@@ -5,8 +5,8 @@
 export const KEY = 'campus-cards';
 /** Metres from a card to the walker's eye at which it can be picked up, when they look its way; and the cosine of how far it may be from the middle of the view. */
 export const FOUND_AT = 2.2, FACING = 0.6;
-/** Metres from a walker's eye within which a card that lies in sight is noticed (a spark over it, and the character's head turns to it), within which it is heard, and within which light runs over it in place of the spark. */
-export const NOTICED_AT = 12, HEARD_AT = 5, GLINT_AT = 3;
+/** Metres from a walker's eye within which specks rise from a card, within which a card that lies in sight turns the character's head, within which it is heard, and within which light runs over it. */
+export const SENSED_AT = 25, NOTICED_AT = 12, HEARD_AT = 15, GLINT_AT = 3;
 /** Metres over a card, or before one that hangs, so that a line to it meets one that lies flat. */
 export const RAISED = 0.06;
 /**
@@ -20,13 +20,14 @@ export function sightLine(at, eye, front = { x: 0, y: 1, z: 0 }) {
 }
 /** A glint lasts `GLINT` seconds, once in `EVERY`. */
 export const GLINT = 1.8, EVERY = 6;
-/** The spark's width on the screen at any distance, in CSS pixels: a card 12 m away is 6 high on a phone. Its strength between two glints, so that one look at a bench
- * finds it, and with reduced motion, when it stands still. And metres over the card for a walker who is seen from behind: lower, their own back hides it. */
-export const SPARK_PX = 30, SPARK_LOW = 0.45, SPARK_CALM = 0.6, SPARK_OVER = 0.9;
-/** How strong the spark is where the glint is `k` of its way (glintAt): it grows and fades softly. */
-export const sparkAt = k => SPARK_LOW + (1 - SPARK_LOW) * (k === null ? 0 : Math.sin(Math.PI * k));
-/** A sprite's scale, without sizeAttenuation, that is `px` wide on a view `high` CSS pixels high with a lens of `fov` degrees. */
-export const sparkScale = (px, high, fov) => 2 * px / high * Math.tan(fov * Math.PI / 360);
+/** The specks over a card: how many, metres they rise above it, seconds that one takes, and its width on the screen in CSS pixels, the same at any distance:
+ * at 15 m the column is still about 90 pixels high on a phone, over the back of a bench. */
+export const MOTES = 22, MOTE_HIGH = 2.2, MOTE_SECONDS = 5, MOTE_PX = 11;
+/** Speck `i` after `t` seconds: [x, y, z] metres from the card and its strength (0 to 1). It rises on a widening turn and fades in and out. */
+export function moteAt(i, t) {
+  const k = (t / MOTE_SECONDS + i / MOTES) % 1, turn = i * 2.4 + t * 0.7, out = 0.08 + 0.45 * k * (0.4 + 0.6 * ((i * 7) % MOTES) / MOTES);
+  return [Math.cos(turn) * out, 0.1 + MOTE_HIGH * k, Math.sin(turn) * out, Math.min(1, 8 * k, 3 * (1 - k))];
+}
 
 const text = v => typeof v === 'string' && v !== '';
 
