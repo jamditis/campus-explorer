@@ -42,7 +42,6 @@ app = {
   hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
   land,              // m, the usual height of the ground of the place shown: where its fog lies, and the guess where nothing tells a height
-  names,             // { places, rooms } of the campus, also while another place is shown
   goToView(view), openView(view, { opens }), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first; `opens`: the link that opens the page, whose trip to a town runs under the loading cover, with no film
   goToFound(place, { map, walk }), // to what the search found, in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
