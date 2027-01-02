@@ -93,7 +93,7 @@ export function createPlayer(app) {
   /** Whether a closed building's outline is in the way from (x, z) to (tx, tz). */
   const shut = (x, z, tx, tz) => !app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, x, z, tx, tz, RADIUS);
   /** Whether a ray's hit is a railway's bed, a tie or a rail. */
-  const onTrack = hit => !!hit && TRACK.test(`${hit.object.name} ${[].concat(hit.object.material)[0]?.name}`);
+  const onTrack = hit => !!hit?.object && TRACK.test(`${hit.object.name} ${[].concat(hit.object.material)[0]?.name}`);
   /** Whether a step to ground at `hit` leaves a platform for the line beside it: down onto a track, from the feet or a jump off the ground there. */
   function offPlatform(hit) {
     const from = grounded ? position.y : level, down = from - hit.point.y;
