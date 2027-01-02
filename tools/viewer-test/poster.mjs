@@ -1,8 +1,7 @@
-// The opening poster: a still of the welcome's settled opening view (app.arrivalPose), rendered by the viewer from a
+// The still behind the loading screen: the settled opening view (app.arrivalPose), rendered by the viewer from a
 // built site, in two shapes, -wide.webp (1280 x 800) and -tall.webp (390 x 844 at 2x), and with the trees of three days:
-// poster-summer, poster-autumn and poster-winter (index.html picks one by the date). A first visit
-// shows it from the first paint behind the welcome card (index.html, style.css html.poster) and cross-fades into the
-// live view once that view is in. The six files are
+// poster-summer, poster-autumn and poster-winter (index.html picks one by the date). Every visit
+// has it blurred behind the loading screen from the first paint (styles/loading.css). The six files are
 // in viewer/, the only renders in git (AGENTS.md rule 9).
 // Render them anew when the opening view looks different, not with every change: each set stays in the history.
 //   node tools/viewer-test/poster.mjs --out viewer [--url URL] [--kb 90] [--only winter,tall]
