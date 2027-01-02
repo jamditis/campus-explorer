@@ -278,7 +278,7 @@ export function createUI(app) {
     if (mode === 'orbit') return;
     try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
-    there.then(() => toast(HINT[kind] ?? HINT.keyboard, 7000)); // long enough to read after the glide down
+    there.then(() => toast([goal?.name, HINT[kind] ?? HINT.keyboard].filter(Boolean).join(' · '), 7000)); // long enough to read after the glide down
   });
   // the first jump of a character on this device says once that a second press opens the wings (player.js)
   const offJump = app.on('jump', () => {
@@ -378,7 +378,7 @@ export function createUI(app) {
   function enterAt({ place, map }) {
     const way = map || place === BLOOMFIELD ? 'bloomfield' : 'walk'; if (place === BLOOMFIELD || place === MONTCLAIR) { enter(way); return; }
     const hall = place.kind === 'room' ? app.places.find(p => p.kind === 'building' && p.name === place.building) ?? { name: place.building, kind: 'building', x: place.x, z: place.z, r: 20, tags: {} } : place;
-    enter(way, hall); if (hall !== place) there.then(() => app.walkTo(place));
+    enter(way, hall); there.then(() => toast(hall.name)); if (hall !== place) there.then(() => app.walkTo(place));
   }
   if (choosing) {
     $('welcome-back').onclick = () => leaveSearch(); addEventListener('popstate', () => { if (choosing) leaveSearch(true); });
