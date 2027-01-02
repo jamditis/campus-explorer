@@ -1,23 +1,35 @@
 // The machine's browsers: a run that takes pictures or checks a page has one of a few slots, a run that measures time has the machine alone.
 //   node tools/viewer-test/slot.mjs [--alone] COMMAND [ARGS...]     runs a command in a slot; its exit code is this one's
+// A run has a turn of TURN. Then it finishes the piece it is at, gives its slot back and stands at the end of the line: shots.mjs after a pose, a command
+// that exits with MORE and is started again. A command alone that does not do so is ended after two turns, once another worker waits.
 // All locks are kernel locks (flock) in a shared folder, each held by a child process: the kernel drops a lock when its child ends, however the run ends, so no
-// stale lock exists, and runs of root and of users share them. SHOTS_LOCK names another folder than /tmp/campus-shots.
+// stale lock exists, and runs of root and of users share them. There is one such folder on a machine, /tmp/campus-shots: nobody works beside the line (only the tool's own tests use another one).
+// lib.mjs `launch` takes a slot by itself for a browser that is started outside of this tool.
+//   node tools/viewer-test/slot.mjs --record [HOURS]     who worked here when: start, end, worker, place, process, folder
 //   line/       a ticket for each run that waits or works, locked by it; the name says its number, its kind, its state and its worker. A ticket that nobody locks is thrown away
 //   book        held for a moment by whoever reads or writes the line; next() says who may start
 // What a run takes once next() lets it start, as the tool did before it had a line, so copies of both kinds keep out of each other's way:
 //   slot-1 ... slot-N   one browser each
 //   the folder itself   shared by every run in a slot, whole for a run alone (a plain `flock /tmp/campus-shots COMMAND` is alone too)
 //   gate                taken on the way to the folder
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, watch } from 'node:fs';
-import { availableParallelism, constants, totalmem } from 'node:os';
-import { join, sep } from 'node:path';
+import { execFileSync, spawn } from 'node:child_process';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from 'node:fs';
+import { constants, cpus, tmpdir, totalmem } from 'node:os';
+import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
+const COMMON = '/tmp/campus-shots';
+export const LOCK = (process.env.NODE_TEST_CONTEXT && process.env.SHOTS_LOCK) || COMMON;
 /** How many browsers work side by side: drawing in software takes about 6 threads and 8 GB each. */
 export const slotsFor = (threads, bytes) => Math.max(1, Math.min(Math.floor(threads / 6), Math.floor(bytes / 8e9)));
-export const SLOTS = slotsFor(availableParallelism(), totalmem());
+/** The same where Windows' Chrome draws on a graphics card: it takes less of the processor, and none of WSL's memory. Measured on a4000 (3) and Legion (5: each run takes 7 % longer than with 4; with 7 it takes 57 % longer, and the processors are full). */
+export const cardSlotsFor = threads => Math.max(1, Math.min(5, Math.floor(threads / 5)));
+/** For a browser that draws in software: inside WSL on such a machine, where WSL's memory is the limit. */
+const WINDOWS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), THREADS = cpus().length; // the machine's, also in a process that is held to a few of them: every run in the line must count the same slots
+export const SOFT_SLOTS = slotsFor(THREADS, totalmem());
+export const SLOTS = WINDOWS ? cardSlotsFor(THREADS) : SOFT_SLOTS;
+/** How long a run works before it lets others past, in ms, and the exit code of a command that has more to do (EX_TEMPFAIL). */
+export const TURN = 60000 * (Number(process.env.SHOTS_TURN) || 5), MORE = 75;
 
 /** Lock the folder `dir`, alone or shared, by a child in a process group of its own, whose number stands in `holders` while it lives. `got`: it has the lock; `drop` gives it back, or stops waiting. */
 export function hold(dir, { shared = false, holders = [] } = {}) {
@@ -42,9 +54,10 @@ function held(dir, shared, script, holders, ...args) {
 export const workerOf = (at = process.cwd(), name = process.env.SHOTS_WORKER) => (name || at.match(/-workers\/([^/]+)/)?.[1] || at.split(sep).filter(Boolean).join('.')).replace(/[^\w.-]/g, '_').slice(-60);
 
 /**
- * Who may start now: first come, first served. `line`: the tickets { n: number in order of arrival, alone, state: 'wait' | 'run', who }. Gives the tickets that start.
+ * Who may start now: first come, first served. `line`: the tickets { n: number in order of arrival, alone, endless: a command that may not know of turns, state: 'wait' | 'run', who }. Gives the tickets that start.
  * What a run waits for is always the end of another run, never a time:
- *  - A run alone waits for its turn, then for the runs before it to end, and has the machine to itself. Nobody behind it starts before it does.
+ *  - A run alone waits for its turn, then for the runs before it to end, and has the machine to itself. Pictures behind it may start in a free slot only while a run from
+ *    before it still works, for it could not start then anyway. They end their own turn soon after (TURN), and no more come: so it waits one turn more at most. An endless one stays behind it, and so does one of the same worker, which would not end its turn for its own.
  *  - Pictures start in order while slots are free. A worker has at most half of the slots while another one waits for pictures too: those of the other go past. While nobody
  *    else waits it leaves one free, where there are three or more.
  * 'batch' is a mark that older copies of this tool give to runs alone: they wait until the first so marked has run, and so does everyone.
@@ -53,7 +66,8 @@ export function next(line, slots) {
   const all = [...line].sort((a, b) => a.n - b.n), run = all.filter(t => t.state === 'run'), batch = all.find(t => t.state === 'batch'), wait = all.filter(t => t.state === 'wait');
   if (run.some(t => t.alone)) return [];
   if (batch) return run.length ? [] : [batch];
-  const turn = wait.findIndex(t => t.alone), pictures = turn < 0 ? wait : wait.slice(0, turn), start = []; // those whose turn comes before the first run alone
+  const turn = wait.findIndex(t => t.alone), pictures = turn < 0 ? [...wait] : wait.slice(0, turn), start = []; // those whose turn comes before the first run alone
+  if (turn >= 0 && run.some(t => t.n < wait[turn].n)) pictures.push(...wait.slice(turn + 1).filter(t => !t.alone && !t.endless && t.who !== wait[turn].who));
   if (!pictures.length) return turn < 0 || run.length ? [] : [wait[turn]];
   const has = who => [...run, ...start].filter(t => t.who === who).length, half = Math.ceil(slots / 2);
   for (const t of pictures) {
@@ -65,8 +79,28 @@ export function next(line, slots) {
 /** Whether a run draws its number now. A worker has one timed run in line at a time: the next one draws when that is over, so it goes to the end of the line. */
 export const draws = (line, { alone, who }) => !alone || !line.some(t => t.alone && t.who === who);
 
-const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : 'pictures'}.${t.state}.${t.who}`;
-const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', state, who: who.join('.'), name }; };
+// the kinds: 'alone', 'turns' (pictures that end their turn) and 'pictures', which copies of this tool from before the turns write as well: those never end their turn
+const nameOf = t => `${String(t.n).padStart(6, '0')}.${t.alone ? 'alone' : t.endless ? 'pictures' : 'turns'}.${t.state}.${t.who}`;
+const ticketOf = name => { const [n, kind, state, ...who] = name.split('.'); return { n: Number(n), alone: kind === 'alone', endless: kind === 'pictures', state, who: who.join('.'), name }; };
+// ---- the record ----
+/** Where the record of a lock folder is. That of the machine outlives a restart. */
+export const recordOf = (dir = LOCK) => (dir === COMMON ? '/var/tmp/campus-shots.jsonl' : join(dir, 'record.jsonl'));
+/** One line more: what happened ('start', 'end', or 'gone' for a run that died without a word) to the run with number `n`. A record that cannot be written stops nobody. */
+function note(dir, row) {
+  const file = recordOf(dir), made = !existsSync(file);
+  try { appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`); if (made) chmodSync(file, 0o666); } catch { /* no record */ }
+}
+/** The runs in a record, in order of their start: { start, end, died, n, who, place, pid, folder }. `end` is null while a run works; of one that died it is when the next run noticed. */
+export function runsOf(text) {
+  const runs = [], open = new Map(); // by number: numbers start anew when the line is empty
+  for (const line of text.split('\n')) {
+    let r; try { r = JSON.parse(line); } catch { continue; }
+    if (r.event === 'start') { const { at, event, ...rest } = r, run = { start: at, end: null, died: false, ...rest }; runs.push(run); open.set(r.n, run); }
+    else if (open.has(r.n)) { Object.assign(open.get(r.n), { end: r.at, died: r.event === 'gone' }); open.delete(r.n); }
+  }
+  return runs;
+}
+
 /** The tickets in `line` whose runs live. The others go: nobody locks them. */
 async function living(line) {
   const names = readdirSync(line); if (!names.length) return [];
@@ -74,60 +108,136 @@ async function living(line) {
     const sh = spawn('sh', ['-c', 'for t; do flock -n -s "$t" true && echo "$t"; done; true', 'sh', ...names], { cwd: line, stdio: ['ignore', 'pipe', 'inherit'] }); let out = '';
     sh.stdout.on('data', d => { out += d; }); sh.once('error', reject); sh.once('close', () => done(new Set(out.split('\n'))));
   });
-  for (const name of free) if (name) rmSync(join(line, name), { force: true });
+  for (const name of free) if (name) { rmSync(join(line, name), { force: true }); const t = ticketOf(name); if (t.state === 'run') note(dirname(line), { event: 'gone', n: t.n }); }
   return names.filter(name => !free.has(name)).map(ticketOf);
 }
 
 /** Stand in line (draws()) until next() lets this run start. Returns the function that takes its ticket out of the line. */
-async function standInLine({ alone, dir, slots, holders, who }) {
+async function standInLine({ alone, endless, dir, slots, holders, who }) {
   const line = join(dir, 'line'), book = join(dir, 'book');
   const reading = async f => { const h = hold(book, { holders }); try { await h.got; return await f(await living(line)); } finally { h.drop(); } };
-  let mine, ticket, wake = () => {}, left = true; // `left`: a ticket went since the line was read last
+  let mine, ticket, wake = () => {}, left = true, guard = null; // `left`: a ticket went since the line was read last
   // a ticket that goes is what a waiting run waits for; its name also goes when the run starts, which costs one look more
   const eye = watch(line, (_, name) => { if (!name || !existsSync(join(line, name))) { left = true; wake(); } });
-  const leave = () => { eye.close(); ticket?.end(); };
+  // A run that is killed with all its children leaves its ticket lying, and no file goes. The kernel frees the ticket's lock then: one child waits for the locks of all others.
+  const unguard = () => { guard?.drop(); guard = null; };
+  const watchOver = others => {
+    const sh = spawn('sh', ['-c', 'for t; do { flock -s 9 && echo; } 9< "$t" & done 2> /dev/null; wait', 'sh', ...others.map(t => t.name)], { cwd: line, stdio: ['ignore', 'pipe', 'ignore'], detached: true });
+    sh.on('error', () => {}); if (!sh.pid) return; holders.push(sh.pid); let on = true;
+    sh.stdout.on('data', () => { if (on) { left = true; wake(); } });
+    guard = { drop() { on = false; const i = holders.indexOf(sh.pid); if (i < 0) return; holders.splice(i, 1); try { process.kill(-sh.pid, 'SIGKILL'); } catch { /* already gone */ } } };
+  };
+  const leave = () => { unguard(); eye.close(); ticket?.end(); };
   try {
     const draw = async tickets => {
       if (!draws(tickets, { alone, who })) return false;
-      mine = { n: Math.max(0, ...tickets.map(t => t.n)) + 1, alone, state: 'wait', who };
-      // the ticket's child takes the file away when this process ends, also when it is killed, and only then lets the lock go
-      ticket = held(join(line, nameOf(mine)), false, 'echo locked; cat; rm -f "$1".*', [], join(line, String(mine.n).padStart(6, '0')));
+      mine = { n: Math.max(0, ...tickets.map(t => t.n)) + 1, alone, endless, state: 'wait', who };
+      // the ticket's child takes the file away when this process ends, also when it is killed, and only then lets the lock go. It writes the run down as gone; after the `end` of a run that says goodbye that changes nothing
+      ticket = held(join(line, nameOf(mine)), false, 'chmod a+r "$2"; echo locked; cat; for f in "$1".*.run.*; do [ ! -e "$f" ] || echo "{\\"at\\":\\"$(date -u +%FT%TZ)\\",\\"event\\":\\"gone\\",\\"n\\":$4}" >> "$3"; done; rm -f "$1".*', [], join(line, String(mine.n).padStart(6, '0')), join(line, nameOf(mine)), recordOf(dir), String(mine.n));
       await ticket.got; return true;
     };
     for (;;) {
-      left = false;
+      unguard(); left = false; let others = [];
       const go = mine ? await reading(tickets => {
-        const me = next(tickets, slots).find(t => t.n === mine.n); if (!me) return false;
+        others = tickets.filter(t => t.n !== mine.n); const me = next(tickets, slots).find(t => t.n === mine.n); if (!me) return false;
         renameSync(join(line, me.name), join(line, nameOf({ ...me, state: 'run' }))); return true;
       }) : await reading(draw) && null;
       if (go === null) continue; // it has its number: now who may start
-      if (go) { eye.close(); return leave; }
+      if (go) { eye.close(); return Object.assign(leave, { n: mine.n, ticket: join(line, nameOf({ ...mine, state: 'run' })) }); }
+      if (others.length) watchOver(others);
       if (!left) await new Promise(f => { wake = f; if (left) f(); });
     }
   } catch (e) { leave(); throw e; }
 }
 
-/** Wait for a slot, or for the machine alone. Returns the function that gives it back. */
-export async function takeSlot({ alone = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf() } = {}) {
+/** Whether another worker waits in the line. */
+export async function othersWait({ dir = LOCK, who = workerOf(), holders = [] } = {}) {
+  const book = hold(join(dir, 'book'), { holders });
+  try { await book.got; return (await living(join(dir, 'line'))).some(t => t.state !== 'run' && t.who !== who); } finally { book.drop(); }
+}
+
+/** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. Returns the function that gives it back. */
+export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf() } = {}) {
   const gateDir = join(dir, 'gate'), names = Array.from({ length: slots }, (_, i) => join(dir, `slot-${i + 1}`)), mine = [];
   // umask 0 for the mkdir, so the folders are open to every user from the moment they exist
   const mask = process.umask(0);
   try { for (const d of [dir, gateDir, join(dir, 'line'), join(dir, 'book'), ...names]) try { mkdirSync(d, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } } finally { process.umask(mask); }
-  const leave = await standInLine({ alone, dir, slots, holders, who });
+  const leave = await standInLine({ alone, endless, dir, slots, holders, who });
   const take = async (d, shared) => { const h = hold(d, { shared, holders }); mine.push(h); await h.got; return h; };
-  const back = () => { for (const h of mine.splice(0)) h.drop(); leave(); };
+  let place = 'alone', open = false;
+  const end = () => { if (!open) return; open = false; process.off('exit', end); note(dir, { event: 'end', n: leave.n }); if (process.env.SHOTS_SLOT === leave.ticket) delete process.env.SHOTS_SLOT; };
+  const back = () => { for (const h of mine.splice(0)) h.drop(); end(); leave(); };
   try {
     // from here on only older copies of this tool can stand in the way
     if (!alone) { // the first slot that is free is this run's, and it leaves the other lines
       const lines = names.map(d => hold(d, { holders })); mine.push(...lines);
       const first = await Promise.race(lines.map(h => h.got.then(() => h)));
       for (const h of lines) if (h !== first) h.drop();
+      place = `slot ${lines.indexOf(first) + 1}`;
     }
     const gate = await take(gateDir, false);
     await take(dir, !alone);
     gate.drop();
+    open = true; process.on('exit', end); process.env.SHOTS_SLOT = leave.ticket; // what this run starts works in its place (slotForBrowser)
+    note(dir, { event: 'start', n: leave.n, who, place, pid: process.pid, folder: process.cwd() });
     return back;
   } catch (e) { back(); throw e; }
+}
+
+let own = null; // the slot that this process took for its browsers, and how many of them are open
+/** For lib.mjs `launch`: a browser that no run of this tool started gets a slot of its own, or none starts. All browsers of one process share one, so that it never waits for itself. Returns the function to call when the browser is gone. */
+export async function slotForBrowser(options = {}) {
+  if (!own) {
+    const say = setTimeout(() => console.error(`waiting for a browser slot (${LOCK})`), 1000);
+    own = { open: 0, got: takeSlot({ endless: true, slots: SOFT_SLOTS, ...options }).finally(() => clearTimeout(say)) };
+  }
+  const mine = own, done = back => { if (--mine.open === 0) { if (own === mine) own = null; back(); } };
+  mine.open++; let back; try { back = await mine.got; } catch (e) { own = null; throw e; }
+  const busy = mayStart(); if (busy) { done(back); throw new Error(`no browser starts here now: ${busy}`); }
+  let gone = false; return () => { if (!gone) { gone = true; done(back); } };
+}
+
+// ---- a machine that somebody works at ----
+// Windows programs start through the WSL session socket that WSL_INTEROP names. A detached job (jawn-ops fleet run
+// --detach) inherits the socket of the wsl.exe session that started it, which closes when that session ends; the
+// sockets of the sessions still open under /run/WSL work. Use the first that answers `ask`, and keep it in this
+// process's environment, so node.exe and taskkill.exe go through it too.
+export function windowsSession(ask) {
+  let sockets = [];
+  try { sockets = readdirSync('/run/WSL').filter(f => f.endsWith('_interop')).map(f => `/run/WSL/${f}`); } catch { /* no WSL session folder */ }
+  const own = process.env.WSL_INTEROP;
+  for (const socket of [own, ...sockets.filter(s => s !== own)]) {
+    if (socket) process.env.WSL_INTEROP = socket;
+    try { return ask(); } catch { /* this session's socket is closed */ }
+  }
+  throw new Error(`no WSL session socket starts Windows programs (WSL_INTEROP ${own ?? 'unset'}, ${sockets.length} under /run/WSL); run it from a WSL shell or a foreground jawn-ops fleet run`);
+}
+/** The exit code of a run that did not start, or did not go on, because somebody else uses the machine. */
+export const BUSY = 69;
+const FOREIGN = 1000; // MB of the graphics card in one program that is not ours. Measured on a4000 with nobody at it: 400 at most (dwm)
+// Ours: the node.exe that shots.mjs starts from its folder campus-shots, and all that it started. Everything else is somebody's, also what has no name.
+const LOOK = `$ErrorActionPreference='Stop'
+$p=@{}; foreach($x in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,CommandLine){ $p[[int]$x.ProcessId]=$x }
+$ours=@{}; foreach($x in $p.Values){ if($x.Name -eq 'node.exe' -and $x.CommandLine -match 'campus-shots'){ $ours[[int]$x.ProcessId]=1 } }
+do { $n=$ours.Count; foreach($x in $p.Values){ if($ours[[int]$x.ParentProcessId]){ $ours[[int]$x.ProcessId]=1 } } } while($ours.Count -gt $n)
+$mem=@{}; foreach($c in Get-CimInstance Win32_PerfRawData_GPUPerformanceCounters_GPUProcessMemory){ if($c.Name -match 'pid_(\\d+)'){ $mem[[int]$matches[1]]+=$c.DedicatedUsage } }
+foreach($i in $mem.Keys){ if(-not $ours[$i]){ '{0} {1}' -f [int64]($mem[$i]/1MB), $p[$i].Name } }
+'end'`;
+/** The programs on Windows' graphics card that are not ours: [{ mb, name }]. Throws when Windows does not say. */
+function foreign() {
+  const text = windowsSession(() => execFileSync('/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(LOOK, 'utf16le').toString('base64')], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'ignore'] }));
+  const lines = text.split(/\r?\n/).filter(Boolean); if (lines.pop() !== 'end' || !lines.length) throw new Error('no list of the programs on the card');
+  return lines.map(l => ({ mb: Number(l.split(' ')[0]), name: l.slice(l.indexOf(' ') + 1) || 'a program without a name' }));
+}
+/**
+ * The one place that decides whether heavy work may start here now: null, or why not. Asked before each start and each new turn. Only a Windows machine with WSL is somebody's desktop.
+ * What cannot be read counts as somebody's use. It does not see whether somebody sits at the machine without a large program on the card: Windows tells that only inside their own session.
+ */
+export function mayStart({ windows = WINDOWS, look = foreign } = {}) {
+  if (!windows) return null;
+  let all; try { all = look(); } catch (e) { return `it is not known who uses the graphics card (${e.message.split('\n')[0]})`; }
+  const big = all.filter(a => !(a.mb <= FOREIGN)).sort((a, b) => b.mb - a.mb)[0];
+  return big ? `${big.name} holds ${big.mb} MB of the graphics card` : null;
 }
 
 /** Percent of the last 10 seconds in which something on this machine waited for a processor (Linux, /proc/pressure/cpu), or null where the kernel does not say. */
@@ -136,19 +246,42 @@ export function pressure(read = () => readFileSync('/proc/pressure/cpu', 'utf8')
 }
 export const QUIET = 5; // percent: below this nothing else takes a processor from the run that measures
 
+// For a command that works in rounds, started by this tool: `kept()` is what its turn before kept, or null; after each round `roundDone(state)` keeps `state` and ends the turn when it is over.
+export const kept = (file = process.env.SLOT_KEEP) => (file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
+export function roundDone(state, { file = process.env.SLOT_KEEP, ms = process.uptime() * 1000, exit = process.exit } = {}) {
+  if (file && ms > TURN) { writeFileSync(file, JSON.stringify(state)); exit(MORE); }
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), alone = args[0] === '--alone'; if (alone) args.shift();
-  if (!args.length) { console.error('usage: node tools/viewer-test/slot.mjs [--alone] COMMAND [ARGS...]'); process.exit(2); }
-  const holders = [], say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SLOTS} browser slots`} (${LOCK})`), 1000);
+  if (args[0] === '--record') {
+    const since = Date.now() - 3600000 * (Number(args[1]) || 24), at = s => (s ? new Date(s).toLocaleString('sv') : 'works');
+    for (const r of existsSync(recordOf()) ? runsOf(readFileSync(recordOf(), 'utf8')) : []) if (Date.parse(r.end ?? r.start) >= since) console.log([at(r.start), at(r.end) + (r.died ? ' (died)' : ''), r.who, r.place, r.pid, r.folder].join('  '));
+    process.exit(0);
+  }
+  if (!args.length) { console.error('usage: node tools/viewer-test/slot.mjs [--alone] COMMAND [ARGS...] | --record [HOURS]'); process.exit(2); }
+  const holders = [], keep = mkdtempSync(join(tmpdir(), 'slot-keep-'));
   let child = null; const group = sig => { try { return process.kill(-child.pid, sig); } catch { return false; } }; // the command and all that it started
   const leave = () => { for (const h of holders) try { process.kill(-h, 'SIGKILL'); } catch { /* already gone */ } };
-  process.on('exit', leave);
+  process.on('exit', () => { leave(); rmSync(keep, { recursive: true, force: true }); });
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { if (child) group(sig); else process.exit(128 + constants.signals[sig]); });
-  await takeSlot({ alone, holders }); clearTimeout(say);
-  child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true });
-  child.on('error', e => { console.error(e.message); process.exit(127); });
-  child.on('exit', async (code, sig) => { // what the command left running goes before the slot does
-    group('SIGKILL'); for (let i = 0; i < 50 && group(0); i++) await new Promise(f => setTimeout(f, 100));
-    process.exit(code ?? 128 + constants.signals[sig]);
-  });
+  for (;;) {
+    const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SOFT_SLOTS} browser slots`} (${LOCK})`), 1000);
+    const back = await takeSlot({ alone, slots: SOFT_SLOTS, endless: !alone, holders }); clearTimeout(say);
+    const busy = mayStart(); if (busy) { console.error(`not started: ${busy}`); process.exit(BUSY); }
+    child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json') } });
+    let ended = false, eye = null;
+    const late = alone ? setTimeout(async () => { // a ticket that comes is what ends it from now on
+      const look = async () => { if (!ended && await othersWait({ holders }) && !ended) { ended = true; console.error(`alone for ${2 * TURN / 60000} min while others wait: ended. Let the command work in rounds (roundDone)`); group('SIGTERM'); } };
+      eye = watch(join(LOCK, 'line'), look); await look();
+    }, 2 * TURN) : null;
+    const code = await new Promise(f => {
+      child.on('error', e => { console.error(e.message); f(127); });
+      child.on('exit', (c, sig) => f(c ?? 128 + constants.signals[sig]));
+    });
+    clearTimeout(late); eye?.close();
+    group('SIGKILL'); for (let i = 0; i < 50 && group(0); i++) await new Promise(f => setTimeout(f, 100)); // what the command left running goes before the slot does
+    if (code !== MORE || ended) process.exit(ended ? 124 : code);
+    child = null; ended = true; back();
+  }
 }
