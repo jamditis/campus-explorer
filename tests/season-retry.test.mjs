@@ -20,7 +20,7 @@ function page() {
 
 test('a date that stands still gets its bare trees when their picture fails once: one second try a day, and none when another day came first', async () => {
   const p = page(); await p.in();
-  await p.trees.setSeason(december()); assert.equal(later.length, 1); later.pop()(); await wait(60); assert.equal(later.length, 0, 'no third try'); assert.equal(p.trees.day, null); assert.equal(p.down(), 0);
+  await p.trees.setSeason(december()); assert.equal(later.length, 1); assert.equal(p.trees.settled, false, 'a picture waits for the second try'); later.pop()(); await wait(60); assert.equal(p.trees.settled, true, 'and not for a third'); assert.equal(later.length, 0, 'no third try'); assert.equal(p.trees.day, null); assert.equal(p.down(), 0);
   await p.trees.setSeason(december()); assert.equal(later.length, 1, 'the next step of the clock has a second try of its own'); await p.trees.setSeason(seasonAt(dayOf(6, 21))); later.pop()(); await wait(60); assert.equal(p.trees.day, dayOf(6, 21));
   const q = page(); q.trees.setSeason(december()); await q.in(); await until(() => later.length); assert.equal(q.down(), 0, 'the first view stands in summer green'); assert.equal(later.length, 1);
   broken = false; later.pop()(); await until(() => q.down() > 0.6); assert.equal(q.trees.day, dayOf(12, 23)); assert.equal(later.length, 0);

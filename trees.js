@@ -305,7 +305,7 @@ export function createTrees(app, onChange = () => {}) {
 
   // ---- the season (viewer/season-math.js seasonAt) ----
   let season = null, wanted = null; // the day that is worn and the one asked for; null: summer
-  let given = null, tried = null; // the day that setSeason was given last, which `wanted` leaves when its picture fails; the one that has had its second try
+  let given = null, tried = null, waits = 0; // the day that setSeason was given last, which `wanted` leaves when its picture fails; the one that has had its second try; the second tries that are still to come
   let open = 1; // so much of the shade that crowns throw on each other is left: when the leaves are down a wood is open
   function dressTree(t) { const { down, colour } = season.of(t.name, hash2(t.base.x, t.base.z), hash2(t.base.z, t.base.x), t.green); t.down = t.sheds ? down : 0; t.colour = colour; }
   /**
@@ -324,7 +324,7 @@ export function createTrees(app, onChange = () => {}) {
   /** The picture of the trees without leaves did not come: one more try for the day it was asked for, after the wait of a tile that failed once (fetching.js), unless another day comes first. */
   function missed(e) {
     console.warn('trees without leaves:', e); const S = given; if (!S || S === tried) return;
-    tried = S; setTimeout(() => { if (S === given && S !== wanted) setSeason(S); }, retryWait(1));
+    tried = S; waits++; setTimeout(() => { waits--; if (S === given && S !== wanted) setSeason(S); }, retryWait(1));
   }
   /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
   function wearSeason(S) {
@@ -436,8 +436,8 @@ export function createTrees(app, onChange = () => {}) {
     prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
-    /** The trees stand as they will: they wear the day that was asked for last, and none near the eye still grows or goes over between card and meshes. Pictures and measurements wait for it. */
-    get settled() { return season === wanted && !grown?.stats.waiting; },
+    /** The trees stand as they will: they wear the day that was asked for last, no second try for it is to come, and none near the eye still grows or goes over between card and meshes. Pictures and measurements wait for it. */
+    get settled() { return season === wanted && !waits && !grown?.stats.waiting; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
     get cardsSettled() { return !!cards || failedCards; },
     /** Trees that stand, cards (one for each, also where its meshes draw all of it), shrub batches thinned, and what has grown (growntrees.js). */
