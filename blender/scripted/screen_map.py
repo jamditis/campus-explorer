@@ -1,9 +1,10 @@
-"""The pictures of our own map for the screens of an office (`office.py`): `screen_map.json`.
+"""Writes the pictures of our own map for the screens of `office.py` to `screen_map.json`.
 
     python blender/scripted/screen_map.py      (needs shapely)
 
 The lines and the colours are those of the viewer's small map (`viewer/map-campus.json`,
-`viewer/map-math.js`), with no street names. A picture is a list of layers from the ground up:
+`viewer/map-math.js`), with no street names. A picture is a list of parts, the whole land first and
+then what lies on it, none over another:
 [part of the map, colour, points (thousandths of the picture's width, from its middle), triangles].
 `near` shows the campus round the College of Communication and Media, `wide` the land round it."""
 
@@ -63,10 +64,15 @@ def picture(data, across, least, simple, widths):
         ("own", "#73859c", halls),
         ("here", "#c8102e", [Point(x, z).buffer(across * 0.016, quad_segs=3)]),
     ]
-    out = []
-    for part, colour, shapes in layers:
+    flat, over = [], Polygon()
+    for part, colour, shapes in reversed(layers):
         shape = unary_union([s for s in shapes if s.intersects(window)])
         shape = shape.simplify(0 if part == "here" else simple).intersection(window)
+        # cut out what lies over it: the parts share one plane, with the whole land under them
+        flat.insert(0, (part, colour, shape if part == "land" else shape.difference(over)))
+        over = over.union(shape)
+    out = []
+    for part, colour, shape in flat:
         points, faces = {}, []
         for piece in getattr(shape, "geoms", [shape]):
             if piece.geom_type != "Polygon" or piece.area < least / 4:
@@ -93,7 +99,7 @@ def main():
     for name, layers in made.items():
         print(name, sum(len(layer[3]) for layer in layers), [(p, len(t)) for p, _, _, t in layers])
     about = {
-        "about": "Pictures of the viewer's small map for screens, made by screen_map.py",
+        "about": "screen_map.py makes these pictures of the viewer's small map for screens",
         "licence": data["licence"],
     }
     path = Path(__file__).with_suffix(".json")

@@ -96,6 +96,23 @@ class Screens(unittest.TestCase):
                     # against the clock for someone who looks ahead
                     self.assertGreater((bx - ax) * (cz - az) - (bz - az) * (cx - ax), 0, part)
 
+    def test_no_part_of_a_map_lies_over_another_but_the_land(self):
+        """The site's build rounds places to 0.49 mm: thinner layers would change their order."""
+        f = fitout.Frame((0.0, 0.0), 90.0, 0.0)
+        planes, areas = {}, {"map_land": 0.0, "other": 0.0}
+        for part, *_, (points, _, flat) in office._shown(f, "near", 0.544, lambda up: (0.0, up)):
+            planes.setdefault(part == "map_land", set()).update(round(p[1], 6) for p in points)
+            size = sum(
+                (points[b][0] - points[a][0]) * (points[c][2] - points[a][2])
+                - (points[b][2] - points[a][2]) * (points[c][0] - points[a][0])
+                for a, b, c in flat
+            )
+            areas["map_land" if part == "map_land" else "other"] += size / 2
+        (land,), (rest,) = planes[True], planes[False]
+        self.assertGreater(land - rest, 2 * 0.00049)
+        self.assertLess(land, -2 * 0.00049)
+        self.assertLess(areas["other"], areas["map_land"])
+
     def test_a_screen_without_a_picture_is_dark(self):
         f = fitout.Frame((0.0, 0.0), 90.0, 0.0)
         pieces = office.desk(f, {"monitor": 2, "shows": ["near"]}) + office.laptop(f, {})

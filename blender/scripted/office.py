@@ -97,7 +97,8 @@ def _shown(f, name, w, glass):
     `glass(up)` is how far ahead and how high the glass is, `up` over the picture's middle."""
     out = []
     for i, (part, colour, points, faces) in enumerate(MAPS[name]):
-        over, there = 0.0003 * (i + 1), []  # each layer a hair before the one under it
+        # the land, and before it all that lies on it: steps that the site's grid of 0.49 mm keeps
+        over, there = 0.0025 if i else 0.0012, []
         for x, y in points:
             d, z = glass(y * w / 1000)
             there.append((x * w / 1000, d - over, z))
