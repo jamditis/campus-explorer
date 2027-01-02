@@ -46,3 +46,8 @@ test('the workers of the viewer, and all that they load, can have such names', t
   for (const f of before) assert.ok(names[f], f);
 });
 test('only the data files of the page get another address', () => { for (const u of ['./models/main/manifest.json', './viewer/facts.json', './textures/a.webp']) assert.equal(ofRelease(u), u, 'without a page'); });
+test('no script asks for a part of the page by a plain address that the import map does not see', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url)), files = execFileSync('git', ['ls-files', 'app.js', 'viewer/*.js'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const plain = /\bfetch\(\s*['"`]\.\/viewer\/[^'"`]+\.json|\bimport\(\s*`\.|new Worker\((?!import\.meta\.resolve\()/;
+  assert.deepEqual(files.flatMap(f => readFileSync(join(root, f), 'utf8').split('\n').filter(l => plain.test(l)).map(l => `${f}: ${l.trim().slice(0, 120)}`)), [], 'take ofRelease (viewer/fetching.js) or import.meta.resolve');
+});
