@@ -368,10 +368,10 @@ try {
   const servers = [];
   const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
   const urls = [afterUrl ?? await urlOf(await afterSite())]; if (compare) urls.push(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base)));
+  await lock(out, 'this output folder'); // two runs would write one progress.json
   if (gpu && !askedGpu && !resume && !process.env.CAMPUS_HERE && !process.env.CI && !existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) { const code = await wherever(urls); cleanup(); process.exit(code); }
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(urls[0]) }];
   if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(urls[1]) });
-  await lock(out, 'this output folder'); // two runs would write one progress.json
   await browserSlot();
   let runner = null;
   if (gpu) {

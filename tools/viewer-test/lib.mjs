@@ -84,7 +84,7 @@ export async function launch(asked, { here = false } = {}) {
     const { farBrowser, mayGo } = await import('./far.mjs').catch(() => ({ mayGo: () => false })), version = playwrightVersion(); // shots.mjs carries only some files of the tool elsewhere
     if (version && mayGo({ gpu: asked, windows: existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), held: inRun })) {
       const browser = await farBrowser({ chromium, version, who: (await import('./slot.mjs')).workerOf() });
-      if (browser) { if (inRun) writeFileSync(process.env.SHOTS_RELEASE, ''); return browser; } // the place here goes to the next one
+      if (browser) { if (inRun) try { writeFileSync(process.env.SHOTS_RELEASE, ''); } catch { /* the command is over */ } return browser; } // the place here goes to the next one
     }
   }
   // every browser on a shared Linux machine has a place in its line (slot.mjs): that of the run that starts it, else one of its own
