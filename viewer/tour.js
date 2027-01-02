@@ -31,34 +31,27 @@ export function createTour(app) {
     const root = document.createElement('section');
     root.className = 'tour-card';
     root.setAttribute('aria-label', 'Guided tour');
-    root.hidden = true;
     root.innerHTML = `
-      <div class="tour-head"><h2 class="tour-name" aria-live="polite"></h2><span class="tour-count"></span></div>
-      <p class="tour-details"></p>
-      <div class="tour-buttons">
-        <button type="button" class="tour-prev">Previous</button>
-        <button type="button" class="tour-next">Next</button>
-        <button type="button" class="tour-stop">Stop tour</button>
-      </div>`;
+      <div class="tour-text"><h2 class="tour-name" aria-live="polite"></h2><p><span class="tour-count"></span><span class="tour-details"></span></p></div>
+      ${[['prev', 'Previous', 'm14.5 5.5-6.5 6.5 6.5 6.5'], ['next', 'Next', 'm9.5 5.5 6.5 6.5-6.5 6.5'], ['stop', 'Stop tour', 'M6 6l12 12M18 6 6 18']].map(([id, name, d]) =>
+    `<button type="button" class="tour-${id}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}`;
     root.querySelector('.tour-prev').addEventListener('click', previous);
     root.querySelector('.tour-next').addEventListener('click', next);
     root.querySelector('.tour-stop').addEventListener('click', () => stop());
-    (document.getElementById('overlay') || document.body).appendChild(root);
+    app.out.add('tour', root);
     return root;
   }
 
   function render() {
-    card.hidden = !running;
+    app.out.show('tour', running);
     if (!running) return;
     const place = stops[index];
     const c = tourCaption(place, index, stops.length);
     card.querySelector('.tour-name').textContent = c.title;
     card.querySelector('.tour-count').textContent = c.counter;
-    const details = card.querySelector('.tour-details');
-    details.textContent = c.details.join(' · ');
-    details.hidden = !c.details.length;
+    card.querySelector('.tour-details').textContent = c.details.map(d => ` · ${d}`).join('');
     card.querySelector('.tour-prev').disabled = index === 0;
-    card.querySelector('.tour-next').textContent = index === stops.length - 1 ? 'Finish' : 'Next';
+    const on = card.querySelector('.tour-next'); on.title = index === stops.length - 1 ? 'Finish' : 'Next'; on.setAttribute('aria-label', on.title);
   }
 
   function announce() {

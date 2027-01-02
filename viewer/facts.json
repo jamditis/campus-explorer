@@ -84,8 +84,8 @@
   {"id": "hint-board-train", "text": "A train stopped at the campus platform will take a walker to Bloomfield.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-ride-back", "text": "To ride back to campus, walk up to a train stopped at Bloomfield or Glen Ridge.", "direction": "to-bloomfield", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-hour-bell", "text": "Turn the sound on and the Cole Hall bell will count out each hour for you.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
-  {"id": "hint-follow-me", "text": "In walk mode on campus, Use my location lets your phone do the steering.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
-  {"id": "hint-step-free", "text": "In walk mode, Go to a place gives directions, with a step-free box for skipping the stairs.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
+  {"id": "hint-follow-me", "text": "My location in the menu lets your phone do the steering.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
+  {"id": "hint-step-free", "text": "Directions in the menu leads you to any place, with a step-free box for skipping the stairs.", "direction": "to-montclair", "source": "docs/VIEWER.md", "checked": 2026},
   {"id": "hint-fly-keys", "text": "When flying, Space takes you up and C brings you back down.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026},
   {"id": "hint-help", "text": "Shift and the slash key list every control, in case these lines go by too fast.", "direction": "any", "needs": "keyboard", "source": "index.html", "checked": 2026}
  ]
