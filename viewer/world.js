@@ -970,7 +970,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
   const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
   /** Ask by name for all that a walker meets within `r` metres of (x, z), in a town: a promise of true when its walls and ground are in the page, of false when they cannot come, of null when the visitor leaves the town (town-squares.js bring). On the campus a walk waits for its tile (isLoaded). */
-  const bringRound = async (x, z, r = 0, more = false) => guest?.squares?.bring(x, z, r, { offline: () => globalThis.navigator?.onLine === false, more }) ?? true;
+  const bringRound = async (x, z, r = 0, more = false, repeat = false) => guest?.squares?.bring(x, z, r, { offline: () => globalThis.navigator?.onLine === false, more, repeat }) ?? true;
   function prioritize(x, z) {
     if (guest) { guest.squares?.prioritize(x, z); return; }
     // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one

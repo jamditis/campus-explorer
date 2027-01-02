@@ -285,13 +285,13 @@ export function createPlayer(app) {
   function sayMissing() { app.toast(globalThis.navigator?.onLine === false ? 'You are offline, and that place is not on this device.' : 'That place did not load. Try again.'); }
   /** What a walk at (x, z) needs of a town is in the page; `look`: also for a place to stand near there. False, and the visitor is told, when it does not come, and null when they leave the town: then nobody goes there. */
   async function bringHere(x, z, look = false, quiet = false) {
-    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M); if (ok === false && !quiet) sayMissing(); return ok;
+    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M, false, quiet); if (ok === false && !quiet) sayMissing(); return ok;
   }
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.
    * `y` picks a storey: the surface at or just below that height. `outside()`: asked once the tile there is in, for only then
    * is there a roof to see: another place { x, z } to stand at instead, on its ground, or null.
-   * `raised`: where all the ground is higher than `y`, the town's open land. `quiet`: no message when the place does not load.
+   * `raised`: where all the ground is higher than `y`, the town's open land. `quiet`: asked for again by itself: no message when the place does not load, and no wait for one that failed.
    * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it or the place does not load: the visitor stays.
    */
   async function teleport(x, z, y = null, { outside = null, raised = false, quiet = false } = {}) {

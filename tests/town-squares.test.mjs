@@ -96,6 +96,13 @@ test('an errand to a place that does not come ends: at once without a network, e
   for (const x of [0, 160]) { said = undefined; s.bring(x, 0, 0, { offline: () => true }).then(ok => { said = ok; }); fail(); await settle(); assert.equal(said, false, `at ${x}`); }
 });
 
+test('a square that fails holds nobody up who stands beside it, and no later errand waits longer for it', async () => {
+  let t = 0; const [a, b] = row(2), s = createSquares([a, b], on, () => t), ask = (x, o) => { const e = {}; s.bring(x, 0, 120, o).then(ok => { e.said = ok; }); return e; }; for (const q of [a, b]) { s.came(q); s.lend(q); }
+  const miss = q => { const f = s.next(EYE); assert.equal(f, q); s.failed(f); }, first = ask(0); assert.equal(s.next(EYE), a); s.came(a); miss(b); await settle(); assert.equal(first.said, undefined); t += 5000; miss(b); await settle(); assert.equal(first.said, true, 'its own ground is there');
+  for (let i = 0; i < 4; i++) { const e = ask(160); miss(b); t += 5000; miss(b); await settle(); assert.equal(e.said, false, `press ${i}: two tries, 5 s apart`); }
+  const again = ask(160, { repeat: true }); await settle(); assert.equal(again.said, false, 'at once'); assert.equal(s.next(EYE), null, 'it waits for its turn'); t += 10000; const last = ask(160, { repeat: true }); assert.equal(s.next(EYE), b); s.came(b); await settle(); assert.equal(last.said, true);
+});
+
 test('who waits for a square is let go when the visitor leaves the town', async () => {
   const [a] = row(1), s = createSquares([a], on, () => 0); let said; s.came(a); s.lend(a); s.bring(0, 0).then(ok => { said = ok; }); assert.equal(s.next(EYE), a); await settle(); assert.equal(said, undefined);
   s.end(); await settle(); assert.equal(said, null); assert.equal(await s.bring(0, 0), null);

@@ -17,14 +17,17 @@ export function createSquares(list, off, now = () => performance.now()) {
     isReady: (x, z) => under(x, z).every(ready), isLoaded: (x, z) => under(x, z).every(s => ready(s) || given(s)),
     prioritize(x, z) { const out = under(x, z).filter(s => !ready(s)); if (!out.length) return; asks++; for (const s of out) Object.assign(s, { asked: asks, want }); wake(); },
     /**
-     * The square under a spot, and those within `r` metres that are out, the nearest first, each tried at once: a promise of true when they are ready (or given up, where only plain ground stands), of false when one of them
-     * fails while the device is `offline()`, or one that is out TRIES times, and of null when the town is left (`end`). One beside the spot that never came is not waited for. `more`: the same errand as the last.
+     * The square under a spot, and those within `r` metres that are out, the nearest first, each tried at once: a promise of true when they are ready (or given up, where only plain ground stands), of false when the one under
+     * the spot does not come: it fails while the device is `offline()`, or TRIES times where it is out. One beside the spot that does not come, or never came, holds nobody up. Null when the town is left (`end`).
+     * `more`: the same errand as the last. `repeat`: nobody pressed for it, and one that failed is left to its wait (retryWait).
      */
-    bring(x, z, r = 0, { offline = () => false, more = false } = {}) {
+    bring(x, z, r = 0, { offline = () => false, more = false, repeat = false } = {}) {
       if (!more) want++; for (const s of within(x, z, r)) all.get(s).want = want;
-      const out = within(x, z, r).sort((a, b) => off(b, x, z) - off(a, x, z)).filter(q => off(q, x, z) === 0 || all.get(q).stands).map(s => all.get(s)).filter(s => !ready(s)), was = new Map(out.map(s => [s, s.fails])); for (const s of out) { s.asked = ++asks; s.due = -Infinity; }
+      const out = within(x, z, r).sort((a, b) => off(b, x, z) - off(a, x, z)).filter(q => off(q, x, z) === 0 || all.get(q).stands).map(s => all.get(s)).filter(s => !ready(s)), own = under(x, z);
+      for (const s of out) { s.asked = ++asks; if (repeat && s.stands) continue; s.due = -Infinity; if (s.stands) s.fails = 0; } // a press begins to count anew, or its second try would wait longer after each
+      const was = new Map(out.map(s => [s, s.fails])), lost = s => { const n = s.fails - was.get(s); return !ready(s) && (n > 0 && offline() || s.stands && (n >= TRIES || repeat && s.fails > 0 && s.due > now())); };
       return new Promise(done => {
-        const look = () => { if (over) { waits.delete(look); done(null); return; } const lost = out.some(s => { const n = s.fails - was.get(s); return n > 0 && offline() || n >= TRIES && s.stands; }); if (lost || out.every(s => ready(s) || given(s))) { waits.delete(look); done(!lost); } };
+        const look = () => { if (over) { waits.delete(look); done(null); return; } const no = own.some(s => was.has(s) && lost(s)); if (no || out.every(s => ready(s) || given(s) || lost(s))) { waits.delete(look); done(!no); } };
         waits.add(look); look(); if (waits.has(look)) wake();
       });
     },
