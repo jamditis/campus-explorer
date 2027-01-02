@@ -304,5 +304,17 @@ class Timbers(unittest.TestCase):
         self.assertEqual(len(beams(sides=["front"])), 1)
 
 
+class CarriedDormer(unittest.TestCase):
+    def test_a_dormer_ends_with_the_roof_under_it(self):
+        """A long dormer stops at the gable, and goes on where a second roof as high goes on."""
+        other = [0, 8, 12, 20, "ridge_y", 6.0, 0.8]
+        for parts, end in (([GABLE], 11.9), ([GABLE, other], 15.0)):
+            row = dict(low=10.0, at=[0, 0], turn=[1, 0], parts=parts)
+            h = houses.House(mesh.Mesh(), row, MATS, lambda x, y: 10.0, None)
+            got = h.carried(h.parts[0], (0.5, 1.5, 5.0, 15.0), "w")
+            self.assertAlmostEqual(got[3], end)
+            self.assertEqual(got[:3], [0.5, 1.5, 5.0])
+
+
 if __name__ == "__main__":
     unittest.main()
