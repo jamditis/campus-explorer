@@ -4,6 +4,8 @@ the photograph (renj.com, renj_110-washington.jpg), whose parapets the scan has 
 all other sides, and the northern building, repeat that scheme: UNVERIFIED. The same photograph
 shows black lamp posts in the court; where each of them stands is UNVERIFIED."""
 
+import math
+
 import looks
 from hand.royal import GLASS, Face, footprint_of, volume
 from shapely.geometry import Polygon
@@ -117,6 +119,24 @@ def garage(ways, z1=2.55):
     return draw
 
 
+def inside(m, p, q, ways, z1=2.55):
+    """The garage wall p to q as it is seen from inside, open where the garage is open."""
+    n = math.dist(p, q)
+
+    def part(a, b, low, top):
+        (ax, ay), (bx, by) = ([p[k] + (q[k] - p[k]) * s / n for k in (0, 1)] for s in (a, b))
+        low, top = LOW + low, LOW + top
+        m.poly([(bx, by, low), (ax, ay, low), (ax, ay, top), (bx, by, top)], FLOOR)
+
+    s = 0.0
+    for a, b, z in ways:
+        part(s, a, -0.3, 3.0)
+        part(a, b, -0.3, z)
+        part(a, b, z1, 3.0)
+        s = b
+    part(s, n, -0.3, 3.0)
+
+
 def rhythm(m):
     """The scheme of the two known sides, on a wall of any length."""
 
@@ -200,11 +220,15 @@ def build(m, p):
     edges = dict(zip(ring, [*ring[1:], ring[0]], strict=True))
     a, b, c = BASE[6], BASE[7], BASE[8]
     w = Face(m, a, b, LOW, MATS)
-    garage([(3.6, 12.0, -0.2), (13.2, 21.0, -0.2), (22.2, 29.4, -0.1), (30.4, 36.0, 0.0)])(w)
+    ways = [(3.6, 12.0, -0.2), (13.2, 21.0, -0.2), (22.2, 29.4, -0.1), (30.4, 36.0, 0.0)]
+    garage(ways)(w)
+    open_ = {a: ways}
     w.flat(1.2, 2.3, -0.9, 1.4, "door", 0.03)
     w = Face(m, b, c, LOW, MATS)
     f = w.part(13.6, w.len)
-    garage([(1.2, 9.4, -0.2), (11.0, 17.6, 0.6), (18.8, 26.0, 0.8), (27.2, 34.0, 0.9)])(f)
+    ways = [(1.2, 9.4, -0.2), (11.0, 17.6, 0.6), (18.8, 26.0, 0.8), (27.2, 34.0, 0.9)]
+    garage(ways)(f)
+    open_[b] = [(s + 13.6, t + 13.6, z) for s, t, z in ways]
     w.flat(0, 4.7, -1.6, 5.0, "brick")
     w.slab(0, 4.7, 4.25, 4.37, 0.05, "stone")
     with m.inferred():
@@ -238,9 +262,8 @@ def build(m, p):
                   LOW + 18.9, MATS["grey"])  # fmt: skip
     for r in (ccw(BASE), ccw(BASE2)):
         with m.inferred():  # the garage's walls as they are seen from inside
-            for (x, y), (u, v) in zip(r, [*r[1:], r[0]], strict=True):
-                low, top = LOW - 0.3, LOW + 3.0
-                m.poly([(u, v, low), (x, y, low), (x, y, top), (u, v, top)], FLOOR)
+            for start, end in zip(r, [*r[1:], r[0]], strict=True):
+                inside(m, start, end, open_.get(start, []))
         for t in cdt(Polygon(r)):
             m.poly([(*q, LOW + 4.3) for q in t], FLOOR)
             with m.inferred():  # the garage behind the openings: its floor, and the floor above it

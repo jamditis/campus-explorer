@@ -2,7 +2,10 @@
 the ground, the streets and the trees there. One raw model for each tile of the campus.
 
 usage: python tools/town/neighbours.py PLACE_DIR OUT_DIR    (then town_pack.mjs)
-       python tools/town/neighbours.py PLACE_DIR slim       (plan.json without what nobody reads here)
+       python tools/town/neighbours.py PLACE_DIR slim       (plan.json with only what is read here)
+
+The place's `hand/` holds its hand-made buildings (byhand.py), which may use the parts of
+Bloomfield's (houseparts.py, quad.py).
 
 Left out: a building in the footprint of an area of `blender/scripted`, which draws its own, those
 of the place's `OWN`, and roofs without walls. The site build takes each plain far house away where
@@ -14,6 +17,7 @@ import sys
 from pathlib import Path
 
 import build
+import byhand
 import looks
 import mesh as mesh_math
 import rooftops
@@ -72,22 +76,28 @@ def draw(folder):
     own = importlib.import_module("own")
     p = build.Plan(build.read(folder, "plan"), own)
     p.taken = set()
+    hands = byhand.owned(byhand.modules(folder))
+    p.rows = {b["id"]: b for b in p.d["buildings"]}
     rows = [looks.shaped(b, table.get(b["id"]), years.get(b["id"]))
             for b in kept(p.d["buildings"], built(), own)]  # fmt: skip
     road, route, out = p.shape("road"), LineString(own.ROUTE), {}
     way = lambda b: build.heading(b, table.get(b["id"]), road)  # noqa: E731
-    for at, p.d["buildings"] in sorted(tiles(rows, where["square"]).items()):
+    for at, here in sorted(tiles(rows, where["square"]).items()):
+        p.d["buildings"] = [b for b in here if b["id"] not in hands]
         m = out[at] = mesh_math.Mesh(1e5, where["name"], where["mark"])  # one cell: one draw each
         kinds = build.buildings(m, p, table, road, route)
         sidewalls.town(m, p.d["buildings"], table, years, own.OWN, way)
         rooftops.town(m, p.d["buildings"], table, own.OWN)
+        for module in dict.fromkeys(hands[b["id"]] for b in here if b["id"] in hands):
+            module.build(m, p)
         mesh_math.gather(m)
         print(at, kinds, m.triangles(), "triangles", len(m.parts), "draws")
     return out, where
 
 
 def main(folder, out):
-    sys.path.insert(0, str(folder))
+    sys.path[:0] = [str(folder)]
+    sys.path.append(str(Path(__file__).resolve().parent / "bloomfield"))
     if out == "slim":
         path = Path(folder) / "plan.json"
         plan = {k: v for k, v in json.loads(path.read_text()).items() if k in KEPT}
