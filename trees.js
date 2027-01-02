@@ -5,6 +5,7 @@
 // While another place is shown (viewer/away.js) its trees stand instead of all of those (visit).
 // When the season (viewer/season-math.js) or a snow (viewer/weather.js setBare) has taken the leaves, what sheds stands bare, in the same three versions.
 // Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH. Bed plants have levels of their own (viewer/plants.js).
+import { retryWait } from './viewer/fetching.js';
 import * as THREE from 'three';
 import { aside } from './viewer/aside.js';
 import { CHART } from './viewer/tree-chart-math.js';
@@ -138,7 +139,7 @@ export function createTrees(app, onChange = () => {}) {
   const bareIn = async () => { const bare = await loadBare(app.pictures), { meta, maps } = await loadCards(app.pictures); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
   const fallen = () => (season?.most ?? 0) > 0; // the season has taken leaves
   const picturesIn = async () => { // the day may change meanwhile; without the picture of the bare trees all stand in summer green, and the day is asked for again (`day`)
-    const [a] = await Promise.all([loadCards(app.pictures), fallen() && !winter && loadBare(app.pictures).then(bareIn, e => { console.warn('trees without leaves:', e); wanted = null; wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
+    const [a] = await Promise.all([loadCards(app.pictures), fallen() && !winter && loadBare(app.pictures).then(bareIn, e => { wanted = null; missed(e); wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
   };
   function cardsIn() {
     return coming ??= picturesIn().then(a => {
@@ -304,19 +305,26 @@ export function createTrees(app, onChange = () => {}) {
 
   // ---- the season (viewer/season-math.js seasonAt) ----
   let season = null, wanted = null; // the day that is worn and the one asked for; null: summer
+  let given = null, tried = null; // the day that setSeason was given last, which `wanted` leaves when its picture fails; the one that has had its second try
   let open = 1; // so much of the shade that crowns throw on each other is left: when the leaves are down a wood is open
   function dressTree(t) { const { down, colour } = season.of(t.name, hash2(t.base.x, t.base.z), hash2(t.base.z, t.base.x), t.green); t.down = t.sheds ? down : 0; t.colour = colour; }
   /**
    * The trees of a day (`S`), or null: as they are in summer. All change at once, from what is there: a tree near the eye whose leaves or bare wood has not grown is its card till then. The picture of the trees
-   * without leaves may have to come first: the old day stays until it is in, and when it does not come. Then `day` is the old one still, so that scenery.js asks again.
+   * without leaves may have to come first: the old day stays until it is in, and when it does not come. Then `day` is the old one still, so that scenery.js asks again with the
+   * next step of the clock; a date that stands still has no next step, so each day is tried a second time from here (`missed`).
    */
   async function setSeason(S) {
-    wanted = S;
+    wanted = given = S;
     if (S?.most > 0 && cards && !winter) {
-      try { await bareIn(); await warm(); } catch (e) { if (S === wanted) wanted = season; console.warn('trees without leaves:', e); return; }
+      try { await bareIn(); await warm(); } catch (e) { if (S !== wanted) return; wanted = season; missed(e); return; }
       if (S !== wanted) return; // another day was asked for meanwhile
     }
     wearSeason(S);
+  }
+  /** The picture of the trees without leaves did not come: one more try for the day it was asked for, after the wait of a tile that failed once (fetching.js), unless another day comes first. */
+  function missed(e) {
+    console.warn('trees without leaves:', e); const S = given; if (!S || S === tried) return;
+    tried = S; setTimeout(() => { if (S === given && S !== wanted) setSeason(S); }, retryWait(1));
   }
   /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
   function wearSeason(S) {
