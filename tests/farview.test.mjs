@@ -114,7 +114,7 @@ test('after dark built-up land glows, woods little, water and the campus\'s surr
 });
 
 test('the land round a town that is modelled reads the land cover map, and no other lawn does', () => {
-  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  const look = readFileSync(new URL('../viewer/ground-look.js', import.meta.url), 'utf8');
   assert.match(look, /suburb = land && \/far_lawn\/\.test\(m\.name\)/);
   assert.match(look, /far \|\| suburb \? Promise\.allSettled/, 'it loads the map');
   assert.match(look, /suburb \? '_canopyS' : '_canopyT'/, 'a program of its own');

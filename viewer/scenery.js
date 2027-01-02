@@ -24,7 +24,7 @@ const GRASS_RETRIES = 30, GRASS_RETRY_MS = 1000; // asking again while the groun
 const DOWN = new THREE.Vector3(0, -1, 0);
 
 /**
- * Give the skirt's meshes the material `make` returns, the same as the main model's ground (look.js LAWN, lawn texture,
+ * Give the skirt's meshes the material `make` returns, the same as the main model's ground (ground-look.js LAWN, lawn texture,
  * land shader), so where that ground ends and the skirt takes over the two are one surface at any distance. One material
  * for all pieces of the skirt: they are drawn one after the other without a change.
  */
