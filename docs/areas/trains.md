@@ -73,6 +73,8 @@ stateDiagram-v2
   starting --> off: speaker button off
 ```
 
+**The sound of a place.** `mix` in `viewer/sound.js` gives each layer its gain from what is round the camera: the nearest street (the paths of the place that is shown), the ponds of the campus, the trees within 14 m (`leaves`, `dry`) and the running water of `WATERS` in `viewer/sound-math.js` (in Bloomfield, Toney's Brook and the fountain). A new brook or fountain is a row there. Under a roof in the open, rain drums with the recording of rain on a window (`rainMix`).
+
 **The sound of the visitor's own train** (`app.ownTrain`, set by `ride-film.js` while the train of a trip is in view): the wheels at full speed 12 m under the visitor, and the brakes once when it stops; the trains of the map are silent meanwhile.
 
 **A train's sound** (`trains` in `viewer/sound-life.js`, `trainPhase` in `viewer/sound-math.js`): each train within 900 m is in one phase, worked out four times a second from `app.trains.now`: `runs`, `comes` (under 200 m before its next stop), `slows` (180 m), `brakes` (12 m), `stands`. A change of phase plays one sound: `comes` the horn of a train that `blows`, `brakes` the squeal, `stands` and the way out of it the air. The bell goes on through `slows` and `brakes`. A train seen for the first time plays none for the phase it is in, and a recording that arrives when its phase is over is not played.
