@@ -3,7 +3,7 @@
 ## The first step of a walk
 
 - **Bounds:** `box` in the manifest holds the bounds of a detail file's meshes in metres, without the meshes drawn as copies (`manifest.py`).
-- **First batch:** a walk waits for the walker's own square and for the files whose meshes come within 45 m of the walker (`underfoot` and `UNDERFOOT` in `viewer/schedule.js`). `isLoaded` and `prioritize` use the same rule. The detail levels draw the other files until they come.
+- **First batch:** a walk waits for the walker's own square and for the files whose meshes come within 45 m of the walker (`underfoot` and `UNDERFOOT` in `viewer/schedule.js`). On the card's walk those that the first picture cannot show are not waited for (`inFront`, [loading.md](loading.md)). `isLoaded` and `prioritize` use the same rule. The detail levels draw the other files until they come.
 - **After the first step:** the full tiles round the walker come beside the levels of the view (`runOff`), because a walker who runs off at once is at the next square before those levels are in.
 - **Order:** the files that lie within 45 m of the way to the place ahead come first, in the order in which the walker gets there (`loadOrder` in `viewer/near-math.js`).
 - **Ground not in yet:** the walker stops at the edge until it comes. The detail levels carry nobody.

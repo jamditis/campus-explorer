@@ -25,14 +25,15 @@ export const LOCK = (process.env.NODE_TEST_CONTEXT && process.env.SHOTS_LOCK) ||
 export const slotsFor = (threads, bytes) => Math.max(1, Math.min(Math.floor(threads / 6), Math.floor(bytes / 8e9)));
 /** The same where Windows' Chrome draws on a graphics card: it takes less of the processor, and none of WSL's memory. Measured on a4000 (3) and Legion (5: each run takes 7 % longer than with 4; with 7 it takes 57 % longer, and the processors are full). */
 export const cardSlotsFor = threads => Math.max(1, Math.min(5, Math.floor(threads / 5)));
-/** The same where the local Chrome draws on a Linux machine's graphics chip. Measured on halo with 3 to 5 other runs beside: 5.1 runs a minute with 5 side by side, 7.1 with 8, 8.3 with 12, 7.0 with 16: its processors are full then, its chip two thirds busy. */
-export const chipSlotsFor = (threads, bytes) => Math.max(1, Math.min(12, Math.floor(threads / 2), Math.floor(bytes / 6e9)));
+/** The same where the local Chrome draws on a Linux machine's graphics chip. Measured on halo with 3 to 5 other runs beside: 5.1 runs a minute with 5 side by side, 7.1 with 8, 8.3 with 12, 7.0 with 16: its processors are full then, its chip two thirds busy.
+ * With 12 the builds and checks of the other workers had no processors left (load 97 of 32 threads), so it is half of that, and the other runs go to the desktops (far.mjs, remote.sh). */
+export const chipSlotsFor = (threads, bytes) => Math.max(1, Math.min(6, Math.floor(threads / 5), Math.floor(bytes / 6e9)));
 /** For a browser that draws in software: inside WSL on a Windows machine, where WSL's memory is the limit. */
 const WINDOWS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), CHIP = !WINDOWS && renderNode({ env: {} }), THREADS = cpus().length; // the machine's, also in a process that is held to a few of them: every run in the line must count the same slots
 export const SOFT_SLOTS = slotsFor(THREADS, totalmem());
 export const SLOTS = WINDOWS ? cardSlotsFor(THREADS) : CHIP ? chipSlotsFor(THREADS, totalmem()) : SOFT_SLOTS;
-/** Whether a timed run starts at once, beside the others, and says what else worked here (load): with a graphics chip that many share, as on halo. Its numbers compare only within the run; a4000 gives the machine alone. */
-export const TIMED_BESIDE = CHIP && LOCK === COMMON;
+/** Whether a timed run starts at once, beside the others, and says what else worked here (load): with a graphics chip that many share, as on halo, and on Legion, which has most of the places and a person at it: while a timed run waited there for the machine alone, its other places stood empty. Its numbers compare only within the run; a4000 gives the machine alone. */
+export const TIMED_BESIDE = LOCK === COMMON && (CHIP || (WINDOWS && SLOTS > 3));
 /** For a browser that starts on this side: inside WSL it draws in software. */
 const LOCAL_SLOTS = WINDOWS ? SOFT_SLOTS : SLOTS;
 /** How long a run works before it lets others past, in ms, and the exit code of a command that has more to do (EX_TEMPFAIL). */
@@ -303,9 +304,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${LOCAL_SLOTS} browser slots`} (${LOCK})`), 1000);
     const back = await takeSlot({ alone, slots: LOCAL_SLOTS, endless: !alone, holders }); clearTimeout(say);
     const busy = mayStart(); if (busy) { console.error(`not started: ${busy}`); process.exit(BUSY); }
-    child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json') } });
+    child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json'), ...(!alone && { SHOTS_RELEASE: join(keep, 'release') }) } });
     let ended = false, eye = null; const beside = alone && TIMED_BESIDE, says = when => { if (beside) console.error(`load ${when} the timed run: ${JSON.stringify(load())}`); }; says('before');
     const awake = beside ? () => {} : watchStill({ pid: child.pid, onStill: () => { ended = true; console.error(STOOD); group('SIGTERM'); } });
+    const door = watch(keep, (_, name) => { if (name === 'release') { awake(); back(); } }); // its browser is on another machine (lib.mjs `launch`): the place here is free
     const late = alone && !beside ? setTimeout(async () => { // a ticket that comes is what ends it from now on
       const look = async () => { if (!ended && await othersWait({ holders }) && !ended) { ended = true; console.error(`alone for ${2 * TURN / 60000} min while others wait: ended. Let the command work in rounds (roundDone)`); group('SIGTERM'); } };
       eye = watch(join(LOCK, 'line'), look); await look();
@@ -314,7 +316,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       child.on('error', e => { console.error(e.message); f(127); });
       child.on('exit', (c, sig) => f(c ?? 128 + constants.signals[sig]));
     });
-    clearTimeout(late); eye?.close(); awake(); says('after');
+    clearTimeout(late); eye?.close(); door.close(); awake(); says('after');
     group('SIGKILL'); for (let i = 0; i < 50 && group(0); i++) await new Promise(f => setTimeout(f, 100)); // what the command left running goes before the slot does
     if (code !== MORE || ended) process.exit(ended ? 124 : code);
     child = null; ended = true; back();

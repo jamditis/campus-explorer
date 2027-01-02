@@ -242,8 +242,8 @@ export function createTrees(app, onChange = () => {}) {
    * Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
   function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
-  /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
-  function join(roots) { roots.forEach(settle); grown?.renew(); litter?.again?.(guest, roots); turn(); } // renew: the new trees take light from meshes that stand
+  /** More roots of that place: their trees stand with the others, which stay the very trees they were. Each root in a `piece(job)` of its own. */
+  async function join(roots, piece = async job => job()) { for (const root of roots) await piece(() => settle(root)); await piece(() => { grown?.renew(); litter?.again?.(guest, roots); turn(); }); } // renew: the new trees take light from meshes that stand
   let guestCrowd = null; // `crowd`, for the trees of that place
   function settle(root) { const come = (found.get(root) ?? []).map(t => admit(rootedIn(t))); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
@@ -270,7 +270,7 @@ export function createTrees(app, onChange = () => {}) {
   let grown = null, asked = null, unloaded = 0;
   /** Load what grows the trees (viewer/growntrees.js), once; scenery.js asks after the first view, the snow at once. A failed load is tried again with the next call. */
   function grow() {
-    return asked ??= Promise.all([import(unloaded ? `./viewer/growntrees.js?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
+    return asked ??= Promise.all([import(unloaded ? `${import.meta.resolve('./viewer/growntrees.js')}?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
       grown = m.createGrownTrees(app, fresh => { update(true); onChange(fresh); }); setGrown(); update(true); return grown;
     }).catch(e => { asked = null; unloaded++; throw e; });
   }

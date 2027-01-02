@@ -88,6 +88,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 | `flier.js` | The character that flies through a shot of the film |
 | `avatar.js`, `screech.js`, `footing-math.js` | The character of third person; what only Screech does; shadow and patch under the feet |
 | `input.js`, `stick-hint.js` | Keys, mouse, touch, gamepad; the hint of the move stick |
+| `stroll.js` | A tap on foot walks there, on a phone; the statues that tell their name |
 | `doors.js` | Entrance doors that open for a walker |
 | `follow.js`, `sensorlog.js` | Follow me by GPS and compass (the position never leaves the device); `?sensors=1` keeps the raw values |
 | `camera.js`, `pose-math.js`, `view-owner.js` | Camera moves; where a move to a place ends; the one owner of the view |
@@ -122,7 +123,7 @@ The module contract and the review checklist are in [docs/VIEWER.md](../docs/VIE
 |---|---|
 | `cinema.js`, `film-shots.js`, `film-bloomfield.js`, `film-plan.js`, `shot-math.js` | The film: player, shots of each place (a new one is an entry in `SHOTS`), planner, camera moves |
 | `tour.js`, `tour-view.js` | The guided tour; where it looks at a stop from |
-| `sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js` | Sound: how loud each one is, beds, single calls, steps and doors. Recordings only, but for Screech's jump call; each has a line in `sound/CREDITS.md` |
+| `sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js`, `sound-room.js` | Sound: how loud each one is, beds, single calls, doors, the echo of a room. Recordings only, but for Screech's jump call; each has a line in `sound/CREDITS.md` |
 | `smallrooms.js` | Rooms behind doors and outdoor places with things on them, loaded near their door |
 | `cards.js`, `card-held.js`, `card-view.js`, `card-stack.js`, `card-art.js`, `card-type.js`, `chime-math.js` | Cards: pick-up, in the hand, text and buttons, the pile, drawing, type, chime. Found ones stay on the device |
 | `finds.js`, `finds-moments.js`, `finds-art.js` | Places that answer a walker, Secret Totem, painted rocks |

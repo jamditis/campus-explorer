@@ -15,6 +15,7 @@ const TRIES_PER_FRAME = 3;  // ground lookups per frame while anchors are missin
 const RETRY_MS = 1500;      // wait before asking again for a place that missed
 const CONFIRM_MS = 4000;    // wait between confirming lookups for a place that hit
 const CONFIRMS = 3;         // hits needed before a place stops being asked
+const GROUP = 30;           // labels that come into the page at a time
 const HIGHLIGHT_MS = 6000;
 const ROOM_ABOVE = 2.1;      // room numbers: metres above their floor, about a door head
 const BLOCKERS = '#top, #menu:not([hidden]), #menu-call, .out'; // what stands over the view (.out holds the directions); the shut menu keeps its box
@@ -62,13 +63,15 @@ export function createLabels(app) {
       stem.setAttribute('aria-hidden', 'true');
       el.append(text, stem);
       el.addEventListener('click', () => { if (!room && text.textContent !== place.name) app.toast(place.name); app.pickPlace(place); });
-      layer.appendChild(el);
       // a room's anchor is given (its floor plus ROOM_ABOVE): no ground lookup
       const anchor = new THREE.Vector3(place.x, room ? place.y + ROOM_ABOVE : app.land + ABOVE, place.z);
       return { place, el, w: 0, h: 0, anchor, room: room ? rooms.indexOf(place) : -1, hit: false, checks: CONFIRMS, found: room, nextTry: 0, shown: false, key: '', opacity: -1 };
     });
-    measure();
-    dirty = true;
+    lay(labels);
+  }
+  /** They come into the page some at a time, a picture between: hundreds at once are a long layout on a phone. */
+  async function lay(all) {
+    for (let i = 0; i < all.length; i += GROUP) await app.world.inTurn(() => { if (all !== labels) return; layer.append(...all.slice(i, i + GROUP).map(l => l.el)); measure(); dirty = true; app.invalidate(); });
   }
 
   // One layout read for all labels, here and never per frame (they start hidden but laid out).
@@ -86,7 +89,7 @@ export function createLabels(app) {
 
   function measure(all = false) {
     if (!visible) return;
-    for (const l of labels) if (all || !l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
+    for (const l of labels) if (l.el.parentNode && (all || !l.w)) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
   }
 
   // Top of the model at a place. builtOnly never stalls a frame; it returns null until the tile's
@@ -184,6 +187,7 @@ export function createLabels(app) {
     // outside, few place names, well apart: the ones a visitor needs, not every footprint; inside, the room numbers
     const max = indoors ? (width < 700 ? 12 : 28) : width < 700 ? 6 : 14;
     for (const l of labels) {
+      if (!l.el.parentNode) continue;
       const isOn = l.place === highlighted;
       const dist = camera.position.distanceTo(l.anchor);
       const ok = l.room >= 0 ? !!rooms?.has(l.room)

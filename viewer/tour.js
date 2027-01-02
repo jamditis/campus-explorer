@@ -4,14 +4,13 @@
 import * as THREE from 'three';
 import { selectStops, tourCaption, TOURS } from './labels-math.js';
 import { BASE_FOV } from './shot-math.js';
+import { stopView } from './tour-view.js';
 
 const FLY_SECONDS = 3.2;
 const CIRCLE_SECONDS = 7;
 const HOLD_SECONDS = 5;        // reduced motion: hold still instead of circling
 const DEG_PER_SECOND = 4;
-const WAIT_SECONDS = 12;       // longest that the camera goes on round a stop while the view of the next one gets ready,
-const PRESS_SECONDS = 1;       // and after a press on Next, which wants to go now
-const TURN_SECONDS = 1.6;      // from the guess at a view to the view itself, once the place is in
+const WAIT_SECONDS = 12;       // longest that the camera goes on round a stop while the ground of the next one comes
 // keys that move the camera in fly or walk; pressing one means the user wants the view back
 const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyC', 'Space',
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown']);
@@ -26,10 +25,7 @@ export function createTour(app) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SWEEP = calm ? 0 : DEG_PER_SECOND * CIRCLE_SECONDS; // degrees that a stop turns the camera
   let running = false, index = 0, stops = [], token = 0;
-  let rough = null;             // viewer/tour-view.js roughView, once it is here
-  let soon = null;              // while holding: works out the view of the next stop, again with each tile that comes, until it has it
-  let views = null;             // a framed tour: each stop -> its view (viewer/tour-view.js), from when it is worked out
-  let circling = null;          // { until, resolve, spin } while holding at a stop
+  let circling = null;          // { over, resolve, spin } while holding at a stop
   const offset = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
 
   const card = buildCard();
@@ -66,21 +62,8 @@ export function createTour(app) {
     app.emit('tour', { running, index, count: stops.length, place: running ? stops[index] : null });
   }
 
-  const tour = () => TOURS[app.away ?? 'montclair'], plain = place => !!tour().except?.includes(place.name);
-  /** From the south-west until viewer/tour-view.js is here, then from the place's own side; `land` puts it on the real ground once the tiles there are in (app.js). */
-  const guess = place => (rough && !plain(place) ? rough(app, place, SWEEP) : app.placePose(place, 'southwest'));
-  let framing = null, fails = 0; // viewer/tour-view.js, by another address after a failure (fetching.js `bring`)
-  const framer = () => (framing ??= (fails ? import(`./tour-view.js?${fails}`) : import('./tour-view.js')).catch(e => { framing = null; fails++; throw e; }));
-  /** The view of a stop of a framed tour, or null while its ground is not in: then the next call works it out. */
-  async function look(place) {
-    const mine = views; if (!mine || !place || plain(place)) return null;
-    if (!mine.has(place)) mine.set(place, framer().then(m => { rough = m.roughView; return m.frameStop(app, place, SWEEP); }).catch(e => { console.warn('tour:', e); return null; }));
-    const view = await mine.get(place); if (!view) mine.delete(place);
-    return view;
-  }
-
-  /** The view of a place as the tour shows it, for pictures (tools/viewer-test/shots.mjs `stop`). */
-  const viewOf = async (place, framed = tour().framed && !plain(place)) => (framed && await (await framer()).frameStop(app, place, SWEEP)) || app.placePose(place, 'southwest');
+  /** The view of a stop as the tour shows it, also for pictures (tools/viewer-test/shots.mjs `stop`): a place that is no stop is seen from the south-west. */
+  const viewOf = place => stopView(place.name, camera.aspect, SWEEP) ?? app.placePose(place, 'southwest');
 
   /** What the camera looks at while it circles a place seen in this pose, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
   function viewsAt({ position, target }, later) {
@@ -88,20 +71,12 @@ export function createTour(app) {
     return [0, turn].map(a => ({ position: position.clone().sub(target).applyAxisAngle(_y, a).add(target).toArray(), target: target.toArray(), fov: BASE_FOV, later }));
   }
 
-  // Wait at a stop, circling (or holding still) until time runs out or the tour moves on.
-  function hold() {
+  /** Wait at a stop, circling (or holding still), until its time is over and the ground of the `next` one is there, or the tour moves on. */
+  function hold(next) {
     return new Promise(resolve => {
-      const seconds = calm ? HOLD_SECONDS : CIRCLE_SECONDS;
-      circling = { until: performance.now() + seconds * 1000, resolve, spin: !calm };
+      const until = performance.now() + (calm ? HOLD_SECONDS : CIRCLE_SECONDS) * 1000;
+      circling = { resolve, spin: !calm, over: now => now >= until && (!next || now >= until + WAIT_SECONDS * 1000 || app.world.isReady(next.x, next.z)) };
     });
-  }
-
-  /** What `get` comes to, asked again until it is something, or null after `seconds`. Meanwhile the camera turns on round what it shows: it does not stand still. */
-  async function meanwhile(get, seconds) {
-    const mine = { until: performance.now() + seconds * 1000, spin: !calm }, over = new Promise(done => { mine.resolve = () => done(null); }); circling = mine;
-    const found = async () => { for (;;) { const got = await get(); if (got || circling !== mine) return got; await new Promise(done => setTimeout(done, 250)); } };
-    const got = await Promise.race([found(), over]); if (circling === mine) circling = null;
-    return got;
   }
 
   function endHold() {
@@ -109,28 +84,19 @@ export function createTour(app) {
     const c = circling; circling = null; c.resolve();
   }
 
-  async function run(wait = WAIT_SECONDS) {
+  async function run() {
     const my = ++token;
     while (running && my === token && index < stops.length) {
-      const place = stops[index];
+      const place = stops[index], next = stops[index + 1];
       announce();
       app.emit('place', { place });
+      if (next) app.world.prioritize(next.x, next.z); // by name: a phone's small ring leaves it for the flight
       app.world.prioritize(place.x, place.z);
-      const next = stops[index + 1], ahead = (here, then) => app.world.foresee([here, then].flatMap((pose, i) => (pose ? viewsAt(pose, i) : []))); // the next one comes while this one is shown
-      ahead(guess(place), next && guess(next));
-      let view = null; if (views) { view = plain(place) ? null : await meanwhile(() => look(place), wait); if (my !== token) return; if (view) ahead(view, next && guess(next)); }
-      let arrived = await app.flyTo(view ?? guess(place), { duration: FLY_SECONDS, by: 'tour', land: !view });
+      app.world.foresee([place, next].flatMap((p, i) => (p ? viewsAt(viewOf(p), i) : []))); // the next one comes while this one is shown
+      const arrived = await app.flyTo(viewOf(place), { duration: FLY_SECONDS, by: 'tour', land: false });
       if (my !== token) return;
-      if (arrived && views && !view && !plain(place)) { // its ground came during the flight
-        view = await meanwhile(() => look(place), WAIT_SECONDS); if (my !== token) return;
-        if (view) { arrived = await app.flyTo(view, { duration: TURN_SECONDS, by: 'tour' }); if (my !== token) return; }
-      }
       if (!arrived) { stop(); return; }
-      soon = async () => { const then = await look(next); if (then && soon && my === token && stops[index] === place) { soon = null; ahead(view ?? guess(place), then); } };
-      if (views && next) soon();
-      await hold(); if (my !== token) return;
-      if (views && next && !plain(next)) { await meanwhile(() => look(next), WAIT_SECONDS); if (my !== token) return; } // the card names a stop once the camera goes there
-      soon = null; wait = 0;
+      await hold(next); if (my !== token) return;
       index++;
     }
     if (my !== token || !running) return;
@@ -140,8 +106,7 @@ export function createTour(app) {
   /** Start the tour of the place on screen from its first stop: it takes the view (stopping whatever drove it) and needs orbit. */
   function start() {
     if (app.travelling) return;
-    const { names, framed } = tour();
-    stops = selectStops(app.places, names); views = framed ? new Map() : null;
+    stops = selectStops(app.places, TOURS[app.away ?? 'montclair']);
     if (!stops.length) { app.toast('The tour is still loading'); return; }
     app.view.take('tour');
     if (app.state.mode !== 'orbit') app.setMode('orbit');
@@ -167,7 +132,7 @@ export function createTour(app) {
     endHold();
     if (to >= stops.length) { index = stops.length; finish(); return; }
     index = Math.max(0, to);
-    run(PRESS_SECONDS);
+    run();
   }
   /** Go on to the next stop (or finish after the last). */
   function next() { jump(index + 1); }
@@ -177,7 +142,7 @@ export function createTour(app) {
   // ---- circling ----
   function onFrame({ dt }) {
     if (!circling) return;
-    if (performance.now() >= circling.until) { endHold(); return; }
+    if (circling.over(performance.now())) { endHold(); return; }
     if (!circling.spin || app.state.mode !== 'orbit') return;
     // rotate the camera about the vertical through the orbit target; the loop redraws because it moved
     offset.copy(camera.position).sub(controls.target).applyAxisAngle(_y, THREE.MathUtils.degToRad(DEG_PER_SECOND) * dt);
@@ -202,7 +167,7 @@ export function createTour(app) {
   // a move another module asks for (search, a label, the map, a share link) or a mode switch gives the view to the
   // user, and the film or follow me can take it: each stops the tour through its owner entry
   app.view.define('tour', { stop: () => stop(), mode: 'orbit' });
-  const offs = [app.on('frame', onFrame), ...['tile', 'ground'].map(e => app.on(e, () => { if (circling) soon?.(); })), app.on('away', () => stop())]; // the stops are of one place
+  const offs = [app.on('frame', onFrame), app.on('away', () => stop())]; // the stops are of one place
 
   return {
     start, stop: () => stop(), next, previous, viewOf,

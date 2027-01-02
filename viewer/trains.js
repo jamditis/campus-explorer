@@ -9,7 +9,7 @@ import { followTrains } from './live-trains.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf, paceDue } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
-import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
+import { trainParts, BODY, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 import { bring, fetchJson } from './fetching.js';
 
@@ -22,11 +22,12 @@ const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus red
 const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
 const SOON = 60; // minutes before a train from which its live news is asked for
+const WATCH_MIN = 15; // minutes before a train from which its station can be watched
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
-// the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from over the
+// the stations of the campus's line, and where Watch looks along both tracks from: at the campus station from high over the
 // platform's south end, at Montclair Heights from over the level crossing at its north end (chosen from pictures: trees hide the sides)
 const STATIONS = {
-  msu: { name: 'Campus', position: [-33, 120, -960], target: [-25, 107.5, -1075] },
+  msu: { name: 'Campus', position: [-38, 138, -985], target: [-31, 107, -1100] },
   heights: { name: 'Montclair Heights', position: [-425, 127, 196], target: [-450, 115, 286] },
 };
 
@@ -34,7 +35,8 @@ const STATIONS = {
 export async function createTrains(app, params, late) {
   const { THREE } = app;
   const [lines, service] = await bring(() => Promise.all(['tracks', 'service'].map(f => fetchJson(`./viewer/${f}.json`))), { failed: late });
-  const tracks = parseTracks(lines), plan = planDay(service.timetables[0], tracks); // the ordinary weekday's, for the film
+  const piece = job => app.world.inTurn(job); // the trains come while the visitor walks: a piece of the work after a picture
+  const tracks = parseTracks(lines), plan = await piece(() => planDay(service.timetables[0], tracks)); // the ordinary weekday's, for the film
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [text, places] = ['next', 'watch'].map(k => document.getElementById(`trains-${k}`));
@@ -88,7 +90,7 @@ export async function createTrains(app, params, late) {
   const uniforms = { trainNight: { value: 0 } };
   // one drawn sheet for windows, letters and stripes; half as large on the lite profile (2.8 MB on the GPU, not 11)
   const scale = app.world.profile === 'lite' ? 0.5 : 1;
-  const map = canvasTexture(SHEET.w * scale, g => { g.scale(scale, scale); paintTrain(g); }, SHEET.h * scale);
+  const map = await piece(() => canvasTexture(SHEET.w * scale, g => { g.scale(scale, scale); paintTrain(g); }, SHEET.h * scale));
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; // a train is seen along its side
   const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.42, metalness: 0.25 });
   material.onBeforeCompile = sh => {
@@ -105,7 +107,7 @@ export async function createTrains(app, params, late) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.78, 0.48 ) * trainGlass * max( vFin.x * trainNight * 0.8, vFin.z );');
   };
   material.customProgramCacheKey = () => 'train';
-  const model = buildTrainModel(THREE), meshes = {};
+  const { track, parts } = trainParts(THREE), model = {}, meshes = {}; for (const [k, make] of Object.entries(parts)) model[k] = await piece(make);
   const coaches = cars.filter(c => c.kind === 'coach').length;
   const perTrain = { loco: 1, coach: coaches, cab: 1, bogie: (coaches + 1) * 2, leaf: (coaches + 1) * LEAVES.length * 2, pantograph: 1 };
   for (const [kind, n] of Object.entries(perTrain)) {
@@ -131,12 +133,12 @@ export async function createTrains(app, params, late) {
 
   // the railway goes on past the model's rails: a plain track there, so a train does not run over a lawn
   const bed = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-  function trackBeyond(routes) {
-    const m = new THREE.Mesh(model.track(bareTrack({ routes })), bed);
+  function trackBeyond(routes, shape = track(bareTrack({ routes }))) {
+    const m = new THREE.Mesh(shape, bed);
     m.name = 'track_beyond_the_modelled_rails_UNVERIFIED'; m.receiveShadow = true; m.matrixAutoUpdate = false;
     app.scene.add(m); app.look.arrive([m]); return m;
   }
-  const beyond = trackBeyond(tracks.routes);
+  const bare = await piece(() => bareTrack(tracks)), laid = await piece(() => track(bare)), beyond = await piece(() => trackBeyond(tracks.routes, laid));
 
   // ---- one train's parts ----
   const _m = new THREE.Matrix4(), _o = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();
@@ -298,6 +300,7 @@ export async function createTrains(app, params, late) {
     if (was && !live) sleepUntil = 0;
     const t = trainRow(line.service, clock(), live);
     if (t !== text.textContent) text.textContent = t;
+    worth();
     app.emit('trains', { soon: trainSoon(line.service, clock(), live) }); // the menu's button (controls.js) and the line at the platform (ride.js) follow
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
@@ -313,6 +316,12 @@ export async function createTrains(app, params, late) {
     app.world.prioritize(target[0], target[2]);
     return app.flyTo({ position: new THREE.Vector3(...position), target: new THREE.Vector3(...target) }, { by: 'trains' });
   }
+  /** A station shows its button while a train comes there within WATCH_MIN or stands there: nobody looks at empty rails in vain. */
+  function worth() {
+    let any = false;
+    for (const b of places.querySelectorAll('button')) { const { stop } = b.dataset, n = nextTrain(line.service, clock(), live, stop); b.hidden = !(n?.wait <= WATCH_MIN || list.some(t => t.at === stop)); any ||= !b.hidden; }
+    places.hidden = !any;
+  }
   /** A Watch button for each station of the line that runs. */
   function offer() {
     for (const b of places.querySelectorAll('button')) b.remove();
@@ -320,6 +329,7 @@ export async function createTrains(app, params, late) {
       const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name }); b.dataset.stop = stop; places.append(b);
       b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(stop); });
     }
+    worth();
   }
   offer();
 

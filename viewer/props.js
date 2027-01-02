@@ -37,13 +37,14 @@ export function createProps(app) {
   let gone = false; // the tender plants are (winter-props.js)
   const lenses = {}, heads = new WeakMap(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
   group.add(app.look.signals.mesh);
+  let heard; const here = new Promise(done => { heard = done; }); // here: the kit's file is off the line for the first time, in or failed
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
   /** The kit, once. A place shows without it when it does not come; then it is asked for again, by the clock and by the next visit, and 'kit' tells that it is there (`missed`). `turn(job)` does a piece of the work when its turn comes. */
   function load(turn = async job => job()) {
     if (asked) return asked;
     const my = ++loads; let late = false;
-    return asked = bringOr(async () => { const meta = await fetchJson('./viewer/kit.json'); return { meta, got: await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`) }; }, async kit => {
+    return asked = bringOr(async () => { try { const meta = await fetchJson('./viewer/kit.json'); return { meta, got: await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`) }; } finally { heard(); } }, async kit => {
       if (my !== loads) return; // a later visit has asked for it itself
       const made = build(kit, turn); if (late) asked = made;
       await made; if (late) app.emit('kit');
@@ -196,5 +197,5 @@ export function createProps(app) {
   }
   dated(); app.on('sun', dated); app.on('season', dated);
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
-  return { load, dress, missed, visit, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
+  return { load, here, dress, missed, visit, compile, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }

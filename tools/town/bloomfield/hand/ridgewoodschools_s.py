@@ -924,6 +924,8 @@ IRON = looks.paint("#26282a", "metal")
 CONCRETE = ("concrete", "stone_b9ab98", "#b9ab98")
 PALE = ("concrete", "stone_dedbd2", "#dedbd2")
 ASPHALT = ("concrete", "lane_84837f", "#84837f")
+LANE = [(-381.0, 478.4), (-383.4, 481.6), (-405.0, 491.4), (-403.0, 497.0), (-396.4, 495.0),
+        (-394.2, 492.0), (-380.0, 485.2), (-377.4, 486.6)]  # fmt: skip
 MARK = ("", "trim_e6e4de", "#e6e4de")
 
 
@@ -1160,6 +1162,12 @@ def green():
     return unary_union([court.difference(lane), street]).difference(footprint())
 
 
+def sheets():
+    """The drives and the rubber floor, which lie over the plan's ground."""
+    lane = LineString(DRIVE).buffer(3.8, cap_style="flat")
+    return unary_union([lane, Polygon(LANE), Polygon(RUBBER)]).difference(footprint())
+
+
 def court(s):
     """One curved drive round a half-round lawn, play squares on it, the pole in its small paved
     place with a low curved wall, steps down to the sidewalk, a fence and bushes."""
@@ -1289,9 +1297,7 @@ def street_wall(s):
         z = min(p.z(*a), p.z(*b))
         m.box(c, ((b[0] - a[0]) / d, (b[1] - a[1]) / d), (d / 2, 0.14), z - 0.3, z + 0.95, brown)
     stair(m, p, (-396.4, 463.8), (-389.4, 460.6), 2.0)
-    lane = [(-381.0, 478.4), (-383.4, 481.6), (-405.0, 491.4), (-403.0, 497.0), (-396.4, 495.0),
-            (-394.2, 492.0), (-380.0, 485.2), (-377.4, 486.6)]  # fmt: skip
-    civic.laid(m, p, lane if LinearRing(lane).is_ccw else lane[::-1], ASPHALT, 0.05)
+    civic.laid(m, p, LANE if LinearRing(LANE).is_ccw else LANE[::-1], ASPHALT, 0.05)
     for a, b in (((-381.6, 477.0), (-383.4, 481.4)), ((-383.4, 481.4), (-394.2, 486.4)),
                  ((-394.2, 486.4), (-405.0, 491.4)), ((-380.0, 485.2), (-394.2, 492.0)),
                  ((-394.2, 492.0), (-396.2, 494.6))):  # fmt: skip

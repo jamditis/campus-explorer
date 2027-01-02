@@ -94,8 +94,8 @@ test('declutter result never overlaps', () => {
 
 test('selectStops keeps tour order and skips missing names', () => {
   const places = [{ name: 'Life Hall' }, { name: 'Red Hawk Deck' }, { name: 'Somewhere else' }, { name: 'NJ Transit Deck' }];
-  assert.deepEqual(selectStops(places, TOURS.montclair.names).map(p => p.name), ['Red Hawk Deck', 'Life Hall', 'NJ Transit Deck']);
-  assert.deepEqual(selectStops(null, TOURS.montclair.names), []);
+  assert.deepEqual(selectStops(places, TOURS.montclair).map(p => p.name), ['Red Hawk Deck', 'Life Hall', 'NJ Transit Deck']);
+  assert.deepEqual(selectStops(null, TOURS.montclair), []);
 });
 
 test('tour caption: the name, what it is and when it was built', () => {

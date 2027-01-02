@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "The unit tests of this repository. Six files run side by side, so that the tests of several workers fit on one machine.",
+  "scripts": { "test": "node --test --test-concurrency=6" }
+}

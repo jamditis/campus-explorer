@@ -13,7 +13,7 @@ const REST_MS = 500; // an eye that climbs through the fog rests after this long
  * `names`: the weathers the bar offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get
  * how often they failed, because a browser may remember a module that did not load for as long as the page lives.
  */
-export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `./precip.js?${failed}` : './precip.js'), sound = failed => import(failed ? `./weather-sound.js?${failed}` : './weather-sound.js') } = {}) {
+export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `${import.meta.resolve('./precip.js')}?${failed}` : './precip.js'), sound = failed => import(failed ? `${import.meta.resolve('./weather-sound.js')}?${failed}` : './weather-sound.js') } = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), lite = () => app.world.profile === 'lite';
   const s = { ...STATES.clear }, g = { wet: 0, white: 0, lie: 0, air: 0 }; // the sky now; the ground now (weather-math.js stepGround)
   let name = 'clear', amount = 1, by = null, from = STATES.clear, to = STATES.clear, k = 1, seconds = 6, rate = 1;
@@ -148,6 +148,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     push(true); app.invalidate();
   }
 
+  let hiddenAt = -Infinity;
   app.on('frame', ({ dt, time }) => {
     const at = app.camera.position;
     if (stopped()) { if (held !== null && Math.abs(at.x - eye.x) + Math.abs(at.y - eye.y) + Math.abs(at.z - eye.z) > 0.01) push(true); return; } // a still's weather is that of its own pose
@@ -158,6 +159,8 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     noise?.update(s.rainS, time);
     if (!m && !climbs && !rests) return; // a clear, dry day costs nothing
     const { changing, falls, clouds, ground } = m ?? {};
+    // nobody sees the clouds go by under the loading cover
+    if (app.covered && !changing && !climbs && !rests && time - hiddenAt < 500) { frameAt = time; return; } hiddenAt = time;
     push((changing && k === 1) || rests); if (rests) app.invalidate();
     const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, sheet: closedSheet(s), ground, pulses: app.look.pulses, rests: app.rests(), lite: lite(), owner: app.view.owner });
     // the frame a resting view is left with is never one lit by a flash

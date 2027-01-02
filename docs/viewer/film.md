@@ -21,7 +21,7 @@ camera looks at them from one side and comes round behind them (`chase`). Each p
 starts while the visitor is on open wings is an `evening` and begins with it. When the file of the character does not come, the shot is skipped. A lens is given for a 16:9 screen; `lensFor` gives a narrower screen part of the lost width back.
 
 **One film, a record for each place.** All that differs between Montclair and Bloomfield stands in one record (`MONTCLAIR` in `viewer/film-shots.js`, `BLOOMFIELD` in `viewer/film-bloomfield.js`): the
-shots, the programmes, the middle that a film does not stay in, the train (its stop, and what the caption says of it), which places of the map a shot may be made about, and whether there are rooms. The planner and the
+shots, the programmes, the middle that a film does not stay in, the train (its stop, and what the caption says of it), and which places of the map a shot may be made about. The planner and the
 player read it and hold no name of a place. Another place needs a record and a row in `PLACES` (`viewer/cinema.js`). `trains.weekday()` gives the trains of an ordinary weekday of the place that is shown.
 
 **In Bloomfield** the film has 16 shots: the town and the church tower with New York behind them, one train in two shots, streets, the Green, details. Its subjects are public places and streets. The map marks a hall where students live as
@@ -72,7 +72,7 @@ weather the viewer does not have is left out. A row whose shot cannot show is sk
 at the end of its programme. A programme goes one way through the day; only the train comes when it comes.
 
 **Shots made from the campus data.** Some shots are made while the film runs (`made` in `viewer/film-plan.js`), so new buildings
-and interiors in the data get shots with no code change. None goes to a building that the film has shown, nor to the plants and
+in the data get shots with no code change. None goes to a building that the film has shown, nor to the plants and
 yards that serve the campus (`subjects`):
 
 - a move round a building, quad or field of `viewer/places.json` (`moveFor`): round it, up and away from it, or down to it. In Montclair none is made about a building where
@@ -82,14 +82,9 @@ yards that serve the campus (`subjects`):
   heading most directly at it, up to 60 m, ending at least 15 m from its edge and before its roof leaves the frame
   (`frameWalk`: nearer, the picture is a piece of wall). The corners are smoothed; the camera looks at the building
   4 m above the ground where the walk ends, higher where its roof asks for it. Up to eight walks per building from
-  different starts;
-- `inside`, an interior glide in a `viewer/rooms.json` volume, one storey at a time: lines from each room on that
-  floor and from a 4 m grid over the plan, in 16 directions, wherever the plan leaves 12 m ahead. The player ranks
-  them by the clear space it measures ahead (the partitions are not in the plan), keeps those that start over the
-  storey's floor, and fully checks the 40 with the most room. The glide stops 8 m short of the first wall and
-  1.5 m short of where the floor ends, so a ledge over a double-height hall looks out over it. A storey where no
-  line passes falls back to the other storeys. No glide is made in a building where one of the film's other shots stands. Housing has no interiors in
-  rooms.json, so it gets none here (AGENTS.md rule 16).
+  different starts.
+
+All shots inside a building are fixed shots of the library. Housing has none (AGENTS.md rule 16).
 
 **Floodlights.** A shot with `floods` turns on the masts of the sports fields (`look.setFloods`), and only for that shot.
 
@@ -129,7 +124,7 @@ checks. If that takes longer than the shot, the camera gets slower in the last 6
 (same task, so the drawing buffer is still there). Behind it the camera goes to the next shot's start, the tiles under it are
 asked for first, up to 8 s, and light, weather, train, shadow box and lens change in one task; the shot starts once two
 frames are drawn. Until then nothing is drawn behind the copy (`app.covered`): frames of rain that nobody sees would hold up
-the tiles, the collision and the compile (a slow renderer took 4 minutes to find an interior in rain, now 12 s). The copy
+the tiles, the collision and the compile. The copy
 fades out over 1.4 s as the shot moves, on an ease-out curve: most of the old frame is gone in the first half second, so a
 dark frame over a bright sky does not linger as a pale double image. `join: 'match'` fades evenly over 2.2 s between two
 frames of the same shape (Life Hall's round paving, Cole Hall's ring; `then` in the library). The film asks ahead (`expect`, over
@@ -139,8 +134,7 @@ of the memory has room, else for the first levels there, so that it stands no mo
 shot waits 2 s at most, until one has all in time again: it shows with what stands. Nothing else of the campus is asked
 for, so a film that starts by itself brings only what it shows. Three films of one programme, one after the other, load at most 108 MB
 on a computer, 102 MB on a phone with the small ring and 106 MB on one with the large ring (`nearcount.mjs`, December 2026). Measured on a line of 50 Mbit/s: the first shot of the
-evening comes after 9 s, the train on the line after 0.8 s, its approach after 4.5 s. With every tile asked for (`world.whole`) the big views (`far`) wait for `scene:complete` instead, once a film. A shot of one place whose tiles are not in, or failed, is skipped; the other candidates
-on an interior's storey go with it. What came to the campus since the
+evening comes after 9 s, the train on the line after 0.8 s, its approach after 4.5 s. With every tile asked for (`world.whole`) the big views (`far`) wait for `scene:complete` instead, once a film. A shot of one place whose tiles are not in, or failed, is skipped. What came to the campus since the
 last compile is compiled behind the copy too, in parallel (`compileReady`, `viewer/compile.js`, no longer than its 30 s
 limit): else the first frame that shows it does so in one go, with nothing drawn and no input handled. A place name fades in at the lower left and
 out again.
@@ -162,7 +156,7 @@ and measures that the haze never jumps. The checks do not see a wall or a pier
 that crosses the picture: look at the moments between, too. `tests/film-shots.test.mjs` holds the pan to 15 % of the frame a
 second and the camera inside the flight limit. A shot made while the film runs is checked before it shows (`settle`,
 `clear`). Collision for it is built with `world.warm` (6 ms in a task, so input still stops the film at once): round the
-whole path for walks and interiors; under each camera point and round the subject for a flyover. The checks then use built
+whole path for walks; under each camera point and round the subject for a flyover. The checks then use built
 collision only:
 
 - flyovers: at least 25 m over the surface under each camera point;
@@ -174,14 +168,9 @@ collision only:
   are not in the collision: their crowns and trunks (`app.treesNear`, ellipsoids of each crown's half-size and a 0.5 m trunk)
   may not come within 4 m in the frame's sides (rays up to 25 degrees up, the frame's top corners) or 6 m ahead and overhead,
   unless a wall stands in front of it, and the camera's path never passes through one (each segment between the points checked
-  is tested too). A tree is let closer than a wall because campus paths are lined with them;
-- interiors, at the start, middle and end of the glide: the storey's floor under the camera, a ceiling over the
-  start, the first surface ahead (glass included) at least 8 m away, nothing within 2.5 m in the sides of the frame or within 2 m beside the camera (a wall or pane along the glide), no
-  tree within 6 m in the frame (seen through the glass), and a subject
-  with depth in view: glass within 30 m (rays pass through see-through materials), a void or stair ahead (a ray
-  25 degrees down finds no floor at the storey), or an opening out of the plan. A look along a blank room fails.
+  is tested too). A tree is let closer than a wall because campus paths are lined with them.
 
-A shot that fails tries its alternates, then is skipped (`skips` lists the last 20, with the reason; `joins` how long the
+A shot that fails a check tries its alternates, then is skipped; one whose tiles do not come is skipped at once (`skips` lists the last 20, with the reason; `joins` how long the
 last joins took; `row` what plays now).
 
 **Pictures.** A pose file's film strip takes a shot at given moments in a given light and weather, without playing the film

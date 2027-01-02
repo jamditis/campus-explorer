@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import {
   layerGains, roadDistance, streetSegments, loopBounds, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
-  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, blows, engine, loudest, trainPhase, wheels, breath, passage, rainMix, waver,
+  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, blows, engine, loudest, trainPhase, wheels, breath, passage, rainMix, waver, WATERS, HIGHWAYS, highwayLevel, absorption, echoSeconds, roomEcho,
 } from '../viewer/sound-math.js';
 import { parsePaths } from '../viewer/route-math.js';
 
@@ -81,7 +81,9 @@ test('the rain: soft at first, the heavy shower only when it falls hard; drops u
   assert.ok(rain.rain > 5 * rain.downpour && storm.downpour > storm.rain); assert.ok(rainMix({ level: 1, sway: 1 }).downpour > 0.3, 'a swell of the rain turns into a shower');
   assert.ok(rainMix({ level: 1, sway: -1 }).rain < 0.4 * rain.rain, 'and it nearly stops');
   assert.ok(rainMix({ level: 1, trees: true }).drops > 2 * rain.drops && rainMix({ level: 1, height: 100 }).drops === 0);
-  assert.ok(sum(rainMix({ level: 1, roof: true })) < 0.7 * sum(rain)); assert.equal(rain.pane, 0); assert.ok(rainMix({ level: 1, indoors: true }).pane > 0.1);
+  const canopy = rainMix({ level: 1, roof: true });
+  assert.ok(sum(canopy) - canopy.pane < 0.7 * sum(rain), 'farther off under a roof'); assert.equal(rain.pane, 0);
+  assert.ok(canopy.pane > 0.1 && rainMix({ level: 1, indoors: true }).pane > canopy.pane, 'it drums on a canopy, and on the window of a room');
 });
 
 test('walls dull what is outside, an open door lets some of it in, a canopy hardly changes it', () => {
@@ -129,6 +131,48 @@ test('traffic rises near a street and is quieter at night', () => {
   assert.ok(at(50) < at(5) && at(400) < at(50) && at(5) > 2 * at(1e6)); near(at(5), at(0));
   assert.ok(layerGains({ elevation: -30, height: 2, road: 5 }).traffic < 0.65 * at(5));
   assert.ok(at(Infinity) > 0.05, 'a hum everywhere'); near(at(Infinity), at(1e6), 1e-3);
+});
+
+test('running water is heard near it: the brook all year, the fountain in the warm months, both only in Bloomfield', () => {
+  const at = more => layerGains({ elevation: 30, height: 2, road: 500, day: JULY, ...more });
+  assert.equal(at({}).brook + at({}).fountain, 0);
+  assert.ok(at({ brook: 3 }).brook > 2 * at({ brook: 40 }).brook && at({ brook: 95 }).brook === 0);
+  assert.ok(at({ fountain: 5 }).fountain > 0.4 && at({ fountain: 85 }).fountain === 0 && at({ fountain: 5, day: JAN }).fountain === 0);
+  assert.equal(WATERS.campus, undefined);
+  assert.ok(roadDistance(-307, 7187, WATERS.bloomfield.brook) < 12, 'the open run by the middle of the town');
+  near(roadDistance(-133, 7148, WATERS.bloomfield.fountain), 3);
+  assert.ok(roadDistance(-400, 6792, WATERS.bloomfield.brook) > 8, 'no line across a culvert');
+});
+
+test('leaves rustle where trees stand, and hardly in the open', () => {
+  const at = trees => layerGains({ elevation: 30, height: 2, road: 500, day: JULY, trees }).leaves;
+  assert.ok(at(8) > 4 * at(0) && at(0) > 0); near(at(8), at(undefined));
+});
+
+test('a highway hums far off: more at night, more downwind, and it adds to the traffic', () => {
+  const at = more => highwayLevel({ x: -100, z: 7050, segs: HIGHWAYS.bloomfield, elevation: 30, ...more });
+  const noon = at({}), night = at({ elevation: -20 }), down = at({ wind: { speed: 6, way: [-1, 0] } }), up = at({ wind: { speed: 6, way: [1, 0] } });
+  assert.ok(noon > 20 && noon < 40 && night === noon + 3 && down > noon + 4 && up < noon - 4);
+  assert.ok(at({ x: 450 }) > noon + 10); assert.equal(highwayLevel({ x: 0, z: 0, elevation: 0 }), null);
+  const g = highway => layerGains({ elevation: 30, height: 2, road: 500, highway }).traffic;
+  assert.ok(g(at({ x: 450 })) > 1.3 * g(null));
+  for (const segs of Object.values(HIGHWAYS)) assert.ok(segs.length > 40);
+});
+
+test('each room has its own air, from its size and what its surfaces are made of', () => {
+  const walls = name => Array(8).fill(name);
+  const library = echoSeconds({ area: 430, height: 3.3, up: 'SW_stucco_interior_ceiling', down: 'SW_stone_carpet_interior', walls: walls('SW_stone_books_interior') });
+  const hall = echoSeconds({ area: 190, height: 8.3, up: 'SW_coat_interior', down: 'SW_stone_terrazzo_interior', walls: walls('SW_glass_interior_partition') });
+  const office = echoSeconds({ area: 17, height: 3.5, up: 'SW_stucco_interior_ceiling', down: 'SW_rubber_interior', walls: walls('SW_stucco_interior_wall') });
+  const deck = echoSeconds({ area: 500, height: 4, up: 'SW_concrete_deck', down: 'SW_concrete_deck', walls: walls(undefined) });
+  assert.equal(echoSeconds({ area: 0, height: 3, walls: Array(8).fill('wall') }), 0);
+  assert.ok(library < 0.5 && office < 0.7 && hall > 2 && deck < library * 3 && absorption(undefined) === 1);
+  const heard = (area, seconds) => indoorGains({ indoors: true, area, seconds });
+  assert.ok(heard(190, hall).room > 1.5 * heard(430, library).room, 'a hall rings, a library is hushed');
+  assert.ok(heard(17, office).vent > heard(190, hall).vent);
+  const e = roomEcho({ indoors: true, area: 190, seconds: hall }), soft = roomEcho({ indoors: true, area: 430, seconds: library });
+  assert.ok(e.wet > 0.4 && soft.wet === 0 && soft.hertz < 2000 && e.hertz > 5000 && e.back.every(b => b > 0 && b <= 0.85));
+  assert.deepEqual(roomEcho(null).back, [0, 0, 0]); assert.equal(roomEcho(null).hertz, 20000);
 });
 
 test('street segments and distance to them', () => {

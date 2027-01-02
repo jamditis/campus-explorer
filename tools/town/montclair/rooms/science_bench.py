@@ -8,7 +8,7 @@ KEY = "montclair_science_bench"
 
 
 def room(_):
-    return things.steel_bench(KEY, 47.14, -228.74, -35, 138.14, draw, card)
+    return things.steel_bench(KEY, 41.85, -178.43, -168, 137.84, draw, card)
 
 
 def draw(q):

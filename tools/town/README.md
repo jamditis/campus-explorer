@@ -17,7 +17,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `gaps.json` | `known`: the gaps that `gaps.py` finds and `shut.py` does not close, `[x, y, lowest, highest]`; take a row out when it is closed |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
 | `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
-| `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
+| `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()`, `green()` and `sheets()`: its walks, where the plan's ground beside it is lawn, and where it lays a thin sheet (a drive) over the ground |
 | `trades.json` | `[x, y, word]`: the trade of each shop on OpenStreetMap (optional), for the boards that nobody read |
 | `rooms/NAME.py` | The room behind a door of `hand/NAME.py` (optional): `KEY`, the door's name, and `room(p)` (see "A building with a room") |
 | `stalls.json` | The painted rows of stalls in the car parks, each read on an aerial photograph as seven numbers (optional; the place's `own.mend` lays them, in Bloomfield with `stallrows.py`). Without it `plan.py` lays rows by rule |
@@ -54,7 +54,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
-| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
+| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves of boards or of glass that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
 | `montclair/` | The places with things on them on the campus in Montclair, outdoors and on a board indoors: `place.json` and `rooms/` only, without a plan |

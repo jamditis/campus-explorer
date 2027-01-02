@@ -1,4 +1,6 @@
 // The cards' type: two small files of models/kit/fonts/ with the letters that the cards use (tools/kit/fonts.py). Nobody loads them before a card is near.
+import { ofRelease } from './fetching.js';
+
 const TABLE = './viewer/card-type.json', AT = './models/kit/fonts/';
 export const TEXT = '"Card Text", Georgia, "Times New Roman", serif', DISPLAY = '"Card Display", Georgia, "Times New Roman", serif';
 
@@ -10,7 +12,7 @@ export function createCardType({ held, put }) {
   let asked = null, faces = null;
   const settle = () => { if (!faces || held()) return; for (const f of faces) document.fonts.add(f); faces = null; put(); };
   async function get() {
-    const { fonts } = await (await fetch(TABLE)).json();
+    const { fonts } = await (await fetch(ofRelease(TABLE))).json();
     faces = await Promise.all(fonts.map(f => new FontFace(f.family, `url(${AT}${f.file}?v=${f.sha256.slice(0, 12)})`, { weight: f.weight }).load()));
     settle();
   }
