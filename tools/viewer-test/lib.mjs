@@ -101,7 +101,8 @@ export const optionsFor = (gpu = drawsOn()) => (gpu ? gpuOptions(gpu) : chromeOp
 export function chromeOptions() {
   if (process.getuid?.() === 0) throw new Error('Chrome needs its sandbox, which does not run as root: run as an ordinary user (tools/viewer-test/shots.mjs does this with --user)');
   const executablePath = process.env.CHROME_PATH || (existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined);
-  return { executablePath, chromiumSandbox: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] };
+  return { executablePath, chromiumSandbox: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
+    ...(process.platform === 'linux' && { env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: 'disabled:' } }) }; // without the session bus Chrome stays in the scope of its run (slot.mjs `joinWorkers`), where else it makes one of its own
 }
 /**
  * Launch options for a Windows Chrome or Edge on the GPU (Direct3D 11 through ANGLE), or with `angle: 'vulkan'` the
