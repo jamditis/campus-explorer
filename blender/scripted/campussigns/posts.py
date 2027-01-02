@@ -27,7 +27,7 @@ def board(stand, v):
     return made
 
 
-BLADE, TALL, THICK = 0.66, 0.17, 0.006
+BLADE, TALL, THICK = 0.66, 0.17, 0.012
 
 
 def blades(stand, v):
