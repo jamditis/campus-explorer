@@ -108,6 +108,7 @@ export function createSoundLife(app, bus) {
       const route = app.trains.tracks.routes[t.route], on = s => { const p = pointAt(route, s, []); p[1] += ON_TRACK; return p; }, far = p => Math.hypot(p[0] - c.x, p[1] - c.y, p[2] - c.z);
       const me = key(t), was = seen.get(me), stop = t.run.stops.find(p => p.s > t.s), phase = trainPhase(stop ? stop.s - t.s : Infinity, t.at !== null);
       const gains = was && now > was.t ? Math.min(1, Math.max(0, (t.speed - was.speed) / (now - was.t) / 0.4)) : 0, pull = was ? was.pull + 0.3 * (gains - was.pull) : 0;
+      if (was && was.phase !== phase) for (const name in runs) if (runs[name]?.failed) { runs[name].s.end(); runs[name] = null; } // what did not load is asked for again when a train goes on to its next part
       seen.set(me, { speed: t.speed, pull, phase, t: now });
       const side = CARS.cars.map(k => on(t.s + route.away * k.at)).reduce((a, b) => far(b) < far(a) ? b : a), loco = on(t.s + route.away * CARS.cars[0].at), head = on(t.s + CARS.length / 2);
       if (was && was.phase !== phase && far(side) < TRAIN.m) {
@@ -126,7 +127,7 @@ export function createSoundLife(app, bus) {
     let mine = runs[name];
     if (best && !mine) {
       mine = runs[name] = { s: put(best.at, best.db, { gain: bedGain, air: TRAIN_AIR }), run: null };
-      (name === 'trainbell' ? round(name, mine.s.in) : bus.loop(name, mine.s.in)).then(run => { if (runs[name] !== mine) { run.stop(); return; } mine.run = run; run.gain.gain.setTargetAtTime(1, ctx.currentTime, 0.4); }, e => console.warn('sound:', e));
+      (name === 'trainbell' ? round(name, mine.s.in) : bus.loop(name, mine.s.in)).then(run => { if (runs[name] !== mine) { run.stop(); return; } mine.run = run; run.gain.gain.setTargetAtTime(1, ctx.currentTime, 0.4); }, e => { mine.failed = true; console.warn('sound:', e); });
     }
     if (!mine) return;
     if (best) { mine.s.db = best.db; mine.s.move(best.at); mine.run?.rate(best.rate); return; }
